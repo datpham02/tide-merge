@@ -1,0 +1,26 @@
+# Godot 4 import cache and editor state
+.godot/
+*.translation
+
+# Export output
+build/
+export/
+exports/
+*.apk
+*.aab
+*.pck
+*.zip
+android/
+
+# Signing keys (never commit)
+*.keystore
+*.jks
+
+# Paperclip worktrees and run state
+.paperclip/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~

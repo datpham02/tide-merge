@@ -1,0 +1,16 @@
+# Game-studio project metadata. Status PROPOSED until the Board confirms it.
+status: PROPOSED
+project:
+  id: tide-merge
+  name: Tide Merge
+  working_title: true
+engine:
+  name: godot
+  version: 4.6.3
+  language: gdscript
+platforms:
+  primary: android
+  orientation: portrait
+monetization:
+  model: rewarded-ads-only
+instructions: AGENTS.md
