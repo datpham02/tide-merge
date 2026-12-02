@@ -1,0 +1,60 @@
+# Tide Merge: vision
+
+Working title. Store name is chosen by the Board from `docs/design/naming.md`.
+Status: draft for Director review, then Board approval. Based on the Board decisions of 2026-12-03 (SOU-105).
+
+## One-line pitch
+
+Drop sea creatures into a pool, merge two of a kind into the next size, and keep the pile below the line while the tide (or your thumb) moves the water. One hand, two to five minutes, and a blue whale at the end of the chain.
+
+## Target player
+
+- Plays casual puzzle games on an Android phone, in portrait, with one hand, in short breaks (commute, queue, before sleep).
+- Already knows the genre: drop-and-merge physics puzzles and number-merge games. Needs no tutorial beyond one screen.
+- Wants a "one more try" loop driven by a visible high score, not by a meta grind.
+- Tolerates ads only when they are a choice with a clear reward. Will uninstall a game that interrupts play with ads.
+- Age range: all ages. The content is cute sea creatures with no violence, text or chat.
+
+## Pillars
+
+Every feature must serve at least one pillar. A feature that conflicts with a pillar is cut or redesigned.
+
+1. **One thumb, instantly readable.** Every action is a drag and a release. The whole state of the game is visible at a glance: the pile, the line, the next piece, the score. No hidden rules, no menus during play, no second hand.
+2. **Merges feel like a splash.** The merge is the reward. Every merge has squash-and-stretch, a particle burst, a sound and a score pop. Bigger merges are bigger events; the blue whale clears the pool and is the loudest moment in the game.
+3. **The water moves, the player answers.** The twist of the game is that the pool is not static: the tide line breathes and (if the Board keeps it) the pool can be tilted. The player plans around rhythm windows instead of only around gravity. The twist must create decisions, not randomness.
+4. **Respect the session.** A game lasts two to five minutes and ends cleanly. The game never shows an ad the player did not ask for, never sells anything, and never punishes a player for not watching.
+
+## What the game is not
+
+- Not a copy of any existing merge game. We use the genre (drop, physics, merge chain, limit line) and our own creatures, names, art, levels and look. No fruit, no watermelon, no borrowed names or mascots.
+- Not a meta-progression game in v1. No energy, no lives, no base building, no gacha. "My Aquarium" decoration (M3) is cosmetic and earned with coins from play.
+- Not a competitive or social game beyond a leaderboard (M3). No chat, no multiplayer.
+- Not a two-handed or landscape game. If a feature needs two hands or a wide screen, it does not ship.
+- Not a game that interrupts. No interstitials, no ad on launch, no ad at game over, no timed pop-ups.
+- Not a game with text-heavy tutorials, lore or dialogue.
+
+## Product rules (Board decisions, 2026-12-03)
+
+| Rule | Decision |
+| --- | --- |
+| Platform | Android first. Portrait only. Playable with one hand. |
+| Engine | Godot 4.x |
+| Ads | Rewarded only. The player taps a clearly labelled button to watch an ad for a stated reward. No interstitials. No ad appears on its own, including at game over. Menu banner: not decided, left out. |
+| In-app purchases | None in v1. |
+| Art | Flat vector, round creatures, thick outline, two tones per creature, big eyes. Motion by tweens (squash and stretch) and Godot particles. No frame animation. |
+| Sessions | 2 to 5 minutes per game. |
+
+## Roadmap
+
+| Milestone | Content |
+| --- | --- |
+| M1 first playable | Core drop and merge loop, both twist prototypes (tilt the pool, tide line) behind a toggle, ad interface as a no-op stub, playtest to pick the twist. See `docs/design/m1-design.md`. |
+| M2 | Coins, power-ups, revive, Ocean Book (creature collection), AdMob rewarded ads on the placement map in the M1 design. |
+| M3 | Level mode (goal-based levels with obstacles), daily challenge, "My Aquarium" decoration, Google Play Games leaderboard. |
+
+## How we know it works
+
+- A new player understands the goal within the first game without reading anything (QA: first-time play observation, 5 of 5 testers merge a piece on purpose in their first game).
+- Median game length in M1 playtest is between 2 and 5 minutes.
+- Playtesters pick "would play again" in a majority for the kept twist variant.
+- No tester reports an ad they did not ask for (M2 onward).
