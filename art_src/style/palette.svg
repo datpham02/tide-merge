@@ -6,8 +6,8 @@
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="sans-serif">
   <rect width="1280" height="760" fill="#FBEFD5"/>
-  <text x="40" y="56" font-size="34" font-weight="bold" fill="#2B2D42">Tide Merge palette (v1, SOU-108)</text>
-  <text x="40" y="90" font-size="20" fill="#2B2D42">Outline #2B2D42 on everything. Species: base + one highlight tone (base mixed 45 % toward white).</text>
+  <text x="40" y="56" font-size="34" font-weight="bold" fill="#2B2D42">Tide Merge palette (v2, SOU-108)</text>
+  <text x="40" y="90" font-size="20" fill="#2B2D42">Outline #2B2D42 on everything; every base has at least 3:1 contrast against it. Species: base + one highlight tone (base mixed 45 % toward white).</text>
 
   <g stroke="#2B2D42" stroke-width="8" font-size="20" fill="#2B2D42">
     <!-- row 1: species 1-6 -->
@@ -41,16 +41,16 @@
       <text x="80" y="190" text-anchor="middle" stroke="none">7 octopus</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#9B5DE5 / #C8A6F1</text>
     </g>
     <g transform="translate(240 360)">
-      <circle cx="80" cy="80" r="70" fill="#7CA5E6"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#B7CDF1"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">8 dolphin</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#7CA5E6 / #B7CDF1</text>
+      <circle cx="80" cy="80" r="70" fill="#86C5F0"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#BCDFF7"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">8 dolphin</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#86C5F0 / #BCDFF7</text>
     </g>
     <g transform="translate(440 360)">
       <circle cx="80" cy="80" r="70" fill="#8E9AAF"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#C1C7D3"/>
       <text x="80" y="190" text-anchor="middle" stroke="none">9 shark</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#8E9AAF / #C1C7D3</text>
     </g>
     <g transform="translate(640 360)">
-      <circle cx="80" cy="80" r="70" fill="#2F4A8A"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#8C9BBE"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">10 whale</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#2F4A8A / #8C9BBE</text>
+      <circle cx="80" cy="80" r="70" fill="#6577D8"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#AAB4EA"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">10 whale</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#6577D8 / #AAB4EA</text>
     </g>
     <g transform="translate(840 360)">
       <circle cx="80" cy="80" r="70" fill="#1E88E5"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#83BEF1"/>
