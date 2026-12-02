@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — mock game screen, 1080x1920 portrait (Android).
+  Shows: glass tide pool with water gradient, bubbles and weeds; limit line; score; next-piece
+  preview; the three test creatures at their real on-screen sizes (shrimp 64, puffer 136,
+  whale 370) and a dashed ghost of the largest size (blue whale 440) to prove the range fits.
+  Creature symbols are verbatim copies of art_src/creatures/*.svg (eyes_open layer only).
+  The UI font is a placeholder (sans-serif); the UI language is a later task.
+  Provenance: original, hand-authored SVG. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1080" height="1920" viewBox="0 0 1080 1920" font-family="sans-serif">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/><stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+
+    <symbol id="shrimp" viewBox="0 0 512 512">
+      <g fill="#FF8A73" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="104" cy="366" rx="58" ry="28" transform="rotate(-24 104 366)"/>
+        <ellipse cx="96" cy="402" rx="60" ry="28" transform="rotate(6 96 402)"/>
+        <ellipse cx="110" cy="436" rx="54" ry="26" transform="rotate(38 110 436)"/>
+        <path d="M 322 84 q 44 -56 128 -46" fill="none"/>
+        <path d="M 296 72 q 24 -56 100 -48" fill="none"/>
+      </g>
+      <circle cx="256" cy="256" r="192" fill="#FF8A73" stroke="#2B2D42" stroke-width="16"/>
+      <ellipse cx="180" cy="164" rx="58" ry="34" fill="#FFBFB2" transform="rotate(-45 180 164)"/>
+      <g fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round">
+        <path d="M 168 110 q -60 146 0 290"/>
+        <path d="M 118 170 q -50 86 0 172"/>
+        <path d="M 90 222 q -18 34 0 68"/>
+        <path d="M 240 296 q 20 16 40 0"/>
+      </g>
+      <use href="#eyes"/>
+    </symbol>
+
+    <symbol id="puffer" viewBox="0 0 512 512">
+      <g fill="#FFD23F" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 90 230 L 30 198 L 42 256 L 30 314 L 90 282 Z"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(15 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(45 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(75 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(105 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(135 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(165 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(195 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(225 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(255 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(285 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(315 256 256)"/>
+        <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(345 256 256)"/>
+      </g>
+      <circle cx="256" cy="256" r="192" fill="#FFD23F" stroke="#2B2D42" stroke-width="16"/>
+      <ellipse cx="180" cy="164" rx="58" ry="34" fill="#FFE695" transform="rotate(-45 180 164)"/>
+      <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="364" cy="312" rx="38" ry="22" fill="#FFD23F" stroke-width="16" transform="rotate(-30 364 312)"/>
+        <circle cx="266" cy="302" r="14" fill="#FFE695" stroke-width="10"/>
+      </g>
+      <use href="#eyes"/>
+    </symbol>
+
+    <symbol id="whale" viewBox="0 0 512 512">
+      <g fill="#2F4A8A" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="112" cy="330" rx="62" ry="30" transform="rotate(-32 112 330)"/>
+        <ellipse cx="62" cy="290" rx="42" ry="24" transform="rotate(-50 62 290)"/>
+        <ellipse cx="68" cy="372" rx="42" ry="24" transform="rotate(42 68 372)"/>
+      </g>
+      <circle cx="256" cy="256" r="192" fill="#2F4A8A" stroke="#2B2D42" stroke-width="16"/>
+      <ellipse cx="180" cy="164" rx="58" ry="34" fill="#8C9BBE" transform="rotate(-45 180 164)"/>
+      <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="298" cy="42" r="14" fill="#FFFFFF" stroke-width="10"/>
+        <circle cx="334" cy="26" r="11" fill="#FFFFFF" stroke-width="10"/>
+        <circle cx="262" cy="28" r="9" fill="#FFFFFF" stroke-width="10"/>
+        <ellipse cx="334" cy="344" rx="46" ry="24" fill="#2F4A8A" stroke-width="16" transform="rotate(-25 334 344)"/>
+        <path d="M 204 298 q 56 40 112 0" fill="none" stroke-width="10"/>
+      </g>
+      <use href="#eyes"/>
+    </symbol>
+
+    <g id="eyes">
+      <circle cx="214" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+      <circle cx="306" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+      <circle cx="220" cy="224" r="20" fill="#2B2D42"/>
+      <circle cx="312" cy="224" r="20" fill="#2B2D42"/>
+      <circle cx="212" cy="216" r="8" fill="#FFFFFF"/>
+      <circle cx="304" cy="216" r="8" fill="#FFFFFF"/>
+    </g>
+  </defs>
+
+  <!-- screen background (sand) -->
+  <rect width="1080" height="1920" fill="#FBEFD5"/>
+
+  <!-- HUD: score and next piece -->
+  <g stroke="#2B2D42" stroke-width="8">
+    <rect x="60" y="80" width="500" height="180" rx="40" fill="#FFF8EA"/>
+    <rect x="620" y="80" width="400" height="180" rx="40" fill="#FFF8EA"/>
+  </g>
+  <g fill="#2B2D42">
+    <text x="100" y="140" font-size="36" font-weight="bold" letter-spacing="4">SCORE</text>
+    <text x="100" y="230" font-size="84" font-weight="bold">12 480</text>
+    <text x="660" y="140" font-size="36" font-weight="bold" letter-spacing="4">NEXT</text>
+  </g>
+  <use href="#puffer" x="836" y="106" width="128" height="128"/>
+
+  <!-- glass pool -->
+  <rect x="50" y="400" width="980" height="1440" rx="60" fill="#EAF6F8" stroke="#2B2D42" stroke-width="12"/>
+  <rect x="70" y="470" width="940" height="1350" rx="44" fill="url(#water)"/>
+  <rect x="70" y="470" width="940" height="26" rx="13" fill="#FFFFFF" opacity="0.35"/>
+
+  <!-- weeds (behind creatures) -->
+  <g fill="none" stroke="#1F7F86" stroke-width="14" stroke-linecap="round">
+    <path d="M 930 1820 q -30 -80 10 -160 q 30 -60 -10 -120"/>
+    <path d="M 970 1820 q 20 -70 -10 -140"/>
+    <path d="M 120 1820 q 24 -60 -6 -130 q -20 -50 10 -90"/>
+  </g>
+  <!-- bubbles -->
+  <g fill="#FFFFFF" opacity="0.35">
+    <circle cx="880" cy="1500" r="12"/><circle cx="910" cy="1440" r="8"/><circle cx="860" cy="1380" r="16"/>
+    <circle cx="160" cy="1200" r="10"/><circle cx="190" cy="1140" r="14"/>
+    <circle cx="700" cy="900" r="9"/><circle cx="730" cy="840" r="13"/>
+  </g>
+
+  <!-- limit line -->
+  <line x1="70" y1="640" x2="1010" y2="640" stroke="#FF5C5C" stroke-width="8" stroke-dasharray="28 20"/>
+  <text x="990" y="625" font-size="26" fill="#FF5C5C" text-anchor="end" font-weight="bold">LIMIT</text>
+
+  <!-- drop guide and the held piece (shrimp, 64 px) -->
+  <line x1="540" y1="610" x2="540" y2="1800" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="12 16" opacity="0.6"/>
+  <use href="#shrimp" x="499" y="519" width="82" height="82"/>
+
+  <!-- largest size ghost: blue whale, 440 px -->
+  <circle cx="790" cy="1600" r="220" fill="none" stroke="#2B2D42" stroke-width="6" stroke-dasharray="20 16" opacity="0.5"/>
+  <text x="790" y="1600" font-size="30" fill="#2B2D42" text-anchor="middle" opacity="0.7">blue whale 440 px</text>
+  <text x="790" y="1640" font-size="24" fill="#2B2D42" text-anchor="middle" opacity="0.7">(largest size, ghost)</text>
+
+  <!-- resting creatures at real size: whale 370, puffer 136, shrimp 64 -->
+  <use href="#whale"  x="63"  y="1398" width="474" height="474"/>
+  <use href="#puffer" x="392" y="1369" width="174" height="174"/>
+  <use href="#shrimp" x="498" y="1335" width="82"  height="82"/>
+
+  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-108 — placeholder UI font; layout and numbers illustrative</text>
+</svg>

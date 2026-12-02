@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: whale (size 10 of 11)
+  Source canvas 512x512, body circle diameter 400 (r 192 + 16 outline), centre 256,256.
+  Facing right. Layers (named groups): details_back, body, details, eyes_open, eyes_closed.
+  eyes_closed is hidden with display:none; the exporter toggles it. See docs/art/style-sheet.md.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Parts drawn behind the body: tail stem + two fluke lobes -->
+  <g id="details_back" fill="#2F4A8A" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="112" cy="330" rx="62" ry="30" transform="rotate(-32 112 330)"/>
+    <ellipse cx="62" cy="290" rx="42" ry="24" transform="rotate(-50 62 290)"/>
+    <ellipse cx="68" cy="372" rx="42" ry="24" transform="rotate(42 68 372)"/>
+  </g>
+
+  <!-- Body: circle + one highlight shape (no outline on the highlight) -->
+  <g id="body">
+    <circle cx="256" cy="256" r="192" fill="#2F4A8A" stroke="#2B2D42" stroke-width="16"/>
+    <ellipse cx="180" cy="164" rx="58" ry="34" fill="#8C9BBE" transform="rotate(-45 180 164)"/>
+  </g>
+
+  <!-- Parts drawn in front of the body: spout drops, flipper, mouth -->
+  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="298" cy="42" r="14" fill="#FFFFFF" stroke-width="10"/>
+    <circle cx="334" cy="26" r="11" fill="#FFFFFF" stroke-width="10"/>
+    <circle cx="262" cy="28" r="9" fill="#FFFFFF" stroke-width="10"/>
+    <ellipse cx="334" cy="344" rx="46" ry="24" fill="#2F4A8A" stroke-width="16" transform="rotate(-25 334 344)"/>
+    <path d="M 204 298 q 56 40 112 0" fill="none" stroke-width="10"/>
+  </g>
+
+  <!-- Eyes open: white sclera, dark pupil (looking right), one catch-light -->
+  <g id="eyes_open">
+    <circle cx="214" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="306" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="220" cy="224" r="20" fill="#2B2D42"/>
+    <circle cx="312" cy="224" r="20" fill="#2B2D42"/>
+    <circle cx="212" cy="216" r="8" fill="#FFFFFF"/>
+    <circle cx="304" cy="216" r="8" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed: two happy arcs, same positions -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 182 226 q 32 -26 64 0"/>
+    <path d="M 274 226 q 32 -26 64 0"/>
+  </g>
+</svg>

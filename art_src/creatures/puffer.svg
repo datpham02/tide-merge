@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: puffer (size 5 of 11)
+  Source canvas 512x512, body circle diameter 400 (r 192 + 16 outline), centre 256,256.
+  Facing right. Layers (named groups): details_back, body, details, eyes_open, eyes_closed.
+  eyes_closed is hidden with display:none; the exporter toggles it. See docs/art/style-sheet.md.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Parts drawn behind the body: 12 spikes, tail fin -->
+  <g id="details_back" fill="#FFD23F" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 90 230 L 30 198 L 42 256 L 30 314 L 90 282 Z"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(15 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(45 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(75 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(105 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(135 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(165 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(195 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(225 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(255 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(285 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(315 256 256)"/>
+    <path d="M 414 231 L 492 256 L 414 281 Z" transform="rotate(345 256 256)"/>
+  </g>
+
+  <!-- Body: circle + one highlight shape (no outline on the highlight) -->
+  <g id="body">
+    <circle cx="256" cy="256" r="192" fill="#FFD23F" stroke="#2B2D42" stroke-width="16"/>
+    <ellipse cx="180" cy="164" rx="58" ry="34" fill="#FFE695" transform="rotate(-45 180 164)"/>
+  </g>
+
+  <!-- Parts drawn in front of the body: side fin, pout mouth -->
+  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="364" cy="312" rx="38" ry="22" fill="#FFD23F" stroke-width="16" transform="rotate(-30 364 312)"/>
+    <circle cx="266" cy="302" r="14" fill="#FFE695" stroke-width="10"/>
+  </g>
+
+  <!-- Eyes open: white sclera, dark pupil (looking right), one catch-light -->
+  <g id="eyes_open">
+    <circle cx="214" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="306" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="220" cy="224" r="20" fill="#2B2D42"/>
+    <circle cx="312" cy="224" r="20" fill="#2B2D42"/>
+    <circle cx="212" cy="216" r="8" fill="#FFFFFF"/>
+    <circle cx="304" cy="216" r="8" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed: two happy arcs, same positions -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 182 226 q 32 -26 64 0"/>
+    <path d="M 274 226 q 32 -26 64 0"/>
+  </g>
+</svg>
