@@ -21,7 +21,7 @@ Every feature must serve at least one pillar. A feature that conflicts with a pi
 
 1. **One thumb, instantly readable.** Every action is a drag and a release. The whole state of the game is visible at a glance: the pile, the line, the next piece, the score. No hidden rules, no menus during play, no second hand.
 2. **Merges feel like a splash.** The merge is the reward. Every merge has squash-and-stretch, a particle burst, a sound and a score pop. Bigger merges are bigger events; the blue whale clears the pool and is the loudest moment in the game.
-3. **The water moves, the player answers.** The twist of the game is that the pool is not static: the tide line breathes and (if the Board keeps it) the pool can be tilted. The player plans around rhythm windows instead of only around gravity. The twist must create decisions, not randomness.
+3. **The water moves, the player answers.** The pool is not static: the water itself (a breathing limit line, a pool the player can tilt, or whichever twist survives the M1 playtest) changes the situation, and the player plans around that change instead of only around gravity. The twist must create decisions, not randomness.
 4. **Respect the session.** A game lasts two to five minutes and ends cleanly. The game never shows an ad the player did not ask for, never sells anything, and never punishes a player for not watching.
 
 ## What the game is not

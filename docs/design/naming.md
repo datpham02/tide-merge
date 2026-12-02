@@ -25,7 +25,7 @@ Primary: merge, sea animals, ocean, fish. Secondary: drop, puzzle, aquarium, sea
 
 ## Designer's recommendation
 
-Option 2 (Splash Merge) as the brand, with the title "Splash Merge: Ocean Animals" and a short description such as "Drop and merge sea animals in a one-thumb ocean puzzle. Relax, stack, splash!" (76 characters). It is the easiest to say, fits the art direction, and leaves room in the title if a keyword proves stronger in testing. Option 1 is the safe choice if the Board wants to keep the working title.
+Option 2 (Splash Merge) as the brand, with the title "Splash Merge: Ocean Animals" and a short description such as "Drop and merge sea animals in a one-thumb ocean puzzle. Relax, stack, splash!" (77 characters). It is the easiest to say, fits the art direction, and leaves room in the title if a keyword proves stronger in testing. Option 1 is the safe choice if the Board wants to keep the working title.
 
 ## What to check before the Board decides (producer)
 
