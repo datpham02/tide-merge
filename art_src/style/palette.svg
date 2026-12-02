@@ -1,63 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — palette swatches. Source of truth is docs/art/style-sheet.md; keep both in sync.
-  Each species swatch: base colour (large), highlight tone (small square), outlined like a creature.
+  Tide Merge — palette swatches v3. Source of truth is docs/art/style-sheet.md; keep both in sync.
+  Each species: base colour (circle), highlight tone (upper square), shadow tone (lower square).
   Provenance: original, hand-authored SVG. Author: game-artist, SOU-108.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="sans-serif">
-  <rect width="1280" height="760" fill="#FBEFD5"/>
-  <text x="40" y="56" font-size="34" font-weight="bold" fill="#2B2D42">Tide Merge palette (v2, SOU-108)</text>
-  <text x="40" y="90" font-size="20" fill="#2B2D42">Outline #2B2D42 on everything; every base has at least 3:1 contrast against it. Species: base + one highlight tone (base mixed 45 % toward white).</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" font-family="sans-serif">
+  <rect width="1280" height="780" fill="#FBEFD5"/>
+  <text x="40" y="52" font-size="32" font-weight="bold" fill="#2B2D42">Tide Merge palette (v3, SOU-108)</text>
+  <text x="40" y="82" font-size="18" fill="#2B2D42">Outline #2B2D42 on everything; every base has at least 3:1 contrast against it.</text>
+  <text x="40" y="106" font-size="18" fill="#2B2D42">Species: base (circle), highlight (upper square, base mixed 45 % toward white), shadow (lower square, base darkened 20 %).</text>
 
-  <g stroke="#2B2D42" stroke-width="8" font-size="20" fill="#2B2D42">
+  <g stroke="#2B2D42" stroke-width="8" font-size="19" fill="#2B2D42">
     <!-- row 1: species 1-6 -->
-    <g transform="translate(40 120)">
-      <circle cx="80" cy="80" r="70" fill="#9BE564"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#C8F1AA"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">1 plankton</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#9BE564 / #C8F1AA</text>
+    <g transform="translate(40 130)">
+      <circle cx="80" cy="80" r="70" fill="#9BE564"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#C8F1AA"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#7CB750"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">1 plankton</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#9BE564 / #C8F1AA / #7CB750</text>
     </g>
-    <g transform="translate(240 120)">
-      <circle cx="80" cy="80" r="70" fill="#FF8A73"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#FFBFB2"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">2 shrimp</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#FF8A73 / #FFBFB2</text>
+    <g transform="translate(240 130)">
+      <circle cx="80" cy="80" r="70" fill="#FF8A73"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#FFBFB2"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#CC6E5C"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">2 shrimp</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#FF8A73 / #FFBFB2 / #CC6E5C</text>
     </g>
-    <g transform="translate(440 120)">
-      <circle cx="80" cy="80" r="70" fill="#F0533A"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#F7A093"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">3 crab</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#F0533A / #F7A093</text>
+    <g transform="translate(440 130)">
+      <circle cx="80" cy="80" r="70" fill="#F0533A"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#F7A093"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#C0422E"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">3 crab</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#F0533A / #F7A093 / #C0422E</text>
     </g>
-    <g transform="translate(640 120)">
-      <circle cx="80" cy="80" r="70" fill="#FF9F1C"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#FFCA82"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">4 clownfish</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#FF9F1C / #FFCA82</text>
+    <g transform="translate(640 130)">
+      <circle cx="80" cy="80" r="70" fill="#FF9F1C"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#FFCA82"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#CC7F16"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">4 clownfish</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#FF9F1C / #FFCA82 / #CC7F16</text>
     </g>
-    <g transform="translate(840 120)">
-      <circle cx="80" cy="80" r="70" fill="#FFD23F"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#FFE695"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">5 puffer</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#FFD23F / #FFE695</text>
+    <g transform="translate(840 130)">
+      <circle cx="80" cy="80" r="70" fill="#FFD23F"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#FFE695"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#CCA832"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">5 puffer</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#FFD23F / #FFE695 / #CCA832</text>
     </g>
-    <g transform="translate(1040 120)">
-      <circle cx="80" cy="80" r="70" fill="#4CBB6C"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#9DDAAE"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">6 turtle</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#4CBB6C / #9DDAAE</text>
+    <g transform="translate(1040 130)">
+      <circle cx="80" cy="80" r="70" fill="#4CBB6C"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#9DDAAE"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#3D9656"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">6 turtle</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#4CBB6C / #9DDAAE / #3D9656</text>
     </g>
     <!-- row 2: species 7-11 -->
-    <g transform="translate(40 360)">
-      <circle cx="80" cy="80" r="70" fill="#9B5DE5"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#C8A6F1"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">7 octopus</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#9B5DE5 / #C8A6F1</text>
+    <g transform="translate(40 370)">
+      <circle cx="80" cy="80" r="70" fill="#9B5DE5"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#C8A6F1"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#7C4AB7"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">7 octopus</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#9B5DE5 / #C8A6F1 / #7C4AB7</text>
     </g>
-    <g transform="translate(240 360)">
-      <circle cx="80" cy="80" r="70" fill="#86C5F0"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#BCDFF7"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">8 dolphin</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#86C5F0 / #BCDFF7</text>
+    <g transform="translate(240 370)">
+      <circle cx="80" cy="80" r="70" fill="#86C5F0"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#BCDFF7"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#6B9EC0"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">8 dolphin</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#86C5F0 / #BCDFF7 / #6B9EC0</text>
     </g>
-    <g transform="translate(440 360)">
-      <circle cx="80" cy="80" r="70" fill="#8E9AAF"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#C1C7D3"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">9 shark</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#8E9AAF / #C1C7D3</text>
+    <g transform="translate(440 370)">
+      <circle cx="80" cy="80" r="70" fill="#8E9AAF"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#C1C7D3"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#717B8C"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">9 shark</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#8E9AAF / #C1C7D3 / #717B8C</text>
     </g>
-    <g transform="translate(640 360)">
-      <circle cx="80" cy="80" r="70" fill="#6577D8"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#AAB4EA"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">10 whale</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#6577D8 / #AAB4EA</text>
+    <g transform="translate(640 370)">
+      <circle cx="80" cy="80" r="70" fill="#6577D8"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#AAB4EA"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#515FAD"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">10 whale</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#6577D8 / #AAB4EA / #515FAD</text>
     </g>
-    <g transform="translate(840 360)">
-      <circle cx="80" cy="80" r="70" fill="#1E88E5"/><rect x="118" y="22" width="40" height="40" rx="8" fill="#83BEF1"/>
-      <text x="80" y="190" text-anchor="middle" stroke="none">11 blue whale</text><text x="80" y="214" text-anchor="middle" stroke="none" font-size="16">#1E88E5 / #83BEF1</text>
+    <g transform="translate(840 370)">
+      <circle cx="80" cy="80" r="70" fill="#1E88E5"/><rect x="118" y="14" width="40" height="40" rx="8" fill="#83BEF1"/><rect x="118" y="106" width="40" height="40" rx="8" fill="#186DB7"/>
+      <text x="80" y="190" text-anchor="middle" stroke="none">11 blue whale</text><text x="80" y="212" text-anchor="middle" stroke="none" font-size="14">#1E88E5 / #83BEF1 / #186DB7</text>
     </g>
     <!-- neutrals, water, UI -->
-    <g transform="translate(40 600)" stroke-width="4">
+    <g transform="translate(40 620)" stroke-width="4">
       <rect x="0" y="0" width="90" height="70" rx="12" fill="#2B2D42"/><text x="45" y="100" text-anchor="middle" stroke="none" font-size="15">outline / pupil</text><text x="45" y="120" text-anchor="middle" stroke="none" font-size="13">#2B2D42</text>
       <rect x="110" y="0" width="90" height="70" rx="12" fill="#FFFFFF"/><text x="155" y="100" text-anchor="middle" stroke="none" font-size="15">eye white</text><text x="155" y="120" text-anchor="middle" stroke="none" font-size="13">#FFFFFF</text>
       <rect x="220" y="0" width="90" height="70" rx="12" fill="#7EE0DB"/><text x="265" y="100" text-anchor="middle" stroke="none" font-size="15">water top</text><text x="265" y="120" text-anchor="middle" stroke="none" font-size="13">#7EE0DB</text>
