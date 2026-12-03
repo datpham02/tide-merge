@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: new_best (badge, no text). 128x128, transparent, glyph #2B2D42.
+     Award rosette: five-point star (outer r 40, inner r 17, centre (64,54), points rounded by an 8-unit
+     round-joined stroke) over two ribbon tails. The "New best" wording is set by the UI next to it.
+     Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 46 80 L 36 116 L 50 108 L 60 118 L 58 86 Z"/>
+    <path d="M 82 80 L 92 116 L 78 108 L 68 118 L 70 86 Z"/>
+  </g>
+  <path d="M 64 14 L 74 40.25 L 102.04 41.64 L 80.17 59.25 L 87.51 86.36 L 64 71 L 40.49 86.36 L 47.83 59.25 L 25.96 41.64 L 54 40.25 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"/>
+</svg>

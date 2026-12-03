@@ -1,0 +1,186 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_over/game_over.gd" id="1_over"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/modal_panel.tscn" id="3_modal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/primary_button.tscn" id="4_primary"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/score_display.tscn" id="5_score"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/creature_preview.tscn" id="6_preview"]
+[ext_resource type="Texture2D" path="res://assets/icons/new_best.svg" id="7_best"]
+[ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="8_restart"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/crown.svg" id="9_crown"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="10_star"]
+
+[node name="GameOver" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_over")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.14, 0.34, 0.5)
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 32
+
+[node name="Layout" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Panel" parent="Safe/Layout" instance=ExtResource("3_modal")]
+layout_mode = 2
+title = "Game Over"
+banner_kind = 1
+
+[node name="ScoreCaption" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "SCORE"
+horizontal_alignment = 1
+
+[node name="ScoreRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="StarLeft" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/ScoreRow"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FinalScoreLabel" parent="Safe/Layout/Panel/Card/Margin/Body/ScoreRow" instance=ExtResource("5_score")]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.090196, 0.188235, 0.431373, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_offset_y = 0
+max_text_width = 520.0
+
+[node name="StarRight" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/ScoreRow"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NewBestBadge" type="CenterContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="BadgePanel" type="PanelContainer" parent="Safe/Layout/Panel/Card/Margin/Body/NewBestBadge"]
+layout_mode = 2
+theme_type_variation = &"BadgePanel"
+
+[node name="BadgeRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body/NewBestBadge/BadgePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BadgeIcon" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/NewBestBadge/BadgePanel/BadgeRow"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("7_best")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BadgeText" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/NewBestBadge/BadgePanel/BadgeRow"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "New best!"
+
+[node name="Divider" type="ColorRect" parent="Safe/Layout/Panel/Card/Margin/Body"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+color = Color(0.168627, 0.176471, 0.258824, 0.18)
+
+[node name="BestRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="CrownIcon" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/BestRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BestLabel" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/BestRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Best 0"
+
+[node name="CreatureBox" type="VBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="CreatureCaption" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "LARGEST CREATURE"
+horizontal_alignment = 1
+
+[node name="CreatureView" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox" instance=ExtResource("6_preview")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+plate = true
+
+[node name="CreatureName" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Plankton"
+horizontal_alignment = 1
+
+[node name="PlayGap" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PlayAgainButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("4_primary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 196)
+layout_mode = 2
+text = "Play again"
+icon = ExtResource("8_restart")
+
+[node name="BottomGap" type="Control" parent="Safe/Layout"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 2
+
+[editable path="Safe/Layout/Panel"]

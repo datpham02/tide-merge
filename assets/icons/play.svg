@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: play (resume). 128x128, transparent, glyph #2B2D42 inside the 96x96 live area.
+     Triangle with rounded corners (12-unit round-joined stroke on the fill), optically centred 4 px right.
+     Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 44 30 L 102 64 L 44 98 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="12" stroke-linejoin="round"/>
+</svg>

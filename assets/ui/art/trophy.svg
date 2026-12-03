@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-111 UI art: trophy. 128x128, transparent. Original, hand-authored SVG (UI Designer), #2B2D42 outline language. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g stroke="#2B2D42" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 34 30 C 14 30 14 62 40 64" fill="none"/>
+    <path d="M 94 30 C 114 30 114 62 88 64" fill="none"/>
+    <path d="M 34 20 H 94 V 52 C 94 76 78 84 64 84 C 50 84 34 76 34 52 Z" fill="#FFC531"/>
+    <rect x="56" y="84" width="16" height="16" fill="#D98A0C"/>
+    <rect x="38" y="100" width="52" height="14" rx="5" fill="#FFC531"/>
+  </g>
+  <path d="M 46 30 V 52" stroke="#FFF3D6" stroke-width="7" stroke-linecap="round"/>
+</svg>

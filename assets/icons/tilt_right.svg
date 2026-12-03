@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: tilt_right (large arrow button, Buttons mode). 128x128, transparent, glyph #2B2D42.
+     Mirror of tilt_left. Drawn opaque; the engine sets the button alpha.
+     Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 20 64 H 98 M 68 34 L 98 64 L 68 94" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

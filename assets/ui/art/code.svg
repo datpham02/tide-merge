@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-111 UI art: code brackets (Developer section). 128x128, transparent. Original, hand-authored SVG (UI Designer). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 40 36 L 14 64 L 40 92"/><path d="M 88 36 L 114 64 L 88 92"/><path d="M 74 28 L 54 100"/>
+  </g>
+</svg>

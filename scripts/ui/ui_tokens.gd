@@ -1,0 +1,95 @@
+class_name UiTokens
+extends RefCounted
+## Design tokens of the M1 UI (SOU-111, "premium casual cartoon" redesign).
+## Every colour, size, radius and spacing the screens use is named here, and
+## `assets/ui/theme.tres` repeats the same values (a test keeps them in step).
+## No screen or component hard-codes a colour or a size. Pixels are at the
+## 1080 px base width (about 2.6 px per dp on a phone).
+
+# --- Colours -----------------------------------------------------------------
+const OCEAN_CYAN: Color = Color("#6FE3EF")
+const OCEAN_BLUE: Color = Color("#2AA6E0")
+const DEEP_OCEAN: Color = Color("#0E4FA6")
+const DEEP_OCEAN_DARK: Color = Color("#0A2E70")
+const SKY: Color = Color("#8EDBFF")
+const SKY_LIGHT: Color = Color("#D6F4FF")
+const CREAM: Color = Color("#FFF3D6")
+const CREAM_SHADE: Color = Color("#F1DDB0")
+const GOLD: Color = Color("#FFC531")
+const GOLD_LIGHT: Color = Color("#FFE27A")
+const GOLD_DARK: Color = Color("#D98A0C")
+const PURPLE: Color = Color("#7C4FD9")
+const PURPLE_DARK: Color = Color("#5731AE")
+const NAVY: Color = Color("#2B2D42")
+const SCORE_OUTLINE: Color = Color("#17306E")
+const SOFT_GREEN: Color = Color("#4CCB5A")
+const SOFT_GREEN_DARK: Color = Color("#2E9E3C")
+## Light enough that the navy icon glyphs keep a contrast above 4.5:1.
+const BLUE_BUTTON: Color = Color("#7BCBF7")
+const BLUE_BUTTON_DARK: Color = Color("#3C90DB")
+const WOOD: Color = Color("#B9753A")
+const WOOD_DARK: Color = Color("#8B531F")
+const WOOD_LIGHT: Color = Color("#D9974F")
+const SAND: Color = Color("#F3D690")
+const SAND_DARK: Color = Color("#D9B26A")
+const CORAL_PINK: Color = Color("#FF7A8A")
+const CORAL_PURPLE: Color = Color("#A66BE0")
+const SEAWEED: Color = Color("#2FA86B")
+const STARFISH: Color = Color("#FF9A4D")
+const WHITE: Color = Color("#FFFFFF")
+## Switch track when off.
+const GREY_OFF: Color = Color("#B9BDC9")
+## Dim behind a modal: dark ocean blue at about 50 %.
+const DIM: Color = Color(0.03, 0.14, 0.34, 0.5)
+## Soft shadow under panels and buttons.
+const SHADOW: Color = Color(0.168627, 0.176471, 0.258824, 0.35)
+
+# --- Type scale (four sizes) ----------------------------------------------------
+const FONT_DISPLAY: int = 224
+const FONT_TITLE: int = 84
+const FONT_BODY: int = 58
+const FONT_CAPTION: int = 42
+## Button labels (chunky Fredoka, bold): secondary and primary. The theme repeats
+## these; change them here and there, never per button.
+const FONT_BUTTON: int = 84
+const FONT_BUTTON_PRIMARY: int = 96
+
+# --- Lines, corners, shadow ----------------------------------------------------------
+const BORDER: int = 6
+const BORDER_THIN: int = 4
+const OUTLINE_TEXT: int = 14
+const OUTLINE_SCORE: int = 36
+const RADIUS_S: int = 32
+const RADIUS_M: int = 44
+const RADIUS_L: int = 60
+const RADIUS_PILL: int = 999
+const SHADOW_OFFSET_Y: int = 8
+const SHADOW_SOFT_SIZE: int = 28
+const SHADOW_OFFSET_Y_PRESSED: int = 2
+
+# --- Spacing scale ----------------------------------------------------------------
+const SPACE_1: int = 8
+const SPACE_2: int = 16
+const SPACE_3: int = 24
+const SPACE_4: int = 32
+const SPACE_5: int = 48
+
+# --- Sizes ------------------------------------------------------------------------
+## Smallest touch target: 48 dp at 2.75 px per dp.
+const TOUCH_MIN: int = 132
+const BUTTON_HEIGHT: int = 144
+const BUTTON_HEIGHT_PRIMARY: int = 184
+const ICON_BUTTON: int = 136
+const TILT_BUTTON: int = 176
+const ICON_S: int = 56
+const ICON_M: int = 72
+const ICON_L: int = 96
+const BANNER_HEIGHT: int = 170
+const BANNER_OVERLAP: int = 86
+const TOGGLE_TRACK: Vector2 = Vector2(144.0, 80.0)
+## Pause button and Best pill share this height; the Next porthole is a circle.
+const HUD_ROW: int = 136
+const PORTHOLE: int = 208
+## Menu rows (Pause buttons, Settings rows) share one height and one gap.
+const ROW_HEIGHT: int = 140
+const SECTION_GAP: int = 20

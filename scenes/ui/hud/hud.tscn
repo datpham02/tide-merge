@@ -1,0 +1,189 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/icon_button.tscn" id="3_icon_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/creature_preview.tscn" id="4_preview"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/score_display.tscn" id="5_score"]
+[ext_resource type="Texture2D" path="res://assets/icons/pause.svg" id="6_pause"]
+[ext_resource type="Texture2D" path="res://assets/icons/tilt_left.svg" id="7_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/tilt_right.svg" id="8_right"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="9_star"]
+
+[node name="Hud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_hud")
+edge_top = 8
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 32
+
+[node name="Layout" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="HBoxContainer" parent="Safe/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="PauseButton" parent="Safe/Layout/TopBar" instance=ExtResource("3_icon_button")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+icon = ExtResource("6_pause")
+
+[node name="BestPanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 136)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="BestMargin" type="MarginContainer" parent="Safe/Layout/TopBar/BestPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="BestBox" type="VBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 4
+theme_override_constants/separation = -6
+
+[node name="BestRow" type="HBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BestIcon" type="TextureRect" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox/BestRow"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BestCaption" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox/BestRow"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "BEST"
+vertical_alignment = 1
+
+[node name="BestLabel" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Safe/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="NextHolder" type="Control" parent="Safe/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 208)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="NextView" parent="Safe/Layout/TopBar/NextHolder" instance=ExtResource("4_preview")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+porthole = true
+
+[node name="NextTag" type="PanelContainer" parent="Safe/Layout/TopBar/NextHolder"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -52.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="NextCaption" type="Label" parent="Safe/Layout/TopBar/NextHolder/NextTag"]
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "NEXT"
+
+[node name="Fill" type="Control" parent="Safe/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomBar" type="HBoxContainer" parent="Safe/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TiltLeftButton" type="Button" parent="Safe/Layout/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+theme_type_variation = &"TiltButton"
+icon = ExtResource("7_left")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Spacer" type="Control" parent="Safe/Layout/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TiltRightButton" type="Button" parent="Safe/Layout/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+theme_type_variation = &"TiltButton"
+icon = ExtResource("8_right")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ScoreHolder" type="Control" parent="Safe"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ScoreLabel" parent="Safe/ScoreHolder" instance=ExtResource("5_score")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -40.0
+offset_bottom = 300.0
+grow_horizontal = 2
+max_text_width = 440.0

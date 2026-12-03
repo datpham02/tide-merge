@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: recalibrate (tilt zero). 128x128, transparent, glyph #2B2D42 inside the 96x96 live area.
+     Target: ring r 28 (stroke 12), centre dot r 10, four ticks from r 36 to r 50.
+     Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="28" fill="none" stroke="#2B2D42" stroke-width="12"/>
+  <circle cx="64" cy="64" r="10" fill="#2B2D42"/>
+  <path d="M 64 14 V 28 M 64 100 V 114 M 14 64 H 28 M 100 64 H 114" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+</svg>

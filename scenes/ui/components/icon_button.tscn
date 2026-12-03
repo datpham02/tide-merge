@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/gloss_button.gd" id="1_gloss"]
+
+[node name="IconButton" type="Button"]
+custom_minimum_size = Vector2(136, 136)
+theme_type_variation = &"IconButton"
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("1_gloss")
+edge_color = Color(0.235294, 0.564706, 0.858824, 1)
+corner_radius = 32

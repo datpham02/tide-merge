@@ -1,0 +1,85 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause/pause.gd" id="1_pause"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/modal_panel.tscn" id="3_modal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/primary_button.tscn" id="4_primary"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/secondary_button.tscn" id="5_secondary"]
+[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="6_play"]
+[ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="7_restart"]
+[ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="8_settings"]
+[ext_resource type="Texture2D" path="res://assets/icons/recalibrate.svg" id="9_recal"]
+
+[node name="Pause" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_pause")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.14, 0.34, 0.5)
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 32
+
+[node name="Layout" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Panel" parent="Safe/Layout" instance=ExtResource("3_modal")]
+layout_mode = 2
+title = "Paused"
+
+[node name="ResumeButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("4_primary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Resume"
+icon = ExtResource("6_play")
+
+[node name="RestartButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Restart"
+icon = ExtResource("7_restart")
+
+[node name="SettingsButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Settings"
+icon = ExtResource("8_settings")
+
+[node name="RecalibrateButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Recalibrate tilt"
+icon = ExtResource("9_recal")
+
+[node name="BottomGap" type="Control" parent="Safe/Layout"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 2
+
+[editable path="Safe/Layout/Panel"]

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: music_off. 128x128, transparent, glyph #2B2D42 inside the 96x96 live area.
+     The music_on notes behind a diagonal slash (stroke 14). A mask cuts a 6 px transparent gap on each side
+     of the slash through the notes, so the slash never merges with the glyph.
+     Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="slash_gap" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <path d="M 22 22 L 106 106" fill="none" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g mask="url(#slash_gap)">
+    <g fill="#2B2D42">
+      <ellipse cx="38" cy="96" rx="17" ry="12" transform="rotate(-20 38 96)"/>
+      <ellipse cx="86" cy="88" rx="17" ry="12" transform="rotate(-20 86 88)"/>
+      <path d="M 46 22 L 106 12 L 106 30 L 46 40 Z"/>
+    </g>
+    <path d="M 52 92 V 30 M 100 84 V 20" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <path d="M 22 22 L 106 106" fill="none" stroke="#2B2D42" stroke-width="14" stroke-linecap="round"/>
+</svg>

@@ -1,9 +1,18 @@
-[gd_scene load_steps=3 format=3 uid="uid://c3k8wq2nvt0yd"]
+[gd_scene load_steps=5 format=3 uid="uid://c3k8wq2nvt0yd"]
 
 [ext_resource type="Script" uid="uid://di3asuew3suaf" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" uid="uid://b1tidegame02" path="res://scenes/game/game.tscn" id="2_game"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui/ui.tscn" id="3_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/background/background.tscn" id="4_bg"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 
+[node name="Background" parent="." instance=ExtResource("4_bg")]
+
+[node name="Ui" parent="." instance=ExtResource("3_ui")]
+
 [node name="Game" parent="." instance=ExtResource("2_game")]
+
+[node name="HUD" parent="Game" index="1"]
+visible = false
