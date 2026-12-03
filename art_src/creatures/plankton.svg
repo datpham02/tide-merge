@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot, round 2).
+  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot, round 3).
   Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
   Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
   eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
@@ -25,16 +25,35 @@
   Path width at the body outline about 24 (limit 26), 36 cu between the two roots' path edges (24 between
   the painted outlines, limit 24), length beyond the outline about 65 along the centre line (limit 50),
   each tip curls outward (away from the centre line) and down. Gradient deep at the root, base at the tip.
-  Path width about 21 at mid-length (9 cu of visible fill), tapering over the last quarter to the tip
-  (the s16.2 tip exception). Edges are offset cubics, hand-computed from the centre line
-  (226,100) (226,58) (204,46) (176,64) with half widths 12, 13, 16, 0.
+  Path width about 21 at mid-length (9 cu of visible fill), tapering over the last quarter to the tip.
+  Edges are offset cubics, hand-computed from the centre line (226,100) (226,58) (204,46) (181,60.8)
+  with half widths 12, 13, 16, 6.
+  Round 3 (director + Board, line quality of s16.2a): each sprig tip is now a real round end. Two arcs
+  of radius 6.28 on the FILL path (painted radius 12.3, the 12 stroke added) with a node at the very tip
+  (177.5,62.6); the edges meet the cap tangentially, collinear handles at every visible node. Path nodes
+  per sprig: 5 = two hidden roots (end points of the hidden closing edge Z at y 100) + 3 visible
+  (underside end E1, tip T, upper end E2), all three collinear. The old cusp (125 deg handle turn)
+  is gone; the upper edge handle was lowered so the reach stays inside the margin below.
+  Tail: a soft jelly drop, one closed path of 7 nodes (2 hidden roots at (204,392) and (308,392), the Z
+  edge between them is the only straight segment and lies under the body). Visible nodes, all collinear
+  handles: S0 (223.6,409.8) and S0' (288.4,409.8) where the painted edge leaves the body outline
+  tangentially (heading 12 deg, the slope of the body's outer edge there), the neck nodes E (234,427.8)
+  and E' (278,427.8) = inflection from the concave fillet to the convex drop (heading 108 deg), and the
+  tip T (266,465), a slight curl to the right (tip 10 right of the body axis). Fillet: path radius
+  14 (painted outer edge 8), exact circular arcs of 96 deg. Neck path width 44.0 at E (painted 56.0);
+  painted width where the edge leaves the body about 55; widest path width 46.6. Both sides convex
+  below the neck: minimum curvature radius 12.3 (just below the neck, left), tip radius 16 (right of T)
+  and 22.7 (left of T), no run near-straight longer than 12 (hand-computed from the control points).
+  Length beyond the body outer edge (y 420): 45 on the path, 51 painted. Gradient: deep at the root,
+  base at the end, outline 12.
   Measured maximum reach from (256,256), outline included, creature units (hand-sampled to 0.1): hair
-  sprigs 221.8 (outer edge about (197,48) at distance 215.8, + 6 stroke), tail tip 211.2, body outline
-  184.2 (top and upper diagonals), sides 180.3, lower diagonals 166.4, bottom 164. Final (x 0.85): sprigs
-  188.5, gap to the rim inner edge (r 192) 3.5, rule: at least 2. Nothing beyond r 190 final.
+  sprigs 222.5 (upper edge near (184.5,51.6) at distance 216.5, + 6 stroke), tail tip 215.2 (T at
+  distance 209.2, + 6), body outline 184.2 (top and upper diagonals), sides 180.3, lower diagonals
+  166.4, bottom 164. Final (x 0.85): sprigs 189.1, gap to the rim inner edge (r 192) 2.9, rule: at
+  least 2. Nothing beyond r 190 final. Hand-sampled, not measured by a tool.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
   v6 file (flat tones, wavy tail) is in git history; round 1 of v7 (cat-ear leaf tips, small iris) is
-  commit ac77d3a.
+  commit ac77d3a; round 2 (big iris, curled sprigs with cusp tips, wedge tail) is commit 648b13e.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
@@ -103,12 +122,13 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: curled tail and two slim curled hair sprigs, each its own closed shape, outline 12.
-       Sprigs: roots hidden under the body (closing edge at y 100), mirrored about x = 256, tips curl outward. -->
+  <!-- Behind the body: soft jelly-drop tail (filleted join) and two slim curled hair sprigs with round tips,
+       each its own closed shape, outline 12. Roots and closing edges are hidden under the body (sprigs at
+       y 100, tail at y 392); sprigs mirrored about x = 256, tips curl outward. -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 242 396 C 240 428, 256 454, 292 458 C 288 438, 296 418, 300 396 Z" fill="url(#plankton_tail_grad)"/>
-    <path d="M 214 100 C 214.8 64.6, 204.6 62, 176 64 C 203.4 30, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
-    <path d="M 298 100 C 297.2 64.6, 307.4 62, 336 64 C 308.6 30, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
+    <path d="M 204 392 C 207 402, 216.75 408.34, 223.6 409.8 C 231.73 411.53, 236.57 419.92, 234 427.82 C 229.67 441.13, 247 465, 266 465 C 282 465, 282.33 441.13, 278 427.82 C 275.43 419.92, 280.27 411.53, 288.4 409.8 C 295.25 408.34, 305 402, 308 392 Z" fill="url(#plankton_tail_grad)"/>
+    <path d="M 214 100 C 214.8 64.6, 204.6 62, 184.25 65.85 C 181.54 66.36, 178.82 65.05, 177.53 62.61 C 176.25 60.18, 176.68 57.19, 178.63 55.24 C 191.4 42.5, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
+    <path d="M 298 100 C 297.2 64.6, 307.4 62, 327.75 65.85 C 330.46 66.36, 333.18 65.05, 334.47 62.61 C 335.75 60.18, 335.32 57.19, 333.37 55.24 C 320.6 42.5, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
   </g>
 
   <!-- Body: gradient fill, ambient shade and soft highlight clipped to the body, outline last -->

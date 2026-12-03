@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  SOU-115 review sheet: plankton before (v6, flat tones) and after (v7 round 2, premium standard:
-  big-iris eye, slim curled hair sprigs, #FFA3BC blush).
+  SOU-115 review sheet: plankton before (v6, flat tones) and after (v7 round 3, premium standard:
+  big-iris eye, slim curled hair sprigs with round tips, soft jelly-drop tail with filleted join, #FFA3BC blush).
   1280 x 820. Water background #7EE0DB to #2E9FA8 (style sheet s7). Each creature is drawn from the
   committed source: the v6 geometry is copied from git history (SOU-109 / v6 bubble round), the v7
   geometry from art_src/creatures/plankton.svg. Both are shown with the bubble, at 400 px (large
@@ -117,9 +117,9 @@
         <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
       </g>
       <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 242 396 C 240 428, 256 454, 292 458 C 288 438, 296 418, 300 396 Z" fill="url(#plankton_tail_grad)"/>
-        <path d="M 214 100 C 214.8 64.6, 204.6 62, 176 64 C 203.4 30, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
-        <path d="M 298 100 C 297.2 64.6, 307.4 62, 336 64 C 308.6 30, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
+        <path d="M 204 392 C 207 402, 216.75 408.34, 223.6 409.8 C 231.73 411.53, 236.57 419.92, 234 427.82 C 229.67 441.13, 247 465, 266 465 C 282 465, 282.33 441.13, 278 427.82 C 275.43 419.92, 280.27 411.53, 288.4 409.8 C 295.25 408.34, 305 402, 308 392 Z" fill="url(#plankton_tail_grad)"/>
+        <path d="M 214 100 C 214.8 64.6, 204.6 62, 184.25 65.85 C 181.54 66.36, 178.82 65.05, 177.53 62.61 C 176.25 60.18, 176.68 57.19, 178.63 55.24 C 191.4 42.5, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
+        <path d="M 298 100 C 297.2 64.6, 307.4 62, 327.75 65.85 C 330.46 66.36, 333.18 65.05, 334.47 62.61 C 335.75 60.18, 335.32 57.19, 333.37 55.24 C 320.6 42.5, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
       </g>
       <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
         <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="url(#plankton_body_grad)"/>
