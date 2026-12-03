@@ -1,94 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: octopus (size 7 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Round-bodied species (style sheet s2): the head keeps >= 90 % reach at the top and the sides;
-  the lower reach comes from the tentacles, not from a taller head.
-  Body (head): ellipse 344 x 260 centred (256,214), clearly wider than tall. Outline reach: top
-  182 (91 %), sides 185 at y 214 (92 %), upper diagonals 170; the bottom is the tentacle direction.
-  Six tentacles hang and spread from under the head: each an outline stroke 44 under a base
-  stroke 28 (8 units of outline per side), drawn one by one from the outer pair to the inner pair
-  so each inner tentacle lies in front of its neighbour with its own outline; the gaps between
-  neighbouring tentacles are >= 5 units where they are visible, so the silhouette shows six
-  separate arms. Starts are 9-16 units inside the head outline (caps hidden by the head).
-  Tentacle tips (cap included): outer 206, middle 211, inner 210 from the centre (bottom 208).
-  Three tones: base #9B5DE5, highlight #C8A6F1 (gloss ellipse at 10 o'clock), shadow #7C4AB7
-  (bottom crescent on the head through a shifted base fill; outline drawn last).
-  Eyes at (210,222) / (302,222); gloss centre (172,146) is 11 units clear of the left eye ring.
-  Overhang: nothing beyond radius 221 (caps included). Max here: 211 (middle tentacle tips).
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+  Tide Merge - creature: octopus (size 7 of 11), style v7 premium character standard (SOU-116, batch B).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: head wider than tall (exact ellipse 344 x 260 centred (256,214)), six thick tentacles
+  hanging and spreading below, base #9B5DE5, size-7 role.
+  Outline #2B2D42: head 16 (13.6 final), tentacles 12 of outline per side (outline stroke 46 under a
+  base stroke 22, round caps: tip radius 23 with the outline, 11 on the fill), eye rings 10, mouth 10.
+  Tentacles (details_back): six cubic strokes, drawn from the outer pair inwards so each inner arm lies
+  in front of its neighbour with its own outline. Every arm ends with its tip turned up a little (the
+  last handle lies below the end point: the dreamy curl of s16.9). Roots are 21 to 27 cu inside the
+  head outline (ellipse value 0.63 to 0.70), so the start caps stay hidden. Where an arm leaves the head
+  its edges meet the head outline (listed exception: stroke-built limbs, as the crab's legs).
+    T1 M 160 290 C 90 318, 80 384, 108 378      T6 M 352 290 C 422 318, 432 384, 404 378
+    T2 M 200 312 C 158 360, 150 428, 178 422    T5 M 312 312 C 354 360, 362 428, 334 422
+    T3 M 238 316 C 222 380, 206 452, 230 446    T4 M 274 316 C 290 380, 306 452, 282 446
+  Gradients (s16.5, octopus row): head linear light #B98EED 0, base #9B5DE5 0.42, deep #7C4AB7 1;
+  ambient shade radial #6D41A0 to 55 % clipped to the head; one soft white highlight (187,146) rx 55
+  ry 23 rot -35 (core 9.5 cu from the left eye ring). Tentacle fill: base colour (a flat stroke; a
+  gradient stroke is not used because it is unverified in the export tool).
+  Eyes: standard s16.3 eye (ring 100 across), centres (199,222) and (313,222), 114 apart; rings 60+ cu
+  inside the head outline. Mouth: small smile M 242 304 q 14 10 28 0, stroke 10, 27 cu below the rings.
+  Blush #FF7E9D at 80 % (clever and dreamy), rx 26 ry 15 at (152,284) and (360,284) (47 outward,
+  62 below each eye), inside the head (ellipse value 0.66), 10+ cu from the rings.
+  Line-quality self-check (s16.2a item 6): head: ellipse. Tentacles: one cubic each (2 nodes, both
+  hidden start / round-cap end), no straight segment, tip = round cap r 23. Exceptions: arm roots
+  meeting the head outline (listed above). No corner anywhere.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): T1 / T6 tip (108,378)
+  191.8 + 23 = 214.8 and T3 / T4 tip (230,446) 191.8 + 23 = 214.8 (max; final 182.6, 9.4 inside the rim
+  inner edge r 192); T2 / T5 206.4; head top (256,84) 172 + 8 = 180, head sides 172 + 8 = 180 (at y 214,
+  185 from the collider centre). Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, quadratic arms without curl) is in git history (SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
-  <!-- Behind the head: six tentacles, outer pair first, inner pair last -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, tentacle tips included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 211 gives 179.4, gap to the rim 12.6 (rule: at least 2). Head sides 185
-       give 157.3 (79 %), tentacle tips 211 give 179.4 (90 %). Outline 16 gives 13.6. bubble_back, bubble_front
-       and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <defs>
+    <clipPath id="octopus_body_clip">
+      <ellipse cx="256" cy="214" rx="172" ry="130"/>
+    </clipPath>
+    <linearGradient id="octopus_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#B98EED"/>
+      <stop offset="0.42" stop-color="#9B5DE5"/>
+      <stop offset="1" stop-color="#7C4AB7"/>
+    </linearGradient>
+    <radialGradient id="octopus_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#6D41A0" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#6D41A0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6D41A0" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="octopus_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="octopus_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7E9D" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FF7E9D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="octopus_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="octopus_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="octopus_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="octopus_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
+  <!-- Behind the head: six curling tentacles, outer pair first, inner pair last (outline 46 under base 22) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 150 300 q -60 30 -30 80" stroke="#2B2D42" stroke-width="44"/>
-    <path d="M 150 300 q -60 30 -30 80" stroke="#9B5DE5" stroke-width="28"/>
-    <path d="M 362 300 q 60 30 30 80" stroke="#2B2D42" stroke-width="44"/>
-    <path d="M 362 300 q 60 30 30 80" stroke="#9B5DE5" stroke-width="28"/>
-    <path d="M 196 324 q -36 40 -26 100" stroke="#2B2D42" stroke-width="44"/>
-    <path d="M 196 324 q -36 40 -26 100" stroke="#9B5DE5" stroke-width="28"/>
-    <path d="M 316 324 q 36 40 26 100" stroke="#2B2D42" stroke-width="44"/>
-    <path d="M 316 324 q 36 40 26 100" stroke="#9B5DE5" stroke-width="28"/>
-    <path d="M 236 334 q -12 50 -8 108" stroke="#2B2D42" stroke-width="44"/>
-    <path d="M 236 334 q -12 50 -8 108" stroke="#9B5DE5" stroke-width="28"/>
-    <path d="M 276 334 q 12 50 8 108" stroke="#2B2D42" stroke-width="44"/>
-    <path d="M 276 334 q 12 50 8 108" stroke="#9B5DE5" stroke-width="28"/>
+    <path d="M 160 290 C 90 318, 80 384, 108 378" stroke="#2B2D42" stroke-width="46"/>
+    <path d="M 160 290 C 90 318, 80 384, 108 378" stroke="#9B5DE5" stroke-width="22"/>
+    <path d="M 352 290 C 422 318, 432 384, 404 378" stroke="#2B2D42" stroke-width="46"/>
+    <path d="M 352 290 C 422 318, 432 384, 404 378" stroke="#9B5DE5" stroke-width="22"/>
+    <path d="M 200 312 C 158 360, 150 428, 178 422" stroke="#2B2D42" stroke-width="46"/>
+    <path d="M 200 312 C 158 360, 150 428, 178 422" stroke="#9B5DE5" stroke-width="22"/>
+    <path d="M 312 312 C 354 360, 362 428, 334 422" stroke="#2B2D42" stroke-width="46"/>
+    <path d="M 312 312 C 354 360, 362 428, 334 422" stroke="#9B5DE5" stroke-width="22"/>
+    <path d="M 238 316 C 222 380, 206 452, 230 446" stroke="#2B2D42" stroke-width="46"/>
+    <path d="M 238 316 C 222 380, 206 452, 230 446" stroke="#9B5DE5" stroke-width="22"/>
+    <path d="M 274 316 C 290 380, 306 452, 282 446" stroke="#2B2D42" stroke-width="46"/>
+    <path d="M 274 316 C 290 380, 306 452, 282 446" stroke="#9B5DE5" stroke-width="22"/>
   </g>
 
-  <!-- Body (head): shadow fill, base fill shifted up (bottom crescent stays shadow), gloss, outline last -->
+  <!-- Body (head): gradient fill, ambient shade and soft highlight clipped to the ellipse, outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <ellipse cx="256" cy="214" rx="172" ry="130" fill="#7C4AB7"/>
-    <ellipse cx="256" cy="206" rx="164" ry="122" fill="#9B5DE5"/>
-    <ellipse cx="172" cy="146" rx="46" ry="26" fill="#C8A6F1" transform="rotate(-30 172 146)"/>
+    <ellipse cx="256" cy="214" rx="172" ry="130" fill="url(#octopus_body_grad)"/>
+    <g clip-path="url(#octopus_body_clip)">
+      <rect x="84" y="84" width="344" height="260" fill="url(#octopus_ao)"/>
+      <ellipse cx="187" cy="146" rx="55" ry="23" fill="url(#octopus_highlight)" transform="rotate(-35 187 146)"/>
+    </g>
     <ellipse cx="256" cy="214" rx="172" ry="130" fill="none" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
-  <!-- In front: mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-linecap="round">
-    <path d="M 244 296 q 12 10 24 0" stroke-width="8"/>
+  <!-- In front: blush and the small smile -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <ellipse cx="152" cy="284" rx="26" ry="15" fill="url(#octopus_blush)"/>
+    <ellipse cx="360" cy="284" rx="26" ry="15" fill="url(#octopus_blush)"/>
+    <path d="M 242 304 q 14 10 28 0" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), standard size -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="210" cy="222" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="302" cy="222" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="216" cy="226" r="20" fill="#2B2D42"/>
-    <circle cx="308" cy="226" r="20" fill="#2B2D42"/>
-    <circle cx="208" cy="218" r="8" fill="#FFFFFF"/>
-    <circle cx="300" cy="218" r="8" fill="#FFFFFF"/>
-    <circle cx="223" cy="233" r="4" fill="#FFFFFF"/>
-    <circle cx="315" cy="233" r="4" fill="#FFFFFF"/>
+    <g transform="translate(199 222)">
+      <circle r="45" fill="url(#octopus_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#octopus_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#octopus_lid_shine)" clip-path="url(#octopus_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(313 222)">
+      <circle r="45" fill="url(#octopus_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#octopus_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#octopus_lid_shine)" clip-path="url(#octopus_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 178 228 q 32 -26 64 0"/>
-    <path d="M 270 228 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <path d="M 163 230 q 36 -32 72 0"/>
+    <path d="M 277 230 q 36 -32 72 0"/>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>

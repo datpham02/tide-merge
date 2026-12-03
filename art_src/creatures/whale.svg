@@ -1,100 +1,173 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: whale (size 10 of 11), style v5 (SOU-109: lower-right kink smoothed)
-  v5: at the lower-right node (386,386) the two handles are now collinear ((358,420) and (414,352),
-  both on the direction (28,-34)); before, the tangents differed by 14 deg. The node itself, the
-  collider rule and every other coordinate are unchanged (outline at that node: 192 from the centre).
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Body: big round blob that reaches the collider: nose outline at x 456 (r 200), bottom outline
-  at y 454 (r 198), all four diagonals >= 181 (outline >= 189, i.e. >= 94 %); the top is kept at
-  y 100 (outline 92) so the spout fits inside the overhang limit; the left tapers to a tail root
-  at (92,244) where the fluke attaches behind. Three tones: base #6577D8, highlight #AAB4EA
-  (gloss ellipse + belly, clipped to the body), shadow #515FAD (bottom band, clipped).
-  Flipper: closed leaf fin on the lower-left (x 168-252), smile on the right (x 300-416).
-  Gloss ellipse at (198,178): 3 units clear of the left eye ring.
-  Overhang: nothing beyond radius 221 (outline included). Max here: 218 (spout drops, fluke).
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+  Tide Merge - creature: whale (size 10 of 11), style v7 premium character standard (SOU-116, batch B).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: big round blob body reaching the collider at the nose, bottom and diagonals, flat crown
+  for the spout, tapering to the tail root on the left; fluke behind, leaf flipper on the lower left,
+  wide smile, three spout drops, lighter belly with two groove bands, base #6577D8, size-10 role.
+  Body: the v5 closed cubic path, 8 nodes, now collinear at every node (the s14 open item: the upper-left
+  node (128,128) had a 23 deg tangent break; its handles are now (151.1,108.8) and (111.1,142.1) on the
+  direction (-0.77,0.64); (384,128) handles (424,150) / (350,109.3); (92,244) handles (96,200) / (87,300);
+  (124,388) handles (100,350) / (150,429); the other four were already collinear).
+  Outline #2B2D42: body 16 (13.6 final), flipper 16 (big part), flukes 12, spout drops 10, mouth and
+  grooves 10, eye rings 10.
+  Flukes (details_back): ellipses rx 38 ry 22 rot 60 at (80,210) and rx 40 ry 22 rot -55 at (80,286),
+  merged (outline pass 12, fill pass); roots 20+ cu inside the tail root; the notch between the lobes
+  is the fluke's own fork (listed exception). Flipper (details, in front, own outline 16): ellipse
+  rx 44 ry 22 rot -25 at (210,340). Spout (details): three white drops r 12, 9, 7 with 10-cu outlines
+  at (294,72), (322,62), (268,50), 4+ cu above the crown outline, none touching.
+  Gradients (s16.5, whale row): body linear light #93A0E4 0, base #6577D8 0.42, deep #515FAD 1 (the
+  flipper on its own box); belly ellipse (300,390) rx 175 ry 64 vertical highlight #AAB4EA to light
+  #93A0E4, clipped, with two base-tone groove lines (10 cu) on it; ambient shade radial #475397 to
+  55 % clipped; one soft white highlight (195,183) rx 58 ry 31 rot -35 (core 8.7 cu from the left ring).
+  Flukes: deep at the root to base at the tip.
+  Eyes: standard s16.3 eye (ring 100 across), centres (268,224) and (382,224), 114 apart; the right
+  ring is 5 cu inside the nose front (outline inner edge x 437 at y 224) and 4 cu inside the
+  upper-right outline at its diagonal. Mouth: broad calm smile M 300 304 q 56 34 112 -4 (wide form),
+  stroke 10, 30 cu below the rings (the warm gentle giant). Blush #FF9DB5 at 65 % (cool blue), rx 26
+  ry 15 at (221,286) and (420,290), clipped to the body, 12+ cu from the rings and 4 from the flipper.
+  Line-quality self-check (s16.2a item 6): body 8 nodes, all collinear (listed above). Flukes,
+  flipper, spout drops: ellipses and circles. Exceptions: fluke fork and fluke-to-body joins (listed).
+  No corner anywhere.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): spout drop (268,50)
+  206.3 + 7 + 5 = 218.3 (max; final 185.6, 6.4 inside the rim inner edge r 192); fluke lobes 216
+  (v6 geometry, 218 with the old 16 outline, now 12); nose (448,262) 192 + 8 = 200; bottom (262,446)
+  190 + 8 = 198. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, cubic leaf flipper with corner tips) is in git history (SOU-108 / SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="whale_body_clip">
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z"/>
+    </clipPath>
+    <linearGradient id="whale_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#93A0E4"/>
+      <stop offset="0.42" stop-color="#6577D8"/>
+      <stop offset="1" stop-color="#515FAD"/>
+    </linearGradient>
+    <linearGradient id="whale_belly_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#AAB4EA"/>
+      <stop offset="1" stop-color="#93A0E4"/>
+    </linearGradient>
+    <linearGradient id="whale_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#515FAD"/>
+      <stop offset="1" stop-color="#6577D8"/>
+    </linearGradient>
+    <radialGradient id="whale_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#475397" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#475397" stop-opacity="0"/>
+      <stop offset="1" stop-color="#475397" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="whale_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="whale_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF9DB5" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#FF9DB5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="whale_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="whale_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="whale_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="whale_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
     </clipPath>
   </defs>
 
-  <!-- Behind the body: tail fluke as one merged shape (outline pass, then fill pass) -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, fins and spout included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 218 gives 185.3, gap to the rim 6.7 (rule: at least 2). Outline 16 gives 13.6.
-       bubble_back, bubble_front and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
+  <!-- Behind the body: tail fluke as one merged shape (outline pass 12, then fill pass) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12" stroke-linejoin="round">
       <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
       <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
     </g>
-    <g fill="#6577D8">
+    <g fill="url(#whale_tail_grad)">
       <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
       <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
     </g>
   </g>
 
-  <!-- Body: base fill, belly + shadow + grooves clipped to the body, gloss, outline last -->
+  <!-- Body: gradient fill; belly + grooves, shade and highlight clipped to the body; outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="#6577D8"/>
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="url(#whale_body_grad)"/>
     <g clip-path="url(#whale_body_clip)">
-      <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/>
-      <ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
-      <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="300" cy="390" rx="175" ry="64" fill="url(#whale_belly_grad)"/>
+      <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="10" stroke-linecap="round"/>
+      <rect x="87" y="100" width="361" height="346" fill="url(#whale_ao)"/>
+      <ellipse cx="195" cy="183" rx="58" ry="31" fill="url(#whale_highlight)" transform="rotate(-35 195 183)"/>
     </g>
-    <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
-    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: spout drops (4 units above the body outline, not touching each other), leaf flipper, smile -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/>
-    <circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke-width="8"/>
-    <circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke-width="8"/>
-    <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" fill="#6577D8" stroke-width="16"/>
-    <path d="M 300 290 q 60 36 116 -4" fill="none" stroke-width="8"/>
+  <!-- In front: spout drops, leaf flipper (own outline 16), blush (clipped to the body), broad smile -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10"/>
+    <circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10"/>
+    <circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10"/>
+    <ellipse cx="210" cy="340" rx="44" ry="22" fill="url(#whale_body_grad)" stroke="#2B2D42" stroke-width="16" transform="rotate(-25 210 340)"/>
+    <g clip-path="url(#whale_body_clip)">
+      <ellipse cx="221" cy="286" rx="26" ry="15" fill="url(#whale_blush)"/>
+      <ellipse cx="420" cy="290" rx="26" ry="15" fill="url(#whale_blush)"/>
+    </g>
+    <path d="M 300 304 q 56 34 112 -4" fill="none" stroke="#2B2D42" stroke-width="10"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights), on the head (right) -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), standard size, on the head (right) -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="286" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="378" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="292" cy="214" r="20" fill="#2B2D42"/>
-    <circle cx="384" cy="214" r="20" fill="#2B2D42"/>
-    <circle cx="284" cy="206" r="8" fill="#FFFFFF"/>
-    <circle cx="376" cy="206" r="8" fill="#FFFFFF"/>
-    <circle cx="299" cy="221" r="4" fill="#FFFFFF"/>
-    <circle cx="391" cy="221" r="4" fill="#FFFFFF"/>
+    <g transform="translate(268 224)">
+      <circle r="45" fill="url(#whale_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#whale_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#whale_lid_shine)" clip-path="url(#whale_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(382 224)">
+      <circle r="45" fill="url(#whale_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#whale_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#whale_lid_shine)" clip-path="url(#whale_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 254 216 q 32 -26 64 0"/>
-    <path d="M 346 216 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <path d="M 232 232 q 36 -32 72 0"/>
+    <path d="M 346 232 q 36 -32 72 0"/>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>

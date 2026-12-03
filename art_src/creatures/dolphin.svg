@@ -1,111 +1,195 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: dolphin (size 8 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Long-bodied species (style sheet s2): the body spans the collider along its long axis (beak tip
-  to tail stalk, tilted about 12 deg); the empty space above and below is wanted.
-  Body: slim arched body, one closed cubic path with collinear handles at every node: the back
-  rises from the tail stalk (104,284) in one arch to a crest at (290,164) over the head, the
-  head front is rounded (386,236), the chin (356,306) runs into a gently convex belly down to the
-  stalk (cap x 84-104, y 284-326, 42 tall).
-  Long-axis reach (outline outer edge): beak tip 205 (the nose; feature, within 221), head front
-  at the beak root 138, tail stalk 188 (94 %); flukes to 217.
-  Body height: 142 at the head (71 % of r, path 164-306, sized so the standard eye pair fits),
-  107 at mid-body (x 168, 54 %), 42 at the stalk; crest 100 (50 %), belly 85 (43 %).
-  Signature parts: long narrow beak (behind the head: root 16-20 units inside the head so its
-  outline is hidden, the beak emerges from the unbroken head outline; 48 path units thick at the
-  root tapering to the tip), falcate dorsal fin (behind), two fluke lobes as one merged shape
-  (behind), pectoral fin hanging below the belly (behind: root 20 units inside the body, only
-  the tip emerges under the belly outline), mouth line inside the beak (in front); lighter belly.
-  Three tones: base #86C5F0, highlight #BCDFF7 (gloss + belly, clipped), shadow #6B9EC0 (bottom
-  band, clipped). Eyes at (238,234) / (330,234): left ring 4.5 units inside the sloping back,
-  right ring 4 inside the head front, 7 under the crest; gloss (168,240) 7 units clear of the
-  left ring and 6 inside the back; belly top 294 is 16 below the rings; mouth (392-420, y 284-287)
-  stays >= 3 inside the beak outline.
-  Overhang: nothing beyond radius 221 (outline included). Max here: 217 (lower fluke lobe);
-  upper lobe 207, beak 205, pectoral 154, dorsal apex 154.
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+  Tide Merge - creature: dolphin (size 8 of 11), style v7 premium character standard (SOU-116, batch B).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+  Board decision 2026-12-03: the dolphin stays (not the swordfish of the reference image).
+
+  Identity kept: slim arched body (one closed cubic path, v5.1 shape; the chin node (356,306) now has
+  collinear handles (290,306), a 7 deg kink fixed), long narrow beak behind the head, falcate dorsal fin
+  behind, two fluke lobes behind, pectoral fin hanging below the belly, lighter belly, base #86C5F0.
+  Outline #2B2D42: body 16 (13.6 final), beak 12, dorsal fin 12, flukes 12, pectoral 12 (small parts),
+  mouth 10, eye rings 10.
+  Beak (details_back): one closed path, 4 nodes: hidden roots (364,252) and (364,290) (22 cu inside
+  the head front, under the head), a convex upper edge M 364 252 C 400 254, 428.2 274.4, 444.2 286.4,
+  a round tip = exact arc r 7 about (440,292) from -53.1 to 84.3 deg (the edge headings at the two
+  joins: (0.8,0.6) and (-0.995,0.1) equal the circle tangents there), lower edge C 420.8 301, 392 300,
+  364 290. Painted beak 27 cu thick at the head front, round tip r 7 on the fill path.
+  Dorsal fin (details_back), sweeping back toward the tail: one closed path, 8 nodes, with two exact
+  fillet arcs r 14 (painted 8) where its edges leave the back outline tangentially, and a round tip
+  arc r 8: hidden root (292,168); landing L2 (275.2,164.7) on the back (heading 170.7 deg); fillet to
+  E2 (259.4,154.5) heading 255 deg; convex leading edge C 252.1 127.5, 241.5 105.5, 218.6 89.4
+  (arrives heading 215 deg); tip arc r 8 about (214,96) to (207.1,100) (leaves heading 60 deg);
+  scooped trailing edge C 218.1 119.1, 225 152.8, 221.2 174.5 (arrives heading 100 deg); fillet r 14
+  about (207.4,172.1) to the landing L1 (214.8,184) (heading 148 deg = the back's tangent); hidden
+  root (196,200); closing edge under the body.
+  Flukes (details_back): ellipses rx 36 ry 20 rot 55 at (80,274) and rx 34 ry 20 rot -45 at (92,326),
+  merged (outline pass 12, fill pass); the fork between them is the fluke's own notch (listed
+  exception). Pectoral (details_back): ellipse rx 44 ry 24 rot 70 at (292,340), root 19 cu above the
+  belly outline, only the lower half shows under the belly.
+  Gradients (s16.5, dolphin row): body linear light #AAD6F5 0, base #86C5F0 0.42, deep #6B9EC0 1;
+  belly ellipse (300,320) rx 120 ry 30 vertical highlight #BCDFF7 to light #AAD6F5, clipped; ambient
+  shade radial #5E8AA8 to 55 % clipped to the body; one soft white highlight (160,254) rx 36 ry 14
+  rot -30 on the flank (the back is too narrow for the 30 % / 24 % spot; core 4 cu from the ring).
+  Beak, fin, flukes, pectoral: deep at the root to base at the tip.
+  Eyes: s16.3 construction scaled 0.90 (slim head, 142 cu tall, allowed by s16.3), ring 90 across,
+  centres (227.4,240) and (330,240), 102.6 apart: left ring 3 cu inside the sloping back at its
+  upper-left diagonal, right ring 3 cu inside the head front (386 - 8 - 45 = 333 >= 330), 16 above the
+  chin. Mouth: smile line along the beak M 392 282 q 16 8 32 2, stroke 10, at least 3 cu inside the
+  beak outline, 52 cu from the right ring (rule 25). Blush #FF9DB5 at 55 % (cool blue), rx 26 ry 15 at
+  (185.4,296) and (372,296) (42 outward, 56 below with the 0.9 eye), clipped to the body, 25 cu from
+  the ring edges.
+  Line-quality self-check (s16.2a item 6): body 5 nodes, all collinear (checked: (290,164) horizontal,
+  (386,236) vertical, (356,306) horizontal (fixed), (100,326) (-0.996,-0.085) both sides, (104,284)
+  (24,-16) both sides). Beak 4 nodes: 2 hidden corners (exception a), 2 edge-to-arc joins collinear,
+  tip radius 7. Dorsal fin 8 nodes: 2 hidden corners (exception a); L2, E2, S, L1 are fillet-arc
+  tangent points (collinear by construction, fillet radius 14 path / 8 painted); the two tip-arc joins
+  collinear (headings 215 and 60 deg); tip radius 8; the trailing edge has one mild inflection (it is
+  scooped near the tip and straightens toward the fillet). Flukes, pectoral: ellipses. Exceptions:
+  fluke fork and fluke-to-stalk joins (listed). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed; fluke geometry unchanged
+  from v6 where the review measured 219 with the 16 outline): lower fluke lobe 211 + 6 = 217 (max;
+  final 184.5, 7.5 inside the rim inner edge r 192); beak tip 187.5 + 7 + 6 = 200.5; dorsal tip (214,88)
+  173.2 + 6 = 179.2; tail stalk (80,305) 181 + 8 = 189. Nothing beyond r 190 final. Hand-computed.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, quadratic beak and fins with corner tips) is in git history (SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="dolphin_body_clip">
-      <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z"/>
+      <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 306, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z"/>
+    </clipPath>
+    <linearGradient id="dolphin_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#AAD6F5"/>
+      <stop offset="0.42" stop-color="#86C5F0"/>
+      <stop offset="1" stop-color="#6B9EC0"/>
+    </linearGradient>
+    <linearGradient id="dolphin_belly_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BCDFF7"/>
+      <stop offset="1" stop-color="#AAD6F5"/>
+    </linearGradient>
+    <linearGradient id="dolphin_beak_grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6B9EC0"/>
+      <stop offset="1" stop-color="#86C5F0"/>
+    </linearGradient>
+    <linearGradient id="dolphin_fin_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#6B9EC0"/>
+      <stop offset="1" stop-color="#86C5F0"/>
+    </linearGradient>
+    <linearGradient id="dolphin_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#6B9EC0"/>
+      <stop offset="1" stop-color="#86C5F0"/>
+    </linearGradient>
+    <radialGradient id="dolphin_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#5E8AA8" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#5E8AA8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5E8AA8" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="dolphin_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dolphin_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF9DB5" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FF9DB5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dolphin_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="dolphin_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="dolphin_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="dolphin_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
     </clipPath>
   </defs>
 
-  <!-- Behind the body: beak, falcate dorsal fin, flukes (two lobes as one merged shape), pectoral fin -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, beak and flukes included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 219 (lower fluke lobe, as measured in the v5.1 review; the v5.1 header says
-       217) gives 186.2, gap to the rim 5.8 (rule: at least 2). Long axis: beak tip 205 gives 174.3, flukes 219 give
-       186.2, so the creature spans 90 % of the bubble diameter. Outline 16 gives 13.6. bubble_back, bubble_front
-       and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round">
-    <path d="M 366 258 Q 426 256 450 292 Q 420 314 362 290 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
-    <path d="M 226 214 Q 256 100 326 128 Q 296 150 290 190 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
+  <!-- Behind the body: beak (round tip), falcate dorsal fin (fillets + round tip), flukes (merged), pectoral -->
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 364 252 C 400 254, 428.2 274.4, 444.2 286.4 A 7 7 0 0 1 440.7 299 C 420.8 301, 392 300, 364 290 Z" fill="url(#dolphin_beak_grad)" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 292 168 L 275.2 164.7 A 14 14 0 0 1 259.4 154.5 C 252.1 127.5, 241.5 105.5, 218.6 89.4 A 8 8 0 0 0 207.1 100 C 218.1 119.1, 225 152.8, 221.2 174.5 A 14 14 0 0 1 214.8 184 L 196 200 Z" fill="url(#dolphin_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12">
       <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
       <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
     </g>
-    <g fill="#86C5F0">
+    <g fill="url(#dolphin_tail_grad)">
       <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
       <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
     </g>
-    <path d="M 262 292 Q 248 366 280 392 Q 318 366 322 296 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
+    <ellipse cx="292" cy="340" rx="44" ry="24" fill="url(#dolphin_fin_grad)" stroke="#2B2D42" stroke-width="12" transform="rotate(70 292 340)"/>
   </g>
 
-  <!-- Body: base fill, belly + shadow clipped to the body, gloss, outline last -->
+  <!-- Body: gradient fill; belly, shade and highlight clipped to the body; outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="#86C5F0"/>
+    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 306, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="url(#dolphin_body_grad)"/>
     <g clip-path="url(#dolphin_body_clip)">
-      <ellipse cx="300" cy="330" rx="140" ry="36" fill="#BCDFF7"/>
-      <ellipse cx="240" cy="330" rx="180" ry="22" fill="#6B9EC0"/>
+      <ellipse cx="300" cy="320" rx="120" ry="30" fill="url(#dolphin_belly_grad)"/>
+      <rect x="75" y="164" width="311" height="168" fill="url(#dolphin_ao)"/>
+      <ellipse cx="160" cy="254" rx="36" ry="14" fill="url(#dolphin_highlight)" transform="rotate(-30 160 254)"/>
     </g>
-    <ellipse cx="168" cy="240" rx="24" ry="10" fill="#BCDFF7" transform="rotate(-35 168 240)"/>
-    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 306, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: mouth line inside the beak -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M 392 284 q 14 6 28 3" fill="none" stroke-width="8"/>
+  <!-- In front: blush (clipped to the body) and the smile line along the beak -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#dolphin_body_clip)">
+      <ellipse cx="185.4" cy="296" rx="26" ry="15" fill="url(#dolphin_blush)"/>
+      <ellipse cx="372" cy="296" rx="26" ry="15" fill="url(#dolphin_blush)"/>
+    </g>
+    <path d="M 392 282 q 16 8 32 2" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights), on the head under the crest -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), whole eye scaled 0.90 (slim head) -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="238" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="330" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="244" cy="238" r="20" fill="#2B2D42"/>
-    <circle cx="336" cy="238" r="20" fill="#2B2D42"/>
-    <circle cx="236" cy="230" r="8" fill="#FFFFFF"/>
-    <circle cx="328" cy="230" r="8" fill="#FFFFFF"/>
-    <circle cx="251" cy="245" r="4" fill="#FFFFFF"/>
-    <circle cx="343" cy="245" r="4" fill="#FFFFFF"/>
+    <g transform="translate(227.4 240) scale(0.9)">
+      <circle r="45" fill="url(#dolphin_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#dolphin_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#dolphin_lid_shine)" clip-path="url(#dolphin_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(330 240) scale(0.9)">
+      <circle r="45" fill="url(#dolphin_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#dolphin_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#dolphin_lid_shine)" clip-path="url(#dolphin_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 206 240 q 32 -26 64 0"/>
-    <path d="M 298 240 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs scaled 0.90 with the eye (M cx-36 cy+8 q 36 -32 72 0, stroke 12) -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <g transform="translate(227.4 240) scale(0.9)"><path d="M -36 8 q 36 -32 72 0"/></g>
+    <g transform="translate(330 240) scale(0.9)"><path d="M -36 8 q 36 -32 72 0"/></g>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>
