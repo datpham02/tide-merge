@@ -44,6 +44,7 @@ Run all commands from the repository root.
 | Import (populates `.godot/` on a fresh checkout) | `godot --headless --path . --import` |
 | Smoke check (project opens, main scene loads, exits 0) | `godot --headless --path . --quit` |
 | Headless tests | `godot --headless --path . --script res://tests/run_tests.gd` |
+| Re-export creature PNGs after an art change (then run the import) | `godot --headless --path . --script res://tools/export_creatures.gd` |
 | Play (desktop window) | `godot --path .` |
 | Open in the editor | `godot --path . --editor` |
 
@@ -66,6 +67,8 @@ Run all commands from the repository root.
 | `tests/` | Headless tests. `run_tests.gd` is the runner; add `test_*.gd` files next to it. |
 | `assets/` | **Imported exports** used by the game at runtime (PNG, WebP, OGG, TTF). Committed with their `.import` sidecars. |
 | `art_src/` | **Editable sources** for art (SVG, layered files). Never loaded by the game. Review evidence goes in `art_src/review/<TASK-KEY>/`. |
+| `data/` | Game data. `data/balance.json` holds every design tunable; it is **owned and edited by `game-designer`**. Code reads it through `scripts/common/balance.gd` and never duplicates a value as a literal. |
+| `tools/` | Headless `SceneTree` scripts for the asset pipeline (`tools/export_creatures.gd` renders `art_src/creatures/*.svg` to `assets/creatures/`). |
 | `docs/` | Project documentation. |
 | `docs/design/` | Game design documents and specs (owner: `game-designer`). |
 | `docs/art/` | Art direction, style bible, handoff notes (owner: `game-artist`). |
