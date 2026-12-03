@@ -1,27 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot).
+  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot, round 2).
   Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
   Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
   eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
-  coordinates below are creature units, final = 0.85 x. The bubble groups are copied unchanged.
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
 
   Identity kept: green round blob (base #9BE564), small tail below, two hair tips above, size-1 role.
   Body: one closed cubic path with collinear handles at every node, 344 wide x 332 tall
   (x 84-428, y 80-412), round crown, a softer taper toward the tail than v6.
-  Outline #2B2D42: body 16 (13.6 final), small parts (hair tips, tail) 12, eye rings 10 (8.5 final).
+  Outline #2B2D42: body 16 (13.6 final), small parts (hair sprigs, tail) 12, eye rings 10 (8.5 final).
   Gradients (style sheet s16): body linear light top-left to deep bottom-right, light #B9ED93,
   base #9BE564 at 42 %, deep #7CB750; ambient shade = radial #6DA046 at up to 55 %, centred 35 % / 30 %
   of the body box; one soft white highlight (80 % at the centre fading to 0), no hard gloss.
-  Eyes: white ring r 36 inside (outline 10), iris r 23 offset (+2,+3), two catch-lights (r 8, r 5),
-  soft lid shine on the lower iris; centres (203,242) / (309,242), 106 apart. Blush at (156,304) /
-  (356,304); small round open mouth with a tongue at (256,309).
-  Measured maximum reach from (256,256), outline included, creature units: hair tips 219.0
-  (tip (208,48) distance 213.0 + 6), tail tip 211.2, body outline 184.2 (top and upper diagonals),
-  sides 180.3, lower diagonals 166.4, bottom 164. Final (x 0.85): hair tips 186.2, gap to the rim
-  inner edge (r 192) 5.8, rule: at least 2. Nothing beyond r 190 final.
+  Round 2 (director review): the eye is now the big-iris eye of s16.3: ring centre line r 45, stroke 10
+  (white inner r 40, 100 cu across), iris r 30 at (+1,+1) = 75 % of the white's diameter, catch-lights
+  r 9 at (-6,-6) and r 5 at (+12,+9), lid shine (+1,+29) rx 19 ry 11 clipped to the iris; eye centres
+  (199,244) / (313,244), 114 apart, ring gap 14. Thinnest white 40-30-1.4 = 8.6 cu (listed eye exception).
+  Clearances (cu, from the ring outer edge r 50): to the body outline inner edge 57 at the sides and
+  more above; to the highlight core (to 55 % of its radius) 17; to the blush 8.9; to the mouth 29.6.
+  Blush #FFA3BC (green-body colour), 85 % at the centre, at (152,306) / (360,306) = 47 outward, 62 below
+  each eye centre. Small round open mouth with a tongue at (256,316), 22 x 26.
+  Hair: two slim curled sprigs, each its own closed shape behind the body, mirrored about x = 256.
+  Path width at the body outline about 24 (limit 26), 36 cu between the two roots' path edges (24 between
+  the painted outlines, limit 24), length beyond the outline about 65 along the centre line (limit 50),
+  each tip curls outward (away from the centre line) and down. Gradient deep at the root, base at the tip.
+  Path width about 21 at mid-length (9 cu of visible fill), tapering over the last quarter to the tip
+  (the s16.2 tip exception). Edges are offset cubics, hand-computed from the centre line
+  (226,100) (226,58) (204,46) (176,64) with half widths 12, 13, 16, 0.
+  Measured maximum reach from (256,256), outline included, creature units (hand-sampled to 0.1): hair
+  sprigs 221.8 (outer edge about (197,48) at distance 215.8, + 6 stroke), tail tip 211.2, body outline
+  184.2 (top and upper diagonals), sides 180.3, lower diagonals 166.4, bottom 164. Final (x 0.85): sprigs
+  188.5, gap to the rim inner edge (r 192) 3.5, rule: at least 2. Nothing beyond r 190 final.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
-  v6 file (flat tones, wavy tail) is in git history.
+  v6 file (flat tones, wavy tail) is in git history; round 1 of v7 (cat-ear leaf tips, small iris) is
+  commit ac77d3a.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
@@ -36,8 +49,13 @@
       <stop offset="0.42" stop-color="#9BE564"/>
       <stop offset="1" stop-color="#7CB750"/>
     </linearGradient>
-    <!-- Parts behind the body (tail): shaded toward the root -->
+    <!-- Tail (behind the body, root at the top): shaded toward the root -->
     <linearGradient id="plankton_tail_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CB750"/>
+      <stop offset="1" stop-color="#9BE564"/>
+    </linearGradient>
+    <!-- Hair sprigs (behind the body, root at the bottom): deep at the root, base at the tip -->
+    <linearGradient id="plankton_sprig_grad" x1="0" y1="1" x2="0" y2="0">
       <stop offset="0" stop-color="#7CB750"/>
       <stop offset="1" stop-color="#9BE564"/>
     </linearGradient>
@@ -53,10 +71,10 @@
       <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <!-- Blush: soft pink, fades to nothing -->
+    <!-- Blush for green bodies: #FFA3BC at 85 % in the centre, fades to nothing -->
     <radialGradient id="plankton_blush" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#FF7E9D" stop-opacity="0.75"/>
-      <stop offset="1" stop-color="#FF7E9D" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFA3BC" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFA3BC" stop-opacity="0"/>
     </radialGradient>
     <!-- Eye parts -->
     <linearGradient id="plankton_sclera" x1="0" y1="0" x2="0" y2="1">
@@ -73,10 +91,10 @@
       <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="plankton_iris_clip">
-      <circle cx="2" cy="3" r="23"/>
+      <circle cx="1" cy="1" r="30"/>
     </clipPath>
     <clipPath id="plankton_mouth_clip">
-      <ellipse cx="256" cy="309" rx="11" ry="13"/>
+      <ellipse cx="256" cy="316" rx="11" ry="13"/>
     </clipPath>
   </defs>
 
@@ -85,11 +103,12 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: curled tail and two hair tips, each its own closed shape, outline 12 -->
+  <!-- Behind the body: curled tail and two slim curled hair sprigs, each its own closed shape, outline 12.
+       Sprigs: roots hidden under the body (closing edge at y 100), mirrored about x = 256, tips curl outward. -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
     <path d="M 242 396 C 240 428, 256 454, 292 458 C 288 438, 296 418, 300 396 Z" fill="url(#plankton_tail_grad)"/>
-    <path d="M 236 102 C 212 96, 192 76, 208 48 C 222 70, 252 80, 256 102 Z" fill="url(#plankton_body_grad)"/>
-    <path d="M 276 102 C 300 96, 320 76, 304 48 C 290 70, 260 80, 256 102 Z" fill="url(#plankton_body_grad)"/>
+    <path d="M 214 100 C 214.8 64.6, 204.6 62, 176 64 C 203.4 30, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
+    <path d="M 298 100 C 297.2 64.6, 307.4 62, 336 64 C 308.6 30, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
   </g>
 
   <!-- Body: gradient fill, ambient shade and soft highlight clipped to the body, outline last -->
@@ -104,10 +123,10 @@
 
   <!-- In front of the body: blush and a small round open mouth (stays visible when the eyes blink) -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <ellipse cx="156" cy="304" rx="26" ry="15" fill="url(#plankton_blush)"/>
-    <ellipse cx="356" cy="304" rx="26" ry="15" fill="url(#plankton_blush)"/>
-    <ellipse cx="256" cy="309" rx="11" ry="13" fill="#2B2D42"/>
-    <ellipse cx="256" cy="319" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#plankton_mouth_clip)"/>
+    <ellipse cx="152" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+    <ellipse cx="360" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+    <ellipse cx="256" cy="316" rx="11" ry="13" fill="#2B2D42"/>
+    <ellipse cx="256" cy="326" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#plankton_mouth_clip)"/>
   </g>
 
   <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
@@ -118,30 +137,30 @@
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: v7 construction. Each eye is drawn in its own centre coordinates -->
+  <!-- Eyes open: v7 big-iris construction (s16.3). Each eye is drawn in its own centre coordinates -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g transform="translate(203 242)">
-      <circle r="41" fill="url(#plankton_sclera)"/>
-      <circle cx="2" cy="3" r="23" fill="url(#plankton_iris)"/>
-      <ellipse cx="2" cy="26" rx="16" ry="10" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
-      <circle cx="-3" cy="-3" r="8" fill="#FFFFFF"/>
-      <circle cx="13" cy="7" r="5" fill="#FFFFFF"/>
-      <circle r="41" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    <g transform="translate(199 244)">
+      <circle r="45" fill="url(#plankton_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
     </g>
-    <g transform="translate(309 242)">
-      <circle r="41" fill="url(#plankton_sclera)"/>
-      <circle cx="2" cy="3" r="23" fill="url(#plankton_iris)"/>
-      <ellipse cx="2" cy="26" rx="16" ry="10" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
-      <circle cx="-3" cy="-3" r="8" fill="#FFFFFF"/>
-      <circle cx="13" cy="7" r="5" fill="#FFFFFF"/>
-      <circle r="41" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    <g transform="translate(313 244)">
+      <circle r="45" fill="url(#plankton_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
     </g>
   </g>
 
-  <!-- Eyes closed: happy arcs, stroke 12, same centres as the open eyes -->
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
   <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
-    <path d="M 171 250 q 32 -30 64 0"/>
-    <path d="M 277 250 q 32 -30 64 0"/>
+    <path d="M 163 252 q 36 -32 72 0"/>
+    <path d="M 277 252 q 36 -32 72 0"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
