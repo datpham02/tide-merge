@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — silhouette sheet v3: all 11 species as solid black shapes, same display size, each
+  inside its dashed collider ring (r 200) and dotted overhang limit (r 221). Shrimp, crab and whale
+  are the production shapes from art_src/creatures/; the other eight are rough proposals for the
+  follow-up task, drawn in the same 512 source space. v3: dolphin with a long beak and slim curved
+  body; blue whale long and slim with a flat head; clownfish round with big rounded fins.
+  Provenance: original, hand-authored SVG. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="660" viewBox="0 0 1280 660" font-family="sans-serif">
+  <defs>
+    <g id="ring" fill="none">
+      <circle cx="256" cy="256" r="200" stroke="#9AA3B2" stroke-width="4" stroke-dasharray="14 10"/>
+      <circle cx="256" cy="256" r="221" stroke="#C9CFD8" stroke-width="3" stroke-dasharray="4 10"/>
+    </g>
+  </defs>
+  <rect width="1280" height="660" fill="#FBEFD5"/>
+  <text x="640" y="44" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">Silhouette test: 11 species at one size. Dashed ring = collider r 200, dotted = overhang limit r 221.</text>
+
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- 1 plankton: fat teardrop, wavy tail, two hair tips -->
+    <g transform="translate(140 190) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <ellipse cx="256" cy="236" rx="140" ry="150"/>
+      <path d="M 256 380 q 44 30 0 62 q -40 28 0 56" fill="none" stroke-width="28"/>
+      <path d="M 226 96 l -22 -44 M 286 96 l 22 -44" fill="none" stroke-width="20"/>
+    </g>
+
+    <!-- 2 shrimp (production shape v3) -->
+    <g transform="translate(340 190) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)" stroke-width="16"/>
+      <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)" stroke-width="16"/>
+      <ellipse cx="362" cy="368" rx="40" ry="20" stroke-width="16"/>
+      <path d="M 234 152 A 104 104 0 1 0 283 357" fill="none" stroke-width="182"/>
+      <path d="M 222 80 q -40 -20 -84 6 M 240 76 q -16 -30 -60 -18" fill="none" stroke-width="12"/>
+    </g>
+
+    <!-- 3 crab (production shape v3) -->
+    <g transform="translate(540 190) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <path d="M 110 300 L 78 352 M 140 330 L 118 404 M 175 352 L 168 432 M 402 300 L 434 352 M 372 330 L 394 404 M 337 352 L 344 432" fill="none" stroke-width="36"/>
+      <ellipse cx="256" cy="264" rx="192" ry="132" stroke-width="16"/>
+      <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" stroke-width="16"/>
+      <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" stroke-width="16"/>
+    </g>
+
+    <!-- 4 clownfish: round plump body, big rounded dorsal, rounded forked tail, round pectoral -->
+    <g transform="translate(740 190) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <path d="M 120 256 Q 70 200 60 196 Q 80 256 60 316 Q 70 312 120 256 Z" stroke-width="16"/>
+      <path d="M 186 170 Q 230 70 320 150 Q 300 180 186 170 Z" stroke-width="16"/>
+      <ellipse cx="252" cy="262" rx="136" ry="116" stroke-width="16"/>
+      <ellipse cx="248" cy="330" rx="36" ry="24" transform="rotate(25 248 330)" stroke-width="16"/>
+    </g>
+
+    <!-- 5 puffer: ball with 10 spikes (gap at the tail) and a small tail fin -->
+    <g transform="translate(940 190) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <path d="M 100 230 L 44 200 L 56 256 L 44 312 L 100 282 Z" stroke-width="16"/>
+      <g stroke-width="12">
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(15 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(45 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(75 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(105 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(135 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(225 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(255 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(285 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(315 256 256)"/>
+        <path d="M 388 232 L 460 256 L 388 280 Z" transform="rotate(345 256 256)"/>
+      </g>
+      <circle cx="256" cy="256" r="150" stroke-width="16"/>
+    </g>
+
+    <!-- 6 turtle: top view, round shell, head, four flippers, stub tail -->
+    <g transform="translate(1140 190) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <ellipse cx="150" cy="150" rx="60" ry="28" transform="rotate(-45 150 150)" stroke-width="16"/>
+      <ellipse cx="362" cy="150" rx="60" ry="28" transform="rotate(45 362 150)" stroke-width="16"/>
+      <ellipse cx="150" cy="362" rx="60" ry="28" transform="rotate(45 150 362)" stroke-width="16"/>
+      <ellipse cx="362" cy="362" rx="60" ry="28" transform="rotate(-45 362 362)" stroke-width="16"/>
+      <path d="M 110 240 L 70 256 L 110 272 Z" stroke-width="16"/>
+      <circle cx="426" cy="256" r="44" stroke-width="16"/>
+      <circle cx="256" cy="256" r="150" stroke-width="16"/>
+    </g>
+
+    <!-- 7 octopus: round head, six tentacles curling down and out -->
+    <g transform="translate(140 450) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <g fill="none" stroke-width="44">
+        <path d="M 170 300 q -60 50 -50 100"/>
+        <path d="M 205 320 q -50 60 -35 110"/>
+        <path d="M 240 330 q -20 60 -10 110"/>
+        <path d="M 272 330 q 20 60 10 110"/>
+        <path d="M 307 320 q 50 60 35 110"/>
+        <path d="M 342 300 q 60 50 50 100"/>
+      </g>
+      <circle cx="256" cy="200" r="140" stroke-width="16"/>
+    </g>
+
+    <!-- 8 dolphin: slim arched body, long narrow beak, falcate dorsal fin, flukes -->
+    <g transform="translate(340 450) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <path d="M 96 290 L 50 236 L 78 290 L 58 346 Z" stroke-width="16"/>
+      <path d="M 214 182 Q 236 96 300 118 Q 282 160 300 190 Z" stroke-width="16"/>
+      <path d="M 90 300 C 110 200, 300 150, 410 220 C 420 260, 330 340, 90 300 Z" stroke-width="16"/>
+      <path d="M 404 224 Q 460 238 468 264 Q 440 262 394 254 Z" stroke-width="16"/>
+      <ellipse cx="270" cy="318" rx="44" ry="16" transform="rotate(28 270 318)" stroke-width="16"/>
+    </g>
+
+    <!-- 9 shark: pointed nose, tall triangular dorsal fin, pectoral fin, crescent tail -->
+    <g transform="translate(540 450) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <path d="M 90 266 L 50 190 L 80 266 L 60 330 Z" stroke-width="16"/>
+      <path d="M 200 190 L 250 90 L 300 190 Z" stroke-width="16"/>
+      <ellipse cx="256" cy="266" rx="185" ry="96" stroke-width="16"/>
+      <path d="M 380 230 L 450 270 L 380 310 Z" stroke-width="16"/>
+      <path d="M 250 330 L 220 410 L 310 340 Z" stroke-width="16"/>
+    </g>
+
+    <!-- 10 whale (production shape v3): round blob, fluke, spout -->
+    <g transform="translate(740 450) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)" stroke-width="16"/>
+      <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)" stroke-width="16"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" stroke-width="16"/>
+      <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" stroke-width="16"/>
+      <circle cx="294" cy="72" r="12" stroke-width="8"/><circle cx="322" cy="62" r="9" stroke-width="8"/><circle cx="268" cy="50" r="7" stroke-width="8"/>
+    </g>
+
+    <!-- 11 blue whale: long slim body, flat head, tiny dorsal fin far back, wide fluke, tall spout -->
+    <g transform="translate(940 450) scale(0.36) translate(-256 -256)">
+      <use href="#ring"/>
+      <ellipse cx="84" cy="236" rx="42" ry="20" transform="rotate(55 84 236)" stroke-width="16"/>
+      <ellipse cx="88" cy="312" rx="40" ry="20" transform="rotate(-55 88 312)" stroke-width="16"/>
+      <path d="M 150 232 q 12 -34 44 -24 L 198 236 Z" stroke-width="16"/>
+      <path d="M 448 266 C 448 232, 420 206, 360 202 C 240 196, 140 214, 96 262 C 100 294, 140 318, 250 326 C 340 332, 420 320, 448 266 Z" stroke-width="16"/>
+      <circle cx="372" cy="170" r="12" stroke-width="8"/><circle cx="392" cy="146" r="10" stroke-width="8"/><circle cx="352" cy="140" r="9" stroke-width="8"/><circle cx="410" cy="176" r="7" stroke-width="8"/>
+    </g>
+  </g>
+
+  <g font-size="22" fill="#2B2D42" text-anchor="middle" font-weight="bold">
+    <text x="140" y="320">1 plankton</text><text x="340" y="320">2 shrimp *</text><text x="540" y="320">3 crab *</text>
+    <text x="740" y="320">4 clownfish</text><text x="940" y="320">5 puffer</text><text x="1140" y="320">6 turtle (top view)</text>
+    <text x="140" y="580">7 octopus</text><text x="340" y="580">8 dolphin</text><text x="540" y="580">9 shark</text>
+    <text x="740" y="580">10 whale *</text><text x="940" y="580">11 blue whale</text>
+  </g>
+  <text x="1140" y="470" font-size="20" fill="#2B2D42" text-anchor="middle">* = production shape</text>
+  <text x="1140" y="500" font-size="20" fill="#2B2D42" text-anchor="middle">others = rough proposal</text>
+  <text x="640" y="640" font-size="18" fill="#2B2D42" text-anchor="middle">all shapes are original, drawn from docs/art/style-sheet.md; nothing traced</text>
+</svg>

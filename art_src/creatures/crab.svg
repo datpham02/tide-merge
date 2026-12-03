@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: crab (size 3 of 11), style v4 (director v3 fixes)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Body: wide flat oval 384 x 264 centred (256,264): its outline reaches the collider on both sides
+  (x 56 / 456 at the collider centre line), the legs reach the collider at the bottom (tips at
+  y 432 + 18 cap = 450) so a resting crab stands on the floor. The shell top (outline y 124,
+  66 % of r) is the known exception, with the claws on top. Three tones: base #F0533A, highlight
+  #F7A093 (band at 12 o'clock between the claws), shadow #C0422E (bottom crescent via a shifted
+  base fill; outline drawn last). Eyes at y 240: 2 units clear of the claws.
+  Overhang: nothing beyond radius 221 (outline/caps included). Max here: 220 (leg tips).
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Behind the body: six legs (outline stroke under base stroke, 8 units of outline per side) -->
+  <g id="details_back" fill="none" stroke-linecap="round">
+    <g stroke="#2B2D42" stroke-width="36">
+      <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
+      <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
+    </g>
+    <g stroke="#C0422E" stroke-width="20">
+      <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
+      <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
+    </g>
+  </g>
+
+  <!-- Body: shadow fill, base fill shifted up (bottom crescent stays shadow), highlight, outline last -->
+  <g id="body">
+    <ellipse cx="256" cy="264" rx="192" ry="132" fill="#C0422E"/>
+    <ellipse cx="256" cy="254" rx="184" ry="122" fill="#F0533A"/>
+    <ellipse cx="256" cy="174" rx="50" ry="12" fill="#F7A093"/>
+    <ellipse cx="256" cy="264" rx="192" ry="132" fill="none" stroke="#2B2D42" stroke-width="16"/>
+  </g>
+
+  <!-- In front: two pincer claws (closed shapes, notch opening outward), mouth -->
+  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" fill="#F0533A" stroke-width="16"/>
+    <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" fill="#F0533A" stroke-width="16"/>
+    <path d="M 240 322 q 16 14 32 0" fill="none" stroke-width="8"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <g id="eyes_open">
+    <circle cx="214" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="306" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="220" cy="244" r="20" fill="#2B2D42"/>
+    <circle cx="312" cy="244" r="20" fill="#2B2D42"/>
+    <circle cx="212" cy="236" r="8" fill="#FFFFFF"/>
+    <circle cx="304" cy="236" r="8" fill="#FFFFFF"/>
+    <circle cx="227" cy="251" r="4" fill="#FFFFFF"/>
+    <circle cx="319" cy="251" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 182 246 q 32 -26 64 0"/>
+    <path d="M 274 246 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

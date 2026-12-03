@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: whale (size 10 of 11), style v4 (director v3 fixes)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Body: big round blob that reaches the collider: nose outline at x 456 (r 200), bottom outline
+  at y 454 (r 198), all four diagonals >= 181 (outline >= 189, i.e. >= 94 %); the top is kept at
+  y 100 (outline 92) so the spout fits inside the overhang limit; the left tapers to a tail root
+  at (92,244) where the fluke attaches behind. Three tones: base #6577D8, highlight #AAB4EA
+  (gloss ellipse + belly, clipped to the body), shadow #515FAD (bottom band, clipped).
+  Flipper: closed leaf fin on the lower-left (x 168-252), smile on the right (x 300-416).
+  Gloss ellipse at (198,178): 3 units clear of the left eye ring.
+  Overhang: nothing beyond radius 221 (outline included). Max here: 218 (spout drops, fluke).
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="whale_body_clip">
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Behind the body: tail fluke as one merged shape (outline pass, then fill pass) -->
+  <g id="details_back">
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+      <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
+      <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
+    </g>
+    <g fill="#6577D8">
+      <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
+      <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
+    </g>
+  </g>
+
+  <!-- Body: base fill, belly + shadow + grooves clipped to the body, gloss, outline last -->
+  <g id="body">
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="#6577D8"/>
+    <g clip-path="url(#whale_body_clip)">
+      <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/>
+      <ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
+      <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+
+  <!-- In front: spout drops (4 units above the body outline, not touching each other), leaf flipper, smile -->
+  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/>
+    <circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke-width="8"/>
+    <circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke-width="8"/>
+    <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" fill="#6577D8" stroke-width="16"/>
+    <path d="M 300 290 q 60 36 116 -4" fill="none" stroke-width="8"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights), on the head (right) -->
+  <g id="eyes_open">
+    <circle cx="286" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="378" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="292" cy="214" r="20" fill="#2B2D42"/>
+    <circle cx="384" cy="214" r="20" fill="#2B2D42"/>
+    <circle cx="284" cy="206" r="8" fill="#FFFFFF"/>
+    <circle cx="376" cy="206" r="8" fill="#FFFFFF"/>
+    <circle cx="299" cy="221" r="4" fill="#FFFFFF"/>
+    <circle cx="391" cy="221" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 254 216 q 32 -26 64 0"/>
+    <path d="M 346 216 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

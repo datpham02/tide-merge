@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: shrimp (size 2 of 11), style v4 (director v3 fixes)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  v4: two segment bands (130 and 160 deg) and the highlight arc (178-204 deg on r 128) stay
+  >= 12 units clear of the eye rings and never cross each other.
+  Body: fat curled "C" opening to the right (arc r 104 from -95 deg to 75 deg the long way): head
+  cap at the top (234,152), back down the left, tail cap at the bottom (283,357); the opening
+  between the caps is 29 units so the curl reads as a C, not a pinhole. Drawn as outline stroke 182
+  + base stroke 150. Three tones: base #FF8A73, highlight #FFBFB2 (arc on the shoulder), shadow
+  #CC6E5C (band along the lower outer edge + two soft segment bands). Fan tail behind as one
+  merged shape (outline pass, then fill pass). Two antennae swept back over the body.
+  Overhang: nothing beyond radius 221 (outline/caps included). Max here: 218 (short antenna tip);
+  fan tail 215, body outline 195. Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Behind the body: fan tail as one merged shape (outline pass, then fill pass) -->
+  <g id="details_back">
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+      <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/>
+      <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/>
+      <ellipse cx="362" cy="368" rx="40" ry="20"/>
+    </g>
+    <g fill="#FF8A73">
+      <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/>
+      <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/>
+      <ellipse cx="362" cy="368" rx="40" ry="20"/>
+    </g>
+  </g>
+
+  <!-- Body: outline stroke, base stroke, shadow band, segment bands, highlight arc -->
+  <g id="body" fill="none" stroke-linecap="round">
+    <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#2B2D42" stroke-width="182"/>
+    <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#FF8A73" stroke-width="150"/>
+    <path d="M 297 410 A 160 160 0 0 1 98 284" stroke="#CC6E5C" stroke-width="28"/>
+    <path d="M 221 298 L 153 379" stroke="#CC6E5C" stroke-width="14"/>
+    <path d="M 204 275 L 106 311" stroke="#CC6E5C" stroke-width="14"/>
+    <path d="M 128 260 A 128 128 0 0 1 139 204" stroke="#FFBFB2" stroke-width="36"/>
+  </g>
+
+  <!-- In front: antennae (half outline weight), mouth -->
+  <g id="details" fill="none" stroke="#2B2D42" stroke-linecap="round">
+    <path d="M 222 80 q -40 -20 -84 6" stroke-width="12"/>
+    <path d="M 240 76 q -16 -30 -60 -18" stroke-width="12"/>
+    <path d="M 234 196 q 12 10 24 0" stroke-width="8"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights), placed on the head cap -->
+  <g id="eyes_open">
+    <circle cx="190" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="282" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="196" cy="154" r="20" fill="#2B2D42"/>
+    <circle cx="288" cy="154" r="20" fill="#2B2D42"/>
+    <circle cx="188" cy="146" r="8" fill="#FFFFFF"/>
+    <circle cx="280" cy="146" r="8" fill="#FFFFFF"/>
+    <circle cx="203" cy="161" r="4" fill="#FFFFFF"/>
+    <circle cx="295" cy="161" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed: two happy arcs at the same eye positions -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 158 156 q 32 -26 64 0"/>
+    <path d="M 250 156 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>
