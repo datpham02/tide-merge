@@ -1,20 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: dolphin (size 8 of 11), style v5 (SOU-109)
+  Tide Merge — creature: dolphin (size 8 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Body: arched bean, one closed cubic path with collinear handles at every node (no kinks): the
-  back arches high over the top (240,104), the belly is flatter, the head rounds into the beak on
-  the right, the tail root is a slim stalk at the lower left (96,262)-(104,304). Drawn shorter and
-  fatter than life (style sheet s3) so it fills the circle; identity = long narrow beak, falcate
-  dorsal fin, flukes, lighter belly, sky-blue colour.
-  Outline reach: lower-right diagonal 177-180, upper-right 176, right 168 + beak to 218, top
-  dorsal 189, bottom 170 (the pectoral fin reaches 190 there), tail root 168 + flukes to 217.
-  Signature parts: beak (in front, own outline, 2.9 units clear of the right eye ring), falcate
-  dorsal fin (behind), two fluke lobes as one merged shape (behind), pectoral fin hanging below
-  (in front, own outline), mouth line inside the beak.
+  Long-bodied species (style sheet s2): the body spans the collider along its long axis (beak tip
+  to tail stalk, tilted about 12 deg); the empty space above and below is wanted.
+  Body: slim arched body, one closed cubic path with collinear handles at every node: the back
+  rises from the tail stalk (104,284) in one arch to a crest at (290,164) over the head, the
+  head front is rounded (386,236), the chin (356,306) runs into a gently convex belly down to the
+  stalk (cap x 84-104, y 284-326, 42 tall).
+  Long-axis reach (outline outer edge): beak tip 205 (the nose; feature, within 221), head front
+  at the beak root 138, tail stalk 188 (94 %); flukes to 217.
+  Body height: 142 at the head (71 % of r, path 164-306, sized so the standard eye pair fits),
+  107 at mid-body (x 168, 54 %), 42 at the stalk; crest 100 (50 %), belly 85 (43 %).
+  Signature parts: long narrow beak (behind the head: root 16-20 units inside the head so its
+  outline is hidden, the beak emerges from the unbroken head outline; 48 path units thick at the
+  root tapering to the tip), falcate dorsal fin (behind), two fluke lobes as one merged shape
+  (behind), pectoral fin hanging below the belly (behind: root 20 units inside the body, only
+  the tip emerges under the belly outline), mouth line inside the beak (in front); lighter belly.
   Three tones: base #86C5F0, highlight #BCDFF7 (gloss + belly, clipped), shadow #6B9EC0 (bottom
-  band, clipped). Eyes at (252,224) / (344,224); gloss centre (180,190) is 11 units clear.
-  Overhang: nothing beyond radius 221 (outline included). Max here: 218 (beak tip), flukes 217.
+  band, clipped). Eyes at (238,234) / (330,234): left ring 4.5 units inside the sloping back,
+  right ring 4 inside the head front, 7 under the crest; gloss (168,240) 7 units clear of the
+  left ring and 6 inside the back; belly top 294 is 16 below the rings; mouth (392-420, y 284-287)
+  stays >= 3 inside the beak outline.
+  Overhang: nothing beyond radius 221 (outline included). Max here: 217 (lower fluke lobe);
+  upper lobe 207, beak 205, pectoral 154, dorsal apex 154.
   Layers: details_back, body, details, eyes_open, eyes_closed, collider.
   Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
 -->
@@ -22,57 +31,57 @@
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="dolphin_body_clip">
-      <path d="M 420 266 C 420 216, 417 166.5, 370 150 C 313 130, 300 104, 240 104 C 170 104, 96 190, 96 262 C 96 280, 100 292, 104 304 C 120 352, 190 418, 270 418 C 350 418, 366 382, 390 350 C 408 326, 420 316, 420 266 Z"/>
+      <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z"/>
     </clipPath>
   </defs>
 
-  <!-- Behind the body: falcate dorsal fin, flukes (two lobes as one merged shape) -->
+  <!-- Behind the body: beak, falcate dorsal fin, flukes (two lobes as one merged shape), pectoral fin -->
   <g id="details_back" stroke-linejoin="round">
-    <path d="M 196 132 Q 236 40 316 90 Q 290 118 282 146 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 366 258 Q 426 256 450 292 Q 420 314 362 290 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 226 214 Q 256 100 326 128 Q 296 150 290 190 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
     <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
-      <ellipse cx="82" cy="236" rx="40" ry="20" transform="rotate(60 82 236)"/>
-      <ellipse cx="96" cy="318" rx="40" ry="20" transform="rotate(-45 96 318)"/>
+      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
+      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
     </g>
     <g fill="#86C5F0">
-      <ellipse cx="82" cy="236" rx="40" ry="20" transform="rotate(60 82 236)"/>
-      <ellipse cx="96" cy="318" rx="40" ry="20" transform="rotate(-45 96 318)"/>
+      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
+      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
     </g>
+    <path d="M 262 292 Q 248 366 280 392 Q 318 366 322 296 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
   <!-- Body: base fill, belly + shadow clipped to the body, gloss, outline last -->
   <g id="body">
-    <path d="M 420 266 C 420 216, 417 166.5, 370 150 C 313 130, 300 104, 240 104 C 170 104, 96 190, 96 262 C 96 280, 100 292, 104 304 C 120 352, 190 418, 270 418 C 350 418, 366 382, 390 350 C 408 326, 420 316, 420 266 Z" fill="#86C5F0"/>
+    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="#86C5F0"/>
     <g clip-path="url(#dolphin_body_clip)">
-      <ellipse cx="300" cy="382" rx="150" ry="50" fill="#BCDFF7"/>
-      <ellipse cx="270" cy="414" rx="190" ry="28" fill="#6B9EC0"/>
+      <ellipse cx="300" cy="330" rx="140" ry="36" fill="#BCDFF7"/>
+      <ellipse cx="240" cy="330" rx="180" ry="22" fill="#6B9EC0"/>
     </g>
-    <ellipse cx="180" cy="190" rx="40" ry="22" fill="#BCDFF7" transform="rotate(-35 180 190)"/>
-    <path d="M 420 266 C 420 216, 417 166.5, 370 150 C 313 130, 300 104, 240 104 C 170 104, 96 190, 96 262 C 96 280, 100 292, 104 304 C 120 352, 190 418, 270 418 C 350 418, 366 382, 390 350 C 408 326, 420 316, 420 266 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <ellipse cx="168" cy="240" rx="24" ry="10" fill="#BCDFF7" transform="rotate(-35 168 240)"/>
+    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: beak, pectoral fin, mouth line inside the beak -->
+  <!-- In front: mouth line inside the beak -->
   <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M 388 258 Q 440 260 462 294 Q 430 310 378 300 Z" fill="#86C5F0" stroke-width="16"/>
-    <path d="M 214 330 Q 212 400 232 436 Q 262 400 300 346 Z" fill="#86C5F0" stroke-width="16"/>
-    <path d="M 398 280 q 14 8 28 6" fill="none" stroke-width="8"/>
+    <path d="M 392 284 q 14 6 28 3" fill="none" stroke-width="8"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights), on the head behind the beak -->
+  <!-- Eyes open: standard geometry (two catch-lights), on the head under the crest -->
   <g id="eyes_open">
-    <circle cx="252" cy="224" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="344" cy="224" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="258" cy="228" r="20" fill="#2B2D42"/>
-    <circle cx="350" cy="228" r="20" fill="#2B2D42"/>
-    <circle cx="250" cy="220" r="8" fill="#FFFFFF"/>
-    <circle cx="342" cy="220" r="8" fill="#FFFFFF"/>
-    <circle cx="265" cy="235" r="4" fill="#FFFFFF"/>
-    <circle cx="357" cy="235" r="4" fill="#FFFFFF"/>
+    <circle cx="238" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="330" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="244" cy="238" r="20" fill="#2B2D42"/>
+    <circle cx="336" cy="238" r="20" fill="#2B2D42"/>
+    <circle cx="236" cy="230" r="8" fill="#FFFFFF"/>
+    <circle cx="328" cy="230" r="8" fill="#FFFFFF"/>
+    <circle cx="251" cy="245" r="4" fill="#FFFFFF"/>
+    <circle cx="343" cy="245" r="4" fill="#FFFFFF"/>
   </g>
 
   <!-- Eyes closed -->
   <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 220 230 q 32 -26 64 0"/>
-    <path d="M 312 230 q 32 -26 64 0"/>
+    <path d="M 206 240 q 32 -26 64 0"/>
+    <path d="M 298 240 q 32 -26 64 0"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->

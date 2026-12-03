@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: shark (size 9 of 11), style v5 (SOU-109)
+  Tide Merge — creature: shark (size 9 of 11), style v5.1 (SOU-109; v5.1: pectoral fin moved behind)
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Long-bodied species (style sheet s2): long-axis reach nose 198 (99 %), tail root 192 (96 %)
+  with the tail lobes to 215; body height 296 (path 128-424, 148 % of r: the shark is the
+  fullest of the long species and already fills its circle).
   Body: wide oval with a pointed nose, one closed cubic path: smooth everywhere except the nose
   corner at (446,262) (interior angle 130 deg, rounded by the round join). Outline reach: nose
-  198, tail root 192, bottom 176 (pectoral fin to 198 there), lower-left diagonal 184, lower-right
+  198, tail root 192, bottom 176, lower-left diagonal 184 (pectoral fin to 211 there), lower-right
   174, top 136 (dorsal fin to 212 there), upper diagonals 158-162 (the snout wedge and the dorsal
   base: recorded exception, like the crab's shell top).
   Signature parts: tall triangular dorsal fin (behind), crescent tail with a bigger upper lobe
-  (behind), triangular pectoral fin (in front, own outline, crossing the body outline cleanly),
-  wide mouth with a row of three white teeth (colour only, attached under the mouth line),
-  lighter belly.
+  (behind), triangular pectoral fin (behind: root edge (230,330)-(330,380) is 44-94 units inside
+  the body so its outline is hidden; only the tip (170,440) emerges below the lower-left outline,
+  about 47 wide x 37 tall; the body outline stays one unbroken line), wide mouth with a row of
+  three white teeth (colour only, attached under the mouth line), lighter belly.
   Three tones: base #8E9AAF, highlight #C1C7D3 (gloss + belly, clipped), shadow #717B8C (bottom
   band, clipped). Eyes at (272,236) / (364,236), 9 units inside the head outline at the diagonal;
   gloss centre (186,200) is 21 units clear of the left eye ring.
   Overhang: nothing beyond radius 221 (round joins included). Max here: 215 (upper tail tip);
-  dorsal apex 212, lower tail tip 212.
+  dorsal apex 212, lower tail tip 212, pectoral tip 211.
   Layers: details_back, body, details, eyes_open, eyes_closed, collider.
   Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
 -->
@@ -27,10 +31,11 @@
     </clipPath>
   </defs>
 
-  <!-- Behind the body: crescent tail, tall dorsal fin -->
+  <!-- Behind the body: crescent tail, tall dorsal fin, pectoral fin (root inside the body, tip below) -->
   <g id="details_back" fill="#8E9AAF" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
     <path d="M 96 262 L 58 196 L 84 268 L 64 326 L 100 284 Z"/>
     <path d="M 180 150 L 262 52 L 300 150 Z"/>
+    <path d="M 230 330 L 170 440 L 330 380 Z"/>
   </g>
 
   <!-- Body: base fill, belly + shadow clipped to the body, gloss, outline last -->
@@ -44,9 +49,8 @@
     <path d="M 446 262 C 400 172, 340 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 400 372, 446 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: pectoral fin, mouth, teeth under the mouth line (white, colour only) -->
+  <!-- In front: mouth, teeth under the mouth line (white, colour only) -->
   <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M 240 344 L 196 436 L 304 352 Z" fill="#8E9AAF" stroke-width="16"/>
     <path d="M 338 306 q 34 20 68 -4" fill="none" stroke-width="8"/>
     <g fill="#FFFFFF" stroke="none">
       <path d="M 350 316 l 6 12 l 6 -12 Z"/>

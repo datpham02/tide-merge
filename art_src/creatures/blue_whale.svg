@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: blue whale (size 11 of 11), style v5 (SOU-109)
+  Tide Merge — creature: blue whale (size 11 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Body: flat-headed loaf, one closed cubic path with collinear handles at every node: a flat top
-  line from the head corner (352,106) back to (236,100), a square-ish rounded front, a long back
-  sloping down to a slim tail stalk at the left (86,254)-(88,300), and a full belly (bottom 430).
-  354 wide x 330 tall against the whale's round 356 x 346 blob: the silhouette differs by the flat
-  top line, the front corner, the sloping back, the stalk, the wide fluke and the far-back dorsal
-  fin, not by mass (the fill rule, style sheet s2, keeps every big piece close to its collider so
-  resting pieces do not float; the proposal silhouette was far slimmer and failed that rule).
-  Outline reach: nose 192, front corner 191-197, upper-right diagonal 197, top 164 (as the whale;
-  spout drops to 218), upper-left diagonal 182, back 177-182, tail root 178 (fluke to 218),
-  lower-left 191, bottom 182, lower-right 186.
-  Signature parts: wide fluke of two lobes (one merged shape, behind), small dorsal fin far back
-  (behind, tip at 204), four spout drops (4-6 units above the outline, none touching), long mouth
-  line, lighter belly with two groove bands (base tone).
+  Long-bodied species (style sheet s2): the body spans the collider along its long axis (x);
+  the empty space above and below it inside the collider is wanted.
+  Body: long, slim, flat-headed; one closed cubic path with collinear handles at every node:
+  flat top line y 196 from the front corner (404,196) back to (240,196), rounded square front
+  corner down to the nose (446,276), long back sloping to a slim tail stalk (cap x 81-104,
+  y 248-298, 50 tall), belly bottom at (280,336).
+  Long-axis reach (outline outer edge): nose 199 (99.5 %), tail stalk 181 (90.5 %); flukes to 218.
+  Body height: 140 units at the head (70 % of r, path 196-336), 50 at the stalk; top 70 (35 %),
+  bottom 88 (44 %): accepted empty space for a long species.
+  Signature parts: wide fluke of two lobes (one merged shape, behind), tiny dorsal fin far back
+  (behind, root 12-13 units inside the body so its outline is hidden), four spout drops above
+  the flat head (8-10 units clear of the outline, none touching), long mouth line, lighter belly
+  with two groove bands (base tone, inside the belly).
   Three tones: base #1E88E5, highlight #83BEF1 (gloss + belly, clipped), shadow #186DB7 (bottom
-  band, clipped). Eyes at (288,236) / (380,236): right ring 4 units inside the front outline;
-  gloss centre (196,150) is 4 units clear of the left eye ring and 4 inside the top outline.
-  Overhang: nothing beyond radius 221 (outline included). Max here: 218 (upper fluke lobe, spout).
+  band, clipped). Eyes at (270,252) / (362,252): 4 units under the flat top (inner edge 204),
+  24 above the bottom outline, 29 inside the front; gloss (182,240) 12 units clear of the left ring;
+  belly top 302 is 6 below the rings; mouth (294-384, y 301-308) 3 below the rings and >= 12 above
+  the bottom outline; grooves at y 316-326 stay >= 2 inside the bottom outline.
+  Overhang: nothing beyond radius 221 (outline included). Max here: 218 (lower fluke lobe);
+  upper lobe 217, spout 191.
   Layers: details_back, body, details, eyes_open, eyes_closed, collider.
   Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
 -->
@@ -26,60 +29,60 @@
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="blue_whale_body_clip">
-      <path d="M 440 282 C 440 236, 420 106, 352 106 C 300 106, 280 100, 236 100 C 150 100, 86 150, 86 254 C 86 270, 88 284, 88 300 C 88 380, 160 430, 260 430 C 360 430, 440 336, 440 282 Z"/>
+      <path d="M 446 276 C 446 236, 440 196, 404 196 C 340 196, 300 196, 240 196 C 180 196, 129 232, 104 248 C 76 266, 76 280, 104 298 C 132 316, 210 336, 280 336 C 360 336, 446 322, 446 276 Z"/>
     </clipPath>
   </defs>
 
-  <!-- Behind the body: fluke (two lobes as one merged shape), small dorsal fin far back -->
+  <!-- Behind the body: fluke (two lobes as one merged shape), tiny dorsal fin far back -->
   <g id="details_back" stroke-linejoin="round">
     <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
-      <ellipse cx="76" cy="232" rx="42" ry="22" transform="rotate(60 76 232)"/>
-      <ellipse cx="92" cy="312" rx="40" ry="22" transform="rotate(-48 92 312)"/>
+      <ellipse cx="76" cy="238" rx="40" ry="22" transform="rotate(55 76 238)"/>
+      <ellipse cx="86" cy="306" rx="40" ry="22" transform="rotate(-55 86 306)"/>
     </g>
     <g fill="#1E88E5">
-      <ellipse cx="76" cy="232" rx="42" ry="22" transform="rotate(60 76 232)"/>
-      <ellipse cx="92" cy="312" rx="40" ry="22" transform="rotate(-48 92 312)"/>
+      <ellipse cx="76" cy="238" rx="40" ry="22" transform="rotate(55 76 238)"/>
+      <ellipse cx="86" cy="306" rx="40" ry="22" transform="rotate(-55 86 306)"/>
     </g>
-    <path d="M 130 160 Q 128 70 186 84 L 196 120 Z" fill="#1E88E5" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 148 230 Q 150 178 190 182 L 200 216 Z" fill="#1E88E5" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
   <!-- Body: base fill, belly + grooves + shadow clipped to the body, gloss, outline last -->
   <g id="body">
-    <path d="M 440 282 C 440 236, 420 106, 352 106 C 300 106, 280 100, 236 100 C 150 100, 86 150, 86 254 C 86 270, 88 284, 88 300 C 88 380, 160 430, 260 430 C 360 430, 440 336, 440 282 Z" fill="#1E88E5"/>
+    <path d="M 446 276 C 446 236, 440 196, 404 196 C 340 196, 300 196, 240 196 C 180 196, 129 232, 104 248 C 76 266, 76 280, 104 298 C 132 316, 210 336, 280 336 C 360 336, 446 322, 446 276 Z" fill="#1E88E5"/>
     <g clip-path="url(#blue_whale_body_clip)">
-      <ellipse cx="310" cy="396" rx="170" ry="54" fill="#83BEF1"/>
-      <ellipse cx="260" cy="426" rx="200" ry="30" fill="#186DB7"/>
-      <path d="M 292 406 q 36 -4 64 -22 M 310 376 q 40 -6 70 -24" fill="none" stroke="#1E88E5" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="320" cy="334" rx="150" ry="32" fill="#83BEF1"/>
+      <ellipse cx="270" cy="346" rx="190" ry="20" fill="#186DB7"/>
+      <path d="M 236 320 q 36 4 64 -2 M 300 322 q 30 2 54 -6" fill="none" stroke="#1E88E5" stroke-width="8" stroke-linecap="round"/>
     </g>
-    <ellipse cx="196" cy="150" rx="40" ry="24" fill="#83BEF1" transform="rotate(-12 196 150)"/>
-    <path d="M 440 282 C 440 236, 420 106, 352 106 C 300 106, 280 100, 236 100 C 150 100, 86 150, 86 254 C 86 270, 88 284, 88 300 C 88 380, 160 430, 260 430 C 360 430, 440 336, 440 282 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <ellipse cx="182" cy="240" rx="36" ry="14" fill="#83BEF1" transform="rotate(-12 182 240)"/>
+    <path d="M 446 276 C 446 236, 440 196, 404 196 C 340 196, 300 196, 240 196 C 180 196, 129 232, 104 248 C 76 266, 76 280, 104 298 C 132 316, 210 336, 280 336 C 360 336, 446 322, 446 276 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: four spout drops (4-6 units above the outline, none touching), long mouth -->
+  <!-- In front: four spout drops above the flat head (none touching), long mouth -->
   <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <circle cx="296" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/>
-    <circle cx="324" cy="62" r="8" fill="#FFFFFF" stroke-width="8"/>
-    <circle cx="268" cy="52" r="7" fill="#FFFFFF" stroke-width="8"/>
-    <circle cx="344" cy="78" r="6" fill="#FFFFFF" stroke-width="8"/>
-    <path d="M 296 306 q 60 36 124 -6" fill="none" stroke-width="8"/>
+    <circle cx="372" cy="164" r="12" fill="#FFFFFF" stroke-width="8"/>
+    <circle cx="398" cy="144" r="9" fill="#FFFFFF" stroke-width="8"/>
+    <circle cx="350" cy="142" r="8" fill="#FFFFFF" stroke-width="8"/>
+    <circle cx="414" cy="168" r="6" fill="#FFFFFF" stroke-width="8"/>
+    <path d="M 294 303 q 44 9 90 -2" fill="none" stroke-width="8"/>
   </g>
 
   <!-- Eyes open: standard geometry (two catch-lights), on the flat head -->
   <g id="eyes_open">
-    <circle cx="288" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="380" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="294" cy="240" r="20" fill="#2B2D42"/>
-    <circle cx="386" cy="240" r="20" fill="#2B2D42"/>
-    <circle cx="286" cy="232" r="8" fill="#FFFFFF"/>
-    <circle cx="378" cy="232" r="8" fill="#FFFFFF"/>
-    <circle cx="301" cy="247" r="4" fill="#FFFFFF"/>
-    <circle cx="393" cy="247" r="4" fill="#FFFFFF"/>
+    <circle cx="270" cy="252" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="362" cy="252" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="276" cy="256" r="20" fill="#2B2D42"/>
+    <circle cx="368" cy="256" r="20" fill="#2B2D42"/>
+    <circle cx="268" cy="248" r="8" fill="#FFFFFF"/>
+    <circle cx="360" cy="248" r="8" fill="#FFFFFF"/>
+    <circle cx="283" cy="263" r="4" fill="#FFFFFF"/>
+    <circle cx="375" cy="263" r="4" fill="#FFFFFF"/>
   </g>
 
   <!-- Eyes closed -->
   <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 256 242 q 32 -26 64 0"/>
-    <path d="M 348 242 q 32 -26 64 0"/>
+    <path d="M 238 258 q 32 -26 64 0"/>
+    <path d="M 330 258 q 32 -26 64 0"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->

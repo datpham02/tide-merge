@@ -1,34 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: plankton (size 1 of 11), style v5 (SOU-109)
+  Tide Merge — creature: plankton (size 1 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Body: fat teardrop = a round mass (circle r 178 centred (256,250)) with a short wavy tail below
-  and two hair tips above. Outline reach: top 192, sides 186, lower diagonals 182 (91 %), bottom 180
-  (the tail direction). Three tones: base #9BE564, highlight #C8F1AA (gloss ellipse at 10 o'clock),
-  shadow #7CB750 (bottom crescent through a shifted base fill; outline drawn last).
-  Tail behind the body: outline stroke 24 under base stroke 10 (7 units of outline per side); hair
-  tips are 12-unit outline strokes (half weight), both starting under the body outline.
-  Eyes at (210,220) / (302,220); gloss centre (176,150) is 7 units clear of the left eye ring.
-  Overhang: nothing beyond radius 221 (caps included). Max here: 218 (tail tip cap), hair tips 217.
+  Round-bodied species (style sheet s2): >= 90 % reach in feature-free directions, taken from the
+  approved teardrop, not from a circle.
+  Body: teardrop taller than wide, one closed cubic path with collinear handles at every node:
+  round crown at (256,66), widest at y 230 (x 84-428), tapering to a narrower bottom at (256,420)
+  where the wavy tail hangs. Path 344 wide x 354 tall.
+  Outline reach: top 198, sides 180 (90 %), upper diagonals 195, lower diagonals 162 (the taper
+  toward the tail: feature side), bottom 172 with the tail to 216.
+  Three tones: base #9BE564, highlight #C8F1AA (gloss ellipse at 10 o'clock), shadow #7CB750
+  (bottom band, clipped to the body; outline drawn last).
+  Tail behind the body: outline stroke 24 under base stroke 10 (7 units of outline per side);
+  hair tips are 12-unit outline strokes (half weight), both starting 10 units under the outline.
+  Eyes at (210,220) / (302,220); gloss centre (178,150) is 7 units clear of the left eye ring.
+  Overhang: nothing beyond radius 221 (caps included). Max here: 218 (hair tips), tail cap 216.
   Layers: details_back, body, details, eyes_open, eyes_closed, collider.
   Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="plankton_body_clip">
+      <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z"/>
+    </clipPath>
+  </defs>
+
   <!-- Behind the body: wavy tail (outline stroke under base stroke), two hair tips -->
   <g id="details_back" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 256 416 q 36 10 0 22 q -36 12 0 24" stroke="#2B2D42" stroke-width="24"/>
-    <path d="M 256 416 q 36 10 0 22 q -36 12 0 24" stroke="#9BE564" stroke-width="10"/>
-    <path d="M 230 86 l -20 -36" stroke="#2B2D42" stroke-width="12"/>
-    <path d="M 282 86 l 20 -36" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#2B2D42" stroke-width="24"/>
+    <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#9BE564" stroke-width="10"/>
+    <path d="M 232 78 l -16 -30" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 280 78 l 16 -30" stroke="#2B2D42" stroke-width="12"/>
   </g>
 
-  <!-- Body: shadow fill, base fill shifted up (bottom crescent stays shadow), gloss, outline last -->
+  <!-- Body: base fill, shadow band clipped to the body, gloss, outline last -->
   <g id="body">
-    <circle cx="256" cy="250" r="178" fill="#7CB750"/>
-    <circle cx="256" cy="240" r="168" fill="#9BE564"/>
-    <ellipse cx="176" cy="150" rx="44" ry="26" fill="#C8F1AA" transform="rotate(-40 176 150)"/>
-    <circle cx="256" cy="250" r="178" fill="none" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="#9BE564"/>
+    <g clip-path="url(#plankton_body_clip)">
+      <ellipse cx="256" cy="412" rx="170" ry="44" fill="#7CB750"/>
+    </g>
+    <ellipse cx="178" cy="150" rx="40" ry="24" fill="#C8F1AA" transform="rotate(-40 178 150)"/>
+    <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
   <!-- In front: mouth -->
