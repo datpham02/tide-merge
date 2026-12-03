@@ -1,0 +1,111 @@
+{
+  "_comment": "Tide Merge M1 tunables. Owned and edited by game-designer (docs/design/m1-design.md section 12). Every number of the design lives here; gameplay code reads it through scripts/common/balance.gd and keeps no literal. Lengths are in pool units (1 unit = 1 % of pool_width); times in seconds; speeds in units per second.",
+  "version": 1,
+
+  "playfield": {
+    "pool_width": 100,
+    "pool_side_margin": 4,
+    "pool_floor_margin": 6,
+    "pool_top_margin": 12,
+    "hud_band_height": 12,
+    "pool_wall_height": 150,
+    "limit_line_height": 115,
+    "drop_height": 160,
+    "gravity_scale": 1.0,
+    "piece_friction": 0.5,
+    "piece_bounce": 0.1,
+    "piece_linear_damp": 0.3,
+    "piece_mass_exponent": 2.0
+  },
+
+  "creatures": [
+    { "size": 1,  "id": "plankton",   "name": "Plankton",   "radius": 4.5,  "can_drop": true,  "score": 0,  "drop_weight": 30 },
+    { "size": 2,  "id": "shrimp",     "name": "Shrimp",     "radius": 5.8,  "can_drop": true,  "score": 1,  "drop_weight": 28 },
+    { "size": 3,  "id": "crab",       "name": "Crab",       "radius": 7.4,  "can_drop": true,  "score": 3,  "drop_weight": 20 },
+    { "size": 4,  "id": "clownfish",  "name": "Clownfish",  "radius": 9.3,  "can_drop": true,  "score": 6,  "drop_weight": 14 },
+    { "size": 5,  "id": "puffer",     "name": "Puffer",     "radius": 11.5, "can_drop": true,  "score": 10, "drop_weight": 8 },
+    { "size": 6,  "id": "turtle",     "name": "Turtle",     "radius": 13.8, "can_drop": false, "score": 15, "drop_weight": 0 },
+    { "size": 7,  "id": "octopus",    "name": "Octopus",    "radius": 16.2, "can_drop": false, "score": 21, "drop_weight": 0 },
+    { "size": 8,  "id": "dolphin",    "name": "Dolphin",    "radius": 18.8, "can_drop": false, "score": 28, "drop_weight": 0 },
+    { "size": 9,  "id": "shark",      "name": "Shark",      "radius": 21.5, "can_drop": false, "score": 36, "drop_weight": 0 },
+    { "size": 10, "id": "whale",      "name": "Whale",      "radius": 24.3, "can_drop": false, "score": 45, "drop_weight": 0 },
+    { "size": 11, "id": "blue_whale", "name": "Blue whale", "radius": 27.5, "can_drop": false, "score": 55, "drop_weight": 0 }
+  ],
+
+  "merge": {
+    "merge_min_overlap": 0,
+    "whale_clear_duration": 1.2,
+    "whale_clear_bonus": 500,
+    "whale_clear_per_piece": 10
+  },
+
+  "drop": {
+    "drop_wall_margin": 1,
+    "guide_line_enabled": true,
+    "drop_cooldown_max": 0.6,
+    "drop_buffer_release": true,
+    "opening_sequence": [1, 1, 2],
+    "queue_depth": 2
+  },
+
+  "loss": {
+    "settle_speed": 10,
+    "drop_exempt_time": 1.0,
+    "loss_grace_seconds": 2.0,
+    "loss_warning_seconds": 0.5,
+    "warning_pulse_period": 0.5,
+    "game_over_sink_time": 0.4
+  },
+
+  "tilt": {
+    "tilt_deadzone_deg": 4,
+    "tilt_full_deg": 20,
+    "tilt_max_lateral_g": 0.35,
+    "tilt_smoothing_s": 0.15,
+    "tilt_calibrate_on_start": true,
+    "tilt_stamina_enabled": false,
+    "tilt_stamina_s": 3.0,
+    "tilt_stamina_refill_per_s": 1.0,
+    "tilt_visual_max_deg": 6,
+    "tilt_eye_shift_units": 0.6,
+    "tilt_sign": 1
+  },
+
+  "tide": {
+    "tide_period_s": 45,
+    "tide_high": 130,
+    "tide_low": 100,
+    "tide_curve": "sine",
+    "tide_start_phase": "high",
+    "tide_indicator_radius": 2.5
+  },
+
+  "feel": {
+    "land_squash": [1.15, 0.85],
+    "land_squash_time": 0.15,
+    "merge_shrink_time": 0.08,
+    "merge_pop_time": 0.25,
+    "merge_pop_peak": 1.2,
+    "merge_particles": 12,
+    "merge_particle_lifetime": 0.6,
+    "merge_particle_speed": 18,
+    "big_merge_min_size": 8,
+    "big_merge_shake": 2,
+    "big_merge_shake_time": 0.2,
+    "score_pop_rise": 6,
+    "score_pop_time": 0.7,
+    "bubble_wobble_scale": 1.08,
+    "bubble_wobble_time": 0.18,
+    "blink_interval_min": 2.5,
+    "blink_interval_max": 6.0,
+    "blink_duration": 0.12,
+    "whale_wave_sweep_time": 1.2,
+    "piece_keep_upright": true
+  },
+
+  "haptics": {
+    "haptic_drop_ms": 15,
+    "haptic_merge_ms": 40,
+    "haptic_whale_ms": 120
+  }
+}

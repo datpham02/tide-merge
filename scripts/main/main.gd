@@ -1,12 +1,11 @@
-extends Control
-## Main scene root. M0: shows the game title centred in a portrait window.
-## No gameplay lives here yet.
+extends Node
+## Main scene root. M1 launches straight into a new game (m1-design.md
+## section 10, open question 1: no title screen). The game scene is instanced
+## as the child `Game`; screens built later by `ui-designer` attach here.
 
-## Title shown on the main screen.
-const TITLE: String = "Tide Merge"
-
-@onready var title_label: Label = %TitleLabel
+const GAME_NODE: String = "Game"
 
 
 func _ready() -> void:
-	title_label.text = TITLE
+	if not has_node(GAME_NODE):
+		push_error("Main: the game scene is missing")

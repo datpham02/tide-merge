@@ -1,7 +1,9 @@
 extends TestCase
-## M0 smoke tests: the main scene loads and shows the title centred.
+## Scene smoke tests: the main scene boots straight into the game scene, and
+## the game scene has the nodes the core reaches into. No ad code anywhere.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
+const GAME_SCENE: String = "res://scenes/game/game.tscn"
 
 
 func test_sanity() -> bool:
@@ -9,24 +11,80 @@ func test_sanity() -> bool:
 	return true
 
 
-func test_main_scene_loads_with_centred_title() -> bool:
+func test_main_scene_instances_the_game() -> bool:
 	var packed: PackedScene = load(MAIN_SCENE) as PackedScene
 	assert_not_null(packed, "main.tscn loads")
 	if packed == null:
 		return true
 	var root: Node = packed.instantiate()
-	assert_true(root is Control, "root is a Control")
-	var label: Label = root.find_child("TitleLabel") as Label
-	assert_not_null(label, "TitleLabel exists")
-	if label != null:
-		assert_eq(label.text, "Tide Merge", "title text")
-		assert_eq(label.horizontal_alignment, HORIZONTAL_ALIGNMENT_CENTER, "horizontal alignment")
-		assert_eq(label.vertical_alignment, VERTICAL_ALIGNMENT_CENTER, "vertical alignment")
-		assert_eq(label.anchor_left, 0.0, "anchor_left")
-		assert_eq(label.anchor_right, 1.0, "anchor_right")
-		assert_eq(label.anchor_top, 0.0, "anchor_top")
-		assert_eq(label.anchor_bottom, 1.0, "anchor_bottom")
+	var game: Node = root.get_node_or_null("Game")
+	assert_not_null(game, "Game child exists")
+	if game != null:
+		assert_true(game is Node2D, "game root is a Node2D")
+		assert_not_null(game.get_node_or_null("World/Pieces"), "pieces container")
+		assert_not_null(game.get_node_or_null("World/LimitLine"), "limit line")
+		assert_not_null(game.get_node_or_null("HUD/PauseButton"), "pause button")
+		assert_not_null(game.get_node_or_null("HUD/TiltLeftButton"), "tilt button")
 	root.free()
+	return true
+
+
+func test_game_scene_builds_a_piece_with_one_circle_collider() -> bool:
+	var balance: Balance = Balance.load_default()
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
+	var textures: CreatureTextures = CreatureTextures.new()
+	for size: int in range(1, 12):
+		var piece: Piece = Piece.create(size, balance, layout, textures)
+		var shapes: int = 0
+		for child: Node in piece.get_children():
+			if child is CollisionShape2D:
+				shapes += 1
+				var circle: CircleShape2D = (child as CollisionShape2D).shape as CircleShape2D
+				assert_not_null(circle, "size %d uses a circle" % size)
+				if circle != null:
+					assert_eq(circle.radius, layout.px(balance.radius_units(size)), "size %d radius" % size)
+		assert_eq(shapes, 1, "size %d has one collider" % size)
+		assert_not_null(piece.visual, "size %d has a visual" % size)
+		piece.free()
+	return true
+
+
+func test_rotated_piece_keeps_its_visual_upright() -> bool:
+	# Design section 6 / Pillar 1: the body may roll, the creature never does.
+	var balance: Balance = Balance.load_default()
+	assert_true(balance.get_bool("piece_keep_upright"), "piece_keep_upright is on by default")
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
+	var textures: CreatureTextures = CreatureTextures.new()
+	var root: Node = (Engine.get_main_loop() as SceneTree).root
+	var piece: Piece = Piece.create(3, balance, layout, textures)
+	root.add_child(piece)
+	piece.rotation = 1.0
+	piece.keep_visual_upright()  # what _process does once per frame
+	assert_true(is_equal_approx(piece.visual.global_rotation, 0.0), "visual is upright after a frame")
+	assert_true(is_equal_approx(piece.visual.rotation, -1.0), "visual counter-rotates the body")
+	piece.rotation = -2.5
+	piece.keep_visual_upright()
+	assert_true(is_equal_approx(piece.visual.global_rotation, 0.0), "visual stays upright as the body rolls on")
+	assert_true(is_equal_approx(piece.rotation, -2.5), "the body itself is not touched")
+	root.remove_child(piece)
+	piece.free()
+
+	# With the tunable off the drawing rolls with the body.
+	balance.values["piece_keep_upright"] = false
+	var rolling: Piece = Piece.create(3, balance, layout, textures)
+	root.add_child(rolling)
+	rolling.rotation = 1.0
+	rolling.keep_visual_upright()
+	assert_true(is_equal_approx(rolling.visual.global_rotation, 1.0), "visual rolls when piece_keep_upright is off")
+	root.remove_child(rolling)
+	rolling.free()
+	return true
+
+
+func test_sprite_scale_puts_the_bubble_edge_at_the_radius() -> bool:
+	# Bubble outer edge r 200 on the 512 canvas (style sheet 2a).
+	assert_eq(CreatureTextures.scale_for_radius(200.0), 1.0, "r 200 px is scale 1")
+	assert_eq(CreatureTextures.scale_for_radius(45.0), 0.225, "plankton at 10 px per unit")
 	return true
 
 
@@ -38,4 +96,31 @@ func test_project_is_portrait() -> bool:
 	assert_true(height > width, "portrait viewport")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/mode"), "canvas_items", "stretch mode")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/aspect"), "expand", "stretch aspect")
+	# The desktop dev window opens in portrait at half scale (not the base viewport).
+	var window_width: int = ProjectSettings.get_setting("display/window/size/window_width_override")
+	var window_height: int = ProjectSettings.get_setting("display/window/size/window_height_override")
+	assert_eq(window_width, 540, "desktop window width override")
+	assert_eq(window_height, 960, "desktop window height override")
+	assert_eq(window_width * height, window_height * width, "the desktop window keeps the 9:16 aspect")
+	return true
+
+
+func test_game_events_autoload_contract() -> bool:
+	var script: GDScript = load("res://scripts/common/game_events.gd") as GDScript
+	assert_not_null(script, "game_events.gd loads")
+	if script == null:
+		return true
+	var events: Node = script.new()
+	for signal_name: String in ["score_changed", "next_changed", "game_over", "tide_changed", "warning_changed"]:
+		assert_true(events.has_signal(signal_name), "signal %s" % signal_name)
+	for method_name: String in ["request_pause", "request_resume", "request_restart", "request_recalibrate"]:
+		assert_true(events.has_method(method_name), "method %s" % method_name)
+	assert_eq(ProjectSettings.get_setting("autoload/GameEvents"), "*res://scripts/common/game_events.gd", "autoload registered")
+	events.free()
+	return true
+
+
+func test_ad_service_stub_never_has_an_ad() -> bool:
+	var ads: AdService = AdService.new()
+	assert_true(not ads.is_ad_available(), "is_ad_available() is false")
 	return true
