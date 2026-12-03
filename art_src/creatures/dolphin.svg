@@ -74,7 +74,7 @@
   </g>
 
   <!-- In front: mouth line inside the beak -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 392 284 q 14 6 28 3" fill="none" stroke-width="8"/>
   </g>
 
@@ -100,7 +100,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 206 240 q 32 -26 64 0"/>
     <path d="M 298 240 q 32 -26 64 0"/>
   </g>

@@ -71,7 +71,7 @@
   </g>
 
   <!-- In front: leaf-shaped pectoral fin (own closed outline, as the whale's flipper), mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 236 318 C 262 300, 306 322, 314 352 C 292 370, 248 364, 236 318 Z" fill="#FF9F1C" stroke-width="16"/>
     <path d="M 352 302 q 16 14 32 0" fill="none" stroke-width="8"/>
   </g>
@@ -98,7 +98,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 242 252 q 32 -26 64 0"/>
     <path d="M 334 252 q 32 -26 64 0"/>
   </g>

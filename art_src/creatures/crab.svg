@@ -45,7 +45,7 @@
   </g>
 
   <!-- In front: two pincer claws (closed shapes, notch opening outward), mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" fill="#F0533A" stroke-width="16"/>
     <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" fill="#F0533A" stroke-width="16"/>
     <path d="M 240 322 q 16 14 32 0" fill="none" stroke-width="8"/>
@@ -73,7 +73,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 182 246 q 32 -26 64 0"/>
     <path d="M 274 246 q 32 -26 64 0"/>
   </g>

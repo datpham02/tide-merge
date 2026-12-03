@@ -53,7 +53,7 @@
   </g>
 
   <!-- In front: the head (shadow, base shifted up, outline), mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
     <ellipse cx="362" cy="256" rx="102" ry="86" fill="#3D9656"/>
     <ellipse cx="362" cy="248" rx="94" ry="78" fill="#4CBB6C"/>
     <ellipse cx="362" cy="256" rx="102" ry="86" fill="none" stroke="#2B2D42" stroke-width="16"/>
@@ -82,7 +82,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 284 260 q 32 -26 64 0"/>
     <path d="M 376 260 q 32 -26 64 0"/>
   </g>

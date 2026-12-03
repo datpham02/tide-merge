@@ -53,7 +53,7 @@
   </g>
 
   <!-- In front: round pout (highlight tone, 8-unit outline) -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <ellipse cx="268" cy="306" rx="16" ry="12" fill="#FFE695" stroke-width="8"/>
   </g>
 
@@ -79,7 +79,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 182 232 q 32 -26 64 0"/>
     <path d="M 274 232 q 32 -26 64 0"/>
   </g>
