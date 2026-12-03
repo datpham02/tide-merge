@@ -21,6 +21,8 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/test_pool_layout.gd",
 	"res://tests/test_playtest_log.gd",
 	"res://tests/test_settings_store.gd",
+	"res://tests/test_ui_screens.gd",
+	"res://tests/test_ui_settings.gd",
 ]
 
 ## Wall-clock limit for the whole run; a test awaiting forever fails the gate
