@@ -50,7 +50,7 @@ layout_mode = 2
 
 [node name="Content" type="VBoxContainer" parent="Safe/Layout/Card"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 26
 
 [node name="Title" type="Label" parent="Safe/Layout/Card/Content"]
 layout_mode = 2

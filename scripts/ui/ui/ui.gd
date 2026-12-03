@@ -31,6 +31,7 @@ func _ready() -> void:
 		_settings = SettingsStore.shared()
 	if _game == null:
 		_game = get_node_or_null("../Game")
+	UiMotion.wire_buttons(self)
 	settings_screen.setup(_settings)
 	pause_screen.close()
 	game_over_screen.close()

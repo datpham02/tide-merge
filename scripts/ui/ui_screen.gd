@@ -22,7 +22,10 @@ func set_insets(top: float, bottom: float) -> void:
 
 
 func open() -> void:
+	var was_open: bool = visible
 	visible = true
+	if not was_open and _safe != null:
+		UiMotion.pop(_safe)
 
 
 func close() -> void:

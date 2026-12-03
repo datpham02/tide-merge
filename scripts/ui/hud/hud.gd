@@ -12,8 +12,11 @@ const ACTION_TILT_LEFT: String = "tilt_left"
 const ACTION_TILT_RIGHT: String = "tilt_right"
 ## Preview scale: pixels per pool unit (about half the pool scale), capped so
 ## a puffer fits the Next slot. Sizes 1 to 5 keep their relative size.
-const PREVIEW_PX_PER_UNIT: float = 4.8
-const PREVIEW_MAX_RADIUS: float = 52.0
+const PREVIEW_PX_PER_UNIT: float = 8.0
+## The porthole is 112 px wide, so a creature keeps a radius of 40 to 44 px
+## (80 px or more across) and stays readable; size order stays visible in the art.
+const PREVIEW_MIN_RADIUS: float = 40.0
+const PREVIEW_MAX_RADIUS: float = 44.0
 
 @onready var _score_label: Label = %ScoreLabel
 @onready var _best_label: Label = %BestLabel
@@ -40,14 +43,17 @@ func _ready() -> void:
 
 
 func on_score_changed(score: int, best: int) -> void:
+	var changed: bool = _score_label.text != UiFormat.score(score)
 	_score_label.text = UiFormat.score(score)
-	_best_label.text = "Best %s" % UiFormat.score(best)
+	if changed and is_visible_in_tree():
+		UiMotion.bump(_score_label)
+	_best_label.text = UiFormat.score(best)
 
 
 func on_next_changed(creature_size: int) -> void:
 	var radius: float = PREVIEW_MAX_RADIUS
 	if _balance != null and creature_size >= 1 and creature_size <= _balance.max_size():
-		radius = minf(_balance.radius_units(creature_size) * PREVIEW_PX_PER_UNIT, PREVIEW_MAX_RADIUS)
+		radius = clampf(_balance.radius_units(creature_size) * PREVIEW_PX_PER_UNIT, PREVIEW_MIN_RADIUS, PREVIEW_MAX_RADIUS)
 	_next_view.show_creature(creature_size, _balance, _textures, radius)
 
 
@@ -73,8 +79,9 @@ func score_text() -> String:
 	return _score_label.text
 
 
+## The pill shows a "BEST" caption over the number; this returns them together.
 func best_text() -> String:
-	return _best_label.text
+	return "Best %s" % _best_label.text
 
 
 func pause_button() -> Button:
