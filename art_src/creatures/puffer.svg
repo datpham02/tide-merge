@@ -1,90 +1,174 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: puffer (size 5 of 11), style v5 (SOU-109)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Body: ball, circle r 176 centred on the collider: outline reach 184 (92 %) in every direction.
-  Signature: ring of 10 short spikes behind the body (every 30 deg, gap of 90 deg at the tail on
-  the left; base at r 168 under the outline, tip at r 206, 12-unit outline = half weight), a small
-  tail fin behind in the gap, and a round pout in the highlight tone instead of a mouth line.
-  Three tones: base #FFD23F, highlight #FFE695 (gloss ellipse + pout), shadow #CCA832 (bottom
-  crescent through a shifted base fill; outline drawn last).
-  Eyes at (214,226) / (306,226); gloss centre (176,160) is 4 units clear of the left eye ring.
-  Overhang: nothing beyond radius 221 (round joins included). Max here: 214 (tail fin tips);
-  spike tips 212.
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+  Tide Merge - creature: puffer (size 5 of 11), style v7 premium character standard (SOU-116, batch A).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: ball body (circle r 176 on the collider centre), ring of ten short spikes with a gap at
+  the tail (left), small tail fin in the gap, round open mouth, base #FFD23F, size-5 role.
+  Outline #2B2D42: body 16 (13.6 final), spikes 12, tail fin 12 (small parts), eye rings 10.
+  Spikes (details_back): one shape, written pointing right and placed with rotate(a 256 256) for
+  a = 15, 45, 75, 105, 135, 225, 255, 285, 315, 345 (90 deg gap at the tail). Path, 4 nodes: hidden base
+  corners (412,238) and (412,274) (157 + 6 from the centre, inside the body outline's inner edge 168,
+  s16.2a exception a); two slightly convex cubic edges; a round tip: exact semicircle r 6 on the fill path
+  (tip circle centre (456,256)), tangent to both edges at (457.7,250.25) and (457.7,261.75) (edge heading
+  16.7 deg at the join = the circle's tangent there). This is the listed exception "puffer spikes with
+  rounded tips" (the species has them; the edges are curves, not straight lines). Spike reach 212.
+  Tail fin (details_back, in the gap): one closed path, 6 nodes: hidden roots (104,232) and (104,280)
+  (16 cu inside the outline's inner edge), convex upper and lower edges, two round tips as exact arcs r 8
+  (centres (72,212) and (72,300), tangent to the edges), and a concave trailing edge (cubic, waist at x
+  78.6) between the tips: a soft fan, no corner, no straight segment except the hidden closing edge.
+  Gradients (s16.5, puffer row): body linear light #FFE079 0, base #FFD23F 0.42, deep #CCA832 1;
+  ambient shade radial #B3932C to 55 % clipped to the body; one soft white highlight (176,152) rx 56
+  ry 32 rot -35 (core 15 cu from the left eye ring). Spikes and tail fin: deep at the root to base at
+  the tip (the body's shade falls on them).
+  Eyes: standard s16.3 eye (ring 100 across), centres (199,236) and (313,236), 114 apart; ring edges
+  at most 110 from the body centre (outline inner edge 168). Mouth: round open mouth (s16.4 b) ellipse
+  22 x 26 at (256,324), fill #2B2D42, tongue #FF8FA3 clipped to the mouth (easily surprised); mouth top
+  25 cu below the rings. Blush #E8456F at 85 % (warm body, strong), rx 26 ry 15 at (152,298) and
+  (360,298) (47 outward, 62 below each eye), about 10 cu from the ring edges.
+  Line-quality self-check (s16.2a item 6): body: circle. Spike: 4 nodes: 2 hidden base corners
+  (exception a), 2 edge-to-arc joins, collinear (the handle direction equals the arc tangent, 16.7 deg);
+  tip radius 6 on the fill path. Tail fin: 6 nodes: 2 hidden roots (exception a); 4 edge-to-arc joins,
+  collinear (handles along the arc tangents at -75, 150, 210 and 75 deg); tip radius 8; the concave
+  trailing edge is a fillet-like curve (radius about 60 at the waist). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): spike tips 206 + 6 = 212
+  (max; final 180.2, 11.8 inside the rim inner edge r 192); tail fin tips 189.2 + 8 + 6 = 203.2; body
+  176 + 8 = 184 all round. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, triangular spikes, straight-edged tail fin, pout) is in git history (SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
-  <!-- Behind the body: tail fin in the gap, then the ten spikes -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, spikes and tail fin included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 214 gives 181.9, gap to the rim 10.1 (rule: at least 2); the spikes can no
-       longer cross a neighbour, they stop inside the bubble. Ball 184 gives 156.4 (78 %), spike tips 212 give
-       180.2. Outline 16 gives 13.6. bubble_back, bubble_front and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <defs>
+    <clipPath id="puffer_body_clip">
+      <circle cx="256" cy="256" r="176"/>
+    </clipPath>
+    <linearGradient id="puffer_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#FFE079"/>
+      <stop offset="0.42" stop-color="#FFD23F"/>
+      <stop offset="1" stop-color="#CCA832"/>
+    </linearGradient>
+    <linearGradient id="puffer_spike_grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CCA832"/>
+      <stop offset="1" stop-color="#FFD23F"/>
+    </linearGradient>
+    <linearGradient id="puffer_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#CCA832"/>
+      <stop offset="1" stop-color="#FFD23F"/>
+    </linearGradient>
+    <radialGradient id="puffer_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#B3932C" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#B3932C" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B3932C" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="puffer_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="puffer_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="puffer_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="puffer_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="puffer_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="puffer_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <clipPath id="puffer_mouth_clip">
+      <ellipse cx="256" cy="324" rx="11" ry="13"/>
+    </clipPath>
+  </defs>
+
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="#FFD23F" stroke="#2B2D42" stroke-linejoin="round">
-    <path d="M 100 224 L 56 206 L 66 256 L 56 306 L 100 288 Z" stroke-width="16"/>
-    <g stroke-width="12">
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(15 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(45 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(75 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(105 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(135 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(225 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(255 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(285 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(315 256 256)"/>
-      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(345 256 256)"/>
+  <!-- Behind the body: the soft tail fin in the gap, then ten round-tipped spikes -->
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round">
+    <path d="M 104 232 C 98 220, 87.6 207.9, 74.1 204.3 A 8 8 0 0 0 65.1 216 C 83.1 247.2, 83.1 264.8, 65.1 296 A 8 8 0 0 0 74.1 307.7 C 87.6 304.1, 98 292, 104 280 Z" fill="url(#puffer_tail_grad)" stroke-width="12"/>
+    <g fill="url(#puffer_spike_grad)" stroke-width="12">
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(15 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(45 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(75 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(105 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(135 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(225 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(255 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(285 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(315 256 256)"/>
+      <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(345 256 256)"/>
     </g>
   </g>
 
-  <!-- Body: shadow fill, base fill shifted up (bottom crescent stays shadow), gloss, outline last -->
+  <!-- Body: gradient fill, ambient shade and soft highlight clipped to the ball, outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="256" cy="256" r="176" fill="#CCA832"/>
-    <circle cx="256" cy="246" r="166" fill="#FFD23F"/>
-    <ellipse cx="176" cy="160" rx="48" ry="28" fill="#FFE695" transform="rotate(-40 176 160)"/>
+    <circle cx="256" cy="256" r="176" fill="url(#puffer_body_grad)"/>
+    <g clip-path="url(#puffer_body_clip)">
+      <rect x="80" y="80" width="352" height="352" fill="url(#puffer_ao)"/>
+      <ellipse cx="176" cy="152" rx="56" ry="32" fill="url(#puffer_highlight)" transform="rotate(-35 176 152)"/>
+    </g>
     <circle cx="256" cy="256" r="176" fill="none" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
-  <!-- In front: round pout (highlight tone, 8-unit outline) -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <ellipse cx="268" cy="306" rx="16" ry="12" fill="#FFE695" stroke-width="8"/>
+  <!-- In front: blush and the small round open mouth with a tongue -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <ellipse cx="152" cy="298" rx="26" ry="15" fill="url(#puffer_blush)"/>
+    <ellipse cx="360" cy="298" rx="26" ry="15" fill="url(#puffer_blush)"/>
+    <ellipse cx="256" cy="324" rx="11" ry="13" fill="#2B2D42"/>
+    <ellipse cx="256" cy="334" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#puffer_mouth_clip)"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), standard size -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="214" cy="226" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="306" cy="226" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="220" cy="230" r="20" fill="#2B2D42"/>
-    <circle cx="312" cy="230" r="20" fill="#2B2D42"/>
-    <circle cx="212" cy="222" r="8" fill="#FFFFFF"/>
-    <circle cx="304" cy="222" r="8" fill="#FFFFFF"/>
-    <circle cx="227" cy="237" r="4" fill="#FFFFFF"/>
-    <circle cx="319" cy="237" r="4" fill="#FFFFFF"/>
+    <g transform="translate(199 236)">
+      <circle r="45" fill="url(#puffer_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#puffer_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#puffer_lid_shine)" clip-path="url(#puffer_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(313 236)">
+      <circle r="45" fill="url(#puffer_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#puffer_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#puffer_lid_shine)" clip-path="url(#puffer_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 182 232 q 32 -26 64 0"/>
-    <path d="M 274 232 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <path d="M 163 244 q 36 -32 72 0"/>
+    <path d="M 277 244 q 36 -32 72 0"/>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>

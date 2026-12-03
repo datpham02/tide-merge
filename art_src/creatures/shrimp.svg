@@ -1,90 +1,179 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: shrimp (size 2 of 11), style v4 (director v3 fixes)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  v4: two segment bands (130 and 160 deg) and the highlight arc (178-204 deg on r 128) stay
-  >= 12 units clear of the eye rings and never cross each other.
-  Body: fat curled "C" opening to the right (arc r 104 from -95 deg to 75 deg the long way): head
-  cap at the top (234,152), back down the left, tail cap at the bottom (283,357); the opening
-  between the caps is 29 units so the curl reads as a C, not a pinhole. Drawn as outline stroke 182
-  + base stroke 150. Three tones: base #FF8A73, highlight #FFBFB2 (arc on the shoulder), shadow
-  #CC6E5C (band along the lower outer edge + two soft segment bands). Fan tail behind as one
-  merged shape (outline pass, then fill pass). Two antennae swept back over the body.
-  Overhang: nothing beyond radius 221 (outline/caps included). Max here: 218 (short antenna tip);
-  fan tail 215, body outline 195. Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+  Tide Merge - creature: shrimp (size 2 of 11), style v7 premium character standard (SOU-116, batch A).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: fat curled "C" opening to the right (head cap at the top, back down the left, tail cap at
+  the bottom), three-lobe fan tail at the tail cap, two antennae swept back over the head, two soft
+  segment bands on the back, base #FF8A73, size-2 role.
+  Body: one closed path of four exact circular arcs with common tangent points (tangent-continuous by
+  construction, no straight segment, no corner): outer arc r 172 about O (262,254) from P1 (297.9,85.8)
+  the long way through the top, left and bottom to P2 (293.0,423.2) (202.5 deg); tail cap r 50 about
+  K2 (284,374) to (284,324); inner arc r 40 about I (284,284) (the inner circle is shifted down-right,
+  so the body is 162 cu thick at the head and 102 at the tail: a shrimp tapers toward the tail);
+  head cap r 80 about K1 (281.2,164) back to P1. Cap circles are tangent to both body circles
+  (|K1 O| = 92 = 172 - 80, |K1 I| = 120 = 40 + 80; |K2 O| = 122, |K2 I| = 90), so every join is smooth.
+  Opening of the C between the caps: 68 cu at the narrowest (readable C, v6 was 29).
+  Outline #2B2D42: body 16 (13.6 final), fan lobes 12, antennae 12 strokes (small parts), eye rings 10.
+  Gradients (style sheet s16.5, shrimp row): body linear light #FFAD9D 0, base #FF8A73 0.42, deep
+  #CC6E5C 1; ambient shade radial #B36151 to 55 % (centre 0.35/0.30, r 0.87 of the body box, clipped);
+  one soft white highlight (80 % centre, 40 % at 55 %, 0 at the edge) at (171,165) rx 43 ry 31 rot -35.
+  Segment bands: two soft deep-tone lines (10 cu, round caps, 55 % opacity) across the back at 150 and
+  195 deg from O, on the body between r 48 and r 158; both are more than 60 cu from any eye ring.
+  Eyes: s16.3 construction, scaled 0.90 (slim-head rule, recorded here: the head cap is 160 cu across,
+  the smallest head of the family; a 100-cu ring pair 114 apart does not fit inside it), ring 90 across,
+  centres (181.4,174) and (284,174), 102.6 apart. Right ring outer edge is 55.4 from K1 (cap inner edge 72:
+  16.6 clear); left ring outer edge 158.6 from O (outer-arc inner edge 164: 5.4 clear); both rings are
+  more than 60 cu from the inner hole's outline. Catch-lights, iris, lid shine as the standard, x 0.9.
+  Mouth: small happy line turned up at both ends, M 210 250 q 14 12 28 0, stroke 10; 26 cu below the
+  rings (rule 25), 4 cu clear of the inner hole's outline. Blush #E8456F at 70 % (warm body), rx 26 ry 15
+  at (140,230) and (322,230), clipped to the body; 22.7 and 24.6 cu from the ring edges.
+  Fan tail (details_back): three lobes as ellipses rx 40 ry 20 rotated 20, 50 and 80 deg at (344,392),
+  (326,414) and (296,426), drawn as one merged shape (outline pass 12, then fill pass); their near ends
+  lie 13.6-22.8 from K2, well inside the tail cap (inner edge 42). The two notches between neighbouring
+  lobes are the fan's own scallops (listed exception: fan-tail lobe notches, like the shark's teeth).
+  Antennae (details): two 12-cu strokes with round caps (tip radius 6), M 274 96 q -50 -30 -120 -4 and
+  M 292 88 q -30 -46 -88 -34; smooth quadratic curves, no straight segment.
+  Line-quality self-check (s16.2a item 6): body path 4 nodes P1, P2, (284,324), (283.1,244): all four are
+  common tangent points of two circles (collinear by construction); no straight segment; tip radii n/a
+  (the caps are r 50 and r 80). Fan lobes: ellipses (no nodes). Antennae: quadratic strokes, 2 nodes each,
+  round caps. Exceptions: fan-lobe notches (listed above). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): antenna 2 end (204,54)
+  208.6 + 6 = 214.6; fan lobe C far end (302.9,465.4) 214.6 + 6 = 220.6 (max; final 187.5, 4.5 inside the
+  rim inner edge r 192, rule: at least 2); lobe B 217.5; lobe A 201.4; body top (262,82) 174.1 + 8 = 182.1;
+  left (90,254) 174; bottom (262,426) 178.1. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, stroke-built C, straight bands) is in git history (SOU-108 / SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
-  <!-- Behind the body: fan tail as one merged shape (outline pass, then fill pass) -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, antennae and fan tail included, lies inside the rim inner edge (r 192). Coordinates below are
-       creature units; final = 0.85 x. Max reach 218 gives 185.3, gap to the rim 6.7 (rule: at least 2). Body outline
-       195 gives 165.8 (83 %). Outline 16 gives 13.6. bubble_back, bubble_front and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <defs>
+    <clipPath id="shrimp_body_clip">
+      <path d="M 297.9 85.8 A 172 172 0 1 0 293 423.2 A 50 50 0 0 0 284 324 A 40 40 0 0 1 283.1 244 A 80 80 0 0 0 297.9 85.8 Z"/>
+    </clipPath>
+    <linearGradient id="shrimp_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#FFAD9D"/>
+      <stop offset="0.42" stop-color="#FF8A73"/>
+      <stop offset="1" stop-color="#CC6E5C"/>
+    </linearGradient>
+    <linearGradient id="shrimp_tail_grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CC6E5C"/>
+      <stop offset="1" stop-color="#FF8A73"/>
+    </linearGradient>
+    <radialGradient id="shrimp_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#B36151" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#B36151" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B36151" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="shrimp_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shrimp_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shrimp_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="shrimp_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="shrimp_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="shrimp_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
+  <!-- Behind the body: fan tail, three lobes as one merged shape (outline pass 12, then fill pass) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
-      <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/>
-      <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/>
-      <ellipse cx="362" cy="368" rx="40" ry="20"/>
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12" stroke-linejoin="round">
+      <ellipse cx="344" cy="392" rx="40" ry="20" transform="rotate(20 344 392)"/>
+      <ellipse cx="326" cy="414" rx="40" ry="20" transform="rotate(50 326 414)"/>
+      <ellipse cx="296" cy="426" rx="40" ry="20" transform="rotate(80 296 426)"/>
     </g>
-    <g fill="#FF8A73">
-      <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/>
-      <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/>
-      <ellipse cx="362" cy="368" rx="40" ry="20"/>
+    <g fill="url(#shrimp_tail_grad)">
+      <ellipse cx="344" cy="392" rx="40" ry="20" transform="rotate(20 344 392)"/>
+      <ellipse cx="326" cy="414" rx="40" ry="20" transform="rotate(50 326 414)"/>
+      <ellipse cx="296" cy="426" rx="40" ry="20" transform="rotate(80 296 426)"/>
     </g>
   </g>
 
-  <!-- Body: outline stroke, base stroke, shadow band, segment bands, highlight arc -->
-  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round">
-    <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#2B2D42" stroke-width="182"/>
-    <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#FF8A73" stroke-width="150"/>
-    <path d="M 297 410 A 160 160 0 0 1 98 284" stroke="#CC6E5C" stroke-width="28"/>
-    <path d="M 221 298 L 153 379" stroke="#CC6E5C" stroke-width="14"/>
-    <path d="M 204 275 L 106 311" stroke="#CC6E5C" stroke-width="14"/>
-    <path d="M 128 260 A 128 128 0 0 1 139 204" stroke="#FFBFB2" stroke-width="36"/>
+  <!-- Body: gradient fill, ambient shade, soft highlight and segment bands clipped to the body, outline last -->
+  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <path d="M 297.9 85.8 A 172 172 0 1 0 293 423.2 A 50 50 0 0 0 284 324 A 40 40 0 0 1 283.1 244 A 80 80 0 0 0 297.9 85.8 Z" fill="url(#shrimp_body_grad)"/>
+    <g clip-path="url(#shrimp_body_clip)">
+      <rect x="90" y="82" width="271.2" height="344" fill="url(#shrimp_ao)"/>
+      <ellipse cx="171" cy="165" rx="43" ry="31" fill="url(#shrimp_highlight)" transform="rotate(-35 171 165)"/>
+      <path d="M 220.4 278 q -44 22 -95.2 55" fill="none" stroke="#CC6E5C" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>
+      <path d="M 215.6 241.6 q -50 -20 -106.2 -28.5" fill="none" stroke="#CC6E5C" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <path d="M 297.9 85.8 A 172 172 0 1 0 293 423.2 A 50 50 0 0 0 284 324 A 40 40 0 0 1 283.1 244 A 80 80 0 0 0 297.9 85.8 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: antennae (half outline weight), mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-linecap="round">
-    <path d="M 222 80 q -40 -20 -84 6" stroke-width="12"/>
-    <path d="M 240 76 q -16 -30 -60 -18" stroke-width="12"/>
-    <path d="M 234 196 q 12 10 24 0" stroke-width="8"/>
+  <!-- In front: antennae (12-cu strokes, round caps), blush (clipped to the body) and the happy mouth -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+      <path d="M 274 96 q -50 -30 -120 -4"/>
+      <path d="M 292 88 q -30 -46 -88 -34"/>
+    </g>
+    <g clip-path="url(#shrimp_body_clip)">
+      <ellipse cx="140" cy="230" rx="26" ry="15" fill="url(#shrimp_blush)"/>
+      <ellipse cx="322" cy="230" rx="26" ry="15" fill="url(#shrimp_blush)"/>
+    </g>
+    <path d="M 210 250 q 14 12 28 0" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights), placed on the head cap -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), whole eye scaled 0.90 (slim-head rule, see header) -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="190" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="282" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="196" cy="154" r="20" fill="#2B2D42"/>
-    <circle cx="288" cy="154" r="20" fill="#2B2D42"/>
-    <circle cx="188" cy="146" r="8" fill="#FFFFFF"/>
-    <circle cx="280" cy="146" r="8" fill="#FFFFFF"/>
-    <circle cx="203" cy="161" r="4" fill="#FFFFFF"/>
-    <circle cx="295" cy="161" r="4" fill="#FFFFFF"/>
+    <g transform="translate(181.4 174) scale(0.9)">
+      <circle r="45" fill="url(#shrimp_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#shrimp_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#shrimp_lid_shine)" clip-path="url(#shrimp_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(284 174) scale(0.9)">
+      <circle r="45" fill="url(#shrimp_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#shrimp_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#shrimp_lid_shine)" clip-path="url(#shrimp_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed: two happy arcs at the same eye positions -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 158 156 q 32 -26 64 0"/>
-    <path d="M 250 156 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs at the same centres, scaled 0.90 with the eye (M cx-36 cy+8 q 36 -32 72 0, stroke 12) -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <g transform="translate(181.4 174) scale(0.9)"><path d="M -36 8 q 36 -32 72 0"/></g>
+    <g transform="translate(284 174) scale(0.9)"><path d="M -36 8 q 36 -32 72 0"/></g>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>

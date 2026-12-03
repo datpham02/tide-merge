@@ -1,28 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: clownfish (size 4 of 11), style v5.2 (SOU-109, Board rule of 2026-12-03; v5.2: eye pair moved down 10)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Long-bodied species (style sheet s2): the approved plump ellipse (272 x 232) stretched along
-  the axis only as far as the nose needs: body ellipse 320 x 232 centred (268,262).
-  Long-axis reach (outline outer edge): nose 180 (90 %), tail root 156 with the tail lobes to 212;
-  top 118 (59 %) with the dorsal fin to 160, bottom 130 (65 %): accepted empty space.
-  Body height 232 (116 % of r).
-  Signature: big rounded dorsal fin (behind, roots 11-14 units inside the body), rounded forked
-  tail of two lobes (one merged shape, behind), leaf-shaped pectoral fin in front (own closed
-  outline like the whale's flipper, fully inside the body, 24 below the eye rings, 38 from the
-  mouth, 12 from band A), two white bands with 8-unit dark edges (colour only, clipped to the
-  body: band A x 184-220 ends 4 units left of the left eye ring at 230, band B x 100-136 at the
-  tail root; neither crosses the gloss, which sits between them).
-  Three tones: base #FF9F1C, highlight #FFCA82 (gloss between the bands + belly, clipped), shadow
-  #CC7F16 (bottom band, clipped). Eyes at (274,246) / (366,246) (v5.2: moved down 10 from y 236,
-  where the right ring touched the upper-right outline): the right ring centre is 57.4 from the
-  body ellipse's nearest point (about (415,217)); ring 44 + outline half-stroke 8 = 52, so 5.4
-  clear; band A 6 left of the left ring; mouth (352-384, y 302), mouth
-  line top 8 below the right ring (ring bottom 290, line top 298); leaf fin 13.5 below the rings.
-  Overhang: nothing beyond radius 221 (outline included). Max here: 212 (lower tail lobe);
-  upper lobe 207, dorsal apex 160.
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+  Tide Merge - creature: clownfish (size 4 of 11), style v7 premium character standard (SOU-116, batch A).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: plump ellipse body 320 x 232 centred (268,262) (exact ellipse, no nodes), big rounded
+  dorsal fin behind, rounded two-lobe tail behind, leaf-shaped pectoral fin in front, two white bands with
+  dark edges, lighter belly, base #FF9F1C, size-4 role.
+  Outline #2B2D42: body 16 (13.6 final), dorsal fin 12, tail lobes 12, pectoral 12 (small parts), band
+  edge lines 10, mouth 10, eye rings 10.
+  Dorsal fin (details_back): one closed path, 6 nodes: hidden root R1 (176,178), landing L1 (188,161.5)
+  on the body outline (ellipse parameter 240 deg) whose outgoing handle lies along the body tangent
+  (0.922,-0.386), so the fin edge leaves the outline tangentially and the join paints as a fillet; apex
+  A (262,98) with horizontal collinear handles (a wide round top, no apex); landing L2 (348,161.5)
+  (parameter 300 deg) with the incoming handle along the body tangent (0.922,0.386); hidden root R2
+  (360,178); the root segments and the closing edge lie under the body (ellipse value 0.86 to 0.88 at
+  the roots, s16.2a exception a). Gradient deep at the base to base at the top.
+  Tail (details_back): two lobes as ellipses rx 40 ry 28 rotated +50 and -50 deg at (96,214) and (96,310),
+  one merged shape (outline pass 12, then fill pass); roots 22+ cu inside the body outline; the notch
+  between the lobes is the fork of the tail (listed exception: fan/fork notches); where the lobes meet
+  the body outline the two outlines merge (same exception, as in v6). Gradient deep at the root (right).
+  Pectoral (details, in front, own outline 12): ellipse rx 40 ry 22 rotated -30 at (276,336); its top edge
+  (outline included) is 6 cu below the eye rings, its right end 27 cu from the mouth.
+  Bands (colour only, clipped to the body, drawn over the belly): A between the curves x 158 and 182
+  (bowing to 151 and 189 at mid-height), B between x 102 and 126 at the tail root; each edge is a 10-cu
+  dark line (s16.7 marks: bands A and B, belly = 3 marks). Band A's right edge line stops 6 cu left of the
+  left eye ring; nothing runs under an eye.
+  Gradients (s16.5, clownfish row): body linear light #FFBC60 0, base #FF9F1C 0.42, deep #CC7F16 1;
+  belly ellipse (330,356) rx 120 ry 36 vertical highlight #FFCA82 to light #FFBC60, clipped, no outline;
+  ambient shade radial #B36F14 to 55 % clipped to the body; one soft white highlight (226,186) rx 36
+  ry 20 rot -35 (sized to sit between band A and the left eye; core 9 cu from the ring).
+  Eyes: standard s16.3 eye (ring 100 across), centres (250,252) and (364,252), 114 apart; right ring outer
+  edge 2.8 cu inside the body outline's inner edge (nearest point about (414,236)); ring tops 25 cu below
+  the outline at the top. Mouth: small smile with one corner higher, M 350 330 q 14 10 28 -4, stroke 10,
+  28 cu below the rings. Blush #E8456F at 70 % (warm body), rx 26 ry 15 at (203,314) and (396,308),
+  clipped to the body; 2+ cu from the rings, the pectoral and the mouth.
+  Line-quality self-check (s16.2a item 6): body: ellipse. Dorsal fin: 6 nodes: R1, R2 hidden corners
+  (exception a); L1 incoming is the hidden root segment (corner hidden under the body outline band),
+  outgoing along the body tangent; A collinear (horizontal); L2 incoming along the body tangent, outgoing
+  hidden. Tip radius at A: about 70 (flat crown). Fillet: tangent landing at L1 and L2 (not a circular arc;
+  the edge leaves the outline at 0 deg). Tail lobes, pectoral: ellipses. Exceptions: tail fork notch and
+  lobe-to-body joins (listed above). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed, lobe geometry unchanged
+  from v6 where the review measured 212 with the 16 outline): lower tail lobe 206 + 6 = 212 (max; final
+  180.2, 11.8 inside the rim inner edge r 192); upper lobe 207; dorsal apex (262,98) 158 + 6 = 164;
+  nose (428,262) 172 + 8 = 180. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, quadratic dorsal fin with corner roots, straight bands) is in git history (SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
@@ -30,80 +56,132 @@
     <clipPath id="clownfish_body_clip">
       <ellipse cx="268" cy="262" rx="160" ry="116"/>
     </clipPath>
+    <linearGradient id="clownfish_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#FFBC60"/>
+      <stop offset="0.42" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#CC7F16"/>
+    </linearGradient>
+    <linearGradient id="clownfish_fin_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#CC7F16"/>
+      <stop offset="1" stop-color="#FF9F1C"/>
+    </linearGradient>
+    <linearGradient id="clownfish_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#CC7F16"/>
+      <stop offset="1" stop-color="#FF9F1C"/>
+    </linearGradient>
+    <linearGradient id="clownfish_belly_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFCA82"/>
+      <stop offset="1" stop-color="#FFBC60"/>
+    </linearGradient>
+    <radialGradient id="clownfish_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#B36F14" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#B36F14" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B36F14" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="clownfish_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="clownfish_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="clownfish_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="clownfish_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="clownfish_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clownfish_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
   </defs>
 
-  <!-- Behind the body: dorsal fin, tail (two lobes as one merged shape: outline pass, fill pass) -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, dorsal fin and tail included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 212 gives 180.2, gap to the rim 11.8 (rule: at least 2). Long axis: nose 180
-       gives 153.0, tail 212 gives 180.2, so the creature spans 83 % of the bubble diameter. Outline 16 gives 13.6.
-       bubble_back, bubble_front and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
+  <!-- Behind the body: dorsal fin (tangent landings on the outline, round crown), tail (two lobes merged) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round">
-    <path d="M 210 170 Q 250 40 332 166 Q 296 176 210 170 Z" fill="#FF9F1C" stroke="#2B2D42" stroke-width="16"/>
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
+    <path d="M 176 178 L 188 161.5 C 215.7 149.9, 222 98, 262 98 C 302 98, 320.3 149.9, 348 161.5 L 360 178 Z" fill="url(#clownfish_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12">
       <ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)"/>
       <ellipse cx="96" cy="310" rx="40" ry="28" transform="rotate(-50 96 310)"/>
     </g>
-    <g fill="#FF9F1C">
+    <g fill="url(#clownfish_tail_grad)">
       <ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)"/>
       <ellipse cx="96" cy="310" rx="40" ry="28" transform="rotate(-50 96 310)"/>
     </g>
   </g>
 
-  <!-- Body: base, then belly + shadow + bands clipped to the body, gloss, outline last -->
+  <!-- Body: gradient fill; belly, shade, bands and highlight clipped to the ellipse; outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <ellipse cx="268" cy="262" rx="160" ry="116" fill="#FF9F1C"/>
+    <ellipse cx="268" cy="262" rx="160" ry="116" fill="url(#clownfish_body_grad)"/>
     <g clip-path="url(#clownfish_body_clip)">
-      <ellipse cx="320" cy="370" rx="140" ry="44" fill="#FFCA82"/>
-      <ellipse cx="268" cy="390" rx="200" ry="30" fill="#CC7F16"/>
-      <rect x="184" y="100" width="36" height="340" fill="#FFFFFF"/>
-      <rect x="100" y="100" width="36" height="340" fill="#FFFFFF"/>
-      <path d="M 184 100 V 440 M 220 100 V 440 M 100 100 V 440 M 136 100 V 440" fill="none" stroke="#2B2D42" stroke-width="8"/>
+      <ellipse cx="330" cy="356" rx="120" ry="36" fill="url(#clownfish_belly_grad)"/>
+      <rect x="108" y="146" width="320" height="232" fill="url(#clownfish_ao)"/>
+      <path d="M 158 110 q -14 152 0 304 L 182 414 q 14 -152 0 -304 Z" fill="#FFFFFF"/>
+      <path d="M 102 150 q -10 112 0 224 L 126 374 q 10 -112 0 -224 Z" fill="#FFFFFF"/>
+      <path d="M 158 110 q -14 152 0 304 M 182 414 q 14 -152 0 -304 M 102 150 q -10 112 0 224 M 126 374 q 10 -112 0 -224" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="226" cy="186" rx="36" ry="20" fill="url(#clownfish_highlight)" transform="rotate(-35 226 186)"/>
     </g>
-    <ellipse cx="160" cy="204" rx="16" ry="9" fill="#FFCA82" transform="rotate(-40 160 204)"/>
     <ellipse cx="268" cy="262" rx="160" ry="116" fill="none" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
-  <!-- In front: leaf-shaped pectoral fin (own closed outline, as the whale's flipper), mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M 236 318 C 262 300, 306 322, 314 352 C 292 370, 248 364, 236 318 Z" fill="#FF9F1C" stroke-width="16"/>
-    <path d="M 352 302 q 16 14 32 0" fill="none" stroke-width="8"/>
+  <!-- In front: leaf pectoral fin (own outline 12), blush (clipped to the body), cheeky smile -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <ellipse cx="276" cy="336" rx="40" ry="22" fill="url(#clownfish_body_grad)" stroke="#2B2D42" stroke-width="12" transform="rotate(-30 276 336)"/>
+    <g clip-path="url(#clownfish_body_clip)">
+      <ellipse cx="203" cy="314" rx="26" ry="15" fill="url(#clownfish_blush)"/>
+      <ellipse cx="396" cy="308" rx="26" ry="15" fill="url(#clownfish_blush)"/>
+    </g>
+    <path d="M 350 330 q 14 10 28 -4" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights), on the front face -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), standard size -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="274" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="366" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="280" cy="250" r="20" fill="#2B2D42"/>
-    <circle cx="372" cy="250" r="20" fill="#2B2D42"/>
-    <circle cx="272" cy="242" r="8" fill="#FFFFFF"/>
-    <circle cx="364" cy="242" r="8" fill="#FFFFFF"/>
-    <circle cx="287" cy="257" r="4" fill="#FFFFFF"/>
-    <circle cx="379" cy="257" r="4" fill="#FFFFFF"/>
+    <g transform="translate(250 252)">
+      <circle r="45" fill="url(#clownfish_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#clownfish_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(364 252)">
+      <circle r="45" fill="url(#clownfish_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#clownfish_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 242 252 q 32 -26 64 0"/>
-    <path d="M 334 252 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <path d="M 214 260 q 36 -32 72 0"/>
+    <path d="M 328 260 q 36 -32 72 0"/>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>
