@@ -1,59 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot, round 3).
+  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot, round 4).
   Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
   Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
   eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
   coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
 
-  Identity kept: green round blob (base #9BE564), small tail below, two hair tips above, size-1 role.
+  Identity kept: green round blob (base #9BE564), a small tail below, a sprout on top, size-1 role.
   Body: one closed cubic path with collinear handles at every node, 344 wide x 332 tall
-  (x 84-428, y 80-412), round crown, a softer taper toward the tail than v6.
-  Outline #2B2D42: body 16 (13.6 final), small parts (hair sprigs, tail) 12, eye rings 10 (8.5 final).
+  (x 84-428, y 80-412), round crown, a softer taper toward the tail than v6. Unchanged since round 1.
+  Outline #2B2D42: body 16 (13.6 final), leaves 12, the thin curly tail 8 (half of the body weight,
+  the "thin limbs carry half outline weight" rule), eye rings 10 (8.5 final).
   Gradients (style sheet s16): body linear light top-left to deep bottom-right, light #B9ED93,
   base #9BE564 at 42 %, deep #7CB750; ambient shade = radial #6DA046 at up to 55 %, centred 35 % / 30 %
   of the body box; one soft white highlight (80 % at the centre fading to 0), no hard gloss.
-  Round 2 (director review): the eye is now the big-iris eye of s16.3: ring centre line r 45, stroke 10
+  Eyes (round 2, unchanged): the big-iris eye of s16.3: ring centre line r 45, stroke 10
   (white inner r 40, 100 cu across), iris r 30 at (+1,+1) = 75 % of the white's diameter, catch-lights
   r 9 at (-6,-6) and r 5 at (+12,+9), lid shine (+1,+29) rx 19 ry 11 clipped to the iris; eye centres
   (199,244) / (313,244), 114 apart, ring gap 14. Thinnest white 40-30-1.4 = 8.6 cu (listed eye exception).
-  Clearances (cu, from the ring outer edge r 50): to the body outline inner edge 57 at the sides and
-  more above; to the highlight core (to 55 % of its radius) 17; to the blush 8.9; to the mouth 29.6.
-  Blush #FFA3BC (green-body colour), 85 % at the centre, at (152,306) / (360,306) = 47 outward, 62 below
-  each eye centre. Small round open mouth with a tongue at (256,316), 22 x 26.
-  Hair: two slim curled sprigs, each its own closed shape behind the body, mirrored about x = 256.
-  Path width at the body outline about 24 (limit 26), 36 cu between the two roots' path edges (24 between
-  the painted outlines, limit 24), length beyond the outline about 65 along the centre line (limit 50),
-  each tip curls outward (away from the centre line) and down. Gradient deep at the root, base at the tip.
-  Path width about 21 at mid-length (9 cu of visible fill), tapering over the last quarter to the tip.
-  Edges are offset cubics, hand-computed from the centre line (226,100) (226,58) (204,46) (181,60.8)
-  with half widths 12, 13, 16, 6.
-  Round 3 (director + Board, line quality of s16.2a): each sprig tip is now a real round end. Two arcs
-  of radius 6.28 on the FILL path (painted radius 12.3, the 12 stroke added) with a node at the very tip
-  (177.5,62.6); the edges meet the cap tangentially, collinear handles at every visible node. Path nodes
-  per sprig: 5 = two hidden roots (end points of the hidden closing edge Z at y 100) + 3 visible
-  (underside end E1, tip T, upper end E2), all three collinear. The old cusp (125 deg handle turn)
-  is gone; the upper edge handle was lowered so the reach stays inside the margin below.
-  Tail: a soft jelly drop, one closed path of 7 nodes (2 hidden roots at (204,392) and (308,392), the Z
-  edge between them is the only straight segment and lies under the body). Visible nodes, all collinear
-  handles: S0 (223.6,409.8) and S0' (288.4,409.8) where the painted edge leaves the body outline
-  tangentially (heading 12 deg, the slope of the body's outer edge there), the neck nodes E (234,427.8)
-  and E' (278,427.8) = inflection from the concave fillet to the convex drop (heading 108 deg), and the
-  tip T (266,465), a slight curl to the right (tip 10 right of the body axis). Fillet: path radius
-  14 (painted outer edge 8), exact circular arcs of 96 deg. Neck path width 44.0 at E (painted 56.0);
-  painted width where the edge leaves the body about 55; widest path width 46.6. Both sides convex
-  below the neck: minimum curvature radius 12.3 (just below the neck, left), tip radius 16 (right of T)
-  and 22.7 (left of T), no run near-straight longer than 12 (hand-computed from the control points).
-  Length beyond the body outer edge (y 420): 45 on the path, 51 painted. Gradient: deep at the root,
-  base at the end, outline 12.
-  Measured maximum reach from (256,256), outline included, creature units (hand-sampled to 0.1): hair
-  sprigs 222.5 (upper edge near (184.5,51.6) at distance 216.5, + 6 stroke), tail tip 215.2 (T at
-  distance 209.2, + 6), body outline 184.2 (top and upper diagonals), sides 180.3, lower diagonals
-  166.4, bottom 164. Final (x 0.85): sprigs 189.1, gap to the rim inner edge (r 192) 2.9, rule: at
-  least 2. Nothing beyond r 190 final. Hand-sampled, not measured by a tool.
+  Blush #FFA3BC (green-body colour), 85 % at the centre, at (152,306) / (360,306). Small round open mouth
+  with a tongue at (256,316), 22 x 26. Both unchanged.
+
+  Round 4 (Board feedback on round 3: the jelly drop read as a blob, not a tail; the sprigs are replaced):
+  Sprout: two small almond leaves, each its own closed shape of 4 cubic nodes, drawn in FRONT of the body
+  in the details group, planted on the crown line. A leaf behind the body cannot fit: a part behind the body
+  needs a fillet and a stem of about 30 cu before it leaves the outline, and the top of the creature has only
+  about 39 cu to the limit. Leaf: length 54 along its axis, widest 27 cu from the base, half width 13.5
+  (path width 27, 15 of visible fill), axis 40 degrees from vertical, outward. Left leaf base (250,88), right
+  leaf base (262,88), mirrored about x = 256; the two base ends touch, so the outlines fuse into the very
+  short stem. Both ends are quarter ellipses (semi axes 27 and 13.5): end radius b^2/a = 6.75 on the fill
+  path, handles collinear at every node. Fill gradient base #9BE564 at the base to light #B9ED93 at the tip.
+  Outline 12, round joins.
+  Tail: a thin tapered curl, one closed path of 15 nodes, outline 8, round joins. It leaves the bottom
+  slightly right of the axis, bends right, comes up on the right side and its tip turns inward (about 230
+  degrees of turn in total; a full 3/4 turn does not fit, see the style sheet s16.10). Centre line, arcs
+  of a tapering spiral (heading in degrees, y down): start (267.4,397.7) at 115, R 100 down to (258,440) at
+  90, R 20 to (278,460) at 0, R 18 to (296,442) at -90, R 15 to the tip arc end (294.6,435.7) at -115.
+  Path half width 12, 11, 10, 8.5, 7 at those five points, so the tail is widest at the body and tapers to
+  a round tip of radius 7 on the fill path. Edges are offset arcs with handles along the centre line
+  tangent, collinear at every visible node. Visible fill never narrower than 9 cu except over the last
+  tip arc (taper exception). Fillets to the body: the left edge leaves the body outline tangentially
+  (heading 10.7 degrees) at (236.6,414.2) and turns 85 degrees into the stem, path radius 13 (painted 9);
+  the right edge turns 65 degrees, path radius 13 (painted 9), from the stem into the outline at
+  (281.1,412.4). Hidden root: two connector curves run up inside the body to the corner nodes (212,394) and
+  (300,394), 20 cu inside the outline; the straight closing edge between them is the only straight segment
+  and lies under the body.
+  Clearances (painted, cu): hole between the stem and the up-going side 10.5, tip to stem 10.2, tip to the
+  body outline 10.4.
+  Measured maximum reach from (256,256), outline included, creature units (hand-sampled to 0.1): leaves 220.2
+  (upper edge of the tip arc at distance 214.2, + 6 stroke), tail 219.1 (bottom of the bend at (278,470),
+  distance 215.1, + 4 stroke, so the painted bottom is at y 474), body outline 184.2 (top and upper diagonals),
+  sides 180.3, lower diagonals 166.4, bottom 164. Final (x 0.85): leaves 187.2, gap to the rim inner edge
+  (r 192) 4.8, rule: at least 2. Nothing beyond r 190 final. Hand-sampled, not measured by a tool.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
   v6 file (flat tones, wavy tail) is in git history; round 1 of v7 (cat-ear leaf tips, small iris) is
-  commit ac77d3a; round 2 (big iris, curled sprigs with cusp tips, wedge tail) is commit 648b13e.
+  commit ac77d3a; round 2 (big iris, curled sprigs, wedge tail) is commit 648b13e; round 3 (jelly drop
+  tail, round sprig tips) is commit f11b3bd.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
@@ -73,10 +75,10 @@
       <stop offset="0" stop-color="#7CB750"/>
       <stop offset="1" stop-color="#9BE564"/>
     </linearGradient>
-    <!-- Hair sprigs (behind the body, root at the bottom): deep at the root, base at the tip -->
-    <linearGradient id="plankton_sprig_grad" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#7CB750"/>
-      <stop offset="1" stop-color="#9BE564"/>
+    <!-- Leaves (in front of the body, base at the bottom): base colour at the base, light at the tip -->
+    <linearGradient id="plankton_leaf_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#B9ED93"/>
     </linearGradient>
     <!-- Ambient shade: transparent near the light, up to 55 % toward the far lower-right edge -->
     <radialGradient id="plankton_ao" cx="0.35" cy="0.3" r="0.87">
@@ -122,13 +124,11 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: soft jelly-drop tail (filleted join) and two slim curled hair sprigs with round tips,
-       each its own closed shape, outline 12. Roots and closing edges are hidden under the body (sprigs at
-       y 100, tail at y 392); sprigs mirrored about x = 256, tips curl outward. -->
+  <!-- Behind the body: the thin curly tail, one closed shape, outline 8. The root, the two connector
+       curves and the closing edge lie under the body (y 394 to 414); the stem leaves the outline through
+       two fillets of path radius 13. -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 204 392 C 207 402, 216.75 408.34, 223.6 409.8 C 231.73 411.53, 236.57 419.92, 234 427.82 C 229.67 441.13, 247 465, 266 465 C 282 465, 282.33 441.13, 278 427.82 C 275.43 419.92, 280.27 411.53, 288.4 409.8 C 295.25 408.34, 305 402, 308 392 Z" fill="url(#plankton_tail_grad)"/>
-    <path d="M 214 100 C 214.8 64.6, 204.6 62, 184.25 65.85 C 181.54 66.36, 178.82 65.05, 177.53 62.61 C 176.25 60.18, 176.68 57.19, 178.63 55.24 C 191.4 42.5, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
-    <path d="M 298 100 C 297.2 64.6, 307.4 62, 327.75 65.85 C 330.46 66.36, 333.18 65.05, 334.47 62.61 C 335.75 60.18, 335.32 57.19, 333.37 55.24 C 320.6 42.5, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
+    <path d="M 212 394 C 220 400, 228.73 412.73, 236.59 414.22 C 243.23 415.48, 247.82 421.63, 247.11 428.35 C 246.7 432.22, 247 436.11, 247 440 C 247 456.84, 261.16 470, 278 470 C 293.05 470, 304.5 457.05, 304.5 442 C 304.5 438.68, 302.33 435.71, 300.93 432.7 C 299.3 429.2, 295.13 427.69, 291.63 429.32 C 288.13 430.95, 286.62 435.12, 288.25 438.62 C 288.7 439.58, 287.5 440.94, 287.5 442 C 287.5 446.83, 282.83 450, 278 450 C 272.75 450, 269 445.25, 269 440 C 269 434.07, 270.17 428.21, 271.35 422.4 C 272.37 417.42, 276.17 413.52, 281.12 412.36 C 288.91 410.53, 296 400, 300 394 Z" fill="url(#plankton_tail_grad)" stroke-width="8"/>
   </g>
 
   <!-- Body: gradient fill, ambient shade and soft highlight clipped to the body, outline last -->
@@ -141,8 +141,13 @@
     <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front of the body: blush and a small round open mouth (stays visible when the eyes blink) -->
+  <!-- In front of the body: the two-leaf sprout planted on the crown line (own closed outlines, 12), then
+       blush and a small round open mouth (stay visible when the eyes blink) -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g stroke="#2B2D42" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="url(#plankton_leaf_grad)">
+      <path d="M 250 88 C 255.71 83.21, 252.57 70.06, 242.99 58.64 C 233.4 47.22, 220.99 41.84, 215.29 46.64 C 209.58 51.43, 212.72 64.57, 222.3 75.99 C 231.89 87.42, 244.29 92.79, 250 88 Z"/>
+      <path d="M 262 88 C 256.29 83.21, 259.43 70.06, 269.01 58.64 C 278.6 47.22, 291.01 41.84, 296.71 46.64 C 302.42 51.43, 299.28 64.57, 289.7 75.99 C 280.11 87.42, 267.71 92.79, 262 88 Z"/>
+    </g>
     <ellipse cx="152" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
     <ellipse cx="360" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
     <ellipse cx="256" cy="316" rx="11" ry="13" fill="#2B2D42"/>

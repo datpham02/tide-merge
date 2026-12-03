@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  SOU-115 review sheet: plankton before (v6, flat tones) and after (v7 round 3, premium standard:
-  big-iris eye, slim curled hair sprigs with round tips, soft jelly-drop tail with filleted join, #FFA3BC blush).
+  SOU-115 review sheet: plankton before (v6, flat tones) and after (v7 round 4, premium standard:
+  big-iris eye, two-leaf sprout, thin curly tail with filleted join, #FFA3BC blush).
   1280 x 820. Water background #7EE0DB to #2E9FA8 (style sheet s7). Each creature is drawn from the
   committed source: the v6 geometry is copied from git history (SOU-109 / v6 bubble round), the v7
   geometry from art_src/creatures/plankton.svg. Both are shown with the bubble, at 400 px (large
@@ -85,9 +85,9 @@
       <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="plankton_sprig_grad" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#7CB750"/>
-      <stop offset="1" stop-color="#9BE564"/>
+    <linearGradient id="plankton_leaf_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#B9ED93"/>
     </linearGradient>
     <radialGradient id="plankton_blush" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#FFA3BC" stop-opacity="0.85"/>
@@ -117,9 +117,7 @@
         <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
       </g>
       <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 204 392 C 207 402, 216.75 408.34, 223.6 409.8 C 231.73 411.53, 236.57 419.92, 234 427.82 C 229.67 441.13, 247 465, 266 465 C 282 465, 282.33 441.13, 278 427.82 C 275.43 419.92, 280.27 411.53, 288.4 409.8 C 295.25 408.34, 305 402, 308 392 Z" fill="url(#plankton_tail_grad)"/>
-        <path d="M 214 100 C 214.8 64.6, 204.6 62, 184.25 65.85 C 181.54 66.36, 178.82 65.05, 177.53 62.61 C 176.25 60.18, 176.68 57.19, 178.63 55.24 C 191.4 42.5, 237.2 51.4, 238 100 Z" fill="url(#plankton_sprig_grad)"/>
-        <path d="M 298 100 C 297.2 64.6, 307.4 62, 327.75 65.85 C 330.46 66.36, 333.18 65.05, 334.47 62.61 C 335.75 60.18, 335.32 57.19, 333.37 55.24 C 320.6 42.5, 274.8 51.4, 274 100 Z" fill="url(#plankton_sprig_grad)"/>
+        <path d="M 212 394 C 220 400, 228.73 412.73, 236.59 414.22 C 243.23 415.48, 247.82 421.63, 247.11 428.35 C 246.7 432.22, 247 436.11, 247 440 C 247 456.84, 261.16 470, 278 470 C 293.05 470, 304.5 457.05, 304.5 442 C 304.5 438.68, 302.33 435.71, 300.93 432.7 C 299.3 429.2, 295.13 427.69, 291.63 429.32 C 288.13 430.95, 286.62 435.12, 288.25 438.62 C 288.7 439.58, 287.5 440.94, 287.5 442 C 287.5 446.83, 282.83 450, 278 450 C 272.75 450, 269 445.25, 269 440 C 269 434.07, 270.17 428.21, 271.35 422.4 C 272.37 417.42, 276.17 413.52, 281.12 412.36 C 288.91 410.53, 296 400, 300 394 Z" fill="url(#plankton_tail_grad)" stroke-width="8"/>
       </g>
       <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
         <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="url(#plankton_body_grad)"/>
@@ -130,6 +128,10 @@
         <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
       </g>
       <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g stroke="#2B2D42" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="url(#plankton_leaf_grad)">
+          <path d="M 250 88 C 255.71 83.21, 252.57 70.06, 242.99 58.64 C 233.4 47.22, 220.99 41.84, 215.29 46.64 C 209.58 51.43, 212.72 64.57, 222.3 75.99 C 231.89 87.42, 244.29 92.79, 250 88 Z"/>
+          <path d="M 262 88 C 256.29 83.21, 259.43 70.06, 269.01 58.64 C 278.6 47.22, 291.01 41.84, 296.71 46.64 C 302.42 51.43, 299.28 64.57, 289.7 75.99 C 280.11 87.42, 267.71 92.79, 262 88 Z"/>
+        </g>
         <ellipse cx="152" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
         <ellipse cx="360" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
         <ellipse cx="256" cy="316" rx="11" ry="13" fill="#2B2D42"/>
