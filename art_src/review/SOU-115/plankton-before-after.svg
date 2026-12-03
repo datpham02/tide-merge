@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-115 review sheet: plankton before (v6, flat tones) and after (v7 round 4, premium standard:
+  big-iris eye, two-leaf sprout, thin curly tail with filleted join, #FFA3BC blush).
+  1280 x 820. Water background #7EE0DB to #2E9FA8 (style sheet s7). Each creature is drawn from the
+  committed source: the v6 geometry is copied from git history (SOU-109 / v6 bubble round), the v7
+  geometry from art_src/creatures/plankton.svg. Both are shown with the bubble, at 400 px (large
+  preview), 180 px (open and closed eyes), 90 px (the smallest in-game size, bubble included) and 48 px.
+  Hand-authored SVG, no image model. Rendered by the Board (no rasteriser for game-artist).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="820" viewBox="0 0 1280 820">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/>
+      <stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+
+    <!-- ============ BEFORE: v6 plankton (flat tones) ============ -->
+    <clipPath id="old_body_clip">
+      <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z"/>
+    </clipPath>
+    <g id="old_base">
+      <g>
+        <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#2B2D42" stroke-width="24"/>
+        <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#9BE564" stroke-width="10"/>
+        <path d="M 232 78 l -16 -30" stroke="#2B2D42" stroke-width="12"/>
+        <path d="M 280 78 l 16 -30" stroke="#2B2D42" stroke-width="12"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="#9BE564"/>
+        <g clip-path="url(#old_body_clip)">
+          <ellipse cx="256" cy="412" rx="170" ry="44" fill="#7CB750"/>
+        </g>
+        <ellipse cx="178" cy="150" rx="40" ry="24" fill="#C8F1AA" transform="rotate(-40 178 150)"/>
+        <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-linecap="round">
+        <path d="M 244 288 q 12 10 24 0" stroke-width="8"/>
+      </g>
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+        <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+        <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+        <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+      </g>
+    </g>
+    <g id="old_eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+      <circle cx="210" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+      <circle cx="302" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+      <circle cx="216" cy="224" r="20" fill="#2B2D42"/>
+      <circle cx="308" cy="224" r="20" fill="#2B2D42"/>
+      <circle cx="208" cy="216" r="8" fill="#FFFFFF"/>
+      <circle cx="300" cy="216" r="8" fill="#FFFFFF"/>
+      <circle cx="223" cy="231" r="4" fill="#FFFFFF"/>
+      <circle cx="315" cy="231" r="4" fill="#FFFFFF"/>
+    </g>
+    <g id="old_eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+      <path d="M 178 226 q 32 -26 64 0"/>
+      <path d="M 270 226 q 32 -26 64 0"/>
+    </g>
+
+    <!-- ============ AFTER: v7 plankton (copied from art_src/creatures/plankton.svg) ============ -->
+    <clipPath id="plankton_body_clip">
+      <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z"/>
+    </clipPath>
+    <linearGradient id="plankton_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#B9ED93"/>
+      <stop offset="0.42" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#7CB750"/>
+    </linearGradient>
+    <linearGradient id="plankton_tail_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CB750"/>
+      <stop offset="1" stop-color="#9BE564"/>
+    </linearGradient>
+    <radialGradient id="plankton_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#6DA046" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#6DA046" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6DA046" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="plankton_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plankton_leaf_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#B9ED93"/>
+    </linearGradient>
+    <radialGradient id="plankton_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFA3BC" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFA3BC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plankton_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="plankton_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="plankton_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="plankton_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <clipPath id="plankton_mouth_clip">
+      <ellipse cx="256" cy="316" rx="11" ry="13"/>
+    </clipPath>
+    <g id="new_base">
+      <g>
+        <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 212 394 C 220 400, 228.73 412.73, 236.59 414.22 C 243.23 415.48, 247.82 421.63, 247.11 428.35 C 246.7 432.22, 247 436.11, 247 440 C 247 456.84, 261.16 470, 278 470 C 293.05 470, 304.5 457.05, 304.5 442 C 304.5 438.68, 302.33 435.71, 300.93 432.7 C 299.3 429.2, 295.13 427.69, 291.63 429.32 C 288.13 430.95, 286.62 435.12, 288.25 438.62 C 288.7 439.58, 287.5 440.94, 287.5 442 C 287.5 446.83, 282.83 450, 278 450 C 272.75 450, 269 445.25, 269 440 C 269 434.07, 270.17 428.21, 271.35 422.4 C 272.37 417.42, 276.17 413.52, 281.12 412.36 C 288.91 410.53, 296 400, 300 394 Z" fill="url(#plankton_tail_grad)" stroke-width="8"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="url(#plankton_body_grad)"/>
+        <g clip-path="url(#plankton_body_clip)">
+          <rect x="84" y="80" width="344" height="332" fill="url(#plankton_ao)"/>
+          <ellipse cx="187" cy="160" rx="56" ry="30" fill="url(#plankton_highlight)" transform="rotate(-35 187 160)"/>
+        </g>
+        <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g stroke="#2B2D42" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="url(#plankton_leaf_grad)">
+          <path d="M 250 88 C 255.71 83.21, 252.57 70.06, 242.99 58.64 C 233.4 47.22, 220.99 41.84, 215.29 46.64 C 209.58 51.43, 212.72 64.57, 222.3 75.99 C 231.89 87.42, 244.29 92.79, 250 88 Z"/>
+          <path d="M 262 88 C 256.29 83.21, 259.43 70.06, 269.01 58.64 C 278.6 47.22, 291.01 41.84, 296.71 46.64 C 302.42 51.43, 299.28 64.57, 289.7 75.99 C 280.11 87.42, 267.71 92.79, 262 88 Z"/>
+        </g>
+        <ellipse cx="152" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+        <ellipse cx="360" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+        <ellipse cx="256" cy="316" rx="11" ry="13" fill="#2B2D42"/>
+        <ellipse cx="256" cy="326" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#plankton_mouth_clip)"/>
+      </g>
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+        <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+        <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+        <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+      </g>
+    </g>
+    <g id="new_eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+      <g transform="translate(199 244)">
+        <circle r="45" fill="url(#plankton_sclera)"/>
+        <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+        <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+        <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+        <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+        <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+      </g>
+      <g transform="translate(313 244)">
+        <circle r="45" fill="url(#plankton_sclera)"/>
+        <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+        <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+        <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+        <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+        <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+      </g>
+    </g>
+    <g id="new_eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+      <path d="M 163 252 q 36 -32 72 0"/>
+      <path d="M 277 252 q 36 -32 72 0"/>
+    </g>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="820" fill="url(#water)"/>
+  <line x1="640" y1="20" x2="640" y2="800" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3" stroke-dasharray="10 8"/>
+
+  <!-- Titles -->
+  <text x="320" y="48" font-family="sans-serif" font-size="30" font-weight="bold" fill="#2B2D42" text-anchor="middle">BEFORE (v6, flat tones)</text>
+  <text x="960" y="48" font-family="sans-serif" font-size="30" font-weight="bold" fill="#2B2D42" text-anchor="middle">AFTER (v7, premium standard)</text>
+
+  <!-- BEFORE: large 400 px (scale 0.78125) -->
+  <g transform="translate(120 70) scale(0.78125)">
+    <use xlink:href="#old_base"/>
+    <use xlink:href="#old_eyes_open"/>
+  </g>
+  <!-- BEFORE: 180 px open, 180 px closed, 90 px (in-game smallest), 48 px -->
+  <g transform="translate(40 500) scale(0.3515625)">
+    <use xlink:href="#old_base"/>
+    <use xlink:href="#old_eyes_open"/>
+  </g>
+  <g transform="translate(240 500) scale(0.3515625)">
+    <use xlink:href="#old_base"/>
+    <use xlink:href="#old_eyes_closed"/>
+  </g>
+  <g transform="translate(460 545) scale(0.17578125)">
+    <use xlink:href="#old_base"/>
+    <use xlink:href="#old_eyes_open"/>
+  </g>
+  <g transform="translate(570 566) scale(0.09375)">
+    <use xlink:href="#old_base"/>
+    <use xlink:href="#old_eyes_open"/>
+  </g>
+
+  <!-- AFTER: large 400 px -->
+  <g transform="translate(760 70) scale(0.78125)">
+    <use xlink:href="#new_base"/>
+    <use xlink:href="#new_eyes_open"/>
+  </g>
+  <!-- AFTER: 180 px open, 180 px closed, 90 px, 48 px -->
+  <g transform="translate(680 500) scale(0.3515625)">
+    <use xlink:href="#new_base"/>
+    <use xlink:href="#new_eyes_open"/>
+  </g>
+  <g transform="translate(880 500) scale(0.3515625)">
+    <use xlink:href="#new_base"/>
+    <use xlink:href="#new_eyes_closed"/>
+  </g>
+  <g transform="translate(1100 545) scale(0.17578125)">
+    <use xlink:href="#new_base"/>
+    <use xlink:href="#new_eyes_open"/>
+  </g>
+  <g transform="translate(1210 566) scale(0.09375)">
+    <use xlink:href="#new_base"/>
+    <use xlink:href="#new_eyes_open"/>
+  </g>
+
+  <!-- Size captions -->
+  <g font-family="sans-serif" font-size="18" fill="#2B2D42" text-anchor="middle">
+    <text x="130" y="700">180 px</text>
+    <text x="330" y="700">180 px, eyes closed</text>
+    <text x="505" y="700">90 px (in game)</text>
+    <text x="595" y="700">48 px</text>
+    <text x="770" y="700">180 px</text>
+    <text x="970" y="700">180 px, eyes closed</text>
+    <text x="1145" y="700">90 px (in game)</text>
+    <text x="1235" y="700">48 px</text>
+  </g>
+  <text x="640" y="790" font-family="sans-serif" font-size="16" fill="#2B2D42" text-anchor="middle">Large previews 400 px, bubble included. 90 px is the smallest in-game size on a 1080-wide screen (plankton radius 4.5 units, about 45 px).</text>
+</svg>

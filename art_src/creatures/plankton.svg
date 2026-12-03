@@ -1,93 +1,194 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: plankton (size 1 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Round-bodied species (style sheet s2): >= 90 % reach in feature-free directions, taken from the
-  approved teardrop, not from a circle.
-  Body: teardrop taller than wide, one closed cubic path with collinear handles at every node:
-  round crown at (256,66), widest at y 230 (x 84-428), tapering to a narrower bottom at (256,420)
-  where the wavy tail hangs. Path 344 wide x 354 tall.
-  Outline reach: top 198, sides 180 (90 %), upper diagonals 195, lower diagonals 162 (the taper
-  toward the tail: feature side), bottom 172 with the tail to 216.
-  Three tones: base #9BE564, highlight #C8F1AA (gloss ellipse at 10 o'clock), shadow #7CB750
-  (bottom band, clipped to the body; outline drawn last).
-  Tail behind the body: outline stroke 24 under base stroke 10 (7 units of outline per side);
-  hair tips are 12-unit outline strokes (half weight), both starting 10 units under the outline.
-  Eyes at (210,220) / (302,220); gloss centre (178,150) is 7 units clear of the left eye ring.
-  Overhang: nothing beyond radius 221 (caps included). Max here: 218 (hair tips), tail cap 216.
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+  Tide Merge - creature: plankton (size 1 of 11), style v7 premium character standard (SOU-115, pilot, round 4).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: green round blob (base #9BE564), a small tail below, a sprout on top, size-1 role.
+  Body: one closed cubic path with collinear handles at every node, 344 wide x 332 tall
+  (x 84-428, y 80-412), round crown, a softer taper toward the tail than v6. Unchanged since round 1.
+  Outline #2B2D42: body 16 (13.6 final), leaves 12, the thin curly tail 8 (half of the body weight,
+  the "thin limbs carry half outline weight" rule), eye rings 10 (8.5 final).
+  Gradients (style sheet s16): body linear light top-left to deep bottom-right, light #B9ED93,
+  base #9BE564 at 42 %, deep #7CB750; ambient shade = radial #6DA046 at up to 55 %, centred 35 % / 30 %
+  of the body box; one soft white highlight (80 % at the centre fading to 0), no hard gloss.
+  Eyes (round 2, unchanged): the big-iris eye of s16.3: ring centre line r 45, stroke 10
+  (white inner r 40, 100 cu across), iris r 30 at (+1,+1) = 75 % of the white's diameter, catch-lights
+  r 9 at (-6,-6) and r 5 at (+12,+9), lid shine (+1,+29) rx 19 ry 11 clipped to the iris; eye centres
+  (199,244) / (313,244), 114 apart, ring gap 14. Thinnest white 40-30-1.4 = 8.6 cu (listed eye exception).
+  Blush #FFA3BC (green-body colour), 85 % at the centre, at (152,306) / (360,306). Small round open mouth
+  with a tongue at (256,316), 22 x 26. Both unchanged.
+
+  Round 4 (Board feedback on round 3: the jelly drop read as a blob, not a tail; the sprigs are replaced):
+  Sprout: two small almond leaves, each its own closed shape of 4 cubic nodes, drawn in FRONT of the body
+  in the details group, planted on the crown line. A leaf behind the body cannot fit: a part behind the body
+  needs a fillet and a stem of about 30 cu before it leaves the outline, and the top of the creature has only
+  about 39 cu to the limit. Leaf: length 54 along its axis, widest 27 cu from the base, half width 13.5
+  (path width 27, 15 of visible fill), axis 40 degrees from vertical, outward. Left leaf base (250,88), right
+  leaf base (262,88), mirrored about x = 256; the two base ends touch, so the outlines fuse into the very
+  short stem. Both ends are quarter ellipses (semi axes 27 and 13.5): end radius b^2/a = 6.75 on the fill
+  path, handles collinear at every node. Fill gradient base #9BE564 at the base to light #B9ED93 at the tip.
+  Outline 12, round joins.
+  Tail: a thin tapered curl, one closed path of 15 nodes, outline 8, round joins. It leaves the bottom
+  slightly right of the axis, bends right, comes up on the right side and its tip turns inward (about 230
+  degrees of turn in total; a full 3/4 turn does not fit, see the style sheet s16.10). Centre line, arcs
+  of a tapering spiral (heading in degrees, y down): start (267.4,397.7) at 115, R 100 down to (258,440) at
+  90, R 20 to (278,460) at 0, R 18 to (296,442) at -90, R 15 to the tip arc end (294.6,435.7) at -115.
+  Path half width 12, 11, 10, 8.5, 7 at those five points, so the tail is widest at the body and tapers to
+  a round tip of radius 7 on the fill path. Edges are offset arcs with handles along the centre line
+  tangent, collinear at every visible node. Visible fill never narrower than 9 cu except over the last
+  tip arc (taper exception). Fillets to the body: the left edge leaves the body outline tangentially
+  (heading 10.7 degrees) at (236.6,414.2) and turns 85 degrees into the stem, path radius 13 (painted 9);
+  the right edge turns 65 degrees, path radius 13 (painted 9), from the stem into the outline at
+  (281.1,412.4). Hidden root: two connector curves run up inside the body to the corner nodes (212,394) and
+  (300,394), 20 cu inside the outline; the straight closing edge between them is the only straight segment
+  and lies under the body.
+  Clearances (painted, cu): hole between the stem and the up-going side 10.5, tip to stem 10.2, tip to the
+  body outline 10.4.
+  Measured maximum reach from (256,256), outline included, creature units (hand-sampled to 0.1): leaves 220.2
+  (upper edge of the tip arc at distance 214.2, + 6 stroke), tail 219.1 (bottom of the bend at (278,470),
+  distance 215.1, + 4 stroke, so the painted bottom is at y 474), body outline 184.2 (top and upper diagonals),
+  sides 180.3, lower diagonals 166.4, bottom 164. Final (x 0.85): leaves 187.2, gap to the rim inner edge
+  (r 192) 4.8, rule: at least 2. Nothing beyond r 190 final. Hand-sampled, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, wavy tail) is in git history; round 1 of v7 (cat-ear leaf tips, small iris) is
+  commit ac77d3a; round 2 (big iris, curled sprigs, wedge tail) is commit 648b13e; round 3 (jelly drop
+  tail, round sprig tips) is commit f11b3bd.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
+    <!-- Body outline path reused as clip for the shade -->
     <clipPath id="plankton_body_clip">
-      <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z"/>
+      <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z"/>
+    </clipPath>
+    <!-- Body volume: light top-left, deep bottom-right (base stays the dominant colour) -->
+    <linearGradient id="plankton_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#B9ED93"/>
+      <stop offset="0.42" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#7CB750"/>
+    </linearGradient>
+    <!-- Tail (behind the body, root at the top): shaded toward the root -->
+    <linearGradient id="plankton_tail_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CB750"/>
+      <stop offset="1" stop-color="#9BE564"/>
+    </linearGradient>
+    <!-- Leaves (in front of the body, base at the bottom): base colour at the base, light at the tip -->
+    <linearGradient id="plankton_leaf_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#B9ED93"/>
+    </linearGradient>
+    <!-- Ambient shade: transparent near the light, up to 55 % toward the far lower-right edge -->
+    <radialGradient id="plankton_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#6DA046" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#6DA046" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6DA046" stop-opacity="0.55"/>
+    </radialGradient>
+    <!-- One soft highlight: white, no hard edge -->
+    <radialGradient id="plankton_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Blush for green bodies: #FFA3BC at 85 % in the centre, fades to nothing -->
+    <radialGradient id="plankton_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFA3BC" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFA3BC" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Eye parts -->
+    <linearGradient id="plankton_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="plankton_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="plankton_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="plankton_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <clipPath id="plankton_mouth_clip">
+      <ellipse cx="256" cy="316" rx="11" ry="13"/>
     </clipPath>
   </defs>
 
-  <!-- Behind the body: wavy tail (outline stroke under base stroke), two hair tips -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, tail and hair tips included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 218 gives 185.3, gap to the rim 6.7 (rule: at least 2). Body top 198 gives
-       168.3 (84 %), sides 180 give 153.0 (77 %). Outline 16 gives 13.6. bubble_back, bubble_front and collider
-       are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#2B2D42" stroke-width="24"/>
-    <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#9BE564" stroke-width="10"/>
-    <path d="M 232 78 l -16 -30" stroke="#2B2D42" stroke-width="12"/>
-    <path d="M 280 78 l 16 -30" stroke="#2B2D42" stroke-width="12"/>
+  <!-- Behind the body: the thin curly tail, one closed shape, outline 8. The root, the two connector
+       curves and the closing edge lie under the body (y 394 to 414); the stem leaves the outline through
+       two fillets of path radius 13. -->
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 212 394 C 220 400, 228.73 412.73, 236.59 414.22 C 243.23 415.48, 247.82 421.63, 247.11 428.35 C 246.7 432.22, 247 436.11, 247 440 C 247 456.84, 261.16 470, 278 470 C 293.05 470, 304.5 457.05, 304.5 442 C 304.5 438.68, 302.33 435.71, 300.93 432.7 C 299.3 429.2, 295.13 427.69, 291.63 429.32 C 288.13 430.95, 286.62 435.12, 288.25 438.62 C 288.7 439.58, 287.5 440.94, 287.5 442 C 287.5 446.83, 282.83 450, 278 450 C 272.75 450, 269 445.25, 269 440 C 269 434.07, 270.17 428.21, 271.35 422.4 C 272.37 417.42, 276.17 413.52, 281.12 412.36 C 288.91 410.53, 296 400, 300 394 Z" fill="url(#plankton_tail_grad)" stroke-width="8"/>
   </g>
 
-  <!-- Body: base fill, shadow band clipped to the body, gloss, outline last -->
+  <!-- Body: gradient fill, ambient shade and soft highlight clipped to the body, outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="#9BE564"/>
+    <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="url(#plankton_body_grad)"/>
     <g clip-path="url(#plankton_body_clip)">
-      <ellipse cx="256" cy="412" rx="170" ry="44" fill="#7CB750"/>
+      <rect x="84" y="80" width="344" height="332" fill="url(#plankton_ao)"/>
+      <ellipse cx="187" cy="160" rx="56" ry="30" fill="url(#plankton_highlight)" transform="rotate(-35 187 160)"/>
     </g>
-    <ellipse cx="178" cy="150" rx="40" ry="24" fill="#C8F1AA" transform="rotate(-40 178 150)"/>
-    <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
-  <!-- In front: mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-linecap="round">
-    <path d="M 244 288 q 12 10 24 0" stroke-width="8"/>
+  <!-- In front of the body: the two-leaf sprout planted on the crown line (own closed outlines, 12), then
+       blush and a small round open mouth (stay visible when the eyes blink) -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g stroke="#2B2D42" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="url(#plankton_leaf_grad)">
+      <path d="M 250 88 C 255.71 83.21, 252.57 70.06, 242.99 58.64 C 233.4 47.22, 220.99 41.84, 215.29 46.64 C 209.58 51.43, 212.72 64.57, 222.3 75.99 C 231.89 87.42, 244.29 92.79, 250 88 Z"/>
+      <path d="M 262 88 C 256.29 83.21, 259.43 70.06, 269.01 58.64 C 278.6 47.22, 291.01 41.84, 296.71 46.64 C 302.42 51.43, 299.28 64.57, 289.7 75.99 C 280.11 87.42, 267.71 92.79, 262 88 Z"/>
+    </g>
+    <ellipse cx="152" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+    <ellipse cx="360" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+    <ellipse cx="256" cy="316" rx="11" ry="13" fill="#2B2D42"/>
+    <ellipse cx="256" cy="326" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#plankton_mouth_clip)"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <!-- Eyes open: v7 big-iris construction (s16.3). Each eye is drawn in its own centre coordinates -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="210" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="302" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="216" cy="224" r="20" fill="#2B2D42"/>
-    <circle cx="308" cy="224" r="20" fill="#2B2D42"/>
-    <circle cx="208" cy="216" r="8" fill="#FFFFFF"/>
-    <circle cx="300" cy="216" r="8" fill="#FFFFFF"/>
-    <circle cx="223" cy="231" r="4" fill="#FFFFFF"/>
-    <circle cx="315" cy="231" r="4" fill="#FFFFFF"/>
+    <g transform="translate(199 244)">
+      <circle r="45" fill="url(#plankton_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(313 244)">
+      <circle r="45" fill="url(#plankton_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 178 226 q 32 -26 64 0"/>
-    <path d="M 270 226 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <path d="M 163 252 q 36 -32 72 0"/>
+    <path d="M 277 252 q 36 -32 72 0"/>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>
