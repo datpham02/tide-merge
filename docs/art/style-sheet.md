@@ -1,6 +1,6 @@
-# Tide Merge — Style Sheet (v3, proposed)
+# Tide Merge — Style Sheet (v4, proposed)
 
-Status: **proposed** (SOU-108, v3 after the Board's v2 feedback on 2026-12-03). Reviewer: `director`, then Board approval of the style. Until approved, nothing here is a render standard.
+Status: **proposed** (SOU-108, v4 after the director's v3 review on 2026-12-03). Reviewer: `director`, then Board approval of the style. Until approved, nothing here is a render standard.
 
 Source of truth for the look of every creature, the pool and the HUD. Swatches: `art_src/style/palette.svg`. Test creatures: `art_src/creatures/`. Mocks and sheets: `art_src/mockups/`.
 
@@ -21,13 +21,13 @@ Everything is hand-authored SVG. No image model is used for any Tide Merge asset
 | Rule | Value |
 |---|---|
 | Source canvas | 512 × 512 user units per creature, `viewBox="0 0 512 512"` |
-| **Collider** | one circle per creature, centre (256, 256), radius **192** (diameter 400), on the hidden layer `collider`. This is the physics body; it is never drawn in game |
-| Body fill | the drawn body (outline included) fills **most of the collider**: target ≥ 60 % of the circle's area, and touches or nearly touches the circle on at least two opposite sides, so stacking looks right |
-| **Overhang** | fins, claws, tails, antennae, spikes and spout may stick out at most **15 % of the radius** (29 units): nothing drawn, outline and round caps included, beyond radius **221** from the centre. Each creature file records its measured maximum in its header comment |
+| **Collider** | one circle per creature, centre (256, 256), radius **200** (diameter 400), on the hidden layer `collider`. The collider radius is the **outer edge of the body outline**: a body that touches the collider has its outline stroke centred at radius 192. This is the physics body; it is never drawn in game |
+| Body fill | the drawn body (outline included) fills **most of the collider**: target ≥ 60 % of the circle's area. **In every direction that has no feature, the drawn silhouette reaches at least 90 % of the collider radius (180 units)**, so resting pieces look like they touch. Feature directions (tail root, spout crown, the crab's shell top under the claws) may be lower |
+| **Overhang** | fins, claws, tails, antennae, spikes and spout may stick out at most **10.5 % of the radius** (21 units): nothing drawn, outline and round caps included, beyond radius **221** from the centre (inside the 10–15 % the Board allowed). Each creature file records its measured maximum in its header comment |
 | Facing | right (+x). The engine may flip horizontally |
 | Pivot | (256, 256) = collider centre, for physics and squash/stretch tweens |
 
-Measured maxima of the test creatures: shrimp 218 (short antenna tip; fan tail 215), crab 217 (claw tips), whale 218 (fluke lobes, spout drops).
+Measured maxima of the test creatures: shrimp 218 (short antenna tip; fan tail 215), crab 220 (leg tips; claws 217), whale 218 (spout drops, fluke lobes). Reach in the resting directions: whale nose 200, bottom 198, four diagonals ≥ 189; crab sides 200, leg tips 194 at the bottom (shell top 140 under the claws, the known exception at 84 px); shrimp body outline 195 all round the C, caps 195 at top and bottom.
 
 ## 3. Species shapes (what makes each one itself)
 
@@ -36,15 +36,15 @@ The body is the species' real shape, chibi-fied: head and body merged into one c
 | # | Species | Body mass | Signature features | Status |
 |---|---|---|---|---|
 | 1 | plankton | fat teardrop | wavy tail, two hair tips | proposal (silhouette sheet) |
-| 2 | shrimp | fat curled "C" opening to the right: head cap at the top, back down the left, tail cap at the bottom | three-lobe fan tail at the tail cap, two antennae swept back over the head, three soft segment bands on the back | **production** |
-| 3 | crab | wide flat oval, 380 × 260 | two big pincer claws on top (wedge notch opening outward), three short legs per side | **production** |
+| 2 | shrimp | fat curled "C" opening to the right: head cap at the top, back down the left, tail cap at the bottom | three-lobe fan tail at the tail cap, two antennae swept back over the head, two soft segment bands on the back | **production** |
+| 3 | crab | wide flat oval, 384 × 264, touching the collider on both sides | two big pincer claws on top (wedge notch opening outward), three short legs per side reaching the collider at the bottom | **production** |
 | 4 | clownfish | round plump body | big rounded dorsal fin, rounded forked tail, round pectoral; two white bands with dark edges (colour only) | proposal |
 | 5 | puffer | ball | ring of 10 spikes (gap at the tail), small tail fin, pout | proposal |
 | 6 | turtle | round shell seen from above | head to the right, four flippers at the diagonals, stub tail; shell plates in highlight tone (colour only) | proposal |
 | 7 | octopus | round head on top | six thick tentacles curling down and out | proposal |
 | 8 | dolphin | slim arched body | long narrow beak, falcate (curved-back) dorsal fin, flukes; lighter belly | proposal |
 | 9 | shark | oval with pointed nose | tall triangular dorsal fin, pectoral fin, crescent tail; lighter belly, tooth row (colour only) | proposal |
-| 10 | whale | big round-headed blob tapering to the tail | fluke behind, leaf-shaped flipper on the lower-left, wide smile, three spout drops; lighter belly with two groove bands | **production** |
+| 10 | whale | big round blob filling the collider (nose, bottom and diagonals), flat crown for the spout, tapering to the tail root at the left | fluke behind, leaf-shaped flipper on the lower-left, wide smile, three spout drops; lighter belly with two groove bands | **production** |
 | 11 | blue whale | long, slim, flat-headed body | tiny dorsal fin far back, wide fluke, four-drop spout; lighter belly with groove bands (colour only) | proposal |
 
 Species that are long (dolphin, shark, blue whale) are drawn shorter and fatter than life so they fill the circle; their recognisability comes from the fins, nose and tail, not from length. The whale / blue whale pair is separated by body mass (round blob vs long slim flat-headed body), not by colour alone.
@@ -71,7 +71,7 @@ Species that are long (dolphin, shark, blue whale) are drawn shorter and fatter 
 | Eyes closed | two arcs `q 32 -26 64 0` starting 32 units left of each sclera centre and 6 units below it, stroke 16, round caps |
 | Mouth | one 8-unit line below the eyes; default `q 12 10 24 0` (small) or `q 16 14 32 0`; a wide smile on big species, a small round pout where it fits the species. It never touches a fin or claw |
 
-Only the **position** of the eye pair changes per species: it sits on the head mass, both eyes on the front face, inside the head's outline and clear of any claw or fin by at least 2 units. Eye positions of the test creatures: shrimp (190, 150) / (282, 150); crab (214, 240) / (306, 240); whale (286, 210) / (378, 210).
+Only the **position** of the eye pair changes per species: it sits on the head mass, both eyes on the front face, inside the head's outline and clear of any claw or fin by at least 2 units. **Nothing runs under an eye:** no segment band, groove, gloss or shadow shape comes within 2 units of an eye ring, and no band crosses the gloss. Eye positions of the test creatures: shrimp (190, 150) / (282, 150); crab (214, 240) / (306, 240); whale (286, 210) / (378, 210).
 
 ## 6. Three tones: highlight, shadow, belly
 
@@ -134,7 +134,7 @@ On-screen diameter of the **collider** at 1080 px screen width (pool inner width
 | 10 | whale | 370 | 0.841 | 0.925 |
 | 11 | blue whale | 440 | 1.000 | 1.100 |
 
-Engine scale = collider diameter / 400. `art_src/mockups/size-ladder.svg` shows all 11 collider circles at these sizes inside the portrait pool; `game-screen.svg` shows shrimp, crab and whale at play size with their colliders exactly touching (whale–crab centre distance 227 = 185 + 42; shrimp on the floor) and a 440 px ghost for the largest. In the mock, as in play, pieces touch but never overlap. The pool holds two blue whales side by side (2 × 440 < 940).
+Engine scale = collider diameter / 400, because the source collider is r 200 (diameter 400 units) on the 512 canvas; the physics radius in pixels is the collider px / 2 (whale 185, crab 42, shrimp 32). `art_src/mockups/size-ladder.svg` shows all 11 collider circles at these sizes inside the portrait pool; `game-screen.svg` shows shrimp, crab and whale resting on the floor with their colliders touching (whale–crab centre distance 227 = 185 + 42; crab–shrimp 74.7 ≈ 42 + 32) and their drawn outlines within 2 px of each other and of the floor, plus a 440 px ghost for the largest. In the mock, as in play, pieces touch but never overlap. The pool holds two blue whales side by side (2 × 440 < 940).
 
 ## 9. SVG layer naming
 
@@ -153,7 +153,7 @@ Blinking is done in the engine by swapping the eye layer; nothing else is animat
 
 ## 10. Silhouette sheet
 
-`art_src/mockups/silhouettes.svg`: all 11 species as solid `#2B2D42` shapes at one display size, each inside its collider ring (dashed, r 192) and overhang limit (dotted, r 221). Shrimp, crab and whale are the production shapes; the other eight are rough proposals in the same 512 source space for the follow-up creature task and may change there. v3 separates the four that looked alike: **clownfish** round body with big rounded fins and a rounded fork tail; **dolphin** slim arched body with a long narrow beak and a falcate dorsal; **whale** round blob; **blue whale** long, slim, flat-headed body with a tiny dorsal fin far back. Remaining closest pair: puffer / turtle (spikes vs flippers and head), clearly different.
+`art_src/mockups/silhouettes.svg`: all 11 species as solid `#2B2D42` shapes at one display size, each inside its collider ring (dashed, r 200) and overhang limit (dotted, r 221). Shrimp, crab and whale are the production shapes; the other eight are rough proposals in the same 512 source space for the follow-up creature task and may change there. v3 separates the four that looked alike: **clownfish** round body with big rounded fins and a rounded fork tail; **dolphin** slim arched body with a long narrow beak and a falcate dorsal; **whale** round blob; **blue whale** long, slim, flat-headed body with a tiny dorsal fin far back. Remaining closest pair: puffer / turtle (spikes vs flippers and head), clearly different.
 
 ## 11. Export rule
 
@@ -196,4 +196,5 @@ All files under `art_src/` in this version: original, hand-authored SVG text by 
 
 - v1 (2026-12-03): circle bodies with one feature each; sent back by the Board ("hard to tell the sea creatures apart"); director review: whale base contrast 1.6:1.
 - v2 (2026-12-03): chubby real shapes on a circle collider, hidden `collider` layer, overhang rule, silhouette sheet, test creatures shrimp / crab / whale, whale and dolphin colours changed, 3:1 contrast rule added. Board: still rough, shapes overlap; director: crab highlight hidden, shrimp antenna over the limit.
-- v3 (2026-12-03): three tones (shadow + belly), clean-construction rules, merged shapes, half-weight inner lines, soft segment bands, second catch-light, whale flipper as a leaf fin away from the mouth, shrimp curl opened to a real C, crab highlight and eyes repositioned, silhouettes of clownfish / dolphin / whale / blue whale separated, mock pieces exactly touching.
+- v3 (2026-12-03): three tones (shadow + belly), clean-construction rules, merged shapes, half-weight inner lines, soft segment bands, second catch-light, whale flipper as a leaf fin away from the mouth, shrimp curl opened to a real C, crab highlight and eyes repositioned, silhouettes of clownfish / dolphin / whale / blue whale separated. Director: whale too small for its collider, collider radius defined two ways, shrimp band and gloss under an eye.
+- v4 (2026-12-03): one collider radius everywhere (r 200 = outer edge of the outline; overhang limit 221 = 10.5 %); whale body grown to reach the collider (nose 200, bottom 198, diagonals ≥ 189) with the spout crown kept low; crab oval 384 × 264 and longer legs so it touches the collider at the sides and the floor; shrimp down to two segment bands and a shorter gloss arc, both clear of the eyes; whale gloss moved 3 units clear of the eye; mock pieces rest on the floor side by side with drawn outlines within 2 px; the "≥ 90 % in feature-free directions" and "nothing under an eye" rules written down.

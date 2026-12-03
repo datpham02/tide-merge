@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Tide Merge — silhouette sheet v3: all 11 species as solid black shapes, same display size, each
-  inside its dashed collider ring (r 192) and dotted overhang limit (r 221). Shrimp, crab and whale
+  inside its dashed collider ring (r 200) and dotted overhang limit (r 221). Shrimp, crab and whale
   are the production shapes from art_src/creatures/; the other eight are rough proposals for the
   follow-up task, drawn in the same 512 source space. v3: dolphin with a long beak and slim curved
   body; blue whale long and slim with a flat head; clownfish round with big rounded fins.
@@ -11,12 +11,12 @@
      width="1280" height="660" viewBox="0 0 1280 660" font-family="sans-serif">
   <defs>
     <g id="ring" fill="none">
-      <circle cx="256" cy="256" r="192" stroke="#9AA3B2" stroke-width="4" stroke-dasharray="14 10"/>
+      <circle cx="256" cy="256" r="200" stroke="#9AA3B2" stroke-width="4" stroke-dasharray="14 10"/>
       <circle cx="256" cy="256" r="221" stroke="#C9CFD8" stroke-width="3" stroke-dasharray="4 10"/>
     </g>
   </defs>
   <rect width="1280" height="660" fill="#FBEFD5"/>
-  <text x="640" y="44" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">Silhouette test: 11 species at one size. Dashed ring = collider r 192, dotted = overhang limit r 221.</text>
+  <text x="640" y="44" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">Silhouette test: 11 species at one size. Dashed ring = collider r 200, dotted = overhang limit r 221.</text>
 
   <g fill="#2B2D42" stroke="#2B2D42" stroke-linecap="round" stroke-linejoin="round">
 
@@ -41,8 +41,8 @@
     <!-- 3 crab (production shape v3) -->
     <g transform="translate(540 190) scale(0.36) translate(-256 -256)">
       <use href="#ring"/>
-      <path d="M 110 300 L 80 350 M 140 330 L 120 385 M 175 352 L 170 410 M 402 300 L 432 350 M 372 330 L 392 385 M 337 352 L 342 410" fill="none" stroke-width="36"/>
-      <ellipse cx="256" cy="270" rx="190" ry="130" stroke-width="16"/>
+      <path d="M 110 300 L 78 352 M 140 330 L 118 404 M 175 352 L 168 432 M 402 300 L 434 352 M 372 330 L 394 404 M 337 352 L 344 432" fill="none" stroke-width="36"/>
+      <ellipse cx="256" cy="264" rx="192" ry="132" stroke-width="16"/>
       <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" stroke-width="16"/>
       <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" stroke-width="16"/>
     </g>
@@ -126,9 +126,9 @@
       <use href="#ring"/>
       <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)" stroke-width="16"/>
       <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)" stroke-width="16"/>
-      <path d="M 440 262 C 440 170, 380 108, 280 108 C 180 108, 120 160, 92 244 C 80 282, 110 326, 160 350 C 220 372, 300 430, 380 400 C 430 376, 440 320, 440 262 Z" stroke-width="16"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" stroke-width="16"/>
       <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" stroke-width="16"/>
-      <circle cx="296" cy="78" r="13" stroke-width="8"/><circle cx="314" cy="62" r="10" stroke-width="8"/><circle cx="276" cy="54" r="8" stroke-width="8"/>
+      <circle cx="294" cy="72" r="12" stroke-width="8"/><circle cx="322" cy="62" r="9" stroke-width="8"/><circle cx="268" cy="50" r="7" stroke-width="8"/>
     </g>
 
     <!-- 11 blue whale: long slim body, flat head, tiny dorsal fin far back, wide fluke, tall spout -->
