@@ -1,4 +1,6 @@
-# Tide Merge — Style Sheet (v6)
+# Tide Merge — Style Sheet (v6, with the v7 premium character standard in §16)
+
+**v7 pilot (SOU-115, Board decision 2026-12-03, PROPOSED):** the creatures move to a premium kawaii cartoon look. §16 is the new character standard (outline, eyes, mouth and blush, gradients, highlight and shade, detail limits, personality of all 11). It **replaces the "three flat tones, no gradients" rule for creatures** (§1 and §6 below carry a pointer). The plankton is the only creature redrawn so far; the other ten follow in a separate Task, started only after the Board approves the plankton in the running game. Until then every other creature file stays as v6.
 
 Status: the style (v4.1) is **approved** by the Board (2026-12-03, SOU-108, PR #3) and is the render standard. v5 (SOU-109) adds the eight remaining creatures, the M1 UI icons and the Android app icon under the same rules; v5.1 applies the Board's rule change of 2026-12-03 for long-bodied species (§2). v5.2 is the director's small round on v5.1 (clownfish eyes, puffer placement in the mock). **v6 is the bubble round (Board decision 2026-12-03, "Yes, bubbles"): every creature sits in a visible bubble = its collider, with everything inside it (§2a); the v5.1 overhang, reach and long-body rules are replaced.** The v5.x and v6 additions are in review (`director`, then Board).
 
@@ -6,7 +8,7 @@ Source of truth for the look of every creature, the pool and the HUD. Swatches: 
 
 ## 1. Direction (Board decisions 2026-12-03)
 
-Flat vector, cute, **chubby real shapes** (direction A), **polished** (v2 feedback). Every creature is drawn in its own species body shape, squashed into a chibi proportion so it nearly fills a circle, with **one dark outline**, **three tones** (base, highlight, shadow; a lighter belly where the species has one), **big identical eyes** with two catch-lights, and a thin mouth line. No gradients on creatures, no texture.
+Flat vector, cute, **chubby real shapes** (direction A), **polished** (v2 feedback). Every creature is drawn in its own species body shape, squashed into a chibi proportion so it nearly fills a circle, with **one dark outline**, **three tones** (base, highlight, shadow; a lighter belly where the species has one), **big identical eyes** with two catch-lights, and a thin mouth line. No gradients on creatures, no texture. **(v7, SOU-115: replaced for creatures by §16: smooth gradients, one soft highlight and a light ambient shade; no texture. The v6 creature files other than the plankton still follow this paragraph until their redraw.)**
 
 Three tests every creature must pass:
 
@@ -72,7 +74,7 @@ Per-species figures (creature units × 0.85 = final; rim inner edge r 192; compu
 
 | Species | Max reach: creature → final | Gap to the rim (192 − final) | Fill (final) |
 |---|---|---|---|
-| plankton | 218 (hair tips) → 185.3 | 6.7 | top 168.3 (84 %), sides 153.0 (77 %) |
+| plankton (v7, SOU-115; v6 was 218 → 185.3, top 84 %) | 219.0 (hair tips) → 186.2 | 5.8 | body top 156.6 (78 %), sides 153.3 (77 %) |
 | shrimp | 218 (antenna tip) → 185.3 | 6.7 | body outline 165.8 (83 %) |
 | crab | 220 (leg tips) → 187.0 | 5.0 | sides 170.0 (85 %) |
 | clownfish | 212 (lower tail lobe) → 180.2 | 11.8 | long axis: nose 153.0 + tail 180.2 = 333 = 83 % of the diameter |
@@ -92,7 +94,7 @@ The body is the species' real shape, chibi-fied: head and body merged into one c
 
 | # | Species | Body mass | Signature features | Status |
 |---|---|---|---|---|
-| 1 | plankton | teardrop taller than wide (344 × 354, round crown, tapering toward the tail) | short wavy tail below (behind), two hair tips above (behind, half weight) | **production** |
+| 1 | plankton | round blob with a soft taper toward the tail (v7: 344 × 332, round crown; v6 was a teardrop 344 × 354) | small curled leaf tail below (behind), two leaf-shaped hair tips above (behind); v6 had a wavy tail and two stroke hairs | **v7 pilot** (SOU-115) |
 | 2 | shrimp | fat curled "C" opening to the right: head cap at the top, back down the left, tail cap at the bottom | three-lobe fan tail at the tail cap, two antennae swept back over the head, two soft segment bands on the back | **production** |
 | 3 | crab | wide flat oval, 384 × 264, touching the collider on both sides | two big pincer claws on top (wedge notch opening outward), three short legs per side reaching the collider at the bottom | **production** |
 | 4 | clownfish | plump ellipse 320 × 232 (the approved 272 × 232 stretched along the axis until the nose reaches 90 %) | big rounded dorsal fin (behind), rounded two-lobe tail (behind, merged), leaf-shaped pectoral fin in front (own closed outline, as the whale's flipper, clear of the mouth); two white bands with 8-unit dark edges (colour only, clipped) | **production** |
@@ -130,9 +132,11 @@ v6: the eyes are part of the creature layers and are drawn at scale 0.85 with th
 | Eyes closed | two arcs `q 32 -26 64 0` starting 32 units left of each sclera centre and 6 units below it, stroke 16, round caps |
 | Mouth | one 8-unit line below the eyes; default `q 12 10 24 0` (small) or `q 16 14 32 0`; a wide smile on big species, a small round pout where it fits the species. It never touches a fin or claw |
 
-Only the **position** of the eye pair changes per species: it sits on the head mass, both eyes on the front face, inside the head's outline and clear of any claw or fin by at least 2 units. **Nothing runs under an eye:** no segment band, groove, gloss or shadow shape comes within 2 units of an eye ring, and no band crosses the gloss. Eye positions of the test creatures: shrimp (190, 150) / (282, 150); crab (214, 240) / (306, 240); whale (286, 210) / (378, 210). v5.1: plankton (210, 220) / (302, 220); clownfish (274, 246) / (366, 246) (v5.2: moved down 10 so the right ring clears the upper-right outline); puffer (214, 226) / (306, 226); turtle (316, 254) / (408, 254) on the head; octopus (210, 222) / (302, 222); dolphin (238, 234) / (330, 234) under the crest; shark (272, 236) / (364, 236); blue whale (270, 252) / (362, 252) under the flat top. Each file header gives the clearance of the eye rings to the body outline and to the nearest fin, band or gloss (all ≥ 2 units; the smallest are the clownfish upper-right outline at 5.4, the blue whale top and the turtle head outline at 4, the dolphin's sloping back at 4.5).
+Only the **position** of the eye pair changes per species: it sits on the head mass, both eyes on the front face, inside the head's outline and clear of any claw or fin by at least 2 units. **Nothing runs under an eye:** no segment band, groove, gloss or shadow shape comes within 2 units of an eye ring, and no band crosses the gloss. Eye positions of the test creatures: shrimp (190, 150) / (282, 150); crab (214, 240) / (306, 240); whale (286, 210) / (378, 210). v5.1: plankton (210, 220) / (302, 220) (v7: (203, 242) / (309, 242) with the §16.3 eye); clownfish (274, 246) / (366, 246) (v5.2: moved down 10 so the right ring clears the upper-right outline); puffer (214, 226) / (306, 226); turtle (316, 254) / (408, 254) on the head; octopus (210, 222) / (302, 222); dolphin (238, 234) / (330, 234) under the crest; shark (272, 236) / (364, 236); blue whale (270, 252) / (362, 252) under the flat top. Each file header gives the clearance of the eye rings to the body outline and to the nearest fin, band or gloss (all ≥ 2 units; the smallest are the clownfish upper-right outline at 5.4, the blue whale top and the turtle head outline at 4, the dolphin's sloping back at 4.5).
 
 ## 6. Three tones: highlight, shadow, belly
+
+**v7 (SOU-115): for creatures this section is replaced by §16.5 and §16.6 (gradient body, soft highlight, ambient shade). It is kept as the record of the v6 creatures that are not yet redrawn, and the tone values (highlight +45 %, shadow × 0.8) stay the inputs of the §16 gradient stops.**
 
 - **Highlight** = base mixed **45 % toward white**. Exactly one gloss shape per creature on the upper-left of the body mass (10 o'clock), about 25–30 % of the body width, fully inside the outline: an ellipse (whale), a short arc that follows a curved body (shrimp), or, where 10 o'clock is occupied by a feature (crab claws), a flat band at 12 o'clock between the features.
 - **Shadow** = base darkened **20 %** (each channel × 0.8). One band along the bottom edge of the body, inside the outline, tapering to nothing at the sides: a shifted base fill over a shadow fill (crab), a clipped ellipse (whale), or an arc stroke near the lower outer edge (shrimp). Soft segment bands reuse the shadow tone.
@@ -282,6 +286,7 @@ Limitation: compared by store descriptions and titles, not by opening screenshot
 - Tilt buttons in Buttons mode are not in the game mock (Motion mode shown); the `tilt_left` / `tilt_right` glyphs exist and the engine places them at the bottom corners with its own translucent plate.
 - The whale's upper-left outline node (128,128) has a small tangent break like the one fixed at the lower right in v5 (handles (170,106) and (110,150) differ by 23°); it was not in SOU-109's scope and is left for a later L0 fix if the director wants it.
 - Tapered line ends (brief: "tapered where they end") are not possible with SVG strokes; antennae may be redrawn as filled tapered paths if the Board wants it after seeing the render.
+- **v7 pilot (SOU-115), for the Board's render:** (a) the plankton PNGs are exported by the Board (`tools/export_creatures.gd`); until then the committed PNGs are still the v6 art. (b) The SVG uses linear and radial gradients with `stop-opacity`, `clipPath` and nested `translate` groups; the export tool's rasteriser (Godot's SVG loader) has not been run on them by `game-artist` (UNVERIFIED until the export). If a gradient or opacity stop does not render, report it and §16 is adjusted before the other ten are drawn. (c) The plankton body is 78 % of the bubble radius (hair tips 93 %): the leaf hair tips need room, the known fill deviation of §2a stays. (d) The 90 px smallest-size check is made from the Board's render, not by `game-artist`.
 
 ## 15. Provenance and version history
 
@@ -296,3 +301,116 @@ All files under `art_src/` in this version: original, hand-authored SVG text by 
 - v5.1 (2026-12-03, SOU-109): Board rule change written into §2 (one collider r 200 stays; ≥ 90 % reach only for round-bodied species; long-bodied species span the collider along the long axis with nose/tail ≥ 90 %, height about 55–70 % of r, empty space above and below accepted; mock pieces touch by collider). Blue whale, dolphin, clownfish, plankton and octopus rebuilt from the SOU-108 approved silhouettes (blue whale long and slim with a flat head, 140 tall at the head; dolphin slim arch with a 70-unit beak behind the head; clownfish 320 × 232; plankton teardrop; octopus head 344 × 260 with spread tentacles); dolphin and shark pectoral fins moved behind the body with the root inside the fill so no stroke crosses the body outline; clownfish pectoral replaced by a leaf fin like the whale's flipper, clear of the mouth; silhouette sheet, size ladder and game mock rebuilt (puffer flipped so its nose faces the blue whale); per-species reach and height figures in §2.
 - v5.2 (2026-12-03, SOU-109): director round on v5.1: clownfish eye pair moved down 10 units (right ring was 0.3 inside the upper-right outline, now 5.4 clear; header figures, `eyes_closed` arcs, §5 and the two mock symbols updated); game mock: the puffer now rests on the right wall and the turtle (not flipped, turned 6°) instead of against the blue whale's flat front, where its lower spike tip touched the outline (0.6 unit); the header and §8 now give the real spike figures. Director v5.2: the new puffer spot put a spike tip into the turtle's front flipper (about 3.4 px of overlap); superseded by the bubble round.
 - v6 (2026-12-03, SOU-109): **bubble round**, Board decision "Yes, bubbles". The collider is drawn as a bubble (outer edge r 200, rim 8 wide, white 60 %, fill white 12 %, gloss arc and dot at 10 o'clock) and everything of a creature lies inside it: all 11 creature files carry two new groups `bubble_back` and `bubble_front` and a uniform scale 0.85 on the five creature layers (max reach 220 → 187.0, at least 5 units inside the rim inner edge r 192); new §2a (rules, look, layers, per-species figures, the known deviation of three round species below the 85–90 % fill); §2 overhang, ≥ 90 % reach and long-body rules marked replaced; §4, §5, §7, §9 (eight groups), §10 (creature-only silhouettes at scale 0.85) and §12 (bubble PNGs) updated; `size-ladder.svg` is now one tangent pile of all 11 bubbles and `game-screen.svg` a tangent pile of seven (every contact within 1 px, nothing overlaps, puffer rotation removed); the two non-blocking director notes taken (this history order; the §8 label). The director's v5.2 puffer / turtle item is superseded because spikes and flippers can no longer cross.
+- v7 pilot (2026-12-03, SOU-115, PROPOSED): **premium character standard** (§16) after the Board found the creatures "somewhat rough, basic and inconsistent". Plankton redrawn to it (gradient body, soft highlight, ambient shade, big glossy eyes, blush, round open mouth, curled leaf tail, two leaf hair tips); bubble layers, layer ids and order, the 0.85 scale and the collider unchanged. Reference images supplied by the Board (`art_src/review/SOU-115/board-creature-ref-a.png`, `-b.png`) were used for rendering quality only, nothing traced or copied. No image model. The other ten creatures are not touched and follow in a separate Task after the Board approves the pilot in game.
+
+## 16. v7 premium character standard (SOU-115, pilot; PROPOSED until the Board approves the plankton in the running game)
+
+Board direction (2026-12-03): a premium kawaii 2D cartoon look, like professionally illustrated characters in a polished casual mobile game: soft, rounded, organic shapes, expressive eyes, a consistent dark navy outline and soft volume shading. The Board's two AI-made concept images (`art_src/review/SOU-115/board-creature-ref-a.png` and `-b.png`) are **rendering-quality references only**; no design in them is traced or copied. What is taken from them: rounder and softer bodies; big glossy eyes (large dark iris, two highlights, a soft lower-lid shine); soft blush; smooth gradient body shading, light top-left and deeper bottom-right, one soft highlight and a gentle ambient shade; a clean dark-navy outline of even weight; small personality cues in the expression. Everything is still hand-made vector SVG, no image model.
+
+### 16.1 What stays and what changes
+
+| Stays (unchanged) | Changes (replaces) |
+|---|---|
+| Bubble = collider: circle r 200 on the 512 canvas, everything of the creature inside the rim (limit r 190 final, §2a); bubble look and layers as approved | "Three flat tones, no gradients" (§1, §6): creatures use **smooth linear and radial gradients** for volume, one soft highlight and a light ambient shade (§16.5, §16.6) |
+| Eight layers in this order: `bubble_back`, `details_back`, `body`, `details`, `bubble_front`, `eyes_open`, `eyes_closed`, hidden `collider`; the five exported PNG names; 512 canvas; scale 0.85 on the five creature layers; pivot (256, 256); facing right | Eye construction (§16.3, replaces §5 for creatures), mouth and blush (§16.4), outline weights for small parts and inner lines (§16.2) |
+| Species shapes and what makes each one itself (§3), the silhouette test (§10), palette base colours (§7), size ratios (§8), blink by layer swap (§9, §12) | Avoid: plastic-like hard gloss and heavy reflections. No opaque white highlight shape, no specular streak, no rim-light band, no cast shadow outside the body |
+
+**Units.** All figures below are **creature units (cu)**, the source coordinates of a creature file; the layers are drawn at scale 0.85, so final = 0.85 × cu on the 512 canvas. At the smallest in-game size (about 90 px across, bubble included, i.e. 0.225 px per final unit) **1 cu is 0.19 px**: the 16 cu outline is about 3.1 px, 12 cu about 2.3 px, 10 cu about 1.9 px.
+
+### 16.2 Outline and line weights
+
+Colour `#2B2D42` on every outline and line, `stroke-linejoin="round"`, `stroke-linecap="round"`, the stroke centred on the path, the outline stroke drawn **last** in its group with `fill="none"` (no fill can cross it). The outline never carries a gradient or opacity.
+
+| Element | Weight (cu) | Final | Notes |
+|---|---|---|---|
+| Main outline: body mass and big parts (head, shell, big claws, flipper) | **16** | 13.6 (3.4 % of the 400-unit collider) | unchanged from v6; 4 % rule of §4 stays |
+| Small parts with their own closed outline: hair tips, tails, fins and flukes narrower than about 60 cu, spikes, antennae | **12** | 10.2 | one weight step below the body so small parts stay open; a small part is its own closed shape behind the body (`details_back`) or in front with its own outline, as in §4 |
+| Eye ring | **10** | 8.5 | drawn last in each eye |
+| Inner detail lines (mouth line, grooves, soft bands that are drawn as lines) | **10** | 8.5 | |
+| Closed-eye arcs | **12** | 10.2 | same weight as small parts so a blink does not look weaker than the open eye |
+
+**Readability limit.** No line, shape width or gap under **8 units on the 512 canvas = 9.4 cu (use 9 cu as the working figure; the 8 final units are the rule)**. That covers outline gaps between two parts, the white of the eye, the space between blush, mouth and eye ring, stripes, plates and grooves. A feature that cannot meet it is dropped, not drawn thinner. Exceptions, all of them small and listed here so they are not argued per species: (1) a tail, fin or leaf **tip** may taper to a point; the round join makes it an outline-coloured rounded tip; (2) **inside the iris** the two catch-lights may be 6 cu from each other and from the iris edge (the eye is the one place where the face needs it); (3) soft gradient fades (blush, highlight, lid shine, shade) have no hard edge and are not counted.
+
+### 16.3 Eye construction (identical on all 11 species; replaces §5 for creatures)
+
+Geometry relative to the eye centre, in cu. Each eye is drawn in its own `translate(cx cy)` group so the same numbers are reused. Open-eye parts in this draw order:
+
+| # | Part | Geometry and paint |
+|---|---|---|
+| 1 | Eye white (sclera) | circle r 41 (the ring's centre line), fill vertical linear gradient `#FFFFFF` (top) to `#DCEBFF` (bottom) |
+| 2 | Iris | circle r 23 at (+2, +3), fill vertical linear gradient `#2B2D42` from 0 to 55 %, then to `#414C94` at 100 %. The iris offset looks slightly right and down (the creature faces right). The white that remains around the iris is at least 36 − 23 − 3.6 = **9.4 cu (8.0 final)** at the thinnest |
+| 3 | Lid shine (lower-lid shine) | ellipse rx 16, ry 10, centre at the iris bottom edge (+2, +26), clipped to the iris circle; radial gradient `#9FB4FF` at 70 % in the centre fading to 0 at the edge. Soft, never a hard crescent |
+| 4 | Catch-light A (big) | circle r 8, `#FFFFFF`, at (−3, −3): the light comes from the upper left |
+| 5 | Catch-light B (small) | circle r 5, `#FFFFFF`, at (+13, +7), opposite A across the iris centre |
+| 6 | Eye ring | circle r 41, `fill="none"`, stroke `#2B2D42` width 10 (so the white's inner radius is 36 and the outer radius 46, 92 across, 78.2 final) |
+
+Placement, per species: both eyes on the head's front face, **centres 106 cu apart** on a round blob (plankton; the gap between the two rings is 14 cu, the pair is 57 % of the body width); the rings stay at least 2 cu inside the head outline and clear of any fin, claw, band or highlight core by at least 2 cu, and nothing runs under an eye (v6 rule kept). **Slim heads** (dolphin, blue whale) may scale the **whole** eye by 0.90 (ring 83 across) when the head is lower than about 150 cu; both eyes get the same scale, geometry otherwise identical, and the file header records it. The turtle keeps the eyes on its head.
+
+**Eyes closed** (the blink): one arc per eye, `M cx−32 cy+8 q 32 −30 64 0`, stroke `#2B2D42` 12, round caps, no fill. Same eye centres as the open eyes. Blush and mouth live in `details`, so they stay while the eyes blink.
+
+### 16.4 Mouth and blush
+
+- **Mouth.** One mouth per creature, centred under the eyes, at least 25 cu from an eye ring and never touching a fin, claw or tooth row except the shark's. Three allowed forms: (a) **line**: 10 cu stroke, round caps, 24–40 cu wide, a gentle curve; (b) **open round**: an ellipse filled `#2B2D42`, at least 22 × 26 cu, with a tongue `#FF8FA3` ellipse clipped to the mouth shape, filling the lower third (the plankton and the puffer); (c) **wide smile** on big species: a line of up to 64 cu with the corners turned up. No teeth except the shark's three white triangles.
+- **Blush.** Two soft ellipses, rx 26, ry 15, centred **47 cu outward from each eye centre and 62 cu below it**, radial gradient from 75 % at the centre to 0 at the edge. Colour `#FF7E9D`; on warm bodies (shrimp, crab, clownfish, puffer) use `#E8456F` so it still shows; on the cool blues (whale, blue whale, dolphin) use `#FF9DB5`. The blush stays at least 2 cu from the eye ring, the mouth and the outline. Every species has blush; its strength is a personality cue (§16.9) and is changed only through the centre opacity (50–85 %).
+
+### 16.5 Colour and gradient (stop values for all 11 species)
+
+Inputs are the §7 palette, so no species changes colour. Derived tones: **light** = base mixed 30 % toward white; **deep** = the §7 shadow (base × 0.8); **ao** = base × 0.7 (the ambient-shade colour). The §7 highlight (+45 %) is kept for belly and pattern shapes.
+
+**Body gradient.** `linearGradient` in object-bounding-box units from (0.18, 0.08) to (0.82, 0.95), stops: **0 = light, 0.42 = base, 1 = deep**. Base stays the dominant colour (the identity colour and the 3:1 contrast rule of §7 are measured on base). Big parts in front of the body (flipper, claw, head) use the same gradient on their own box. **Parts behind the body** (tail, fluke, back fins, spikes at the back) use a vertical gradient `deep` at the root to `base` at the tip, which reads as the body's shade falling on them. **Belly or pale areas** use a vertical gradient from the §7 highlight (+45 %, top) to light (bottom) and have no outline.
+
+| # | Species | light (+30 % white) | base | deep (× 0.8) | ao (× 0.7) |
+|---|---|---|---|---|---|
+| 1 | plankton | `#B9ED93` | `#9BE564` | `#7CB750` | `#6DA046` |
+| 2 | shrimp | `#FFAD9D` | `#FF8A73` | `#CC6E5C` | `#B36151` |
+| 3 | crab | `#F58775` | `#F0533A` | `#C0422E` | `#A83A29` |
+| 4 | clownfish | `#FFBC60` | `#FF9F1C` | `#CC7F16` | `#B36F14` |
+| 5 | puffer | `#FFE079` | `#FFD23F` | `#CCA832` | `#B3932C` |
+| 6 | turtle | `#82CF98` | `#4CBB6C` | `#3D9656` | `#35834C` |
+| 7 | octopus | `#B98EED` | `#9B5DE5` | `#7C4AB7` | `#6D41A0` |
+| 8 | dolphin | `#AAD6F5` | `#86C5F0` | `#6B9EC0` | `#5E8AA8` |
+| 9 | shark | `#B0B8C7` | `#8E9AAF` | `#717B8C` | `#636C7B` |
+| 10 | whale | `#93A0E4` | `#6577D8` | `#515FAD` | `#475397` |
+| 11 | blue whale | `#62ACED` | `#1E88E5` | `#186DB7` | `#155FA0` |
+
+(Computed by hand from the §7 values, rounded to the nearest channel value, ± 1. Pupil, outline and eye gradients are the same on every species.)
+
+### 16.6 Highlight and ambient shade
+
+- **One soft highlight per creature.** An ellipse in the body's upper-left, **centre at 30 % across and 24 % down the body's bounding box**, **rx = 16 % of the body width, ry = 9 % of the body height**, rotated −35° (or turned to follow the surface where the body curves differently), clipped to the body (so it never crosses the outline). Fill: a radial gradient of `#FFFFFF`, **80 % at the centre, 40 % at 55 % of the radius, 0 at the edge**. No hard edge, no second highlight, no streak. Where the upper-left is occupied by a feature (crab claws, the turtle's plates), the highlight moves to the nearest free spot on the body at the same size and angle. The visible core (to 55 % of the radius) stays at least 2 cu from any eye ring.
+- **Ambient shade (soft ambient occlusion).** A rectangle the size of the body's bounding box, clipped to the body, filled with a radial gradient of the species **ao** colour, centre (0.35, 0.30) and radius 0.87 of the box (object-bounding-box units), stops **0 at 0 %, 0 at 50 %, 55 % opacity at 100 %**. It is clear near the light and deepens toward the lower-right edge. It is the only shadow: no cast shadow, no drop shadow, because everything lies inside the bubble. Order inside `body`: gradient fill, shade, highlight, outline last.
+- **No plastic gloss.** The bubble's own gloss arc (§2a) is the only crisp shine on a piece; creatures have none. The eye's catch-lights are the only opaque white shapes inside a creature (plus the species' own white marks: clownfish bands, shark teeth, whale spout).
+
+### 16.7 Detail limits (so every creature reads at 90 px and at 48 px)
+
+1. Per creature: the body mass, at most **two signature features** (§3), the face (eyes, mouth, blush) and at most **three interior marks** (belly, bands, plates, grooves). More is dropped.
+2. Every mark, band, groove and gap is **at least 9 cu** wide (the 8-unit rule of §16.2); spacing between marks is at least 9 cu too. Pattern marks are tone shapes without an outline, or lines of 10 cu.
+3. Face sizes are fixed by §16.3 and §16.4; the eye is never shrunk below the standard to make room (move or drop the other detail), except the slim-head scale of 0.90.
+4. Size tests, from the Board's render: at **90 px** the species is recognisable from silhouette and colour, the eyes read as two big dark eyes with a light, and the outline is even; at **48 px** the silhouette and the colour still identify it. The 64 px species test of §1 stays.
+5. Gradients stay inside the species colour family: the light and deep ends are only the §16.5 tones. No hue shifts, no extra colours (the eye, blush and tongue colours are the only additions).
+
+### 16.8 Source-file rules (so the export and the engine keep working)
+
+- Layer groups, ids, order and the five PNG layers as in §9 and §12. The export tool finds each group by the literal text `<g id="name"`, so the ids are written exactly so, and `eyes_closed` and `collider` keep `style="display:none"`.
+- Gradients, clip paths and soft shapes live in `<defs>` with ids prefixed by the species (`plankton_body_grad`, `plankton_ao`, ...). Allowed: `linearGradient`, `radialGradient` (object-bounding-box units), `stop-opacity`, `clipPath`, group transforms, `translate` groups. **Not allowed:** filters, blur, masks, patterns, embedded images, `use` for creature parts, text. Reason: the export is Godot's SVG loader; each of these has not been checked there.
+- The header comment of each file lists: the layers, the measured maximum reach (outline and round caps included, in cu and final, with the gap to the rim inner edge r 192; at least 2 final units), the eye scale and positions, the blush and mouth form, and the provenance (original, hand-authored, no image model).
+
+### 16.9 Personality notes (one line per species; the next Task follows them)
+
+| # | Species | Personality | Face cue (mouth form, blush strength) |
+|---|---|---|---|
+| 1 | plankton | curious, wide-eyed, a little startled by everything | small open round mouth with a tongue; blush 75 %. **Pilot, drawn** |
+| 2 | shrimp | cheerful and eager, always up for it | small happy line mouth turned up at both ends; blush 70 % |
+| 3 | crab | plucky and proud, a little show-off | wide cheeky grin (line, corners up); blush 60 % (deep tone); claws raised |
+| 4 | clownfish | playful and cheeky | small smile with one corner higher than the other; blush 70 % |
+| 5 | puffer | easily surprised, round with feeling | the round open mouth (as the plankton, smaller) in the highlight tone; blush 85 % |
+| 6 | turtle | calm and gentle, takes its time | soft closed smile; iris looks slightly lower (+5 instead of +3); blush 60 % |
+| 7 | octopus | clever and dreamy | small smile; blush 80 %; the tentacle tips curl up a little |
+| 8 | dolphin | friendly and bright | smile line running along the beak; blush 55 %; clear catch-lights |
+| 9 | shark | confident and friendly, never menacing | wide smile with the three white teeth; blush 50 %; the eyes keep the big round catch-lights so it stays cute |
+| 10 | whale | the warm, gentle giant | broad calm smile (wide form); blush 65 % |
+| 11 | blue whale | serene and wise, the end of the chain | long gentle mouth line; blush 45 %; eyes with the iris at +4, a calm look |
+
+### 16.10 The plankton as the worked example (v7 pilot, `art_src/creatures/plankton.svg`)
+
+Body 344 × 332 cu (x 84–428, y 80–412), round crown with a soft taper toward the tail; tail and two leaf hair tips as small closed shapes behind the body (outline 12); body gradient, shade and highlight as §16.5 and §16.6 with the plankton row of the table; eyes at (203, 242) and (309, 242); blush at (156, 304) and (356, 304); mouth at (256, 309). Measured maximum reach: hair tips 219.0 cu (186.2 final, 5.8 inside the rim inner edge), tail tip 211.2, body outline 184.2, sides 180.3. At 90 px: outline 3.1 px, eye ring 17.5 px across, iris 8.8 px, mouth 4 × 5 px.
