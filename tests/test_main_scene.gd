@@ -49,6 +49,38 @@ func test_game_scene_builds_a_piece_with_one_circle_collider() -> bool:
 	return true
 
 
+func test_rotated_piece_keeps_its_visual_upright() -> bool:
+	# Design section 6 / Pillar 1: the body may roll, the creature never does.
+	var balance: Balance = Balance.load_default()
+	assert_true(balance.get_bool("piece_keep_upright"), "piece_keep_upright is on by default")
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
+	var textures: CreatureTextures = CreatureTextures.new()
+	var root: Node = (Engine.get_main_loop() as SceneTree).root
+	var piece: Piece = Piece.create(3, balance, layout, textures)
+	root.add_child(piece)
+	piece.rotation = 1.0
+	piece.keep_visual_upright()  # what _process does once per frame
+	assert_true(is_equal_approx(piece.visual.global_rotation, 0.0), "visual is upright after a frame")
+	assert_true(is_equal_approx(piece.visual.rotation, -1.0), "visual counter-rotates the body")
+	piece.rotation = -2.5
+	piece.keep_visual_upright()
+	assert_true(is_equal_approx(piece.visual.global_rotation, 0.0), "visual stays upright as the body rolls on")
+	assert_true(is_equal_approx(piece.rotation, -2.5), "the body itself is not touched")
+	root.remove_child(piece)
+	piece.free()
+
+	# With the tunable off the drawing rolls with the body.
+	balance.values["piece_keep_upright"] = false
+	var rolling: Piece = Piece.create(3, balance, layout, textures)
+	root.add_child(rolling)
+	rolling.rotation = 1.0
+	rolling.keep_visual_upright()
+	assert_true(is_equal_approx(rolling.visual.global_rotation, 1.0), "visual rolls when piece_keep_upright is off")
+	root.remove_child(rolling)
+	rolling.free()
+	return true
+
+
 func test_sprite_scale_puts_the_bubble_edge_at_the_radius() -> bool:
 	# Bubble outer edge r 200 on the 512 canvas (style sheet 2a).
 	assert_eq(CreatureTextures.scale_for_radius(200.0), 1.0, "r 200 px is scale 1")

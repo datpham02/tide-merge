@@ -25,6 +25,10 @@ var circle_shape: CircleShape2D
 
 var _balance: Balance
 var _shape: CollisionShape2D
+## `piece_keep_upright`: the body still rolls (the pile settles the same) but
+## the drawing is counter-rotated every frame so the creature stays upright
+## and its eye shift keeps pointing sideways in world space (design section 6).
+var _keep_upright: bool = true
 
 
 static func create(piece_size: int, balance: Balance, layout: PoolLayout, textures: CreatureTextures) -> Piece:
@@ -51,6 +55,7 @@ func _setup(piece_size: int, balance: Balance, layout: PoolLayout, textures: Cre
 	visual.name = "Visual"
 	visual.setup(piece_size, balance, textures, radius_px)
 	add_child(visual)
+	_keep_upright = balance.get_bool("piece_keep_upright")
 
 	var material: PhysicsMaterial = PhysicsMaterial.new()
 	material.friction = balance.get_float("piece_friction")
@@ -65,6 +70,19 @@ func _setup(piece_size: int, balance: Balance, layout: PoolLayout, textures: Cre
 	max_contacts_reported = 8
 	can_sleep = true
 	body_entered.connect(_on_body_entered)
+
+
+## Runs after physics each frame: undoes the body's roll on the drawing only.
+## The collider is a circle, so the rotation has no other visible effect.
+func _process(_delta: float) -> void:
+	keep_visual_upright()
+
+
+## Counter-rotates the visual so it is upright in world space. Called every
+## frame when `piece_keep_upright` is on; public so tests can step one frame.
+func keep_visual_upright() -> void:
+	if _keep_upright and visual != null:
+		visual.global_rotation = 0.0
 
 
 ## Held above the pool: frozen, no collisions, follows the finger.
