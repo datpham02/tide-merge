@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — silhouette sheet v5.1 (SOU-109): all 11 species as solid black shapes, same display
-  size, each inside its dashed collider ring (r 200) and dotted overhang limit (r 221). Every shape
-  is copied verbatim from the production file art_src/creatures/<species>.svg (body, details_back
-  and details geometry; eyes, fills and tones removed).
+  Tide Merge — silhouette sheet v6 (SOU-109, Board bubble decision of 2026-12-03): all 11 species as
+  solid black CREATURE shapes (no bubble: the silhouette test applies to the creature), same display
+  size, each inside its dashed collider ring (r 200) and dotted creature limit (r 190 = the bubble rim
+  inner edge 192 minus the 2-unit gap). Every shape is copied verbatim from the production file
+  art_src/creatures/<species>.svg (body, details_back and details geometry; eyes, fills and tones
+  removed) and drawn at the production scale 0.85: each group is scaled 0.306 = 0.36 x 0.85 about the
+  collider centre, and the two rings are drawn in shape units (200 / 0.85 = 235.3, 190 / 0.85 = 223.5)
+  so they stay at the same on-screen size as in v5.1. The shape of every species is unchanged from v5.1.
   v5.1 (Board rule of 2026-12-03): plankton, clownfish, octopus, dolphin and blue whale were
   rebuilt from the SOU-108 approved proposals and keep their proportions: plankton teardrop
   taller than wide; clownfish plump ellipse 320 x 232; octopus head wider than tall with six
@@ -19,17 +23,17 @@
      width="1280" height="660" viewBox="0 0 1280 660" font-family="sans-serif">
   <defs>
     <g id="ring" fill="none">
-      <circle cx="256" cy="256" r="200" stroke="#9AA3B2" stroke-width="4" stroke-dasharray="14 10"/>
-      <circle cx="256" cy="256" r="221" stroke="#C9CFD8" stroke-width="3" stroke-dasharray="4 10"/>
+      <circle cx="256" cy="256" r="235.3" stroke="#9AA3B2" stroke-width="4.7" stroke-dasharray="16.5 11.8"/>
+      <circle cx="256" cy="256" r="223.5" stroke="#C9CFD8" stroke-width="3.5" stroke-dasharray="4.7 11.8"/>
     </g>
   </defs>
   <rect width="1280" height="660" fill="#FBEFD5"/>
-  <text x="640" y="44" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">Silhouette test: 11 species at one size. Dashed ring = collider r 200, dotted = overhang limit r 221.</text>
+  <text x="640" y="44" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">Silhouette test: 11 species at one size, creature only (no bubble). Dashed ring = collider r 200, dotted = creature limit r 190.</text>
 
   <g fill="#2B2D42" stroke="#2B2D42" stroke-linecap="round" stroke-linejoin="round">
 
     <!-- 1 plankton: teardrop taller than wide, wavy tail, two hair tips -->
-    <g transform="translate(140 190) scale(0.36) translate(-256 -256)">
+    <g transform="translate(140 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" fill="none" stroke-width="24"/>
       <path d="M 232 78 l -16 -30 M 280 78 l 16 -30" fill="none" stroke-width="12"/>
@@ -37,7 +41,7 @@
     </g>
 
     <!-- 2 shrimp (production) -->
-    <g transform="translate(340 190) scale(0.36) translate(-256 -256)">
+    <g transform="translate(340 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)" stroke-width="16"/>
       <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)" stroke-width="16"/>
@@ -47,7 +51,7 @@
     </g>
 
     <!-- 3 crab (production) -->
-    <g transform="translate(540 190) scale(0.36) translate(-256 -256)">
+    <g transform="translate(540 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 110 300 L 78 352 M 140 330 L 118 404 M 175 352 L 168 432 M 402 300 L 434 352 M 372 330 L 394 404 M 337 352 L 344 432" fill="none" stroke-width="36"/>
       <ellipse cx="256" cy="264" rx="192" ry="132" stroke-width="16"/>
@@ -56,7 +60,7 @@
     </g>
 
     <!-- 4 clownfish: plump ellipse 320 x 232, big rounded dorsal, two-lobe rounded tail, leaf pectoral -->
-    <g transform="translate(740 190) scale(0.36) translate(-256 -256)">
+    <g transform="translate(740 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 210 170 Q 250 40 332 166 Q 296 176 210 170 Z" stroke-width="16"/>
       <ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)" stroke-width="16"/>
@@ -66,7 +70,7 @@
     </g>
 
     <!-- 5 puffer: ball with ten spikes (gap at the tail) and a small tail fin -->
-    <g transform="translate(940 190) scale(0.36) translate(-256 -256)">
+    <g transform="translate(940 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 100 224 L 56 206 L 66 256 L 56 306 L 100 288 Z" stroke-width="16"/>
       <g stroke-width="12">
@@ -85,7 +89,7 @@
     </g>
 
     <!-- 6 turtle: top view, round shell, big round head in front, four flippers, stub tail -->
-    <g transform="translate(1140 190) scale(0.36) translate(-256 -256)">
+    <g transform="translate(1140 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <ellipse cx="150" cy="160" rx="60" ry="28" transform="rotate(45 150 160)" stroke-width="16"/>
       <ellipse cx="340" cy="140" rx="60" ry="28" transform="rotate(-45 340 140)" stroke-width="16"/>
@@ -97,7 +101,7 @@
     </g>
 
     <!-- 7 octopus: head wider than tall, six tentacles hanging and spreading below -->
-    <g transform="translate(140 450) scale(0.36) translate(-256 -256)">
+    <g transform="translate(140 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <g fill="none" stroke-width="44">
         <path d="M 150 300 q -60 30 -30 80"/>
@@ -111,7 +115,7 @@
     </g>
 
     <!-- 8 dolphin: slim arched body, long narrow beak, falcate dorsal fin, flukes, pectoral below -->
-    <g transform="translate(340 450) scale(0.36) translate(-256 -256)">
+    <g transform="translate(340 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 366 258 Q 426 256 450 292 Q 420 314 362 290 Z" stroke-width="16"/>
       <path d="M 226 214 Q 256 100 326 128 Q 296 150 290 190 Z" stroke-width="16"/>
@@ -122,7 +126,7 @@
     </g>
 
     <!-- 9 shark: pointed-nose oval, tall triangular dorsal fin, crescent tail, pectoral tip below -->
-    <g transform="translate(540 450) scale(0.36) translate(-256 -256)">
+    <g transform="translate(540 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 96 262 L 58 196 L 84 268 L 64 326 L 100 284 Z" stroke-width="16"/>
       <path d="M 180 150 L 262 52 L 300 150 Z" stroke-width="16"/>
@@ -131,7 +135,7 @@
     </g>
 
     <!-- 10 whale (production, v5 kink fix): round blob, fluke, leaf flipper, spout -->
-    <g transform="translate(740 450) scale(0.36) translate(-256 -256)">
+    <g transform="translate(740 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)" stroke-width="16"/>
       <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)" stroke-width="16"/>
@@ -141,7 +145,7 @@
     </g>
 
     <!-- 11 blue whale: long slim body, flat head with front corner, tiny dorsal far back, wide fluke, four-drop spout -->
-    <g transform="translate(940 450) scale(0.36) translate(-256 -256)">
+    <g transform="translate(940 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <ellipse cx="76" cy="238" rx="40" ry="22" transform="rotate(55 76 238)" stroke-width="16"/>
       <ellipse cx="86" cy="306" rx="40" ry="22" transform="rotate(-55 86 306)" stroke-width="16"/>
@@ -158,6 +162,6 @@
     <text x="740" y="580">10 whale</text><text x="940" y="580">11 blue whale</text>
   </g>
   <text x="1140" y="470" font-size="20" fill="#2B2D42" text-anchor="middle">all 11 = production shapes</text>
-  <text x="1140" y="500" font-size="20" fill="#2B2D42" text-anchor="middle">(art_src/creatures/*.svg, v5.1)</text>
+  <text x="1140" y="500" font-size="20" fill="#2B2D42" text-anchor="middle">(art_src/creatures/*.svg, v6, drawn at scale 0.85)</text>
   <text x="640" y="640" font-size="18" fill="#2B2D42" text-anchor="middle">all shapes are original, drawn from docs/art/style-sheet.md; nothing traced</text>
 </svg>

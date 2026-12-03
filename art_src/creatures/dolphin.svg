@@ -36,7 +36,19 @@
   </defs>
 
   <!-- Behind the body: beak, falcate dorsal fin, flukes (two lobes as one merged shape), pectoral fin -->
-  <g id="details_back" stroke-linejoin="round">
+  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
+       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
+       creature, beak and flukes included, lies inside the rim inner edge (r 192). Coordinates below are creature
+       units; final = 0.85 x. Max reach 219 (lower fluke lobe, as measured in the v5.1 review; the v5.1 header says
+       217) gives 186.2, gap to the rim 5.8 (rule: at least 2). Long axis: beak tip 205 gives 174.3, flukes 219 give
+       186.2, so the creature spans 90 % of the bubble diameter. Outline 16 gives 13.6. bubble_back, bubble_front
+       and collider are not scaled. -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <g id="bubble_back">
+    <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+  </g>
+
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round">
     <path d="M 366 258 Q 426 256 450 292 Q 420 314 362 290 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
     <path d="M 226 214 Q 256 100 326 128 Q 296 150 290 190 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
     <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
@@ -51,7 +63,7 @@
   </g>
 
   <!-- Body: base fill, belly + shadow clipped to the body, gloss, outline last -->
-  <g id="body">
+  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="#86C5F0"/>
     <g clip-path="url(#dolphin_body_clip)">
       <ellipse cx="300" cy="330" rx="140" ry="36" fill="#BCDFF7"/>
@@ -62,12 +74,21 @@
   </g>
 
   <!-- In front: mouth line inside the beak -->
-  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 392 284 q 14 6 28 3" fill="none" stroke-width="8"/>
   </g>
 
+  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
+       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
+       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+    <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+    <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+  </g>
+
   <!-- Eyes open: standard geometry (two catch-lights), on the head under the crest -->
-  <g id="eyes_open">
+  <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <circle cx="238" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
     <circle cx="330" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
     <circle cx="244" cy="238" r="20" fill="#2B2D42"/>
@@ -79,7 +100,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 206 240 q 32 -26 64 0"/>
     <path d="M 298 240 q 32 -26 64 0"/>
   </g>

@@ -1,46 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — mock game screen v5.2 (SOU-109, Board rule of 2026-12-03), 1080x1920 portrait (Android).
+  Tide Merge — mock game screen v6 (SOU-109, Board bubble decision of 2026-12-03), 1080x1920 portrait (Android).
   Shows: glass tide pool with water gradient, bubbles and weeds; limit line; score + best; the Next
   panel with the octopus preview; the pause button (round, 144 px = 48 dp at 3x, top-right corner,
   outside the pool) with the pause glyph from art_src/icons/pause.svg; the held plankton on the drop
-  guide; and seven creatures at their real on-screen sizes resting in the pool so that every
-  collider touches its neighbours or the wall or the floor exactly. Pieces touch BY COLLIDER
-  (style sheet s2, Board decision): where a long-bodied species (shark, blue whale, clownfish,
-  turtle) meets a neighbour above or below its slim body, the drawn gap is large and accepted;
-  nothing ever overlaps. Round-bodied contacts stay within a few px (4-5 px at feature joins).
-  Creature symbols are verbatim copies of art_src/creatures/*.svg (eyes_open layer only); the
-  puffer rests against the right wall on the turtle's shell, turned 6 deg (the engine rotates bodies).
+  guide; and seven creatures at their real on-screen sizes resting in the pool.
+  EVERY PIECE SHOWS ITS BUBBLE = ITS COLLIDER (style sheet s2a): fill white 12 % behind the creature, rim
+  8 source units wide at r 192-200 (white 60 %, no dark outline), gloss arc + dot at 10 o'clock. The whole
+  creature, fins, spikes, claws, tails, flukes and spout included, lies inside the rim (scale 0.85, max reach
+  <= 187 of 192), so the bubbles touch each other, the walls and the floor exactly (centre distance = r1 + r2,
+  within 1 px) and nothing overlaps anywhere: a spike or a flipper can no longer cross a neighbour. The
+  puffer is no longer rotated (the v5.2 rotation was only needed to keep spikes off the turtle's flipper).
+  Creature symbols wrap the art of art_src/creatures/*.svg (X_art = the verbatim v5 layers, eyes_open only)
+  between the two bubble layers, scaled 0.85 about the collider centre like the production files.
   The UI font is a placeholder (sans-serif); the UI language is a later task. Motion mode: the tilt
   buttons are not shown (Buttons mode is a separate mock state).
-  Placement (collider centre, radius, contacts; drawn gap at the contact from the reach figures in the
-  creature headers, scale = collider px / 400; estimates by hand, +/- 3 px):
-    shark      (237, 1665)    r 155  floor; 12 px off the left wall so the tail (166.6 px) clears the glass
-    blue whale (606.3, 1600)  r 220  floor; centre distance to the shark 375.0 = 155 + 220; the blue
-                                     whale's lower fluke tip (240 px from its centre) is 159 px from the
-                                     shark's centre against a shark reach of 153 px there: gap ~6 px
-    turtle     (879.8, 1735)  r 85   floor; distance to the blue whale 305.0 = 220 + 85; gap ~42 px (the
-                                     blue whale's lower front slopes away above the turtle's flipper)
-    clownfish  (354.4, 1492.2) r 54  on shark (209.0) and blue whale (274.0); gaps ~62 px above the shark's
-                                     back and ~104 px above the blue whale's slim back (long-body gaps)
-    crab       (112, 1512.7)  r 42   on the left wall and the shark (197.0); gap ~38 px; claw tip 73.9 px > wall 70
-    puffer     (942, 1595.2)  r 68   on the right wall and the turtle (153.0); NOT touching the blue whale
-                                     (centre distance 335.7 vs 288.0: colliders 47.7 px apart, so no spike can meet
-                                     the blue whale's flat front, which reaches 196-199 between local y 250-290).
-                                     Not flipped; turned 6 deg counter-clockwise so that, with spikes every 30 deg,
-                                     two spike tips straddle the turtle contact line (114 deg clockwise from east,
-                                     15 deg each side). Spike tip = 212 units with its stroke = 72.1 px from the
-                                     centre. Turtle contact: tip projects 69.6 px along the contact line (1.6 px
-                                     beyond the collider); the turtle's shell reaches 187 units = 79.6 px of its 85,
-                                     5.4 px of room plus ~2 px of curvature at the 18.7 px lateral offset: tips
-                                     ~6 px clear of the shell. Wall contact: nearest spike 9 deg below east, tip
-                                     71.2 px, 3.2 px past the water-edge line (overhang rule, as the crab's claw)
-    shrimp     (417.2, 1433.5) r 32  on blue whale (252.0) and clownfish (86.0); gaps ~90 px (above the
-                                     blue whale's back and dorsal fin) and ~6 px
-    plankton   (540, 560)     r 24   held piece on the drop guide
-  Every contact direction was checked against both pieces' overhanging parts (fins, spikes, claws,
-  flukes); the octopus is shown only in the Next panel because its tentacle tips (5.5 % overhang)
-  would cross any neighbour that reaches 95 % or more in the contact direction.
+  Placement (collider = bubble centre, radius in px, contacts; bubble outer edge = collider; checked with the
+  tolerance of 1 px):
+    shark      (225, 1665)      r 155  floor (1665 + 155 = 1820) and the left wall (225 - 155 = 70)
+    blue whale (594.3, 1600)    r 220  floor; centre distance to the shark 375.0 = 155 + 220
+    turtle     (867.8, 1735)    r 85   floor; distance to the blue whale 305.0 = 220 + 85
+    clownfish  (342.5, 1492.1)  r 54   on shark (209.0 = 155 + 54) and blue whale (274.0 = 220 + 54)
+    crab       (112, 1503.6)    r 42   on the left wall (112 - 42 = 70) and the shark (197.0 = 155 + 42)
+    puffer     (942, 1601.2)    r 68   on the right wall (942 + 68 = 1010) and the turtle (153.0 = 85 + 68);
+                                       not in contact with the blue whale (347.7 vs 288.0: bubbles 59.7 px apart)
+    shrimp     (405.3, 1433.4)  r 32   on blue whale (252.0 = 220 + 32) and clownfish (86.0 = 54 + 32)
+    plankton   (540, 560)       r 24   held piece on the drop guide
+  Every resting piece has the floor or a lower bubble beneath it (the crab and puffer also lean on a wall); the
+  long species (shark, blue whale, clownfish) show the empty bubble space above and below their body, so
+  no neighbour hangs in the water. Species shown in the pile: shark, blue whale, turtle, clownfish, crab,
+  puffer, shrimp (7), plus the plankton held and the octopus in the Next panel.
   Provenance: original, hand-authored SVG. Author: game-artist, SOU-109.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -58,7 +47,7 @@
       <g fill="#2B2D42"><rect x="36" y="28" width="20" height="72" rx="8"/><rect x="72" y="28" width="20" height="72" rx="8"/></g>
     </symbol>
 
-    <symbol id="plankton" viewBox="0 0 512 512">
+    <symbol id="plankton_art" viewBox="0 0 512 512">
       <g fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#2B2D42" stroke-width="24"/>
         <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#9BE564" stroke-width="10"/>
@@ -77,7 +66,7 @@
       </g>
     </symbol>
 
-    <symbol id="shrimp" viewBox="0 0 512 512">
+    <symbol id="shrimp_art" viewBox="0 0 512 512">
       <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
         <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/><ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/><ellipse cx="362" cy="368" rx="40" ry="20"/>
       </g>
@@ -102,7 +91,7 @@
       </g>
     </symbol>
 
-    <symbol id="crab" viewBox="0 0 512 512">
+    <symbol id="crab_art" viewBox="0 0 512 512">
       <g fill="none" stroke-linecap="round">
         <g stroke="#2B2D42" stroke-width="36"><path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/><path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/></g>
         <g stroke="#C0422E" stroke-width="20"><path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/><path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/></g>
@@ -123,7 +112,7 @@
       </g>
     </symbol>
 
-    <symbol id="clownfish" viewBox="0 0 512 512">
+    <symbol id="clownfish_art" viewBox="0 0 512 512">
       <g stroke-linejoin="round">
         <path d="M 210 170 Q 250 40 332 166 Q 296 176 210 170 Z" fill="#FF9F1C" stroke="#2B2D42" stroke-width="16"/>
         <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16"><ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)"/><ellipse cx="96" cy="310" rx="40" ry="28" transform="rotate(-50 96 310)"/></g>
@@ -149,7 +138,7 @@
       </g>
     </symbol>
 
-    <symbol id="puffer" viewBox="0 0 512 512">
+    <symbol id="puffer_art" viewBox="0 0 512 512">
       <g fill="#FFD23F" stroke="#2B2D42" stroke-linejoin="round">
         <path d="M 100 224 L 56 206 L 66 256 L 56 306 L 100 288 Z" stroke-width="16"/>
         <g stroke-width="12">
@@ -170,7 +159,7 @@
       </g>
     </symbol>
 
-    <symbol id="turtle" viewBox="0 0 512 512">
+    <symbol id="turtle_art" viewBox="0 0 512 512">
       <g fill="#4CBB6C" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
         <ellipse cx="150" cy="160" rx="60" ry="28" transform="rotate(45 150 160)"/><ellipse cx="340" cy="140" rx="60" ry="28" transform="rotate(-45 340 140)"/>
         <ellipse cx="150" cy="352" rx="60" ry="28" transform="rotate(-45 150 352)"/><ellipse cx="340" cy="372" rx="60" ry="28" transform="rotate(45 340 372)"/>
@@ -197,7 +186,7 @@
       </g>
     </symbol>
 
-    <symbol id="octopus" viewBox="0 0 512 512">
+    <symbol id="octopus_art" viewBox="0 0 512 512">
       <g fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path d="M 150 300 q -60 30 -30 80" stroke="#2B2D42" stroke-width="44"/><path d="M 150 300 q -60 30 -30 80" stroke="#9B5DE5" stroke-width="28"/>
         <path d="M 362 300 q 60 30 30 80" stroke="#2B2D42" stroke-width="44"/><path d="M 362 300 q 60 30 30 80" stroke="#9B5DE5" stroke-width="28"/>
@@ -219,7 +208,7 @@
       </g>
     </symbol>
 
-    <symbol id="shark" viewBox="0 0 512 512">
+    <symbol id="shark_art" viewBox="0 0 512 512">
       <g fill="#8E9AAF" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
         <path d="M 96 262 L 58 196 L 84 268 L 64 326 L 100 284 Z"/><path d="M 180 150 L 262 52 L 300 150 Z"/><path d="M 230 330 L 170 440 L 330 380 Z"/>
       </g>
@@ -241,7 +230,7 @@
       </g>
     </symbol>
 
-    <symbol id="blue_whale" viewBox="0 0 512 512">
+    <symbol id="blue_whale_art" viewBox="0 0 512 512">
       <g stroke-linejoin="round">
         <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16"><ellipse cx="76" cy="238" rx="40" ry="22" transform="rotate(55 76 238)"/><ellipse cx="86" cy="306" rx="40" ry="22" transform="rotate(-55 86 306)"/></g>
         <g fill="#1E88E5"><ellipse cx="76" cy="238" rx="40" ry="22" transform="rotate(55 76 238)"/><ellipse cx="86" cy="306" rx="40" ry="22" transform="rotate(-55 86 306)"/></g>
@@ -265,6 +254,29 @@
         <circle cx="283" cy="263" r="4" fill="#FFFFFF"/><circle cx="375" cy="263" r="4" fill="#FFFFFF"/>
       </g>
     </symbol>
+
+    <!-- Bubble = collider (v6). bb: fill behind the creature; bf: rim ring r 196 (8 wide: 192-200) and the 10 o'clock gloss, over
+         the creature. Each creature symbol below wraps its art (X_art) scaled 0.85 about (256,256) between the two. -->
+    <symbol id="bb" viewBox="0 0 512 512">
+      <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+    </symbol>
+    <symbol id="bf" viewBox="0 0 512 512">
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+        <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+        <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+        <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+      </g>
+    </symbol>
+
+    <symbol id="plankton" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#plankton_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="shrimp" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#shrimp_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="crab" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#crab_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="clownfish" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#clownfish_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="puffer" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#puffer_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="turtle" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#turtle_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="octopus" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#octopus_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="shark" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#shark_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
+    <symbol id="blue_whale" viewBox="0 0 512 512"><use href="#bb" width="512" height="512"/><use href="#blue_whale_art" width="512" height="512" transform="matrix(0.85 0 0 0.85 38.4 38.4)"/><use href="#bf" width="512" height="512"/></symbol>
   </defs>
 
   <!-- screen background (sand) -->
@@ -312,13 +324,13 @@
   <use href="#plankton" x="509.28" y="529.28" width="61.44" height="61.44"/>
 
   <!-- resting creatures at real size (symbol size = 512 x collider px / 400), colliders tangent, nothing overlapping -->
-  <use href="#shark"      x="38.6"   y="1466.6"  width="396.8"  height="396.8"/>
-  <use href="#blue_whale" x="324.7"  y="1318.4"  width="563.2"  height="563.2"/>
-  <use href="#turtle"     x="771"    y="1626.2"  width="217.6"  height="217.6"/>
-  <use href="#clownfish"  x="285.28" y="1423.08" width="138.24" height="138.24"/>
-  <use href="#crab"       x="58.24"  y="1458.94" width="107.52" height="107.52"/>
-  <use href="#puffer"     x="854.96" y="1508.16" width="174.08" height="174.08" transform="rotate(-6 942 1595.2)"/>
-  <use href="#shrimp"     x="376.24" y="1392.54" width="81.92"  height="81.92"/>
+  <use href="#shark"      x="26.6"   y="1466.6"  width="396.8"  height="396.8"/>
+  <use href="#blue_whale" x="312.7"  y="1318.4"  width="563.2"  height="563.2"/>
+  <use href="#turtle"     x="759"    y="1626.2"  width="217.6"  height="217.6"/>
+  <use href="#clownfish"  x="273.38" y="1422.98" width="138.24" height="138.24"/>
+  <use href="#crab"       x="58.24"  y="1449.84" width="107.52" height="107.52"/>
+  <use href="#puffer"     x="854.96" y="1514.16" width="174.08" height="174.08"/>
+  <use href="#shrimp"     x="364.34" y="1392.44" width="81.92"  height="81.92"/>
 
-  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-109 v5.2 — placeholder UI font; layout and numbers illustrative</text>
+  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-109 v6 (bubbles) — placeholder UI font; layout and numbers illustrative</text>
 </svg>

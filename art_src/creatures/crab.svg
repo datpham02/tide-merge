@@ -15,7 +15,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
   <!-- Behind the body: six legs (outline stroke under base stroke, 8 units of outline per side) -->
-  <g id="details_back" fill="none" stroke-linecap="round">
+  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
+       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
+       creature, claws and legs included, lies inside the rim inner edge (r 192). Coordinates below are creature
+       units; final = 0.85 x. Max reach 220 gives 187.0, gap to the rim 5.0 (rule: at least 2). Body sides 200
+       give 170.0 (85 %). Outline 16 gives 13.6. bubble_back, bubble_front and collider are not scaled. -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <g id="bubble_back">
+    <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+  </g>
+
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round">
     <g stroke="#2B2D42" stroke-width="36">
       <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
       <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
@@ -27,7 +37,7 @@
   </g>
 
   <!-- Body: shadow fill, base fill shifted up (bottom crescent stays shadow), highlight, outline last -->
-  <g id="body">
+  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <ellipse cx="256" cy="264" rx="192" ry="132" fill="#C0422E"/>
     <ellipse cx="256" cy="254" rx="184" ry="122" fill="#F0533A"/>
     <ellipse cx="256" cy="174" rx="50" ry="12" fill="#F7A093"/>
@@ -35,14 +45,23 @@
   </g>
 
   <!-- In front: two pincer claws (closed shapes, notch opening outward), mouth -->
-  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)"stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" fill="#F0533A" stroke-width="16"/>
     <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" fill="#F0533A" stroke-width="16"/>
     <path d="M 240 322 q 16 14 32 0" fill="none" stroke-width="8"/>
   </g>
 
+  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
+       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
+       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+    <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+    <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+  </g>
+
   <!-- Eyes open: standard geometry (two catch-lights) -->
-  <g id="eyes_open">
+  <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <circle cx="214" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
     <circle cx="306" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
     <circle cx="220" cy="244" r="20" fill="#2B2D42"/>
@@ -54,7 +73,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)"style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 182 246 q 32 -26 64 0"/>
     <path d="M 274 246 q 32 -26 64 0"/>
   </g>
