@@ -62,7 +62,10 @@ func test_a_new_screen_shows_the_saved_values() -> bool:
 	var screen: SettingsScreen = _make_screen(SettingsStore.load_from(PATH))
 	assert_true(not (screen.get_node("%SoundToggle") as Button).button_pressed, "sound shows off")
 	assert_true((screen.get_node("%MusicToggle") as Button).button_pressed, "music shows on")
-	assert_eq((screen.get_node("%SoundToggle") as Button).text, "Sound: Off", "toggle text")
+	# The compact Audio row shows the state by the switch and the icon, not by text.
+	var sound_toggle: ToggleSwitch = screen.get_node("%SoundToggle")
+	assert_eq(sound_toggle.text, "Sound", "toggle text")
+	assert_true(sound_toggle.icon == sound_toggle.icon_off, "sound shows the off icon")
 	var variants: SegmentedControl = screen.get_node("%VariantControl")
 	assert_eq(variants.selected_id, SettingsStore.VARIANT_BOTH, "variant Both selected")
 	assert_true(variants.button_for(SettingsStore.VARIANT_BOTH).button_pressed, "variant Both shows pressed")

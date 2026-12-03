@@ -73,7 +73,7 @@ func refresh() -> void:
 func open() -> void:
 	refresh()
 	_hide_confirm()
-	_status_label.text = ""
+	_set_status("")
 	_scroll.scroll_vertical = 0
 	super.open()
 
@@ -101,7 +101,7 @@ func _change(apply: Callable) -> void:
 func _on_reset_pressed() -> void:
 	_reset_button.visible = false
 	_confirm_box.visible = true
-	_status_label.text = ""
+	_set_status("")
 
 
 func _hide_confirm() -> void:
@@ -112,9 +112,15 @@ func _hide_confirm() -> void:
 func _on_reset_confirmed() -> void:
 	_hide_confirm()
 	reset_best_requested.emit()
-	_status_label.text = "Best score reset."
+	_set_status("Best score reset.")
 
 
 func _on_export_pressed() -> void:
 	export_log_requested.emit()
-	_status_label.text = "Playtest log export requested."
+	_set_status("Playtest log export requested.")
+
+
+## The status line takes no room until it has text.
+func _set_status(text: String) -> void:
+	_status_label.text = text
+	_status_label.visible = text != ""

@@ -49,6 +49,10 @@ const FONT_DISPLAY: int = 224
 const FONT_TITLE: int = 84
 const FONT_BODY: int = 58
 const FONT_CAPTION: int = 42
+## Button labels (chunky Fredoka, bold): secondary and primary. The theme repeats
+## these; change them here and there, never per button.
+const FONT_BUTTON: int = 84
+const FONT_BUTTON_PRIMARY: int = 96
 
 # --- Lines, corners, shadow ----------------------------------------------------------
 const BORDER: int = 6

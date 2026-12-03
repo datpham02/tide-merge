@@ -69,7 +69,7 @@ horizontal_scroll_mode = 0
 [node name="Content" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 10
 
 [node name="AudioCard" type="PanelContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
 layout_mode = 2
@@ -78,31 +78,41 @@ theme_type_variation = &"SoftCard"
 [node name="Margin" type="MarginContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard"]
 layout_mode = 2
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 14
 
 [node name="Box" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="AudioHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin/Box" instance=ExtResource("8_header")]
 layout_mode = 2
 text = "Audio"
 icon = ExtResource("9_sound_on")
 
-[node name="SoundToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin/Box" instance=ExtResource("6_toggle")]
-unique_name_in_owner = true
+[node name="AudioRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin/Box"]
 layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SoundToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin/Box/AudioRow" instance=ExtResource("6_toggle")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
 icon = ExtResource("9_sound_on")
+show_state_text = false
 label_text = "Sound"
 icon_on = ExtResource("9_sound_on")
 icon_off = ExtResource("10_sound_off")
 
-[node name="MusicToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin/Box" instance=ExtResource("6_toggle")]
+[node name="MusicToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/AudioCard/Margin/Box/AudioRow" instance=ExtResource("6_toggle")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
+size_flags_horizontal = 3
 icon = ExtResource("11_music_on")
+show_state_text = false
 label_text = "Music"
 icon_on = ExtResource("11_music_on")
 icon_off = ExtResource("12_music_off")
@@ -114,13 +124,13 @@ theme_type_variation = &"SoftCard"
 [node name="Margin" type="MarginContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard"]
 layout_mode = 2
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 14
 
 [node name="Box" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="ControlsHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box" instance=ExtResource("8_header")]
 layout_mode = 2
@@ -131,6 +141,7 @@ icon = ExtResource("16_gamepad")
 unique_name_in_owner = true
 layout_mode = 2
 icon = ExtResource("13_haptics_on")
+show_state_text = false
 label_text = "Haptics"
 icon_on = ExtResource("13_haptics_on")
 icon_off = ExtResource("14_haptics_off")
@@ -158,7 +169,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"CaptionLabel"
-text = "Applies to the Tilt twist. Changing it starts a new game."
+text = "Tilt only. Changing it restarts the game."
 autowrap_mode = 3
 
 [node name="ResetBestButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box" instance=ExtResource("5_secondary")]
@@ -181,7 +192,7 @@ autowrap_mode = 3
 
 [node name="ConfirmRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box/ConfirmBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="ConfirmCancelButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box/ConfirmBox/ConfirmRow" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
@@ -203,13 +214,13 @@ theme_type_variation = &"DevCard"
 [node name="Margin" type="MarginContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard"]
 layout_mode = 2
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 14
 
 [node name="Box" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="DevHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("8_header")]
 layout_mode = 2
@@ -219,7 +230,8 @@ icon = ExtResource("17_code")
 [node name="VariantHeading" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
-text = "Twist variant"
+text = "Twist variant. Changing it restarts the game."
+autowrap_mode = 3
 
 [node name="VariantControl" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("7_segmented")]
 unique_name_in_owner = true
@@ -227,21 +239,26 @@ layout_mode = 2
 option_ids = PackedStringArray("none", "tilt", "tide", "both")
 option_labels = PackedStringArray("None", "Tilt", "Tide", "Both")
 
-[node name="VariantNote" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+[node name="DevRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Changing the variant starts a new game."
-autowrap_mode = 3
+theme_override_constants/separation = 12
 
-[node name="ExportLogButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("5_secondary")]
+[node name="ExportLogButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/DevRow" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
-text = "Export playtest log"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 54
+text = "Export log"
 
-[node name="DebugPhysicsToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("6_toggle")]
+[node name="DebugPhysicsToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/DevRow" instance=ExtResource("6_toggle")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
-label_text = "Show physics debug"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+label_text = "Physics debug"
+show_state_text = false
 
 [node name="StatusLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 unique_name_in_owner = true
