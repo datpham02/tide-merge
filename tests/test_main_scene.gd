@@ -96,6 +96,12 @@ func test_project_is_portrait() -> bool:
 	assert_true(height > width, "portrait viewport")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/mode"), "canvas_items", "stretch mode")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/aspect"), "expand", "stretch aspect")
+	# The desktop dev window opens in portrait at half scale (not the base viewport).
+	var window_width: int = ProjectSettings.get_setting("display/window/size/window_width_override")
+	var window_height: int = ProjectSettings.get_setting("display/window/size/window_height_override")
+	assert_eq(window_width, 540, "desktop window width override")
+	assert_eq(window_height, 960, "desktop window height override")
+	assert_eq(window_width * height, window_height * width, "the desktop window keeps the 9:16 aspect")
 	return true
 
 

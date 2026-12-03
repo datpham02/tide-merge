@@ -85,6 +85,14 @@ func keep_visual_upright() -> void:
 		visual.global_rotation = 0.0
 
 
+## Re-derives the pixel radius from a new layout (viewport resized) and
+## resizes the collider and the drawing to match. The caller moves the piece.
+func apply_layout(layout: PoolLayout) -> void:
+	radius_px = layout.px(radius_units)
+	circle_shape.radius = radius_px
+	visual.set_radius(radius_px)
+
+
 ## Held above the pool: frozen, no collisions, follows the finger.
 func hold() -> void:
 	is_held = true

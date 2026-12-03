@@ -11,10 +11,12 @@ func test_opening_sequence() -> bool:
 	var balance: Balance = Balance.load_default()
 	for seed_value: int in [1, 2, 3]:
 		var queue: PieceQueue = PieceQueue.new(balance, seed_value)
-		assert_eq(queue.held(), 1, "first held is plankton (seed %d)" % seed_value)
-		assert_eq(queue.next(), 1, "first next is plankton (seed %d)" % seed_value)
+		assert_eq(queue.next(), 1, "first spawn is plankton (seed %d)" % seed_value)
+		assert_eq(queue.after_next(), 1, "second spawn is plankton (seed %d)" % seed_value)
 		assert_eq(queue.take(), 1, "first drop plankton")
+		assert_eq(queue.next(), 1, "Next preview after the first spawn: plankton")
 		assert_eq(queue.take(), 1, "second drop plankton")
+		assert_eq(queue.next(), 2, "Next preview after the second spawn: shrimp")
 		assert_eq(queue.take(), 2, "third drop shrimp")
 	return true
 

@@ -22,7 +22,9 @@ const VARIANT_ACTIONS: Dictionary = {
 	"variant_tide": SettingsStore.VARIANT_TIDE,
 	"variant_both": SettingsStore.VARIANT_BOTH,
 }
-const PREVIEW_MAX_RADIUS: float = 56.0
+## Keeps the preview inside the HUD band (`hud_band_height`, 120 px at the
+## base scale) between the "Next" label and the pause button.
+const PREVIEW_MAX_RADIUS: float = 44.0
 const KEYS_HELP: String = "Keys: drag + release = drop · Esc/P pause · R restart · 1-4 variant · M tilt mode · A/D tilt · C recalibrate · F3 physics debug · L export log"
 
 @onready var score_label: Label = %ScoreLabel
@@ -136,6 +138,7 @@ func _on_score_changed(score: int, best: int) -> void:
 
 func _on_next_changed(size: int) -> void:
 	if _preview != null:
+		next_preview.remove_child(_preview)
 		_preview.queue_free()
 		_preview = null
 	if size < 1 or _balance == null:
@@ -144,6 +147,11 @@ func _on_next_changed(size: int) -> void:
 	var radius_px: float = minf(_layout.px(_balance.radius_units(size)), PREVIEW_MAX_RADIUS)
 	_preview.setup(size, _balance, _textures, radius_px)
 	next_preview.add_child(_preview)
+
+
+## The size drawn in the Next preview (0 when empty); for tests.
+func preview_size() -> int:
+	return _preview.size if _preview != null else 0
 
 
 func _on_game_started(variant: String, tilt_control: String) -> void:

@@ -36,22 +36,26 @@ func reset() -> void:
 		_queue.append(draw())
 
 
-## The size currently held (index 0) or previewed (index 1 = "Next").
+## The upcoming sizes: index 0 is the piece the game spawns on the next
+## `take()`. Between two takes, index 0 is what the "Next" preview shows.
 func peek(index: int = 0) -> int:
 	if index < 0 or index >= _queue.size():
 		return 0
 	return _queue[index]
 
 
-func held() -> int:
+## The size the next `take()` returns (the "Next" preview after a spawn).
+func next() -> int:
 	return peek(0)
 
 
-func next() -> int:
+## The size after `next()`.
+func after_next() -> int:
 	return peek(1)
 
 
-## Removes the held size from the queue, refills it, and returns the size.
+## Removes the front size from the queue (it becomes the held piece), refills
+## the queue, and returns the size.
 func take() -> int:
 	var size: int = _queue.pop_front()
 	_queue.append(draw())

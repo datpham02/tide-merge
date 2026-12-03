@@ -69,9 +69,18 @@ offset_bottom = 52.0
 theme_override_font_sizes/font_size = 30
 text = "Next"
 
-[node name="NextPreview" type="Node2D" parent="HUD"]
+[node name="NextSlot" type="Control" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 12.0
+offset_right = -140.0
+offset_bottom = 116.0
+mouse_filter = 2
+
+[node name="NextPreview" type="Node2D" parent="HUD/NextSlot"]
 unique_name_in_owner = true
-position = Vector2(760, 90)
+position = Vector2(80, 52)
 
 [node name="InfoLabel" type="Label" parent="HUD"]
 unique_name_in_owner = true

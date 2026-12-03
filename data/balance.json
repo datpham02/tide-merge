@@ -6,6 +6,8 @@
     "pool_width": 100,
     "pool_side_margin": 4,
     "pool_floor_margin": 6,
+    "pool_top_margin": 12,
+    "hud_band_height": 12,
     "pool_wall_height": 150,
     "limit_line_height": 115,
     "drop_height": 160,
@@ -41,6 +43,7 @@
     "drop_wall_margin": 1,
     "guide_line_enabled": true,
     "drop_cooldown_max": 0.6,
+    "drop_buffer_release": true,
     "opening_sequence": [1, 1, 2],
     "queue_depth": 2
   },

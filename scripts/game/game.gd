@@ -38,6 +38,13 @@ var _aim_x: float = 0.0
 var _pointer_down: bool = false
 var _dragging: bool = false
 var _pointer_x: float = 0.0
+## The press that is down began while the game accepted drops. A press that
+## started during the whale celebration or the sink never drops on release.
+var _press_in_play: bool = false
+## A release came during the cooldown (`drop_buffer_release`): the next held
+## piece appears at `_queued_drop_x` and drops at once.
+var _drop_queued: bool = false
+var _queued_drop_x: float = 0.0
 var _tilt_enabled: bool = false
 var _tide_enabled: bool = false
 var _tilt_control: String = SettingsStore.TILT_BUTTONS
@@ -71,7 +78,7 @@ func _ready() -> void:
 	score.score_changed.connect(func(current: int, best: int) -> void: GameEvents.score_changed.emit(current, best))
 	get_tree().debug_collisions_hint = settings.debug_physics
 	_apply_layout()
-	get_viewport().size_changed.connect(_apply_layout)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_limit_line.pulsed.connect(func() -> void: sound.play(SoundStub.CUE_PULSE))
 	_hud.setup(balance, textures, layout, settings)
 	_hud.export_log_requested.connect(export_log)
@@ -100,7 +107,11 @@ func _notification(what: int) -> void:
 # --- Layout ------------------------------------------------------------------
 
 func _apply_layout() -> void:
-	layout = PoolLayout.new(balance, get_viewport_rect().size)
+	_build_layout(get_viewport_rect().size)
+
+
+func _build_layout(viewport_size: Vector2) -> void:
+	layout = PoolLayout.new(balance, viewport_size)
 	_pool_view.setup(layout, balance)
 	_limit_line.setup(layout, balance)
 	_effects.setup(balance, layout)
@@ -125,6 +136,33 @@ func _add_wall(centre: Vector2, size: Vector2) -> void:
 	shape.shape = rect
 	shape.position = centre
 	_pool_body.add_child(shape)
+
+
+func _on_viewport_resized() -> void:
+	relayout(get_viewport_rect().size)
+
+
+## The viewport changed size (desktop window resized, split screen, foldable):
+## rebuild the layout for `viewport_size` and carry every piece over in pool
+## units, so the pile, the held piece and the aim keep their place at the new
+## scale. Public so a test can drive it with a chosen size.
+func relayout(viewport_size: Vector2) -> void:
+	var old: PoolLayout = layout
+	_build_layout(viewport_size)
+	_hud.setup(balance, textures, layout, settings)
+	if old == null:
+		return
+	var scale_ratio: float = layout.pixels_per_unit / old.pixels_per_unit
+	for piece: Piece in _all_pieces():
+		var x_units: float = old.x_to_units(piece.position.x)
+		var height: float = old.y_to_height(piece.position.y)
+		piece.apply_layout(layout)
+		piece.position = Vector2(layout.units_to_x(x_units), layout.height_to_y(height))
+		piece.linear_velocity *= scale_ratio
+	_aim_x = layout.units_to_x(old.x_to_units(_aim_x))
+	_queued_drop_x = layout.units_to_x(old.x_to_units(_queued_drop_x))
+	_pointer_x = layout.units_to_x(old.x_to_units(_pointer_x))
+	_update_line_height()
 
 
 # --- Game flow ---------------------------------------------------------------
@@ -153,7 +191,10 @@ func _start_game() -> void:
 	_cooldown = 0.0
 	_pointer_down = false
 	_dragging = false
+	_press_in_play = false
+	_drop_queued = false
 	_aim_x = layout.centre_x
+	_queued_drop_x = layout.centre_x
 	_stamina = balance.get_float("tilt_stamina_s")
 	_world.position = Vector2.ZERO
 	_guide_line.hide_guide()
@@ -196,6 +237,7 @@ func _set_paused(paused: bool) -> void:
 	if paused:
 		_pointer_down = false
 		_dragging = false
+		_drop_queued = false
 		_guide_line.hide_guide()
 	elif _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
 		_calibrate()
@@ -221,6 +263,7 @@ func _physics_process(delta: float) -> void:
 		_update_tilt(delta)
 		_update_tide(delta)
 		_update_cooldown(delta)
+		_scan_resting_contacts()
 		_update_loss(delta)
 		_update_guide()
 	elif state == State.CELEBRATING:
@@ -364,12 +407,20 @@ func _spawn_held() -> void:
 	var size: int = queue.take()
 	var piece: Piece = Piece.create(size, balance, layout, textures)
 	piece.hold()
-	var x: float = _pointer_x if _dragging else _aim_x
+	var x: float = _aim_x
+	if _drop_queued:
+		x = _queued_drop_x
+	elif _dragging:
+		x = _pointer_x
 	piece.position = Vector2(_clamp_piece_x(x, piece), layout.drop_y)
-	_pieces.add_child(piece)
+	_pieces.add_child(piece, true)
 	piece.touched.connect(_on_piece_touched)
 	_held = piece
-	GameEvents.next_changed.emit(queue.held())
+	# The HUD previews the piece after the held one (section 4).
+	GameEvents.next_changed.emit(queue.next())
+	if _drop_queued:
+		_drop_queued = false
+		_drop_held()
 
 
 func _clamp_piece_x(x: float, piece: Piece) -> float:
@@ -406,7 +457,7 @@ func _on_dropped_landed(_piece: Piece) -> void:
 func _create_pool_piece(size: int, at: Vector2, velocity: Vector2) -> Piece:
 	var piece: Piece = Piece.create(size, balance, layout, textures)
 	piece.position = at
-	_pieces.add_child(piece)
+	_pieces.add_child(piece, true)
 	piece.enter_pool(velocity)
 	piece.touched.connect(_on_piece_touched)
 	return piece
@@ -414,16 +465,39 @@ func _create_pool_piece(size: int, at: Vector2, velocity: Vector2) -> Piece:
 
 # --- Merging -----------------------------------------------------------------
 
+## First contact (the piece's `body_entered`): the design's merge trigger.
 func _on_piece_touched(piece: Piece, other: Node) -> void:
 	if state != State.PLAYING:
 		return
-	var partner: Piece = other as Piece
+	_try_merge_pair(piece, other as Piece)
+
+
+## Every physics tick: two equal pieces resting against each other also
+## merge, so a merge never depends on catching the one `body_entered` edge
+## (a contact that began while a piece was claimed, held or retired has no
+## later edge). `get_colliding_bodies` reads the contact monitor the pieces
+## already keep for `body_entered`.
+func _scan_resting_contacts() -> void:
+	for piece: Piece in _pool_pieces():
+		if not piece.contact_monitor or merge_rules.is_consumed(piece.get_instance_id()):
+			continue
+		for body: Node2D in piece.get_colliding_bodies():
+			if _try_merge_pair(piece, body as Piece):
+				break
+
+
+## Claims the pair for one merge when both are equal pieces in the pool and
+## neither is already part of a merge; the merge itself runs deferred, after
+## the physics callback.
+func _try_merge_pair(piece: Piece, partner: Piece) -> bool:
 	if partner == null or partner.is_held or piece.is_held:
-		return
+		return false
 	if piece.is_queued_for_deletion() or partner.is_queued_for_deletion():
-		return
-	if merge_rules.try_merge(piece.get_instance_id(), piece.size, partner.get_instance_id(), partner.size):
-		_merge.call_deferred(piece, partner)
+		return false
+	if not merge_rules.try_merge(piece.get_instance_id(), piece.size, partner.get_instance_id(), partner.size):
+		return false
+	_merge.call_deferred(piece, partner)
+	return true
 
 
 func _merge(a: Piece, b: Piece) -> void:
@@ -475,6 +549,7 @@ func _apply_shake(strength: float) -> void:
 func _start_whale_clear() -> void:
 	state = State.CELEBRATING
 	whale_clears += 1
+	_drop_queued = false
 	_guide_line.hide_guide()
 	var pieces: Array[Piece] = _pool_pieces()
 	pieces.sort_custom(_smaller_then_lower)
@@ -524,6 +599,7 @@ func _start_game_over() -> void:
 	state = State.SINKING
 	_pointer_down = false
 	_dragging = false
+	_drop_queued = false
 	_guide_line.hide_guide()
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
@@ -565,46 +641,65 @@ func _unhandled_input(event: InputEvent) -> void:
 		var touch: InputEventScreenTouch = event
 		if touch.index != 0:
 			return
-		_on_pointer(touch.pressed, touch.position)
+		if touch.pressed:
+			pointer_pressed(touch.position)
+		else:
+			pointer_released(touch.position)
 	elif event is InputEventScreenDrag:
 		var drag: InputEventScreenDrag = event
 		if drag.index == 0:
-			_on_pointer_move(drag.position)
+			pointer_moved(drag.position)
 	elif event is InputEventMouseButton:
 		var button: InputEventMouseButton = event
 		if button.device == InputEvent.DEVICE_ID_EMULATION or button.button_index != MOUSE_BUTTON_LEFT:
 			return
-		_on_pointer(button.pressed, button.position)
+		if button.pressed:
+			pointer_pressed(button.position)
+		else:
+			pointer_released(button.position)
 	elif event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event
 		if motion.device == InputEvent.DEVICE_ID_EMULATION:
 			return
 		if motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			_on_pointer_move(motion.position)
+			pointer_moved(motion.position)
 
 
-func _on_pointer(pressed: bool, screen_position: Vector2) -> void:
-	var x: float = _to_world(screen_position).x
-	if pressed:
-		_pointer_down = true
-		_dragging = false
-		_pointer_x = x
-		return
-	if not _pointer_down:
-		return
-	_pointer_down = false
+## The one-thumb input (section 4), in viewport coordinates. Public so a test
+## or a harness can drive the game the way the touch events do.
+func pointer_pressed(screen_position: Vector2) -> void:
+	_pointer_down = true
 	_dragging = false
-	if state == State.PLAYING and _held != null:
-		_drop_held()
+	_pointer_x = _to_world(screen_position).x
+	_press_in_play = state == State.PLAYING
 
 
-func _on_pointer_move(screen_position: Vector2) -> void:
+func pointer_moved(screen_position: Vector2) -> void:
 	if not _pointer_down:
 		return
 	_pointer_x = _to_world(screen_position).x
 	_dragging = true
-	if state == State.PLAYING:
+	if state == State.PLAYING and _press_in_play:
 		_move_held(_pointer_x)
+
+
+## Lifting the finger drops the held piece. During the cooldown there is no
+## held piece yet; with `drop_buffer_release` the release is kept and the
+## next piece drops the moment it appears, so no input is lost.
+func pointer_released(_screen_position: Vector2) -> void:
+	if not _pointer_down:
+		return
+	_pointer_down = false
+	var dragged: bool = _dragging
+	_dragging = false
+	if state != State.PLAYING or not _press_in_play:
+		return
+	if _held != null:
+		_drop_held()
+	elif balance.get_bool("drop_buffer_release"):
+		_drop_queued = true
+		# A tap without a drag keeps the previous aim (section 4).
+		_queued_drop_x = _pointer_x if dragged else _aim_x
 
 
 func _to_world(screen_position: Vector2) -> Vector2:

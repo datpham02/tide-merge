@@ -103,6 +103,16 @@ func set_eye_shift(pixels: float) -> void:
 	_eyes.position.x = pixels
 
 
+## Rescales every layer so the bubble edge sits at a new radius (viewport
+## resized). Running wobble tweens finish on the old scale; that is harmless.
+func set_radius(piece_radius_px: float) -> void:
+	radius_px = piece_radius_px
+	var sprite_scale: float = CreatureTextures.scale_for_radius(piece_radius_px)
+	for sprite: Sprite2D in [_bubble_back, _base, _bubble_front, _eyes_open, _eyes_closed]:
+		sprite.scale = Vector2(sprite_scale, sprite_scale)
+	queue_redraw()
+
+
 ## Piece lands: squash to `land_squash` and back over `land_squash_time`.
 func play_squash() -> void:
 	var squash: PackedFloat64Array = _balance.get_float_array("land_squash")
