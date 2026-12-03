@@ -1,0 +1,252 @@
+[gd_scene load_steps=7 format=3 uid="uid://b1tidegame02"]
+
+[ext_resource type="Script" path="res://scripts/game/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/game/pool_view.gd" id="2_pool"]
+[ext_resource type="Script" path="res://scripts/game/limit_line_view.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/game/guide_line_view.gd" id="4_guide"]
+[ext_resource type="Script" path="res://scripts/game/effects.gd" id="5_effects"]
+[ext_resource type="Script" path="res://scripts/game/hud.gd" id="6_hud"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="World" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="PoolView" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("2_pool")
+
+[node name="PoolBody" type="StaticBody2D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Pieces" type="Node2D" parent="World"]
+unique_name_in_owner = true
+
+[node name="LimitLine" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("3_line")
+
+[node name="GuideLine" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("4_guide")
+
+[node name="Effects" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("5_effects")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+process_mode = 3
+script = ExtResource("6_hud")
+
+[node name="ScoreLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 72.0
+theme_override_font_sizes/font_size = 48
+text = "Score 0"
+
+[node name="BestLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 76.0
+offset_right = 600.0
+offset_bottom = 116.0
+theme_override_font_sizes/font_size = 30
+text = "Best 0"
+
+[node name="NextLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 12.0
+offset_right = -300.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 30
+text = "Next"
+
+[node name="NextPreview" type="Node2D" parent="HUD"]
+unique_name_in_owner = true
+position = Vector2(760, 90)
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 250.0
+offset_top = -58.0
+offset_right = -250.0
+offset_bottom = -4.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PauseButton" type="Button" parent="HUD"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -128.0
+offset_top = 12.0
+offset_right = -24.0
+offset_bottom = 116.0
+theme_override_font_sizes/font_size = 40
+text = "II"
+
+[node name="TiltLeftButton" type="Button" parent="HUD"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.55)
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -236.0
+offset_right = 236.0
+offset_bottom = -16.0
+theme_override_font_sizes/font_size = 72
+text = "<"
+
+[node name="TiltRightButton" type="Button" parent="HUD"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.55)
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -236.0
+offset_top = -236.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_font_sizes/font_size = 72
+text = ">"
+
+[node name="PauseOverlay" type="Control" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="HUD/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="VBoxContainer" parent="HUD/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -320.0
+offset_right = 240.0
+offset_bottom = 320.0
+theme_override_constants/separation = 24
+
+[node name="PausedLabel" type="Label" parent="HUD/PauseOverlay/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="HUD/PauseOverlay/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Resume"
+
+[node name="RestartButton" type="Button" parent="HUD/PauseOverlay/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Restart"
+
+[node name="RecalibrateButton" type="Button" parent="HUD/PauseOverlay/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Recalibrate tilt"
+
+[node name="ExportLogButton" type="Button" parent="HUD/PauseOverlay/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Export playtest log"
+
+[node name="GameOverOverlay" type="Control" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="HUD/GameOverOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="VBoxContainer" parent="HUD/GameOverOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -320.0
+offset_right = 240.0
+offset_bottom = 320.0
+theme_override_constants/separation = 24
+
+[node name="GameOverLabel" type="Label" parent="HUD/GameOverOverlay/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Game over"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="HUD/GameOverOverlay/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Score 0"
+horizontal_alignment = 1
+
+[node name="BestScoreLabel" type="Label" parent="HUD/GameOverOverlay/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Best 0"
+horizontal_alignment = 1
+
+[node name="NewBestLabel" type="Label" parent="HUD/GameOverOverlay/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.3, 1)
+theme_override_font_sizes/font_size = 36
+text = "New best!"
+horizontal_alignment = 1
+
+[node name="LargestLabel" type="Label" parent="HUD/GameOverOverlay/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Largest: nothing"
+horizontal_alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="HUD/GameOverOverlay/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Play again"
