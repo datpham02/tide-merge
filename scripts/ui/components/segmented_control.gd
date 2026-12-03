@@ -17,8 +17,14 @@ var _buttons: Dictionary = {}
 var _group: ButtonGroup = ButtonGroup.new()
 
 
+## Padding between the rounded container and the segments (px).
+const TROUGH_PAD: int = 14
+
+
 func _ready() -> void:
-	add_theme_constant_override("separation", UiTokens.SPACE_1)
+	add_theme_constant_override("separation", 6)
+	custom_minimum_size.y = float(UiTokens.TOUCH_MIN + TROUGH_PAD * 2)
+	_add_spacer()
 	for index: int in range(option_ids.size()):
 		var id: String = option_ids[index]
 		var button: Button = Button.new()
@@ -27,13 +33,34 @@ func _ready() -> void:
 		button.toggle_mode = true
 		button.button_group = _group
 		button.text = option_labels[index] if index < option_labels.size() else id
-		button.custom_minimum_size = Vector2(0.0, UiTokens.BUTTON_HEIGHT)
+		button.custom_minimum_size = Vector2(0.0, float(UiTokens.TOUCH_MIN))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.size_flags_stretch_ratio = 1.0
 		button.toggled.connect(_on_toggled.bind(id))
 		add_child(button)
 		_buttons[id] = button
+	_add_spacer()
 	if selected_id != "":
 		select(selected_id)
+
+
+## One rounded container behind all segments (equal widths come from the
+## expand-fill flags above).
+func _draw() -> void:
+	var trough: StyleBoxFlat = StyleBoxFlat.new()
+	trough.bg_color = UiTokens.CREAM_SHADE
+	trough.border_color = UiTokens.NAVY
+	trough.set_border_width_all(UiTokens.BORDER_THIN)
+	trough.set_corner_radius_all(UiTokens.RADIUS_M + 8)
+	draw_style_box(trough, Rect2(Vector2.ZERO, size))
+
+
+func _add_spacer() -> void:
+	var spacer: Control = Control.new()
+	spacer.custom_minimum_size = Vector2(2.0, 0.0)
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(spacer)
 
 
 ## Selects `id` without emitting `selection_changed`. An unknown id clears it.

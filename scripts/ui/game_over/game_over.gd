@@ -39,6 +39,7 @@ func show_result(score: int, best: int, largest_size: int, is_new_best: bool) ->
 		_creature_view.show_creature(0, _balance, _textures, CREATURE_RADIUS_PX)
 	open()
 	_score_label.count_to(score, COUNT_UP_SECONDS)
+	(get_node("Safe/Layout/Panel") as ModalPanel).celebrate()
 
 
 ## The final score, even while the count-up is still running.

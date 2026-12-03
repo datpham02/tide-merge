@@ -17,13 +17,18 @@ enum Kind { WOOD, RIBBON }
 		if _label != null:
 			_label.text = value
 
+const BURST_SECONDS: float = 1.1
+const BURST_COUNT: int = 12
+
 var _label: Label
 var _time: float = 0.0
+var _burst_start: float = 0.0
+var _burst_on: bool = false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(640.0, float(UiTokens.BANNER_HEIGHT))
+	custom_minimum_size = Vector2(700.0, float(UiTokens.BANNER_HEIGHT))
 	_label = Label.new()
 	_label.theme_type_variation = &"TitleLabel"
 	_label.text = title
@@ -69,6 +74,18 @@ func _draw_plank() -> void:
 	strip.bg_color = UiTokens.WOOD_LIGHT
 	strip.set_corner_radius_all(14)
 	draw_style_box(strip, Rect2(rect.position + Vector2(14.0, 12.0), Vector2(rect.size.x - 28.0, 16.0)))
+	# Wood grain: long thin wavy lines along the plank, and a few knots.
+	for row: int in range(3):
+		var grain: PackedVector2Array = PackedVector2Array()
+		var gy: float = rect.position.y + 52.0 + float(row) * 26.0
+		var x: float = rect.position.x + 44.0
+		while x < rect.end.x - 44.0:
+			grain.append(Vector2(x, gy + sin(x * 0.02 + float(row) * 1.7) * 3.5))
+			x += 16.0
+		draw_polyline(grain, Color(UiTokens.WOOD_DARK, 0.32), 4.0, true)
+	for knot: Vector2 in [Vector2(0.2, 0.62), Vector2(0.82, 0.45)]:
+		draw_circle(rect.position + rect.size * knot, 9.0, Color(UiTokens.WOOD_DARK, 0.4))
+		draw_arc(rect.position + rect.size * knot, 15.0, 0.0, TAU, 20, Color(UiTokens.WOOD_DARK, 0.3), 3.0, true)
 	# Two plank joints, kept well away from the title text.
 	for fraction: float in [0.1, 0.9]:
 		var x: float = rect.position.x + rect.size.x * fraction
@@ -97,6 +114,13 @@ func _draw_ribbon() -> void:
 		closed.append(tail[0])
 		draw_polyline(closed, UiTokens.NAVY, float(UiTokens.BORDER) * 2.0, true)
 		draw_colored_polygon(tail, UiTokens.PURPLE_DARK)
+		# The fold: a small dark triangle where the tail tucks behind the ribbon.
+		var corner_x: float = middle.position.x if side < 0 else middle.end.x
+		var fold: PackedVector2Array = PackedVector2Array([
+			Vector2(corner_x, middle.end.y), Vector2(corner_x + 30.0 * float(side), middle.end.y), Vector2(corner_x, bottom),
+		])
+		draw_colored_polygon(fold, Color(UiTokens.NAVY, 0.7))
+		draw_line(Vector2(outer_x + 14.0 * float(-side), top + 12.0), Vector2(edge_x, top + 12.0), Color(1.0, 1.0, 1.0, 0.16), 6.0, true)
 	var ribbon: StyleBoxFlat = StyleBoxFlat.new()
 	ribbon.bg_color = UiTokens.PURPLE
 	ribbon.border_color = UiTokens.NAVY
@@ -113,6 +137,31 @@ func _draw_ribbon() -> void:
 	# Three gold stars above the ribbon, twinkling.
 	var stars: Array[Vector3] = [Vector3(-1.0, 40.0, 0.0), Vector3(0.0, 56.0, 1.7), Vector3(1.0, 40.0, 3.4)]
 	for star: Vector3 in stars:
-		var pulse: float = 1.0 + 0.14 * sin(_time * 4.0 + star.z)
-		var centre: Vector2 = Vector2(size.x * 0.5 + star.x * 118.0, 14.0 - (star.y - 40.0) * 0.1)
-		UiDecor.star(self, centre, star.y * 0.62 * pulse, UiTokens.GOLD, UiTokens.NAVY, 5.0)
+		var pulse: float = 1.0 + 0.16 * sin(_time * 4.0 + star.z)
+		var centre: Vector2 = Vector2(size.x * 0.5 + star.x * 130.0, 12.0 - (star.y - 40.0) * 0.5)
+		UiDecor.star(self, centre, star.y * 0.9 * pulse, UiTokens.GOLD, UiTokens.NAVY, 6.0)
+	_draw_burst()
+
+
+## Starts the short celebration: small stars fly out from the banner.
+func play_burst() -> void:
+	_burst_start = _time
+	_burst_on = true
+	set_process(true)
+
+
+func _draw_burst() -> void:
+	if not _burst_on:
+		return
+	var age: float = (_time - _burst_start) / BURST_SECONDS
+	if age >= 1.0:
+		_burst_on = false
+		return
+	var eased: float = 1.0 - pow(1.0 - age, 3.0)
+	for index: int in range(BURST_COUNT):
+		var angle: float = TAU * float(index) / float(BURST_COUNT) + 0.3
+		var reach: float = (110.0 + 70.0 * float(index % 3)) * eased
+		var centre: Vector2 = size * Vector2(0.5, 0.35) + Vector2(cos(angle) * reach * 1.6, sin(angle) * reach)
+		var colour: Color = UiTokens.GOLD if index % 2 == 0 else UiTokens.WHITE
+		colour.a = 1.0 - age
+		UiDecor.star(self, centre, 16.0 * (1.0 - age * 0.5), colour, Color(UiTokens.NAVY, colour.a), 3.0)

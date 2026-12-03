@@ -10,6 +10,12 @@ extends Control
 		porthole = value
 		queue_redraw()
 
+## A soft circular spotlight behind the creature (Game Over).
+@export var plate: bool = false:
+	set(value):
+		plate = value
+		queue_redraw()
+
 var shown_size: int = 0
 
 var _visual: PieceVisual
@@ -47,6 +53,11 @@ func _recentre() -> void:
 
 
 func _draw() -> void:
+	if plate and shown_size > 0:
+		var middle: Vector2 = size * 0.5
+		var reach: float = minf(size.x, size.y) * 0.5
+		for ring: int in range(4):
+			draw_circle(middle, reach - float(ring) * 14.0, Color(UiTokens.GOLD_LIGHT, 0.12 + 0.07 * float(ring)))
 	if not porthole:
 		return
 	var centre: Vector2 = size * 0.5

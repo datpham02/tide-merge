@@ -37,22 +37,24 @@ const CORAL_PURPLE: Color = Color("#A66BE0")
 const SEAWEED: Color = Color("#2FA86B")
 const STARFISH: Color = Color("#FF9A4D")
 const WHITE: Color = Color("#FFFFFF")
+## Switch track when off.
+const GREY_OFF: Color = Color("#B9BDC9")
 ## Dim behind a modal: dark ocean blue at about 50 %.
 const DIM: Color = Color(0.03, 0.14, 0.34, 0.5)
 ## Soft shadow under panels and buttons.
 const SHADOW: Color = Color(0.168627, 0.176471, 0.258824, 0.35)
 
 # --- Type scale (four sizes) ----------------------------------------------------
-const FONT_DISPLAY: int = 128
-const FONT_TITLE: int = 72
-const FONT_BODY: int = 46
-const FONT_CAPTION: int = 32
+const FONT_DISPLAY: int = 224
+const FONT_TITLE: int = 84
+const FONT_BODY: int = 58
+const FONT_CAPTION: int = 42
 
 # --- Lines, corners, shadow ----------------------------------------------------------
 const BORDER: int = 6
 const BORDER_THIN: int = 4
 const OUTLINE_TEXT: int = 14
-const OUTLINE_SCORE: int = 22
+const OUTLINE_SCORE: int = 36
 const RADIUS_S: int = 32
 const RADIUS_M: int = 44
 const RADIUS_L: int = 60
@@ -72,12 +74,18 @@ const SPACE_5: int = 48
 ## Smallest touch target: 48 dp at 2.75 px per dp.
 const TOUCH_MIN: int = 132
 const BUTTON_HEIGHT: int = 144
-const BUTTON_HEIGHT_PRIMARY: int = 168
+const BUTTON_HEIGHT_PRIMARY: int = 184
 const ICON_BUTTON: int = 136
 const TILT_BUTTON: int = 176
 const ICON_S: int = 56
 const ICON_M: int = 72
 const ICON_L: int = 96
-const BANNER_HEIGHT: int = 150
-const BANNER_OVERLAP: int = 76
-const TOGGLE_TRACK: Vector2 = Vector2(132.0, 72.0)
+const BANNER_HEIGHT: int = 170
+const BANNER_OVERLAP: int = 86
+const TOGGLE_TRACK: Vector2 = Vector2(144.0, 80.0)
+## Pause button and Best pill share this height; the Next porthole is a circle.
+const HUD_ROW: int = 136
+const PORTHOLE: int = 208
+## Menu rows (Pause buttons, Settings rows) share one height and one gap.
+const ROW_HEIGHT: int = 140
+const SECTION_GAP: int = 20

@@ -44,6 +44,19 @@ func count_to(value: int, duration: float) -> void:
 	_count_tween.tween_callback(_finish_count)
 
 
+## Width of the drawn number at the current font size (px), outline included.
+func visual_width() -> float:
+	var font: Font = get_theme_font("font")
+	var font_size: int = get_theme_font_size("font_size")
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x + float(get_theme_constant("outline_size"))
+
+
+## Sets the widest the number may be and refits the font.
+func set_max_width(value: float) -> void:
+	max_text_width = value
+	_fit()
+
+
 func final_text() -> String:
 	return UiFormat.score(_target)
 

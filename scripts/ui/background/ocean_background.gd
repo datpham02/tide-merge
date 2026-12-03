@@ -11,6 +11,7 @@ extends Control
 const WAVE_AMPLITUDE: float = 7.0
 const WAVE_LENGTH: float = 150.0
 const SAND_RISE: float = 26.0
+const SEPARATION_BAND: float = 90.0
 
 var _balance: Balance
 var _layout: PoolLayout
@@ -47,6 +48,12 @@ func _draw() -> void:
 	_band(horizon, middle, UiTokens.OCEAN_BLUE, UiTokens.DEEP_OCEAN)
 	_band(middle - 1.0, height, UiTokens.DEEP_OCEAN, UiTokens.DEEP_OCEAN_DARK)
 	_draw_clouds(horizon)
+	# A soft darker band where the sky meets the water, so the HUD never looks
+	# as if it floats on the surface.
+	var band_top: float = maxf(horizon - SEPARATION_BAND, 0.0)
+	draw_polygon(
+		PackedVector2Array([Vector2(0.0, band_top), Vector2(size.x, band_top), Vector2(size.x, horizon + 2.0), Vector2(0.0, horizon + 2.0)]),
+		PackedColorArray([Color(UiTokens.DEEP_OCEAN, 0.0), Color(UiTokens.DEEP_OCEAN, 0.0), Color(UiTokens.DEEP_OCEAN, 0.34), Color(UiTokens.DEEP_OCEAN, 0.34)]))
 	_draw_rays(horizon, floor_y)
 	_draw_fish(horizon, floor_y)
 	_draw_horizon(horizon)
@@ -62,10 +69,11 @@ func _band(top: float, bottom: float, from: Color, to: Color) -> void:
 
 func _draw_clouds(horizon: float) -> void:
 	var drift: float = sin(_time * 0.15) * 14.0
-	var clouds: Array[Vector3] = [Vector3(0.16, 0.34, 0.30), Vector3(0.66, 0.20, 0.26), Vector3(0.93, 0.50, 0.20)]
+	# The clouds frame the corners, low in the sky; none sits behind the score.
+	var clouds: Array[Vector3] = [Vector3(0.1, 0.66, 0.27), Vector3(0.92, 0.8, 0.22)]
 	for cloud: Vector3 in clouds:
 		var centre: Vector2 = Vector2(size.x * cloud.x + drift * (cloud.z * 3.0), horizon * cloud.y)
-		UiDecor.cloud(self, centre, size.x * cloud.z, Color(1.0, 1.0, 1.0, 0.92))
+		UiDecor.cloud(self, centre, size.x * cloud.z, Color(1.0, 1.0, 1.0, 0.85))
 
 
 func _draw_rays(horizon: float, floor_y: float) -> void:

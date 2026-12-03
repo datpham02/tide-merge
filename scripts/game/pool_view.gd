@@ -26,7 +26,7 @@ const OUTLINE_WIDTH: float = 18.0
 const CORNER_RADIUS: float = 36.0
 const SHADOW_OFFSET: Vector2 = Vector2(0.0, 10.0)
 const ARC_STEPS: int = 8
-const SAND_HEIGHT: float = 44.0
+const SAND_HEIGHT: float = 56.0
 const WAVE_AMPLITUDE: float = 5.0
 const WAVE_LENGTH: float = 110.0
 ## Rising bubbles: x fraction, speed (px/s), radius (px), start offset (0..1).
@@ -174,7 +174,7 @@ func _draw_rays(top_y: float) -> void:
 		])
 		for index: int in range(points.size()):
 			points[index].x = clampf(points[index].x, _layout.left_x, _layout.right_x)
-		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, 0.07))
+		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, 0.045))
 
 
 ## A few faint fish silhouettes, drifting slowly.
@@ -210,14 +210,25 @@ func _draw_floor() -> void:
 	var points: PackedVector2Array = UiDecor.wave_points(left, right, sand_top, 5.0, 170.0, 0.3)
 	var crest: PackedVector2Array = points.duplicate()
 	points.append_array(_bottom_arcs())
-	draw_colored_polygon(points, UiTokens.SAND)
+	# Sand gradient: light on the crest, a warmer sand at the bottom.
+	var colours: PackedColorArray = PackedColorArray()
+	for point: Vector2 in points:
+		var depth: float = clampf((point.y - sand_top) / maxf(_layout.floor_y - sand_top, 1.0), 0.0, 1.0)
+		colours.append(UiTokens.SAND.lightened(0.18).lerp(UiTokens.SAND_DARK, depth))
+	draw_polygon(points, colours)
 	draw_polyline(crest, Color(1.0, 1.0, 1.0, 0.55), 4.0, true)
 	var width: float = right - left
-	UiDecor.seaweed(self, Vector2(left + width * 0.05, sand_top + 8.0), 96.0, UiTokens.SEAWEED, _time * 0.8)
-	UiDecor.coral(self, Vector2(left + width * 0.12, sand_top + 10.0), 58.0, UiTokens.CORAL_PINK)
-	UiDecor.coral(self, Vector2(right - width * 0.1, sand_top + 10.0), 66.0, UiTokens.CORAL_PURPLE)
-	UiDecor.seaweed(self, Vector2(right - width * 0.04, sand_top + 8.0), 108.0, UiTokens.SEAWEED, _time * 0.8 + 1.4)
-	UiDecor.starfish(self, Vector2(left + width * 0.3, sand_top + 24.0), 13.0, UiTokens.STARFISH)
+	# Clumps stand at the two sides, behind the pieces; the middle stays clear.
+	var base: float = sand_top + 10.0
+	UiDecor.seaweed(self, Vector2(left + width * 0.04, base - 2.0), 116.0, UiTokens.SEAWEED, _time * 0.8)
+	UiDecor.coral(self, Vector2(left + width * 0.1, base), 64.0, UiTokens.CORAL_PINK)
+	UiDecor.seaweed(self, Vector2(left + width * 0.155, base - 2.0), 84.0, UiTokens.SOFT_GREEN_DARK, _time * 0.8 + 0.7)
+	UiDecor.coral(self, Vector2(right - width * 0.1, base), 72.0, UiTokens.CORAL_PURPLE)
+	UiDecor.seaweed(self, Vector2(right - width * 0.16, base - 2.0), 90.0, UiTokens.SOFT_GREEN_DARK, _time * 0.8 + 2.1)
+	UiDecor.seaweed(self, Vector2(right - width * 0.04, base - 2.0), 128.0, UiTokens.SEAWEED, _time * 0.8 + 1.4)
+	UiDecor.coral(self, Vector2(right - width * 0.21, base + 4.0), 40.0, UiTokens.CORAL_PINK)
+	UiDecor.starfish(self, Vector2(left + width * 0.27, sand_top + 28.0), 14.0, UiTokens.STARFISH)
+	UiDecor.starfish(self, Vector2(right - width * 0.29, sand_top + 32.0), 11.0, UiTokens.CORAL_PINK)
 
 
 ## The water surface: a wavy foam line along the (tilted) surface, with a

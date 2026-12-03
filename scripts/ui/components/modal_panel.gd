@@ -25,5 +25,10 @@ func _ready() -> void:
 	$Card.size_flags_vertical = Control.SIZE_EXPAND_FILL if fill_height else Control.SIZE_FILL
 
 
+## The Game Over celebration: a short burst of small stars from the banner.
+func celebrate() -> void:
+	($Banner as TitleBanner).play_burst()
+
+
 func body() -> VBoxContainer:
 	return $Card/Margin/Body as VBoxContainer

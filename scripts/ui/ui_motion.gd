@@ -6,7 +6,7 @@ extends RefCounted
 
 const PRESS_SCALE: float = 0.95
 const PRESS_TIME: float = 0.06
-const POP_TIME: float = 0.15
+const POP_TIME: float = 0.24
 const POP_FROM: float = 0.92
 const BUMP_PEAK: float = 1.15
 const BUMP_TIME: float = 0.15

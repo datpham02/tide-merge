@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/components/gloss_button.gd" id="1_gloss"]
 
 [node name="PrimaryButton" type="Button"]
-custom_minimum_size = Vector2(0, 168)
-theme_type_variation = &"PrimaryButton"script = ExtResource("1_gloss")
+custom_minimum_size = Vector2(0, 184)
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("1_gloss")
 edge_color = Color(0.85098, 0.541176, 0.047059, 1)
 corner_radius = 44

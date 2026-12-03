@@ -57,14 +57,26 @@ func _draw() -> void:
 	var track: Rect2 = Rect2(size.x - track_size.x - UiTokens.SPACE_3, (size.y - track_size.y) * 0.5, track_size.x, track_size.y)
 	var radius: float = track_size.y * 0.5
 	var track_style: StyleBoxFlat = StyleBoxFlat.new()
-	track_style.bg_color = UiTokens.CREAM_SHADE.lerp(UiTokens.SOFT_GREEN, _knob)
+	track_style.bg_color = UiTokens.GREY_OFF.lerp(UiTokens.SOFT_GREEN, _knob)
 	track_style.border_color = UiTokens.NAVY
 	track_style.set_border_width_all(UiTokens.BORDER_THIN)
 	track_style.set_corner_radius_all(int(radius))
+	# Soft shadow under the track, then the track with a darker inner top edge.
+	track_style.shadow_color = Color(UiTokens.NAVY, 0.3)
+	track_style.shadow_size = 1
+	track_style.shadow_offset = Vector2(0.0, 6.0)
 	draw_style_box(track_style, track)
+	var inner: StyleBoxFlat = StyleBoxFlat.new()
+	inner.bg_color = UiTokens.GREY_OFF.lerp(UiTokens.SOFT_GREEN_DARK, _knob)
+	inner.bg_color.a = 0.5
+	inner.set_corner_radius_all(int(radius))
+	draw_style_box(inner, Rect2(track.position + Vector2(8.0, 8.0), Vector2(track.size.x - 16.0, 14.0)))
 	var knob_radius: float = radius - 9.0
 	var knob_x: float = lerpf(track.position.x + radius, track.end.x - radius, _knob)
 	var centre: Vector2 = Vector2(knob_x, track.position.y + radius)
-	draw_circle(centre + Vector2(0.0, 3.0), knob_radius, Color(UiTokens.NAVY, 0.3))
+	# White knob with its own shadow.
+	draw_circle(centre + Vector2(0.0, 7.0), knob_radius + 2.0, Color(UiTokens.NAVY, 0.28))
 	draw_circle(centre, knob_radius, UiTokens.NAVY)
 	draw_circle(centre, knob_radius - UiTokens.BORDER_THIN, UiTokens.WHITE)
+	draw_circle(centre + Vector2(0.0, 5.0), knob_radius - UiTokens.BORDER_THIN - 6.0, Color(UiTokens.CREAM_SHADE, 0.55))
+	draw_circle(centre - Vector2(0.0, 3.0), knob_radius - UiTokens.BORDER_THIN - 7.0, UiTokens.WHITE)

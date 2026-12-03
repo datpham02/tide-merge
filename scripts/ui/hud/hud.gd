@@ -15,9 +15,14 @@ const ACTION_TILT_RIGHT: String = "tilt_right"
 const PREVIEW_PX_PER_UNIT: float = 8.0
 ## The porthole is 150 px wide, so a creature keeps a radius of 40 to 48 px
 ## (80 px or more across) and stays readable; size order stays visible in the art.
-const PREVIEW_MIN_RADIUS: float = 40.0
-const PREVIEW_MAX_RADIUS: float = 48.0
+const PREVIEW_MIN_RADIUS: float = 52.0
+const PREVIEW_MAX_RADIUS: float = 64.0
 
+## Gap kept between the score and its neighbours in the top row (px).
+const SCORE_GAP: float = 12.0
+
+@onready var _best_panel: Control = %BestPanel
+@onready var _next_holder: Control = %NextHolder
 @onready var _score_label: ScoreDisplay = %ScoreLabel
 @onready var _best_label: Label = %BestLabel
 @onready var _next_view: CreaturePreview = %NextView
@@ -37,14 +42,63 @@ func _ready() -> void:
 	_tilt_left_button.button_up.connect(_set_tilt.bind(ACTION_TILT_LEFT, false))
 	_tilt_right_button.button_down.connect(_set_tilt.bind(ACTION_TILT_RIGHT, true))
 	_tilt_right_button.button_up.connect(_set_tilt.bind(ACTION_TILT_RIGHT, false))
+	_best_panel.resized.connect(_refit_score)
+	_next_holder.resized.connect(_refit_score)
+	(_score_label.get_parent() as Control).resized.connect(_refit_score)
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
 	show_tilt_buttons(false)
 
 
 func on_score_changed(score: int, best: int) -> void:
-	_score_label.show_score(score)
 	_best_label.text = UiFormat.score(best)
+	_fit_score_width()
+	_score_label.show_score(score)
+	_place_score()
+
+
+## The score is centred, but it must never run into the Best pill or the Next
+## porthole. The room is the gap between them: the number shrinks to fit it.
+func _score_room() -> Vector2:
+	var holder: Control = _score_label.get_parent() as Control
+	var left: float = _best_panel.global_position.x + _best_panel.get_combined_minimum_size().x + SCORE_GAP - holder.global_position.x
+	var right: float = _next_holder.global_position.x - SCORE_GAP - holder.global_position.x
+	return Vector2(left, right)
+
+
+## Re-fits after a layout change (the first pass runs before the layout exists).
+func _refit_score() -> void:
+	_fit_score_width()
+	_place_score()
+
+
+func _layout_ready() -> bool:
+	var holder: Control = _score_label.get_parent() as Control
+	return is_node_ready() and holder.size.x > 1.0 and _next_holder.size.x > 1.0
+
+
+func _fit_score_width() -> void:
+	if not _layout_ready():
+		return
+	var room: Vector2 = _score_room()
+	_score_label.set_max_width(maxf(room.y - room.x - float(UiTokens.OUTLINE_SCORE), float(UiTokens.FONT_BODY)))
+
+
+## Slides a long number sideways, only as far as needed, to stay inside the room.
+func _place_score() -> void:
+	if not _layout_ready():
+		return
+	var holder: Control = _score_label.get_parent() as Control
+	var room: Vector2 = _score_room()
+	var width: float = _score_label.visual_width()
+	var centre: float = holder.size.x * 0.5
+	var shift: float = 0.0
+	if centre - width * 0.5 < room.x:
+		shift = room.x - (centre - width * 0.5)
+	if centre + width * 0.5 + shift > room.y:
+		shift = room.y - width * 0.5 - centre
+	_score_label.offset_left = shift
+	_score_label.offset_right = shift
 
 
 func on_next_changed(creature_size: int) -> void:

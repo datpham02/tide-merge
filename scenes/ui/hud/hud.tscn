@@ -53,23 +53,26 @@ size_flags_vertical = 0
 icon = ExtResource("6_pause")
 
 [node name="BestPanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 136)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 
 [node name="BestMargin" type="MarginContainer" parent="Safe/Layout/TopBar/BestPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
 [node name="BestBox" type="VBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+size_flags_vertical = 4
+theme_override_constants/separation = -6
 
 [node name="BestRow" type="HBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
 layout_mode = 2
@@ -104,7 +107,8 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="NextHolder" type="Control" parent="Safe/Layout/TopBar"]
-custom_minimum_size = Vector2(150, 150)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 208)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -126,8 +130,8 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -22.0
-offset_bottom = 14.0
+offset_top = -52.0
+offset_bottom = 8.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -170,8 +174,16 @@ icon = ExtResource("8_right")
 icon_alignment = 1
 expand_icon = true
 
-[node name="ScoreLabel" parent="Safe" instance=ExtResource("5_score")]
-unique_name_in_owner = true
+[node name="ScoreHolder" type="Control" parent="Safe"]
 layout_mode = 2
-size_flags_vertical = 0
-max_text_width = 320.0
+mouse_filter = 2
+
+[node name="ScoreLabel" parent="Safe/ScoreHolder" instance=ExtResource("5_score")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -40.0
+offset_bottom = 300.0
+grow_horizontal = 2
+max_text_width = 440.0

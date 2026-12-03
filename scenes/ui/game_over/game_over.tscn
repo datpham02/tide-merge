@@ -67,7 +67,7 @@ theme_override_constants/separation = 24
 alignment = 1
 
 [node name="StarLeft" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/ScoreRow"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(88, 88)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -85,7 +85,7 @@ theme_override_constants/shadow_offset_y = 0
 max_text_width = 520.0
 
 [node name="StarRight" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/ScoreRow"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(88, 88)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -156,8 +156,9 @@ horizontal_alignment = 1
 
 [node name="CreatureView" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox" instance=ExtResource("6_preview")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 250)
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
+plate = true
 
 [node name="CreatureName" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox"]
 unique_name_in_owner = true
@@ -172,7 +173,7 @@ mouse_filter = 2
 
 [node name="PlayAgainButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("4_primary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 176)
+custom_minimum_size = Vector2(0, 196)
 layout_mode = 2
 text = "Play again"
 icon = ExtResource("8_restart")

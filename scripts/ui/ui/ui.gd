@@ -50,12 +50,20 @@ func _ready() -> void:
 func open_settings() -> void:
 	pause_screen.close()
 	settings_screen.open()
+	_sync_hud()
 
 
 ## Back from Settings returns to Pause.
 func close_settings() -> void:
 	settings_screen.close()
 	pause_screen.open()
+	_sync_hud()
+
+
+## The Settings panel covers the top of the screen, so the HUD fades out while
+## it is open (its banner never sits on the score or the Best pill).
+func _sync_hud() -> void:
+	hud.modulate.a = 0.0 if settings_screen.is_open() else 1.0
 
 
 ## True when any overlay (Pause, Settings, Game Over) is showing.
@@ -67,6 +75,7 @@ func _close_overlays() -> void:
 	pause_screen.close()
 	settings_screen.close()
 	game_over_screen.close()
+	_sync_hud()
 
 
 func _on_game_started(variant: String, tilt_control: String) -> void:
@@ -85,12 +94,14 @@ func _on_pause_state_changed(paused: bool) -> void:
 	else:
 		pause_screen.close()
 		settings_screen.close()
+		_sync_hud()
 
 
 func _on_game_over(score: int, best: int, largest_size: int, is_new_best: bool) -> void:
 	hud.release_tilt()
 	pause_screen.close()
 	settings_screen.close()
+	_sync_hud()
 	game_over_screen.show_result(score, best, largest_size, is_new_best)
 
 
