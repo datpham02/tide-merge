@@ -7,6 +7,16 @@ extends SceneTree
 ## Test scripts to run. Each must extend TestCase (tests/test_case.gd).
 const TEST_SCRIPTS: Array[String] = [
 	"res://tests/test_main_scene.gd",
+	"res://tests/test_balance.gd",
+	"res://tests/test_merge_rules.gd",
+	"res://tests/test_score.gd",
+	"res://tests/test_piece_queue.gd",
+	"res://tests/test_loss_tracker.gd",
+	"res://tests/test_tide.gd",
+	"res://tests/test_tilt.gd",
+	"res://tests/test_pool_layout.gd",
+	"res://tests/test_playtest_log.gd",
+	"res://tests/test_settings_store.gd",
 ]
 
 var _passed: int = 0
