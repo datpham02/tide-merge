@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: close. 128x128, transparent, glyph #2B2D42 inside the 96x96 live area.
+     Two 16-unit diagonals with round caps. Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 36 36 L 92 92 M 92 36 L 36 92" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round"/>
+</svg>

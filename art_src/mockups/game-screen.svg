@@ -1,15 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — mock game screen, 1080x1920 portrait (Android), style v4.
-  Shows: glass tide pool with water gradient, bubbles and weeds; limit line; score; next-piece
-  preview; the three test creatures at their real on-screen sizes (collider diameters: shrimp 64,
-  crab 84, whale 370) resting on the floor side by side so their colliders and their drawn
-  outlines touch (within 2 px) and never overlap, and a dashed ghost of the largest collider
-  (blue whale 440). Creature symbols are verbatim copies of art_src/creatures/*.svg
-  (eyes_open layer only). The UI font is a placeholder (sans-serif); the UI language is a later task.
-  Placement (px): whale centre (300,1635) r 185; crab (476.3,1778) r 42, centre distance 227.0;
-  shrimp (550.3,1788) r 32, centre distance to crab 74.7; ghost (790,1600) r 220, clear of all three.
-  Provenance: original, hand-authored SVG. Author: game-artist, SOU-108.
+  Tide Merge — mock game screen v5 (SOU-109), 1080x1920 portrait (Android).
+  Shows: glass tide pool with water gradient, bubbles and weeds; limit line; score + best; the Next
+  panel with the octopus preview; the pause button (round, 144 px = 48 dp at 3x, top-right corner,
+  outside the pool) with the pause glyph from art_src/icons/pause.svg; the held plankton on the drop
+  guide; and seven creatures at their real on-screen sizes resting in the pool so that every
+  collider touches its neighbours or the wall or the floor exactly, and the drawn outlines come
+  within a few px of each other at the contacts (4-5 px at feature joins) and never overlap.
+  Creature symbols are verbatim copies of art_src/creatures/*.svg (eyes_open layer only).
+  The UI font is a placeholder (sans-serif); the UI language is a later task. Motion mode: the tilt
+  buttons are not shown (Buttons mode is a separate mock state).
+  Placement (collider centre, radius, contacts; drawn gap at the contact from the reach figures in the
+  creature headers, scale = collider px / 400):
+    shark      (237, 1665)    r 155  floor; 12 px off the left wall so the tail (166.6 px) clears the glass
+    blue whale (606.3, 1600)  r 220  floor; centre distance to the shark 375.0 = 155 + 220 (drawn gap ~7 px)
+    turtle     (879.8, 1735)  r 85   floor; distance to the blue whale 305.0 = 220 + 85 (drawn gap ~9 px)
+    clownfish  (354.4, 1492.2) r 54  on shark (209.0) and blue whale (274.0); gaps ~27 px (dorsal fin off-line) and ~21 px
+    crab       (112, 1512.7)  r 42   on the left wall and the shark (197.0); gap ~21 px; claw tip 73.9 px > wall 70
+    puffer     (893.8, 1582.6) r 68  on blue whale (288.0) and turtle (153.0); gaps ~5 px and ~6 px (spikes)
+    shrimp     (417.2, 1433.5) r 32  on blue whale (252.0) and clownfish (86.0); gaps ~22 px and ~6 px
+    plankton   (540, 560)     r 24   held piece on the drop guide
+  Every contact direction was checked against both pieces' overhanging parts (fins, spikes, claws,
+  tentacles); the octopus is shown only in the Next panel because its tentacle tips (8 % overhang)
+  overlap any neighbour that reaches 92 % or more in the contact direction.
+  Provenance: original, hand-authored SVG. Author: game-artist, SOU-109.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="1080" height="1920" viewBox="0 0 1080 1920" font-family="sans-serif">
@@ -17,111 +31,220 @@
     <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#7EE0DB"/><stop offset="1" stop-color="#2E9FA8"/>
     </linearGradient>
-    <clipPath id="whale_body_clip">
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z"/>
-    </clipPath>
+    <clipPath id="clownfish_body_clip"><ellipse cx="268" cy="262" rx="180" ry="168"/></clipPath>
+    <clipPath id="shark_body_clip"><path d="M 446 262 C 400 172, 340 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 400 372, 446 262 Z"/></clipPath>
+    <clipPath id="blue_whale_body_clip"><path d="M 440 282 C 440 236, 420 106, 352 106 C 300 106, 280 100, 236 100 C 150 100, 86 150, 86 254 C 86 270, 88 284, 88 300 C 88 380, 160 430, 260 430 C 360 430, 440 336, 440 282 Z"/></clipPath>
+
+    <symbol id="icon_pause" viewBox="0 0 128 128">
+      <g fill="#2B2D42"><rect x="36" y="28" width="20" height="72" rx="8"/><rect x="72" y="28" width="20" height="72" rx="8"/></g>
+    </symbol>
+
+    <symbol id="plankton" viewBox="0 0 512 512">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 256 416 q 36 10 0 22 q -36 12 0 24" stroke="#2B2D42" stroke-width="24"/>
+        <path d="M 256 416 q 36 10 0 22 q -36 12 0 24" stroke="#9BE564" stroke-width="10"/>
+        <path d="M 230 86 l -20 -36 M 282 86 l 20 -36" stroke="#2B2D42" stroke-width="12"/>
+      </g>
+      <circle cx="256" cy="250" r="178" fill="#7CB750"/>
+      <circle cx="256" cy="240" r="168" fill="#9BE564"/>
+      <ellipse cx="176" cy="150" rx="44" ry="26" fill="#C8F1AA" transform="rotate(-40 176 150)"/>
+      <circle cx="256" cy="250" r="178" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      <path d="M 244 288 q 12 10 24 0" fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round"/>
+      <g>
+        <circle cx="210" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="302" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="216" cy="224" r="20" fill="#2B2D42"/><circle cx="308" cy="224" r="20" fill="#2B2D42"/>
+        <circle cx="208" cy="216" r="8" fill="#FFFFFF"/><circle cx="300" cy="216" r="8" fill="#FFFFFF"/>
+        <circle cx="223" cy="231" r="4" fill="#FFFFFF"/><circle cx="315" cy="231" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
 
     <symbol id="shrimp" viewBox="0 0 512 512">
       <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
-        <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/>
-        <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/>
-        <ellipse cx="362" cy="368" rx="40" ry="20"/>
+        <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/><ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/><ellipse cx="362" cy="368" rx="40" ry="20"/>
       </g>
       <g fill="#FF8A73">
-        <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/>
-        <ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/>
-        <ellipse cx="362" cy="368" rx="40" ry="20"/>
+        <ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/><ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/><ellipse cx="362" cy="368" rx="40" ry="20"/>
       </g>
       <g fill="none" stroke-linecap="round">
         <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#2B2D42" stroke-width="182"/>
         <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#FF8A73" stroke-width="150"/>
         <path d="M 297 410 A 160 160 0 0 1 98 284" stroke="#CC6E5C" stroke-width="28"/>
-        <path d="M 221 298 L 153 379" stroke="#CC6E5C" stroke-width="14"/>
-        <path d="M 204 275 L 106 311" stroke="#CC6E5C" stroke-width="14"/>
+        <path d="M 221 298 L 153 379" stroke="#CC6E5C" stroke-width="14"/><path d="M 204 275 L 106 311" stroke="#CC6E5C" stroke-width="14"/>
         <path d="M 128 260 A 128 128 0 0 1 139 204" stroke="#FFBFB2" stroke-width="36"/>
       </g>
       <g fill="none" stroke="#2B2D42" stroke-linecap="round">
-        <path d="M 222 80 q -40 -20 -84 6" stroke-width="12"/>
-        <path d="M 240 76 q -16 -30 -60 -18" stroke-width="12"/>
-        <path d="M 234 196 q 12 10 24 0" stroke-width="8"/>
+        <path d="M 222 80 q -40 -20 -84 6" stroke-width="12"/><path d="M 240 76 q -16 -30 -60 -18" stroke-width="12"/><path d="M 234 196 q 12 10 24 0" stroke-width="8"/>
       </g>
       <g>
-        <circle cx="190" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="282" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="196" cy="154" r="20" fill="#2B2D42"/>
-        <circle cx="288" cy="154" r="20" fill="#2B2D42"/>
-        <circle cx="188" cy="146" r="8" fill="#FFFFFF"/>
-        <circle cx="280" cy="146" r="8" fill="#FFFFFF"/>
-        <circle cx="203" cy="161" r="4" fill="#FFFFFF"/>
-        <circle cx="295" cy="161" r="4" fill="#FFFFFF"/>
+        <circle cx="190" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="282" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="196" cy="154" r="20" fill="#2B2D42"/><circle cx="288" cy="154" r="20" fill="#2B2D42"/>
+        <circle cx="188" cy="146" r="8" fill="#FFFFFF"/><circle cx="280" cy="146" r="8" fill="#FFFFFF"/>
+        <circle cx="203" cy="161" r="4" fill="#FFFFFF"/><circle cx="295" cy="161" r="4" fill="#FFFFFF"/>
       </g>
     </symbol>
 
     <symbol id="crab" viewBox="0 0 512 512">
       <g fill="none" stroke-linecap="round">
-        <g stroke="#2B2D42" stroke-width="36">
-          <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
-          <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
-        </g>
-        <g stroke="#C0422E" stroke-width="20">
-          <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
-          <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
-        </g>
+        <g stroke="#2B2D42" stroke-width="36"><path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/><path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/></g>
+        <g stroke="#C0422E" stroke-width="20"><path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/><path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/></g>
       </g>
       <ellipse cx="256" cy="264" rx="192" ry="132" fill="#C0422E"/>
       <ellipse cx="256" cy="254" rx="184" ry="122" fill="#F0533A"/>
       <ellipse cx="256" cy="174" rx="50" ry="12" fill="#F7A093"/>
       <ellipse cx="256" cy="264" rx="192" ry="132" fill="none" stroke="#2B2D42" stroke-width="16"/>
       <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" fill="#F0533A" stroke-width="16"/>
-        <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" fill="#F0533A" stroke-width="16"/>
+        <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" fill="#F0533A" stroke-width="16"/><path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" fill="#F0533A" stroke-width="16"/>
         <path d="M 240 322 q 16 14 32 0" fill="none" stroke-width="8"/>
       </g>
       <g>
-        <circle cx="214" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="306" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="220" cy="244" r="20" fill="#2B2D42"/>
-        <circle cx="312" cy="244" r="20" fill="#2B2D42"/>
-        <circle cx="212" cy="236" r="8" fill="#FFFFFF"/>
-        <circle cx="304" cy="236" r="8" fill="#FFFFFF"/>
-        <circle cx="227" cy="251" r="4" fill="#FFFFFF"/>
-        <circle cx="319" cy="251" r="4" fill="#FFFFFF"/>
+        <circle cx="214" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="306" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="220" cy="244" r="20" fill="#2B2D42"/><circle cx="312" cy="244" r="20" fill="#2B2D42"/>
+        <circle cx="212" cy="236" r="8" fill="#FFFFFF"/><circle cx="304" cy="236" r="8" fill="#FFFFFF"/>
+        <circle cx="227" cy="251" r="4" fill="#FFFFFF"/><circle cx="319" cy="251" r="4" fill="#FFFFFF"/>
       </g>
     </symbol>
 
-    <symbol id="whale" viewBox="0 0 512 512">
-      <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
-        <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
-        <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
+    <symbol id="clownfish" viewBox="0 0 512 512">
+      <g stroke-linejoin="round">
+        <path d="M 200 120 Q 240 20 334 116 Q 300 130 200 120 Z" fill="#FF9F1C" stroke="#2B2D42" stroke-width="16"/>
+        <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16"><ellipse cx="96" cy="212" rx="40" ry="30" transform="rotate(50 96 212)"/><ellipse cx="96" cy="312" rx="40" ry="30" transform="rotate(-50 96 312)"/></g>
+        <g fill="#FF9F1C"><ellipse cx="96" cy="212" rx="40" ry="30" transform="rotate(50 96 212)"/><ellipse cx="96" cy="312" rx="40" ry="30" transform="rotate(-50 96 312)"/></g>
       </g>
-      <g fill="#6577D8">
-        <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
-        <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
+      <ellipse cx="268" cy="262" rx="180" ry="168" fill="#FF9F1C"/>
+      <g clip-path="url(#clownfish_body_clip)">
+        <ellipse cx="320" cy="392" rx="140" ry="52" fill="#FFCA82"/><ellipse cx="268" cy="432" rx="200" ry="34" fill="#CC7F16"/>
+        <rect x="206" y="60" width="36" height="420" fill="#FFFFFF"/><rect x="100" y="60" width="36" height="420" fill="#FFFFFF"/>
+        <path d="M 206 60 V 480 M 242 60 V 480 M 100 60 V 480 M 136 60 V 480" fill="none" stroke="#2B2D42" stroke-width="8"/>
       </g>
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="#6577D8"/>
-      <g clip-path="url(#whale_body_clip)">
-        <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/>
-        <ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
-        <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
-      </g>
-      <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      <ellipse cx="176" cy="166" rx="24" ry="14" fill="#FFCA82" transform="rotate(-35 176 166)"/>
+      <ellipse cx="268" cy="262" rx="180" ry="168" fill="none" stroke="#2B2D42" stroke-width="16"/>
       <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-        <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/>
-        <circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke-width="8"/>
-        <circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke-width="8"/>
-        <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" fill="#6577D8" stroke-width="16"/>
-        <path d="M 300 290 q 60 36 116 -4" fill="none" stroke-width="8"/>
+        <ellipse cx="296" cy="334" rx="40" ry="24" fill="#FF9F1C" stroke-width="16" transform="rotate(25 296 334)"/>
+        <path d="M 348 292 q 16 14 32 0" fill="none" stroke-width="8"/>
       </g>
       <g>
-        <circle cx="286" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="378" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="292" cy="214" r="20" fill="#2B2D42"/>
-        <circle cx="384" cy="214" r="20" fill="#2B2D42"/>
-        <circle cx="284" cy="206" r="8" fill="#FFFFFF"/>
-        <circle cx="376" cy="206" r="8" fill="#FFFFFF"/>
-        <circle cx="299" cy="221" r="4" fill="#FFFFFF"/>
-        <circle cx="391" cy="221" r="4" fill="#FFFFFF"/>
+        <circle cx="294" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="386" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="300" cy="224" r="20" fill="#2B2D42"/><circle cx="392" cy="224" r="20" fill="#2B2D42"/>
+        <circle cx="292" cy="216" r="8" fill="#FFFFFF"/><circle cx="384" cy="216" r="8" fill="#FFFFFF"/>
+        <circle cx="307" cy="231" r="4" fill="#FFFFFF"/><circle cx="399" cy="231" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <symbol id="puffer" viewBox="0 0 512 512">
+      <g fill="#FFD23F" stroke="#2B2D42" stroke-linejoin="round">
+        <path d="M 100 224 L 56 206 L 66 256 L 56 306 L 100 288 Z" stroke-width="16"/>
+        <g stroke-width="12">
+          <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(15 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(45 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(75 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(105 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(135 256 256)"/>
+          <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(225 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(255 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(285 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(315 256 256)"/><path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(345 256 256)"/>
+        </g>
+      </g>
+      <circle cx="256" cy="256" r="176" fill="#CCA832"/>
+      <circle cx="256" cy="246" r="166" fill="#FFD23F"/>
+      <ellipse cx="176" cy="160" rx="48" ry="28" fill="#FFE695" transform="rotate(-40 176 160)"/>
+      <circle cx="256" cy="256" r="176" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      <ellipse cx="268" cy="306" rx="16" ry="12" fill="#FFE695" stroke="#2B2D42" stroke-width="8"/>
+      <g>
+        <circle cx="214" cy="226" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="306" cy="226" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="220" cy="230" r="20" fill="#2B2D42"/><circle cx="312" cy="230" r="20" fill="#2B2D42"/>
+        <circle cx="212" cy="222" r="8" fill="#FFFFFF"/><circle cx="304" cy="222" r="8" fill="#FFFFFF"/>
+        <circle cx="227" cy="237" r="4" fill="#FFFFFF"/><circle cx="319" cy="237" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <symbol id="turtle" viewBox="0 0 512 512">
+      <g fill="#4CBB6C" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+        <ellipse cx="150" cy="160" rx="60" ry="28" transform="rotate(45 150 160)"/><ellipse cx="340" cy="140" rx="60" ry="28" transform="rotate(-45 340 140)"/>
+        <ellipse cx="150" cy="352" rx="60" ry="28" transform="rotate(-45 150 352)"/><ellipse cx="340" cy="372" rx="60" ry="28" transform="rotate(45 340 372)"/>
+        <path d="M 92 244 L 56 256 L 92 268 Z"/>
+      </g>
+      <circle cx="236" cy="256" r="172" fill="#3D9656"/>
+      <circle cx="236" cy="246" r="162" fill="#4CBB6C"/>
+      <g fill="#9DDAAE">
+        <path d="M 246 256 L 221 299 L 171 299 L 146 256 L 171 213 L 221 213 Z"/>
+        <ellipse cx="196" cy="146" rx="28" ry="16"/><ellipse cx="108" cy="256" rx="22" ry="26"/><ellipse cx="196" cy="366" rx="28" ry="16"/>
+        <ellipse cx="138" cy="340" rx="34" ry="22" transform="rotate(40 138 340)"/><ellipse cx="138" cy="172" rx="34" ry="22" transform="rotate(-40 138 172)"/>
+      </g>
+      <circle cx="236" cy="256" r="172" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="362" cy="256" rx="102" ry="86" fill="#3D9656"/><ellipse cx="362" cy="248" rx="94" ry="78" fill="#4CBB6C"/>
+        <ellipse cx="362" cy="256" rx="102" ry="86" fill="none" stroke="#2B2D42" stroke-width="16"/>
+        <path d="M 346 312 q 16 14 32 0" fill="none" stroke="#2B2D42" stroke-width="8"/>
+      </g>
+      <g>
+        <circle cx="316" cy="254" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="408" cy="254" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="322" cy="258" r="20" fill="#2B2D42"/><circle cx="414" cy="258" r="20" fill="#2B2D42"/>
+        <circle cx="314" cy="250" r="8" fill="#FFFFFF"/><circle cx="406" cy="250" r="8" fill="#FFFFFF"/>
+        <circle cx="329" cy="265" r="4" fill="#FFFFFF"/><circle cx="421" cy="265" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <symbol id="octopus" viewBox="0 0 512 512">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 160 316 q -60 20 -44 68" stroke="#2B2D42" stroke-width="52"/><path d="M 160 316 q -60 20 -44 68" stroke="#9B5DE5" stroke-width="36"/>
+        <path d="M 352 316 q 60 20 44 68" stroke="#2B2D42" stroke-width="52"/><path d="M 352 316 q 60 20 44 68" stroke="#9B5DE5" stroke-width="36"/>
+        <path d="M 196 336 q -40 40 -30 88" stroke="#2B2D42" stroke-width="52"/><path d="M 196 336 q -40 40 -30 88" stroke="#9B5DE5" stroke-width="36"/>
+        <path d="M 316 336 q 40 40 30 88" stroke="#2B2D42" stroke-width="52"/><path d="M 316 336 q 40 40 30 88" stroke="#9B5DE5" stroke-width="36"/>
+        <path d="M 236 346 q -16 50 -12 94" stroke="#2B2D42" stroke-width="52"/><path d="M 236 346 q -16 50 -12 94" stroke="#9B5DE5" stroke-width="36"/>
+        <path d="M 276 346 q 16 50 12 94" stroke="#2B2D42" stroke-width="52"/><path d="M 276 346 q 16 50 12 94" stroke="#9B5DE5" stroke-width="36"/>
+      </g>
+      <ellipse cx="256" cy="222" rx="178" ry="150" fill="#7C4AB7"/>
+      <ellipse cx="256" cy="212" rx="170" ry="140" fill="#9B5DE5"/>
+      <ellipse cx="184" cy="156" rx="48" ry="28" fill="#C8A6F1" transform="rotate(-35 184 156)"/>
+      <ellipse cx="256" cy="222" rx="178" ry="150" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      <path d="M 244 304 q 12 10 24 0" fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round"/>
+      <g>
+        <circle cx="210" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="302" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="216" cy="240" r="20" fill="#2B2D42"/><circle cx="308" cy="240" r="20" fill="#2B2D42"/>
+        <circle cx="208" cy="232" r="8" fill="#FFFFFF"/><circle cx="300" cy="232" r="8" fill="#FFFFFF"/>
+        <circle cx="223" cy="247" r="4" fill="#FFFFFF"/><circle cx="315" cy="247" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <symbol id="shark" viewBox="0 0 512 512">
+      <g fill="#8E9AAF" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+        <path d="M 96 262 L 58 196 L 84 268 L 64 326 L 100 284 Z"/><path d="M 180 150 L 262 52 L 300 150 Z"/>
+      </g>
+      <path d="M 446 262 C 400 172, 340 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 400 372, 446 262 Z" fill="#8E9AAF"/>
+      <g clip-path="url(#shark_body_clip)">
+        <ellipse cx="300" cy="400" rx="150" ry="60" fill="#C1C7D3"/><ellipse cx="256" cy="424" rx="200" ry="30" fill="#717B8C"/>
+      </g>
+      <ellipse cx="186" cy="200" rx="44" ry="24" fill="#C1C7D3" transform="rotate(-30 186 200)"/>
+      <path d="M 446 262 C 400 172, 340 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 400 372, 446 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 240 344 L 196 436 L 304 352 Z" fill="#8E9AAF" stroke-width="16"/>
+        <path d="M 338 306 q 34 20 68 -4" fill="none" stroke-width="8"/>
+        <g fill="#FFFFFF" stroke="none"><path d="M 350 316 l 6 12 l 6 -12 Z"/><path d="M 366 317 l 6 12 l 6 -12 Z"/><path d="M 382 315 l 6 12 l 6 -12 Z"/></g>
+      </g>
+      <g>
+        <circle cx="272" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="364" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="278" cy="240" r="20" fill="#2B2D42"/><circle cx="370" cy="240" r="20" fill="#2B2D42"/>
+        <circle cx="270" cy="232" r="8" fill="#FFFFFF"/><circle cx="362" cy="232" r="8" fill="#FFFFFF"/>
+        <circle cx="285" cy="247" r="4" fill="#FFFFFF"/><circle cx="377" cy="247" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <symbol id="blue_whale" viewBox="0 0 512 512">
+      <g stroke-linejoin="round">
+        <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16"><ellipse cx="76" cy="232" rx="42" ry="22" transform="rotate(60 76 232)"/><ellipse cx="92" cy="312" rx="40" ry="22" transform="rotate(-48 92 312)"/></g>
+        <g fill="#1E88E5"><ellipse cx="76" cy="232" rx="42" ry="22" transform="rotate(60 76 232)"/><ellipse cx="92" cy="312" rx="40" ry="22" transform="rotate(-48 92 312)"/></g>
+        <path d="M 130 160 Q 128 70 186 84 L 196 120 Z" fill="#1E88E5" stroke="#2B2D42" stroke-width="16"/>
+      </g>
+      <path d="M 440 282 C 440 236, 420 106, 352 106 C 300 106, 280 100, 236 100 C 150 100, 86 150, 86 254 C 86 270, 88 284, 88 300 C 88 380, 160 430, 260 430 C 360 430, 440 336, 440 282 Z" fill="#1E88E5"/>
+      <g clip-path="url(#blue_whale_body_clip)">
+        <ellipse cx="310" cy="396" rx="170" ry="54" fill="#83BEF1"/><ellipse cx="260" cy="426" rx="200" ry="30" fill="#186DB7"/>
+        <path d="M 292 406 q 36 -4 64 -22 M 310 376 q 40 -6 70 -24" fill="none" stroke="#1E88E5" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="196" cy="150" rx="40" ry="24" fill="#83BEF1" transform="rotate(-12 196 150)"/>
+      <path d="M 440 282 C 440 236, 420 106, 352 106 C 300 106, 280 100, 236 100 C 150 100, 86 150, 86 254 C 86 270, 88 284, 88 300 C 88 380, 160 430, 260 430 C 360 430, 440 336, 440 282 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="296" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/><circle cx="324" cy="62" r="8" fill="#FFFFFF" stroke-width="8"/><circle cx="268" cy="52" r="7" fill="#FFFFFF" stroke-width="8"/><circle cx="344" cy="78" r="6" fill="#FFFFFF" stroke-width="8"/>
+        <path d="M 296 306 q 60 36 124 -6" fill="none" stroke-width="8"/>
+      </g>
+      <g>
+        <circle cx="288" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="380" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="294" cy="240" r="20" fill="#2B2D42"/><circle cx="386" cy="240" r="20" fill="#2B2D42"/>
+        <circle cx="286" cy="232" r="8" fill="#FFFFFF"/><circle cx="378" cy="232" r="8" fill="#FFFFFF"/>
+        <circle cx="301" cy="247" r="4" fill="#FFFFFF"/><circle cx="393" cy="247" r="4" fill="#FFFFFF"/>
       </g>
     </symbol>
   </defs>
@@ -129,17 +252,21 @@
   <!-- screen background (sand) -->
   <rect width="1080" height="1920" fill="#FBEFD5"/>
 
-  <!-- HUD: score and next piece -->
+  <!-- HUD: score + best (left), Next panel (middle), pause button (top-right corner, 144 px = 48 dp) -->
   <g stroke="#2B2D42" stroke-width="8">
-    <rect x="60" y="80" width="500" height="180" rx="40" fill="#FFF8EA"/>
-    <rect x="620" y="80" width="400" height="180" rx="40" fill="#FFF8EA"/>
+    <rect x="60" y="80" width="440" height="180" rx="40" fill="#FFF8EA"/>
+    <rect x="540" y="80" width="320" height="180" rx="40" fill="#FFF8EA"/>
+    <circle cx="960" cy="170" r="72" fill="#FFF8EA"/>
   </g>
   <g fill="#2B2D42">
-    <text x="100" y="140" font-size="36" font-weight="bold" letter-spacing="4">SCORE</text>
-    <text x="100" y="230" font-size="84" font-weight="bold">12 480</text>
-    <text x="660" y="140" font-size="36" font-weight="bold" letter-spacing="4">NEXT</text>
+    <text x="100" y="136" font-size="34" font-weight="bold" letter-spacing="4">SCORE</text>
+    <text x="100" y="212" font-size="76" font-weight="bold">12 480</text>
+    <text x="330" y="136" font-size="26" letter-spacing="3">BEST</text>
+    <text x="330" y="176" font-size="34" font-weight="bold">15 200</text>
+    <text x="580" y="136" font-size="34" font-weight="bold" letter-spacing="4">NEXT</text>
   </g>
-  <use href="#crab" x="836" y="106" width="128" height="128"/>
+  <use href="#octopus" x="700" y="106" width="128" height="128"/>
+  <use href="#icon_pause" x="912" y="122" width="96" height="96"/>
 
   <!-- glass pool -->
   <rect x="50" y="400" width="980" height="1440" rx="60" fill="#EAF6F8" stroke="#2B2D42" stroke-width="12"/>
@@ -148,13 +275,12 @@
 
   <!-- weeds (behind creatures, in the free corners) -->
   <g fill="none" stroke="#1F7F86" stroke-width="14" stroke-linecap="round">
-    <path d="M 930 1820 q -30 -80 10 -160 q 30 -60 -10 -120"/>
-    <path d="M 970 1820 q 20 -70 -10 -140"/>
-    <path d="M 120 1820 q 24 -60 -6 -130 q -20 -50 10 -90"/>
+    <path d="M 990 1820 q -30 -80 10 -160 q 30 -60 -10 -120"/>
+    <path d="M 96 1820 q 20 -60 -6 -120"/>
   </g>
   <!-- bubbles -->
   <g fill="#FFFFFF" opacity="0.35">
-    <circle cx="880" cy="1500" r="12"/><circle cx="910" cy="1440" r="8"/><circle cx="860" cy="1380" r="16"/>
+    <circle cx="880" cy="1300" r="12"/><circle cx="910" cy="1240" r="8"/><circle cx="860" cy="1180" r="16"/>
     <circle cx="160" cy="1200" r="10"/><circle cx="190" cy="1140" r="14"/>
     <circle cx="700" cy="900" r="9"/><circle cx="730" cy="840" r="13"/>
   </g>
@@ -163,25 +289,18 @@
   <line x1="70" y1="640" x2="1010" y2="640" stroke="#FF5C5C" stroke-width="8" stroke-dasharray="28 20"/>
   <text x="990" y="625" font-size="26" fill="#FF5C5C" text-anchor="end" font-weight="bold">LIMIT</text>
 
-  <!-- drop guide and the held piece (shrimp, 64 px collider) -->
-  <line x1="540" y1="610" x2="540" y2="1800" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="12 16" opacity="0.6"/>
-  <use href="#shrimp" x="499" y="519" width="82" height="82"/>
+  <!-- drop guide and the held piece (plankton, 48 px collider) -->
+  <line x1="540" y1="590" x2="540" y2="1340" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="12 16" opacity="0.6"/>
+  <use href="#plankton" x="509.28" y="529.28" width="61.44" height="61.44"/>
 
-  <!-- largest size ghost: blue whale collider, 440 px -->
-  <circle cx="790" cy="1600" r="220" fill="none" stroke="#2B2D42" stroke-width="6" stroke-dasharray="20 16" opacity="0.5"/>
-  <text x="790" y="1600" font-size="30" fill="#2B2D42" text-anchor="middle" opacity="0.7">blue whale 440 px</text>
-  <text x="790" y="1640" font-size="24" fill="#2B2D42" text-anchor="middle" opacity="0.7">(largest collider, ghost)</text>
+  <!-- resting creatures at real size (symbol size = 512 x collider px / 400), colliders tangent, nothing overlapping -->
+  <use href="#shark"      x="38.6"   y="1466.6"  width="396.8"  height="396.8"/>
+  <use href="#blue_whale" x="324.7"  y="1318.4"  width="563.2"  height="563.2"/>
+  <use href="#turtle"     x="771"    y="1626.2"  width="217.6"  height="217.6"/>
+  <use href="#clownfish"  x="285.28" y="1423.08" width="138.24" height="138.24"/>
+  <use href="#crab"       x="58.24"  y="1458.94" width="107.52" height="107.52"/>
+  <use href="#puffer"     x="806.76" y="1495.56" width="174.08" height="174.08"/>
+  <use href="#shrimp"     x="376.24" y="1392.54" width="81.92"  height="81.92"/>
 
-  <!-- resting creatures at real size, on the floor (y 1820), colliders touching, nothing overlapping:
-       whale  (300,1635)   r 185: drawn bottom y 1818.3
-       crab   (476.3,1778) r 42:  centre distance to the whale sqrt(176.3^2 + 143^2) = 227.0 = 185 + 42;
-                                  the left-claw notch faces the whale (219 deg), nearest drawn gap ~4-5 px
-                                  at the notch vertices; leg tips y 1818.9
-       shrimp (550.3,1788) r 32:  centre distance to the crab 74.7 (radii 74), drawn gap ~2 px; bottom y 1819.7;
-                                  distance to the ghost 304.6 > 252 -->
-  <use href="#whale"  x="63"    y="1398" width="474" height="474"/>
-  <use href="#crab"   x="422.3" y="1724" width="108" height="108"/>
-  <use href="#shrimp" x="509.3" y="1747" width="82"  height="82"/>
-
-  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-108 v4 — placeholder UI font; layout and numbers illustrative</text>
+  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-109 v5 — placeholder UI font; layout and numbers illustrative</text>
 </svg>

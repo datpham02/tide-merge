@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — Android adaptive icon, background layer. 432x432 (108 dp). The launcher masks the outer
+  ring; everything that matters stays inside the central 66 % safe zone (circle r 142.6 at (216,216)).
+  Water gradient (palette: #7EE0DB to #2E9FA8), a surface band and three bubbles (white, 35 %).
+  Provenance: original, hand-authored SVG. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/><stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#water)"/>
+  <rect x="0" y="86" width="432" height="18" rx="9" fill="#FFFFFF" opacity="0.35"/>
+  <g fill="#FFFFFF" opacity="0.35">
+    <circle cx="116" cy="300" r="12"/><circle cx="138" cy="262" r="8"/><circle cx="318" cy="150" r="10"/>
+  </g>
+</svg>

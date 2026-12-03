@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — Android adaptive icon, foreground layer (recommended subject: whale). 432x432 (108 dp),
+  transparent. The whale (verbatim copy of art_src/creatures/whale.svg, eyes_open layer only) is scaled
+  by 0.6 and centred: its farthest drawn point is 218 source units from the pivot, so 131 px here, inside
+  the 66 % safe zone (r 142.6 at (216,216)) with 11 px to spare. No text.
+  Provenance: original, hand-authored SVG. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <clipPath id="whale_body_clip">
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z"/>
+    </clipPath>
+    <symbol id="whale" viewBox="0 0 512 512">
+      <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+        <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
+        <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
+      </g>
+      <g fill="#6577D8">
+        <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
+        <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
+      </g>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="#6577D8"/>
+      <g clip-path="url(#whale_body_clip)">
+        <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/>
+        <ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
+        <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/>
+        <circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke-width="8"/>
+        <circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke-width="8"/>
+        <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" fill="#6577D8" stroke-width="16"/>
+        <path d="M 300 290 q 60 36 116 -4" fill="none" stroke-width="8"/>
+      </g>
+      <g>
+        <circle cx="286" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="378" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="292" cy="214" r="20" fill="#2B2D42"/>
+        <circle cx="384" cy="214" r="20" fill="#2B2D42"/>
+        <circle cx="284" cy="206" r="8" fill="#FFFFFF"/>
+        <circle cx="376" cy="206" r="8" fill="#FFFFFF"/>
+        <circle cx="299" cy="221" r="4" fill="#FFFFFF"/>
+        <circle cx="391" cy="221" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+  </defs>
+  <use href="#whale" x="62.4" y="62.4" width="307.2" height="307.2"/>
+</svg>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: puffer (size 5 of 11), style v5 (SOU-109)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Body: ball, circle r 176 centred on the collider: outline reach 184 (92 %) in every direction.
+  Signature: ring of 10 short spikes behind the body (every 30 deg, gap of 90 deg at the tail on
+  the left; base at r 168 under the outline, tip at r 206, 12-unit outline = half weight), a small
+  tail fin behind in the gap, and a round pout in the highlight tone instead of a mouth line.
+  Three tones: base #FFD23F, highlight #FFE695 (gloss ellipse + pout), shadow #CCA832 (bottom
+  crescent through a shifted base fill; outline drawn last).
+  Eyes at (214,226) / (306,226); gloss centre (176,160) is 4 units clear of the left eye ring.
+  Overhang: nothing beyond radius 221 (round joins included). Max here: 214 (tail fin tips);
+  spike tips 212.
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Behind the body: tail fin in the gap, then the ten spikes -->
+  <g id="details_back" fill="#FFD23F" stroke="#2B2D42" stroke-linejoin="round">
+    <path d="M 100 224 L 56 206 L 66 256 L 56 306 L 100 288 Z" stroke-width="16"/>
+    <g stroke-width="12">
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(15 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(45 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(75 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(105 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(135 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(225 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(255 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(285 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(315 256 256)"/>
+      <path d="M 424 238 L 462 256 L 424 274 Z" transform="rotate(345 256 256)"/>
+    </g>
+  </g>
+
+  <!-- Body: shadow fill, base fill shifted up (bottom crescent stays shadow), gloss, outline last -->
+  <g id="body">
+    <circle cx="256" cy="256" r="176" fill="#CCA832"/>
+    <circle cx="256" cy="246" r="166" fill="#FFD23F"/>
+    <ellipse cx="176" cy="160" rx="48" ry="28" fill="#FFE695" transform="rotate(-40 176 160)"/>
+    <circle cx="256" cy="256" r="176" fill="none" stroke="#2B2D42" stroke-width="16"/>
+  </g>
+
+  <!-- In front: round pout (highlight tone, 8-unit outline) -->
+  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="268" cy="306" rx="16" ry="12" fill="#FFE695" stroke-width="8"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <g id="eyes_open">
+    <circle cx="214" cy="226" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="306" cy="226" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="220" cy="230" r="20" fill="#2B2D42"/>
+    <circle cx="312" cy="230" r="20" fill="#2B2D42"/>
+    <circle cx="212" cy="222" r="8" fill="#FFFFFF"/>
+    <circle cx="304" cy="222" r="8" fill="#FFFFFF"/>
+    <circle cx="227" cy="237" r="4" fill="#FFFFFF"/>
+    <circle cx="319" cy="237" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 182 232 q 32 -26 64 0"/>
+    <path d="M 274 232 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

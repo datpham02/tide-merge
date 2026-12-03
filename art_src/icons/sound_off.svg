@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — UI icon: sound_off. 128x128, transparent, glyph #2B2D42 inside the 96x96 live area.
+     The same speaker as sound_on with a small cross where the sound arcs were.
+     Provenance: original, hand-authored SVG. Author: game-artist, SOU-109. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 20 48 H 40 L 64 26 V 102 L 40 80 H 20 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M 82 50 L 110 78 M 110 50 L 82 78" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+</svg>

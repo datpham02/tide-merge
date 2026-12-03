@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: octopus (size 7 of 11), style v5 (SOU-109)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Body: round head on top, ellipse 356 x 300 centred (256,222): outline reach 192 at the top,
+  181 at the sides (y 256); the bottom is the tentacle direction. Six thick tentacles curl down
+  and out behind the head, each an outline stroke 52 under a base stroke 36 (8 units of outline
+  per side), drawn one by one from the outer pair to the inner pair so each inner tentacle lies
+  in front of its neighbour with its own outline (no merged mass, no accidental crossing).
+  Tentacle tips (cap included): outer 216, middle 217, inner 213 from the centre.
+  Three tones: base #9B5DE5, highlight #C8A6F1 (gloss ellipse at 10 o'clock), shadow #7C4AB7
+  (bottom crescent on the head through a shifted base fill; outline drawn last).
+  Eyes at (210,236) / (302,236); gloss centre (184,156) is 12 units clear of the left eye ring.
+  Overhang: nothing beyond radius 221 (caps included). Max here: 217 (middle tentacle tips).
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Behind the head: six tentacles, outer pair first, inner pair last -->
+  <g id="details_back" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 160 316 q -60 20 -44 68" stroke="#2B2D42" stroke-width="52"/>
+    <path d="M 160 316 q -60 20 -44 68" stroke="#9B5DE5" stroke-width="36"/>
+    <path d="M 352 316 q 60 20 44 68" stroke="#2B2D42" stroke-width="52"/>
+    <path d="M 352 316 q 60 20 44 68" stroke="#9B5DE5" stroke-width="36"/>
+    <path d="M 196 336 q -40 40 -30 88" stroke="#2B2D42" stroke-width="52"/>
+    <path d="M 196 336 q -40 40 -30 88" stroke="#9B5DE5" stroke-width="36"/>
+    <path d="M 316 336 q 40 40 30 88" stroke="#2B2D42" stroke-width="52"/>
+    <path d="M 316 336 q 40 40 30 88" stroke="#9B5DE5" stroke-width="36"/>
+    <path d="M 236 346 q -16 50 -12 94" stroke="#2B2D42" stroke-width="52"/>
+    <path d="M 236 346 q -16 50 -12 94" stroke="#9B5DE5" stroke-width="36"/>
+    <path d="M 276 346 q 16 50 12 94" stroke="#2B2D42" stroke-width="52"/>
+    <path d="M 276 346 q 16 50 12 94" stroke="#9B5DE5" stroke-width="36"/>
+  </g>
+
+  <!-- Body (head): shadow fill, base fill shifted up (bottom crescent stays shadow), gloss, outline last -->
+  <g id="body">
+    <ellipse cx="256" cy="222" rx="178" ry="150" fill="#7C4AB7"/>
+    <ellipse cx="256" cy="212" rx="170" ry="140" fill="#9B5DE5"/>
+    <ellipse cx="184" cy="156" rx="48" ry="28" fill="#C8A6F1" transform="rotate(-35 184 156)"/>
+    <ellipse cx="256" cy="222" rx="178" ry="150" fill="none" stroke="#2B2D42" stroke-width="16"/>
+  </g>
+
+  <!-- In front: mouth -->
+  <g id="details" fill="none" stroke="#2B2D42" stroke-linecap="round">
+    <path d="M 244 304 q 12 10 24 0" stroke-width="8"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <g id="eyes_open">
+    <circle cx="210" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="302" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="216" cy="240" r="20" fill="#2B2D42"/>
+    <circle cx="308" cy="240" r="20" fill="#2B2D42"/>
+    <circle cx="208" cy="232" r="8" fill="#FFFFFF"/>
+    <circle cx="300" cy="232" r="8" fill="#FFFFFF"/>
+    <circle cx="223" cy="247" r="4" fill="#FFFFFF"/>
+    <circle cx="315" cy="247" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 178 242 q 32 -26 64 0"/>
+    <path d="M 270 242 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

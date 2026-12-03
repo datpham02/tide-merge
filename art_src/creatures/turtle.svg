@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: turtle (size 6 of 11), style v5 (SOU-109)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Top view. Body = round shell (circle r 172 centred (236,256): outline reach 200 at the left,
+  180 at the top and bottom) + a big round head in front of it on the right (ellipse 204 x 172
+  centred (362,256), own outline, reach 216 at the nose: the head is the feature that overhangs).
+  The eyes sit on the head, 4 units inside its outline; chibi rule from style sheet s3 (head and
+  body merge into one mass). Four flippers at the diagonals and a stub tail are drawn behind.
+  Three tones: base #4CBB6C, highlight #9DDAAE (shell plates: a central hexagon and five plates;
+  the 10 o'clock plate is this creature's gloss), shadow #3D9656 (bottom crescent on the shell and
+  on the head through shifted base fills; outlines drawn last).
+  Eyes at (316,254) / (408,254). Nothing runs under an eye (plates stay on the shell, x <= 246).
+  Overhang: nothing beyond radius 221 (outline included). Max here: 216 (nose); flipper tips 211.
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <!-- Behind the shell: four flippers and the stub tail -->
+  <g id="details_back" fill="#4CBB6C" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+    <ellipse cx="150" cy="160" rx="60" ry="28" transform="rotate(45 150 160)"/>
+    <ellipse cx="340" cy="140" rx="60" ry="28" transform="rotate(-45 340 140)"/>
+    <ellipse cx="150" cy="352" rx="60" ry="28" transform="rotate(-45 150 352)"/>
+    <ellipse cx="340" cy="372" rx="60" ry="28" transform="rotate(45 340 372)"/>
+    <path d="M 92 244 L 56 256 L 92 268 Z"/>
+  </g>
+
+  <!-- Body (shell): shadow fill, base fill shifted up, highlight plates, outline last -->
+  <g id="body">
+    <circle cx="236" cy="256" r="172" fill="#3D9656"/>
+    <circle cx="236" cy="246" r="162" fill="#4CBB6C"/>
+    <g fill="#9DDAAE">
+      <path d="M 246 256 L 221 299 L 171 299 L 146 256 L 171 213 L 221 213 Z"/>
+      <ellipse cx="196" cy="146" rx="28" ry="16"/>
+      <ellipse cx="108" cy="256" rx="22" ry="26"/>
+      <ellipse cx="196" cy="366" rx="28" ry="16"/>
+      <ellipse cx="138" cy="340" rx="34" ry="22" transform="rotate(40 138 340)"/>
+      <ellipse cx="138" cy="172" rx="34" ry="22" transform="rotate(-40 138 172)"/>
+    </g>
+    <circle cx="236" cy="256" r="172" fill="none" stroke="#2B2D42" stroke-width="16"/>
+  </g>
+
+  <!-- In front: the head (shadow, base shifted up, outline), mouth -->
+  <g id="details" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="362" cy="256" rx="102" ry="86" fill="#3D9656"/>
+    <ellipse cx="362" cy="248" rx="94" ry="78" fill="#4CBB6C"/>
+    <ellipse cx="362" cy="256" rx="102" ry="86" fill="none" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 346 312 q 16 14 32 0" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights), on the head -->
+  <g id="eyes_open">
+    <circle cx="316" cy="254" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="408" cy="254" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="322" cy="258" r="20" fill="#2B2D42"/>
+    <circle cx="414" cy="258" r="20" fill="#2B2D42"/>
+    <circle cx="314" cy="250" r="8" fill="#FFFFFF"/>
+    <circle cx="406" cy="250" r="8" fill="#FFFFFF"/>
+    <circle cx="329" cy="265" r="4" fill="#FFFFFF"/>
+    <circle cx="421" cy="265" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 284 260 q 32 -26 64 0"/>
+    <path d="M 376 260 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

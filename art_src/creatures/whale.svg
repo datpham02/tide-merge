@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: whale (size 10 of 11), style v4 (director v3 fixes)
+  Tide Merge — creature: whale (size 10 of 11), style v5 (SOU-109: lower-right kink smoothed)
+  v5: at the lower-right node (386,386) the two handles are now collinear ((358,420) and (414,352),
+  both on the direction (28,-34)); before, the tangents differed by 14 deg. The node itself, the
+  collider rule and every other coordinate are unchanged (outline at that node: 192 from the centre).
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
   Body: big round blob that reaches the collider: nose outline at x 456 (r 200), bottom outline
   at y 454 (r 198), all four diagonals >= 181 (outline >= 189, i.e. >= 94 %); the top is kept at
@@ -17,7 +20,7 @@
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="whale_body_clip">
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z"/>
     </clipPath>
   </defs>
 
@@ -35,14 +38,14 @@
 
   <!-- Body: base fill, belly + shadow + grooves clipped to the body, gloss, outline last -->
   <g id="body">
-    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="#6577D8"/>
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="#6577D8"/>
     <g clip-path="url(#whale_body_clip)">
       <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/>
       <ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
       <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
     </g>
     <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
-    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
   <!-- In front: spout drops (4 units above the body outline, not touching each other), leaf flipper, smile -->
