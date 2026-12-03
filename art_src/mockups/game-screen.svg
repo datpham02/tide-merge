@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — mock game screen v5.1 (SOU-109, Board rule of 2026-12-03), 1080x1920 portrait (Android).
+  Tide Merge — mock game screen v5.2 (SOU-109, Board rule of 2026-12-03), 1080x1920 portrait (Android).
   Shows: glass tide pool with water gradient, bubbles and weeds; limit line; score + best; the Next
   panel with the octopus preview; the pause button (round, 144 px = 48 dp at 3x, top-right corner,
   outside the pool) with the pause glyph from art_src/icons/pause.svg; the held plankton on the drop
@@ -10,8 +10,7 @@
   turtle) meets a neighbour above or below its slim body, the drawn gap is large and accepted;
   nothing ever overlaps. Round-bodied contacts stay within a few px (4-5 px at feature joins).
   Creature symbols are verbatim copies of art_src/creatures/*.svg (eyes_open layer only); the
-  puffer is flipped horizontally (the engine may flip) so that its spiky nose, not its tail fin,
-  faces the blue whale.
+  puffer rests against the right wall on the turtle's shell, turned 6 deg (the engine rotates bodies).
   The UI font is a placeholder (sans-serif); the UI language is a later task. Motion mode: the tilt
   buttons are not shown (Buttons mode is a separate mock state).
   Placement (collider centre, radius, contacts; drawn gap at the contact from the reach figures in the
@@ -25,8 +24,17 @@
     clownfish  (354.4, 1492.2) r 54  on shark (209.0) and blue whale (274.0); gaps ~62 px above the shark's
                                      back and ~104 px above the blue whale's slim back (long-body gaps)
     crab       (112, 1512.7)  r 42   on the left wall and the shark (197.0); gap ~38 px; claw tip 73.9 px > wall 70
-    puffer     (893.8, 1582.6) r 68  on blue whale (288.0) and turtle (153.0); gaps ~8 px (nose and spike
-                                     against the blue whale's front corner) and ~6 px (spikes over the shell)
+    puffer     (942, 1595.2)  r 68   on the right wall and the turtle (153.0); NOT touching the blue whale
+                                     (centre distance 335.7 vs 288.0: colliders 47.7 px apart, so no spike can meet
+                                     the blue whale's flat front, which reaches 196-199 between local y 250-290).
+                                     Not flipped; turned 6 deg counter-clockwise so that, with spikes every 30 deg,
+                                     two spike tips straddle the turtle contact line (114 deg clockwise from east,
+                                     15 deg each side). Spike tip = 212 units with its stroke = 72.1 px from the
+                                     centre. Turtle contact: tip projects 69.6 px along the contact line (1.6 px
+                                     beyond the collider); the turtle's shell reaches 187 units = 79.6 px of its 85,
+                                     5.4 px of room plus ~2 px of curvature at the 18.7 px lateral offset: tips
+                                     ~6 px clear of the shell. Wall contact: nearest spike 9 deg below east, tip
+                                     71.2 px, 3.2 px past the water-edge line (overhang rule, as the crab's claw)
     shrimp     (417.2, 1433.5) r 32  on blue whale (252.0) and clownfish (86.0); gaps ~90 px (above the
                                      blue whale's back and dorsal fin) and ~6 px
     plankton   (540, 560)     r 24   held piece on the drop guide
@@ -134,10 +142,10 @@
         <path d="M 352 302 q 16 14 32 0" fill="none" stroke-width="8"/>
       </g>
       <g>
-        <circle cx="274" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="366" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="280" cy="240" r="20" fill="#2B2D42"/><circle cx="372" cy="240" r="20" fill="#2B2D42"/>
-        <circle cx="272" cy="232" r="8" fill="#FFFFFF"/><circle cx="364" cy="232" r="8" fill="#FFFFFF"/>
-        <circle cx="287" cy="247" r="4" fill="#FFFFFF"/><circle cx="379" cy="247" r="4" fill="#FFFFFF"/>
+        <circle cx="274" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="366" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="280" cy="250" r="20" fill="#2B2D42"/><circle cx="372" cy="250" r="20" fill="#2B2D42"/>
+        <circle cx="272" cy="242" r="8" fill="#FFFFFF"/><circle cx="364" cy="242" r="8" fill="#FFFFFF"/>
+        <circle cx="287" cy="257" r="4" fill="#FFFFFF"/><circle cx="379" cy="257" r="4" fill="#FFFFFF"/>
       </g>
     </symbol>
 
@@ -309,8 +317,8 @@
   <use href="#turtle"     x="771"    y="1626.2"  width="217.6"  height="217.6"/>
   <use href="#clownfish"  x="285.28" y="1423.08" width="138.24" height="138.24"/>
   <use href="#crab"       x="58.24"  y="1458.94" width="107.52" height="107.52"/>
-  <use href="#puffer"     x="806.76" y="1495.56" width="174.08" height="174.08" transform="translate(1787.6 0) scale(-1 1)"/>
+  <use href="#puffer"     x="854.96" y="1508.16" width="174.08" height="174.08" transform="rotate(-6 942 1595.2)"/>
   <use href="#shrimp"     x="376.24" y="1392.54" width="81.92"  height="81.92"/>
 
-  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-109 v5.1 — placeholder UI font; layout and numbers illustrative</text>
+  <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-109 v5.2 — placeholder UI font; layout and numbers illustrative</text>
 </svg>

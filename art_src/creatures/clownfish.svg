@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: clownfish (size 4 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
+  Tide Merge — creature: clownfish (size 4 of 11), style v5.2 (SOU-109, Board rule of 2026-12-03; v5.2: eye pair moved down 10)
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
   Long-bodied species (style sheet s2): the approved plump ellipse (272 x 232) stretched along
   the axis only as far as the nose needs: body ellipse 320 x 232 centred (268,262).
   Long-axis reach (outline outer edge): nose 180 (90 %), tail root 156 with the tail lobes to 212;
-  top 124 (62 %) with the dorsal fin to 160, bottom 130 (65 %): accepted empty space.
-  Body height 232 (58 % of r).
+  top 118 (59 %) with the dorsal fin to 160, bottom 130 (65 %): accepted empty space.
+  Body height 232 (116 % of r).
   Signature: big rounded dorsal fin (behind, roots 11-14 units inside the body), rounded forked
   tail of two lobes (one merged shape, behind), leaf-shaped pectoral fin in front (own closed
   outline like the whale's flipper, fully inside the body, 24 below the eye rings, 38 from the
@@ -14,9 +14,11 @@
   body: band A x 184-220 ends 4 units left of the left eye ring at 230, band B x 100-136 at the
   tail root; neither crosses the gloss, which sits between them).
   Three tones: base #FF9F1C, highlight #FFCA82 (gloss between the bands + belly, clipped), shadow
-  #CC7F16 (bottom band, clipped). Eyes at (274,236) / (366,236): right ring 6 inside the nose
-  outline, 3.5 inside the upper-right outline, 14 under the top; mouth (352-384, y 302) 18 below
-  the right ring.
+  #CC7F16 (bottom band, clipped). Eyes at (274,246) / (366,246) (v5.2: moved down 10 from y 236,
+  where the right ring touched the upper-right outline): the right ring centre is 57.4 from the
+  body ellipse's nearest point (about (415,217)); ring 44 + outline half-stroke 8 = 52, so 5.4
+  clear; band A 6 left of the left ring; mouth (352-384, y 302), mouth
+  line top 8 below the right ring (ring bottom 290, line top 298); leaf fin 13.5 below the rings.
   Overhang: nothing beyond radius 221 (outline included). Max here: 212 (lower tail lobe);
   upper lobe 207, dorsal apex 160.
   Layers: details_back, body, details, eyes_open, eyes_closed, collider.
@@ -65,20 +67,20 @@
 
   <!-- Eyes open: standard geometry (two catch-lights), on the front face -->
   <g id="eyes_open">
-    <circle cx="274" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="366" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="280" cy="240" r="20" fill="#2B2D42"/>
-    <circle cx="372" cy="240" r="20" fill="#2B2D42"/>
-    <circle cx="272" cy="232" r="8" fill="#FFFFFF"/>
-    <circle cx="364" cy="232" r="8" fill="#FFFFFF"/>
-    <circle cx="287" cy="247" r="4" fill="#FFFFFF"/>
-    <circle cx="379" cy="247" r="4" fill="#FFFFFF"/>
+    <circle cx="274" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="366" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="280" cy="250" r="20" fill="#2B2D42"/>
+    <circle cx="372" cy="250" r="20" fill="#2B2D42"/>
+    <circle cx="272" cy="242" r="8" fill="#FFFFFF"/>
+    <circle cx="364" cy="242" r="8" fill="#FFFFFF"/>
+    <circle cx="287" cy="257" r="4" fill="#FFFFFF"/>
+    <circle cx="379" cy="257" r="4" fill="#FFFFFF"/>
   </g>
 
   <!-- Eyes closed -->
   <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 242 242 q 32 -26 64 0"/>
-    <path d="M 334 242 q 32 -26 64 0"/>
+    <path d="M 242 252 q 32 -26 64 0"/>
+    <path d="M 334 252 q 32 -26 64 0"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->

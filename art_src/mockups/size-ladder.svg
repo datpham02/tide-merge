@@ -107,10 +107,10 @@
         <path d="M 352 302 q 16 14 32 0" fill="none" stroke-width="8"/>
       </g>
       <g>
-        <circle cx="274" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="366" cy="236" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-        <circle cx="280" cy="240" r="20" fill="#2B2D42"/><circle cx="372" cy="240" r="20" fill="#2B2D42"/>
-        <circle cx="272" cy="232" r="8" fill="#FFFFFF"/><circle cx="364" cy="232" r="8" fill="#FFFFFF"/>
-        <circle cx="287" cy="247" r="4" fill="#FFFFFF"/><circle cx="379" cy="247" r="4" fill="#FFFFFF"/>
+        <circle cx="274" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="366" cy="246" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="280" cy="250" r="20" fill="#2B2D42"/><circle cx="372" cy="250" r="20" fill="#2B2D42"/>
+        <circle cx="272" cy="242" r="8" fill="#FFFFFF"/><circle cx="364" cy="242" r="8" fill="#FFFFFF"/>
+        <circle cx="287" cy="257" r="4" fill="#FFFFFF"/><circle cx="379" cy="257" r="4" fill="#FFFFFF"/>
       </g>
     </symbol>
 
