@@ -1,0 +1,254 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings/settings.gd" id="1_settings"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/setting_toggle.gd" id="3_toggle"]
+[ext_resource type="Texture2D" path="res://assets/icons/sound_on.svg" id="4_sound_on"]
+[ext_resource type="Texture2D" path="res://assets/icons/sound_off.svg" id="5_sound_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/music_on.svg" id="6_music_on"]
+[ext_resource type="Texture2D" path="res://assets/icons/music_off.svg" id="7_music_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/haptics_on.svg" id="8_haptics_on"]
+[ext_resource type="Texture2D" path="res://assets/icons/haptics_off.svg" id="9_haptics_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="10_close"]
+
+[node name="Settings" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_settings")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.984314, 0.937255, 0.835294, 1)
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 32
+
+[node name="Layout" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Safe/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Safe/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Safe/Layout/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="SoundToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+text = "Sound: On"
+icon = ExtResource("4_sound_on")
+script = ExtResource("3_toggle")
+label_text = "Sound"
+icon_on = ExtResource("4_sound_on")
+icon_off = ExtResource("5_sound_off")
+
+[node name="MusicToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+text = "Music: On"
+icon = ExtResource("6_music_on")
+script = ExtResource("3_toggle")
+label_text = "Music"
+icon_on = ExtResource("6_music_on")
+icon_off = ExtResource("7_music_off")
+
+[node name="HapticsToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+text = "Haptics: On"
+icon = ExtResource("8_haptics_on")
+script = ExtResource("3_toggle")
+label_text = "Haptics"
+icon_on = ExtResource("8_haptics_on")
+icon_off = ExtResource("9_haptics_off")
+
+[node name="TiltHeading" type="Label" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Tilt control"
+
+[node name="TiltRow" type="HBoxContainer" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TiltMotionButton" type="Button" parent="Safe/Layout/Scroll/Content/TiltRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Motion"
+
+[node name="TiltButtonsButton" type="Button" parent="Safe/Layout/Scroll/Content/TiltRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Buttons"
+
+[node name="TiltNote" type="Label" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Applies to the Tilt twist. Changing it starts a new game."
+autowrap_mode = 3
+
+[node name="ResetBestButton" type="Button" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+text = "Reset best score"
+
+[node name="ConfirmBox" type="VBoxContainer" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ConfirmLabel" type="Label" parent="Safe/Layout/Scroll/Content/ConfirmBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Reset your best score to 0?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmRow" type="HBoxContainer" parent="Safe/Layout/Scroll/Content/ConfirmBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ConfirmCancelButton" type="Button" parent="Safe/Layout/Scroll/Content/ConfirmBox/ConfirmRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[node name="ConfirmResetButton" type="Button" parent="Safe/Layout/Scroll/Content/ConfirmBox/ConfirmRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 40
+text = "Reset"
+
+[node name="DevHeading" type="Label" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "DEVELOPER (M1 PLAYTEST)"
+
+[node name="VariantHeading" type="Label" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Twist variant"
+
+[node name="VariantGrid" type="GridContainer" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 2
+
+[node name="VariantNoneButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "None"
+
+[node name="VariantTiltButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Tilt"
+
+[node name="VariantTideButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Tide"
+
+[node name="VariantBothButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Both"
+
+[node name="VariantNote" type="Label" parent="Safe/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Changing the variant starts a new game."
+autowrap_mode = 3
+
+[node name="ExportLogButton" type="Button" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+text = "Export playtest log"
+
+[node name="DebugPhysicsToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+text = "Show physics debug: Off"
+script = ExtResource("3_toggle")
+label_text = "Show physics debug"
+
+[node name="StatusLabel" type="Label" parent="Safe/Layout/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="Safe/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 168)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Back"
+icon = ExtResource("10_close")

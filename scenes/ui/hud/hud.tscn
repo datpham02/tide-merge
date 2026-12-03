@@ -1,0 +1,135 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/creature_view.gd" id="3_view"]
+[ext_resource type="Texture2D" path="res://assets/icons/pause.svg" id="4_pause"]
+[ext_resource type="Texture2D" path="res://assets/icons/tilt_left.svg" id="5_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/tilt_right.svg" id="6_right"]
+
+[node name="Hud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_hud")
+edge_top = 8
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 32
+
+[node name="Layout" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="HBoxContainer" parent="Safe/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="ScorePanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="ScoreBox" type="VBoxContainer" parent="Safe/Layout/TopBar/ScorePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="ScoreLabel" type="Label" parent="Safe/Layout/TopBar/ScorePanel/ScoreBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "0"
+
+[node name="BestLabel" type="Label" parent="Safe/Layout/TopBar/ScorePanel/ScoreBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Best 0"
+
+[node name="Spacer" type="Control" parent="Safe/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="NextPanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="NextBox" type="HBoxContainer" parent="Safe/Layout/TopBar/NextPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="NextCaption" type="Label" parent="Safe/Layout/TopBar/NextPanel/NextBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "NEXT"
+
+[node name="NextView" type="Control" parent="Safe/Layout/TopBar/NextPanel/NextBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 112)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_view")
+
+[node name="PauseButton" type="Button" parent="Safe/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(136, 136)
+layout_mode = 2
+theme_type_variation = &"IconButton"
+icon = ExtResource("4_pause")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Fill" type="Control" parent="Safe/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomBar" type="HBoxContainer" parent="Safe/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TiltLeftButton" type="Button" parent="Safe/Layout/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+theme_type_variation = &"TiltButton"
+icon = ExtResource("5_left")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Spacer" type="Control" parent="Safe/Layout/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TiltRightButton" type="Button" parent="Safe/Layout/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+theme_type_variation = &"TiltButton"
+icon = ExtResource("6_right")
+icon_alignment = 1
+expand_icon = true
