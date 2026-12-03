@@ -7,8 +7,8 @@
   outlines touch (within 2 px) and never overlap, and a dashed ghost of the largest collider
   (blue whale 440). Creature symbols are verbatim copies of art_src/creatures/*.svg
   (eyes_open layer only). The UI font is a placeholder (sans-serif); the UI language is a later task.
-  Placement (px): whale centre (300,1635) r 185; crab (527,1778) r 42, centre distance 227;
-  shrimp (601,1788) r 32, centre distance to crab 74; ghost (790,1600) r 220, clear of all three.
+  Placement (px): whale centre (300,1635) r 185; crab (476.3,1778) r 42, centre distance 227.0;
+  shrimp (550.3,1788) r 32, centre distance to crab 74.7; ghost (790,1600) r 220, clear of all three.
   Provenance: original, hand-authored SVG. Author: game-artist, SOU-108.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -172,13 +172,16 @@
   <text x="790" y="1600" font-size="30" fill="#2B2D42" text-anchor="middle" opacity="0.7">blue whale 440 px</text>
   <text x="790" y="1640" font-size="24" fill="#2B2D42" text-anchor="middle" opacity="0.7">(largest collider, ghost)</text>
 
-  <!-- resting creatures at real size, on the floor (y 1820), colliders and drawn outlines touching:
-       whale (300,1635) r 185: drawn bottom y 1818.3; drawn flank toward the crab (31 deg) 180.5 px
-       crab  (527,1778) r 42:  left claw toward the whale 45.8 px (sum 226.3 vs 227); leg tips y 1818.9
-       shrimp (601,1788) r 32: body toward the crab 31.2 px + crab 42.1 px = 73.3 vs 74.7; bottom y 1819.7 -->
-  <use href="#whale"  x="63"  y="1398" width="474" height="474"/>
-  <use href="#crab"   x="473" y="1724" width="108" height="108"/>
-  <use href="#shrimp" x="560" y="1747" width="82"  height="82"/>
+  <!-- resting creatures at real size, on the floor (y 1820), colliders touching, nothing overlapping:
+       whale  (300,1635)   r 185: drawn bottom y 1818.3
+       crab   (476.3,1778) r 42:  centre distance to the whale sqrt(176.3^2 + 143^2) = 227.0 = 185 + 42;
+                                  the left-claw notch faces the whale (219 deg), nearest drawn gap ~4-5 px
+                                  at the notch vertices; leg tips y 1818.9
+       shrimp (550.3,1788) r 32:  centre distance to the crab 74.7 (radii 74), drawn gap ~2 px; bottom y 1819.7;
+                                  distance to the ghost 304.6 > 252 -->
+  <use href="#whale"  x="63"    y="1398" width="474" height="474"/>
+  <use href="#crab"   x="422.3" y="1724" width="108" height="108"/>
+  <use href="#shrimp" x="509.3" y="1747" width="82"  height="82"/>
 
   <text x="540" y="1890" font-size="22" fill="#2B2D42" text-anchor="middle" opacity="0.7">mock, SOU-108 v4 — placeholder UI font; layout and numbers illustrative</text>
 </svg>
