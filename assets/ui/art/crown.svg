@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-111 UI art: crown. 128x128, transparent. Original, hand-authored SVG (UI Designer), #2B2D42 outline language. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 24 96 L 14 42 L 44 64 L 64 28 L 84 64 L 114 42 L 104 96 Z" fill="#FFC531" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M 28 84 H 100" stroke="#D98A0C" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#FFF3D6" stroke="#2B2D42" stroke-width="5"><circle cx="14" cy="40" r="7"/><circle cx="64" cy="26" r="7"/><circle cx="114" cy="40" r="7"/></g>
+</svg>

@@ -1,12 +1,14 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/ui/creature_view.gd" id="3_view"]
-[ext_resource type="Texture2D" path="res://assets/icons/pause.svg" id="4_pause"]
-[ext_resource type="Texture2D" path="res://assets/icons/tilt_left.svg" id="5_left"]
-[ext_resource type="Texture2D" path="res://assets/icons/tilt_right.svg" id="6_right"]
-[ext_resource type="Texture2D" path="res://assets/icons/new_best.svg" id="7_best"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/icon_button.tscn" id="3_icon_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/creature_preview.tscn" id="4_preview"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/score_display.tscn" id="5_score"]
+[ext_resource type="Texture2D" path="res://assets/icons/pause.svg" id="6_pause"]
+[ext_resource type="Texture2D" path="res://assets/icons/tilt_left.svg" id="7_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/tilt_right.svg" id="8_right"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="9_star"]
 
 [node name="Hud" type="Control"]
 layout_mode = 3
@@ -44,15 +46,11 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="PauseButton" type="Button" parent="Safe/Layout/TopBar"]
+[node name="PauseButton" parent="Safe/Layout/TopBar" instance=ExtResource("3_icon_button")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(136, 136)
 layout_mode = 2
 size_flags_vertical = 0
-theme_type_variation = &"IconButton"
-icon = ExtResource("4_pause")
-icon_alignment = 1
-expand_icon = true
+icon = ExtResource("6_pause")
 
 [node name="BestPanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
 layout_mode = 2
@@ -63,15 +61,15 @@ theme_type_variation = &"HudPanel"
 [node name="BestMargin" type="MarginContainer" parent="Safe/Layout/TopBar/BestPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="BestBox" type="VBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
 
 [node name="BestRow" type="HBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
 layout_mode = 2
@@ -84,20 +82,19 @@ custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("7_best")
+texture = ExtResource("9_star")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="BestCaption" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox/BestRow"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"CaptionLabel"
 text = "BEST"
 vertical_alignment = 1
 
 [node name="BestLabel" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 text = "0"
 horizontal_alignment = 1
 
@@ -107,26 +104,20 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="NextHolder" type="Control" parent="Safe/Layout/TopBar"]
-custom_minimum_size = Vector2(112, 112)
+custom_minimum_size = Vector2(150, 150)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 
-[node name="Porthole" type="PanelContainer" parent="Safe/Layout/TopBar/NextHolder"]
+[node name="NextView" parent="Safe/Layout/TopBar/NextHolder" instance=ExtResource("4_preview")]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"PortholePanel"
-
-[node name="NextView" type="Control" parent="Safe/Layout/TopBar/NextHolder/Porthole"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("3_view")
+porthole = true
 
 [node name="NextTag" type="PanelContainer" parent="Safe/Layout/TopBar/NextHolder"]
 layout_mode = 1
@@ -135,8 +126,8 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -12.0
-offset_bottom = 12.0
+offset_top = -22.0
+offset_bottom = 14.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -144,7 +135,7 @@ theme_type_variation = &"HudPanel"
 
 [node name="NextCaption" type="Label" parent="Safe/Layout/TopBar/NextHolder/NextTag"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"CaptionLabel"
 text = "NEXT"
 
 [node name="Fill" type="Control" parent="Safe/Layout"]
@@ -161,7 +152,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
 theme_type_variation = &"TiltButton"
-icon = ExtResource("5_left")
+icon = ExtResource("7_left")
 icon_alignment = 1
 expand_icon = true
 
@@ -175,15 +166,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
 theme_type_variation = &"TiltButton"
-icon = ExtResource("6_right")
+icon = ExtResource("8_right")
 icon_alignment = 1
 expand_icon = true
 
-[node name="ScoreLabel" type="Label" parent="Safe"]
+[node name="ScoreLabel" parent="Safe" instance=ExtResource("5_score")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
-mouse_filter = 2
-theme_type_variation = &"HeroLabel"
-text = "0"
-horizontal_alignment = 1
+max_text_width = 320.0

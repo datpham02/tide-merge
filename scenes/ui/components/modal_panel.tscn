@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/modal_panel.gd" id="1_modal"]
+[ext_resource type="Script" path="res://scripts/ui/components/title_banner.gd" id="2_banner"]
+
+[node name="ModalPanel" type="VBoxContainer"]
+script = ExtResource("1_modal")
+
+[node name="Banner" type="Control" parent="."]
+z_index = 1
+custom_minimum_size = Vector2(640, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("2_banner")
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 96
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="Body" type="VBoxContainer" parent="Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 24

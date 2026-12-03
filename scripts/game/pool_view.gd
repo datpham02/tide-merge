@@ -1,35 +1,55 @@
 class_name PoolView
 extends Node2D
-## Draws the pool as a glass tide-pool tank (style sheet section 7 colours and
-## the approved mock `art_src/mockups/game-screen.svg`): a smooth water
-## gradient, a pale glass rim, the single dark outline `#2B2D42`, rounded
-## bottom corners, a soft drop shadow, a few bubbles and weeds. In the Tilt
-## variant the water surface line tilts by up to `tilt_visual_max_deg`; the
-## pool itself never rotates. Visual only: the size, position and colliders
-## come from `PoolLayout` and are not touched here.
+## Draws the pool as a slice of ocean in a glass tank (style sheet colours, the
+## approved mock `art_src/mockups/game-screen.svg` and the Board's UI reference
+## `art_src/review/SOU-111/board-ui-reference.png`): a smooth light-cyan to deep
+## blue water gradient, soft light rays, a few faint fish, rising bubbles, a
+## wavy surface with foam, a sandy floor with coral and seaweed, a pale glass
+## rim and the single dark outline `#2B2D42` with rounded bottom corners. In
+## the Tilt variant the water surface line tilts by up to `tilt_visual_max_deg`;
+## the pool itself never rotates. Visual only: the size, position and colliders
+## come from `PoolLayout` and are not touched here. Everything drawn here is
+## behind the pieces (it is the first child of the world) and is never a
+## collider.
 
-const WATER_TOP: Color = Color("#7EE0DB")
-const WATER_BOTTOM: Color = Color("#2E9FA8")
+const WATER_TOP: Color = Color("#8BEAF5")
+const WATER_MID: Color = Color("#2DB4E6")
+const WATER_BOTTOM: Color = Color("#1257B3")
+const WATER_MID_AT: float = 0.4
 const GLASS_RIM: Color = Color("#EAF6F8")
 const OUTLINE: Color = Color("#2B2D42")
 const SHADOW: Color = Color(0.168627, 0.176471, 0.258824, 0.28)
-const FOAM: Color = Color(1, 1, 1, 0.55)
-const BUBBLE: Color = Color(1, 1, 1, 0.28)
-const WEED: Color = Color("#2E8F7D")
+const FOAM: Color = Color(1, 1, 1, 0.9)
+const BUBBLE: Color = Color(1, 1, 1, 0.3)
 const RIM_WIDTH: float = 14.0
 const OUTLINE_WIDTH: float = 18.0
 const CORNER_RADIUS: float = 36.0
 const SHADOW_OFFSET: Vector2 = Vector2(0.0, 10.0)
 const ARC_STEPS: int = 8
+const SAND_HEIGHT: float = 44.0
+const WAVE_AMPLITUDE: float = 5.0
+const WAVE_LENGTH: float = 110.0
+## Rising bubbles: x fraction, speed (px/s), radius (px), start offset (0..1).
+const BUBBLES: Array[Vector4] = [
+	Vector4(0.14, 38.0, 9.0, 0.10), Vector4(0.22, 52.0, 6.0, 0.55), Vector4(0.82, 44.0, 8.0, 0.30),
+	Vector4(0.88, 36.0, 11.0, 0.80), Vector4(0.50, 58.0, 6.0, 0.45), Vector4(0.33, 46.0, 7.0, 0.90),
+	Vector4(0.68, 40.0, 6.0, 0.65), Vector4(0.58, 32.0, 10.0, 0.20),
+]
 
 var _layout: PoolLayout
 var _surface_angle_deg: float = 0.0
 var _max_surface_deg: float = 0.0
+var _time: float = 0.0
 
 
 func setup(layout: PoolLayout, balance: Balance) -> void:
 	_layout = layout
 	_max_surface_deg = balance.get_float("tilt_visual_max_deg")
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_time += delta
 	queue_redraw()
 
 
@@ -52,12 +72,14 @@ func _draw() -> void:
 	# Soft drop shadow under the whole tank.
 	var shadow_path: PackedVector2Array = _tank_path(RIM_WIDTH + OUTLINE_WIDTH * 0.5, SHADOW_OFFSET)
 	draw_polyline(shadow_path, SHADOW, OUTLINE_WIDTH * 2.0, true)
-	# Water: one smooth vertical gradient under the (tilted) surface line.
+	# Water, light and life inside it.
 	_draw_water(surface_left, surface_right)
-	# Light scenery inside the water.
-	_draw_scenery(top_y)
-	# Foam line on the surface.
-	draw_line(Vector2(_layout.left_x, surface_left), Vector2(_layout.right_x, surface_right), FOAM, 5.0, true)
+	_draw_rays(top_y)
+	_draw_fish(top_y)
+	_draw_bubbles(top_y)
+	_draw_floor()
+	# The wavy surface with foam.
+	_draw_surface(surface_left, surface_right)
 	# Glass: pale rim, then the single dark outline outside it.
 	var rim_path: PackedVector2Array = _tank_path(RIM_WIDTH * 0.5, Vector2.ZERO)
 	draw_polyline(rim_path, GLASS_RIM, RIM_WIDTH, true)
@@ -70,7 +92,7 @@ func _draw() -> void:
 		draw_circle(end, RIM_WIDTH * 0.5, GLASS_RIM)
 	# A soft glass glint down the left wall.
 	var glint_x: float = _layout.left_x + 22.0
-	draw_line(Vector2(glint_x, top_y + 60.0), Vector2(glint_x, _layout.floor_y - CORNER_RADIUS - 40.0), Color(1, 1, 1, 0.22), 8.0, true)
+	draw_line(Vector2(glint_x, top_y + 60.0), Vector2(glint_x, _layout.floor_y - SAND_HEIGHT - 40.0), Color(1, 1, 1, 0.22), 8.0, true)
 
 
 ## The tank as an open U: down the left wall, round the bottom corners, across
@@ -94,48 +116,123 @@ func _tank_path(outset: float, shift: Vector2) -> PackedVector2Array:
 	return points
 
 
-## Fills the water body with a vertical gradient. The body is convex, and the
-## colour is linear in y, so per-vertex colours interpolate exactly.
-func _draw_water(surface_left: float, surface_right: float) -> void:
+## The two bottom corner arcs of the water body, right corner then left corner.
+func _bottom_arcs() -> PackedVector2Array:
 	var left: float = _layout.left_x
 	var right: float = _layout.right_x
 	var floor_y: float = _layout.floor_y
-	var radius: float = CORNER_RADIUS
-	var top_y: float = minf(surface_left, surface_right)
 	var points: PackedVector2Array = PackedVector2Array()
-	points.append(Vector2(left, surface_left))
-	points.append(Vector2(right, surface_right))
 	for step: int in range(ARC_STEPS + 1):
 		var angle: float = (PI * 0.5) * float(step) / ARC_STEPS
-		points.append(Vector2(right - radius, floor_y - radius) + Vector2(cos(angle), sin(angle)) * radius)
+		points.append(Vector2(right - CORNER_RADIUS, floor_y - CORNER_RADIUS) + Vector2(cos(angle), sin(angle)) * CORNER_RADIUS)
 	for step: int in range(ARC_STEPS + 1):
 		var angle: float = PI * 0.5 + (PI * 0.5) * float(step) / ARC_STEPS
-		points.append(Vector2(left + radius, floor_y - radius) + Vector2(cos(angle), sin(angle)) * radius)
-	var colours: PackedColorArray = PackedColorArray()
-	var span: float = maxf(floor_y - top_y, 1.0)
-	for point: Vector2 in points:
-		var t: float = clampf((point.y - top_y) / span, 0.0, 1.0)
-		colours.append(WATER_TOP.lerp(WATER_BOTTOM, t))
-	draw_polygon(points, colours)
+		points.append(Vector2(left + CORNER_RADIUS, floor_y - CORNER_RADIUS) + Vector2(cos(angle), sin(angle)) * CORNER_RADIUS)
+	return points
 
 
-## A few fixed bubbles and weeds so the tank is not a flat slab. Static, so
-## nothing here moves or costs per frame.
-func _draw_scenery(top_y: float) -> void:
+func _water_colour(y: float, top_y: float) -> Color:
+	var span: float = maxf(_layout.floor_y - top_y, 1.0)
+	var t: float = clampf((y - top_y) / span, 0.0, 1.0)
+	if t < WATER_MID_AT:
+		return WATER_TOP.lerp(WATER_MID, t / WATER_MID_AT)
+	return WATER_MID.lerp(WATER_BOTTOM, (t - WATER_MID_AT) / (1.0 - WATER_MID_AT))
+
+
+## Fills the water body with a three-stop vertical gradient (light cyan, ocean
+## blue, deep blue) as two convex polygons with per-vertex colours.
+func _draw_water(surface_left: float, surface_right: float) -> void:
+	var left: float = _layout.left_x
+	var right: float = _layout.right_x
+	var top_y: float = minf(surface_left, surface_right)
+	var span: float = maxf(_layout.floor_y - top_y, 1.0)
+	var mid_y: float = maxf(top_y + span * WATER_MID_AT, maxf(surface_left, surface_right) + 1.0)
+	var upper: PackedVector2Array = PackedVector2Array([
+		Vector2(left, surface_left), Vector2(right, surface_right), Vector2(right, mid_y), Vector2(left, mid_y),
+	])
+	var upper_colours: PackedColorArray = PackedColorArray()
+	for point: Vector2 in upper:
+		upper_colours.append(_water_colour(point.y, top_y))
+	draw_polygon(upper, upper_colours)
+	var lower: PackedVector2Array = PackedVector2Array([Vector2(left, mid_y), Vector2(right, mid_y)])
+	lower.append_array(_bottom_arcs())
+	var lower_colours: PackedColorArray = PackedColorArray()
+	for point: Vector2 in lower:
+		lower_colours.append(_water_colour(point.y, top_y))
+	draw_polygon(lower, lower_colours)
+
+
+## Soft light rays slanting down from the surface, kept inside the walls.
+func _draw_rays(top_y: float) -> void:
 	var width: float = _layout.right_x - _layout.left_x
-	var height: float = _layout.floor_y - top_y
-	var bubbles: Array[Vector3] = [
-		Vector3(0.14, 0.30, 9.0), Vector3(0.18, 0.40, 6.0), Vector3(0.82, 0.22, 8.0),
-		Vector3(0.86, 0.52, 11.0), Vector3(0.50, 0.12, 6.0), Vector3(0.30, 0.66, 7.0),
-		Vector3(0.70, 0.78, 6.0),
-	]
-	for bubble: Vector3 in bubbles:
-		var centre: Vector2 = Vector2(_layout.left_x + width * bubble.x, top_y + height * bubble.y)
-		draw_circle(centre, bubble.z, BUBBLE)
-		draw_arc(centre, bubble.z, 0.0, TAU, 16, Color(1, 1, 1, 0.4), 2.0, true)
-	for weed_x: float in [0.08, 0.13, 0.90]:
-		var base: Vector2 = Vector2(_layout.left_x + width * weed_x, _layout.floor_y - 2.0)
-		var weed: PackedVector2Array = PackedVector2Array([
-			base, base + Vector2(10, -40), base + Vector2(-6, -80), base + Vector2(8, -120),
+	var depth: float = _layout.floor_y - top_y
+	for fraction: float in [0.12, 0.38, 0.66, 0.9]:
+		var x: float = _layout.left_x + width * fraction
+		var points: PackedVector2Array = PackedVector2Array([
+			Vector2(x, top_y), Vector2(x + width * 0.12, top_y),
+			Vector2(x + width * 0.12 + depth * 0.2, _layout.floor_y - SAND_HEIGHT), Vector2(x + depth * 0.2 - width * 0.06, _layout.floor_y - SAND_HEIGHT),
 		])
-		draw_polyline(weed, WEED, 8.0, true)
+		for index: int in range(points.size()):
+			points[index].x = clampf(points[index].x, _layout.left_x, _layout.right_x)
+		draw_colored_polygon(points, Color(1.0, 1.0, 1.0, 0.07))
+
+
+## A few faint fish silhouettes, drifting slowly.
+func _draw_fish(top_y: float) -> void:
+	var width: float = _layout.right_x - _layout.left_x
+	var depth: float = _layout.floor_y - top_y
+	var colour: Color = Color(0.03, 0.17, 0.42, 0.14)
+	var drift: float = sin(_time * 0.3) * 18.0
+	UiDecor.fish(self, Vector2(_layout.left_x + width * 0.78 + drift, top_y + depth * 0.46), 64.0, colour)
+	UiDecor.fish(self, Vector2(_layout.left_x + width * 0.24 - drift, top_y + depth * 0.68), 48.0, colour)
+	UiDecor.fish(self, Vector2(_layout.left_x + width * 0.6 + drift, top_y + depth * 0.2), 36.0, colour)
+
+
+## Bubbles that rise from the floor to the surface and start again.
+func _draw_bubbles(top_y: float) -> void:
+	var width: float = _layout.right_x - _layout.left_x
+	var travel: float = maxf(_layout.floor_y - SAND_HEIGHT - top_y - 24.0, 1.0)
+	for bubble: Vector4 in BUBBLES:
+		var progress: float = fposmod(bubble.w * travel + _time * bubble.y, travel)
+		var y: float = _layout.floor_y - SAND_HEIGHT - progress
+		var x: float = _layout.left_x + width * bubble.x + sin(progress * 0.03 + bubble.w * 6.0) * 8.0
+		draw_circle(Vector2(x, y), bubble.z, BUBBLE)
+		draw_arc(Vector2(x, y), bubble.z, 0.0, TAU, 16, Color(1, 1, 1, 0.5), 2.0, true)
+		draw_circle(Vector2(x - bubble.z * 0.35, y - bubble.z * 0.35), bubble.z * 0.22, Color(1, 1, 1, 0.7))
+
+
+## The sandy floor inside the tank with coral, seaweed and a starfish at the
+## corners (kept to the sides so the creatures stay readable).
+func _draw_floor() -> void:
+	var left: float = _layout.left_x
+	var right: float = _layout.right_x
+	var sand_top: float = _layout.floor_y - SAND_HEIGHT
+	var points: PackedVector2Array = UiDecor.wave_points(left, right, sand_top, 5.0, 170.0, 0.3)
+	var crest: PackedVector2Array = points.duplicate()
+	points.append_array(_bottom_arcs())
+	draw_colored_polygon(points, UiTokens.SAND)
+	draw_polyline(crest, Color(1.0, 1.0, 1.0, 0.55), 4.0, true)
+	var width: float = right - left
+	UiDecor.seaweed(self, Vector2(left + width * 0.05, sand_top + 8.0), 96.0, UiTokens.SEAWEED, _time * 0.8)
+	UiDecor.coral(self, Vector2(left + width * 0.12, sand_top + 10.0), 58.0, UiTokens.CORAL_PINK)
+	UiDecor.coral(self, Vector2(right - width * 0.1, sand_top + 10.0), 66.0, UiTokens.CORAL_PURPLE)
+	UiDecor.seaweed(self, Vector2(right - width * 0.04, sand_top + 8.0), 108.0, UiTokens.SEAWEED, _time * 0.8 + 1.4)
+	UiDecor.starfish(self, Vector2(left + width * 0.3, sand_top + 24.0), 13.0, UiTokens.STARFISH)
+
+
+## The water surface: a wavy foam line along the (tilted) surface, with a
+## second softer line below it.
+func _draw_surface(surface_left: float, surface_right: float) -> void:
+	var left: float = _layout.left_x
+	var right: float = _layout.right_x
+	var phase: float = _time * 1.2
+	for line: int in range(2):
+		var points: PackedVector2Array = PackedVector2Array()
+		var x: float = left
+		while x < right + 12.0:
+			var clamped: float = minf(x, right)
+			var t: float = (clamped - left) / maxf(right - left, 1.0)
+			var base_y: float = lerpf(surface_left, surface_right, t) + float(line) * 18.0
+			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * WAVE_AMPLITUDE))
+			x += 14.0
+		draw_polyline(points, FOAM if line == 0 else Color(1, 1, 1, 0.35), 6.0 if line == 0 else 4.0, true)

@@ -13,14 +13,14 @@ const ACTION_TILT_RIGHT: String = "tilt_right"
 ## Preview scale: pixels per pool unit (about half the pool scale), capped so
 ## a puffer fits the Next slot. Sizes 1 to 5 keep their relative size.
 const PREVIEW_PX_PER_UNIT: float = 8.0
-## The porthole is 112 px wide, so a creature keeps a radius of 40 to 44 px
+## The porthole is 150 px wide, so a creature keeps a radius of 40 to 48 px
 ## (80 px or more across) and stays readable; size order stays visible in the art.
 const PREVIEW_MIN_RADIUS: float = 40.0
-const PREVIEW_MAX_RADIUS: float = 44.0
+const PREVIEW_MAX_RADIUS: float = 48.0
 
-@onready var _score_label: Label = %ScoreLabel
+@onready var _score_label: ScoreDisplay = %ScoreLabel
 @onready var _best_label: Label = %BestLabel
-@onready var _next_view: CreatureView = %NextView
+@onready var _next_view: CreaturePreview = %NextView
 @onready var _pause_button: Button = %PauseButton
 @onready var _tilt_left_button: Button = %TiltLeftButton
 @onready var _tilt_right_button: Button = %TiltRightButton
@@ -43,10 +43,7 @@ func _ready() -> void:
 
 
 func on_score_changed(score: int, best: int) -> void:
-	var changed: bool = _score_label.text != UiFormat.score(score)
-	_score_label.text = UiFormat.score(score)
-	if changed and is_visible_in_tree():
-		UiMotion.bump(_score_label)
+	_score_label.show_score(score)
 	_best_label.text = UiFormat.score(best)
 
 

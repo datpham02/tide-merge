@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-111 UI art: gamepad (Controls section). 128x128, transparent. Original, hand-authored SVG (UI Designer). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 36 36 H 92 C 108 36 118 52 118 74 C 118 92 106 100 96 92 L 86 82 H 42 L 32 92 C 22 100 10 92 10 74 C 10 52 20 36 36 36 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 38 50 V 70 M 28 60 H 48" stroke="#FFF3D6" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="86" cy="52" r="6" fill="#FFF3D6"/><circle cx="100" cy="66" r="6" fill="#FFF3D6"/>
+</svg>

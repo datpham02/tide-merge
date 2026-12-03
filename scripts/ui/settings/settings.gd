@@ -1,62 +1,44 @@
 class_name SettingsScreen
 extends UiScreen
-## Settings (m1-design.md section 10): Sound, Music, Haptics, Tilt control
-## (Motion / Buttons), Reset best score with a confirm step, and the M1
-## developer section (Twist variant, Export playtest log, Show physics debug).
-## Reads and writes a `SettingsStore` (the shared one in the game) and saves
-## after every change. Reset best score and Export log are requests: the core
-## has no `GameEvents` request for them, so `UiRoot` forwards them.
-## Back returns to Pause.
+## Settings (m1-design.md section 10): Audio (Sound, Music), Controls (Haptics,
+## Tilt control as a Motion / Buttons segmented control, Reset best score with a
+## confirm step) and the M1 developer section (Twist variant segmented control,
+## Export playtest log, Show physics debug). Reads and writes a `SettingsStore`
+## (the shared one in the game) and saves after every change. Reset best score
+## and Export log are requests: the core has no `GameEvents` request for them,
+## so `UiRoot` forwards them. Back returns to Pause. The content scrolls when it
+## is taller than the panel.
 
 signal back_pressed
 signal reset_best_requested
 signal export_log_requested
 
-@onready var _sound: SettingToggle = %SoundToggle
-@onready var _music: SettingToggle = %MusicToggle
-@onready var _haptics: SettingToggle = %HapticsToggle
-@onready var _tilt_motion: Button = %TiltMotionButton
-@onready var _tilt_buttons: Button = %TiltButtonsButton
+@onready var _sound: ToggleSwitch = %SoundToggle
+@onready var _music: ToggleSwitch = %MusicToggle
+@onready var _haptics: ToggleSwitch = %HapticsToggle
+@onready var _tilt_control: SegmentedControl = %TiltControl
 @onready var _reset_button: Button = %ResetBestButton
 @onready var _confirm_box: Control = %ConfirmBox
 @onready var _confirm_cancel: Button = %ConfirmCancelButton
 @onready var _confirm_reset: Button = %ConfirmResetButton
-@onready var _variant_none: Button = %VariantNoneButton
-@onready var _variant_tilt: Button = %VariantTiltButton
-@onready var _variant_tide: Button = %VariantTideButton
-@onready var _variant_both: Button = %VariantBothButton
+@onready var _variant_control: SegmentedControl = %VariantControl
 @onready var _export_button: Button = %ExportLogButton
-@onready var _debug_toggle: SettingToggle = %DebugPhysicsToggle
+@onready var _debug_toggle: ToggleSwitch = %DebugPhysicsToggle
 @onready var _status_label: Label = %StatusLabel
 @onready var _back_button: Button = %BackButton
 @onready var _scroll: ScrollContainer = %Scroll
 
 var _store: SettingsStore
 var _loading: bool = false
-var _variant_buttons: Dictionary = {}
 
 
 func _ready() -> void:
-	_variant_buttons = {
-		SettingsStore.VARIANT_NONE: _variant_none,
-		SettingsStore.VARIANT_TILT: _variant_tilt,
-		SettingsStore.VARIANT_TIDE: _variant_tide,
-		SettingsStore.VARIANT_BOTH: _variant_both,
-	}
-	var tilt_group: ButtonGroup = ButtonGroup.new()
-	_tilt_motion.button_group = tilt_group
-	_tilt_buttons.button_group = tilt_group
-	var variant_group: ButtonGroup = ButtonGroup.new()
-	for variant: String in _variant_buttons.keys():
-		var button: Button = _variant_buttons[variant]
-		button.button_group = variant_group
-		button.toggled.connect(_on_variant_toggled.bind(variant))
+	_variant_control.selection_changed.connect(func(id: String) -> void: _change(func() -> void: _store.set_variant(id)))
+	_tilt_control.selection_changed.connect(func(id: String) -> void: _change(func() -> void: _store.set_tilt_control(id)))
 	_sound.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_sound(on)))
 	_music.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_music(on)))
 	_haptics.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_haptics(on)))
 	_debug_toggle.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_debug_physics(on)))
-	_tilt_motion.toggled.connect(_on_tilt_toggled.bind(SettingsStore.TILT_MOTION))
-	_tilt_buttons.toggled.connect(_on_tilt_toggled.bind(SettingsStore.TILT_BUTTONS))
 	_reset_button.pressed.connect(_on_reset_pressed)
 	_confirm_cancel.pressed.connect(_hide_confirm)
 	_confirm_reset.pressed.connect(_on_reset_confirmed)
@@ -83,11 +65,8 @@ func refresh() -> void:
 	_music.set_value(_store.music)
 	_haptics.set_value(_store.haptics)
 	_debug_toggle.set_value(_store.debug_physics)
-	_tilt_motion.set_pressed_no_signal(_store.tilt_control == SettingsStore.TILT_MOTION)
-	_tilt_buttons.set_pressed_no_signal(_store.tilt_control == SettingsStore.TILT_BUTTONS)
-	for variant: String in _variant_buttons.keys():
-		var button: Button = _variant_buttons[variant]
-		button.set_pressed_no_signal(variant == _store.variant)
+	_tilt_control.select(_store.tilt_control)
+	_variant_control.select(_store.variant)
 	_loading = false
 
 
@@ -117,16 +96,6 @@ func _change(apply: Callable) -> void:
 		return
 	apply.call()
 	_store.save()
-
-
-func _on_tilt_toggled(on: bool, value: String) -> void:
-	if on:
-		_change(func() -> void: _store.set_tilt_control(value))
-
-
-func _on_variant_toggled(on: bool, variant: String) -> void:
-	if on:
-		_change(func() -> void: _store.set_variant(variant))
 
 
 func _on_reset_pressed() -> void:

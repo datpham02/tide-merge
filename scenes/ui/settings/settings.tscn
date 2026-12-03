@@ -1,15 +1,24 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/settings/settings.gd" id="1_settings"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/ui/setting_toggle.gd" id="3_toggle"]
-[ext_resource type="Texture2D" path="res://assets/icons/sound_on.svg" id="4_sound_on"]
-[ext_resource type="Texture2D" path="res://assets/icons/sound_off.svg" id="5_sound_off"]
-[ext_resource type="Texture2D" path="res://assets/icons/music_on.svg" id="6_music_on"]
-[ext_resource type="Texture2D" path="res://assets/icons/music_off.svg" id="7_music_off"]
-[ext_resource type="Texture2D" path="res://assets/icons/haptics_on.svg" id="8_haptics_on"]
-[ext_resource type="Texture2D" path="res://assets/icons/haptics_off.svg" id="9_haptics_off"]
-[ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="10_close"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/modal_panel.tscn" id="3_modal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/primary_button.tscn" id="4_primary"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/secondary_button.tscn" id="5_secondary"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/toggle_switch.tscn" id="6_toggle"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/segmented_control.tscn" id="7_segmented"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/section_header.tscn" id="8_header"]
+[ext_resource type="Texture2D" path="res://assets/icons/sound_on.svg" id="9_sound_on"]
+[ext_resource type="Texture2D" path="res://assets/icons/sound_off.svg" id="10_sound_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/music_on.svg" id="11_music_on"]
+[ext_resource type="Texture2D" path="res://assets/icons/music_off.svg" id="12_music_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/haptics_on.svg" id="13_haptics_on"]
+[ext_resource type="Texture2D" path="res://assets/icons/haptics_off.svg" id="14_haptics_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="15_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/gamepad.svg" id="16_gamepad"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/code.svg" id="17_code"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/info.svg" id="18_info"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/trophy.svg" id="19_trophy"]
 
 [node name="Settings" type="Control"]
 visible = false
@@ -22,14 +31,14 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_settings")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.984314, 0.937255, 0.835294, 1)
+color = Color(0.03, 0.14, 0.34, 0.5)
 
 [node name="Safe" type="MarginContainer" parent="."]
 unique_name_in_owner = true
@@ -45,210 +54,162 @@ theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 32
 
-[node name="Layout" type="VBoxContainer" parent="Safe"]
+[node name="Panel" parent="Safe" instance=ExtResource("3_modal")]
 layout_mode = 2
-theme_override_constants/separation = 16
+size_flags_vertical = 3
+title = "Settings"
+fill_height = true
 
-[node name="Title" type="Label" parent="Safe/Layout"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 80
-text = "Settings"
-horizontal_alignment = 1
-
-[node name="Scroll" type="ScrollContainer" parent="Safe/Layout"]
+[node name="Scroll" type="ScrollContainer" parent="Safe/Panel/Card/Margin/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Content" type="VBoxContainer" parent="Safe/Layout/Scroll"]
+[node name="Content" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
-[node name="SoundToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="AudioHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("8_header")]
 layout_mode = 2
-text = "Sound: On"
-icon = ExtResource("4_sound_on")
-script = ExtResource("3_toggle")
+text = "Audio"
+icon = ExtResource("9_sound_on")
+
+[node name="SoundToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("6_toggle")]
+unique_name_in_owner = true
+layout_mode = 2
+icon = ExtResource("9_sound_on")
 label_text = "Sound"
-icon_on = ExtResource("4_sound_on")
-icon_off = ExtResource("5_sound_off")
+icon_on = ExtResource("9_sound_on")
+icon_off = ExtResource("10_sound_off")
 
-[node name="MusicToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
+[node name="MusicToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("6_toggle")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
-text = "Music: On"
-icon = ExtResource("6_music_on")
-script = ExtResource("3_toggle")
+icon = ExtResource("11_music_on")
 label_text = "Music"
-icon_on = ExtResource("6_music_on")
-icon_off = ExtResource("7_music_off")
+icon_on = ExtResource("11_music_on")
+icon_off = ExtResource("12_music_off")
 
-[node name="HapticsToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="ControlsHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("8_header")]
 layout_mode = 2
-text = "Haptics: On"
-icon = ExtResource("8_haptics_on")
-script = ExtResource("3_toggle")
+text = "Controls"
+icon = ExtResource("16_gamepad")
+
+[node name="HapticsToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("6_toggle")]
+unique_name_in_owner = true
+layout_mode = 2
+icon = ExtResource("13_haptics_on")
 label_text = "Haptics"
-icon_on = ExtResource("8_haptics_on")
-icon_off = ExtResource("9_haptics_off")
+icon_on = ExtResource("13_haptics_on")
+icon_off = ExtResource("14_haptics_off")
 
-[node name="TiltHeading" type="Label" parent="Safe/Layout/Scroll/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
-text = "Tilt control"
-
-[node name="TiltRow" type="HBoxContainer" parent="Safe/Layout/Scroll/Content"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="TiltMotionButton" type="Button" parent="Safe/Layout/Scroll/Content/TiltRow"]
+[node name="TiltControl" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("7_segmented")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+layout_mode = 2
+option_ids = PackedStringArray("motion", "buttons")
+option_labels = PackedStringArray("Motion", "Buttons")
+
+[node name="TiltInfo" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="InfoIcon" type="TextureRect" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/TiltInfo"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("18_info")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TiltNote" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/TiltInfo"]
 layout_mode = 2
 size_flags_horizontal = 3
-toggle_mode = true
-text = "Motion"
-
-[node name="TiltButtonsButton" type="Button" parent="Safe/Layout/Scroll/Content/TiltRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "Buttons"
-
-[node name="TiltNote" type="Label" parent="Safe/Layout/Scroll/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"CaptionLabel"
 text = "Applies to the Tilt twist. Changing it starts a new game."
 autowrap_mode = 3
 
-[node name="ResetBestButton" type="Button" parent="Safe/Layout/Scroll/Content"]
+[node name="ResetBestButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 text = "Reset best score"
+icon = ExtResource("19_trophy")
 
-[node name="ConfirmBox" type="VBoxContainer" parent="Safe/Layout/Scroll/Content"]
+[node name="ConfirmBox" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ConfirmLabel" type="Label" parent="Safe/Layout/Scroll/Content/ConfirmBox"]
+[node name="ConfirmLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ConfirmBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
 text = "Reset your best score to 0?"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ConfirmRow" type="HBoxContainer" parent="Safe/Layout/Scroll/Content/ConfirmBox"]
+[node name="ConfirmRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ConfirmBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
-[node name="ConfirmCancelButton" type="Button" parent="Safe/Layout/Scroll/Content/ConfirmBox/ConfirmRow"]
+[node name="ConfirmCancelButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ConfirmBox/ConfirmRow" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancel"
 
-[node name="ConfirmResetButton" type="Button" parent="Safe/Layout/Scroll/Content/ConfirmBox/ConfirmRow"]
+[node name="ConfirmResetButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ConfirmBox/ConfirmRow" instance=ExtResource("4_primary")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"PrimaryButton"
-theme_override_font_sizes/font_size = 40
 text = "Reset"
 
-[node name="DevHeading" type="Label" parent="Safe/Layout/Scroll/Content"]
+[node name="DevHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("8_header")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
-text = "DEVELOPER (M1 PLAYTEST)"
+text = "Developer"
+icon = ExtResource("17_code")
 
-[node name="VariantHeading" type="Label" parent="Safe/Layout/Scroll/Content"]
+[node name="VariantHeading" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_type_variation = &"CaptionLabel"
 text = "Twist variant"
 
-[node name="VariantGrid" type="GridContainer" parent="Safe/Layout/Scroll/Content"]
-layout_mode = 2
-theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 20
-columns = 2
-
-[node name="VariantNoneButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
+[node name="VariantControl" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("7_segmented")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "None"
+option_ids = PackedStringArray("none", "tilt", "tide", "both")
+option_labels = PackedStringArray("None", "Tilt", "Tide", "Both")
 
-[node name="VariantTiltButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="VariantNote" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
 layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "Tilt"
-
-[node name="VariantTideButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "Tide"
-
-[node name="VariantBothButton" type="Button" parent="Safe/Layout/Scroll/Content/VariantGrid"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-text = "Both"
-
-[node name="VariantNote" type="Label" parent="Safe/Layout/Scroll/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"CaptionLabel"
 text = "Changing the variant starts a new game."
 autowrap_mode = 3
 
-[node name="ExportLogButton" type="Button" parent="Safe/Layout/Scroll/Content"]
+[node name="ExportLogButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 text = "Export playtest log"
 
-[node name="DebugPhysicsToggle" type="Button" parent="Safe/Layout/Scroll/Content"]
+[node name="DebugPhysicsToggle" parent="Safe/Panel/Card/Margin/Body/Scroll/Content" instance=ExtResource("6_toggle")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
-text = "Show physics debug: Off"
-script = ExtResource("3_toggle")
 label_text = "Show physics debug"
 
-[node name="StatusLabel" type="Label" parent="Safe/Layout/Scroll/Content"]
+[node name="StatusLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"CaptionLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BackButton" type="Button" parent="Safe/Layout"]
+[node name="BackButton" parent="Safe/Panel/Card/Margin/Body" instance=ExtResource("4_primary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Back"
-icon = ExtResource("10_close")
+icon = ExtResource("15_close")
+
+[editable path="Safe/Panel"]

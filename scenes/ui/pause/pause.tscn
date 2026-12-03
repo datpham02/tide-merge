@@ -1,11 +1,14 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pause/pause.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="3_play"]
-[ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="4_restart"]
-[ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="5_settings"]
-[ext_resource type="Texture2D" path="res://assets/icons/recalibrate.svg" id="6_recal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/modal_panel.tscn" id="3_modal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/primary_button.tscn" id="4_primary"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/secondary_button.tscn" id="5_secondary"]
+[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="6_play"]
+[ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="7_restart"]
+[ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="8_settings"]
+[ext_resource type="Texture2D" path="res://assets/icons/recalibrate.svg" id="9_recal"]
 
 [node name="Pause" type="Control"]
 visible = false
@@ -25,7 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.168627, 0.176471, 0.258824, 0.62)
+color = Color(0.03, 0.14, 0.34, 0.5)
 
 [node name="Safe" type="MarginContainer" parent="."]
 unique_name_in_owner = true
@@ -46,49 +49,37 @@ layout_mode = 2
 mouse_filter = 2
 alignment = 2
 
-[node name="Card" type="PanelContainer" parent="Safe/Layout"]
+[node name="Panel" parent="Safe/Layout" instance=ExtResource("3_modal")]
 layout_mode = 2
+title = "Paused"
 
-[node name="Buttons" type="VBoxContainer" parent="Safe/Layout/Card"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="Title" type="Label" parent="Safe/Layout/Card/Buttons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 88
-text = "Paused"
-horizontal_alignment = 1
-
-[node name="ResumeButton" type="Button" parent="Safe/Layout/Card/Buttons"]
+[node name="ResumeButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("4_primary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
 text = "Resume"
-icon = ExtResource("3_play")
+icon = ExtResource("6_play")
 
-[node name="RestartButton" type="Button" parent="Safe/Layout/Card/Buttons"]
+[node name="RestartButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 text = "Restart"
-icon = ExtResource("4_restart")
+icon = ExtResource("7_restart")
 
-[node name="SettingsButton" type="Button" parent="Safe/Layout/Card/Buttons"]
+[node name="SettingsButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 text = "Settings"
-icon = ExtResource("5_settings")
+icon = ExtResource("8_settings")
 
-[node name="RecalibrateButton" type="Button" parent="Safe/Layout/Card/Buttons"]
+[node name="RecalibrateButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
 layout_mode = 2
 text = "Recalibrate tilt"
-icon = ExtResource("6_recal")
+icon = ExtResource("9_recal")
 
 [node name="BottomGap" type="Control" parent="Safe/Layout"]
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 mouse_filter = 2
+
+[editable path="Safe/Layout/Panel"]

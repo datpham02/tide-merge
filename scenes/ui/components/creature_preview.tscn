@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/creature_preview.gd" id="1_preview"]
+
+[node name="CreaturePreview" type="Control"]
+custom_minimum_size = Vector2(150, 150)
+mouse_filter = 2
+script = ExtResource("1_preview")
