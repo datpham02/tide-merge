@@ -60,18 +60,27 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 
-[node name="BestBox" type="VBoxContainer" parent="Safe/Layout/TopBar/BestPanel"]
+[node name="BestMargin" type="MarginContainer" parent="Safe/Layout/TopBar/BestPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -6
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
 
-[node name="BestRow" type="HBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestBox"]
+[node name="BestBox" type="VBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
-[node name="BestIcon" type="TextureRect" parent="Safe/Layout/TopBar/BestPanel/BestBox/BestRow"]
-custom_minimum_size = Vector2(34, 34)
+[node name="BestRow" type="HBoxContainer" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BestIcon" type="TextureRect" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox/BestRow"]
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -79,16 +88,18 @@ texture = ExtResource("7_best")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BestCaption" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestBox/BestRow"]
+[node name="BestCaption" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox/BestRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "BEST"
+vertical_alignment = 1
 
-[node name="BestLabel" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestBox"]
+[node name="BestLabel" type="Label" parent="Safe/Layout/TopBar/BestPanel/BestMargin/BestBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "0"
+horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Safe/Layout/TopBar"]
 layout_mode = 2
