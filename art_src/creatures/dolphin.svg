@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: dolphin (size 8 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Long-bodied species (style sheet s2): the body spans the collider along its long axis (beak tip
+  to tail stalk, tilted about 12 deg); the empty space above and below is wanted.
+  Body: slim arched body, one closed cubic path with collinear handles at every node: the back
+  rises from the tail stalk (104,284) in one arch to a crest at (290,164) over the head, the
+  head front is rounded (386,236), the chin (356,306) runs into a gently convex belly down to the
+  stalk (cap x 84-104, y 284-326, 42 tall).
+  Long-axis reach (outline outer edge): beak tip 205 (the nose; feature, within 221), head front
+  at the beak root 138, tail stalk 188 (94 %); flukes to 217.
+  Body height: 142 at the head (71 % of r, path 164-306, sized so the standard eye pair fits),
+  107 at mid-body (x 168, 54 %), 42 at the stalk; crest 100 (50 %), belly 85 (43 %).
+  Signature parts: long narrow beak (behind the head: root 16-20 units inside the head so its
+  outline is hidden, the beak emerges from the unbroken head outline; 48 path units thick at the
+  root tapering to the tip), falcate dorsal fin (behind), two fluke lobes as one merged shape
+  (behind), pectoral fin hanging below the belly (behind: root 20 units inside the body, only
+  the tip emerges under the belly outline), mouth line inside the beak (in front); lighter belly.
+  Three tones: base #86C5F0, highlight #BCDFF7 (gloss + belly, clipped), shadow #6B9EC0 (bottom
+  band, clipped). Eyes at (238,234) / (330,234): left ring 4.5 units inside the sloping back,
+  right ring 4 inside the head front, 7 under the crest; gloss (168,240) 7 units clear of the
+  left ring and 6 inside the back; belly top 294 is 16 below the rings; mouth (392-420, y 284-287)
+  stays >= 3 inside the beak outline.
+  Overhang: nothing beyond radius 221 (outline included). Max here: 217 (lower fluke lobe);
+  upper lobe 207, beak 205, pectoral 154, dorsal apex 154.
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="dolphin_body_clip">
+      <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Behind the body: beak, falcate dorsal fin, flukes (two lobes as one merged shape), pectoral fin -->
+  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
+       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
+       creature, beak and flukes included, lies inside the rim inner edge (r 192). Coordinates below are creature
+       units; final = 0.85 x. Max reach 219 (lower fluke lobe, as measured in the v5.1 review; the v5.1 header says
+       217) gives 186.2, gap to the rim 5.8 (rule: at least 2). Long axis: beak tip 205 gives 174.3, flukes 219 give
+       186.2, so the creature spans 90 % of the bubble diameter. Outline 16 gives 13.6. bubble_back, bubble_front
+       and collider are not scaled. -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <g id="bubble_back">
+    <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+  </g>
+
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round">
+    <path d="M 366 258 Q 426 256 450 292 Q 420 314 362 290 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 226 214 Q 256 100 326 128 Q 296 150 290 190 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
+      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
+      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
+    </g>
+    <g fill="#86C5F0">
+      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
+      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
+    </g>
+    <path d="M 262 292 Q 248 366 280 392 Q 318 366 322 296 Z" fill="#86C5F0" stroke="#2B2D42" stroke-width="16"/>
+  </g>
+
+  <!-- Body: base fill, belly + shadow clipped to the body, gloss, outline last -->
+  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="#86C5F0"/>
+    <g clip-path="url(#dolphin_body_clip)">
+      <ellipse cx="300" cy="330" rx="140" ry="36" fill="#BCDFF7"/>
+      <ellipse cx="240" cy="330" rx="180" ry="22" fill="#6B9EC0"/>
+    </g>
+    <ellipse cx="168" cy="240" rx="24" ry="10" fill="#BCDFF7" transform="rotate(-35 168 240)"/>
+    <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 314, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+
+  <!-- In front: mouth line inside the beak -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 392 284 q 14 6 28 3" fill="none" stroke-width="8"/>
+  </g>
+
+  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
+       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
+       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+    <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+    <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights), on the head under the crest -->
+  <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <circle cx="238" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="330" cy="234" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="244" cy="238" r="20" fill="#2B2D42"/>
+    <circle cx="336" cy="238" r="20" fill="#2B2D42"/>
+    <circle cx="236" cy="230" r="8" fill="#FFFFFF"/>
+    <circle cx="328" cy="230" r="8" fill="#FFFFFF"/>
+    <circle cx="251" cy="245" r="4" fill="#FFFFFF"/>
+    <circle cx="343" cy="245" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 206 240 q 32 -26 64 0"/>
+    <path d="M 298 240 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

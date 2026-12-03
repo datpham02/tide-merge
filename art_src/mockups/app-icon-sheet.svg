@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — app icon review sheet (SOU-109): the two offered subjects (whale = recommended, shrimp =
+  alternative) each shown under the three common launcher masks (circle, rounded square, squircle-ish
+  rounded square) at 432 px adaptive size, plus the 512 legacy icon. The dashed ring is the 66 % safe
+  zone (r 142.6). Creature symbols are verbatim copies of art_src/creatures/{whale,shrimp}.svg
+  (eyes_open only), scaled 0.6 (adaptive) and 0.72 (legacy) as in art_src/icons/app_icon_*.svg.
+  Provenance: original, hand-authored SVG. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1560" height="1180" viewBox="0 0 1560 1180" font-family="sans-serif">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/><stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+    <clipPath id="whale_body_clip">
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z"/>
+    </clipPath>
+    <clipPath id="mask_circle"><circle cx="216" cy="216" r="216"/></clipPath>
+    <clipPath id="mask_rounded"><rect width="432" height="432" rx="80"/></clipPath>
+    <clipPath id="mask_squircle"><rect width="432" height="432" rx="140"/></clipPath>
+    <clipPath id="mask_legacy"><rect width="512" height="512" rx="96"/></clipPath>
+
+    <symbol id="bg" viewBox="0 0 432 432">
+      <rect width="432" height="432" fill="url(#water)"/>
+      <rect x="0" y="86" width="432" height="18" rx="9" fill="#FFFFFF" opacity="0.35"/>
+      <g fill="#FFFFFF" opacity="0.35"><circle cx="116" cy="300" r="12"/><circle cx="138" cy="262" r="8"/><circle cx="318" cy="150" r="10"/></g>
+    </symbol>
+
+    <symbol id="whale" viewBox="0 0 512 512">
+      <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"><ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/><ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/></g>
+      <g fill="#6577D8"><ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/><ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/></g>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="#6577D8"/>
+      <g clip-path="url(#whale_body_clip)">
+        <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/><ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
+        <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      <g stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/><circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke-width="8"/><circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke-width="8"/>
+        <path d="M 168 324 C 200 300, 250 330, 252 356 C 230 372, 186 368, 168 324 Z" fill="#6577D8" stroke-width="16"/>
+        <path d="M 300 290 q 60 36 116 -4" fill="none" stroke-width="8"/>
+      </g>
+      <g>
+        <circle cx="286" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="378" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="292" cy="214" r="20" fill="#2B2D42"/><circle cx="384" cy="214" r="20" fill="#2B2D42"/>
+        <circle cx="284" cy="206" r="8" fill="#FFFFFF"/><circle cx="376" cy="206" r="8" fill="#FFFFFF"/>
+        <circle cx="299" cy="221" r="4" fill="#FFFFFF"/><circle cx="391" cy="221" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <symbol id="shrimp" viewBox="0 0 512 512">
+      <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"><ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/><ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/><ellipse cx="362" cy="368" rx="40" ry="20"/></g>
+      <g fill="#FF8A73"><ellipse cx="326" cy="408" rx="40" ry="20" transform="rotate(60 326 408)"/><ellipse cx="350" cy="396" rx="40" ry="20" transform="rotate(30 350 396)"/><ellipse cx="362" cy="368" rx="40" ry="20"/></g>
+      <g fill="none" stroke-linecap="round">
+        <path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#2B2D42" stroke-width="182"/><path d="M 234 152 A 104 104 0 1 0 283 357" stroke="#FF8A73" stroke-width="150"/>
+        <path d="M 297 410 A 160 160 0 0 1 98 284" stroke="#CC6E5C" stroke-width="28"/><path d="M 221 298 L 153 379" stroke="#CC6E5C" stroke-width="14"/><path d="M 204 275 L 106 311" stroke="#CC6E5C" stroke-width="14"/>
+        <path d="M 128 260 A 128 128 0 0 1 139 204" stroke="#FFBFB2" stroke-width="36"/>
+      </g>
+      <g fill="none" stroke="#2B2D42" stroke-linecap="round"><path d="M 222 80 q -40 -20 -84 6" stroke-width="12"/><path d="M 240 76 q -16 -30 -60 -18" stroke-width="12"/><path d="M 234 196 q 12 10 24 0" stroke-width="8"/></g>
+      <g>
+        <circle cx="190" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/><circle cx="282" cy="150" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+        <circle cx="196" cy="154" r="20" fill="#2B2D42"/><circle cx="288" cy="154" r="20" fill="#2B2D42"/>
+        <circle cx="188" cy="146" r="8" fill="#FFFFFF"/><circle cx="280" cy="146" r="8" fill="#FFFFFF"/>
+        <circle cx="203" cy="161" r="4" fill="#FFFFFF"/><circle cx="295" cy="161" r="4" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+
+    <g id="safe"><circle cx="216" cy="216" r="142.6" fill="none" stroke="#FF00FF" stroke-width="3" stroke-dasharray="10 8"/></g>
+  </defs>
+
+  <rect width="1560" height="1180" fill="#FBEFD5"/>
+  <text x="780" y="50" font-size="30" font-weight="bold" fill="#2B2D42" text-anchor="middle">App icon options — the Board picks: A whale (recommended) or B shrimp</text>
+  <text x="780" y="84" font-size="20" fill="#2B2D42" text-anchor="middle">adaptive 432 px under circle / rounded-square / squircle masks (magenta dashed = 66 % safe zone), then the 512 legacy icon</text>
+
+  <g font-size="24" font-weight="bold" fill="#2B2D42">
+    <text x="40" y="150">A — whale</text>
+    <text x="40" y="680">B — shrimp</text>
+  </g>
+
+  <!-- Row A: whale -->
+  <g transform="translate(40 170)">
+    <g clip-path="url(#mask_circle)"><use href="#bg" width="432" height="432"/><use href="#whale" x="62.4" y="62.4" width="307.2" height="307.2"/></g><use href="#safe"/>
+  </g>
+  <g transform="translate(512 170)">
+    <g clip-path="url(#mask_rounded)"><use href="#bg" width="432" height="432"/><use href="#whale" x="62.4" y="62.4" width="307.2" height="307.2"/></g><use href="#safe"/>
+  </g>
+  <g transform="translate(984 170)">
+    <g clip-path="url(#mask_squircle)"><use href="#bg" width="432" height="432"/><use href="#whale" x="62.4" y="62.4" width="307.2" height="307.2"/></g><use href="#safe"/>
+  </g>
+  <g transform="translate(1456 170) scale(0.17)">
+    <g clip-path="url(#mask_legacy)"><rect width="512" height="512" fill="url(#water)"/></g>
+    <use href="#whale" x="71.68" y="71.68" width="368.64" height="368.64"/>
+  </g>
+  <text x="1500" y="290" font-size="16" fill="#2B2D42" text-anchor="middle">legacy</text>
+
+  <!-- Row B: shrimp -->
+  <g transform="translate(40 700)">
+    <g clip-path="url(#mask_circle)"><use href="#bg" width="432" height="432"/><use href="#shrimp" x="62.4" y="62.4" width="307.2" height="307.2"/></g><use href="#safe"/>
+  </g>
+  <g transform="translate(512 700)">
+    <g clip-path="url(#mask_rounded)"><use href="#bg" width="432" height="432"/><use href="#shrimp" x="62.4" y="62.4" width="307.2" height="307.2"/></g><use href="#safe"/>
+  </g>
+  <g transform="translate(984 700)">
+    <g clip-path="url(#mask_squircle)"><use href="#bg" width="432" height="432"/><use href="#shrimp" x="62.4" y="62.4" width="307.2" height="307.2"/></g><use href="#safe"/>
+  </g>
+  <g transform="translate(1456 700) scale(0.17)">
+    <g clip-path="url(#mask_legacy)"><rect width="512" height="512" fill="url(#water)"/></g>
+    <use href="#shrimp" x="71.68" y="71.68" width="368.64" height="368.64"/>
+  </g>
+  <text x="1500" y="820" font-size="16" fill="#2B2D42" text-anchor="middle">legacy</text>
+
+  <text x="780" y="1160" font-size="18" fill="#2B2D42" text-anchor="middle">files: art_src/icons/app_icon_foreground.svg (whale), app_icon_foreground_alt_shrimp.svg, app_icon_background.svg, app_icon_legacy.svg (whale)</text>
+</svg>

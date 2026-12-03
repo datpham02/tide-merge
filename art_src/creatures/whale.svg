@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: whale (size 10 of 11), style v4 (director v3 fixes)
+  Tide Merge — creature: whale (size 10 of 11), style v5 (SOU-109: lower-right kink smoothed)
+  v5: at the lower-right node (386,386) the two handles are now collinear ((358,420) and (414,352),
+  both on the direction (28,-34)); before, the tangents differed by 14 deg. The node itself, the
+  collider rule and every other coordinate are unchanged (outline at that node: 192 from the centre).
   Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
   Body: big round blob that reaches the collider: nose outline at x 456 (r 200), bottom outline
   at y 454 (r 198), all four diagonals >= 181 (outline >= 189, i.e. >= 94 %); the top is kept at
@@ -17,12 +20,22 @@
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="whale_body_clip">
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z"/>
     </clipPath>
   </defs>
 
   <!-- Behind the body: tail fluke as one merged shape (outline pass, then fill pass) -->
-  <g id="details_back">
+  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
+       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
+       creature, fins and spout included, lies inside the rim inner edge (r 192). Coordinates below are creature
+       units; final = 0.85 x. Max reach 218 gives 185.3, gap to the rim 6.7 (rule: at least 2). Outline 16 gives 13.6.
+       bubble_back, bubble_front and collider are not scaled. -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <g id="bubble_back">
+    <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+  </g>
+
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
       <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)"/>
       <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)"/>
@@ -34,19 +47,19 @@
   </g>
 
   <!-- Body: base fill, belly + shadow + grooves clipped to the body, gloss, outline last -->
-  <g id="body">
-    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="#6577D8"/>
+  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="#6577D8"/>
     <g clip-path="url(#whale_body_clip)">
       <ellipse cx="300" cy="390" rx="175" ry="64" fill="#AAB4EA"/>
       <ellipse cx="270" cy="424" rx="200" ry="34" fill="#515FAD"/>
       <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="8" stroke-linecap="round"/>
     </g>
     <ellipse cx="198" cy="178" rx="60" ry="34" fill="#AAB4EA" transform="rotate(-30 198 178)"/>
-    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 362 424, 386 386 C 424 350, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 106, 300 100, 262 100 C 224 100, 170 106, 128 128 C 110 150, 96 200, 92 244 C 90 300, 100 350, 124 388 C 150 424, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
   <!-- In front: spout drops (4 units above the body outline, not touching each other), leaf flipper, smile -->
-  <g id="details" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
     <circle cx="294" cy="72" r="12" fill="#FFFFFF" stroke-width="8"/>
     <circle cx="322" cy="62" r="9" fill="#FFFFFF" stroke-width="8"/>
     <circle cx="268" cy="50" r="7" fill="#FFFFFF" stroke-width="8"/>
@@ -54,8 +67,17 @@
     <path d="M 300 290 q 60 36 116 -4" fill="none" stroke-width="8"/>
   </g>
 
+  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
+       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
+       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+    <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+    <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+  </g>
+
   <!-- Eyes open: standard geometry (two catch-lights), on the head (right) -->
-  <g id="eyes_open">
+  <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <circle cx="286" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
     <circle cx="378" cy="210" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
     <circle cx="292" cy="214" r="20" fill="#2B2D42"/>
@@ -67,7 +89,7 @@
   </g>
 
   <!-- Eyes closed -->
-  <g id="eyes_closed" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
     <path d="M 254 216 q 32 -26 64 0"/>
     <path d="M 346 216 q 32 -26 64 0"/>
   </g>

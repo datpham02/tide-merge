@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge — creature: plankton (size 1 of 11), style v5.1 (SOU-109, Board rule of 2026-12-03)
+  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
+  Round-bodied species (style sheet s2): >= 90 % reach in feature-free directions, taken from the
+  approved teardrop, not from a circle.
+  Body: teardrop taller than wide, one closed cubic path with collinear handles at every node:
+  round crown at (256,66), widest at y 230 (x 84-428), tapering to a narrower bottom at (256,420)
+  where the wavy tail hangs. Path 344 wide x 354 tall.
+  Outline reach: top 198, sides 180 (90 %), upper diagonals 195, lower diagonals 162 (the taper
+  toward the tail: feature side), bottom 172 with the tail to 216.
+  Three tones: base #9BE564, highlight #C8F1AA (gloss ellipse at 10 o'clock), shadow #7CB750
+  (bottom band, clipped to the body; outline drawn last).
+  Tail behind the body: outline stroke 24 under base stroke 10 (7 units of outline per side);
+  hair tips are 12-unit outline strokes (half weight), both starting 10 units under the outline.
+  Eyes at (210,220) / (302,220); gloss centre (178,150) is 7 units clear of the left eye ring.
+  Overhang: nothing beyond radius 221 (caps included). Max here: 218 (hair tips), tail cap 216.
+  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
+  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-109.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="plankton_body_clip">
+      <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Behind the body: wavy tail (outline stroke under base stroke), two hair tips -->
+  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
+       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
+       creature, tail and hair tips included, lies inside the rim inner edge (r 192). Coordinates below are creature
+       units; final = 0.85 x. Max reach 218 gives 185.3, gap to the rim 6.7 (rule: at least 2). Body top 198 gives
+       168.3 (84 %), sides 180 give 153.0 (77 %). Outline 16 gives 13.6. bubble_back, bubble_front and collider
+       are not scaled. -->
+  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <g id="bubble_back">
+    <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
+  </g>
+
+  <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#2B2D42" stroke-width="24"/>
+    <path d="M 256 412 q 34 10 0 24 q -34 12 0 24" stroke="#9BE564" stroke-width="10"/>
+    <path d="M 232 78 l -16 -30" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 280 78 l 16 -30" stroke="#2B2D42" stroke-width="12"/>
+  </g>
+
+  <!-- Body: base fill, shadow band clipped to the body, gloss, outline last -->
+  <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="#9BE564"/>
+    <g clip-path="url(#plankton_body_clip)">
+      <ellipse cx="256" cy="412" rx="170" ry="44" fill="#7CB750"/>
+    </g>
+    <ellipse cx="178" cy="150" rx="40" ry="24" fill="#C8F1AA" transform="rotate(-40 178 150)"/>
+    <path d="M 256 66 C 352 66, 428 140, 428 230 C 428 340, 316 420, 256 420 C 196 420, 84 340, 84 230 C 84 140, 160 66, 256 66 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+
+  <!-- In front: mouth -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke="#2B2D42" stroke-linecap="round">
+    <path d="M 244 288 q 12 10 24 0" stroke-width="8"/>
+  </g>
+
+  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
+       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
+       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
+    <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
+    <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
+  </g>
+
+  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <circle cx="210" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="302" cy="220" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="216" cy="224" r="20" fill="#2B2D42"/>
+    <circle cx="308" cy="224" r="20" fill="#2B2D42"/>
+    <circle cx="208" cy="216" r="8" fill="#FFFFFF"/>
+    <circle cx="300" cy="216" r="8" fill="#FFFFFF"/>
+    <circle cx="223" cy="231" r="4" fill="#FFFFFF"/>
+    <circle cx="315" cy="231" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Eyes closed -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
+    <path d="M 178 226 q 32 -26 64 0"/>
+    <path d="M 270 226 q 32 -26 64 0"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>
