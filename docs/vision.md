@@ -19,7 +19,7 @@ Drop sea creatures into a pool, merge two of a kind into the next size, and keep
 
 Every feature must serve at least one pillar. A feature that conflicts with a pillar is cut or redesigned.
 
-1. **One thumb, instantly readable.** Every action is a tap: tap where the creature should drop, and it drops there. The next creature is always shown, and a ring around the waiting creature shows how long the player has before it is swapped for another one. No drag, no hold, no aiming step. The whole state of the game is visible at a glance: the pile, the line, the next piece, the score. No hidden rules, no menus during play, no second hand.
+1. **One thumb, instantly readable.** Every drop is a single tap: tap where the creature should fall, and it drops there. No drag, no aiming step. The whole state of the game is visible at a glance: the pile, the line, the next piece, the time left on the waiting piece, the score. No hidden rules, no menus during play, no second hand.
 2. **Merges feel like a splash.** The merge is the reward. Every merge has squash-and-stretch, a particle burst, a sound and a score pop. Bigger merges are bigger events; the blue whale clears the pool and is the loudest moment in the game.
 3. **The water moves, the player answers.** The pool is not static: the water itself (a breathing limit line, a pool the player can tilt, or whichever twist survives the M1 playtest) changes the situation, and the player plans around that change instead of only around gravity. The twist must create decisions, not randomness.
 4. **Respect the session.** A game lasts two to five minutes and ends cleanly. The game never shows an ad the player did not ask for, never sells anything, and never punishes a player for not watching.
