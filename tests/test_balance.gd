@@ -35,7 +35,7 @@ func test_drop_timer_values_are_read_from_file() -> bool:
 	assert_eq(balance.get_float("drop_timer_s"), 5.0, "drop_timer_s")
 	assert_eq(balance.get_float("drop_timer_warn_s"), 1.5, "drop_timer_warn_s")
 	assert_true(balance.get_float("drop_timer_warn_s") < balance.get_float("drop_timer_s"), "the warning is shorter than the timer")
-	assert_eq(balance.get_float("drop_snap_visual_s"), 0.08, "drop_snap_visual_s")
+	assert_eq(balance.get_float("drop_snap_visual_s"), 0.0, "drop_snap_visual_s (0: no slide, Board decision 2026-12-04)")
 	assert_eq(balance.get_float("drop_timer_shake_units"), 0.6, "drop_timer_shake_units")
 	assert_eq(balance.get_float("drop_timer_shake_hz"), 14.0, "drop_timer_shake_hz")
 	assert_eq(balance.get_float("drop_timer_tick_s"), 0.5, "drop_timer_tick_s")

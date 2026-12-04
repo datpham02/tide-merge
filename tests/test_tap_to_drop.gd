@@ -123,7 +123,10 @@ func test_tap_drops_at_the_tap_x_straight_down_and_the_next_waits_at_the_centre(
 	assert_true(is_equal_approx(piece.position.x, x), "the collider is at the tap's x from the frame of the touch")
 	assert_true(is_equal_approx(piece.position.y, layout.drop_y), "the drop starts at the drop height")
 	assert_eq(piece.linear_velocity, Vector2.ZERO, "zero initial velocity")
-	assert_true(is_equal_approx(piece.visual.position.x, layout.centre_x - x), "only the picture starts at the centre and slides over")
+	# drop_snap_visual_s is 0 (Board decision 2026-12-04): no slide, the
+	# picture is on the collider at the tap's x at once and no tween runs.
+	assert_true(is_zero_approx(piece.visual.position.x), "the picture is at the tap's x at once")
+	assert_true(not piece.visual.is_snapping(), "no slide tween with drop_snap_visual_s = 0")
 	assert_eq(game.drops, 1, "one drop counted")
 	await step_physics(6)
 	assert_true(absf(piece.position.x - x) < 0.5, "the x does not change while falling")
@@ -134,8 +137,59 @@ func test_tap_drops_at_the_tap_x_straight_down_and_the_next_waits_at_the_centre(
 	await _wait_until(func() -> bool: return game._held != null)
 	assert_not_null(game._held, "the next piece appeared")
 	assert_true(is_equal_approx(game._held.position.x, layout.centre_x), "the next piece waits at the top centre, not at the previous x")
-	await _wait_until(func() -> bool: return is_zero_approx(piece.visual.position.x))
-	assert_true(is_zero_approx(piece.visual.position.x), "the picture slid onto the collider")
+	assert_true(is_zero_approx(piece.visual.position.x), "the picture is still on the collider")
+	await _shut_down(game)
+	return true
+
+
+func test_snap_slide_of_zero_skips_the_tween_and_a_positive_one_slides() -> bool:
+	# `drop_snap_visual_s` = 0 means no tween at all; the slide code stays for
+	# a designer who sets it back above 0.
+	var balance: Balance = Balance.load_default()
+	var textures: CreatureTextures = CreatureTextures.new()
+	var visual: PieceVisual = PieceVisual.new()
+	visual.setup(2, balance, textures, 60.0)
+	tree().root.add_child(visual)
+	visual.play_snap(120.0, 0.0)
+	assert_true(is_zero_approx(visual.position.x), "0 s: the picture sits on the collider at once")
+	assert_true(not visual.is_snapping(), "0 s: no tween")
+	visual.play_snap(120.0, 0.08)
+	assert_true(is_equal_approx(visual.position.x, 120.0), "0.08 s: the picture starts offset")
+	assert_true(visual.is_snapping(), "0.08 s: the slide tween runs")
+	visual.play_snap(50.0, 0.0)
+	assert_true(is_zero_approx(visual.position.x), "a later 0 s snap cancels the running slide")
+	assert_true(not visual.is_snapping(), "and leaves no tween")
+	tree().root.remove_child(visual)
+	visual.free()
+	return true
+
+
+func test_ring_follows_the_waiting_piece_without_interpolation() -> bool:
+	# Physics interpolation is on for the project (Board approval 2026-12-04)
+	# so the falling pieces are smooth on 90/120 Hz screens. The ring is moved
+	# in _process and opts out, so it is drawn exactly on the waiting piece.
+	assert_eq(ProjectSettings.get_setting("physics/common/physics_interpolation"), true, "physics interpolation is on in project.godot")
+	var game: Node2D = await _boot_game()
+	await _past_opening(game, 1, 1)
+	var piece: Piece = game._held
+	assert_true(game._timer_ring.is_shown(), "the ring is shown")
+	assert_eq(game._timer_ring.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "the ring is not interpolated")
+	assert_true(not game._timer_ring.is_physics_interpolated(), "the ring is drawn where it is put")
+	assert_true(piece.is_physics_interpolated(), "the pieces are interpolated")
+	await tree().process_frame
+	assert_true(game._timer_ring.global_position.is_equal_approx(piece.global_position), "the ring sits on the waiting piece")
+	# The warning shake moves the picture under the ring, never the ring.
+	_shorten_timer(game)
+	game.drop_timer.start(piece.size, true)
+	await step_physics(_ticks(SHORT_TIMER_S - SHORT_WARN_S * 0.5))
+	assert_true(game.drop_timer.is_warning(), "in the warning")
+	var shaken: bool = false
+	for _tick: int in 4:
+		await step_physics(1)
+		await tree().process_frame
+		shaken = shaken or not is_zero_approx(piece.visual.shake_offset())
+		assert_true(game._timer_ring.global_position.is_equal_approx(piece.global_position), "the ring stays on the collider while the picture shakes")
+	assert_true(shaken, "the picture shook")
 	await _shut_down(game)
 	return true
 
