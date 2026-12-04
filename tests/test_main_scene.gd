@@ -1,6 +1,7 @@
 extends TestCase
-## Scene smoke tests: the main scene boots straight into the game scene, and
-## the game scene has the nodes the core reaches into. No ad code anywhere.
+## Scene smoke tests: the main scene instances the game scene (and opens on
+## the main menu, see test_menu_flow.gd), and the game scene has the nodes
+## the core reaches into. No ad code anywhere.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
@@ -60,8 +61,21 @@ func test_main_scene_hides_the_placeholder_hud_in_code() -> bool:
 	await tree().process_frame
 	assert_true(not placeholder.visible, "still hidden after the first frames")
 	# The desktop keyboard stand-ins live on the hidden layer and still work:
-	# P pauses and resumes through the real UI.
+	# P pauses and resumes through the real UI. A game must be running first:
+	# the app opens on the menu (test_menu_flow.gd), so press Play.
 	var game: Node2D = root.get_node("Game") as Node2D
+	var ui: UiRoot = root.get_node("Ui") as UiRoot
+	assert_true(game.on_menu(), "the main scene opens on the menu, not in a game")
+	var frames: int = 0
+	while frames < 200 and not ui.menu_accepts_input():
+		await step_physics(1)
+		frames += 1
+	ui.menu_screen.play_button().pressed.emit()
+	frames = 0
+	while frames < 200 and game.state != game.State.PLAYING:
+		await step_physics(1)
+		frames += 1
+	assert_eq(game.state, game.State.PLAYING, "Play started a game")
 	assert_true(not tree().paused, "not paused before the key")
 	_press_key(game.get_viewport(), KEY_P)
 	assert_true(tree().paused, "P pauses with the placeholder HUD hidden")
