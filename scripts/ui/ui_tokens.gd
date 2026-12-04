@@ -121,6 +121,15 @@ const RING_WARNING_FADE: float = 0.1
 const MENU_PLAY_HEIGHT: int = 220
 ## Space under the last button, above the gesture bar.
 const MENU_BOTTOM_GAP: int = 56
+## Section 10 layout, as fractions of the screen height: Play's centre, and the
+## distance from Play's centre to Settings' centre.
+const MENU_PLAY_CENTER: float = 0.70
+const MENU_SETTINGS_DROP: float = 0.12
+## Empty band between the Best score and Play, kept for the M2 daily chest (nothing
+## is drawn in it in M1), and the gap kept between it and Play.
+const MENU_CHEST_BAND: int = 180
+const MENU_CHEST_GAP: int = 32
+const MENU_SETTINGS_HEIGHT: int = 140
 ## Splash Merge logo: the art box and the two word sizes (Fredoka bold, outlined).
 const LOGO_WIDTH: int = 940
 const LOGO_HEIGHT: int = 526

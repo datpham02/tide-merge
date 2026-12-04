@@ -565,8 +565,9 @@ Code: `scenes/ui/main_menu/`, `scripts/ui/main_menu/`; tokens in `scripts/ui/ui_
 | Ribbon | the purple `TitleBanner` ribbon of Game Over, 900 × 170, with its three twinkling gold stars; text "Ocean Animals" |
 | Life | three creatures in their bubbles (turtle, whale, octopus; the whale centred and larger) bob 14 px with a slow tilt, and 14 bubbles rise. Cheap: about 14 circles and three sprites, and it only runs while the menu is on screen |
 | Best badge | the HUD Best pill (`HudPanel`, gold star, "BEST SCORE" caption), 440 × 150, with the number in 84 px bold navy |
-| Play | `PrimaryButton`, full width, 220 px high (`MENU_PLAY_HEIGHT`), play glyph, in the lower half and above the gesture bar (56 px bottom gap plus the safe area) |
-| Settings | `SecondaryButton`, 140 px high, gear glyph and the word, under Play |
+| Play | `PrimaryButton`, full width, 220 px high (`MENU_PLAY_HEIGHT`), play glyph. Its centre is at 70% of the screen height (`MENU_PLAY_CENTER`, anchored), so its bottom is far above the 8% + safe-area limit |
+| Settings | `SecondaryButton`, 140 px high, gear glyph and the word. Its centre is 12% of the height under Play's (`MENU_SETTINGS_DROP`, anchor 0.82); the gap to the screen bottom is about 14% of the height |
+| Reserved band | An empty `ChestBand` spacer (`MENU_CHEST_BAND` 180 px plus a 32 px gap) sits between the Best badge and Play for the M2 daily chest; nothing is drawn in it. Play and Settings are anchored, so adding the chest does not move them. On a screen shorter than about 1900 px the band gives way before the logo, ribbon or Best badge are pushed |
 | Touch targets | Play 952 × 220, Settings 952 × 140; both above the 132 px minimum |
 | Signals | `play_pressed`, `settings_pressed`; `set_best_score(int)` |
 

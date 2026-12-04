@@ -15,6 +15,8 @@ signal settings_pressed
 @onready var _fill: Control = %Fill
 @onready var _life: MenuOceanLife = %Life
 @onready var _ribbon: Control = %Ribbon
+@onready var _chest_band: Control = %ChestBand
+@onready var _layout: Control = $Safe/Layout
 
 ## The "Ocean Animals" ribbon is wider than the modal title banner.
 const RIBBON_SIZE: Vector2 = Vector2(900.0, 170.0)
@@ -36,6 +38,7 @@ func _ready() -> void:
 ## container lays out over a few frames, so the area is read again each frame
 ## while the menu is on screen (a rectangle copy, nothing more).
 func _process(_delta: float) -> void:
+	_update_chest_band()
 	_place_life()
 
 
@@ -59,6 +62,23 @@ func settings_button() -> Button:
 ## The buttons in on-screen order (Play first), for tests and layout checks.
 func buttons() -> Array[Button]:
 	return [_play_button, _settings_button]
+
+
+## Section 10: Play's centre sits at 70% of the height and Settings' centre 12% of
+## the height lower (both are anchored in the scene; the tokens say the same). The
+## spacer at the end of the layout pushes the Best score up so that an empty band
+## (the M2 daily chest slot, nothing drawn) stays free above Play.
+func _update_chest_band() -> void:
+	var play_top: float = _play_button.global_position.y - global_position.y
+	var layout_bottom: float = size.y - float(_safe.get_theme_constant("margin_bottom"))
+	var band_top: float = play_top - UiTokens.MENU_CHEST_GAP - UiTokens.MENU_CHEST_BAND
+	var wanted: float = maxf(0.0, layout_bottom - band_top)
+	# On a short screen the band gives way (it is empty), so the logo, ribbon and
+	# Best badge are never pushed over Play: the top block keeps at least what it needs.
+	var top_need: float = _layout.get_combined_minimum_size().y - _chest_band.custom_minimum_size.y
+	var avail: float = size.y - float(_safe.get_theme_constant("margin_top")) \
+			- float(_safe.get_theme_constant("margin_bottom")) - top_need
+	_chest_band.custom_minimum_size.y = minf(wanted, maxf(0.0, avail))
 
 
 func _place_life() -> void:
