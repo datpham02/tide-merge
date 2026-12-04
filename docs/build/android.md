@@ -9,9 +9,10 @@ project and the launcher label of this debug build stay "Tide Merge".
 | Item | State |
 | --- | --- |
 | Renderer | `mobile` in `project.godot` (Board decision 2026-12-04) |
+| Texture compression | `rendering/textures/vram_compression/import_etc2_astc=true` in `project.godot` (Board decision 2026-12-04). Android needs ETC2/ASTC; with it off the Android export refuses to run (see "Troubleshooting") |
 | Export preset `Android` | in `export_presets.cfg`: debug, ARM64 only, portrait (from the project orientation), package `com.soucean.tidemerge`, permission VIBRATE only |
-| App icon | adaptive whale icon wired (see "App icon"); the 432 / 192 px PNG exports are **pending** (see "Known limits") |
-| APK | **not yet built**: the export fails in Godot's configuration check on the studio PC (see "Toolchain") |
+| App icon | adaptive whale icon from the SVG copies in `assets/app_icon/` (see "App icon") |
+| APK | builds with the command below; the first build is recorded in the SOU-112 hand-off |
 | Device performance | `UNVERIFIED`: no device or emulator reachable from the agent sandbox; the Board measures on its phone (see "Performance check") |
 
 ## Tools and versions
@@ -19,10 +20,10 @@ project and the launcher label of this debug build stay "Tide Merge".
 | Tool | Version / path | Verified by the author |
 | --- | --- | --- |
 | Godot | 4.6.3 stable (`godot --version` → `4.6.3.stable.official.7d41c59c4`), on `PATH` | yes |
-| Godot export templates | `4.6.3.stable`, file `android_debug.apk` under `%APPDATA%\Godot\export_templates\4.6.3.stable\` | no (sandbox cannot read `%APPDATA%`) |
-| Android SDK | `%LOCALAPPDATA%\Android\Sdk` (needs `platform-tools\adb.exe` and `build-tools\<ver>\apksigner.bat`) | no |
-| JDK | JDK 17, installed by the Board; its path is set in Godot **Editor Settings > Export > Android > Java SDK Path** (must contain `bin\java.exe` and `bin\javac.exe`) | no |
-| Debug keystore | `%USERPROFILE%\.android\debug.keystore` (alias `androiddebugkey`, password `android`), set in **Editor Settings > Export > Android > Debug Keystore** | no |
+| Godot export templates | `4.6.3.stable`, file `android_debug.apk` under `%APPDATA%\Godot\export_templates\4.6.3.stable\` | yes, by a successful export |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk`, `build-tools\36.0.0\apksigner.bat` (shown in the export log) and `platform-tools\adb.exe` | yes, by a successful export |
+| JDK | JDK 17 (Eclipse Adoptium `jdk-17.0.21.10002-hotspot` under `C:\Program Files\Eclipse Adoptium\`), set in Godot **Editor Settings > Export > Android > Java SDK Path** | yes, by a successful export |
+| Debug keystore | `%USERPROFILE%\.android\debug.keystore` (alias `androiddebugkey`, password `android`), set in **Editor Settings > Export > Android > Debug Keystore** | yes, by a successful signed export |
 
 Godot reads the SDK, JDK and keystore paths from the editor settings file
 (`%APPDATA%\Godot\editor_settings-4.6.tres`, keys `export/android/android_sdk_path`,
@@ -43,7 +44,19 @@ sha256sum build/tide-merge-debug.apk
 
 `build/` and `*.apk` are git-ignored (`.gitignore`); never commit an APK or a
 keystore. The import step is needed once per checkout so the imported
-textures exist before the export packs them.
+textures (including their ETC2/ASTC variants) exist before the export packs
+them. The export also writes `build/tide-merge-debug.apk.idsig` (the APK
+Signature Scheme v4 file); it is not needed for `adb install`.
+
+A successful export ends with these lines:
+
+```
+[  97% ] export | Aligning APK...
+[  98% ] export | Signing debug APK...
+Signed
+[  99% ] export | Verifying APK...
+[ DONE ] export
+```
 
 ### What the preset contains
 
@@ -65,91 +78,26 @@ textures exist before the export packs them.
 ## App icon
 
 The icon is the whale (SOU-109): adaptive foreground and background at
-432 × 432 px (108 dp) and a legacy 192 px icon. Sources:
-`art_src/icons/app_icon_foreground.svg`, `app_icon_background.svg`,
-`app_icon_legacy.svg`.
-
-Target wiring (once the PNGs exist in `assets/app_icon/`):
+432 × 432 px (108 dp) and a legacy icon that Godot scales to 192 px. The
+editable sources stay in `art_src/icons/`; the game and the exporter never
+load from `art_src/`, so the preset uses verbatim copies in `assets/app_icon/`
+(Board decision 2026-12-04: no rasteriser script, Godot imports the SVGs
+directly). Their `.import` sidecars are committed like every other asset.
 
 | Preset key | File |
 | --- | --- |
-| `launcher_icons/adaptive_foreground_432x432` | `res://assets/app_icon/app_icon_foreground_432.png` |
-| `launcher_icons/adaptive_background_432x432` | `res://assets/app_icon/app_icon_background_432.png` |
-| `launcher_icons/main_192x192` | `res://assets/app_icon/app_icon_legacy_192.png` |
+| `launcher_icons/adaptive_foreground_432x432` | `res://assets/app_icon/app_icon_foreground.svg` (432 × 432) |
+| `launcher_icons/adaptive_background_432x432` | `res://assets/app_icon/app_icon_background.svg` (432 × 432) |
+| `launcher_icons/main_192x192` | `res://assets/app_icon/app_icon_legacy.svg` (512 × 512, scaled to 192 by the exporter) |
+| `launcher_icons/adaptive_monochrome_432x432` | empty: Godot derives the monochrome layer from the foreground |
 
-Interim wiring (current `export_presets.cfg`): the three keys point at the SVG
-sources directly. Godot's exporter loads them with the same ThorVG rasteriser
-that renders the PNGs below, so the APK carries the same whale icon either way;
-the PNG step only makes the shipped pixels reviewable in the repository.
+The exporter rasterises them with its ThorVG loader and writes one WebP per
+density into `res/mipmap-*/` (`icon`, `icon_foreground`, `icon_background`,
+`icon_monochrome`); the export log lists every file it adds.
 
-The PNGs are produced by the headless script below (`tools/export_app_icon.gd`,
-same pattern as `tools/export_creatures.gd`), then imported once:
-
-```
-godot --headless --path . --script res://tools/export_app_icon.gd
-godot --headless --path . --import
-```
-
-```gdscript
-extends SceneTree
-## Rasterises the Android app icon sources to assets/app_icon/:
-##   app_icon_foreground.svg (432x432) -> app_icon_foreground_432.png
-##   app_icon_background.svg (432x432) -> app_icon_background_432.png
-##   app_icon_legacy.svg     (512x512) -> app_icon_legacy_192.png (scale 0.375)
-
-const OUTPUT_DIR: String = "res://assets/app_icon/"
-
-const JOBS: Array[Dictionary] = [
-	{"src": "res://art_src/icons/app_icon_foreground.svg", "out": "app_icon_foreground_432.png", "scale": 1.0, "size": 432},
-	{"src": "res://art_src/icons/app_icon_background.svg", "out": "app_icon_background_432.png", "scale": 1.0, "size": 432},
-	{"src": "res://art_src/icons/app_icon_legacy.svg", "out": "app_icon_legacy_192.png", "scale": 0.375, "size": 192},
-]
-
-var _errors: int = 0
-
-
-func _initialize() -> void:
-	var make_err: Error = DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))
-	if make_err != OK:
-		push_error("export_app_icon: cannot create %s (%s)" % [OUTPUT_DIR, error_string(make_err)])
-		_errors += 1
-	for job: Dictionary in JOBS:
-		_render(job)
-	print("export_app_icon: %d error(s)" % _errors)
-	quit(1 if _errors > 0 else 0)
-
-
-func _render(job: Dictionary) -> void:
-	var src: String = job["src"]
-	var svg_text: String = FileAccess.get_file_as_string(src)
-	if svg_text.is_empty():
-		push_error("export_app_icon: cannot read %s" % src)
-		_errors += 1
-		return
-	var image: Image = Image.new()
-	var load_err: Error = image.load_svg_from_string(svg_text, job["scale"])
-	if load_err != OK:
-		push_error("export_app_icon: %s failed to rasterise (%s)" % [src, error_string(load_err)])
-		_errors += 1
-		return
-	var expected: int = job["size"]
-	if image.get_width() != expected or image.get_height() != expected:
-		push_error("export_app_icon: %s is %dx%d, expected %dx%d" % [
-			src, image.get_width(), image.get_height(), expected, expected])
-		_errors += 1
-		return
-	if image.is_invisible():
-		push_error("export_app_icon: %s rendered fully transparent" % src)
-		_errors += 1
-		return
-	var out_path: String = OUTPUT_DIR + job["out"]
-	var save_err: Error = image.save_png(out_path)
-	if save_err != OK:
-		push_error("export_app_icon: cannot write %s (%s)" % [out_path, error_string(save_err)])
-		_errors += 1
-		return
-	print("export_app_icon: wrote %s (%dx%d)" % [out_path, image.get_width(), image.get_height()])
-```
+When `game-artist` changes an icon source, copy the changed SVG over its twin
+in `assets/app_icon/` and run the import again; the `.import` sidecar does not
+change.
 
 ## Install and run on a phone
 
@@ -188,6 +136,13 @@ no `INTERNET`, `package: name='com.soucean.tidemerge'`, one native library
 folder `lib/arm64-v8a/`, and no entry whose name contains `ads`, `admob`,
 `gms` or `firebase`.
 
+The export log is a second source: it prints one `ADDING: <entry>` line per
+file packed into the APK, so `lib/arm64-v8a/libgodot_android.so` and
+`lib/arm64-v8a/libc++_shared.so` must be the only `lib/` entries and nothing
+under `lib/`, `assets/` or `META-INF/` may name an ad or Play services
+library. A plain text search of the APK bytes does not work: the manifest is
+stored compressed, so `grep -a INTERNET` finds nothing either way.
+
 ## Performance check (design section 13, item 14)
 
 Target: 60 fps in portrait with 80 pieces in the pool on a mid-range 2022 phone.
@@ -210,10 +165,10 @@ adb logcat -s godot
 Result for this task: `UNVERIFIED` (no device reachable from the author's
 environment). The Board runs the check on its phone.
 
-## Toolchain error seen on 2026-12-04
+## Troubleshooting
 
-Running the export on the studio PC, the configuration check fails and Godot
-prints no detail:
+**"Cannot export project with preset "Android" due to configuration errors"
+with no detail line.** Seen on 2026-12-04:
 
 ```
 ERROR: Cannot export project with preset "Android" due to configuration errors:
@@ -223,14 +178,16 @@ ERROR: Project export for preset "Android" failed.
    at: _fs_changed (editor/editor_node.cpp:1348)
 ```
 
-The same happens with a minimal preset (name, platform, ARM64, package name
-only), so the cause is in the editor settings or the installed files, not in
-the preset. The Godot editor shows the full text: open the project
-(`godot --path . --editor`), then Project > Export > "Android" and read the red
-lines at the bottom of the dialog. The checks that can fail silently from the
-command line are: the `android_debug.apk` export template for 4.6.3, the
-Java SDK path, the Android SDK path (`platform-tools\adb.exe`,
-`build-tools\<ver>\apksigner.bat`), and the debug keystore.
+Cause (found by the Board): `rendering/textures/vram_compression/import_etc2_astc`
+was off. Android requires ETC2/ASTC texture compression and Godot refuses the
+export without it, but the headless run prints the reason only in the editor's
+Export dialog. The setting is project-wide, so turning it on needs Board
+approval (`AGENTS.md`); it is on since this task. Other checks that fail the
+same way from the command line: the `android_debug.apk` export template for
+4.6.3, the Java SDK path, the Android SDK path (`platform-tools\adb.exe`,
+`build-tools\<ver>\apksigner.bat`), and the debug keystore. The Godot editor
+shows the full text: open the project (`godot --path . --editor`), then
+Project > Export > "Android" and read the red lines at the bottom of the dialog.
 
 ## Known limits
 
