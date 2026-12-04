@@ -24,7 +24,17 @@ func setup(balance: Balance, layout: PoolLayout) -> void:
 
 ## Ring of `merge_particles` bubbles leaving a piece of `radius_px` at `at`.
 func merge_burst(at: Vector2, radius_px: float) -> void:
-	var count: int = _balance.get_int("merge_particles")
+	bubble_ring(at, radius_px, _balance.get_int("merge_particles"))
+
+
+## The smaller ring of `drop_swap_particles` bubbles of a drop timer swap
+## (section 11), so it reads as the game changing the piece, not as a merge.
+func swap_burst(at: Vector2, radius_px: float) -> void:
+	bubble_ring(at, radius_px, _balance.get_int("drop_swap_particles"))
+
+
+## Ring of `count` bubbles leaving a piece of `radius_px` at `at`.
+func bubble_ring(at: Vector2, radius_px: float, count: int) -> void:
 	var lifetime: float = _balance.get_float("merge_particle_lifetime")
 	var travel: float = _layout.px(_balance.get_float("merge_particle_speed")) * lifetime
 	for index: int in count:

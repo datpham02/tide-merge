@@ -3,7 +3,8 @@ extends Node2D
 ## The drawn creature: the four texture layers in the style-sheet order
 ## (bubble_back, base, bubble_front, eyes), scaled so the bubble's outer edge
 ## equals the piece radius. Owns the feel tweens (section 11): landing
-## squash, merge pop, sink, bubble wobble, blink and the tilt eye shift.
+## squash, merge pop, sink, bubble wobble, blink, the tilt eye shift, the tap
+## drop slide and the drop timer warning shake.
 ## Used by the piece in the pool and by the HUD's Next preview.
 
 ## Placeholder colours (style sheet section 7) used only while a creature's
@@ -33,6 +34,8 @@ var _has_textures: bool = false
 var _blink_timer: float = 0.0
 var _blink_closed_for: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _pop_tween: Tween = null
+var _snap_tween: Tween = null
 
 
 func setup(piece_size: int, balance: Balance, textures: CreatureTextures, piece_radius_px: float) -> void:
@@ -137,19 +140,63 @@ func play_wobble() -> void:
 		tween.tween_property(sprite, "scale", base_scale, total * 0.5)
 
 
-## Merge: the new piece pops from 0 to `merge_pop_peak` to 1 over `merge_pop_time`.
+## Merge (and a drop timer swap): the new piece pops from 0 to
+## `merge_pop_peak` to 1 over `merge_pop_time`.
 func play_pop() -> void:
 	var peak: float = _balance.get_float("merge_pop_peak")
 	var total: float = _balance.get_float("merge_pop_time")
+	finish_pop()
 	scale = Vector2.ZERO
-	var tween: Tween = create_tween()
-	tween.tween_property(self, "scale", Vector2(peak, peak), total * 0.6)
-	tween.tween_property(self, "scale", Vector2.ONE, total * 0.4)
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(self, "scale", Vector2(peak, peak), total * 0.6)
+	_pop_tween.tween_property(self, "scale", Vector2.ONE, total * 0.4)
+
+
+## Cuts a running pop short and shows the piece at full size (a tap during
+## the swap animation drops the new piece at once, section 4).
+func finish_pop() -> void:
+	if _pop_tween != null and _pop_tween.is_valid():
+		_pop_tween.kill()
+	_pop_tween = null
+	scale = Vector2.ONE
+
+
+## True while the pop animation is still running (for tests).
+func is_popping() -> bool:
+	return _pop_tween != null and _pop_tween.is_valid() and _pop_tween.is_running()
+
+
+## Tap drop (section 11): the collider is already at the tapped x; only the
+## picture slides there from `offset_px` to the side over `seconds`. Cosmetic.
+func play_snap(offset_px: float, seconds: float) -> void:
+	if _snap_tween != null and _snap_tween.is_valid():
+		_snap_tween.kill()
+	_snap_tween = null
+	position.x = offset_px
+	if seconds <= 0.0 or is_zero_approx(offset_px):
+		position.x = 0.0
+		return
+	_snap_tween = create_tween()
+	_snap_tween.tween_property(self, "position:x", 0.0, seconds)
+
+
+## Drop timer warning (section 11): the picture, not the collider, is shifted
+## sideways by `pixels`; 0 ends the shake.
+func set_shake(pixels: float) -> void:
+	_squash.position.x = pixels
+
+
+## The current sideways shake of the picture in px (for tests).
+func shake_offset() -> float:
+	return _squash.position.x
 
 
 ## Shrinks to nothing over `seconds` (merge partners, game-over sink, whale
 ## clear) and returns the tween so the caller can await or chain it.
 func play_shrink(seconds: float) -> Tween:
+	if _snap_tween != null and _snap_tween.is_valid():
+		_snap_tween.kill()
+	_snap_tween = null
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "scale", Vector2.ZERO, seconds)
 	return tween
