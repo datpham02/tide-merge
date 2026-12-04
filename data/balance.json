@@ -41,11 +41,15 @@
 
   "drop": {
     "drop_wall_margin": 1,
-    "guide_line_enabled": true,
+    "guide_line_enabled": false,
     "drop_cooldown_max": 0.6,
     "drop_buffer_release": true,
     "opening_sequence": [1, 1, 2],
-    "queue_depth": 2
+    "queue_depth": 2,
+    "drop_snap_visual_s": 0.08,
+    "drop_timer_enabled": true,
+    "drop_timer_s": 5.0,
+    "drop_timer_warn_s": 1.5
   },
 
   "loss": {
@@ -100,12 +104,17 @@
     "blink_interval_max": 6.0,
     "blink_duration": 0.12,
     "whale_wave_sweep_time": 1.2,
-    "piece_keep_upright": true
+    "piece_keep_upright": true,
+    "drop_timer_shake_units": 0.6,
+    "drop_timer_shake_hz": 14,
+    "drop_timer_tick_s": 0.5,
+    "drop_swap_particles": 6
   },
 
   "haptics": {
     "haptic_drop_ms": 15,
     "haptic_merge_ms": 40,
-    "haptic_whale_ms": 120
+    "haptic_whale_ms": 120,
+    "haptic_swap_ms": 25
   }
 }
