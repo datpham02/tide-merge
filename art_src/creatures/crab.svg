@@ -1,84 +1,164 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge — creature: crab (size 3 of 11), style v4 (director v3 fixes)
-  Source canvas 512x512. Collider: circle centre (256,256) r 200 (hidden layer `collider`).
-  Body: wide flat oval 384 x 264 centred (256,264): its outline reaches the collider on both sides
-  (x 56 / 456 at the collider centre line), the legs reach the collider at the bottom (tips at
-  y 432 + 18 cap = 450) so a resting crab stands on the floor. The shell top (outline y 124,
-  66 % of r) is the known exception, with the claws on top. Three tones: base #F0533A, highlight
-  #F7A093 (band at 12 o'clock between the claws), shadow #C0422E (bottom crescent via a shifted
-  base fill; outline drawn last). Eyes at y 240: 2 units clear of the claws.
-  Overhang: nothing beyond radius 221 (outline/caps included). Max here: 220 (leg tips).
-  Layers: details_back, body, details, eyes_open, eyes_closed, collider.
-  Provenance: original, hand-authored SVG (text), no image model. Author: game-artist, SOU-108.
+  Tide Merge - creature: crab (size 3 of 11), style v7 premium character standard (SOU-116, batch A).
+  Source canvas 512x512. Collider and bubble: circle centre (256,256) r 200, unchanged from v6.
+  Layers, ids and order unchanged: bubble_back, details_back, body, details, bubble_front, eyes_open,
+  eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
+  coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
+
+  Identity kept: wide flat oval body 384 x 264 centred (256,264) (an exact ellipse: smooth, no nodes),
+  two big pincer claws raised on top, three short curved legs per side, base #F0533A, size-3 role.
+  Outline #2B2D42: body 16 (13.6 final), claws 16 (big parts), legs 12 of outline per side (outline
+  stroke 38 under a base stroke 14), eye rings 10, mouth 10.
+  Claws (details, in front, own outline): each claw is one closed path of four exact circular arcs with
+  common tangent points, written in the claw's own frame (centre (0,0), notch along +x) and placed with
+  translate + rotate: big arc r 54 (290 deg), finger tip arc r 8, concave notch arc r 24.1 (a fillet, no
+  V), finger tip arc r 8. Tip circles (r 8, at 46 from the centre, 35 deg each side of the notch axis)
+  are internally tangent to the big circle; the notch circle (centre at 56 on the axis) is externally
+  tangent to both tips (|N T| = 32.1 = 24.1 + 8). Painted notch: 20.8 wide at the mouth, 22 deep.
+  Left claw centre (136,160), notch pointing up-left (rotate -120); right claw centre (376,160), notch
+  up-right (rotate -60). Claw reach: centre 153.7 from the collider centre + 54 + 8 = 215.7.
+  Legs (details_back): quadratic strokes with round caps (tip radius 19 with the outline), roots inside
+  the body (ellipse value 0.52 to 0.86 at the roots); left M 122 298 q -32 18 -38 54, M 154 338 q -20 28
+  -22 70, M 190 360 q -6 34 -4 76; right mirrored about x = 256. Visible gaps between neighbouring legs
+  17 to 22 cu. Where a leg leaves the body its edges meet the body outline (listed exception: stroke-built
+  limbs; the Board may ask for filleted roots, which would make each leg a closed tapered path).
+  Gradients (s16.5, crab row): body linear light #F58775 0, base #F0533A 0.42, deep #C0422E 1 (same
+  gradient on each claw's own box); ambient shade radial #A83A29 to 55 % clipped to the body; one soft
+  white highlight as a flat band at 12 o'clock between the claws, (256,172) rx 61 ry 24 (the upper-left
+  spot is under the left claw), core 23 cu above the eye rings. Legs: deep tone.
+  Eyes: standard s16.3 eye (ring 100 across), centres (199,262) and (313,262), 114 apart; left ring outer
+  edge to the left claw circle outline 7.9 cu, same on the right; rings far inside the body outline.
+  Mouth: wide cheeky grin M 224 346 q 32 22 64 0 (line, corners up), stroke 10; 29 cu below the rings.
+  Blush #E8456F at 60 % (deep, the plucky show-off), rx 26 ry 15 at (152,324) and (360,324) (47 outward
+  and 62 below each eye centre), inside the body (ellipse value 0.5), 2+ cu from the rings and the mouth.
+  Line-quality self-check (s16.2a item 6): body: ellipse (no nodes). Claws: 4 nodes each, all four common
+  tangent points of two circles (collinear by construction), tip radius 8 on the fill path, notch (fillet)
+  radius 24.1. Legs: quadratic strokes, 2 nodes each, round caps, no straight segment. Exceptions: leg roots
+  meeting the body outline (listed above). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): leg 2 left end (132,408)
+  196 + 19 = 215, leg 1 end (84,352) 197 + 19 = 216 (max; final 183.6, 8.4 inside the rim inner edge
+  r 192, rule: at least 2), claws 215.7, body sides 192 + 8 = 200, bottom 140 + 8 = 148. Nothing beyond
+  r 190 final. Hand-computed, not measured by a tool.
+  Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
+  v6 file (flat tones, wedge-notch claws, straight legs) is in git history (SOU-108 / SOU-109).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
-  <!-- Behind the body: six legs (outline stroke under base stroke, 8 units of outline per side) -->
-  <!-- v6 (SOU-109, Board bubble decision of 2026-12-03): the collider is drawn as a bubble. The five creature
-       layers (details_back, body, details, eyes_open, eyes_closed) are scaled 0.85 about (256,256) so the whole
-       creature, claws and legs included, lies inside the rim inner edge (r 192). Coordinates below are creature
-       units; final = 0.85 x. Max reach 220 gives 187.0, gap to the rim 5.0 (rule: at least 2). Body sides 200
-       give 170.0 (85 %). Outline 16 gives 13.6. bubble_back, bubble_front and collider are not scaled. -->
-  <!-- Bubble back: very light fill behind the creature (white 12 %) -->
+  <defs>
+    <clipPath id="crab_body_clip">
+      <ellipse cx="256" cy="264" rx="192" ry="132"/>
+    </clipPath>
+    <linearGradient id="crab_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#F58775"/>
+      <stop offset="0.42" stop-color="#F0533A"/>
+      <stop offset="1" stop-color="#C0422E"/>
+    </linearGradient>
+    <radialGradient id="crab_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#A83A29" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#A83A29" stop-opacity="0"/>
+      <stop offset="1" stop-color="#A83A29" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="crab_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crab_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crab_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="crab_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="crab_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="crab_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Bubble back: very light fill behind the creature (white 12 %), unchanged from v6 -->
   <g id="bubble_back">
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
+  <!-- Behind the body: six curved legs (outline stroke 38 under deep-tone stroke 14, round caps) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round">
-    <g stroke="#2B2D42" stroke-width="36">
-      <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
-      <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
+    <g stroke="#2B2D42" stroke-width="38">
+      <path d="M 122 298 q -32 18 -38 54"/><path d="M 154 338 q -20 28 -22 70"/><path d="M 190 360 q -6 34 -4 76"/>
+      <path d="M 390 298 q 32 18 38 54"/><path d="M 358 338 q 20 28 22 70"/><path d="M 322 360 q 6 34 4 76"/>
     </g>
-    <g stroke="#C0422E" stroke-width="20">
-      <path d="M 110 300 L 78 352"/><path d="M 140 330 L 118 404"/><path d="M 175 352 L 168 432"/>
-      <path d="M 402 300 L 434 352"/><path d="M 372 330 L 394 404"/><path d="M 337 352 L 344 432"/>
+    <g stroke="#C0422E" stroke-width="14">
+      <path d="M 122 298 q -32 18 -38 54"/><path d="M 154 338 q -20 28 -22 70"/><path d="M 190 360 q -6 34 -4 76"/>
+      <path d="M 390 298 q 32 18 38 54"/><path d="M 358 338 q 20 28 22 70"/><path d="M 322 360 q 6 34 4 76"/>
     </g>
   </g>
 
-  <!-- Body: shadow fill, base fill shifted up (bottom crescent stays shadow), highlight, outline last -->
+  <!-- Body: gradient fill, ambient shade and the 12 o'clock highlight clipped to the ellipse, outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <ellipse cx="256" cy="264" rx="192" ry="132" fill="#C0422E"/>
-    <ellipse cx="256" cy="254" rx="184" ry="122" fill="#F0533A"/>
-    <ellipse cx="256" cy="174" rx="50" ry="12" fill="#F7A093"/>
+    <ellipse cx="256" cy="264" rx="192" ry="132" fill="url(#crab_body_grad)"/>
+    <g clip-path="url(#crab_body_clip)">
+      <rect x="64" y="132" width="384" height="264" fill="url(#crab_ao)"/>
+      <ellipse cx="256" cy="172" rx="61" ry="24" fill="url(#crab_highlight)"/>
+    </g>
     <ellipse cx="256" cy="264" rx="192" ry="132" fill="none" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
-  <!-- In front: two pincer claws (closed shapes, notch opening outward), mouth -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M 134 164 L 81 145 A 56 56 0 1 0 115 111 Z" fill="#F0533A" stroke-width="16"/>
-    <path d="M 378 164 L 431 145 A 56 56 0 1 1 397 111 Z" fill="#F0533A" stroke-width="16"/>
-    <path d="M 240 322 q 16 14 32 0" fill="none" stroke-width="8"/>
+  <!-- In front: the two pincer claws (own frame: centre (0,0), notch along +x; four tangent arcs), blush, grin -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g fill="url(#crab_body_grad)" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+      <path transform="translate(136 160) rotate(-120)" d="M 44.23 -30.97 A 54 54 0 1 0 44.23 30.97 A 8 8 0 0 0 42.25 19.81 A 24.1 24.1 0 0 1 42.25 -19.81 A 8 8 0 0 0 44.23 -30.97 Z"/>
+      <path transform="translate(376 160) rotate(-60)" d="M 44.23 -30.97 A 54 54 0 1 0 44.23 30.97 A 8 8 0 0 0 42.25 19.81 A 24.1 24.1 0 0 1 42.25 -19.81 A 8 8 0 0 0 44.23 -30.97 Z"/>
+    </g>
+    <ellipse cx="152" cy="324" rx="26" ry="15" fill="url(#crab_blush)"/>
+    <ellipse cx="360" cy="324" rx="26" ry="15" fill="url(#crab_blush)"/>
+    <path d="M 224 346 q 32 22 64 0" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
 
-  <!-- Bubble front (drawn over the creature, under the eyes): rim ring r 196, 8 wide = r 192 to 200, white 60 %,
-       no dark outline; gloss = one short brighter arc on the rim at 10 o'clock plus one tiny dot, both inside the
-       rim band, so they never touch the creature (it stops at r 192 minus the gap) and are far from any eye ring -->
+  <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
+       8 wide = r 192 to 200, white 60 %, no dark outline; gloss arc and dot inside the rim band -->
   <g id="bubble_front" fill="none" stroke="#FFFFFF" stroke-linecap="round">
     <circle cx="256" cy="256" r="196" stroke-width="8" stroke-opacity="0.6"/>
     <path d="M 110.3 124.9 A 196 196 0 0 0 69.6 195.4" stroke-width="8" stroke-opacity="0.95"/>
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: standard geometry (two catch-lights) -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), standard size -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="214" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="306" cy="240" r="36" fill="#FFFFFF" stroke="#2B2D42" stroke-width="16"/>
-    <circle cx="220" cy="244" r="20" fill="#2B2D42"/>
-    <circle cx="312" cy="244" r="20" fill="#2B2D42"/>
-    <circle cx="212" cy="236" r="8" fill="#FFFFFF"/>
-    <circle cx="304" cy="236" r="8" fill="#FFFFFF"/>
-    <circle cx="227" cy="251" r="4" fill="#FFFFFF"/>
-    <circle cx="319" cy="251" r="4" fill="#FFFFFF"/>
+    <g transform="translate(199 262)">
+      <circle r="45" fill="url(#crab_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#crab_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#crab_lid_shine)" clip-path="url(#crab_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
+    <g transform="translate(313 262)">
+      <circle r="45" fill="url(#crab_sclera)"/>
+      <circle cx="1" cy="1" r="30" fill="url(#crab_iris)"/>
+      <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#crab_lid_shine)" clip-path="url(#crab_iris_clip)"/>
+      <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+      <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+      <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    </g>
   </g>
 
-  <!-- Eyes closed -->
-  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round">
-    <path d="M 182 246 q 32 -26 64 0"/>
-    <path d="M 274 246 q 32 -26 64 0"/>
+  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
+    <path d="M 163 270 q 36 -32 72 0"/>
+    <path d="M 277 270 q 36 -32 72 0"/>
   </g>
 
-  <!-- Physics collider (hidden): r 200 = the outer edge of the body outline -->
+  <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
   <g id="collider" style="display:none">
     <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
   </g>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-116 review sheet: all 11 creatures from the EXPORTED PNG layers (assets/creatures/<species>_*.png,
+  drawn in the engine order bubble_back, base, bubble_front, eyes), so it shows exactly what the game
+  draws. Before the Board re-exports, the committed PNGs of the ten redrawn species are still v6: the
+  sheet then is the "before"; after `godot --headless --path . --script res://tools/export_creatures.gd`
+  it is the "after". Per species: 300 px (open eyes), 120 px (closed eyes), 90 px (smallest in-game size,
+  bubble included) and 48 px. Water background #7EE0DB to #2E9FA8 (style sheet s7).
+  Hand-authored SVG, no image model. Rendered by the Board (no rasteriser for game-artist).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1860" height="1000" viewBox="0 0 1860 1000">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/>
+      <stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1860" height="1000" fill="url(#water)"/>
+  <text x="930" y="40" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2D42" text-anchor="middle">Tide Merge v7: all 11 creatures from the exported PNG layers (300 / 120 closed / 90 in-game / 48 px)</text>
+
+  <!-- row 1 -->
+  <g transform="translate(10 60)">
+    <image href="../../../assets/creatures/plankton_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/plankton_base.png" width="300" height="300"/><image href="../../../assets/creatures/plankton_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/plankton_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/plankton_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/plankton_base.png" width="120" height="120"/><image href="../../../assets/creatures/plankton_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/plankton_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/plankton_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/plankton_base.png" width="90" height="90"/><image href="../../../assets/creatures/plankton_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/plankton_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/plankton_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/plankton_base.png" width="48" height="48"/><image href="../../../assets/creatures/plankton_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/plankton_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">1 plankton (SOU-115)</text>
+  </g>
+  <g transform="translate(318 60)">
+    <image href="../../../assets/creatures/shrimp_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/shrimp_base.png" width="300" height="300"/><image href="../../../assets/creatures/shrimp_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/shrimp_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/shrimp_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/shrimp_base.png" width="120" height="120"/><image href="../../../assets/creatures/shrimp_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/shrimp_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/shrimp_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/shrimp_base.png" width="90" height="90"/><image href="../../../assets/creatures/shrimp_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/shrimp_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/shrimp_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/shrimp_base.png" width="48" height="48"/><image href="../../../assets/creatures/shrimp_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/shrimp_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">2 shrimp</text>
+  </g>
+  <g transform="translate(626 60)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/crab_base.png" width="300" height="300"/><image href="../../../assets/creatures/crab_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/crab_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/crab_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/crab_base.png" width="120" height="120"/><image href="../../../assets/creatures/crab_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/crab_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/crab_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/crab_base.png" width="90" height="90"/><image href="../../../assets/creatures/crab_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/crab_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/crab_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/crab_base.png" width="48" height="48"/><image href="../../../assets/creatures/crab_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/crab_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">3 crab</text>
+  </g>
+  <g transform="translate(934 60)">
+    <image href="../../../assets/creatures/clownfish_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/clownfish_base.png" width="300" height="300"/><image href="../../../assets/creatures/clownfish_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/clownfish_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/clownfish_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/clownfish_base.png" width="120" height="120"/><image href="../../../assets/creatures/clownfish_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/clownfish_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/clownfish_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/clownfish_base.png" width="90" height="90"/><image href="../../../assets/creatures/clownfish_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/clownfish_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/clownfish_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/clownfish_base.png" width="48" height="48"/><image href="../../../assets/creatures/clownfish_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/clownfish_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">4 clownfish</text>
+  </g>
+  <g transform="translate(1242 60)">
+    <image href="../../../assets/creatures/puffer_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/puffer_base.png" width="300" height="300"/><image href="../../../assets/creatures/puffer_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/puffer_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/puffer_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/puffer_base.png" width="120" height="120"/><image href="../../../assets/creatures/puffer_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/puffer_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/puffer_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/puffer_base.png" width="90" height="90"/><image href="../../../assets/creatures/puffer_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/puffer_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/puffer_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/puffer_base.png" width="48" height="48"/><image href="../../../assets/creatures/puffer_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/puffer_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">5 puffer</text>
+  </g>
+  <g transform="translate(1550 60)">
+    <image href="../../../assets/creatures/turtle_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/turtle_base.png" width="300" height="300"/><image href="../../../assets/creatures/turtle_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/turtle_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/turtle_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/turtle_base.png" width="120" height="120"/><image href="../../../assets/creatures/turtle_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/turtle_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/turtle_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/turtle_base.png" width="90" height="90"/><image href="../../../assets/creatures/turtle_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/turtle_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/turtle_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/turtle_base.png" width="48" height="48"/><image href="../../../assets/creatures/turtle_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/turtle_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">6 turtle</text>
+  </g>
+
+  <!-- row 2 -->
+  <g transform="translate(164 530)">
+    <image href="../../../assets/creatures/octopus_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/octopus_base.png" width="300" height="300"/><image href="../../../assets/creatures/octopus_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/octopus_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/octopus_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/octopus_base.png" width="120" height="120"/><image href="../../../assets/creatures/octopus_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/octopus_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/octopus_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/octopus_base.png" width="90" height="90"/><image href="../../../assets/creatures/octopus_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/octopus_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/octopus_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/octopus_base.png" width="48" height="48"/><image href="../../../assets/creatures/octopus_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/octopus_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">7 octopus</text>
+  </g>
+  <g transform="translate(472 530)">
+    <image href="../../../assets/creatures/dolphin_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/dolphin_base.png" width="300" height="300"/><image href="../../../assets/creatures/dolphin_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/dolphin_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/dolphin_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/dolphin_base.png" width="120" height="120"/><image href="../../../assets/creatures/dolphin_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/dolphin_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/dolphin_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/dolphin_base.png" width="90" height="90"/><image href="../../../assets/creatures/dolphin_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/dolphin_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/dolphin_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/dolphin_base.png" width="48" height="48"/><image href="../../../assets/creatures/dolphin_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/dolphin_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">8 dolphin</text>
+  </g>
+  <g transform="translate(780 530)">
+    <image href="../../../assets/creatures/shark_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/shark_base.png" width="300" height="300"/><image href="../../../assets/creatures/shark_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/shark_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/shark_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/shark_base.png" width="120" height="120"/><image href="../../../assets/creatures/shark_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/shark_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/shark_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/shark_base.png" width="90" height="90"/><image href="../../../assets/creatures/shark_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/shark_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/shark_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/shark_base.png" width="48" height="48"/><image href="../../../assets/creatures/shark_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/shark_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">9 shark</text>
+  </g>
+  <g transform="translate(1088 530)">
+    <image href="../../../assets/creatures/whale_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/whale_base.png" width="300" height="300"/><image href="../../../assets/creatures/whale_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/whale_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/whale_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/whale_base.png" width="120" height="120"/><image href="../../../assets/creatures/whale_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/whale_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/whale_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/whale_base.png" width="90" height="90"/><image href="../../../assets/creatures/whale_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/whale_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/whale_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/whale_base.png" width="48" height="48"/><image href="../../../assets/creatures/whale_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/whale_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">10 whale</text>
+  </g>
+  <g transform="translate(1396 530)">
+    <image href="../../../assets/creatures/blue_whale_bubble_back.png" width="300" height="300"/><image href="../../../assets/creatures/blue_whale_base.png" width="300" height="300"/><image href="../../../assets/creatures/blue_whale_bubble_front.png" width="300" height="300"/><image href="../../../assets/creatures/blue_whale_eyes_open.png" width="300" height="300"/>
+    <g transform="translate(0 310)"><image href="../../../assets/creatures/blue_whale_bubble_back.png" width="120" height="120"/><image href="../../../assets/creatures/blue_whale_base.png" width="120" height="120"/><image href="../../../assets/creatures/blue_whale_bubble_front.png" width="120" height="120"/><image href="../../../assets/creatures/blue_whale_eyes_closed.png" width="120" height="120"/></g>
+    <g transform="translate(130 325)"><image href="../../../assets/creatures/blue_whale_bubble_back.png" width="90" height="90"/><image href="../../../assets/creatures/blue_whale_base.png" width="90" height="90"/><image href="../../../assets/creatures/blue_whale_bubble_front.png" width="90" height="90"/><image href="../../../assets/creatures/blue_whale_eyes_open.png" width="90" height="90"/></g>
+    <g transform="translate(230 346)"><image href="../../../assets/creatures/blue_whale_bubble_back.png" width="48" height="48"/><image href="../../../assets/creatures/blue_whale_base.png" width="48" height="48"/><image href="../../../assets/creatures/blue_whale_bubble_front.png" width="48" height="48"/><image href="../../../assets/creatures/blue_whale_eyes_open.png" width="48" height="48"/></g>
+    <text x="150" y="455" font-family="sans-serif" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">11 blue whale</text>
+  </g>
+</svg>
