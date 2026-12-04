@@ -609,14 +609,21 @@ func test_known_defect_d4_the_drop_timer_warning_red_is_the_limit_line_red() -> 
 	return true
 
 
-func test_known_defect_d1_the_playtest_log_has_no_drop_timer_swaps_column() -> bool:
-	# DEFECT D1 (docs/qa/m1-acceptance.md): section 8 and items 31 and 41 want a
-	# `drop_timer_swaps` column right after `drops`; the log has 11 columns and
-	# the swap count is kept in memory only. This test PINS the defect: it
-	# passes while the column is missing and fails the day it is added, so the
-	# fixing task must replace the two assertions below with the real check
-	# (header has "drop_timer_swaps" at index 8, equal to the game's swap count,
-	# and every line has 12 fields). Do not delete it.
-	assert_eq(PlaytestLog.COLUMNS.size(), 11, "D1: the log still has 11 columns (expected 12 after the fix)")
-	assert_true(not PlaytestLog.COLUMNS.has("drop_timer_swaps"), "D1: no drop_timer_swaps column yet")
+func test_playtest_log_has_the_drop_timer_swaps_column_after_drops_and_a_swap_is_not_a_drop() -> bool:
+	# Items 31 and 41, section 8. This was defect D1; SOU-120 fixed it on main:
+	# 12 columns, `drop_timer_swaps` right after `drops`, a swap is not a drop.
+	assert_eq(PlaytestLog.COLUMNS.size(), 12, "the log has 12 columns")
+	var drops_at: int = PlaytestLog.COLUMNS.find("drops")
+	assert_true(drops_at >= 0, "there is a drops column")
+	assert_eq(PlaytestLog.COLUMNS.find("drop_timer_swaps"), drops_at + 1, "drop_timer_swaps is right after drops")
+	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE)
+	await _to_fourth_piece(game, 1, 1, 0.0)
+	var drops_before: int = game.drops
+	var swaps_before: int = game.drop_timer_swaps
+	var held: Piece = game._held
+	game._swap_held()
+	assert_eq(game.drop_timer_swaps, swaps_before + 1, "a swap adds one to drop_timer_swaps")
+	assert_eq(game.drops, drops_before, "a swap is not counted in drops")
+	assert_true(game._held != held, "the swap replaced the waiting piece")
+	await _shut_down(game)
 	return true

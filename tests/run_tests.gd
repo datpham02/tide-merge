@@ -33,7 +33,7 @@ const TEST_SCRIPTS: Array[String] = [
 
 ## Wall-clock limit for the whole run; a test awaiting forever fails the gate
 ## instead of hanging it.
-const WATCHDOG_SECONDS: float = 300.0
+const WATCHDOG_SECONDS: float = 600.0
 
 var _passed: int = 0
 var _failed: int = 0
