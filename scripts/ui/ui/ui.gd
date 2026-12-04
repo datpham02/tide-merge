@@ -10,7 +10,14 @@ extends CanvasLayer
 ## connected) before the game emits its first `score_changed`, `next_changed`
 ## and `game_started`.
 
+## The player asked for the main menu's Play / Settings, or Home from Pause or
+## Game Over. `UiRoot` only re-emits them; the owner of the game flow reacts.
+signal menu_play_pressed
+signal menu_settings_pressed
+signal home_pressed
+
 @onready var hud: HudScreen = %Hud
+@onready var menu_screen: MainMenuScreen = %MainMenu
 @onready var pause_screen: PauseScreen = %Pause
 @onready var game_over_screen: GameOverScreen = %GameOver
 @onready var settings_screen: SettingsScreen = %Settings
@@ -36,6 +43,11 @@ func _ready() -> void:
 	pause_screen.close()
 	game_over_screen.close()
 	settings_screen.close()
+	menu_screen.close()
+	menu_screen.play_pressed.connect(func() -> void: menu_play_pressed.emit())
+	menu_screen.settings_pressed.connect(func() -> void: menu_settings_pressed.emit())
+	pause_screen.home_pressed.connect(func() -> void: home_pressed.emit())
+	game_over_screen.home_pressed.connect(func() -> void: home_pressed.emit())
 	GameEvents.game_started.connect(_on_game_started)
 	GameEvents.pause_state_changed.connect(_on_pause_state_changed)
 	GameEvents.game_over.connect(_on_game_over)
@@ -131,5 +143,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, pause_screen, game_over_screen, settings_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen]:
 		screen.set_insets(top, bottom)

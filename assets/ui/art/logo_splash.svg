@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — main-menu logo art (SOU-122): a splash crown and a wave base, drawn behind the title text
+     (Godot's SVG import has no text, so the words "SPLASH" and "MERGE" are Fredoka Labels over this art).
+     1000x560, transparent. Outline #2B2D42 (the one outline colour), fills from the UI tokens: ocean cyan
+     #6FE3EF / blue #2AA6E0 / deep #0E4FA6, gold #FFC531, white highlights. Five water spikes, droplets,
+     bubbles and two sparkle stars. Provenance: original, hand-authored SVG. Author: ui-designer, SOU-122. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6FE3EF"/>
+      <stop offset="1" stop-color="#2AA6E0"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AA6E0"/>
+      <stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+  </defs>
+  <!-- splash crown: five teardrop spikes rising from the wave -->
+  <g fill="url(#water)" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round">
+    <path d="M 60 330 C 62 270 90 225 112 190 C 136 232 160 275 160 330 Z"/>
+    <path d="M 840 330 C 840 275 864 232 888 190 C 910 225 938 270 940 330 Z"/>
+    <path d="M 175 330 C 180 240 240 150 318 92 C 352 160 392 250 392 330 Z"/>
+    <path d="M 608 330 C 608 250 648 160 682 92 C 760 150 820 240 825 330 Z"/>
+    <path d="M 385 330 C 392 210 450 100 500 28 C 550 100 608 210 615 330 Z"/>
+  </g>
+  <!-- spike highlights -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.8">
+    <path d="M 470 130 C 450 170 436 215 434 262"/>
+    <path d="M 296 150 C 266 190 240 230 226 270"/>
+    <path d="M 650 150 C 625 190 612 215 622 235" opacity="0.0"/>
+    <path d="M 108 236 C 96 258 90 280 90 296"/>
+  </g>
+  <!-- loose droplets -->
+  <g stroke="#2B2D42" stroke-width="8">
+    <circle cx="250" cy="62" r="20" fill="#6FE3EF"/>
+    <circle cx="760" cy="52" r="24" fill="#6FE3EF"/>
+    <circle cx="905" cy="120" r="14" fill="#2AA6E0"/>
+    <circle cx="70" cy="140" r="16" fill="#2AA6E0"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.9">
+    <circle cx="243" cy="55" r="6"/><circle cx="752" cy="44" r="7"/>
+  </g>
+  <!-- sparkle stars -->
+  <g fill="#FFC531" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round">
+    <path d="M 570 70 L 580 96 L 606 106 L 580 116 L 570 142 L 560 116 L 534 106 L 560 96 Z" transform="translate(150 -30) scale(0.8)"/>
+    <path d="M 570 70 L 580 96 L 606 106 L 580 116 L 570 142 L 560 116 L 534 106 L 560 96 Z" transform="translate(-390 120) scale(0.7)"/>
+  </g>
+  <!-- wave base the words sit on -->
+  <path d="M 20 380 C 90 340 150 340 210 372 C 270 404 330 404 390 372 C 450 340 550 340 610 372 C 670 404 730 404 790 372 C 850 340 910 340 980 380 L 980 470 C 980 510 940 540 890 540 L 110 540 C 60 540 20 510 20 470 Z" fill="url(#deep)" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 50 398 C 110 366 160 366 214 394 C 270 424 330 424 390 394 C 450 362 550 362 610 394 C 670 424 730 424 786 394 C 840 366 890 366 950 398" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+  <!-- bubbles in the base -->
+  <g fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="5">
+    <circle cx="90" cy="470" r="20"/><circle cx="140" cy="500" r="11"/>
+    <circle cx="910" cy="472" r="22"/><circle cx="858" cy="504" r="12"/>
+  </g>
+</svg>

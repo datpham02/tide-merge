@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/ui/ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud/hud.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause/pause.tscn" id="3_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over/game_over.tscn" id="4_over"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings/settings.tscn" id="5_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/main_menu/main_menu.tscn" id="6_menu"]
 
 [node name="Ui" type="CanvasLayer"]
 process_mode = 3
@@ -12,6 +13,9 @@ layer = 10
 script = ExtResource("1_ui")
 
 [node name="Hud" parent="." instance=ExtResource("2_hud")]
+unique_name_in_owner = true
+
+[node name="MainMenu" parent="." instance=ExtResource("6_menu")]
 unique_name_in_owner = true
 
 [node name="Pause" parent="." instance=ExtResource("3_pause")]

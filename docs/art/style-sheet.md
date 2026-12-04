@@ -550,3 +550,35 @@ Pieces between the two interpolate on their radius. The ring is centred on the p
 **Size check.** The plankton ring is 132 px across, the puffer ring 292 px. The held piece has 12 units (about 120 px) of free space above it; the puffer ring takes 31 px of that.
 
 **Review evidence.** `art_src/review/SOU-118/ring_mockup.svg` (full, half and warning for plankton on sky and for puffer on deep water; the warning cells show the pulse peak); `before_hud_540x960.png` and `after_hud_540x960.png` (Pause button in the running HUD).
+
+## 18. Main menu and Home buttons (SOU-122, PROPOSED until `director` and the Board approve the render)
+
+Code: `scenes/ui/main_menu/`, `scripts/ui/main_menu/`; tokens in `scripts/ui/ui_tokens.gd` ("Main menu" block). Pixels are at the 1080 px base width. Flow and edge cases are `game-designer`'s (`docs/design/m1-design.md` section 10); this section is the look only.
+
+### 18.1 Main menu
+
+| Part | Value |
+|---|---|
+| Name on the logo | the store name: **SPLASH MERGE** with the ribbon **Ocean Animals** ("Splash Merge: Ocean Animals"). The project name Tide Merge does not appear on screen |
+| Backdrop | the game's `OceanBackground` (sky, clouds, wavy waterline, deep water with light rays, sand), so the menu is the same world as the game and it covers the pool |
+| Logo art | `assets/ui/art/logo_splash.svg` (1000 × 560, hand-authored): five water spikes (a splash crown), droplets, two sparkle stars and a deep-blue wave base, all in the one navy `#2B2D42` outline. Godot's SVG import has no text, so the two words are Fredoka Labels over it: **SPLASH** white 190 px, **MERGE** gold 210 px, both bold with a 30 px navy outline (the `TitleLabel` look, larger). Shown at 940 × 526 so it fits the 952 px content width |
+| Ribbon | the purple `TitleBanner` ribbon of Game Over, 900 × 170, with its three twinkling gold stars; text "Ocean Animals" |
+| Life | three creatures in their bubbles (turtle, whale, octopus; the whale centred and larger) bob 14 px with a slow tilt, and 14 bubbles rise. Cheap: about 14 circles and three sprites, and it only runs while the menu is on screen |
+| Best badge | the HUD Best pill (`HudPanel`, gold star, "BEST SCORE" caption), 440 × 150, with the number in 84 px bold navy |
+| Play | `PrimaryButton`, full width, 220 px high (`MENU_PLAY_HEIGHT`), play glyph, in the lower half and above the gesture bar (56 px bottom gap plus the safe area) |
+| Settings | `SecondaryButton`, 140 px high, gear glyph and the word, under Play |
+| Touch targets | Play 952 × 220, Settings 952 × 140; both above the 132 px minimum |
+| Signals | `play_pressed`, `settings_pressed`; `set_best_score(int)` |
+
+The menu is a `UiScreen` (opened with `open()`), so it takes the safe-area insets from `UiRoot` like the other screens and its content pops in the same way. Settings is above it in the draw order, so it opens over the menu.
+
+### 18.2 Home button
+
+| Where | Look |
+|---|---|
+| Pause | a fourth `SecondaryButton` "Home" with the home glyph, last in the stack (after Recalibrate when that shows) |
+| Game Over | a square `IconButton` (196 × 196, the height of Play again) with the home glyph, to the left of Play again, so the panel does not grow. Icon-only, with the tooltip "Home". "Play again" stays the one gold primary button |
+| Glyph | `assets/ui/art/home.svg`: a chunky house, navy `#2B2D42` fill with a 6 px round-joined stroke and a small white highlight pill at the top left, the same language as the Pause glyph; the door is a cut-out |
+| Signal | `home_pressed` on both screens; `UiRoot` re-emits it as `home_pressed` |
+
+**Review evidence.** The frames are in the Task Workspace under `.godot/` (see the Task hand-off for the paths).

@@ -115,3 +115,20 @@ const RING_PULSE_GROW: float = 0.25
 const RING_PULSE_PERIOD: float = 0.5
 ## Colour change into the warning (s).
 const RING_WARNING_FADE: float = 0.1
+
+# --- Main menu (SOU-122; spec in docs/art/style-sheet.md §18) ---------------------------------
+## The big Play button: taller than every other button, in the lower half.
+const MENU_PLAY_HEIGHT: int = 220
+## Space under the last button, above the gesture bar.
+const MENU_BOTTOM_GAP: int = 56
+## Splash Merge logo: the art box and the two word sizes (Fredoka bold, outlined).
+const LOGO_WIDTH: int = 940
+const LOGO_HEIGHT: int = 526
+const LOGO_WORD_SPLASH: int = 190
+const LOGO_WORD_MERGE: int = 210
+const LOGO_OUTLINE: int = 30
+## Home button on Game Over: a square gloss button as tall as Play again.
+const HOME_BUTTON: int = 196
+## Rising bubbles and bobbing creatures on the menu (kept few: it is a phone).
+const MENU_BUBBLES: int = 14
+const MENU_BOB_PX: float = 14.0

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_over/game_over.gd" id="1_over"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="8_restart"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/crown.svg" id="9_crown"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="10_star"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/icon_button.tscn" id="11_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home.svg" id="12_home"]
 
 [node name="GameOver" type="Control"]
 visible = false
@@ -171,10 +173,22 @@ custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PlayAgainButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("4_primary")]
+[node name="ActionRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HomeButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionRow" instance=ExtResource("11_icon")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(196, 196)
+layout_mode = 2
+tooltip_text = "Home"
+icon = ExtResource("12_home")
+
+[node name="PlayAgainButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionRow" instance=ExtResource("4_primary")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 196)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Play again"
 icon = ExtResource("8_restart")
 
