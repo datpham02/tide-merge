@@ -22,9 +22,25 @@ func test_design_values_are_read_from_file() -> bool:
 	assert_eq(balance.get_float("tilt_deadzone_deg"), 4.0, "tilt_deadzone_deg")
 	assert_eq(balance.get_float("tide_period_s"), 45.0, "tide_period_s")
 	assert_eq(balance.get_int("merge_particles"), 12, "merge_particles")
-	assert_eq(balance.get_bool("guide_line_enabled"), true, "guide_line_enabled")
+	assert_eq(balance.get_bool("guide_line_enabled"), false, "guide_line_enabled (off since revision 3; the key stays until the designer deletes it)")
 	assert_eq(balance.get_string("tide_curve"), "sine", "tide_curve")
 	assert_eq(balance.get_int_array("opening_sequence"), PackedInt32Array([1, 1, 2]), "opening_sequence")
+	return true
+
+
+func test_drop_timer_values_are_read_from_file() -> bool:
+	# Revision 3 keys (section 12).
+	var balance: Balance = Balance.load_default()
+	assert_eq(balance.get_bool("drop_timer_enabled"), true, "drop_timer_enabled")
+	assert_eq(balance.get_float("drop_timer_s"), 5.0, "drop_timer_s")
+	assert_eq(balance.get_float("drop_timer_warn_s"), 1.5, "drop_timer_warn_s")
+	assert_true(balance.get_float("drop_timer_warn_s") < balance.get_float("drop_timer_s"), "the warning is shorter than the timer")
+	assert_eq(balance.get_float("drop_snap_visual_s"), 0.08, "drop_snap_visual_s")
+	assert_eq(balance.get_float("drop_timer_shake_units"), 0.6, "drop_timer_shake_units")
+	assert_eq(balance.get_float("drop_timer_shake_hz"), 14.0, "drop_timer_shake_hz")
+	assert_eq(balance.get_float("drop_timer_tick_s"), 0.5, "drop_timer_tick_s")
+	assert_eq(balance.get_int("drop_swap_particles"), 6, "drop_swap_particles")
+	assert_eq(balance.get_int("haptic_swap_ms"), 25, "haptic_swap_ms")
 	return true
 
 

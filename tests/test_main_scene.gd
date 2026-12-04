@@ -23,6 +23,8 @@ func test_main_scene_instances_the_game() -> bool:
 		assert_true(game is Node2D, "game root is a Node2D")
 		assert_not_null(game.get_node_or_null("World/Pieces"), "pieces container")
 		assert_not_null(game.get_node_or_null("World/LimitLine"), "limit line")
+		assert_not_null(game.get_node_or_null("World/DropTimerRing"), "drop timer ring")
+		assert_eq(game.get_node_or_null("World/GuideLine"), null, "no guide line (revision 3)")
 		assert_not_null(game.get_node_or_null("HUD/PauseButton"), "pause button")
 		assert_not_null(game.get_node_or_null("HUD/TiltLeftButton"), "tilt button")
 	root.free()
@@ -111,7 +113,7 @@ func test_game_events_autoload_contract() -> bool:
 	if script == null:
 		return true
 	var events: Node = script.new()
-	for signal_name: String in ["score_changed", "next_changed", "game_over", "tide_changed", "warning_changed"]:
+	for signal_name: String in ["score_changed", "next_changed", "game_over", "tide_changed", "warning_changed", "drop_timer_swapped"]:
 		assert_true(events.has_signal(signal_name), "signal %s" % signal_name)
 	for method_name: String in ["request_pause", "request_resume", "request_restart", "request_recalibrate"]:
 		assert_true(events.has_method(method_name), "method %s" % method_name)

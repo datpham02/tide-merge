@@ -1,8 +1,9 @@
 extends TestCase
 ## Integration tests: the game scene under real physics, headless. Pieces are
-## placed or dropped through the pointer API, physics ticks run, and merges,
+## placed or tapped through the pointer API, physics ticks run, and merges,
 ## score, drops and the Next preview are asserted on the live scene. No
-## wall-clock waits: every wait is a bounded number of physics ticks.
+## wall-clock waits: every wait is a bounded number of physics ticks. The tap
+## to drop rules themselves are in test_tap_to_drop.gd.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 ## Physics ticks allowed for a fall from the drop height or a merge.
@@ -44,12 +45,11 @@ func _wait_until(condition: Callable) -> int:
 	return frames
 
 
-## Press, drag to `x` and release in one gesture, in viewport coordinates.
+## One tap at `x` in viewport coordinates: touch-down drops, the lift follows.
 func _drop_at(game: Node2D, x: float) -> void:
 	var y: float = game.layout.drop_y
 	game.pointer_pressed(Vector2(x, y))
-	game.pointer_moved(Vector2(x, y))
-	game.pointer_released(Vector2(x, y))
+	game.pointer_released()
 
 
 func test_two_equal_pieces_in_contact_merge_under_physics() -> bool:
@@ -82,8 +82,8 @@ func test_different_sizes_in_contact_do_not_merge() -> bool:
 
 
 func test_dropped_pieces_merge_and_next_follows_the_queue() -> bool:
-	# The real path: held piece, drag, release, fall, land, next piece, drop
-	# beside the first, contact, merge. Also the Next preview (section 4).
+	# The real path: waiting piece, tap, fall, land, next piece, tap beside
+	# the first, contact, merge. Also the Next preview (section 4).
 	var game: Node2D = await _boot_game()
 	var layout: PoolLayout = game.layout
 	var previews: Array[int] = []
@@ -97,7 +97,7 @@ func test_dropped_pieces_merge_and_next_follows_the_queue() -> bool:
 
 	var first: Piece = game._held
 	_drop_at(game, layout.centre_x)
-	assert_eq(game._held, null, "the release dropped the held piece")
+	assert_eq(game._held, null, "the tap dropped the waiting piece")
 	assert_true(not first.is_held, "the dropped piece is in the pool")
 	var fall: int = await _wait_until(func() -> bool: return first.has_landed)
 	assert_true(first.has_landed, "the first piece landed within %d ticks" % fall)
@@ -120,42 +120,43 @@ func test_dropped_pieces_merge_and_next_follows_the_queue() -> bool:
 	return true
 
 
-func test_release_during_cooldown_drops_when_the_piece_appears() -> bool:
-	# Section 4: the player may drag during the cooldown. A release in that
-	# window is kept and the next piece drops as soon as it appears.
+func test_tap_during_cooldown_drops_when_the_piece_appears() -> bool:
+	# Section 4: a tap during the cooldown is kept and the next piece drops
+	# at the tapped x as soon as it appears (`drop_buffer_release`).
 	var game: Node2D = await _boot_game()
 	var layout: PoolLayout = game.layout
 	var target_x: float = layout.centre_x - layout.px(20.0)
 	_drop_at(game, layout.centre_x)
 	await step_physics(1)
-	assert_eq(game._held, null, "the cooldown is running: nothing is held")
+	assert_eq(game._held, null, "the cooldown is running: nothing waits")
 	_drop_at(game, target_x)
-	assert_true(game._drop_queued, "the release during the cooldown is kept")
+	assert_true(game._drop_queued, "the tap during the cooldown is kept")
 	var cooldown_ticks: int = int(ceil(game.balance.get_float("drop_cooldown_max") * Engine.physics_ticks_per_second)) + 2
 	await step_physics(cooldown_ticks)
 	var dropped: Array[Piece] = game._pool_pieces()
-	assert_eq(dropped.size(), 2, "both releases produced a dropped piece")
-	assert_eq(game._held, null, "the buffered piece dropped at once; the cooldown runs again")
-	assert_true(not game._drop_queued, "the buffered release was consumed")
+	assert_eq(dropped.size(), 2, "both taps produced a dropped piece")
+	assert_eq(game._held, null, "the kept tap dropped the piece at once; the cooldown runs again")
+	assert_true(not game._drop_queued, "the kept tap was consumed")
 	for piece: Piece in dropped:
 		assert_true(piece.dropped_at >= 0.0, "each piece was dropped, not placed")
 	if dropped.size() == 2:
 		var second: Piece = dropped[1]
-		assert_true(is_equal_approx(second.position.x, game._clamp_piece_x(target_x, second)), "the buffered piece dropped at the release x")
+		assert_true(is_equal_approx(second.position.x, game._clamp_piece_x(target_x, second)), "the kept tap dropped at its x")
 	await _shut_down(game)
 	return true
 
 
-func test_press_during_whale_celebration_does_not_drop_on_release() -> bool:
+func test_touch_down_during_whale_celebration_never_drops() -> bool:
 	var game: Node2D = await _boot_game()
 	var held: Piece = game._held
 	game.state = game.State.CELEBRATING
 	game.pointer_pressed(Vector2(game.layout.centre_x, game.layout.drop_y))
 	game.state = game.State.PLAYING
-	game.pointer_released(Vector2(game.layout.centre_x, game.layout.drop_y))
-	assert_eq(game._held, held, "a press that began while input was locked does not drop")
-	assert_true(held.is_held, "the piece is still held")
-	assert_true(not game._drop_queued, "and nothing is buffered")
+	assert_eq(game._held, held, "a touch-down while input was locked does not drop")
+	game.pointer_released()
+	assert_eq(game._held, held, "and the lift after the resume does not drop either")
+	assert_true(held.is_held, "the piece still waits")
+	assert_true(not game._drop_queued, "and nothing is kept")
 	await _shut_down(game)
 	return true
 
@@ -174,6 +175,7 @@ func test_resizing_the_viewport_keeps_the_pile_in_pool_units() -> bool:
 	assert_true(is_equal_approx(piece.radius_px, layout.px(game.balance.radius_units(3))), "the collider follows the new scale")
 	assert_true(is_equal_approx(piece.circle_shape.radius, piece.radius_px), "the circle shape was resized")
 	assert_true(absf(piece.centre_height(layout) - height_before) < 0.5, "the piece keeps its height in pool units")
-	assert_true(is_equal_approx(game._held.position.y, layout.drop_y), "the held piece sits at the new drop height")
+	assert_true(is_equal_approx(game._held.position.y, layout.drop_y), "the waiting piece sits at the new drop height")
+	assert_true(is_equal_approx(game._held.position.x, layout.centre_x), "the waiting piece stays at the top centre")
 	await _shut_down(game)
 	return true
