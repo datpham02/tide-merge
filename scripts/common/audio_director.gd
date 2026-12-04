@@ -1,0 +1,423 @@
+class_name AudioDirector
+extends Node
+## Plays the M1 sound effects and the music (docs/audio/m1-audio-spec.md
+## sections 2, 5 and 6). Registered as the `Audio` autoload, so it lives above
+## the scenes: the music starts at launch on the menu, loops, and is never
+## restarted or cut by Play, Home, Restart or Play again.
+##
+## - Two buses from `default_bus_layout.tres`: `SFX` (every cue) and `Music`.
+##   The Sound switch mutes `SFX`, the Music switch mutes `Music` and stops the
+##   track (switching it on again starts it from the top).
+## - Effects: a fixed pool of TOTAL_VOICES players. Each cue has a voice limit;
+##   at the limit the oldest copy of that cue fades out over STEAL_FADE_S. Two
+##   or more `merge` of the same size in the same frame play once. When every
+##   player is busy, the oldest `drop`, `merge`, `ui_tap` or `timer_tick` is
+##   taken first; `whale_chord` and `game_over` are never taken.
+## - The music ducks by DUCK_DB while a `whale_chord` or a `game_over` plays.
+## - `stop_game_effects()` (going to the menu, a new game) fades every game
+##   effect out over MENU_FADE_S and leaves the music alone.
+## Keeps processing while the tree is paused: Pause is a paused tree, and its
+## buttons tap and the music keeps playing there.
+
+const CUE_DROP: String = "drop"
+const CUE_MERGE: String = "merge"
+const CUE_PULSE: String = "pulse"
+const CUE_WHALE: String = "whale_chord"
+const CUE_TIDE_TURN: String = "tide_turn"
+const CUE_GAME_OVER: String = "game_over"
+const CUE_DROP_SWAP: String = "drop_swap"
+const CUE_TIMER_TICK: String = "timer_tick"
+const CUE_UI_TAP: String = "ui_tap"
+const CUES: Array[String] = [
+	CUE_DROP, CUE_MERGE, CUE_PULSE, CUE_WHALE, CUE_TIDE_TURN,
+	CUE_GAME_OVER, CUE_DROP_SWAP, CUE_TIMER_TICK, CUE_UI_TAP,
+]
+
+const SFX_DIR: String = "res://assets/audio/sfx/"
+const MUSIC_PATH: String = "res://assets/audio/music/main_theme.ogg"
+const BUS_SFX: StringName = &"SFX"
+const BUS_MUSIC: StringName = &"Music"
+
+## Spec section 6, "Voice limits".
+const VOICE_LIMITS: Dictionary = {
+	CUE_DROP: 2,
+	CUE_MERGE: 4,
+	CUE_PULSE: 1,
+	CUE_WHALE: 1,
+	CUE_TIDE_TURN: 1,
+	CUE_GAME_OVER: 1,
+	CUE_DROP_SWAP: 1,
+	CUE_TIMER_TICK: 1,
+	CUE_UI_TAP: 2,
+}
+## At most this many effect players exist, so at most this many play at once.
+const TOTAL_VOICES: int = 12
+## Taken first when every player is busy (spec section 6, "Total").
+const TAKEN_FIRST: Array[String] = [CUE_DROP, CUE_MERGE, CUE_UI_TAP, CUE_TIMER_TICK]
+## Never stopped to make room for another cue.
+const NEVER_TAKEN: Array[String] = [CUE_WHALE, CUE_GAME_OVER]
+## The cues the music ducks under.
+const DUCK_CUES: Array[String] = [CUE_WHALE, CUE_GAME_OVER]
+## UI cues are not game effects: going to the menu does not stop them.
+const UI_CUES: Array[String] = [CUE_UI_TAP]
+
+## Fade of the oldest copy of a cue at its voice limit.
+const STEAL_FADE_S: float = 0.01
+## Fade of the game effects when going to the menu (within 30 ms).
+const MENU_FADE_S: float = 0.03
+const DUCK_DB: float = -6.0
+const DUCK_ATTACK_S: float = 0.05
+const DUCK_RELEASE_S: float = 0.4
+const SILENT_DB: float = -80.0
+## Frames after launch before the music starts (see `_start_music_soon`).
+const MUSIC_START_FRAMES: int = 2
+
+
+## One effect player and what it is playing.
+class Voice:
+	var player: AudioStreamPlayer
+	var cue: String = ""
+	var size: int = 0
+	## Start order; a higher number started later.
+	var order: int = 0
+	## Playing and counted against the limits.
+	var active: bool = false
+	## Fading out after a stop; still sounding, no longer counted.
+	var fading: bool = false
+	var tween: Tween = null
+
+	func is_free() -> bool:
+		return not active and not fading
+
+
+var _settings: SettingsStore = null
+var _streams: Dictionary = {}
+var _voices: Array[Voice] = []
+var _order: int = 0
+var _music: AudioStreamPlayer
+var _music_starts: int = 0
+var _duck_tween: Tween = null
+var _ducked: bool = false
+var _started: Dictionary = {}
+## Frame of the last `merge` request and the sizes asked in it.
+var _merge_frame: String = ""
+var _merge_sizes: Array[int] = []
+
+
+## Optional: tests bind a store and their own streams before adding the node.
+## `streams` maps a cue (or "music") to a stream; missing ones load from disk.
+func setup(settings: SettingsStore, streams: Dictionary = {}) -> void:
+	_settings = settings
+	_streams = streams.duplicate()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if _settings == null:
+		_settings = SettingsStore.shared()
+	for cue: String in CUES:
+		if not _streams.has(cue):
+			_streams[cue] = _load_stream(SFX_DIR + cue + ".ogg")
+	if not _streams.has("music"):
+		_streams["music"] = _load_stream(MUSIC_PATH)
+	for index: int in TOTAL_VOICES:
+		var voice: Voice = Voice.new()
+		voice.player = AudioStreamPlayer.new()
+		voice.player.name = "Sfx%d" % index
+		voice.player.bus = BUS_SFX
+		voice.player.finished.connect(_on_voice_finished.bind(voice))
+		add_child(voice.player)
+		_voices.append(voice)
+	_music = AudioStreamPlayer.new()
+	_music.name = "Music"
+	_music.bus = BUS_MUSIC
+	_music.stream = _streams["music"]
+	add_child(_music)
+	_settings.changed.connect(_on_setting_changed)
+	_apply_sound()
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MUSIC), not _settings.music)
+	_start_music_soon()
+
+
+## The music starts MUSIC_START_FRAMES frames after launch, on the menu, not
+## in `_ready`: Godot 4.6.3 reports a playback that is still listed in the
+## audio server when the engine shuts down as leaked at exit, and the
+## one-frame smoke check (`--quit`) would end with the track just started.
+func _start_music_soon() -> void:
+	for _frame: int in MUSIC_START_FRAMES:
+		await get_tree().process_frame
+	if is_inside_tree():
+		_apply_music()
+
+
+## On the way out (the app quits, a test frees a player): a fading voice and
+## its tween hold each other, so they are parted here.
+func _exit_tree() -> void:
+	for voice: Voice in _voices:
+		_kill_tween(voice)
+	_voices.clear()
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+
+
+static func _load_stream(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		push_error("AudioDirector: missing audio file %s" % path)
+		return null
+	return load(path) as AudioStream
+
+
+# --- Effects -----------------------------------------------------------------
+
+## Plays `cue` at `pitch` (pitch_scale). `size` is the merge size (the same
+## size twice in one frame plays once). Returns true when a voice started.
+## Gated by the Sound switch: with Sound off nothing starts.
+func play_cue(cue: String, pitch: float = 1.0, size: int = 0) -> bool:
+	if not _settings.sound:
+		return false
+	var stream: AudioStream = _streams.get(cue) as AudioStream
+	if stream == null:
+		return false
+	_reap()
+	if cue == CUE_MERGE:
+		var frame: String = "%d:%d" % [Engine.get_process_frames(), Engine.get_physics_frames()]
+		if frame != _merge_frame:
+			_merge_frame = frame
+			_merge_sizes.clear()
+		if _merge_sizes.has(size):
+			return false
+	var same: Array[Voice] = _active_voices(cue)
+	if same.size() >= int(VOICE_LIMITS.get(cue, 1)):
+		_fade_out(_oldest(same), STEAL_FADE_S)
+	var voice: Voice = _free_voice()
+	if voice == null:
+		return false
+	_start(voice, cue, stream, pitch, size)
+	if cue == CUE_MERGE:
+		_merge_sizes.append(size)
+	return true
+
+
+func play_ui_tap() -> void:
+	play_cue(CUE_UI_TAP)
+
+
+## Going to the menu or into a new game: every game effect still playing (a
+## pulse, a timer tick, the tail of a whale chord) fades out over MENU_FADE_S.
+## UI taps and the music are not touched.
+func stop_game_effects() -> void:
+	for voice: Voice in _voices:
+		if voice.active and not UI_CUES.has(voice.cue):
+			_fade_out(voice, MENU_FADE_S)
+
+
+func _start(voice: Voice, cue: String, stream: AudioStream, pitch: float, size: int) -> void:
+	_kill_tween(voice)
+	voice.player.stop()
+	voice.player.stream = stream
+	voice.player.pitch_scale = pitch
+	voice.player.volume_db = 0.0
+	voice.cue = cue
+	voice.size = size
+	_order += 1
+	voice.order = _order
+	voice.active = true
+	voice.fading = false
+	voice.player.play()
+	_started[cue] = int(_started.get(cue, 0)) + 1
+	if DUCK_CUES.has(cue):
+		_update_duck()
+
+
+## A free player; else one that is only fading (cut now); else the oldest of
+## the cues taken first; else the oldest cue that may be taken at all.
+func _free_voice() -> Voice:
+	for voice: Voice in _voices:
+		if voice.is_free():
+			return voice
+	for voice: Voice in _voices:
+		if voice.fading:
+			_release(voice)
+			return voice
+	var candidates: Array[Voice] = []
+	for voice: Voice in _voices:
+		if TAKEN_FIRST.has(voice.cue):
+			candidates.append(voice)
+	if candidates.is_empty():
+		for voice: Voice in _voices:
+			if not NEVER_TAKEN.has(voice.cue):
+				candidates.append(voice)
+	if candidates.is_empty():
+		return null
+	var taken: Voice = _oldest(candidates)
+	_release(taken)
+	return taken
+
+
+func _fade_out(voice: Voice, seconds: float) -> void:
+	if voice == null or not voice.active:
+		return
+	voice.active = false
+	voice.fading = true
+	_kill_tween(voice)
+	var tween: Tween = create_tween()
+	voice.tween = tween
+	tween.tween_property(voice.player, "volume_db", SILENT_DB, seconds)
+	tween.tween_callback(_release.bind(voice))
+	if DUCK_CUES.has(voice.cue):
+		_update_duck()
+
+
+## Stops the voice at once and frees its player.
+func _release(voice: Voice) -> void:
+	_kill_tween(voice)
+	var was_duck: bool = DUCK_CUES.has(voice.cue)
+	voice.player.stop()
+	voice.player.volume_db = 0.0
+	voice.active = false
+	voice.fading = false
+	if was_duck:
+		_update_duck()
+
+
+func _on_voice_finished(voice: Voice) -> void:
+	_release(voice)
+
+
+## Frees voices whose player stopped on its own without the signal reaching
+## us yet (the stream ended in the mixer this frame).
+func _reap() -> void:
+	for voice: Voice in _voices:
+		if (voice.active or voice.fading) and not voice.player.playing:
+			_release(voice)
+
+
+func _kill_tween(voice: Voice) -> void:
+	if voice.tween != null and voice.tween.is_valid():
+		voice.tween.kill()
+	voice.tween = null
+
+
+func _active_voices(cue: String) -> Array[Voice]:
+	var result: Array[Voice] = []
+	for voice: Voice in _voices:
+		if voice.active and voice.cue == cue:
+			result.append(voice)
+	return result
+
+
+static func _oldest(voices: Array[Voice]) -> Voice:
+	var oldest: Voice = null
+	for voice: Voice in voices:
+		if oldest == null or voice.order < oldest.order:
+			oldest = voice
+	return oldest
+
+
+# --- Music -------------------------------------------------------------------
+
+func _apply_music() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MUSIC), not _settings.music)
+	if _settings.music:
+		if not _music.playing and _music.stream != null:
+			_music.play()
+			_music_starts += 1
+	else:
+		_music.stop()
+
+
+## Ducks the music while a duck cue plays (0.05 s attack), and lets it back
+## up over 0.4 s once none does.
+func _update_duck() -> void:
+	var want: bool = false
+	for voice: Voice in _voices:
+		if voice.active and DUCK_CUES.has(voice.cue):
+			want = true
+			break
+	if want == _ducked:
+		return
+	_ducked = want
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	if want:
+		_duck_tween.tween_property(_music, "volume_db", DUCK_DB, DUCK_ATTACK_S)
+	else:
+		_duck_tween.tween_property(_music, "volume_db", 0.0, DUCK_RELEASE_S)
+
+
+# --- Settings ----------------------------------------------------------------
+
+func _apply_sound() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), not _settings.sound)
+	if not _settings.sound:
+		for voice: Voice in _voices:
+			if voice.active or voice.fading:
+				_release(voice)
+
+
+func _on_setting_changed(key: String) -> void:
+	if key == SettingsStore.KEY_SOUND:
+		_apply_sound()
+	elif key == SettingsStore.KEY_MUSIC:
+		_apply_music()
+
+
+# --- Queries (tests, QA) -----------------------------------------------------
+
+## Effect players playing and counted against the limits (fades excluded).
+func active_voice_count(cue: String = "") -> int:
+	var count: int = 0
+	for voice: Voice in _voices:
+		if voice.active and (cue == "" or voice.cue == cue):
+			count += 1
+	return count
+
+
+## Effect players still making sound (playing or fading out), of `cue` or all.
+func sounding_voice_count(cue: String = "") -> int:
+	var count: int = 0
+	for voice: Voice in _voices:
+		if (voice.active or voice.fading) and voice.player.playing and (cue == "" or voice.cue == cue):
+			count += 1
+	return count
+
+
+## Pitch scales of the `cue` voices playing now, oldest first.
+func active_pitches(cue: String) -> Array[float]:
+	var voices: Array[Voice] = _active_voices(cue)
+	voices.sort_custom(func(a: Voice, b: Voice) -> bool: return a.order < b.order)
+	var result: Array[float] = []
+	for voice: Voice in voices:
+		result.append(voice.player.pitch_scale)
+	return result
+
+
+## Voices of `cue` started since launch (or the last `reset_started()`).
+func started_count(cue: String) -> int:
+	return int(_started.get(cue, 0))
+
+
+func reset_started() -> void:
+	_started.clear()
+
+
+func stream_for(cue: String) -> AudioStream:
+	return _streams.get(cue) as AudioStream
+
+
+func music_player() -> AudioStreamPlayer:
+	return _music
+
+
+func music_playing() -> bool:
+	return _music.playing
+
+
+## Times the music track was started from the top since launch.
+func music_starts() -> int:
+	return _music_starts
+
+
+func music_ducked() -> bool:
+	return _ducked
