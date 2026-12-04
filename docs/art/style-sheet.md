@@ -487,3 +487,66 @@ Every file follows the plankton pattern: `<defs>` with species-prefixed ids (`<s
 | 11 | blue whale | **0.85**; (268,251) / (364.9,251) | long line `M 244 320 q 42 8 84 -3` · `#FF9DB5` 45 % at (224,300) / (404.9,303.7), clipped | (187,230) rx 50 ry 13 rot −12 along the back | flat top (e); dorsal fin tangent landings, leaning back, crown r 12, path 24 to 51 wide (round 2); fluke = one closed lunate path (round 2): fillets r 14, r 8 tips, notch arc r 14 under the stalk tip; spout two circles r 12 | round 2: eyes 0.85, ring tops 4.5 cu under the flat top; mouth now 26.5 cu below the rings (rule 25 met); one groove instead of two |
 
 Open for the Board's render (also in §14): the forks of the dolphin, blue whale, whale and shark lie under the body's own tail tip or round rear (the notch arc is drawn but hidden); an open fork needs a shorter body stalk, one more round if wanted.
+
+## 17. HUD Pause button and drop timer ring (SOU-118, PROPOSED until `director` and the Board approve the render)
+
+Code and tokens: `scripts/ui/ui_tokens.gd`. Pixels are at the 1080 px base width. The ring is only specified here; `gameplay-programmer` draws it in SOU-119. The timer rules (5 s, 1.5 s warning, swap on expiry) are `game-designer`'s, in `docs/design/m1-design.md` section 4 (SOU-117); this section is the look only.
+
+### 17.1 Pause button (top left of the HUD)
+
+| Part | Value |
+|---|---|
+| Size and place | unchanged: 136 × 136 px (`UiTokens.ICON_BUTTON`, above the 132 px touch minimum), first in the top bar, same row height as the Best pill |
+| Plate | gold `#FFC531` (`GOLD`), the same warm yellow as the Best star, so it stands out from the sky, the clouds and the blue water instead of blending in as the old blue plate did |
+| Outline | navy `#2B2D42`, 6 px (`BORDER`), the same line as every gloss button; it keeps the plate readable on the white cloud and on dark water |
+| Corner | radius 44 (`RADIUS_M`), the same corner as the Best pill |
+| Depth | an 8 px offset shadow in `GOLD_DARK` `#D98A0C` (the lip) plus the gloss pill from `UiGlossButton` (white 40 %, top). The edge colour is set on the instance (`edge_color`) |
+| Pressed | fill `#F0A821`, shadow offset 2 px (the plate sinks 6 px), no lip; the 0.95 press scale from `UiMotion` still applies |
+| Glyph | `assets/ui/art/pause_button.svg`: two chunky navy bars (24 + 6 stroke wide, 72 tall, 16 apart, corner radius 8 plus the round-joined stroke), each with a small white highlight pill (50 %) at the top left. Shown at 96 px (theme `icon_max_width`) |
+| Contrast | navy glyph on gold: about 8:1; navy outline on sky or on deep water: above 3:1 |
+
+Other icon buttons (Settings, Close, Restart) are untouched. The gold plate is applied to this one button through instance overrides in `scenes/ui/hud/hud.tscn`; the shared `IconButton` scene, `UiGlossButton` and the theme are unchanged. `assets/icons/pause.svg` stays for other uses.
+
+### 17.2 Drop timer ring
+
+**What it is.** A ring around the waiting piece's bubble that shows the time left to drop. It is a UI overlay: it does not change the collider, the bubble art or the piece.
+
+**Geometry.** Let `r` be the bubble radius in px (`radius_units × pixels_per_unit`, about 10 px per unit at 1080 wide) and `t = clamp((radius_units − 4.5) / (11.5 − 4.5), 0, 1)` (plankton 0, puffer 1; the puffer is the largest piece that drops).
+
+| Value | Formula | Plankton (r 45) | Puffer (r 115) |
+|---|---|---|---|
+| Ring width `w` | `lerp(RING_WIDTH_MIN, RING_WIDTH_MAX, t)` | 10 px | 16 px |
+| Gap, bubble rim to ring inner edge `g` | `lerp(RING_GAP_MIN, RING_GAP_MAX, t)` | 8 px | 12 px |
+| Centre-line radius `R` | `r + g + w / 2` | 58 px | 135 px |
+| Outer radius with outline | `R + w / 2 + RING_OUTLINE` | 66 px | 146 px |
+
+Pieces between the two interpolate on their radius. The ring is centred on the piece centre and follows it while the player drags. It is drawn above the piece and below the score and the HUD panels.
+
+**Colours (tokens).**
+
+| Part | Token | Value |
+|---|---|---|
+| Time left (normal) | `RING_NORMAL` | `#FFC531` |
+| Warning | `RING_WARNING` | `#FF4D5E` |
+| Empty track | `RING_TRACK` | navy `#2B2D42` at 30 % |
+| Outline | `RING_OUTLINE_COLOR`, `RING_OUTLINE` | navy, 3 px on each side of the sweep |
+
+**Draw order (three draws with `draw_arc`, 96 points on the full circle, anti-aliased).**
+1. Track: the full circle at radius `R`, width `w + 2 × RING_OUTLINE`, colour `RING_TRACK`.
+2. Sweep outline: the remaining arc, same radius, width `w + 2 × RING_OUTLINE`, colour `RING_OUTLINE_COLOR`, round end caps (a filled circle of radius `(w + 2 × RING_OUTLINE) / 2` at each arc end).
+3. Sweep fill: the remaining arc, same radius, width `w`, colour `RING_NORMAL` or `RING_WARNING`, round end caps (a filled circle of radius `w / 2` at each end).
+
+**Countdown shape.** `f = time_left / total_time` (1 at the start, 0 at the end). The ring starts as a full circle. The consumed part grows clockwise from the top, so the arc left runs from the angle `−90° + 360° × (1 − f)` clockwise round to the top again (Godot: `draw_arc(centre, R, -PI / 2 + TAU * (1.0 - f), -PI / 2 + TAU, 96, …)`). At half time the right half is gone and the left half remains. Motion is linear in time (no easing). Below `f = 0.02` draw only the track.
+
+**Warning (last 1.5 s; the threshold comes from the design file, not from the UI).**
+- The fill colour cross-fades from `RING_NORMAL` to `RING_WARNING` over `RING_WARNING_FADE` (0.1 s) and stays red.
+- The ring pulses once per `RING_PULSE_PERIOD` (0.5 s, three pulses in 1.5 s): width goes from `w` to `w × (1 + RING_PULSE_GROW)` (a quarter wider) and back on a smooth sine. The **inner edge stays fixed** (gap `g` constant), so `R` grows by half the added width; track and outline grow with it. A pulse never changes the arc length.
+- Colour is not the only cue: the pulse and the extra width carry the warning, so it works for colour-blind players.
+- Reduced motion (the setting, if the project has one): no pulse; keep the colour change and draw the ring at `w × 1.12` for the whole warning.
+- Sound and haptics for the warning belong to the design file, not here.
+
+**On expiry (look only).** The ring flashes `WHITE` for 0.1 s and the piece swaps; the new piece starts a new full ring on the same frame. The ring is hidden while a piece falls and while the cooldown shows no piece; in Pause it freezes in place (no pulse advance); it is hidden in the Game Over sink.
+
+**Size check.** The plankton ring is 132 px across, the puffer ring 292 px. The held piece has 12 units (about 120 px) of free space above it; the puffer ring takes 31 px of that.
+
+**Review evidence.** `art_src/review/SOU-118/ring_mockup.svg` (full, half and warning for plankton on sky and for puffer on deep water; the warning cells show the pulse peak); `before_hud_540x960.png` and `after_hud_540x960.png` (Pause button in the running HUD).

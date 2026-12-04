@@ -93,3 +93,25 @@ const PORTHOLE: int = 208
 ## Menu rows (Pause buttons, Settings rows) share one height and one gap.
 const ROW_HEIGHT: int = 140
 const SECTION_GAP: int = 20
+
+# --- Drop timer ring (SOU-118; drawn by SOU-119; spec in docs/art/style-sheet.md §17) -------
+## Remaining time: gold, the HUD's "go" colour. Always drawn with a navy outline.
+const RING_NORMAL: Color = Color("#FFC531")
+## Last 1.5 s: coral red. Never the only cue: the ring also pulses and gets wider.
+const RING_WARNING: Color = Color("#FF4D5E")
+## Empty part of the ring: navy at 30 %, so it shows on light sky and on deep water.
+const RING_TRACK: Color = Color(0.168627, 0.176471, 0.258824, 0.3)
+## Outline on both sides of the track and of the sweep.
+const RING_OUTLINE_COLOR: Color = Color("#2B2D42")
+const RING_OUTLINE: int = 3
+## Ring width and the gap between bubble rim and ring, at the smallest dropped
+## piece (plankton) and at the largest (puffer); linear in the radius between.
+const RING_WIDTH_MIN: int = 10
+const RING_WIDTH_MAX: int = 16
+const RING_GAP_MIN: int = 8
+const RING_GAP_MAX: int = 12
+## Warning pulse: the width grows by this fraction at the peak, once per period (s).
+const RING_PULSE_GROW: float = 0.25
+const RING_PULSE_PERIOD: float = 0.5
+## Colour change into the warning (s).
+const RING_WARNING_FADE: float = 0.1
