@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420">
+  <!-- SOU-126 mockup: ring warning (peak pulse) next to the limit line. Before #FF4D5E, after #FF7A00. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE9FF"/><stop offset="1" stop-color="#EAF8FF"/></linearGradient>
+  </defs>
+  <rect width="760" height="420" fill="#ffffff"/>
+  <g font-family="sans-serif" font-size="16" fill="#2B2D42">
+    <text x="20" y="26">BEFORE  ring #FF4D5E / line #FF5C5C</text>
+    <text x="400" y="26">AFTER  ring #FF7A00 / line #FF5C5C</text>
+  </g>
+  <g id="before">
+    <rect x="20" y="40" width="340" height="360" fill="url(#sky)"/>
+    <rect x="20" y="300" width="340" height="100" fill="#2F6FA8"/>
+    <line x1="20" y1="120" x2="360" y2="120" stroke="#FF5C5C" stroke-width="6" stroke-dasharray="18 10"/>
+    <circle cx="190" cy="215" r="62" fill="none" stroke="#2B2D42" stroke-opacity="0.3" stroke-width="22"/>
+    <circle cx="190" cy="215" r="62" fill="none" stroke="#2B2D42" stroke-width="22" stroke-dasharray="260 130"/>
+    <circle cx="190" cy="215" r="62" fill="none" stroke="#FF4D5E" stroke-width="16" stroke-dasharray="260 130"/>
+    <circle cx="190" cy="215" r="45" fill="#8FD3F4" stroke="#2B2D42" stroke-width="5"/>
+  </g>
+  <g id="after">
+    <rect x="400" y="40" width="340" height="360" fill="url(#sky)"/>
+    <rect x="400" y="300" width="340" height="100" fill="#2F6FA8"/>
+    <line x1="400" y1="120" x2="740" y2="120" stroke="#FF5C5C" stroke-width="6" stroke-dasharray="18 10"/>
+    <circle cx="570" cy="215" r="62" fill="none" stroke="#2B2D42" stroke-opacity="0.3" stroke-width="22"/>
+    <circle cx="570" cy="215" r="62" fill="none" stroke="#2B2D42" stroke-width="22" stroke-dasharray="260 130"/>
+    <circle cx="570" cy="215" r="62" fill="none" stroke="#FF7A00" stroke-width="16" stroke-dasharray="260 130"/>
+    <circle cx="570" cy="215" r="45" fill="#8FD3F4" stroke="#2B2D42" stroke-width="5"/>
+  </g>
+</svg>

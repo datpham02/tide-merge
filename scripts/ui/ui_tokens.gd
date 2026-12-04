@@ -97,8 +97,8 @@ const SECTION_GAP: int = 20
 # --- Drop timer ring (SOU-118; drawn by SOU-119; spec in docs/art/style-sheet.md §17) -------
 ## Remaining time: gold, the HUD's "go" colour. Always drawn with a navy outline.
 const RING_NORMAL: Color = Color("#FFC531")
-## Last 1.5 s: coral red. Never the only cue: the ring also pulses and gets wider.
-const RING_WARNING: Color = Color("#FF4D5E")
+## Last 1.5 s: deep orange (SOU-126), not red: red is the limit line. Never the only cue: the ring also pulses and gets wider.
+const RING_WARNING: Color = Color("#FF7A00")
 ## Empty part of the ring: navy at 30 %, so it shows on light sky and on deep water.
 const RING_TRACK: Color = Color(0.168627, 0.176471, 0.258824, 0.3)
 ## Outline on both sides of the track and of the sweep.
