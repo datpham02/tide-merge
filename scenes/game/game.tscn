@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/game/pool_view.gd" id="2_pool"]
 [ext_resource type="Script" path="res://scripts/game/limit_line_view.gd" id="3_line"]
-[ext_resource type="Script" path="res://scripts/game/guide_line_view.gd" id="4_guide"]
+[ext_resource type="Script" path="res://scripts/game/drop_timer_ring.gd" id="4_ring"]
 [ext_resource type="Script" path="res://scripts/game/effects.gd" id="5_effects"]
 [ext_resource type="Script" path="res://scripts/game/hud.gd" id="6_hud"]
 
@@ -27,9 +27,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 script = ExtResource("3_line")
 
-[node name="GuideLine" type="Node2D" parent="World"]
+[node name="DropTimerRing" type="Node2D" parent="World"]
 unique_name_in_owner = true
-script = ExtResource("4_guide")
+script = ExtResource("4_ring")
 
 [node name="Effects" type="Node2D" parent="World"]
 unique_name_in_owner = true

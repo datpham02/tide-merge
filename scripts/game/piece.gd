@@ -20,7 +20,7 @@ var dropped_at: float = -1.0
 var is_held: bool = false
 var has_landed: bool = false
 var visual: PieceVisual
-## The one collider (the bubble); the guide line casts it downward.
+## The one collider (the bubble); resized with the layout.
 var circle_shape: CircleShape2D
 
 var _balance: Balance
@@ -93,7 +93,8 @@ func apply_layout(layout: PoolLayout) -> void:
 	visual.set_radius(radius_px)
 
 
-## Held above the pool: frozen, no collisions, follows the finger.
+## Waiting above the pool: frozen, no collisions, at the top centre until a
+## tap drops it or the drop timer swaps it (section 4).
 func hold() -> void:
 	is_held = true
 	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC

@@ -25,6 +25,9 @@ extends Node
 ##       A new game began (also after restart); carries the settings used.
 ##   pause_state_changed(paused: bool)
 ##       The game actually paused or resumed (after a request or a system event).
+##   drop_timer_swapped(old_size: int, new_size: int)
+##       The drop timer ran out and swapped the waiting piece (design section 4).
+##       Never for a puffer, which does not swap. The Next piece is unchanged.
 ##
 ## Request methods (screens call these):
 ##   request_pause(), request_resume(), request_restart(), request_recalibrate()
@@ -38,6 +41,7 @@ signal warning_changed(active: bool)
 
 signal game_started(variant: String, tilt_control: String)
 signal pause_state_changed(paused: bool)
+signal drop_timer_swapped(old_size: int, new_size: int)
 
 signal pause_requested
 signal resume_requested

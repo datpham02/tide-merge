@@ -57,6 +57,9 @@ func _all_buttons(node: Node, found: Array[Button]) -> void:
 func test_main_scene_has_the_new_ui_and_hides_the_placeholder_hud() -> bool:
 	var packed: PackedScene = load(MAIN_SCENE) as PackedScene
 	var root: Node = packed.instantiate()
+	# main.gd hides the placeholder in _ready (not a scene override, which the
+	# Android export dropped), so the scene must enter the tree first.
+	tree().root.add_child(root)
 	var ui: Node = root.get_node_or_null("Ui")
 	var game: Node = root.get_node_or_null("Game")
 	assert_not_null(ui, "Ui child exists")
@@ -66,6 +69,8 @@ func test_main_scene_has_the_new_ui_and_hides_the_placeholder_hud() -> bool:
 		assert_true(ui is UiRoot, "Ui is a UiRoot")
 		var placeholder: CanvasLayer = game.get_node("HUD") as CanvasLayer
 		assert_true(not placeholder.visible, "the placeholder HUD is hidden")
+	await step_physics(2)
+	tree().root.remove_child(root)
 	root.free()
 	return true
 
