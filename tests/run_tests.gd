@@ -29,6 +29,8 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/test_ui_components.gd",
 	"res://tests/test_acceptance_core.gd",
 	"res://tests/test_acceptance_touch.gd",
+	"res://tests/test_audio.gd",
+	"res://tests/test_audio_flow.gd",
 ]
 
 ## Wall-clock limit for the whole run; a test awaiting forever fails the gate
