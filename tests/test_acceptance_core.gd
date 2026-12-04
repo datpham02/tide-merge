@@ -594,18 +594,14 @@ func test_drop_timer_is_frozen_not_reset_in_pause_background_celebration_and_gam
 
 # --- Known defect D4 ---------------------------------------------------------
 
-func test_known_defect_d4_the_drop_timer_warning_red_is_the_limit_line_red() -> bool:
-	# DEFECT D4 (docs/qa/m1-acceptance.md): item 23 and section 10 say the drop
-	# timer's warning colour must not be the red of the limit line. The ring's
-	# warning token is #FF4D5E and the limit line is #FF5C5C: 15 of 255 apart in
-	# one channel, the same red to the eye. This test PINS the defect: it passes
-	# while the two reds are within 0.1 of each other (Euclidean RGB) and fails
-	# once they are told apart; the fixing task then replaces it with a check that
-	# the distance is at least 0.3.
+func test_drop_timer_warning_colour_is_not_the_limit_line_red() -> bool:
+	# Item 23 and section 10 (was defect D4, fixed by SOU-126): the drop timer's
+	# warning colour must be told apart from the limit line's red: at least 0.3
+	# apart in Euclidean RGB.
 	var ring: Color = UiTokens.RING_WARNING
 	var line: Color = LimitLineView.LINE_COLOUR
 	var distance: float = Vector3(ring.r - line.r, ring.g - line.g, ring.b - line.b).length()
-	assert_true(distance < 0.1, "D4: the two reds are %.3f apart (expected 0.3 or more after the fix)" % distance)
+	assert_true(distance >= 0.3, "D4: the ring warning and the limit line are %.3f apart (need 0.3 or more)" % distance)
 	return true
 
 

@@ -527,7 +527,7 @@ Pieces between the two interpolate on their radius. The ring is centred on the p
 | Part | Token | Value |
 |---|---|---|
 | Time left (normal) | `RING_NORMAL` | `#FFC531` |
-| Warning | `RING_WARNING` | `#FF4D5E` |
+| Warning | `RING_WARNING` | `#FF7A00` deep orange (SOU-126, was coral `#FF4D5E`). Red already means "the pile is too high" (limit line `#FF5C5C`); the orange is 0.38 from it and 0.35 from `RING_NORMAL` gold in RGB distance. Pure orange with no blue stays warm and saturated on the light sky and on deep water, and sits well away from the Pause and Best gold `#FFC531`. |
 | Empty track | `RING_TRACK` | navy `#2B2D42` at 30 % |
 | Outline | `RING_OUTLINE_COLOR`, `RING_OUTLINE` | navy, 3 px on each side of the sweep |
 
@@ -539,7 +539,7 @@ Pieces between the two interpolate on their radius. The ring is centred on the p
 **Countdown shape.** `f = time_left / total_time` (1 at the start, 0 at the end). The ring starts as a full circle. The consumed part grows clockwise from the top, so the arc left runs from the angle `−90° + 360° × (1 − f)` clockwise round to the top again (Godot: `draw_arc(centre, R, -PI / 2 + TAU * (1.0 - f), -PI / 2 + TAU, 96, …)`). At half time the right half is gone and the left half remains. Motion is linear in time (no easing). Below `f = 0.02` draw only the track.
 
 **Warning (last 1.5 s; the threshold comes from the design file, not from the UI).**
-- The fill colour cross-fades from `RING_NORMAL` to `RING_WARNING` over `RING_WARNING_FADE` (0.1 s) and stays red.
+- The fill colour cross-fades from `RING_NORMAL` to `RING_WARNING` over `RING_WARNING_FADE` (0.1 s) and stays orange.
 - The ring pulses once per `RING_PULSE_PERIOD` (0.5 s, three pulses in 1.5 s): width goes from `w` to `w × (1 + RING_PULSE_GROW)` (a quarter wider) and back on a smooth sine. The **inner edge stays fixed** (gap `g` constant), so `R` grows by half the added width; track and outline grow with it. A pulse never changes the arc length.
 - Colour is not the only cue: the pulse and the extra width carry the warning, so it works for colour-blind players.
 - Reduced motion (the setting, if the project has one): no pulse; keep the colour change and draw the ring at `w × 1.12` for the whole warning.
