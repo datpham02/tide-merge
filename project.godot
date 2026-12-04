@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Tide Merge"
 run/main_scene="res://scenes/main/main.tscn"
-config/features=PackedStringArray("4.6", "Forward Plus")
+config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -98,3 +98,8 @@ export_log={
 [physics]
 
 common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
