@@ -1,20 +1,66 @@
 extends Node
-## Main scene root. M1 launches straight into a new game (m1-design.md
-## section 10, open question 1: no title screen). The game scene is instanced
-## as the child `Game`; the real screens (`Ui`, SOU-111) sit beside it and
-## listen to `GameEvents`.
+## Main scene root and owner of the screen flow (m1-design.md section 10,
+## revision 4): the app opens on the main menu with no game running; Play
+## starts a game after a 0.2 s cross-fade; Home from Pause or Game Over ends
+## the game and returns to the menu; Settings from the menu returns to the
+## menu; the Android Back button (and the desktop Esc key) does one step per
+## press, as the table in section 10 says. The game scene is the child
+## `Game`; the screens (`Ui`, SOU-111 and SOU-122) sit beside it and listen
+## to `GameEvents`. The flow talks to them through `UiRoot` and the game's
+## `prepare_game()`, `begin_play()` and `abandon_game()`.
 
 const GAME_NODE: String = "Game"
+const UI_NODE: String = "Ui"
 ## The SOU-110 placeholder HUD inside the game scene (`scenes/game/game.tscn`).
 ## It is only for running the game scene on its own.
 const PLACEHOLDER_HUD: String = "Game/HUD"
 
+## Tests turn this off: Back on the menu then only counts in `exit_requests`
+## instead of quitting the process that runs the tests.
+var quits_app: bool = true
+## Times Back on the menu asked to exit the app.
+var exit_requests: int = 0
+
+## A transition is running (Play's cross-fade, or Home's cross-fade and menu
+## entry): Play, Home and Back are ignored until it ends.
+var _transitioning: bool = false
+## Process frame of the last Back handled: one press is one step, even when
+## the same press arrives both as the OS notification and as a key event.
+var _last_back_frame: int = -1
+
+@onready var _game: Node2D = $Game
+@onready var _ui: UiRoot = $Ui
+
+
+## Runs before the children are ready. The game must not start a game on its
+## own under the menu, and this node must keep processing while the tree is
+## paused (Pause is a paused tree) to hear Back and run the transitions; the
+## game and the backdrop keep pausing with the tree as before.
+func _enter_tree() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for child: Node in get_children():
+		if child.name != UI_NODE and child.process_mode == Node.PROCESS_MODE_INHERIT:
+			child.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var game: Node = get_node_or_null(GAME_NODE)
+	if game != null:
+		game.set("autostart", false)
+
 
 func _ready() -> void:
-	if not has_node(GAME_NODE):
-		push_error("Main: the game scene is missing")
+	if not has_node(GAME_NODE) or not has_node(UI_NODE):
+		push_error("Main: the game scene or the UI is missing")
 		return
 	_hide_placeholder_hud()
+	# Back is ours: Android must not quit the app on its own.
+	get_tree().quit_on_go_back = false
+	_ui.menu_play_pressed.connect(_on_play_pressed)
+	_ui.menu_settings_pressed.connect(_ui.open_settings_from_menu)
+	_ui.home_pressed.connect(_on_home_pressed)
+	_ui.menu_hidden.connect(_on_menu_hidden)
+	_ui.menu_entered.connect(_on_menu_entered)
+	# Launch: the menu, no cross-fade, the entry from the first frame.
+	_transitioning = true
+	_ui.show_menu(_game.best_score(), false)
 
 
 ## The real UI replaces the placeholder HUD, so the placeholder is hidden here,
@@ -30,3 +76,99 @@ func _hide_placeholder_hud() -> void:
 		push_error("Main: the placeholder HUD is missing at %s" % PLACEHOLDER_HUD)
 		return
 	placeholder.visible = false
+
+
+# --- Flow --------------------------------------------------------------------
+
+## Play (section 10): one press starts one fresh game. The game is built at
+## once (score 0, the HUD with it), the menu fades out over it, and the first
+## waiting piece appears when the fade ends. A second press during the fade
+## does nothing (the menu is locked).
+func _on_play_pressed() -> void:
+	if _transitioning or not _game.on_menu():
+		return
+	_transitioning = true
+	_game.prepare_game()
+	_ui.hide_menu_for_play()
+
+
+func _on_menu_hidden() -> void:
+	_game.begin_play()
+	_transitioning = false
+
+
+## Home from Pause or Game Over (section 10): no confirm. The game is ended
+## and cleared first (an abandoned game is logged as `quit` and its score
+## counts toward the best), then the menu cross-fades in with the saved best
+## and its entry plays. Play again never comes through here.
+func _on_home_pressed() -> void:
+	if _transitioning or _game.on_menu():
+		return
+	_transitioning = true
+	_game.abandon_game()
+	_ui.show_menu(_game.best_score(), true)
+
+
+func _on_menu_entered() -> void:
+	_transitioning = false
+
+
+## True while a transition runs (for tests).
+func transitioning() -> bool:
+	return _transitioning
+
+
+# --- Back --------------------------------------------------------------------
+
+## The Android Back button arrives as a go-back request from the OS.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_back()
+
+
+## The desktop Esc key is the same action. Taken here, before the GUI and
+## `_unhandled_input`, so no screen and not the placeholder HUD's pause toggle
+## see it. Not on Android: there the Back button is the go-back request
+## above, and a key for it on top would make one press two steps.
+func _input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo or OS.has_feature("android"):
+		return
+	if key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_on_back()
+
+
+## One press is one step (section 10, "Android Back button"):
+## menu: exit the app · Settings from the menu: back to the menu · game:
+## Pause · Game Over sink: nothing · Pause: Resume · Settings from Pause:
+## back to Pause · Game Over: Home · a transition or the menu entry: nothing.
+## A second Back in the same frame is the same press and is ignored.
+func _on_back() -> void:
+	var frame: int = Engine.get_process_frames()
+	if frame == _last_back_frame:
+		return
+	_last_back_frame = frame
+	if _transitioning:
+		return
+	if _ui.menu_open():
+		if _ui.settings_screen.is_open():
+			_ui.close_settings()
+		elif _ui.menu_accepts_input():
+			_exit_app()
+		return
+	if _ui.settings_screen.is_open():
+		_ui.close_settings()
+	elif _ui.pause_screen.is_open():
+		GameEvents.request_resume()
+	elif _ui.game_over_screen.is_open():
+		_on_home_pressed()
+	elif _game.state == _game.State.PLAYING or _game.state == _game.State.CELEBRATING:
+		GameEvents.request_pause()
+
+
+## Back on the menu: the best score is already saved, nothing is running.
+func _exit_app() -> void:
+	exit_requests += 1
+	if quits_app:
+		get_tree().quit()
