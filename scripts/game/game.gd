@@ -3,14 +3,26 @@ extends Node2D
 ## pool, drop queue, tap to drop, the drop timer, merging, scoring, loss rule,
 ## blue whale clear, the Tilt and Tide twists, feel effects and the playtest
 ## log. Every number comes from `data/balance.json` through `Balance`.
-## Screens talk to this scene only through the `GameEvents` autoload.
+## Screens talk to this scene only through the `GameEvents` autoload; the
+## flow owner (`main.gd`) calls `prepare_game()`, `begin_play()` and
+## `abandon_game()` for the main menu (section 10, revision 4).
 
-enum State { PLAYING, CELEBRATING, SINKING, GAME_OVER }
+## MENU: no game exists (section 10, "Nothing runs on the menu"): no pieces,
+## no timers, the world hidden. STARTING: a fresh game is built but the first
+## waiting piece has not appeared yet (the 0.2 s menu-to-game transition);
+## touches are ignored, nothing is stepped.
+enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER }
 
 ## Thickness of the invisible static pool shapes (pixels).
 const WALL_THICKNESS: float = 200.0
 ## Pointer id of the desktop mouse in the finger count (touches use their index).
 const MOUSE_POINTER: int = -1
+
+## True when the scene runs on its own (`scenes/game/game.tscn` with its
+## placeholder HUD): a game starts in `_ready`. The flow owner sets it false
+## before `_ready` (in its `_enter_tree`), so under `main.tscn` the scene waits
+## on the menu until Play.
+@export var autostart: bool = true
 
 var balance: Balance
 var settings: SettingsStore
@@ -26,7 +38,7 @@ var sound: SoundStub
 var drop_timer: DropTimer
 var playtest_log: PlaytestLog = PlaytestLog.new()
 
-var state: State = State.GAME_OVER
+var state: State = State.MENU
 var merges: int = 0
 var drops: int = 0
 ## Drop timer swaps this game (section 4: a swap is not a drop).
@@ -93,17 +105,25 @@ func _ready() -> void:
 	GameEvents.resume_requested.connect(func() -> void: _set_paused(false))
 	GameEvents.restart_requested.connect(restart)
 	GameEvents.recalibrate_requested.connect(_calibrate)
-	_start_game()
+	if autostart:
+		_start_game()
+	else:
+		_enter_menu()
 
 
 func _exit_tree() -> void:
 	_set_lateral(0.0)
 
 
+## The app went to the background: a running game pauses; the menu stays as
+## it is (no Pause overlay, section 10). The best score is saved so Android
+## killing the app never loses it. Closing the app mid-game logs a `quit`.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		if state == State.PLAYING or state == State.CELEBRATING:
 			_set_paused(true)
+		if score != null:
+			score.save_best()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if state == State.PLAYING or state == State.CELEBRATING:
 			_log_game(PlaytestLog.END_QUIT)
@@ -173,13 +193,25 @@ func relayout(viewport_size: Vector2) -> void:
 
 # --- Game flow ---------------------------------------------------------------
 
+## A full fresh game that starts at once (standalone scene, Restart, Play again).
 func _start_game() -> void:
+	prepare_game()
+	begin_play()
+
+
+## Builds a fresh game (section 10, "Play": the same as Restart, a full reset)
+## without its first waiting piece: score 0, opening sequence, full timers,
+## tide at its start, the settings as they are now. The flow owner calls this
+## when Play is pressed and `begin_play()` when the 0.2 s transition ends; in
+## between the state is STARTING and touches drop nothing.
+func prepare_game() -> void:
 	_game_id += 1
 	get_tree().paused = false
 	_clear_pieces()
 	for child: Node in _effects.get_children():
 		child.queue_free()
-	state = State.PLAYING
+	state = State.STARTING
+	_world.visible = true
 	_tilt_enabled = settings.tilt_enabled()
 	_tide_enabled = settings.tide_enabled()
 	_tilt_control = _resolve_tilt_control()
@@ -213,18 +245,92 @@ func _start_game() -> void:
 	_hud.show_tilt_buttons(_tilt_enabled and _tilt_control == SettingsStore.TILT_BUTTONS)
 	_hud.show_recalibrate(_tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION)
 	GameEvents.game_started.emit(settings.variant, _tilt_control)
+	# The HUD shows the piece after the first waiting one from the first frame.
+	GameEvents.next_changed.emit(queue.after_next())
+
+
+## The prepared game goes live: the first waiting piece appears and the game
+## accepts taps from this frame on (section 10, "Play").
+func begin_play() -> void:
+	if state != State.STARTING:
+		return
+	state = State.PLAYING
 	_spawn_held()
 
 
-## Restart from any state (Pause "Restart", Game Over "Play again", key R).
+## Restart from any game state (Pause "Restart", Game Over "Play again", key
+## R). On the menu there is no game to restart and nothing starts: a game is
+## created only by Play (section 10, "Launch"); during the Play transition a
+## game is already starting.
 func restart() -> void:
+	if state == State.MENU or state == State.STARTING:
+		return
 	if state == State.PLAYING or state == State.CELEBRATING:
 		_log_game(PlaytestLog.END_QUIT)
+		score.save_best()
 	elif state == State.SINKING:
 		# The loss is certain; the sink animation is just cut short.
 		score.save_best()
 		_log_game(PlaytestLog.END_LOSS)
 	_start_game()
+
+
+## Home (section 10, "Pause" and "Game Over"): ends the game, whatever its
+## state, and goes to the menu state. A running game (also a paused one, or
+## one in the blue whale celebration) is abandoned: it is logged as `quit`
+## with the play time up to now (paused time is not play time, because the
+## tree stops in Pause), its score at this moment counts toward the best score
+## and the best is saved at once. A game in the sink is a certain loss and is
+## logged as one. After Game Over nothing is logged or saved again. Then every
+## piece is removed, every timer reset and the paused state cleared, so the
+## menu is no game at all and the next Play starts from zero.
+func abandon_game() -> void:
+	if state == State.MENU:
+		return
+	if state == State.PLAYING or state == State.CELEBRATING:
+		_log_game(PlaytestLog.END_QUIT)
+		score.save_best()
+	elif state == State.SINKING:
+		score.save_best()
+		_log_game(PlaytestLog.END_LOSS)
+	_enter_menu()
+
+
+## The menu state: no pieces, no timers, no warning, no tilt, the world
+## hidden. Any sink or celebration still awaiting its timer sees a new game
+## id and stops. Resumes the tree if it was paused and tells the screens.
+func _enter_menu() -> void:
+	_game_id += 1
+	var was_paused: bool = get_tree().paused
+	get_tree().paused = false
+	_clear_pieces()
+	for child: Node in _effects.get_children():
+		child.queue_free()
+	state = State.MENU
+	_drop_queued = false
+	_counted_fingers.clear()
+	_cooldown = 0.0
+	loss.reset()
+	_limit_line.set_warning(false)
+	GameEvents.warning_changed.emit(false)
+	_set_lateral(0.0)
+	_pool_view.set_tilt(0.0)
+	_world.position = Vector2.ZERO
+	_hud.show_tilt_buttons(false)
+	_world.visible = false
+	if was_paused:
+		GameEvents.pause_state_changed.emit(false)
+
+
+## True while no game exists (the main menu is up).
+func on_menu() -> bool:
+	return state == State.MENU
+
+
+## The best score as saved in storage, for the menu (section 10, "Best
+## score": read every time the menu opens).
+func best_score() -> int:
+	return score.load_best()
 
 
 func _resolve_tilt_control() -> String:
@@ -237,7 +343,7 @@ func _resolve_tilt_control() -> String:
 ## whole tree stops). A tap kept during the cooldown is thrown away; fingers
 ## down at that moment are forgotten, because their lifts are never seen.
 func _set_paused(paused: bool) -> void:
-	if state == State.GAME_OVER:
+	if state == State.GAME_OVER or state == State.MENU or state == State.STARTING:
 		return
 	_drop_queued = false
 	_counted_fingers.clear()
@@ -253,6 +359,9 @@ func _calibrate() -> void:
 	tilt.calibrate(TiltController.roll_from_accelerometer(Input.get_accelerometer()))
 
 
+## The twist variant and the tilt control restart the running game (Pause >
+## Settings). From the menu there is no game: nothing starts, the next Play
+## uses the new value (section 10, "Settings from the menu").
 func _on_setting_changed(key: String) -> void:
 	if key == SettingsStore.KEY_VARIANT or key == SettingsStore.KEY_TILT_CONTROL:
 		restart()
