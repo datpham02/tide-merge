@@ -8,6 +8,9 @@ extends Node2D
 ## off, because then the timer is not running. Every colour and size comes
 ## from `UiTokens`; the warning threshold comes from the timer (the design
 ## file), never from here. Nothing here advances while the tree is paused.
+## The ring is moved in `_process`, so it opts out of physics interpolation:
+## it is drawn exactly where it is put, on the waiting piece, which itself
+## never moves while the ring is shown.
 
 ## Points on the full circle (the spec's 96).
 const FULL_CIRCLE_POINTS: int = 96
@@ -25,6 +28,10 @@ var _radius_min_units: float = 0.0
 var _radius_max_units: float = 0.0
 ## Seconds of the white flash left after a swap (frozen with the tree).
 var _flash_left: float = 0.0
+
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
 func setup(timer: DropTimer, balance: Balance, layout: PoolLayout) -> void:
@@ -65,7 +72,9 @@ func _process(delta: float) -> void:
 	if _flash_left > 0.0:
 		_flash_left = maxf(0.0, _flash_left - delta)
 	if is_shown():
-		position = to_local(_piece.global_position)
+		# Global to global: `to_local` would be relative to the ring's own
+		# transform and made it alternate between the origin and the piece.
+		global_position = _piece.global_position
 		queue_redraw()
 
 

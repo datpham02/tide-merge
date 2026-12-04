@@ -168,16 +168,23 @@ func is_popping() -> bool:
 
 ## Tap drop (section 11): the collider is already at the tapped x; only the
 ## picture slides there from `offset_px` to the side over `seconds`. Cosmetic.
+## With `seconds` 0 (`drop_snap_visual_s`, Board decision 2026-12-04) there is
+## no slide and no tween: the picture sits on the collider at once.
 func play_snap(offset_px: float, seconds: float) -> void:
 	if _snap_tween != null and _snap_tween.is_valid():
 		_snap_tween.kill()
 	_snap_tween = null
-	position.x = offset_px
 	if seconds <= 0.0 or is_zero_approx(offset_px):
 		position.x = 0.0
 		return
+	position.x = offset_px
 	_snap_tween = create_tween()
 	_snap_tween.tween_property(self, "position:x", 0.0, seconds)
+
+
+## True while the picture is still sliding onto the collider (for tests).
+func is_snapping() -> bool:
+	return _snap_tween != null and _snap_tween.is_valid() and _snap_tween.is_running()
 
 
 ## Drop timer warning (section 11): the picture, not the collider, is shifted

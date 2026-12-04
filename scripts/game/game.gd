@@ -165,6 +165,7 @@ func relayout(viewport_size: Vector2) -> void:
 		var height: float = old.y_to_height(piece.position.y)
 		piece.apply_layout(layout)
 		piece.position = Vector2(layout.units_to_x(x_units), layout.height_to_y(height))
+		piece.reset_physics_interpolation()
 		piece.linear_velocity *= scale_ratio
 	_queued_drop_x = layout.units_to_x(old.x_to_units(_queued_drop_x))
 	_update_line_height()
@@ -201,6 +202,7 @@ func _start_game() -> void:
 	_queued_drop_x = layout.centre_x
 	_stamina = balance.get_float("tilt_stamina_s")
 	_world.position = Vector2.ZERO
+	_world.reset_physics_interpolation()
 	_update_line_height()
 	_limit_line.set_warning(false)
 	GameEvents.warning_changed.emit(false)
@@ -425,12 +427,15 @@ func _spawn_held() -> void:
 		_drop_held(_queued_drop_x)
 
 
-## Creates the waiting piece of `size` at the top centre, frozen.
+## Creates the waiting piece of `size` at the top centre, frozen. Placed, not
+## moved: with physics interpolation on, the interpolation is reset so the
+## piece shows at the top centre at once instead of gliding there.
 func _place_held(size: int) -> Piece:
 	var piece: Piece = Piece.create(size, balance, layout, textures)
 	piece.hold()
 	piece.position = Vector2(layout.centre_x, layout.drop_y)
 	_pieces.add_child(piece, true)
+	piece.reset_physics_interpolation()
 	piece.touched.connect(_on_piece_touched)
 	_held = piece
 	return piece
@@ -446,8 +451,12 @@ func _clamp_piece_x(x: float, piece: Piece) -> float:
 
 
 ## Drops the waiting piece at world `x` (clamped to the wall margin), straight
-## down with zero velocity. The collider is at `x` from this frame; only the
-## picture slides there (section 11). Ends the drop timer and its warning.
+## down with zero velocity. The collider is at `x` from this frame; the
+## picture slides there over `drop_snap_visual_s` (section 11), or appears
+## there at once when that is 0 (Board decision, 2026-12-04). The move to `x`
+## is a teleport, so the physics interpolation is reset: the piece is drawn at
+## `x` in the same frame and never glides over from the top centre. Ends the
+## drop timer and its warning.
 func _drop_held(x: float) -> void:
 	if _held == null or state != State.PLAYING:
 		return
@@ -462,6 +471,7 @@ func _drop_held(x: float) -> void:
 	piece.position.x = target_x
 	piece.drop(play_time)
 	piece.visual.play_snap(slide, balance.get_float("drop_snap_visual_s"))
+	piece.reset_physics_interpolation()
 	piece.landed.connect(_on_dropped_landed, CONNECT_ONE_SHOT)
 	drops += 1
 	score.record_size(piece.size)
@@ -505,10 +515,13 @@ func _swap_held() -> void:
 	GameEvents.drop_timer_swapped.emit(old_size, new_size)
 
 
+## A piece born in the pool (a merge): placed at `at`, so the interpolation is
+## reset and it appears there instead of gliding in from the origin.
 func _create_pool_piece(size: int, at: Vector2, velocity: Vector2) -> Piece:
 	var piece: Piece = Piece.create(size, balance, layout, textures)
 	piece.position = at
 	_pieces.add_child(piece, true)
+	piece.reset_physics_interpolation()
 	piece.enter_pool(velocity)
 	piece.touched.connect(_on_piece_touched)
 	return piece

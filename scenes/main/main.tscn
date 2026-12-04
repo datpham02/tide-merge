@@ -13,6 +13,3 @@ script = ExtResource("1_main")
 [node name="Ui" parent="." instance=ExtResource("3_ui")]
 
 [node name="Game" parent="." instance=ExtResource("2_game")]
-
-[node name="HUD" parent="Game" index="1"]
-visible = false

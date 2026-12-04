@@ -3,7 +3,8 @@ extends Node2D
 ## Short-lived feel effects (section 11): the merge bubble burst, the score
 ## pop text, the detached shrink of merged pieces and the whale wave sweep.
 ## Every effect is a node that frees itself when its tween ends, so they
-## pause with the tree.
+## pause with the tree. Each one is placed where it starts, so its physics
+## interpolation is reset on entry: it appears there instead of gliding in.
 
 const BUBBLE_COLOUR: Color = Color(1, 1, 1, 0.8)
 const SCORE_COLOUR: Color = Color("#FFF8EA")
@@ -47,6 +48,7 @@ func bubble_ring(at: Vector2, radius_px: float, count: int) -> void:
 		var bubble_scale: float = clampf(radius_px / 120.0, 0.35, 1.2)
 		bubble.scale = Vector2(bubble_scale, bubble_scale)
 		add_child(bubble)
+		bubble.reset_physics_interpolation()
 		var target: Vector2 = bubble.position + direction * travel + Vector2(0, -travel * 0.4)
 		var tween: Tween = bubble.create_tween().set_parallel(true)
 		tween.tween_property(bubble, "position", target, lifetime).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -64,6 +66,7 @@ func sink_bubble(at: Vector2, radius_px: float) -> void:
 	var bubble_scale: float = clampf(radius_px / 120.0, 0.35, 1.2)
 	bubble.scale = Vector2(bubble_scale, bubble_scale)
 	add_child(bubble)
+	bubble.reset_physics_interpolation()
 	var lifetime: float = _balance.get_float("merge_particle_lifetime")
 	var tween: Tween = bubble.create_tween().set_parallel(true)
 	tween.tween_property(bubble, "position:y", at.y - radius_px * 2.0, lifetime)
@@ -83,6 +86,7 @@ func score_pop(at: Vector2, points: int) -> void:
 	label.size = Vector2(200, 60)
 	label.position = at - label.size * 0.5
 	add_child(label)
+	label.reset_physics_interpolation()
 	var rise: float = _layout.px(_balance.get_float("score_pop_rise"))
 	var seconds: float = _balance.get_float("score_pop_time")
 	var tween: Tween = label.create_tween().set_parallel(true)
@@ -99,6 +103,7 @@ func shrink_ghost(visual: PieceVisual, at: Vector2, seconds: float) -> void:
 	visual.blink_enabled = false
 	visual.position = at
 	add_child(visual)
+	visual.reset_physics_interpolation()
 	var tween: Tween = visual.play_shrink(seconds)
 	tween.tween_callback(visual.queue_free)
 
@@ -111,6 +116,7 @@ func wave_sweep(seconds: float, viewport_size: Vector2) -> void:
 	wave.position = Vector2(-wave.size.x, 0)
 	wave.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wave)
+	wave.reset_physics_interpolation()
 	var tween: Tween = wave.create_tween()
 	tween.tween_property(wave, "position:x", viewport_size.x, seconds).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(wave.queue_free)
