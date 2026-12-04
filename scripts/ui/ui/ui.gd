@@ -1,10 +1,14 @@
 class_name UiRoot
 extends CanvasLayer
-## Root of the M1 screens (HUD, Pause, Game Over, Settings). It listens to
-## `GameEvents` and opens and closes the screens; it never reaches into the
-## game scene except for the two things the core exposes no request for:
-## "Reset best score" (`game.score.reset_best()`) and "Export playtest log"
-## (`game.export_log()`). Keeps processing while the tree is paused.
+## Root of the M1 screens (Main menu, HUD, Pause, Game Over, Settings). It
+## listens to `GameEvents` and opens and closes the screens; it never reaches
+## into the game scene except for the two things the core exposes no request
+## for: "Reset best score" (`game.score.reset_best()`) and "Export playtest
+## log" (`game.export_log()`). Keeps processing while the tree is paused.
+##
+## The menu flow (m1-design.md section 10, revision 4) is owned by `main.gd`:
+## it calls `show_menu()` and `hide_menu_for_play()` and reacts to the three
+## re-emitted signals below. This node only connects the screens.
 ##
 ## Must come BEFORE the `Game` node in `main.tscn`, so it is ready (and
 ## connected) before the game emits its first `score_changed`, `next_changed`
@@ -12,9 +16,26 @@ extends CanvasLayer
 
 ## The player asked for the main menu's Play / Settings, or Home from Pause or
 ## Game Over. `UiRoot` only re-emits them; the owner of the game flow reacts.
+## Play and Settings are not re-emitted while the menu ignores input
+## (`menu_accepts_input()`), so a press during the transition or the entry is
+## lost, not queued (section 10, "When the menu accepts input").
 signal menu_play_pressed
 signal menu_settings_pressed
 signal home_pressed
+## `show_menu()` finished: the cross-fade and the entry are over and the menu
+## accepts input.
+signal menu_entered
+## `hide_menu_for_play()` finished: the menu is gone and the game may show
+## its first waiting piece.
+signal menu_hidden
+
+## Menu to game and Home to menu: a 0.2 s cross-fade (section 11). The menu
+## paints its own ocean, so fading it out over the game and the HUD is the
+## cross-fade; the reverse for Home.
+const MENU_FADE_S: float = 0.2
+## Length of the menu's entry (section 11: four elements of 0.25 s, 0.06 s
+## apart). The menu's buttons and Back ignore input until it has finished.
+const MENU_ENTRY_S: float = 0.43
 
 @onready var hud: HudScreen = %Hud
 @onready var menu_screen: MainMenuScreen = %MainMenu
@@ -24,6 +45,12 @@ signal home_pressed
 
 var _game: Node
 var _settings: SettingsStore
+## Settings was opened from the menu (Back returns there), not from Pause.
+var _settings_from_menu: bool = false
+## From the start of the cross-fade to the end of the entry (section 10).
+var _menu_locked: bool = false
+## The running menu transition, if any (a new one replaces it).
+var _menu_tween: Tween = null
 
 
 ## Optional: tests bind a store and a game stand-in before adding the node.
@@ -44,10 +71,11 @@ func _ready() -> void:
 	game_over_screen.close()
 	settings_screen.close()
 	menu_screen.close()
-	menu_screen.play_pressed.connect(func() -> void: menu_play_pressed.emit())
-	menu_screen.settings_pressed.connect(func() -> void: menu_settings_pressed.emit())
+	menu_screen.play_pressed.connect(_on_menu_play_pressed)
+	menu_screen.settings_pressed.connect(_on_menu_settings_pressed)
 	pause_screen.home_pressed.connect(func() -> void: home_pressed.emit())
 	game_over_screen.home_pressed.connect(func() -> void: home_pressed.emit())
+	GameEvents.score_changed.connect(_on_score_changed)
 	GameEvents.game_started.connect(_on_game_started)
 	GameEvents.pause_state_changed.connect(_on_pause_state_changed)
 	GameEvents.game_over.connect(_on_game_over)
@@ -59,17 +87,124 @@ func _ready() -> void:
 	_apply_safe_area()
 
 
+# --- Main menu ---------------------------------------------------------------
+
+## Opens the main menu over everything with `best` in its badge. With `fade`
+## (Home) the menu cross-fades in over the game for MENU_FADE_S first; on
+## launch it is simply there. Then the entry plays and the menu ignores input
+## until it has finished; `menu_entered` is emitted then. Every overlay closes
+## at once and the HUD is hidden under the menu. Driven by a tween with
+## callbacks, not a coroutine, so nothing is left pending at exit.
+func show_menu(best: int, fade: bool) -> void:
+	_menu_locked = true
+	_settings_from_menu = false
+	_close_overlays()
+	hud.release_tilt()
+	menu_screen.set_best_score(best)
+	_kill_menu_tween()
+	var tween: Tween = create_tween()
+	_menu_tween = tween
+	if fade:
+		menu_screen.modulate.a = 0.0
+		menu_screen.visible = true
+		tween.tween_property(menu_screen, "modulate:a", 1.0, MENU_FADE_S)
+		# The entry starts when the cross-fade ends: the screen's pop plays
+		# then, on top of the already visible background.
+		tween.tween_callback(menu_screen.close)
+		tween.tween_callback(_start_menu_entry)
+	else:
+		_start_menu_entry()
+	tween.tween_interval(MENU_ENTRY_S)
+	tween.tween_callback(_finish_menu_entry)
+
+
+func _start_menu_entry() -> void:
+	hud.visible = false
+	menu_screen.open()
+
+
+func _finish_menu_entry() -> void:
+	_menu_locked = false
+	menu_entered.emit()
+
+
+## Play: the menu fades out over the game and the HUD for MENU_FADE_S; the
+## HUD is shown under it from the first frame. `menu_hidden` is emitted when
+## the menu is gone and the game may show its first waiting piece.
+func hide_menu_for_play() -> void:
+	_menu_locked = true
+	settings_screen.close()
+	_sync_hud()
+	hud.visible = true
+	_kill_menu_tween()
+	var tween: Tween = create_tween()
+	_menu_tween = tween
+	tween.tween_property(menu_screen, "modulate:a", 0.0, MENU_FADE_S)
+	tween.tween_callback(_finish_menu_hide)
+
+
+func _finish_menu_hide() -> void:
+	menu_screen.close()
+	menu_screen.modulate.a = 1.0
+	menu_hidden.emit()
+
+
+func _kill_menu_tween() -> void:
+	if _menu_tween != null and _menu_tween.is_valid():
+		_menu_tween.kill()
+	_menu_tween = null
+
+
+## True while the main menu is showing (also under Settings or mid-fade).
+func menu_open() -> bool:
+	return menu_screen.is_open()
+
+
+## True when the menu is up and its buttons and Back respond (section 10):
+## not during the cross-fade or the entry, and not under Settings.
+func menu_accepts_input() -> bool:
+	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open()
+
+
+func _on_menu_play_pressed() -> void:
+	if menu_accepts_input():
+		menu_play_pressed.emit()
+
+
+func _on_menu_settings_pressed() -> void:
+	if menu_accepts_input():
+		menu_settings_pressed.emit()
+
+
+# --- Settings ----------------------------------------------------------------
+
+## Settings from Pause: Back returns to Pause.
 func open_settings() -> void:
+	_settings_from_menu = false
 	pause_screen.close()
 	settings_screen.open()
 	_sync_hud()
 
 
-## Back from Settings returns to Pause.
+## Settings from the menu: it opens over the menu, which is only covered, so
+## Back returns to the menu with no entry and no lock.
+func open_settings_from_menu() -> void:
+	_settings_from_menu = true
+	settings_screen.open()
+	_sync_hud()
+
+
+## Back from Settings returns to the screen that opened it.
 func close_settings() -> void:
 	settings_screen.close()
-	pause_screen.open()
+	if not _settings_from_menu:
+		pause_screen.open()
 	_sync_hud()
+
+
+## True while Settings is open over the menu rather than over Pause.
+func settings_opened_from_menu() -> bool:
+	return settings_screen.is_open() and _settings_from_menu
 
 
 ## The Settings panel covers the top of the screen, so the HUD fades out while
@@ -88,6 +223,14 @@ func _close_overlays() -> void:
 	settings_screen.close()
 	game_over_screen.close()
 	_sync_hud()
+
+
+# --- Game events -------------------------------------------------------------
+
+## The menu's best score follows the saved best: it shows the new value at
+## once when "Reset best score" is confirmed from the menu.
+func _on_score_changed(_score: int, best: int) -> void:
+	menu_screen.set_best_score(best)
 
 
 func _on_game_started(variant: String, tilt_control: String) -> void:

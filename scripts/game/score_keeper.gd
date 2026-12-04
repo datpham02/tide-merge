@@ -63,6 +63,13 @@ func save_best() -> Error:
 	return err
 
 
+## Reads the saved best score back from storage and keeps it (the main menu
+## reads storage every time it opens, m1-design.md section 10).
+func load_best() -> int:
+	best = _load_best()
+	return best
+
+
 func _load_best() -> int:
 	var config: ConfigFile = ConfigFile.new()
 	if config.load(path) != OK:

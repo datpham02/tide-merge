@@ -29,12 +29,18 @@ func _boot_game() -> Node2D:
 
 
 ## The full main scene: background, the real UI (HUD, Pause, Game Over,
-## Settings) and the game, so touches go through the real GUI.
+## Settings) and the game, so touches go through the real GUI. The app opens
+## on the main menu (test_menu_flow.gd), so Play is pressed and the game is
+## returned live, with its first waiting piece.
 func _boot_main() -> Node:
 	var packed: PackedScene = load(MAIN_SCENE) as PackedScene
 	var main: Node = packed.instantiate()
 	tree().root.add_child(main)
-	await step_physics(2)
+	var game: Node2D = main.get_node("Game") as Node2D
+	var ui: UiRoot = main.get_node("Ui") as UiRoot
+	await _wait_until(func() -> bool: return ui.menu_accepts_input())
+	ui.menu_screen.play_button().pressed.emit()
+	await _wait_until(func() -> bool: return game.state == game.State.PLAYING and game._held != null)
 	await tree().process_frame
 	await tree().process_frame
 	return main
