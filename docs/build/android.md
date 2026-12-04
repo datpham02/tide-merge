@@ -136,6 +136,16 @@ no `INTERNET`, `package: name='com.soucean.tidemerge'`, one native library
 folder `lib/arm64-v8a/`, and no entry whose name contains `ads`, `admob`,
 `gms` or `firebase`.
 
+First build on record (commit `d41e26b`, 2026-12-04, checked by the Board with
+`aapt2 dump permissions`, `aapt2 dump badging` and `apksigner verify`):
+29,330,943 bytes, SHA256
+`9e4d119761bf48b98c3768263fb33fa8caff3793dccc9364bd9679da8bd95722`; the only
+permission is `android.permission.VIBRATE`; package `com.soucean.tidemerge`,
+versionName 0.1.0, minSdk 24, targetSdk 36, native code arm64-v8a, label
+"Tide Merge"; signed with the Android debug certificate. `aapt2` prints one
+non-blocking warning about `themed_icon.xml` because no monochrome adaptive
+icon is set (see "Known limits").
+
 The export log is a second source: it prints one `ADDING: <entry>` line per
 file packed into the APK, so `lib/arm64-v8a/libgodot_android.so` and
 `lib/arm64-v8a/libc++_shared.so` must be the only `lib/` entries and nothing
@@ -199,6 +209,12 @@ Project > Export > "Android" and read the red lines at the bottom of the dialog.
   Setting `package/name` is a one-line preset change once the Board confirms
   the label it wants on the playtest phones.
 - No ad SDK, no internet permission (M1 has no network feature).
+- No monochrome adaptive icon (`launcher_icons/adaptive_monochrome_432x432`
+  is empty), so Android 13+ themed icons use the exporter's fallback and
+  `aapt2` warns about `themed_icon.xml`. Non-blocking. A follow-up needs a
+  single-colour whale silhouette from `game-artist`
+  (`art_src/icons/app_icon_monochrome.svg`, 432 × 432, same safe zone), copied
+  into `assets/app_icon/` and wired to that key.
 - `art_src/` has no `.gdignore`, so a headless import writes `.import`
   sidecars next to every SVG and PNG there (untracked, not committed by this
   task). The preset's `exclude_filter` keeps those textures out of the APK.
