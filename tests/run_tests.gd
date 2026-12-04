@@ -11,6 +11,8 @@ extends SceneTree
 const TEST_SCRIPTS: Array[String] = [
 	"res://tests/test_main_scene.gd",
 	"res://tests/test_game_physics.gd",
+	"res://tests/test_drop_timer.gd",
+	"res://tests/test_tap_to_drop.gd",
 	"res://tests/test_balance.gd",
 	"res://tests/test_merge_rules.gd",
 	"res://tests/test_score.gd",

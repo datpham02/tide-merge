@@ -46,7 +46,7 @@
     "drop_buffer_release": true,
     "opening_sequence": [1, 1, 2],
     "queue_depth": 2,
-    "drop_snap_visual_s": 0.08,
+    "drop_snap_visual_s": 0,
     "drop_timer_enabled": true,
     "drop_timer_s": 5.0,
     "drop_timer_warn_s": 1.5

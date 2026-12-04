@@ -25,7 +25,7 @@ const VARIANT_ACTIONS: Dictionary = {
 ## Keeps the preview inside the HUD band (`hud_band_height`, 120 px at the
 ## base scale) between the "Next" label and the pause button.
 const PREVIEW_MAX_RADIUS: float = 44.0
-const KEYS_HELP: String = "Keys: drag + release = drop · Esc/P pause · R restart · 1-4 variant · M tilt mode · A/D tilt · C recalibrate · F3 physics debug · L export log"
+const KEYS_HELP: String = "Mouse: click = drop at the cursor x · Keys: Esc/P pause · R restart · 1-4 variant · M tilt mode · A/D tilt · C recalibrate · F3 physics debug · L export log"
 
 @onready var score_label: Label = %ScoreLabel
 @onready var best_label: Label = %BestLabel

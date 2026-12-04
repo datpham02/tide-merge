@@ -1,14 +1,16 @@
 extends Node2D
 ## The Tide Merge M1 game core (m1-design.md sections 2 to 8 and 11):
-## pool, drop queue, merging, scoring, loss rule, blue whale clear, the Tilt
-## and Tide twists, feel effects and the playtest log. Every number comes
-## from `data/balance.json` through `Balance`. Screens talk to this scene
-## only through the `GameEvents` autoload.
+## pool, drop queue, tap to drop, the drop timer, merging, scoring, loss rule,
+## blue whale clear, the Tilt and Tide twists, feel effects and the playtest
+## log. Every number comes from `data/balance.json` through `Balance`.
+## Screens talk to this scene only through the `GameEvents` autoload.
 
 enum State { PLAYING, CELEBRATING, SINKING, GAME_OVER }
 
 ## Thickness of the invisible static pool shapes (pixels).
 const WALL_THICKNESS: float = 200.0
+## Pointer id of the desktop mouse in the finger count (touches use their index).
+const MOUSE_POINTER: int = -1
 
 var balance: Balance
 var settings: SettingsStore
@@ -21,11 +23,14 @@ var tide: Tide
 var tilt: TiltController
 var score: ScoreKeeper
 var sound: SoundStub
+var drop_timer: DropTimer
 var playtest_log: PlaytestLog = PlaytestLog.new()
 
 var state: State = State.GAME_OVER
 var merges: int = 0
 var drops: int = 0
+## Drop timer swaps this game (section 4: a swap is not a drop).
+var drop_timer_swaps: int = 0
 var whale_clears: int = 0
 var tilt_seconds: float = 0.0
 var play_time: float = 0.0
@@ -34,17 +39,17 @@ var line_height: float = 0.0
 
 var _held: Piece = null
 var _cooldown: float = 0.0
-var _aim_x: float = 0.0
-var _pointer_down: bool = false
-var _dragging: bool = false
-var _pointer_x: float = 0.0
-## The press that is down began while the game accepted drops. A press that
-## started during the whale celebration or the sink never drops on release.
-var _press_in_play: bool = false
-## A release came during the cooldown (`drop_buffer_release`): the next held
-## piece appears at `_queued_drop_x` and drops at once.
+## Waiting pieces that appeared this game; the first `opening_sequence`
+## pieces have no drop timer (section 4).
+var _spawned: int = 0
+## A tap came during the cooldown (`drop_buffer_release`): the next waiting
+## piece appears and drops at `_queued_drop_x` in the same frame.
 var _drop_queued: bool = false
 var _queued_drop_x: float = 0.0
+## Pointer ids (touch index or MOUSE_POINTER) that are down and count for the
+## one-finger rule. A finger that began on a control (Pause, a tilt button, an
+## overlay button) is consumed by that control and never reaches this list.
+var _counted_fingers: Array[int] = []
 var _tilt_enabled: bool = false
 var _tide_enabled: bool = false
 var _tilt_control: String = SettingsStore.TILT_BUTTONS
@@ -59,7 +64,7 @@ var _shake_amplitude: float = 0.0
 @onready var _pool_body: StaticBody2D = %PoolBody
 @onready var _pieces: Node2D = %Pieces
 @onready var _limit_line: LimitLineView = %LimitLine
-@onready var _guide_line: GuideLineView = %GuideLine
+@onready var _timer_ring: DropTimerRing = %DropTimerRing
 @onready var _effects: Effects = %Effects
 @onready var _hud: Hud = %HUD
 
@@ -75,6 +80,7 @@ func _ready() -> void:
 	tilt = TiltController.new(balance)
 	score = ScoreKeeper.new()
 	sound = SoundStub.new(settings)
+	drop_timer = DropTimer.new(balance)
 	score.score_changed.connect(func(current: int, best: int) -> void: GameEvents.score_changed.emit(current, best))
 	get_tree().debug_collisions_hint = settings.debug_physics
 	_apply_layout()
@@ -114,6 +120,7 @@ func _build_layout(viewport_size: Vector2) -> void:
 	layout = PoolLayout.new(balance, viewport_size)
 	_pool_view.setup(layout, balance)
 	_limit_line.setup(layout, balance)
+	_timer_ring.setup(drop_timer, balance, layout)
 	_effects.setup(balance, layout)
 	for child: Node in _pool_body.get_children():
 		child.queue_free()
@@ -144,7 +151,7 @@ func _on_viewport_resized() -> void:
 
 ## The viewport changed size (desktop window resized, split screen, foldable):
 ## rebuild the layout for `viewport_size` and carry every piece over in pool
-## units, so the pile, the held piece and the aim keep their place at the new
+## units, so the pile and the waiting piece keep their place at the new
 ## scale. Public so a test can drive it with a chosen size.
 func relayout(viewport_size: Vector2) -> void:
 	var old: PoolLayout = layout
@@ -158,10 +165,9 @@ func relayout(viewport_size: Vector2) -> void:
 		var height: float = old.y_to_height(piece.position.y)
 		piece.apply_layout(layout)
 		piece.position = Vector2(layout.units_to_x(x_units), layout.height_to_y(height))
+		piece.reset_physics_interpolation()
 		piece.linear_velocity *= scale_ratio
-	_aim_x = layout.units_to_x(old.x_to_units(_aim_x))
 	_queued_drop_x = layout.units_to_x(old.x_to_units(_queued_drop_x))
-	_pointer_x = layout.units_to_x(old.x_to_units(_pointer_x))
 	_update_line_height()
 
 
@@ -186,18 +192,17 @@ func _start_game() -> void:
 	tide_time = 0.0
 	merges = 0
 	drops = 0
+	drop_timer_swaps = 0
 	whale_clears = 0
 	tilt_seconds = 0.0
 	_cooldown = 0.0
-	_pointer_down = false
-	_dragging = false
-	_press_in_play = false
+	_spawned = 0
 	_drop_queued = false
-	_aim_x = layout.centre_x
+	_counted_fingers.clear()
 	_queued_drop_x = layout.centre_x
 	_stamina = balance.get_float("tilt_stamina_s")
 	_world.position = Vector2.ZERO
-	_guide_line.hide_guide()
+	_world.reset_physics_interpolation()
 	_update_line_height()
 	_limit_line.set_warning(false)
 	GameEvents.warning_changed.emit(false)
@@ -228,18 +233,18 @@ func _resolve_tilt_control() -> String:
 	return SettingsStore.TILT_BUTTONS
 
 
+## Pause freezes physics, the loss timer, the tide and the drop timer (the
+## whole tree stops). A tap kept during the cooldown is thrown away; fingers
+## down at that moment are forgotten, because their lifts are never seen.
 func _set_paused(paused: bool) -> void:
 	if state == State.GAME_OVER:
 		return
+	_drop_queued = false
+	_counted_fingers.clear()
 	if get_tree().paused == paused:
 		return
 	get_tree().paused = paused
-	if paused:
-		_pointer_down = false
-		_dragging = false
-		_drop_queued = false
-		_guide_line.hide_guide()
-	elif _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
+	if not paused and _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
 		_calibrate()
 	GameEvents.pause_state_changed.emit(paused)
 
@@ -262,10 +267,12 @@ func _physics_process(delta: float) -> void:
 		play_time += delta
 		_update_tilt(delta)
 		_update_tide(delta)
+		# The timer steps before the cooldown, so a piece that appears in this
+		# tick starts its timer at full and loses nothing in the same tick.
+		_update_drop_timer(delta)
 		_update_cooldown(delta)
 		_scan_resting_contacts()
 		_update_loss(delta)
-		_update_guide()
 	elif state == State.CELEBRATING:
 		play_time += delta
 		_set_lateral(0.0)
@@ -301,7 +308,7 @@ func _update_tilt(delta: float) -> void:
 
 
 ## Horizontal gravity as a fraction of normal gravity, applied to the whole
-## pool space; the held piece is frozen and ignores it.
+## pool space; the waiting piece is frozen and ignores it.
 func _set_lateral(lateral_g: float) -> void:
 	if is_equal_approx(lateral_g, _lateral_g):
 		return
@@ -345,6 +352,23 @@ func _update_cooldown(delta: float) -> void:
 	_spawn_held()
 
 
+## The drop timer counts only here: in play, with a waiting piece. Pause,
+## Settings, the app background, the celebration and the sink never reach
+## this, so the timer freezes and continues from the remaining time.
+func _update_drop_timer(delta: float) -> void:
+	if _held == null or not drop_timer.is_running():
+		return
+	var ticks: int = drop_timer.step(delta)
+	for _tick: int in ticks:
+		sound.play(SoundStub.CUE_TIMER_TICK)
+	if drop_timer.is_warning():
+		var amplitude: float = layout.px(balance.get_float("drop_timer_shake_units"))
+		var hz: float = balance.get_float("drop_timer_shake_hz")
+		_held.visual.set_shake(amplitude * sin(TAU * hz * drop_timer.warning_elapsed()))
+	if drop_timer.is_expired():
+		_swap_held()
+
+
 func _update_loss(delta: float) -> void:
 	var any_counted: bool = false
 	for piece: Piece in _pool_pieces():
@@ -358,24 +382,6 @@ func _update_loss(delta: float) -> void:
 		GameEvents.warning_changed.emit(loss.warning_active)
 	if lost:
 		_start_game_over()
-
-
-func _update_guide() -> void:
-	if _held == null or not _dragging or not balance.get_bool("guide_line_enabled"):
-		_guide_line.hide_guide()
-		return
-	var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-	params.shape = _held.circle_shape
-	params.transform = Transform2D(0.0, _held.position)
-	params.motion = Vector2(0.0, layout.floor_y - _held.position.y)
-	params.collision_mask = Piece.LAYER_POOL
-	var exclude: Array[RID] = [_held.get_rid()]
-	params.exclude = exclude
-	var hit: PackedFloat32Array = get_world_2d().direct_space_state.cast_motion(params)
-	var safe: float = hit[0] if hit.size() > 0 else 1.0
-	var land_y: float = _held.position.y + params.motion.y * safe
-	var bottom: Vector2 = _held.position + Vector2(0.0, _held.radius_px)
-	_guide_line.show_guide(bottom, Vector2(_held.position.x, land_y + _held.radius_px))
 
 
 # --- Pieces ------------------------------------------------------------------
@@ -401,50 +407,75 @@ func _clear_pieces() -> void:
 		_pieces.remove_child(child)
 		child.queue_free()
 	_held = null
+	drop_timer.stop()
+	_timer_ring.detach()
 
 
+## The next waiting piece appears at the top centre (section 4: it never
+## remembers the previous drop's x). A tap kept during the cooldown drops it
+## in this same frame, so its drop timer never visibly runs.
 func _spawn_held() -> void:
 	var size: int = queue.take()
-	var piece: Piece = Piece.create(size, balance, layout, textures)
-	piece.hold()
-	var x: float = _aim_x
-	if _drop_queued:
-		x = _queued_drop_x
-	elif _dragging:
-		x = _pointer_x
-	piece.position = Vector2(_clamp_piece_x(x, piece), layout.drop_y)
-	_pieces.add_child(piece, true)
-	piece.touched.connect(_on_piece_touched)
-	_held = piece
-	# The HUD previews the piece after the held one (section 4).
+	_spawned += 1
+	_place_held(size)
+	# The HUD previews the piece after the waiting one (section 4).
 	GameEvents.next_changed.emit(queue.next())
+	var past_opening: bool = _spawned > balance.get_int_array("opening_sequence").size()
+	_start_drop_timer(size, past_opening)
 	if _drop_queued:
 		_drop_queued = false
-		_drop_held()
+		_drop_held(_queued_drop_x)
+
+
+## Creates the waiting piece of `size` at the top centre, frozen. Placed, not
+## moved: with physics interpolation on, the interpolation is reset so the
+## piece shows at the top centre at once instead of gliding there.
+func _place_held(size: int) -> Piece:
+	var piece: Piece = Piece.create(size, balance, layout, textures)
+	piece.hold()
+	piece.position = Vector2(layout.centre_x, layout.drop_y)
+	_pieces.add_child(piece, true)
+	piece.reset_physics_interpolation()
+	piece.touched.connect(_on_piece_touched)
+	_held = piece
+	return piece
+
+
+func _start_drop_timer(size: int, counts: bool) -> void:
+	drop_timer.start(size, counts)
+	_timer_ring.attach(_held if drop_timer.is_running() else null)
 
 
 func _clamp_piece_x(x: float, piece: Piece) -> float:
 	return layout.clamp_x(x, piece.radius_units, balance.get_float("drop_wall_margin"))
 
 
-func _move_held(x: float) -> void:
-	if _held == null:
-		return
-	_held.position.x = _clamp_piece_x(x, _held)
-
-
-func _drop_held() -> void:
+## Drops the waiting piece at world `x` (clamped to the wall margin), straight
+## down with zero velocity. The collider is at `x` from this frame; the
+## picture slides there over `drop_snap_visual_s` (section 11), or appears
+## there at once when that is 0 (Board decision, 2026-12-04). The move to `x`
+## is a teleport, so the physics interpolation is reset: the piece is drawn at
+## `x` in the same frame and never glides over from the top centre. Ends the
+## drop timer and its warning.
+func _drop_held(x: float) -> void:
 	if _held == null or state != State.PLAYING:
 		return
 	var piece: Piece = _held
 	_held = null
-	_aim_x = piece.position.x
+	drop_timer.stop()
+	_timer_ring.detach()
+	piece.visual.set_shake(0.0)
+	piece.visual.finish_pop()
+	var target_x: float = _clamp_piece_x(x, piece)
+	var slide: float = piece.position.x - target_x
+	piece.position.x = target_x
 	piece.drop(play_time)
+	piece.visual.play_snap(slide, balance.get_float("drop_snap_visual_s"))
+	piece.reset_physics_interpolation()
 	piece.landed.connect(_on_dropped_landed, CONNECT_ONE_SHOT)
 	drops += 1
 	score.record_size(piece.size)
 	_cooldown = balance.get_float("drop_cooldown_max")
-	_guide_line.hide_guide()
 	sound.play(SoundStub.CUE_DROP)
 	_haptic(balance.get_int("haptic_drop_ms"))
 
@@ -454,10 +485,43 @@ func _on_dropped_landed(_piece: Piece) -> void:
 	_cooldown = 0.0
 
 
+## The drop timer ran out (section 4, "What happens at zero"): the waiting
+## piece is replaced by a strictly larger size at the same place, Next is
+## untouched, the timer restarts. Not a drop: no cooldown, no `drops`, no
+## largest-creature update. A puffer never reaches this (no timer runs for it).
+func _swap_held() -> void:
+	if _held == null or state != State.PLAYING:
+		return
+	var old: Piece = _held
+	var new_size: int = drop_timer.draw_swap(old.size)
+	if new_size <= 0:
+		_start_drop_timer(old.size, true)
+		return
+	var old_size: int = old.size
+	_held = null
+	old.visual.set_shake(0.0)
+	old.visual.finish_pop()
+	_effects.shrink_ghost(old.visual, old.position, balance.get_float("merge_shrink_time"))
+	_pieces.remove_child(old)
+	old.queue_free()
+	var piece: Piece = _place_held(new_size)
+	piece.visual.play_pop()
+	_effects.swap_burst(piece.position, piece.radius_px)
+	sound.play(SoundStub.CUE_DROP_SWAP)
+	_haptic(balance.get_int("haptic_swap_ms"))
+	drop_timer_swaps += 1
+	_start_drop_timer(new_size, true)
+	_timer_ring.flash()
+	GameEvents.drop_timer_swapped.emit(old_size, new_size)
+
+
+## A piece born in the pool (a merge): placed at `at`, so the interpolation is
+## reset and it appears there instead of gliding in from the origin.
 func _create_pool_piece(size: int, at: Vector2, velocity: Vector2) -> Piece:
 	var piece: Piece = Piece.create(size, balance, layout, textures)
 	piece.position = at
 	_pieces.add_child(piece, true)
+	piece.reset_physics_interpolation()
 	piece.enter_pool(velocity)
 	piece.touched.connect(_on_piece_touched)
 	return piece
@@ -546,11 +610,12 @@ func _apply_shake(strength: float) -> void:
 
 # --- Blue whale clear --------------------------------------------------------
 
+## Input is locked and the drop timer is frozen (not stepped) for the
+## celebration; the ring stays on screen at its fill.
 func _start_whale_clear() -> void:
 	state = State.CELEBRATING
 	whale_clears += 1
 	_drop_queued = false
-	_guide_line.hide_guide()
 	var pieces: Array[Piece] = _pool_pieces()
 	pieces.sort_custom(_smaller_then_lower)
 	var count: int = pieces.size()
@@ -597,10 +662,9 @@ func _pop_piece(piece: Piece, shrink: float) -> void:
 
 func _start_game_over() -> void:
 	state = State.SINKING
-	_pointer_down = false
-	_dragging = false
 	_drop_queued = false
-	_guide_line.hide_guide()
+	drop_timer.stop()
+	_timer_ring.detach()
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
 	_hud.show_tilt_buttons(false)
@@ -608,6 +672,7 @@ func _start_game_over() -> void:
 	var sink: float = balance.get_float("game_over_sink_time")
 	for piece: Piece in _all_pieces():
 		piece.retire()
+		piece.visual.set_shake(0.0)
 		piece.visual.play_shrink(sink)
 		_effects.sink_bubble(piece.position, piece.radius_px)
 	var game_id: int = _game_id
@@ -636,70 +701,110 @@ func export_log() -> void:
 
 # --- Input -------------------------------------------------------------------
 
+## Touch-down in the play area drops (section 4, "Tap to drop"). Drags and
+## lifts do nothing: the drop is decided on touch-down.
+##
+## A touch that began on a control (Pause, a tilt button, an overlay button)
+## belongs to that control. Godot's buttons take only the mouse event that is
+## emulated from the first finger; the raw touch of every finger still falls
+## through to here, so a raw touch is first checked against the touch-stopping
+## controls on screen. A real mouse press (desktop) arrives here only when no
+## control took it.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
-		if touch.index != 0:
-			return
-		if touch.pressed:
-			pointer_pressed(touch.position)
-		else:
-			pointer_released(touch.position)
-	elif event is InputEventScreenDrag:
-		var drag: InputEventScreenDrag = event
-		if drag.index == 0:
-			pointer_moved(drag.position)
+		if touch.pressed and not control_under(touch.position):
+			pointer_pressed(touch.position, touch.index)
 	elif event is InputEventMouseButton:
 		var button: InputEventMouseButton = event
 		if button.device == InputEvent.DEVICE_ID_EMULATION or button.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if button.pressed:
-			pointer_pressed(button.position)
-		else:
-			pointer_released(button.position)
-	elif event is InputEventMouseMotion:
-		var motion: InputEventMouseMotion = event
-		if motion.device == InputEvent.DEVICE_ID_EMULATION:
+			pointer_pressed(button.position, MOUSE_POINTER)
+
+
+## A lift ends a finger wherever it is handled (a control may consume it
+## before `_unhandled_input`), so the finger count is read here, before the GUI.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event
+		if not touch.pressed:
+			pointer_released(touch.index)
+	elif event is InputEventMouseButton:
+		var button: InputEventMouseButton = event
+		if button.device == InputEvent.DEVICE_ID_EMULATION or button.button_index != MOUSE_BUTTON_LEFT:
 			return
-		if motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			pointer_moved(motion.position)
+		if not button.pressed:
+			pointer_released(MOUSE_POINTER)
 
 
-## The one-thumb input (section 4), in viewport coordinates. Public so a test
-## or a harness can drive the game the way the touch events do.
-func pointer_pressed(screen_position: Vector2) -> void:
-	_pointer_down = true
-	_dragging = false
-	_pointer_x = _to_world(screen_position).x
-	_press_in_play = state == State.PLAYING
-
-
-func pointer_moved(screen_position: Vector2) -> void:
-	if not _pointer_down:
+## A counted finger touched down at `screen_position` (viewport coordinates).
+## Public so a test or a harness can drive the game the way the touch events
+## do. `pointer_id` is the touch index (the mouse is MOUSE_POINTER).
+## - Only the first counted finger down can drop; a second one is ignored
+##   until every counted finger has lifted (one-finger rule).
+## - Taps are accepted only in play: in the celebration, the sink and after
+##   Game Over nothing happens, now or on resume.
+## - The HUD band above the playfield never drops; beside the pool or below
+##   the floor does, with the x clamped.
+## - During the cooldown the tap is kept and the latest x wins.
+func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
+	var first: bool = _counted_fingers.is_empty()
+	_counted_fingers.erase(pointer_id)
+	_counted_fingers.append(pointer_id)
+	if not first:
 		return
-	_pointer_x = _to_world(screen_position).x
-	_dragging = true
-	if state == State.PLAYING and _press_in_play:
-		_move_held(_pointer_x)
-
-
-## Lifting the finger drops the held piece. During the cooldown there is no
-## held piece yet; with `drop_buffer_release` the release is kept and the
-## next piece drops the moment it appears, so no input is lost.
-func pointer_released(_screen_position: Vector2) -> void:
-	if not _pointer_down:
+	if state != State.PLAYING:
 		return
-	_pointer_down = false
-	var dragged: bool = _dragging
-	_dragging = false
-	if state != State.PLAYING or not _press_in_play:
+	if not in_play_area(screen_position):
 		return
+	var x: float = _to_world(screen_position).x
 	if _held != null:
-		_drop_held()
+		_drop_held(x)
 	elif balance.get_bool("drop_buffer_release"):
 		_drop_queued = true
-		# A tap without a drag keeps the previous aim (section 4).
-		_queued_drop_x = _pointer_x if dragged else _aim_x
+		_queued_drop_x = x
+
+
+## The finger `pointer_id` lifted. Nothing drops on a lift.
+func pointer_released(pointer_id: int = 0) -> void:
+	_counted_fingers.erase(pointer_id)
+
+
+## Counted fingers down right now (for tests).
+func counted_fingers() -> int:
+	return _counted_fingers.size()
+
+
+## The play area is the whole screen below the HUD band (`hud_band_height`
+## and the margin above the waiting piece); controls are excluded before a
+## touch gets here (`control_under`).
+func in_play_area(screen_position: Vector2) -> bool:
+	return screen_position.y >= layout.playfield_top_y
+
+
+## True when a visible control that stops the mouse (a button, an overlay's
+## dim or panel) lies under `screen_position`, in viewport coordinates: the
+## same test the GUI applies to a mouse press.
+func control_under(screen_position: Vector2) -> bool:
+	return _stopping_control_in(get_tree().root, screen_position)
+
+
+static func _stopping_control_in(node: Node, point: Vector2) -> bool:
+	var control: Control = node as Control
+	if control != null:
+		if not control.is_visible_in_tree():
+			return false
+		if control.mouse_filter == Control.MOUSE_FILTER_STOP and control.get_global_rect().has_point(point):
+			return true
+	elif node is CanvasItem and not (node as CanvasItem).is_visible_in_tree():
+		return false
+	elif node is CanvasLayer and not (node as CanvasLayer).visible:
+		return false
+	for child: Node in node.get_children():
+		if _stopping_control_in(child, point):
+			return true
+	return false
 
 
 func _to_world(screen_position: Vector2) -> Vector2:
