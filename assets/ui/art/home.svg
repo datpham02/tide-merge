@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge — Home glyph (SOU-122). 128x128, transparent, inside the 96x96 live area.
+     Same language as the Pause glyph (pause_button.svg): navy #2B2D42 fill with a 6 px round-joined stroke and a
+     small white highlight pill (50 %) at the top left. A chunky house: rounded roof, body with a door cut-out.
+     Provenance: original, hand-authored SVG. Author: ui-designer, SOU-122. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" transform="translate(-6.4 -6.4) scale(1.1)">
+    <path d="M 64 20 L 104 56 L 94 56 L 94 100 L 70 100 L 70 76 L 58 76 L 58 100 L 34 100 L 34 56 L 24 56 Z"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.5" transform="translate(-6.4 -6.4) scale(1.1)">
+    <rect x="41" y="62" width="6" height="18" rx="3"/>
+    <path d="M 52 40 L 62 31.5 Q 64 30 66 31.5 L 66 36 Q 64 35 62 36.5 L 55 42.5 Z"/>
+  </g>
+</svg>

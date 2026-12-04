@@ -5,6 +5,9 @@ extends UiScreen
 ## name, and one button, "Play again". No ad button in M1. The panel pops in,
 ## the ribbon stars twinkle and the score counts up.
 
+## Back to the main menu (a square Home button beside Play again).
+signal home_pressed
+
 const CREATURE_RADIUS_PX: float = 110.0
 const COUNT_UP_SECONDS: float = 0.8
 
@@ -15,6 +18,7 @@ const COUNT_UP_SECONDS: float = 0.8
 @onready var _creature_view: CreaturePreview = %CreatureView
 @onready var _creature_name: Label = %CreatureName
 @onready var _play_again_button: Button = %PlayAgainButton
+@onready var _home_button: Button = %HomeButton
 
 var _balance: Balance
 var _textures: CreatureTextures
@@ -24,6 +28,7 @@ func _ready() -> void:
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
 	_play_again_button.pressed.connect(GameEvents.request_restart)
+	_home_button.pressed.connect(func() -> void: home_pressed.emit())
 
 
 ## Fills the screen from the `game_over` signal arguments and opens it.
@@ -61,3 +66,7 @@ func creature_name_text() -> String:
 
 func play_again_button() -> Button:
 	return _play_again_button
+
+
+func home_button() -> Button:
+	return _home_button

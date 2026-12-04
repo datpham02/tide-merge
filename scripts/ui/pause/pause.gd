@@ -6,11 +6,14 @@ extends UiScreen
 ## returns here when Settings closes.
 
 signal settings_pressed
+## Back to the main menu. The owner decides what that does to the game.
+signal home_pressed
 
 @onready var _resume_button: Button = %ResumeButton
 @onready var _restart_button: Button = %RestartButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _recalibrate_button: Button = %RecalibrateButton
+@onready var _home_button: Button = %HomeButton
 
 
 func _ready() -> void:
@@ -18,7 +21,12 @@ func _ready() -> void:
 	_restart_button.pressed.connect(GameEvents.request_restart)
 	_recalibrate_button.pressed.connect(GameEvents.request_recalibrate)
 	_settings_button.pressed.connect(func() -> void: settings_pressed.emit())
+	_home_button.pressed.connect(func() -> void: home_pressed.emit())
 	show_recalibrate(false)
+
+
+func home_button() -> Button:
+	return _home_button
 
 
 func show_recalibrate(shown: bool) -> void:

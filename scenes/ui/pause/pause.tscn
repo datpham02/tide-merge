@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pause/pause.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/restart.svg" id="7_restart"]
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="8_settings"]
 [ext_resource type="Texture2D" path="res://assets/icons/recalibrate.svg" id="9_recal"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home.svg" id="10_home"]
 
 [node name="Pause" type="Control"]
 visible = false
@@ -76,6 +77,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Recalibrate tilt"
 icon = ExtResource("9_recal")
+
+[node name="HomeButton" parent="Safe/Layout/Panel/Card/Margin/Body" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Home"
+icon = ExtResource("10_home")
 
 [node name="BottomGap" type="Control" parent="Safe/Layout"]
 custom_minimum_size = Vector2(0, 96)
