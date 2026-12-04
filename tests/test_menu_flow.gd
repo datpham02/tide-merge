@@ -312,7 +312,7 @@ func test_home_from_pause_returns_to_the_menu_and_counts_the_abandoned_score() -
 	assert_eq(lines.size(), 2, "one log line for the abandoned game (plus the header)")
 	if lines.size() == 2:
 		var fields: PackedStringArray = lines[1].split(",")
-		assert_eq(fields[10], PlaytestLog.END_QUIT, "logged as quit")
+		assert_eq(fields[11], PlaytestLog.END_QUIT, "logged as quit")
 		assert_eq(fields[4], "120", "with its score")
 		assert_eq(fields[7], "1", "and its drops")
 		assert_eq(fields[3], "%.1f" % play_time, "with the play time up to the tap, paused time excluded")

@@ -800,7 +800,7 @@ func _log_game(ended: String) -> void:
 	var tilt_mode: String = _tilt_control if _tilt_enabled else "off"
 	playtest_log.append_game(
 		Time.get_datetime_string_from_system(), settings.variant, tilt_mode, play_time,
-		score.score, largest, merges, drops, tilt_seconds, whale_clears, ended)
+		score.score, largest, merges, drops, drop_timer_swaps, tilt_seconds, whale_clears, ended)
 
 
 ## "Export log" (Settings, M1 developer section).

@@ -11,6 +11,7 @@ extends TestCase
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_FRAMES: int = 400
+const LOG_PATH: String = "user://test_tap_to_drop_log.csv"
 ## Short timer for the integration runs: 1.0 s with a 0.4 s warning (so half
 ## time is outside the warning).
 const SHORT_TIMER_S: float = 1.0
@@ -465,6 +466,35 @@ func test_timer_swaps_to_a_larger_size_and_next_is_unchanged() -> bool:
 	assert_true(not game._timer_ring.is_shown(), "no leftover ring")
 	assert_eq(game.drops, drops_before + 1, "the tap was a drop")
 	GameEvents.drop_timer_swapped.disconnect(_record_swap)
+	await _shut_down(game)
+	return true
+
+
+func test_logged_game_carries_the_swap_count_and_drops_exclude_swaps() -> bool:
+	# Acceptance 31: the log line of a game with swaps has them in the
+	# drop_timer_swaps column, directly after drops, and drops stays the number
+	# of taps that dropped a piece (the three opening pieces here).
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOG_PATH))
+	var game: Node2D = await _boot_game()
+	game.playtest_log = PlaytestLog.new(LOG_PATH)
+	_shorten_timer(game)
+	await _past_opening(game, 1, 1)
+	assert_eq(game.drops, 3, "the opening pieces were dropped")
+	var frames: int = await _wait_until(func() -> bool: return game.drop_timer_swaps == 1)
+	assert_eq(game.drop_timer_swaps, 1, "one swap happened (%d ticks)" % frames)
+	assert_eq(game.drops, 3, "the swap is not a drop")
+	# Restart logs the running game as quit.
+	game.restart()
+	var lines: PackedStringArray = (game.playtest_log as PlaytestLog).read_lines()
+	assert_eq(lines.size(), 2, "the header and one game line")
+	if lines.size() == 2:
+		assert_eq(lines[0].split(",")[8], "drop_timer_swaps", "the column after drops is drop_timer_swaps")
+		var fields: PackedStringArray = lines[1].split(",")
+		assert_eq(fields.size(), PlaytestLog.COLUMNS.size(), "twelve fields")
+		assert_eq(fields[7], "3", "drops excludes the swap")
+		assert_eq(fields[8], "1", "drop_timer_swaps equals the number of swaps in the game")
+		assert_eq(fields[11], PlaytestLog.END_QUIT, "logged as quit")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOG_PATH))
 	await _shut_down(game)
 	return true
 
