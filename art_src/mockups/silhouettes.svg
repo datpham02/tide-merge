@@ -10,6 +10,9 @@
   (200 / 0.85 = 235.3, 190 / 0.85 = 223.5) so they keep the v5.1 on-screen size.
   v7 (SOU-115 plankton, SOU-116 the other ten): the shapes follow the premium character standard
   (style sheet s16): smooth closed paths and exact arcs, round tips, no straight joined segments.
+  v7 round 3 (SOU-116, 2026-12-04, Board "one more small pass"): shrimp fan as three clear radial lobes
+  22 wide with the middle lobe longest; whale fluke as a wide two-lobe fluke (lobes 24 wide, 108 between
+  the tip centres). Everything else as round 2.
   v7 round 2 (SOU-116, 2026-12-04): tails, flukes and the shrimp fan are single closed paths with
   fillets and notch arcs; whale lower right is a quarter circle, its flipper a leaf at the lower-left
   edge, two spout drops; clownfish pectoral a leaf at the belly edge; turtle head 70 % with the shell
@@ -49,7 +52,7 @@
     <!-- 2 shrimp (v7 round 2): four-arc C, one-path scalloped fan tail, two antennae -->
     <g transform="translate(340 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <path d="M 300 404 L 259 417.3 A 14 14 0 0 1 265.9 430.6 C 265 440.6, 266.4 451.1, 271.4 459.8 A 8 8 0 0 0 285.2 451.8 C 282.7 447.5, 288.6 439.2, 292.2 435.7 A 14 14 0 0 1 305.8 432.3 C 310.6 433.7, 318.2 444.8, 321.4 448.6 A 8 8 0 0 0 333.6 438.4 C 330.4 434.6, 325.9 422.8, 327.2 418 A 14 14 0 0 1 334.8 408.9 C 340.2 406.4, 351.7 410.1, 357.3 412.2 A 8 8 0 0 0 362.7 397.2 C 357.1 395.1, 351.2 394.4, 345.3 393.4 A 14 14 0 0 1 333.8 378.4 L 318 372 Z" stroke-width="12"/>
+      <path d="M 300 404 L 266.9 421 A 14 14 0 0 1 275.6 437.8 C 274 443.6, 273 450, 273 456 A 11 11 0 0 0 295 456 C 295 450, 295.4 441, 299.3 436.4 A 14 14 0 0 1 312.4 431.6 C 319.3 432.8, 327 442.3, 331.5 447.7 A 11 11 0 0 0 348.3 433.5 C 343.2 427.4, 335.8 420, 335.8 412 A 14 14 0 0 1 342.8 399.9 C 348.9 396.4, 356.3 396.5, 362.9 398.9 A 11 11 0 0 0 370.5 378.3 C 362 375.2, 353.6 372.2, 344.6 371.4 A 14 14 0 0 1 332.3 361.1 L 318 364 Z" stroke-width="12"/>
       <path d="M 297.9 85.8 A 172 172 0 1 0 293 423.2 A 50 50 0 0 0 284 324 A 40 40 0 0 1 283.1 244 A 80 80 0 0 0 297.9 85.8 Z" stroke-width="16"/>
       <path d="M 274 96 q -50 -30 -120 -4 M 292 88 q -30 -46 -88 -34" fill="none" stroke-width="12"/>
     </g>
@@ -139,7 +142,7 @@
     <!-- 10 whale (v7 round 2): round blob (quarter-circle lower right), one-path fluke, leaf flipper at the lower-left edge, two-drop spout -->
     <g transform="translate(740 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <path d="M 118 214 L 98.4 202.3 A 14 14 0 0 1 73.2 207.5 C 70.6 203.8, 66.9 202, 62.7 200.5 A 8 8 0 0 0 57.3 215.5 C 68.6 219.6, 81.7 229.8, 83.8 241.6 A 14 14 0 0 1 83.8 246.4 C 81 262.2, 71.9 285.1, 58 293.1 A 8 8 0 0 0 57.4 306.6 C 65.6 312.3, 74.7 311.2, 84.7 312.1 A 14 14 0 0 1 97.1 322.8 L 118 310 Z" stroke-width="12"/>
+      <path d="M 118 200 L 101.6 188.2 A 14 14 0 0 1 80 196.4 C 75.1 193, 69 192.5, 63 192 A 12 12 0 0 0 61 216 C 74.9 217.2, 79.9 240.9, 83.5 254.4 A 14 14 0 0 1 83.5 261.6 C 79.9 275.1, 76.9 298.8, 63 300 A 12 12 0 0 0 58.9 322.9 C 68 327.1, 78.8 326.2, 88.8 327.1 A 14 14 0 0 1 101 337 L 118 326 Z" stroke-width="12"/>
       <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z" stroke-width="16"/>
       <path d="M 176.2 351.7 C 183.5 357.6, 177.2 377.4, 162.2 395.8 C 147.2 414.2, 129.1 424.2, 121.8 418.3 C 114.5 412.4, 120.8 392.6, 135.8 374.2 C 150.8 355.8, 168.9 345.8, 176.2 351.7 Z" stroke-width="12"/>
       <circle cx="240" cy="62" r="12" stroke-width="10"/><circle cx="286" cy="58" r="12" stroke-width="10"/>

@@ -31,41 +31,47 @@
   Mouth: small happy line turned up at both ends, M 210 250 q 14 12 28 0, stroke 10; 26 cu below the
   rings (rule 25), 4 cu clear of the inner hole's outline. Blush #E8456F at 70 % (warm body), rx 26 ry 15
   at (140,230) and (322,230), clipped to the body; 22.7 and 24.6 cu from the ring edges.
-  Fan tail (details_back; round 2, 2026-12-04, director review round 1: one closed path, 18 nodes,
-  replaces the three merged ellipses): a scalloped flap on the lower-right quadrant of the tail cap
-  (circle r 50 about K2 (284,374); painted edge at radius 58). Traversed with the cap on the left
-  (decreasing cap angle, angles from K2, y down): hidden root (300,404); landing S2 (259,417.3) =
-  the cap at 120 deg, heading 30 deg along the cap; exact fillet arc r 14 about (252,429.4) turning
-  65 deg to E2 (265.9,430.6), heading 95; lobe C outer side C 265 440.6, 266.4 451.1, 271.4 459.8
-  (convex, arrives heading 60; chord 79.3); tip arc r 8 about T_C (278.3,455.8) = the cap angle 94 deg
-  at radius 82, to (285.2,451.8) (leaves heading 240); inner side C 282.7 447.5, 288.6 439.2,
-  292.2 435.7 (concave, arrives heading 316; chord 293.5); notch CB = exact concave arc r 14 about
-  (301.9,445.8) (cap angle 76 deg, radius 74) from heading 316 to 16, deepest point at radius 60
-  (its stroke overlaps the cap's painted edge, so no sliver of fill shows); lobe B side C 310.6 433.7,
-  318.2 444.8, 321.4 448.6 (arrives heading 50; chord 46.3); tip arc r 8 about T_B (327.5,443.5)
-  (58 deg, radius 82) to (333.6,438.4) (leaves heading 230); inner side C 330.4 434.6, 325.9 422.8,
-  327.2 418 (arrives heading 285; chord 252.6); notch BA = exact concave arc r 14 about
-  (340.7,421.6) (40 deg, radius 74) from heading 285 to 335, deepest at radius 60; lobe A side
-  C 340.2 406.4, 351.7 410.1, 357.3 412.2 (arrives heading 20; chord 8.3); tip arc r 8 about T_A
-  (360,404.7) (22 deg, radius 82) to (362.7,397.2) (leaves heading 200); outer side C 357.1 395.1,
-  351.2 394.4, 345.3 393.4 (convex, arrives heading 190; chord 192.3); exact fillet arc r 14 about
-  (347.7,379.6) turning 85 deg to the landing S1 (333.8,378.4) = the cap at 5 deg, heading 275 along
-  the cap; hidden root (318,372); closing edge inside the cap. Roots and closing edge at most 38 cu
-  from K2 (cap inner edge 42). Lobe tips 24 cu beyond the cap's painted edge plus the r 8 tip.
+  Fan tail (details_back; round 3, 2026-12-04, Board: the round-2 fan read as two small feet): one
+  closed path, 18 nodes, a clear three-lobe fan spreading from the tail cap (circle r 50 about K2
+  (284,374); painted edge at radius 58): three straight radial lobes 22 cu wide (tip arcs r 11, painted
+  width 10) on the cap angles 10, 50 and 90 deg (y down), 40 deg apart, the middle lobe the longest
+  (tip-arc centres at radius 84, 87 and 82 from K2: the lobes stand 26, 29 and 24 cu beyond the cap's
+  painted edge plus the 11-cu tip; the fan spans 80 deg, about 125 cu between the outer tips). The two
+  notches are exact concave arcs r 14 whose deepest points lie at radius 62 from K2, where their
+  stroke overlaps the cap's painted edge (no sliver of fill), so the lobes read as separate fingers of
+  one fan. Traversed with the cap on the left (decreasing cap angle): hidden root (300,404); landing
+  S2 (266.9,421) = the cap at 110 deg, heading 20 along the cap; exact fillet arc r 14 about
+  (262.1,434.2) turning 85 deg to E2 (275.6,437.8), heading 105; lobe C outer side C 274 443.6,
+  273 450, 273 456 (convex, arrives heading 90; chord 98.1); tip arc r 11 about T_C (284,456) to
+  (295,456) (leaves heading 270); inner side C 295 450, 295.4 441, 299.3 436.4 (concave, arrives
+  heading 310; chord 282.4); notch CB about (310,445.4) (cap angle 70 deg, radius 76) from heading 310
+  to 10, deepest (305.2,432.2); lobe B side C 319.3 432.8, 327 442.3, 331.5 447.7 (arrives heading
+  50; chord 40.1); tip arc r 11 about T_B (339.9,440.6) to (348.3,433.5) (leaves heading 230); inner
+  side C 343.2 427.4, 335.8 420, 335.8 412 (arrives heading 270; chord 239.8); notch BA about
+  (349.8,412) (30 deg, radius 76) from heading 270 to 330, deepest (337.7,405); lobe A side
+  C 348.9 396.4, 356.3 396.5, 362.9 398.9 (arrives heading 20; chord 357.2); tip arc r 11 about T_A
+  (366.7,388.6) to (370.5,378.3) (leaves heading 200); outer side C 362 375.2, 353.6 372.2,
+  344.6 371.4 (convex, arrives heading 185; chord 194.9); exact fillet arc r 14 about (345.8,357.5)
+  turning 70 deg to the landing S1 (332.3,361.1) = the cap at -15 deg, heading 255 along the cap;
+  hidden root (318,364); closing edge inside the cap. Roots and closing edge at most 38.5 cu from K2
+  (cap inner edge 42). Lobe A lies below the C's opening (y 371 and more; the inner hole's painted
+  edge ends at y 332).
   Antennae (details): two 12-cu strokes with round caps (tip radius 6), M 274 96 q -50 -30 -120 -4 and
   M 292 88 q -30 -46 -88 -34; smooth quadratic curves, no straight segment.
   Line-quality self-check (s16.2a item 6): body path 4 nodes P1, P2, (284,324), (283.1,244): all four are
   common tangent points of two circles (collinear by construction); no straight segment; tip radii n/a
   (the caps are r 50 and r 80). Fan 18 nodes: 2 hidden corners (exception a); S1, E1, S2, E2 fillet
   tangent points (r 14 path / 8 painted); six tip-arc joins and four notch-arc joins collinear by
-  construction (headings above); tip radius 8 on all three lobes; notch radius 14 path / 8 painted;
+  construction (headings above); tip radius 11 on all three lobes; notch radius 14 path / 8 painted;
   chord headings between the end headings on every cubic (listed above). Antennae: quadratic strokes,
   2 nodes each, round caps. Exceptions: none needed. No other corner.
-  Measured maximum reach from (256,256), outline included, cu (hand-computed): fan lobe C tip circle
-  T_C (278.3,455.8) 201 + 8 + 6 = 215 (max; final 182.8, 9.2 inside the rim inner edge r 192); lobe B
-  200.7 + 14 = 214.7; antenna 2 end (204,54) 208.6 + 6 = 214.6; lobe A 181.5 + 14 = 195.5; body top
-  (262,82) 174.1 + 8 = 182.1; left (90,254) 174; bottom (262,426) 178.1. Nothing beyond r 190 final.
-  Hand-computed, not measured by a tool. v7 round 1 (ellipse fan lobes, reach 220.6) is commit fb7fe9c.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): fan lobe B tip circle
+  T_B (339.9,440.6) 202.8 + 11 + 6 = 219.8 (max; final 186.8, 5.2 inside the rim inner edge r 192,
+  rule: at least 2); lobe C T_C (284,456) 202 + 17 = 219; antenna 2 end (204,54) 208.6 + 6 = 214.6;
+  lobe A T_A (366.7,388.6) 172.7 + 17 = 189.7; body top (262,82) 174.1 + 8 = 182.1; left (90,254) 174;
+  bottom (262,426) 178.1. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  v7 round 1 (ellipse fan lobes, reach 220.6) is commit fb7fe9c; round 2 (thin scalloped fan, r 8
+  tips, reach 215) is commit 85ff460.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
   v6 file (flat tones, stroke-built C, straight bands) is in git history (SOU-108 / SOU-109).
 -->
@@ -121,9 +127,9 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: fan tail as one closed path (fillets r 14 into the tail cap, three lobe tips r 8, two notch arcs r 14) -->
+  <!-- Behind the body: three-lobe fan tail as one closed path (fillets r 14 into the tail cap, three radial lobes 22 wide with r 11 tips, middle lobe longest, two notch arcs r 14) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M 300 404 L 259 417.3 A 14 14 0 0 1 265.9 430.6 C 265 440.6, 266.4 451.1, 271.4 459.8 A 8 8 0 0 0 285.2 451.8 C 282.7 447.5, 288.6 439.2, 292.2 435.7 A 14 14 0 0 1 305.8 432.3 C 310.6 433.7, 318.2 444.8, 321.4 448.6 A 8 8 0 0 0 333.6 438.4 C 330.4 434.6, 325.9 422.8, 327.2 418 A 14 14 0 0 1 334.8 408.9 C 340.2 406.4, 351.7 410.1, 357.3 412.2 A 8 8 0 0 0 362.7 397.2 C 357.1 395.1, 351.2 394.4, 345.3 393.4 A 14 14 0 0 1 333.8 378.4 L 318 372 Z" fill="url(#shrimp_tail_grad)" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 300 404 L 266.9 421 A 14 14 0 0 1 275.6 437.8 C 274 443.6, 273 450, 273 456 A 11 11 0 0 0 295 456 C 295 450, 295.4 441, 299.3 436.4 A 14 14 0 0 1 312.4 431.6 C 319.3 432.8, 327 442.3, 331.5 447.7 A 11 11 0 0 0 348.3 433.5 C 343.2 427.4, 335.8 420, 335.8 412 A 14 14 0 0 1 342.8 399.9 C 348.9 396.4, 356.3 396.5, 362.9 398.9 A 11 11 0 0 0 370.5 378.3 C 362 375.2, 353.6 372.2, 344.6 371.4 A 14 14 0 0 1 332.3 361.1 L 318 364 Z" fill="url(#shrimp_tail_grad)" stroke="#2B2D42" stroke-width="12"/>
   </g>
 
   <!-- Body: gradient fill, ambient shade, soft highlight and segment bands clipped to the body, outline last -->
