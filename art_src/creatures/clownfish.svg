@@ -18,12 +18,29 @@
   (parameter 300 deg) with the incoming handle along the body tangent (0.922,0.386); hidden root R2
   (360,178); the root segments and the closing edge lie under the body (ellipse value 0.86 to 0.88 at
   the roots, s16.2a exception a). Gradient deep at the base to base at the top.
-  Tail (details_back): two lobes as ellipses rx 40 ry 28 rotated +50 and -50 deg at (96,214) and (96,310),
-  one merged shape (outline pass 12, then fill pass); roots 22+ cu inside the body outline; the notch
-  between the lobes is the fork of the tail (listed exception: fan/fork notches); where the lobes meet
-  the body outline the two outlines merge (same exception, as in v6). Gradient deep at the root (right).
-  Pectoral (details, in front, own outline 12): ellipse rx 40 ry 22 rotated -30 at (276,336); its top edge
-  (outline included) is 6 cu below the eye rings, its right end 27 cu from the mouth.
+  Round 2 (2026-12-04, the Board's render and director review round 1): the tail is one closed path
+  with exact fillets and an open notch arc (director 1); the pectoral, which read as a ring under the
+  eyes, is a solid leaf lower and further back at the belly edge (Board 3).
+  Tail (details_back, one closed path, 12 nodes, mirror-symmetric about y 262): hidden root (136,236);
+  landing S_u (117.6,222.3) = the ellipse at parameter 200 deg, where the outline heads 116.7 deg
+  down the left side; exact fillet arc r 14 about (105.1,216) turning 128.3 deg to E_u (92.4,221.9),
+  heading 245; convex upper edge C 87.7 211.9, 83.5 201, 75.1 193.9 (arrives heading 220 = the lobe
+  axis; chord 238.3); tip arc r 8 about T1 (70,200) to (64.9,206.1) (leaves heading 40); scooped
+  inner edge C 74.1 213.8, 77.1 242, 81.5 258.4 (arrives heading 75); fork notch = exact concave arc
+  r 14 about (68,262) from heading 75 to 105, deepest point (82,262): its painted edge (x 88) is
+  12 cu clear of the body's painted left end (x 100), so the fork is open and visible; lower inner
+  edge C 78.4 277.2, 77.9 307, 64.9 317.9 (arrives heading 140); tip arc r 8 about T2 (70,324) to
+  (75.1,330.1) (leaves heading 320); convex lower edge C 83.5 323, 87.7 312.1, 92.4 302.1 (arrives
+  heading 295); exact fillet arc r 14 about (105.1,308) to the landing S_l (117.6,301.7) = the
+  ellipse at 160 deg; hidden root (136,288); closing edge under the body. Roots about 20 cu inside the
+  outline. Gradient deep at the root (right).
+  Pectoral (details, in front, at the lower-left belly edge): almond leaf, one closed path of 4 cubic
+  nodes (as the plankton leaves), axis from B (250,344) on the belly to T (208,392), 14.5 cu below the
+  belly's painted edge (direction (-0.658,0.752)), semi axes 31.9 x 14 (path width 28, painted 16;
+  both end radii 14^2 / 31.9 = 6.1 on the fill path, rule 6); handles 0.5523 x semi axis, collinear
+  at every node. Fill: gradient clownfish_pec_grad base #FF9F1C at the root to light #FFBC60 at the
+  tip plus the s16.6 ambient shade (clownfish_ao) clipped to the leaf; outline 12 last. Its top (B) is
+  42 cu below the left eye ring, 30 from the left blush, 13 right of band A, 100 from the mouth.
   Bands (colour only, clipped to the body, drawn over the belly): A between the curves x 158 and 182
   (bowing to 151 and 189 at mid-height), B between x 102 and 126 at the tail root; each edge is a 10-cu
   dark line (s16.7 marks: bands A and B, belly = 3 marks). Band A's right edge line stops 6 cu left of the
@@ -36,19 +53,25 @@
   edge 2.8 cu inside the body outline's inner edge (nearest point about (414,236)); ring tops 25 cu below
   the outline at the top. Mouth: small smile with one corner higher, M 350 330 q 14 10 28 -4, stroke 10,
   28 cu below the rings. Blush #E8456F at 70 % (warm body), rx 26 ry 15 at (203,314) and (396,308),
-  clipped to the body; 2+ cu from the rings, the pectoral and the mouth.
+  clipped to the body; 2+ cu from the rings and the mouth, 30 from the pectoral.
   Line-quality self-check (s16.2a item 6): body: ellipse. Dorsal fin: 6 nodes: R1, R2 hidden corners
   (exception a); L1 incoming is the hidden root segment (corner hidden under the body outline band),
   outgoing along the body tangent; A collinear (horizontal); L2 incoming along the body tangent, outgoing
   hidden. Tip radius at A: about 70 (flat crown). Fillet: tangent landing at L1 and L2 (not a circular arc;
-  the edge leaves the outline at 0 deg). Tail lobes, pectoral: ellipses. Exceptions: tail fork notch and
-  lobe-to-body joins (listed above). No other corner.
-  Measured maximum reach from (256,256), outline included, cu (hand-computed, lobe geometry unchanged
-  from v6 where the review measured 212 with the 16 outline): lower tail lobe 206 + 6 = 212 (max; final
-  180.2, 11.8 inside the rim inner edge r 192); upper lobe 207; dorsal apex (262,98) 158 + 6 = 164;
-  nose (428,262) 172 + 8 = 180. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  the edge leaves the outline at 0 deg). Tail 12 nodes: 2 hidden corners (exception a); S_u, E_u, S_l,
+  E_l fillet tangent points (r 14 path / 8 painted); four tip-arc joins and two notch-arc joins
+  collinear by construction (headings above); tip radius 8 on both lobes; notch radius 14 path / 8
+  painted; chord headings between the end headings on every edge (outer edges 238.3 between 245 and
+  220, and the mirror; inner edges 72.4 between 40 and 75, and the mirror). Pectoral: 4 nodes, all
+  collinear (quarter-ellipse handles), end radii 6.1; in front of the body, exception (c) (its outline
+  crosses the belly outline as the plankton's leaves cross the crown). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): lower tail tip circle
+  T2 (70,324) 198 + 8 + 6 = 212 (max; final 180.2, 11.8 inside the rim inner edge r 192); upper tip
+  T1 (70,200) 194.2 + 14 = 208.2; dorsal apex (262,98) 158 + 6 = 164; nose (428,262) 172 + 8 = 180;
+  pectoral tip (208,392) 144 + 6 = 150. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
-  v6 file (flat tones, quadratic dorsal fin with corner roots, straight bands) is in git history (SOU-109).
+  v6 file (flat tones, quadratic dorsal fin with corner roots, straight bands) is in git history (SOU-109);
+  v7 round 1 (ellipse tail lobes, ellipse pectoral under the eyes) is commit fb7fe9c.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
@@ -68,6 +91,13 @@
     <linearGradient id="clownfish_tail_grad" x1="1" y1="0" x2="0" y2="0">
       <stop offset="0" stop-color="#CC7F16"/>
       <stop offset="1" stop-color="#FF9F1C"/>
+    </linearGradient>
+    <clipPath id="clownfish_pec_clip">
+      <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z"/>
+    </clipPath>
+    <linearGradient id="clownfish_pec_grad" x1="0.8" y1="0.1" x2="0.2" y2="0.9">
+      <stop offset="0" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#FFBC60"/>
     </linearGradient>
     <linearGradient id="clownfish_belly_grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFCA82"/>
@@ -110,17 +140,10 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: dorsal fin (tangent landings on the outline, round crown), tail (two lobes merged) -->
+  <!-- Behind the body: dorsal fin (tangent landings on the outline, round crown), tail (one closed path: fillets r 14, tip arcs r 8, notch arc r 14) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round">
     <path d="M 176 178 L 188 161.5 C 215.7 149.9, 222 98, 262 98 C 302 98, 320.3 149.9, 348 161.5 L 360 178 Z" fill="url(#clownfish_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12">
-      <ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)"/>
-      <ellipse cx="96" cy="310" rx="40" ry="28" transform="rotate(-50 96 310)"/>
-    </g>
-    <g fill="url(#clownfish_tail_grad)">
-      <ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)"/>
-      <ellipse cx="96" cy="310" rx="40" ry="28" transform="rotate(-50 96 310)"/>
-    </g>
+    <path d="M 136 236 L 117.6 222.3 A 14 14 0 0 1 92.4 221.9 C 87.7 211.9, 83.5 201, 75.1 193.9 A 8 8 0 0 0 64.9 206.1 C 74.1 213.8, 77.1 242, 81.5 258.4 A 14 14 0 0 1 81.5 265.6 C 78.4 277.2, 77.9 307, 64.9 317.9 A 8 8 0 0 0 75.1 330.1 C 83.5 323, 87.7 312.1, 92.4 302.1 A 14 14 0 0 1 117.6 301.7 L 136 288 Z" fill="url(#clownfish_tail_grad)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
   </g>
 
   <!-- Body: gradient fill; belly, shade, bands and highlight clipped to the ellipse; outline last -->
@@ -137,9 +160,13 @@
     <ellipse cx="268" cy="262" rx="160" ry="116" fill="none" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
-  <!-- In front: leaf pectoral fin (own outline 12), blush (clipped to the body), cheeky smile -->
-  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <ellipse cx="276" cy="336" rx="40" ry="22" fill="url(#clownfish_body_grad)" stroke="#2B2D42" stroke-width="12" transform="rotate(-30 276 336)"/>
+  <!-- In front: solid leaf pectoral fin at the lower-left belly edge (gradient + inner shade, outline 12), blush (clipped to the body), cheeky smile -->
+  <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z" fill="url(#clownfish_pec_grad)"/>
+    <g clip-path="url(#clownfish_pec_clip)">
+      <rect x="200" y="336" width="58" height="64" fill="url(#clownfish_ao)"/>
+    </g>
+    <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z" fill="none" stroke="#2B2D42" stroke-width="12"/>
     <g clip-path="url(#clownfish_body_clip)">
       <ellipse cx="203" cy="314" rx="26" ry="15" fill="url(#clownfish_blush)"/>
       <ellipse cx="396" cy="308" rx="26" ry="15" fill="url(#clownfish_blush)"/>

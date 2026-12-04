@@ -6,49 +6,57 @@
   eyes_closed, collider. The five creature layers carry the v6 scale 0.85 about (256,256);
   coordinates below are creature units (cu), final = 0.85 x. The bubble groups are copied unchanged.
 
-  Identity kept: top view, round shell with a big round head in front of it on the right, four flippers
-  at the diagonals, stub tail, shell plates, base #4CBB6C, size-6 role. The eyes stay on the head.
-  Shell (body): circle r 172 centred (230,256) (v6: 236; moved 6 left for the bigger head), exact circle.
-  Head (details, in front, own outline 16): ellipse rx 120 ry 96 centred (344,256) (v6: 102 x 86 at 362).
-  It is larger so that the two standard 100-cu eye rings fit inside it 114 apart with 2+ cu to spare
-  (the v6 head could hold only the old 88-cu rings); nose reach 216 as in v6.
+  Identity kept: top view, round shell as the main mass with a round head in front of it on the right,
+  four flippers at the diagonals, stub tail, shell plates, base #4CBB6C, size-6 role. The eyes stay on
+  the head.
+  Round 2 (2026-12-04, Board render note 4: the round-1 head, 240 x 192, covered half the shell): the
+  head is 70 % of its round-1 size (ellipse rx 84 ry 67 = 168 x 134, v6 was 204 x 172) and the shell,
+  the flippers, the tail, the plates and the highlight move 16 cu to the right so the shell is the main
+  mass again and the nose keeps its reach; the eyes stay on the head at the scale that fits it (0.65).
+  Shell (body): circle r 172 centred (246,256) (round 1: 230; v6: 236), exact circle.
+  Head (details, in front, own outline 16): ellipse rx 84 ry 67 centred (374,256); nose reach 210.
   Outline #2B2D42: shell 16, head 16 (13.6 final), flippers 12, stub tail 12 (small parts), eye rings 10,
   mouth 10.
-  Flippers (details_back): ellipses rx 60 ry 28 rotated +45 / -45 at (146,160), (336,140), (146,352),
-  (336,372); near ends 60 to 70 cu inside the shell outline; the front pair shows above and below the
-  head. Stub tail: ellipse rx 22 ry 14 at (64,256), root 28 cu inside the shell. Where a flipper meets
-  the shell outline the two outlines merge (listed exception: convex limb-to-body joins; as in v6).
+  Flippers (details_back): ellipses rx 60 ry 28 rotated +45 / -45 at (162,160), (352,140), (162,352),
+  (352,372); near ends 60 to 70 cu inside the shell outline; the front pair shows above and below the
+  head. Stub tail: ellipse rx 22 ry 14 at (80,256), root 28 cu inside the shell. Flippers and tail
+  are occluded by the shell (s16.2a (d), occlusion), the head is a closed shape in front of it.
   Gradient on flippers and tail: deep at the root to base at the tip.
-  Plates (colour only, highlight tone #9DDAAE at 85 %, one pattern mark): central ellipse (148,256)
-  rx 46 ry 42 and four round plates (150,172) rx 32 ry 18, (100,222) and (100,290) rx 18 ry 22 rotated
-  -30 / +30, (150,340) rx 32 ry 18; all 28+ cu inside the shell outline and left of the head.
+  Plates (colour only, highlight tone #9DDAAE at 85 %, one pattern mark): central ellipse (164,256)
+  rx 46 ry 42 and four round plates (166,172) rx 32 ry 18, (116,222) and (116,290) rx 18 ry 22 rotated
+  -30 / +30, (166,340) rx 32 ry 18; all 28+ cu inside the shell outline and 72+ cu left of the head.
   Gradients (s16.5, turtle row): shell and head linear light #82CF98 0, base #4CBB6C 0.42, deep #3D9656 1
   (each on its own box); ambient shade radial #35834C to 55 % clipped to the shell and, again, to the
-  head; one soft white highlight on the shell (150,150) rx 55 ry 31 rot -35 clipped to the shell.
-  Eyes: standard s16.3 eye (ring 100 across), centres (288,252) and (402,252), 114 apart, on the head;
-  right ring outer edge 3.9 cu inside the head outline's inner edge (nearest about (462,240)); ring tops
-  34 cu below the head top. Mouth: soft closed smile M 328 334 q 18 12 36 0, stroke 10, 27 cu below the
-  rings (calm). Blush #FFA3BC at 85 % (green body, s16.4), rx 26 ry 15 at (256,318) and (432,318),
-  clipped to the head, 7 cu from the ring edges.
+  head; one soft white highlight on the shell (166,150) rx 55 ry 31 rot -35 clipped to the shell.
+  Eyes: s16.3 construction scaled 0.65 (ring 65 across, outer radius 32.5; the 168 x 134 head holds a
+  pair at most 0.69 and the mouth needs the room below), centres (337,240) and (411.1,240), 74.1 apart,
+  on the head. Clearances, ring outer edge to the head outline's inner edge: left 4.1, right 4.0 (the
+  head's half width at y 240 is 81.6), top 15.7 (half height at x 337 is 60.2). Mouth: soft closed
+  smile M 356 298 q 18 12 36 0, stroke 10, centred under the eyes, 27.2 cu below the rings (rule 25),
+  its painted bottom (309) 6 cu above the head's bottom inner edge (315). Blush #FFA3BC at 85 % (green
+  body, s16.4), rx 26 ry 15 at (304,282) and (444,282) (the s16.4 offsets x 0.65, pushed 2 cu outward),
+  clipped to the head, 3.3 cu from the ring edges, 24 from the mouth; the outer halves are clipped by
+  the head outline (soft fades, s16.2 exception 3).
   Line-quality self-check (s16.2a item 6): shell: circle; head: ellipse; flippers, tail, plates: ellipses
-  (no nodes, no straight segment, no apex). Exceptions: flipper-to-shell and head-to-shell outline joins
-  (two closed convex shapes meeting, listed above). No corner anywhere.
-  Measured maximum reach from (256,256), outline included, cu (hand-computed): stub tail (42,256)
-  214 + 6 = 220 (max; final 187.0, 5.0 inside the rim inner edge r 192, rule: at least 2); nose: head
-  outline centre line at x 464, painted outer edge 472, reach 216; rear flippers far ends 205.9 + 6 =
-  211.9; front flippers 206.2; shell left (58,256) 198 + 8 = 206.
+  (no nodes, no straight segment, no apex). Exceptions: none needed (flippers and tail are occluded parts
+  (d); the head is a closed shape in front of the shell). No corner anywhere.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): front flippers' far ends
+  (394.4,97.6) and (394.4,414.4) 210.3 + 6 = 216.3 (max; final 183.9, 8.1 inside the rim inner edge
+  r 192); nose: head outline centre line at x 458, painted outer edge 466, reach 210; stub tail (58,256)
+  198 + 6 = 204; rear flippers 194.3 + 6 = 200.3; shell left (74,256) 182 + 8 = 190.
   Nothing beyond r 190 final. Hand-computed, not measured by a tool.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
-  v6 file (flat tones, hexagon plate, triangle tail) is in git history (SOU-109).
+  v6 file (flat tones, hexagon plate, triangle tail) is in git history (SOU-109); v7 round 1 (head
+  240 x 192 with standard eyes) is commit fb7fe9c.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="turtle_body_clip">
-      <circle cx="230" cy="256" r="172"/>
+      <circle cx="246" cy="256" r="172"/>
     </clipPath>
     <clipPath id="turtle_head_clip">
-      <ellipse cx="344" cy="256" rx="120" ry="96"/>
+      <ellipse cx="374" cy="256" rx="84" ry="67"/>
     </clipPath>
     <linearGradient id="turtle_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
       <stop offset="0" stop-color="#82CF98"/>
@@ -114,40 +122,40 @@
 
   <!-- Behind the shell: four flippers and the stub tail (own outlines 12, deep-to-base gradients) -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linejoin="round">
-    <ellipse cx="146" cy="160" rx="60" ry="28" fill="url(#turtle_fin_tl)" transform="rotate(45 146 160)"/>
-    <ellipse cx="336" cy="140" rx="60" ry="28" fill="url(#turtle_fin_tr)" transform="rotate(-45 336 140)"/>
-    <ellipse cx="146" cy="352" rx="60" ry="28" fill="url(#turtle_fin_bl)" transform="rotate(-45 146 352)"/>
-    <ellipse cx="336" cy="372" rx="60" ry="28" fill="url(#turtle_fin_br)" transform="rotate(45 336 372)"/>
-    <ellipse cx="64" cy="256" rx="22" ry="14" fill="url(#turtle_tail_grad)"/>
+    <ellipse cx="162" cy="160" rx="60" ry="28" fill="url(#turtle_fin_tl)" transform="rotate(45 162 160)"/>
+    <ellipse cx="352" cy="140" rx="60" ry="28" fill="url(#turtle_fin_tr)" transform="rotate(-45 352 140)"/>
+    <ellipse cx="162" cy="352" rx="60" ry="28" fill="url(#turtle_fin_bl)" transform="rotate(-45 162 352)"/>
+    <ellipse cx="352" cy="372" rx="60" ry="28" fill="url(#turtle_fin_br)" transform="rotate(45 352 372)"/>
+    <ellipse cx="80" cy="256" rx="22" ry="14" fill="url(#turtle_tail_grad)"/>
   </g>
 
   <!-- Body (shell): gradient fill; shade, plates and highlight clipped to the circle; outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <circle cx="230" cy="256" r="172" fill="url(#turtle_body_grad)"/>
+    <circle cx="246" cy="256" r="172" fill="url(#turtle_body_grad)"/>
     <g clip-path="url(#turtle_body_clip)">
-      <rect x="58" y="84" width="344" height="344" fill="url(#turtle_ao)"/>
+      <rect x="74" y="84" width="344" height="344" fill="url(#turtle_ao)"/>
       <g fill="#9DDAAE" fill-opacity="0.85">
-        <ellipse cx="148" cy="256" rx="46" ry="42"/>
-        <ellipse cx="150" cy="172" rx="32" ry="18"/>
-        <ellipse cx="100" cy="222" rx="18" ry="22" transform="rotate(-30 100 222)"/>
-        <ellipse cx="100" cy="290" rx="18" ry="22" transform="rotate(30 100 290)"/>
-        <ellipse cx="150" cy="340" rx="32" ry="18"/>
+        <ellipse cx="164" cy="256" rx="46" ry="42"/>
+        <ellipse cx="166" cy="172" rx="32" ry="18"/>
+        <ellipse cx="116" cy="222" rx="18" ry="22" transform="rotate(-30 116 222)"/>
+        <ellipse cx="116" cy="290" rx="18" ry="22" transform="rotate(30 116 290)"/>
+        <ellipse cx="166" cy="340" rx="32" ry="18"/>
       </g>
-      <ellipse cx="150" cy="150" rx="55" ry="31" fill="url(#turtle_highlight)" transform="rotate(-35 150 150)"/>
+      <ellipse cx="166" cy="150" rx="55" ry="31" fill="url(#turtle_highlight)" transform="rotate(-35 166 150)"/>
     </g>
-    <circle cx="230" cy="256" r="172" fill="none" stroke="#2B2D42" stroke-width="16"/>
+    <circle cx="246" cy="256" r="172" fill="none" stroke="#2B2D42" stroke-width="16"/>
   </g>
 
   <!-- In front: the head (gradient, shade, outline 16), blush clipped to the head, calm smile -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <ellipse cx="344" cy="256" rx="120" ry="96" fill="url(#turtle_body_grad)"/>
+    <ellipse cx="374" cy="256" rx="84" ry="67" fill="url(#turtle_body_grad)"/>
     <g clip-path="url(#turtle_head_clip)">
-      <rect x="224" y="160" width="240" height="192" fill="url(#turtle_ao)"/>
-      <ellipse cx="256" cy="318" rx="26" ry="15" fill="url(#turtle_blush)"/>
-      <ellipse cx="432" cy="318" rx="26" ry="15" fill="url(#turtle_blush)"/>
+      <rect x="290" y="189" width="168" height="134" fill="url(#turtle_ao)"/>
+      <ellipse cx="304" cy="282" rx="26" ry="15" fill="url(#turtle_blush)"/>
+      <ellipse cx="444" cy="282" rx="26" ry="15" fill="url(#turtle_blush)"/>
     </g>
-    <ellipse cx="344" cy="256" rx="120" ry="96" fill="none" stroke="#2B2D42" stroke-width="16"/>
-    <path d="M 328 334 q 18 12 36 0" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+    <ellipse cx="374" cy="256" rx="84" ry="67" fill="none" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 356 298 q 18 12 36 0" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
 
   <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
@@ -158,9 +166,9 @@
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: v7 big-iris construction (s16.3), standard size, on the head -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), whole eye scaled 0.65 to fit the 168 x 134 head (Board round 1) -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g transform="translate(288 252)">
+    <g transform="translate(337 240) scale(0.65)">
       <circle r="45" fill="url(#turtle_sclera)"/>
       <circle cx="1" cy="1" r="30" fill="url(#turtle_iris)"/>
       <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#turtle_lid_shine)" clip-path="url(#turtle_iris_clip)"/>
@@ -168,7 +176,7 @@
       <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
       <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
     </g>
-    <g transform="translate(402 252)">
+    <g transform="translate(411.1 240) scale(0.65)">
       <circle r="45" fill="url(#turtle_sclera)"/>
       <circle cx="1" cy="1" r="30" fill="url(#turtle_iris)"/>
       <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#turtle_lid_shine)" clip-path="url(#turtle_iris_clip)"/>
@@ -178,10 +186,10 @@
     </g>
   </g>
 
-  <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
+  <!-- Eyes closed: happy arcs scaled 0.65 with the eye (M cx-36 cy+8 q 36 -32 72 0, stroke 12) -->
   <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
-    <path d="M 252 260 q 36 -32 72 0"/>
-    <path d="M 366 260 q 36 -32 72 0"/>
+    <g transform="translate(337 240) scale(0.65)"><path d="M -36 8 q 36 -32 72 0"/></g>
+    <g transform="translate(411.1 240) scale(0.65)"><path d="M -36 8 q 36 -32 72 0"/></g>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->

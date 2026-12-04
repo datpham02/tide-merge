@@ -10,13 +10,18 @@
   (200 / 0.85 = 235.3, 190 / 0.85 = 223.5) so they keep the v5.1 on-screen size.
   v7 (SOU-115 plankton, SOU-116 the other ten): the shapes follow the premium character standard
   (style sheet s16): smooth closed paths and exact arcs, round tips, no straight joined segments.
+  v7 round 2 (SOU-116, 2026-12-04): tails, flukes and the shrimp fan are single closed paths with
+  fillets and notch arcs; whale lower right is a quarter circle, its flipper a leaf at the lower-left
+  edge, two spout drops; clownfish pectoral a leaf at the belly edge; turtle head 70 % with the shell
+  forward; shark body with a rounder nose; blue whale fin wider, two spout drops.
   Closest pairs and what separates them as black shapes: whale / blue whale (domed blob with a leaf
-  flipper and three-drop spout vs long slim flat-topped body, tiny fin, wide fluke, four-drop spout);
-  dolphin / shark (slim arch with a long beak, back-swept falcate fin and slim stalk vs full oval with a
-  pointed nose, tall upright fin and crescent tail); puffer / plankton (spiked ball with a tail fin vs
-  smooth blob with a leaf sprout and a curly tail); turtle / octopus (shell with four diagonal flippers
-  and a big head vs wide head with six curling arms below); shrimp / clownfish (curled C with a fan tail
-  and antennae vs plump oval with a dorsal fin and forked tail).
+  flipper at the lower left and a two-drop spout vs long slim flat-topped body, small rounded fin, wide
+  fluke, two-drop spout above the flat head); dolphin / shark (slim arch with a long beak, back-swept
+  falcate fin and slim stalk vs full oval with a rounded-point nose, tall upright fin and crescent tail);
+  puffer / plankton (spiked ball with a tail fin vs smooth blob with a leaf sprout and a curly tail);
+  turtle / octopus (shell with four diagonal flippers and a small head in front vs wide head with six
+  curling arms below); shrimp / clownfish (curled C with a scalloped fan tail and antennae vs plump
+  oval with a dorsal fin, forked tail and a leaf pectoral below).
   Provenance: original, hand-authored SVG. Author: game-artist, SOU-116.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -41,12 +46,10 @@
       <path d="M 262 88 C 256.29 83.21, 259.43 70.06, 269.01 58.64 C 278.6 47.22, 291.01 41.84, 296.71 46.64 C 302.42 51.43, 299.28 64.57, 289.7 75.99 C 280.11 87.42, 267.71 92.79, 262 88 Z" stroke-width="12"/>
     </g>
 
-    <!-- 2 shrimp (v7): four-arc C, three fan lobes, two antennae -->
+    <!-- 2 shrimp (v7 round 2): four-arc C, one-path scalloped fan tail, two antennae -->
     <g transform="translate(340 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <ellipse cx="344" cy="392" rx="40" ry="20" transform="rotate(20 344 392)" stroke-width="12"/>
-      <ellipse cx="326" cy="414" rx="40" ry="20" transform="rotate(50 326 414)" stroke-width="12"/>
-      <ellipse cx="296" cy="426" rx="40" ry="20" transform="rotate(80 296 426)" stroke-width="12"/>
+      <path d="M 300 404 L 259 417.3 A 14 14 0 0 1 265.9 430.6 C 265 440.6, 266.4 451.1, 271.4 459.8 A 8 8 0 0 0 285.2 451.8 C 282.7 447.5, 288.6 439.2, 292.2 435.7 A 14 14 0 0 1 305.8 432.3 C 310.6 433.7, 318.2 444.8, 321.4 448.6 A 8 8 0 0 0 333.6 438.4 C 330.4 434.6, 325.9 422.8, 327.2 418 A 14 14 0 0 1 334.8 408.9 C 340.2 406.4, 351.7 410.1, 357.3 412.2 A 8 8 0 0 0 362.7 397.2 C 357.1 395.1, 351.2 394.4, 345.3 393.4 A 14 14 0 0 1 333.8 378.4 L 318 372 Z" stroke-width="12"/>
       <path d="M 297.9 85.8 A 172 172 0 1 0 293 423.2 A 50 50 0 0 0 284 324 A 40 40 0 0 1 283.1 244 A 80 80 0 0 0 297.9 85.8 Z" stroke-width="16"/>
       <path d="M 274 96 q -50 -30 -120 -4 M 292 88 q -30 -46 -88 -34" fill="none" stroke-width="12"/>
     </g>
@@ -60,14 +63,13 @@
       <path transform="translate(376 160) rotate(-60)" d="M 44.23 -30.97 A 54 54 0 1 0 44.23 30.97 A 8 8 0 0 0 42.25 19.81 A 24.1 24.1 0 0 1 42.25 -19.81 A 8 8 0 0 0 44.23 -30.97 Z" stroke-width="16"/>
     </g>
 
-    <!-- 4 clownfish (v7): plump ellipse, round-crowned dorsal fin, two tail lobes, leaf pectoral -->
+    <!-- 4 clownfish (v7 round 2): plump ellipse, round-crowned dorsal fin, one-path forked tail, leaf pectoral at the belly edge -->
     <g transform="translate(740 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 176 178 L 188 161.5 C 215.7 149.9, 222 98, 262 98 C 302 98, 320.3 149.9, 348 161.5 L 360 178 Z" stroke-width="12"/>
-      <ellipse cx="96" cy="214" rx="40" ry="28" transform="rotate(50 96 214)" stroke-width="12"/>
-      <ellipse cx="96" cy="310" rx="40" ry="28" transform="rotate(-50 96 310)" stroke-width="12"/>
+      <path d="M 136 236 L 117.6 222.3 A 14 14 0 0 1 92.4 221.9 C 87.7 211.9, 83.5 201, 75.1 193.9 A 8 8 0 0 0 64.9 206.1 C 74.1 213.8, 77.1 242, 81.5 258.4 A 14 14 0 0 1 81.5 265.6 C 78.4 277.2, 77.9 307, 64.9 317.9 A 8 8 0 0 0 75.1 330.1 C 83.5 323, 87.7 312.1, 92.4 302.1 A 14 14 0 0 1 117.6 301.7 L 136 288 Z" stroke-width="12"/>
       <ellipse cx="268" cy="262" rx="160" ry="116" stroke-width="16"/>
-      <ellipse cx="276" cy="336" rx="40" ry="22" transform="rotate(-30 276 336)" stroke-width="12"/>
+      <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z" stroke-width="12"/>
     </g>
 
     <!-- 5 puffer (v7): ball with ten round-tipped spikes (gap at the tail) and a soft tail fin -->
@@ -89,16 +91,16 @@
       <circle cx="256" cy="256" r="176" stroke-width="16"/>
     </g>
 
-    <!-- 6 turtle (v7): top view, round shell, big round head in front, four flippers, stub tail -->
+    <!-- 6 turtle (v7 round 2): top view, round shell as the main mass, small round head in front, four flippers, stub tail -->
     <g transform="translate(1140 190) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <ellipse cx="146" cy="160" rx="60" ry="28" transform="rotate(45 146 160)" stroke-width="12"/>
-      <ellipse cx="336" cy="140" rx="60" ry="28" transform="rotate(-45 336 140)" stroke-width="12"/>
-      <ellipse cx="146" cy="352" rx="60" ry="28" transform="rotate(-45 146 352)" stroke-width="12"/>
-      <ellipse cx="336" cy="372" rx="60" ry="28" transform="rotate(45 336 372)" stroke-width="12"/>
-      <ellipse cx="64" cy="256" rx="22" ry="14" stroke-width="12"/>
-      <circle cx="230" cy="256" r="172" stroke-width="16"/>
-      <ellipse cx="344" cy="256" rx="120" ry="96" stroke-width="16"/>
+      <ellipse cx="162" cy="160" rx="60" ry="28" transform="rotate(45 162 160)" stroke-width="12"/>
+      <ellipse cx="352" cy="140" rx="60" ry="28" transform="rotate(-45 352 140)" stroke-width="12"/>
+      <ellipse cx="162" cy="352" rx="60" ry="28" transform="rotate(-45 162 352)" stroke-width="12"/>
+      <ellipse cx="352" cy="372" rx="60" ry="28" transform="rotate(45 352 372)" stroke-width="12"/>
+      <ellipse cx="80" cy="256" rx="22" ry="14" stroke-width="12"/>
+      <circle cx="246" cy="256" r="172" stroke-width="16"/>
+      <ellipse cx="374" cy="256" rx="84" ry="67" stroke-width="16"/>
     </g>
 
     <!-- 7 octopus (v7): head wider than tall, six curling arms below -->
@@ -115,45 +117,41 @@
       <ellipse cx="256" cy="214" rx="172" ry="130" stroke-width="16"/>
     </g>
 
-    <!-- 8 dolphin (v7): slim arch, long round-tipped beak, back-swept falcate fin, flukes, pectoral below -->
+    <!-- 8 dolphin (v7 round 2): slim arch, long round-tipped beak, back-swept falcate fin, one-path fluke, pectoral below -->
     <g transform="translate(340 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
       <path d="M 364 252 C 400 254, 428.2 274.4, 444.2 286.4 A 7 7 0 0 1 440.7 299 C 420.8 301, 392 300, 364 290 Z" stroke-width="12"/>
       <path d="M 292 168 L 275.2 164.7 A 14 14 0 0 1 259.4 154.5 C 252.1 127.5, 241.5 105.5, 218.6 89.4 A 8 8 0 0 0 207.1 100 C 218.1 119.1, 225 152.8, 221.2 174.5 A 14 14 0 0 1 214.8 184 L 196 200 Z" stroke-width="12"/>
-      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)" stroke-width="12"/>
-      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)" stroke-width="12"/>
+      <path d="M 124 290 L 104 284 A 14 14 0 0 1 82.3 271.2 C 83.6 256.3, 70.3 242.9, 59.7 232.3 A 8 8 0 0 0 48.3 243.7 C 63.1 258.5, 70.1 280.9, 73.8 301.6 A 14 14 0 0 1 73.8 306.4 C 72.4 314.3, 67.4 323, 63.2 329.8 A 8 8 0 0 0 71.4 341.9 C 78.3 340.7, 84.5 333.8, 89.9 329.3 A 14 14 0 0 1 100 326 L 122 318 Z" stroke-width="12"/>
       <ellipse cx="292" cy="340" rx="44" ry="24" transform="rotate(70 292 340)" stroke-width="12"/>
       <path d="M 290 164 C 350 164, 386 196, 386 236 C 386 276, 378 306, 356 306 C 290 306, 170 332, 100 326 C 75 324, 80 300, 104 284 C 128 268, 190 164, 290 164 Z" stroke-width="16"/>
     </g>
 
-    <!-- 9 shark (v7): rounded-point nose oval, tall filleted dorsal fin, crescent tail, pectoral below -->
+    <!-- 9 shark (v7 round 2): oval with a rounder nose (r 26), tall filleted dorsal fin, one-path crescent tail, pectoral below -->
     <g transform="translate(540 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <ellipse cx="88" cy="212" rx="46" ry="22" transform="rotate(60 88 212)" stroke-width="12"/>
-      <ellipse cx="92" cy="310" rx="36" ry="20" transform="rotate(-45 92 310)" stroke-width="12"/>
-      <path d="M 336 160 L 323.4 144.1 A 14 14 0 0 1 314.4 135.5 C 304.1 107.3, 291.2 72.7, 266.6 55.5 A 8 8 0 0 0 254.3 64.1 C 261.3 90.2, 220 96.2, 215.3 122.8 A 14 14 0 0 1 203.9 134.2 L 190 142 Z" stroke-width="12"/>
+      <path d="M 122 206 L 103.4 190.8 A 14 14 0 0 1 79.7 186.3 C 78.5 183, 76.6 180.3, 74.6 177.4 A 8 8 0 0 0 61.4 186.6 A 135.5 135.5 0 0 1 69 330.1 A 8 8 0 0 0 70.9 340.1 C 76.3 344.6, 83.3 350.4, 90.2 349.2 A 14 14 0 0 1 103.4 354.1 L 122 338 Z" stroke-width="12"/>
+      <path d="M 336 160 L 323.4 138.7 A 14 14 0 0 1 314.6 130.2 C 304.3 102, 291.2 72.7, 266.6 55.5 A 8 8 0 0 0 254.3 64.1 C 261.3 90.2, 220 96.2, 215.3 122.8 A 14 14 0 0 1 203.9 134.2 L 190 142 Z" stroke-width="12"/>
       <ellipse cx="190" cy="400" rx="50" ry="24" transform="rotate(50 190 400)" stroke-width="12"/>
-      <path d="M 446 262 C 446 236, 380 140, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 446 288, 446 262 Z" stroke-width="16"/>
+      <path d="M 446 262 C 446 228, 380 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 380 424, 446 296, 446 262 Z" stroke-width="16"/>
     </g>
 
-    <!-- 10 whale (v7): round blob (all nodes collinear), fluke, leaf flipper, three-drop spout -->
+    <!-- 10 whale (v7 round 2): round blob (quarter-circle lower right), one-path fluke, leaf flipper at the lower-left edge, two-drop spout -->
     <g transform="translate(740 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <ellipse cx="80" cy="210" rx="38" ry="22" transform="rotate(60 80 210)" stroke-width="12"/>
-      <ellipse cx="80" cy="286" rx="40" ry="22" transform="rotate(-55 80 286)" stroke-width="12"/>
-      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 314 446, 358 420, 386 386 C 414 352, 448 310, 448 262 Z" stroke-width="16"/>
-      <ellipse cx="210" cy="340" rx="44" ry="22" transform="rotate(-25 210 340)" stroke-width="16"/>
-      <circle cx="294" cy="72" r="12" stroke-width="10"/><circle cx="322" cy="62" r="9" stroke-width="10"/><circle cx="268" cy="50" r="7" stroke-width="10"/>
+      <path d="M 118 214 L 98.4 202.3 A 14 14 0 0 1 73.2 207.5 C 70.6 203.8, 66.9 202, 62.7 200.5 A 8 8 0 0 0 57.3 215.5 C 68.6 219.6, 81.7 229.8, 83.8 241.6 A 14 14 0 0 1 83.8 246.4 C 81 262.2, 71.9 285.1, 58 293.1 A 8 8 0 0 0 57.4 306.6 C 65.6 312.3, 74.7 311.2, 84.7 312.1 A 14 14 0 0 1 97.1 322.8 L 118 310 Z" stroke-width="12"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z" stroke-width="16"/>
+      <path d="M 176.2 351.7 C 183.5 357.6, 177.2 377.4, 162.2 395.8 C 147.2 414.2, 129.1 424.2, 121.8 418.3 C 114.5 412.4, 120.8 392.6, 135.8 374.2 C 150.8 355.8, 168.9 345.8, 176.2 351.7 Z" stroke-width="12"/>
+      <circle cx="240" cy="62" r="12" stroke-width="10"/><circle cx="286" cy="58" r="12" stroke-width="10"/>
     </g>
 
-    <!-- 11 blue whale (v7): long slim body, flat head with front corner, tiny rounded fin far back, wide fluke, four-drop spout -->
+    <!-- 11 blue whale (v7 round 2): long slim body, flat head with front corner, rounded fin leaning back, one-path fluke, two-drop spout -->
     <g transform="translate(940 450) scale(0.306) translate(-256 -256)">
       <use href="#ring"/>
-      <ellipse cx="76" cy="238" rx="40" ry="22" transform="rotate(55 76 238)" stroke-width="12"/>
-      <ellipse cx="86" cy="306" rx="40" ry="22" transform="rotate(-55 86 306)" stroke-width="12"/>
-      <path d="M 194 214 L 188.9 204.1 C 179.5 207.5, 178 180, 186 176 C 192 173, 190 190, 182 198 C 176 204, 169.9 211.2, 158.9 216 L 160 228 Z" stroke-width="12"/>
+      <path d="M 124 262 L 104 248 A 14 14 0 0 1 82.5 236.2 C 82.5 226.2, 74.8 219.4, 67.7 212.3 A 8 8 0 0 0 56.3 223.7 C 67.6 235, 71 253.8, 73.8 269.6 A 14 14 0 0 1 73.8 274.4 C 71.5 287.2, 69.5 301.1, 60.3 310.3 A 8 8 0 0 0 70 322.9 C 76.9 318.9, 80.3 309.7, 84.3 302.8 A 14 14 0 0 1 104 298 L 122 286 Z" stroke-width="12"/>
+      <path d="M 200 216 L 196.9 201.9 C 187.2 204.5, 186.1 181.1, 181.3 167.9 A 12 12 0 0 0 158.7 167.9 C 151.9 186.7, 156 217, 145.4 222.7 L 150 236 Z" stroke-width="12"/>
       <path d="M 446 276 C 446 236, 440 196, 404 196 C 340 196, 300 196, 240 196 C 180 196, 129 232, 104 248 C 76 266, 76 280, 104 298 C 132 316, 210 336, 280 336 C 360 336, 446 322, 446 276 Z" stroke-width="16"/>
-      <circle cx="372" cy="164" r="12" stroke-width="10"/><circle cx="398" cy="144" r="9" stroke-width="10"/><circle cx="350" cy="142" r="8" stroke-width="10"/><circle cx="414" cy="168" r="6" stroke-width="10"/>
+      <circle cx="368" cy="160" r="12" stroke-width="10"/><circle cx="406" cy="138" r="12" stroke-width="10"/>
     </g>
   </g>
 

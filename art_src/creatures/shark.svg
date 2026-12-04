@@ -8,23 +8,47 @@
 
   Identity kept: wide oval body with a pointed nose, tall dorsal fin behind, crescent tail with a bigger
   upper lobe, pectoral fin tip below, wide smile with three white teeth, lighter belly, base #8E9AAF.
-  Body: one closed cubic path, 4 nodes. The v6 nose corner (130 deg) is replaced by a rounded point:
-  both handles at the nose (446,262) are vertical, 26 cu long, so the nose is tangent-continuous with a
-  curvature radius of 15.4 cu on the fill path (rule: at least 6) and still reads as pointed.
-  Path: M 446 262 C 446 236, 380 140, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424
-  C 340 424, 446 288, 446 262 Z. Nodes (256,128) and (256,424) horizontal, (72,272) vertical.
-  Outline #2B2D42: body 16 (13.6 final), dorsal fin 12, tail lobes 12, pectoral 12, mouth 10, rings 10.
+  Round 2 (2026-12-04, the Board's render and director review round 1): the body's right half is
+  rebuilt as two symmetric cubics with a rounder nose (Board 5, director 2); the tail is one closed
+  path (director 1); the dorsal fin's front landing is recomputed on the new back; the eyes move
+  12 left and 4 down so the right ring clears the rounder upper-right outline; mouth, teeth and blush
+  follow.
+  Body: one closed cubic path, 4 nodes, collinear at every node. Nose (446,262): both handles
+  vertical, 34 cu long ((446,228) and (446,296)), so the nose is tangent-continuous with a curvature
+  radius of 26 cu on the fill path (round 1: 15.4; rule: at least 6) and still reads as a point.
+  Top node (256,128): handles (380,128) and (170,128), horizontal (round 1 had (380,140), a 5.5 deg
+  kink, director 2). Bottom node (256,424): handles (380,424) and (170,424), horizontal. Tail end
+  (72,272): handles (72,180) and (72,360), vertical. The right half is symmetric about y 276 except
+  that the nose sits at y 262: C 446 228, 380 128, 256 128 above and C 380 424, 446 296, 446 262
+  below, so the snout and the belly are one continuous curve each.
+  Path: M 446 262 C 446 228, 380 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424
+  C 380 424, 446 296, 446 262 Z.
+  Outline #2B2D42: body 16 (13.6 final), dorsal fin 12, tail 12, pectoral 12, mouth 10, rings 10.
   Dorsal fin (details_back): one closed path, 8 nodes, two exact fillet arcs r 14 (painted 8) where
-  the edges leave the back tangentially, round tip r 8: hidden root (336,160); landing L2 (323.4,144.1)
-  (back heading 197.5 deg); fillet about (327.6,130.7) to E2 (314.4,135.5) heading 250 deg; convex
-  leading edge C 304.1 107.3, 291.2 72.7, 266.6 55.5 (arrives heading 215 deg); tip arc r 8 about
-  (262,62) to (254.3,64.1) (leaves heading 75 deg); trailing edge C 261.3 90.2, 220 96.2, 215.3 122.8
-  (arrives heading 100 deg, one mild inflection); fillet about (201.5,120.4) to the landing L1
-  (203.9,134.2) heading 170 deg = the back's tangent; hidden root (190,142); closing edge under the body.
-  Tail (details_back): upper lobe ellipse rx 46 ry 22 rot 60 at (88,212), lower lobe rx 36 ry 20
-  rot -45 at (92,310), merged (outline pass 12, fill pass); roots 25+ cu inside the body; the notch
-  between the lobes is the crescent's own fork (listed exception). Pectoral: ellipse rx 50 ry 24
-  rot 50 at (190,400), behind; its lower end shows 42 cu below the lower-left outline.
+  the edges leave the back tangentially, round tip r 8: hidden root (336,160) (17 inside the back);
+  landing L2 (323.4,138.7) = the back at parameter 0.2 of its first segment (back heading 198.4 deg
+  toward the tail); fillet about (327.8,125.4) to E2 (314.6,130.2) heading 250 deg; convex leading
+  edge C 304.3 102, 291.2 72.7, 266.6 55.5 (arrives heading 215 deg; chord 237.3 between 250 and
+  215); tip arc r 8 about (262,62) to (254.3,64.1) (leaves heading 75 deg); trailing edge C 261.3 90.2,
+  220 96.2, 215.3 122.8 (arrives heading 100 deg, one mild inflection); fillet about (201.5,120.4) to
+  the landing L1 (203.9,134.2) heading 170 deg = the back's tangent (this segment of the back is
+  unchanged); hidden root (190,142); closing edge under the body.
+  Tail (details_back, one closed path, 10 nodes, a crescent with the bigger lobe above): hidden root
+  (122,206); landing S_u (103.4,190.8) = the rear outline at parameter 0.65 of its segment
+  (256,128)-(72,272), heading 131.4 deg down the rear; exact fillet arc r 14 about (92.9,181.5)
+  turning 118.6 deg to E_u (79.7,186.3), heading 250; convex upper edge C 78.5 183, 76.6 180.3,
+  74.6 177.4 (arrives heading 235 = the lobe axis; chord 240.2); tip arc r 8 about T1 (68,182) to
+  A2 (61.4,186.6) (leaves heading 55); the inner edge of the crescent is one exact concave arc
+  r 135.5 about (-49.6,264.4) from A2 to B2 (69,330.1), tangent to both tip arcs (it enters the body's
+  painted rear at about y 225 and leaves it at about y 300; its deepest point (85.9,264.4) lies under
+  the body fill, so the body's round rear sits in the fork and no sliver of fill shows); lower tip
+  arc r 8 about T2 (76,334) from B2 (heading 119.1) to B1 (70.9,340.1) (leaves heading 40); convex
+  lower edge C 76.3 344.6, 83.3 350.4, 90.2 349.2 (arrives heading 350; chord 25.2 between 40 and
+  -10); exact fillet arc r 14 about (92.6,363) turning 60.3 deg to the landing S_l (103.4,354.1) =
+  the lower rear at parameter 0.35 of its segment (72,272)-(256,424), heading 50.3; hidden root
+  (122,338); closing edge under the body. Roots 26+ cu inside the outline.
+  Pectoral: ellipse rx 50 ry 24 rot 50 at (190,400), behind; its lower end shows 42 cu below the
+  lower-left outline (occlusion, s16.2a (d)).
   Teeth (details, colour only, white): three small arches M x y q 7 16 14 0 Z under the mouth line
   (quadratic tips, no corner at the point; the base corners are under the 10-cu mouth line). This is
   the listed exception (b): the shark's teeth, with rounded ends.
@@ -32,29 +56,36 @@
   belly ellipse (300,400) rx 150 ry 56 vertical highlight #C1C7D3 to light #B0B8C7, clipped; ambient
   shade radial #636C7B to 55 % clipped; one soft white highlight (184,199) rx 60 ry 27 rot -35
   (core 18 cu from the left ring). Fin, lobes, pectoral: deep at the root to base at the tip.
-  Eyes: standard s16.3 eye (ring 100 across), centres (266,244) and (380,244), 114 apart; right ring
-  6 cu inside the upper-right outline (its upper-right point (415.4,208.6) against the outline at
-  (414.8,207.1) + 8) and 6 cu inside the nose front. Mouth: wide smile M 334 322 q 36 22 72 -4, stroke
-  10, 28 cu below the rings, teeth under it (confident, never menacing). Blush #FF7E9D at 50 %, rx 26
-  ry 15 at (219,306) and (420,300), clipped to the body, 12+ cu from the rings.
-  Line-quality self-check (s16.2a item 6): body 4 nodes, all collinear (nose vertical 26/26, top and
-  bottom horizontal, tail end vertical); nose radius 15.4. Dorsal fin 8 nodes: 2 hidden corners
+  Eyes: standard s16.3 eye (ring 100 across), centres (254,248) and (368,248), 114 apart; right ring
+  8.2 cu inside the upper-right outline's inner edge (the outline passes (414.8,200.2) and
+  (428.4,218.1); distance from the centre 66.2, minus 8, minus 50) and 13 cu inside the nose front's
+  inner edge (437). Mouth: wide smile M 326 322 q 36 22 72 -4, stroke 10, 32 cu from the right ring
+  (rule 25), teeth under it at (336,332), (354,333), (372,330) (confident, never menacing). Blush
+  #FF7E9D at 50 %, rx 26 ry 15 at (207,310) and (416,300), clipped to the body; the right one 2.8 cu
+  from the ring and 2.1 from the mouth's end cap, the left one 12+ from the ring.
+  Line-quality self-check (s16.2a item 6): body 4 nodes, all collinear (nose vertical 34/34, top and
+  bottom horizontal, tail end vertical); nose radius 26. Dorsal fin 8 nodes: 2 hidden corners
   (exception a); 4 fillet tangent points (collinear by construction, fillet r 14 / painted 8); 2 tip-arc
-  joins collinear; tip radius 8. Tail lobes, pectoral: ellipses. Teeth: 3 nodes each, apex is a smooth
-  quadratic, base corners hidden under the mouth line (exception b). Exceptions: tail fork, lobe-to-body
-  joins, teeth. No other corner.
-  Measured maximum reach from (256,256), outline included, cu (hand-computed): upper tail lobe far end
-  (65,172.2) 208.6 + 6 = 214.6 (max; final 182.4, 9.6 inside the rim inner edge r 192); pectoral end
-  (157.9,438.3) 207 + 6 = 213; lower lobe (66.5,335.5) 211.5; dorsal tip (262,54) 202 + 6 = 208.1; nose
-  (446,262) 190 + 8 = 198. Nothing beyond r 190 final. Hand-computed, not measured by a tool.
+  joins collinear; tip radius 8. Tail 10 nodes: 2 hidden corners (exception a); S_u, E_u, S_l, E_l
+  fillet tangent points (r 14 path / 8 painted); the tip-arc and inner-arc joins collinear by
+  construction (headings above); tip radius 8 on both lobes; the fork is one concave arc r 135.5
+  (rule: 14 or more). Pectoral: ellipse (occlusion, (d)). Teeth: 3 nodes each, apex is a smooth
+  quadratic, base corners hidden under the mouth line (exception b). Exceptions: teeth (b). No other
+  corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): upper tail tip circle
+  T1 (68,182) 202 + 8 + 6 = 216 (max; final 183.6, 8.4 inside the rim inner edge r 192); pectoral end
+  (157.9,438.3) 207 + 6 = 213; lower tail tip circle T2 (76,334) 196.2 + 14 = 210.2; dorsal tip
+  (262,54) 202 + 6 = 208.1; nose (446,262) 190 + 8 = 198. Nothing beyond r 190 final. Hand-computed,
+  not measured by a tool.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
-  v6 file (flat tones, triangular fins, nose corner) is in git history (SOU-109).
+  v6 file (flat tones, triangular fins, nose corner) is in git history (SOU-109); v7 round 1 (ellipse
+  tail lobes, nose radius 15.4, kinked top node) is commit e05b622.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="shark_body_clip">
-      <path d="M 446 262 C 446 236, 380 140, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 446 288, 446 262 Z"/>
+      <path d="M 446 262 C 446 228, 380 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 380 424, 446 296, 446 262 Z"/>
     </clipPath>
     <linearGradient id="shark_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
       <stop offset="0" stop-color="#B0B8C7"/>
@@ -114,42 +145,35 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: crescent tail (two lobes merged), tall dorsal fin (fillets + round tip), pectoral -->
+  <!-- Behind the body: crescent tail (one closed path: fillets r 14, tip arcs r 8, one concave inner arc), tall dorsal fin (fillets + round tip), pectoral -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12">
-      <ellipse cx="88" cy="212" rx="46" ry="22" transform="rotate(60 88 212)"/>
-      <ellipse cx="92" cy="310" rx="36" ry="20" transform="rotate(-45 92 310)"/>
-    </g>
-    <g fill="url(#shark_tail_grad)">
-      <ellipse cx="88" cy="212" rx="46" ry="22" transform="rotate(60 88 212)"/>
-      <ellipse cx="92" cy="310" rx="36" ry="20" transform="rotate(-45 92 310)"/>
-    </g>
-    <path d="M 336 160 L 323.4 144.1 A 14 14 0 0 1 314.4 135.5 C 304.1 107.3, 291.2 72.7, 266.6 55.5 A 8 8 0 0 0 254.3 64.1 C 261.3 90.2, 220 96.2, 215.3 122.8 A 14 14 0 0 1 203.9 134.2 L 190 142 Z" fill="url(#shark_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 122 206 L 103.4 190.8 A 14 14 0 0 1 79.7 186.3 C 78.5 183, 76.6 180.3, 74.6 177.4 A 8 8 0 0 0 61.4 186.6 A 135.5 135.5 0 0 1 69 330.1 A 8 8 0 0 0 70.9 340.1 C 76.3 344.6, 83.3 350.4, 90.2 349.2 A 14 14 0 0 1 103.4 354.1 L 122 338 Z" fill="url(#shark_tail_grad)" stroke="#2B2D42" stroke-width="12"/>
+    <path d="M 336 160 L 323.4 138.7 A 14 14 0 0 1 314.6 130.2 C 304.3 102, 291.2 72.7, 266.6 55.5 A 8 8 0 0 0 254.3 64.1 C 261.3 90.2, 220 96.2, 215.3 122.8 A 14 14 0 0 1 203.9 134.2 L 190 142 Z" fill="url(#shark_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
     <ellipse cx="190" cy="400" rx="50" ry="24" fill="url(#shark_pec_grad)" stroke="#2B2D42" stroke-width="12" transform="rotate(50 190 400)"/>
   </g>
 
   <!-- Body: gradient fill; belly, shade and highlight clipped to the body; outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 446 262 C 446 236, 380 140, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 446 288, 446 262 Z" fill="url(#shark_body_grad)"/>
+    <path d="M 446 262 C 446 228, 380 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 380 424, 446 296, 446 262 Z" fill="url(#shark_body_grad)"/>
     <g clip-path="url(#shark_body_clip)">
       <ellipse cx="300" cy="400" rx="150" ry="56" fill="url(#shark_belly_grad)"/>
       <rect x="72" y="128" width="374" height="296" fill="url(#shark_ao)"/>
       <ellipse cx="184" cy="199" rx="60" ry="27" fill="url(#shark_highlight)" transform="rotate(-35 184 199)"/>
     </g>
-    <path d="M 446 262 C 446 236, 380 140, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 340 424, 446 288, 446 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 446 262 C 446 228, 380 128, 256 128 C 170 128, 72 180, 72 272 C 72 360, 170 424, 256 424 C 380 424, 446 296, 446 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
   </g>
 
   <!-- In front: blush (clipped to the body), wide smile, three white teeth under the mouth line -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <g clip-path="url(#shark_body_clip)">
-      <ellipse cx="219" cy="306" rx="26" ry="15" fill="url(#shark_blush)"/>
-      <ellipse cx="420" cy="300" rx="26" ry="15" fill="url(#shark_blush)"/>
+      <ellipse cx="207" cy="310" rx="26" ry="15" fill="url(#shark_blush)"/>
+      <ellipse cx="416" cy="300" rx="26" ry="15" fill="url(#shark_blush)"/>
     </g>
-    <path d="M 334 322 q 36 22 72 -4" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 326 322 q 36 22 72 -4" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
     <g fill="#FFFFFF">
-      <path d="M 344 332 q 7 16 14 0 Z"/>
-      <path d="M 362 333 q 7 16 14 0 Z"/>
-      <path d="M 380 330 q 7 16 14 0 Z"/>
+      <path d="M 336 332 q 7 16 14 0 Z"/>
+      <path d="M 354 333 q 7 16 14 0 Z"/>
+      <path d="M 372 330 q 7 16 14 0 Z"/>
     </g>
   </g>
 
@@ -163,7 +187,7 @@
 
   <!-- Eyes open: v7 big-iris construction (s16.3), standard size -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g transform="translate(266 244)">
+    <g transform="translate(254 248)">
       <circle r="45" fill="url(#shark_sclera)"/>
       <circle cx="1" cy="1" r="30" fill="url(#shark_iris)"/>
       <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#shark_lid_shine)" clip-path="url(#shark_iris_clip)"/>
@@ -171,7 +195,7 @@
       <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
       <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
     </g>
-    <g transform="translate(380 244)">
+    <g transform="translate(368 248)">
       <circle r="45" fill="url(#shark_sclera)"/>
       <circle cx="1" cy="1" r="30" fill="url(#shark_iris)"/>
       <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#shark_lid_shine)" clip-path="url(#shark_iris_clip)"/>
@@ -183,8 +207,8 @@
 
   <!-- Eyes closed: happy arcs M cx-36 cy+8 q 36 -32 72 0, stroke 12, same centres as the open eyes -->
   <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
-    <path d="M 230 252 q 36 -32 72 0"/>
-    <path d="M 344 252 q 36 -32 72 0"/>
+    <path d="M 218 256 q 36 -32 72 0"/>
+    <path d="M 332 256 q 36 -32 72 0"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->

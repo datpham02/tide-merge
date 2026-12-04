@@ -10,8 +10,11 @@
   Identity kept: slim arched body (one closed cubic path, v5.1 shape; the chin node (356,306) now has
   collinear handles (290,306), a 7 deg kink fixed), long narrow beak behind the head, falcate dorsal fin
   behind, two fluke lobes behind, pectoral fin hanging below the belly, lighter belly, base #86C5F0.
-  Outline #2B2D42: body 16 (13.6 final), beak 12, dorsal fin 12, flukes 12, pectoral 12 (small parts),
+  Outline #2B2D42: body 16 (13.6 final), beak 12, dorsal fin 12, fluke 12, pectoral 12 (small parts),
   mouth 10, eye rings 10.
+  Round 2 (2026-12-04, director review round 1 and the Board's render): the two fluke ellipses are
+  replaced by one closed fluke path with exact fillets and a notch arc (director 1); the eyes are
+  scaled 0.85 and moved down so the rings sit inside the head (Board 1); blush follows the eyes.
   Beak (details_back): one closed path, 4 nodes: hidden roots (364,252) and (364,290) (22 cu inside
   the head front, under the head), a convex upper edge M 364 252 C 400 254, 428.2 274.4, 444.2 286.4,
   a round tip = exact arc r 7 about (440,292) from -53.1 to 84.3 deg (the edge headings at the two
@@ -25,34 +28,53 @@
   scooped trailing edge C 218.1 119.1, 225 152.8, 221.2 174.5 (arrives heading 100 deg); fillet r 14
   about (207.4,172.1) to the landing L1 (214.8,184) (heading 148 deg = the back's tangent); hidden
   root (196,200); closing edge under the body.
-  Flukes (details_back): ellipses rx 36 ry 20 rot 55 at (80,274) and rx 34 ry 20 rot -45 at (92,326),
-  merged (outline pass 12, fill pass); the fork between them is the fluke's own notch (listed
-  exception). Pectoral (details_back): ellipse rx 44 ry 24 rot 70 at (292,340), root 19 cu above the
-  belly outline, only the lower half shows under the belly.
+  Fluke (details_back, round 2: one closed path, 12 nodes, replaces the two ellipses of round 1):
+  hidden root (124,290); landing S_u = body node (104,284), where the back heads 146.3 deg toward the
+  tail; exact fillet arc r 14 about (96.2,272.4) turning 128.7 deg to E_u (82.3,271.2), heading 275
+  (the fluke leaves the back through the fillet, painted radius 8); convex upper edge C 83.6 256.3,
+  70.3 242.9, 59.7 232.3 (arrives heading 225 = the lobe axis); tip arc r 8 about T1 (54,238) to
+  (48.3,243.7) (leaves heading 45); scooped inner edge C 63.1 258.5, 70.1 280.9, 73.8 301.6 (arrives
+  heading 80: the fork's inner edges are concave, a lunate tail); fork notch = exact concave arc r 14
+  about (60,304) from heading 80 to 100, deepest point (74,304): it lies under the body's painted
+  tail tip (outer edge x 75.6 at y 310), so the stalk tip sits in the fork and no sliver of fill shows;
+  lower inner edge C 72.4 314.3, 67.4 323, 63.2 329.8 (arrives heading 122); tip arc r 8 about
+  T2 (70,334) to (71.4,341.9) (leaves heading 350); convex lower edge C 78.3 340.7, 84.5 333.8,
+  89.9 329.3 (arrives heading 320); exact fillet arc r 14 about (98.9,340) turning 44.6 deg to the
+  landing S_l = body node (100,326) (the belly heads 4.6 deg there); hidden root (122,318); closing
+  edge under the body. Roots 10+ cu inside the outline. The lower lobe is the shorter one (the
+  lower-left diagonal is where the reach limit bites, as in v6).
+  Pectoral (details_back): ellipse rx 44 ry 24 rot 70 at (292,340), root 19 cu above the belly
+  outline, only the lower half shows under the belly (occlusion, s16.2a (d)).
   Gradients (s16.5, dolphin row): body linear light #AAD6F5 0, base #86C5F0 0.42, deep #6B9EC0 1;
   belly ellipse (300,320) rx 120 ry 30 vertical highlight #BCDFF7 to light #AAD6F5, clipped; ambient
   shade radial #5E8AA8 to 55 % clipped to the body; one soft white highlight (160,254) rx 36 ry 14
   rot -30 on the flank (the back is too narrow for the 30 % / 24 % spot; core 4 cu from the ring).
-  Beak, fin, flukes, pectoral: deep at the root to base at the tip.
-  Eyes: s16.3 construction scaled 0.90 (slim head, 142 cu tall, allowed by s16.3), ring 90 across,
-  centres (227.4,240) and (330,240), 102.6 apart: left ring 3 cu inside the sloping back at its
-  upper-left diagonal, right ring 3 cu inside the head front (386 - 8 - 45 = 333 >= 330), 16 above the
-  chin. Mouth: smile line along the beak M 392 282 q 16 8 32 2, stroke 10, at least 3 cu inside the
-  beak outline, 52 cu from the right ring (rule 25). Blush #FF9DB5 at 55 % (cool blue), rx 26 ry 15 at
-  (185.4,296) and (372,296) (42 outward, 56 below with the 0.9 eye), clipped to the body, 25 cu from
-  the ring edges.
+  Beak, fin, fluke, pectoral: deep at the root to base at the tip.
+  Eyes (round 2, Board: the 0.90 rings ran past the slim back): s16.3 construction scaled 0.85 (ring
+  85 across, outer radius 42.5), centres (229,247) and (326,247), 97 apart. Clearances, ring outer
+  edge to the outline's inner edge: left ring to the sloping back 11.6 (the back passes (210.3,187)
+  and (234.6,175); distance from the centre 62.1, minus 8, minus 42.5); right ring to the head front
+  9.5 (386 - 8 - 42.5 - 326); to the upper-right corner 15.9; to the belly 12.5; the whole ring sits
+  inside the head (rule: at least 2). Mouth: smile line along the beak M 392 282 q 16 8 32 2, stroke
+  10, at least 3 cu inside the beak outline, 42 cu from the right ring (rule 25). Blush #FF9DB5 at
+  55 % (cool blue), rx 26 ry 15 at (189,299.7) and (366,299.7) (40 outward, 52.7 below: the s16.4
+  offsets x 0.85), clipped to the body, 3+ cu from the ring edges and 15 from the mouth.
   Line-quality self-check (s16.2a item 6): body 5 nodes, all collinear (checked: (290,164) horizontal,
   (386,236) vertical, (356,306) horizontal (fixed), (100,326) (-0.996,-0.085) both sides, (104,284)
   (24,-16) both sides). Beak 4 nodes: 2 hidden corners (exception a), 2 edge-to-arc joins collinear,
   tip radius 7. Dorsal fin 8 nodes: 2 hidden corners (exception a); L2, E2, S, L1 are fillet-arc
   tangent points (collinear by construction, fillet radius 14 path / 8 painted); the two tip-arc joins
   collinear (headings 215 and 60 deg); tip radius 8; the trailing edge has one mild inflection (it is
-  scooped near the tip and straightens toward the fillet). Flukes, pectoral: ellipses. Exceptions:
-  fluke fork and fluke-to-stalk joins (listed). No other corner.
-  Measured maximum reach from (256,256), outline included, cu (hand-computed; fluke geometry unchanged
-  from v6 where the review measured 219 with the 16 outline): lower fluke lobe 211 + 6 = 217 (max;
-  final 184.5, 7.5 inside the rim inner edge r 192); beak tip 187.5 + 7 + 6 = 200.5; dorsal tip (214,88)
-  173.2 + 6 = 179.2; tail stalk (80,305) 181 + 8 = 189. Nothing beyond r 190 final. Hand-computed.
+  scooped near the tip and straightens toward the fillet). Fluke 12 nodes: 2 hidden corners (exception
+  a); S_u, E_u, S_l, E_l fillet tangent points (r 14 path / 8 painted); the four tip-arc joins and the
+  two notch-arc joins collinear by construction (headings listed above); tip radius 8 on both lobes;
+  notch radius 14 path / 8 painted; chord headings checked between the end headings on every edge
+  (upper edge 239.8 between 275 and 225; inner edge 66.2 between 45 and 80; lower inner 114.4 between
+  100 and 122; lower edge 325.7 between 350 and 320). Pectoral: ellipse (occlusion, (d)). No other corner.
+  Measured maximum reach from (256,256), outline included, cu (hand-computed): upper fluke tip T1
+  (54,238) 202.8 + 8 + 6 = 216.8 (max; final 184.3, 7.7 inside the rim inner edge r 192); lower tip T2
+  (70,334) 201.7 + 14 = 215.7; beak tip 187.5 + 7 + 6 = 200.5; dorsal tip (214,88) 173.2 + 6 = 179.2;
+  tail stalk (84,310) 180.5 + 8 = 188.5. Nothing beyond r 190 final. Hand-computed.
   Provenance: original, hand-authored SVG text, no image model, no traced reference. Author: game-artist.
   v6 file (flat tones, quadratic beak and fins with corner tips) is in git history (SOU-109).
 -->
@@ -120,18 +142,11 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: beak (round tip), falcate dorsal fin (fillets + round tip), flukes (merged), pectoral -->
+  <!-- Behind the body: beak (round tip), falcate dorsal fin (fillets + round tip), fluke (one closed path), pectoral -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 364 252 C 400 254, 428.2 274.4, 444.2 286.4 A 7 7 0 0 1 440.7 299 C 420.8 301, 392 300, 364 290 Z" fill="url(#dolphin_beak_grad)" stroke="#2B2D42" stroke-width="12"/>
     <path d="M 292 168 L 275.2 164.7 A 14 14 0 0 1 259.4 154.5 C 252.1 127.5, 241.5 105.5, 218.6 89.4 A 8 8 0 0 0 207.1 100 C 218.1 119.1, 225 152.8, 221.2 174.5 A 14 14 0 0 1 214.8 184 L 196 200 Z" fill="url(#dolphin_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
-    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12">
-      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
-      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
-    </g>
-    <g fill="url(#dolphin_tail_grad)">
-      <ellipse cx="80" cy="274" rx="36" ry="20" transform="rotate(55 80 274)"/>
-      <ellipse cx="92" cy="326" rx="34" ry="20" transform="rotate(-45 92 326)"/>
-    </g>
+    <path d="M 124 290 L 104 284 A 14 14 0 0 1 82.3 271.2 C 83.6 256.3, 70.3 242.9, 59.7 232.3 A 8 8 0 0 0 48.3 243.7 C 63.1 258.5, 70.1 280.9, 73.8 301.6 A 14 14 0 0 1 73.8 306.4 C 72.4 314.3, 67.4 323, 63.2 329.8 A 8 8 0 0 0 71.4 341.9 C 78.3 340.7, 84.5 333.8, 89.9 329.3 A 14 14 0 0 1 100 326 L 122 318 Z" fill="url(#dolphin_tail_grad)" stroke="#2B2D42" stroke-width="12"/>
     <ellipse cx="292" cy="340" rx="44" ry="24" fill="url(#dolphin_fin_grad)" stroke="#2B2D42" stroke-width="12" transform="rotate(70 292 340)"/>
   </g>
 
@@ -149,8 +164,8 @@
   <!-- In front: blush (clipped to the body) and the smile line along the beak -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <g clip-path="url(#dolphin_body_clip)">
-      <ellipse cx="185.4" cy="296" rx="26" ry="15" fill="url(#dolphin_blush)"/>
-      <ellipse cx="372" cy="296" rx="26" ry="15" fill="url(#dolphin_blush)"/>
+      <ellipse cx="189" cy="299.7" rx="26" ry="15" fill="url(#dolphin_blush)"/>
+      <ellipse cx="366" cy="299.7" rx="26" ry="15" fill="url(#dolphin_blush)"/>
     </g>
     <path d="M 392 282 q 16 8 32 2" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
   </g>
@@ -163,9 +178,9 @@
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: v7 big-iris construction (s16.3), whole eye scaled 0.90 (slim head) -->
+  <!-- Eyes open: v7 big-iris construction (s16.3), whole eye scaled 0.85 (slim head, Board round 1) -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g transform="translate(227.4 240) scale(0.9)">
+    <g transform="translate(229 247) scale(0.85)">
       <circle r="45" fill="url(#dolphin_sclera)"/>
       <circle cx="1" cy="1" r="30" fill="url(#dolphin_iris)"/>
       <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#dolphin_lid_shine)" clip-path="url(#dolphin_iris_clip)"/>
@@ -173,7 +188,7 @@
       <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
       <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
     </g>
-    <g transform="translate(330 240) scale(0.9)">
+    <g transform="translate(326 247) scale(0.85)">
       <circle r="45" fill="url(#dolphin_sclera)"/>
       <circle cx="1" cy="1" r="30" fill="url(#dolphin_iris)"/>
       <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#dolphin_lid_shine)" clip-path="url(#dolphin_iris_clip)"/>
@@ -183,10 +198,10 @@
     </g>
   </g>
 
-  <!-- Eyes closed: happy arcs scaled 0.90 with the eye (M cx-36 cy+8 q 36 -32 72 0, stroke 12) -->
+  <!-- Eyes closed: happy arcs scaled 0.85 with the eye (M cx-36 cy+8 q 36 -32 72 0, stroke 12) -->
   <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round">
-    <g transform="translate(227.4 240) scale(0.9)"><path d="M -36 8 q 36 -32 72 0"/></g>
-    <g transform="translate(330 240) scale(0.9)"><path d="M -36 8 q 36 -32 72 0"/></g>
+    <g transform="translate(229 247) scale(0.85)"><path d="M -36 8 q 36 -32 72 0"/></g>
+    <g transform="translate(326 247) scale(0.85)"><path d="M -36 8 q 36 -32 72 0"/></g>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
