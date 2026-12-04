@@ -22,6 +22,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
+edge_bottom = 56
 
 [node name="Backdrop" type="Control" parent="."]
 layout_mode = 1

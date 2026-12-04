@@ -581,4 +581,4 @@ The menu is a `UiScreen` (opened with `open()`), so it takes the safe-area inset
 | Glyph | `assets/ui/art/home.svg`: a chunky house, navy `#2B2D42` fill with a 6 px round-joined stroke and a small white highlight pill at the top left, the same language as the Pause glyph; the door is a cut-out |
 | Signal | `home_pressed` on both screens; `UiRoot` re-emits it as `home_pressed` |
 
-**Review evidence.** The frames are in the Task Workspace under `.godot/` (see the Task hand-off for the paths).
+**Review evidence.** Committed in `art_src/review/SOU-122/`: `menu_1080x1920.png`, `menu_1080x2400.png`, `menu_1080x1800.png`, `pause_home_1080x1800.png`, `game_over_home_1080x1800.png` (540-px-wide frames, 0.5x scale; 432 px wide for 1080x2400).

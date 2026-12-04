@@ -21,6 +21,9 @@ const RIBBON_SIZE: Vector2 = Vector2(900.0, 170.0)
 
 
 func _ready() -> void:
+	# UiScreen.set_insets() rebuilds the bottom margin from edge_bottom, so the menu's
+	# gap must live there (the scene sets 56 too; this keeps it tied to the token).
+	edge_bottom = UiTokens.MENU_BOTTOM_GAP
 	_ribbon.custom_minimum_size = RIBBON_SIZE
 	_play_button.pressed.connect(func() -> void: play_pressed.emit())
 	_settings_button.pressed.connect(func() -> void: settings_pressed.emit())
