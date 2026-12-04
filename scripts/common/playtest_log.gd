@@ -4,6 +4,11 @@ extends RefCounted
 ## `user://playtest_log.csv`. No analytics SDK. The Settings screen calls
 ## `export_log()` ("Export log"): on Android it hands the file to the system
 ## share sheet, on desktop it opens the folder that holds the file.
+##
+## `drop_timer_swaps` (revision 3, written directly after `drops`) counts the
+## drop timer's swaps in the game; a swap is not a drop and is not in `drops`.
+## A log file written before revision 3 has one column fewer; old files are
+## not read back, and a new file gets the new header.
 
 const DEFAULT_PATH: String = "user://playtest_log.csv"
 const END_LOSS: String = "loss"
@@ -11,7 +16,8 @@ const END_QUIT: String = "quit"
 
 const COLUMNS: PackedStringArray = [
 	"date_time", "variant", "tilt_control", "duration_s", "score",
-	"largest_creature", "merges", "drops", "tilt_seconds", "blue_whale_clears", "ended",
+	"largest_creature", "merges", "drops", "drop_timer_swaps", "tilt_seconds",
+	"blue_whale_clears", "ended",
 ]
 
 var path: String = DEFAULT_PATH
@@ -24,13 +30,13 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 ## Appends one game. `largest_creature` is the creature id (e.g. "shark").
 func append_game(
 	date_time: String, variant: String, tilt_control: String, duration_s: float,
-	score: int, largest_creature: String, merges: int, drops: int,
+	score: int, largest_creature: String, merges: int, drops: int, drop_timer_swaps: int,
 	tilt_seconds: float, blue_whale_clears: int, ended: String
 ) -> Error:
 	var fields: PackedStringArray = [
 		date_time, variant, tilt_control, "%.1f" % duration_s, str(score),
-		largest_creature, str(merges), str(drops), "%.1f" % tilt_seconds,
-		str(blue_whale_clears), ended,
+		largest_creature, str(merges), str(drops), str(drop_timer_swaps),
+		"%.1f" % tilt_seconds, str(blue_whale_clears), ended,
 	]
 	return append_fields(fields)
 
