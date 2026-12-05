@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 power-up icon: Wave now, one-colour navy variant (SOU-136, style sheet section 20). 128x128,
+     transparent, glyph #2B2D42 only (section 11). Same body outline as powerup_wave.svg, filled navy; the foam arc,
+     the foam dot and the swell line are cut out as transparent lines by a mask (as music_off.svg), same geometry.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="wave_cut" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <path d="M 30.75 52.31 A 22 22 0 0 1 57.69 36.75" fill="none" stroke="#000000" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="80" cy="52" r="3.5" fill="#000000"/>
+      <path d="M 62 86 q 8 -6 16 0 t 16 0" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <path mask="url(#wave_cut)"
+        d="M 106 104 L 22 104
+           C 34 102 38 74 52 74
+           A 12 12 0 1 0 40 62
+           C 40 67 35 69 35 73
+           A 5 5 0 0 1 25 73
+           C 25 68 20 63 20 58
+           A 32 32 0 0 1 52 26
+           C 72 26 92 46 106 68 Z"
+        fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+</svg>

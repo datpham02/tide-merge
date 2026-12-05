@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 wave sweep band (SOU-136, style sheet section 20; m2-design 6.2 and 14.1 item 10).
+     128 x 128 tile, transparent, tiled VERTICALLY by the engine (top and bottom edges match exactly). The sweep
+     travels left to right: the right edge is the front with the foam, the left edge is the trailing side that fades
+     to nothing. The engine sets the band's on-screen width and moves it across the pool in 0.8 s.
+     No dark outline (an effect over the water, like the creature bubble rim in section 2a).
+       body    from x 0 to the front curve, linear gradient left to right: white 0 % -> 22 % at 0.6 -> 45 % at 1
+       front   x = 104 + 6 cos(2 pi y / 64): two waves per tile (peaks x 110 at y 0, 64, 128; troughs x 98 at
+               y 32, 96), cubic halves with vertical tangents at every peak and trough, so the tile seam is smooth
+       foam    the front curve stroked white 90 %, width 10, butt caps (seamless); an inner soft foam line 10 units
+               to the left, white 40 %, width 5
+       bubbles four white 70 % dots inside the band (r 5, 4, 3, 3), none crossing y 0 or y 128
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="band_fade" x1="0" y1="0" x2="110" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+  <path d="M 0 0 H 110
+           C 110 12 98 20 98 32 C 98 44 110 52 110 64 C 110 76 98 84 98 96 C 98 108 110 116 110 128
+           H 0 Z" fill="url(#band_fade)"/>
+  <path d="M 100 0 C 100 12 88 20 88 32 C 88 44 100 52 100 64 C 100 76 88 84 88 96 C 88 108 100 116 100 128"
+        fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="5" stroke-linecap="butt"/>
+  <path d="M 110 0 C 110 12 98 20 98 32 C 98 44 110 52 110 64 C 110 76 98 84 98 96 C 98 108 110 116 110 128"
+        fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="10" stroke-linecap="butt"/>
+  <g fill="#FFFFFF" fill-opacity="0.7">
+    <circle cx="78" cy="20" r="5"/>
+    <circle cx="84" cy="58" r="3"/>
+    <circle cx="72" cy="92" r="4"/>
+    <circle cx="80" cy="114" r="3"/>
+  </g>
+</svg>

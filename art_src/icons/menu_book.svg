@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 menu icon: Ocean Book (SOU-136, style sheet section 20). 128x128, transparent, glyph #2B2D42
+     only, inside the 96x96 live area (section 11 icon rule).
+     A closed book seen from the front with a wave cover.
+       cover   rect x 32 y 20, 64 x 88, rx 8, filled navy, navy stroke 6 -> x 29..99, y 17..111
+       cut-outs (transparent, by a mask):
+               spine line x 44 from y 26 to 100, width 5 (the spine band 29..41.5 reads at 48 px as 4.7 px)
+               page line y 96 from x 50 out past the right edge, width 5: the strip under it reads as the pages
+               two waves on the cover, each a crest and a trough of 16 (q 8 -7, t 16 0), width 6, from x 56 to 88,
+               at y 50 and y 72 (painted 43.5..56.5 and 65.5..78.5): 6.5 clear of the spine cut, 8 of the right
+               edge, 9 between the two, 15 above the page line
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="book_cut" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <g fill="none" stroke="#000000" stroke-linecap="round">
+        <path d="M 44 26 V 100" stroke-width="5"/>
+        <path d="M 50 96 H 104" stroke-width="5"/>
+        <path d="M 56 50 q 8 -7 16 0 t 16 0" stroke-width="6"/>
+        <path d="M 56 72 q 8 -7 16 0 t 16 0" stroke-width="6"/>
+      </g>
+    </mask>
+  </defs>
+  <rect mask="url(#book_cut)" x="32" y="20" width="64" height="88" rx="8" fill="#2B2D42" stroke="#2B2D42" stroke-width="6"/>
+</svg>

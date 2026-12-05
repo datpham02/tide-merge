@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-136 review sheet 2: the three power-up icons on the tray's glass plate (m2-design 8.2: 150 x 150 slots,
+  20 apart, Pop / Shrink / Wave). The plate copies the TiltButton look from assets/ui/theme.tres (tilt_n):
+  cream #FFF3D6 at 70 %, navy border 6 at 70 %, corner 60 on 176 -> 51 on 150. Icon at 112 px (the TiltButton
+  icon_max_width). Over deep water (left) and over the bottom of the pool with pieces showing through (right).
+  Row 2: the same tray at 0.32 scale (plate 48 px, icon 36 px), the smallest the slot can appear on a 1080 px
+  frame shown at a third. The count badge, the armed lift and the meter ring are ui-designer's (M2-09); a rough
+  stand-in is drawn here only to see the icons in context. Rendered by the Board (no rasteriser for game-artist).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="620" viewBox="0 0 1280 620" font-family="sans-serif">
+  <defs>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E4FA6"/><stop offset="1" stop-color="#0A2E70"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AA6E0"/><stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+    <!-- the tray at full size: three 150 plates 20 apart (490 wide) -->
+    <g id="tray">
+      <g fill="#FFF3D6" fill-opacity="0.7" stroke="#2B2D42" stroke-opacity="0.7" stroke-width="6">
+        <rect x="0" y="0" width="150" height="150" rx="51"/>
+        <rect x="170" y="0" width="150" height="150" rx="51"/>
+        <rect x="340" y="0" width="150" height="150" rx="51"/>
+      </g>
+      <image href="../../icons/powerup_pop.svg" x="19" y="19" width="112" height="112"/>
+      <image href="../../icons/powerup_shrink.svg" x="189" y="19" width="112" height="112"/>
+      <image href="../../icons/powerup_wave.svg" x="359" y="19" width="112" height="112"/>
+      <!-- stand-in count badges -->
+      <g font-size="26" font-weight="bold" text-anchor="middle">
+        <g transform="translate(138 12)"><rect x="-30" y="-18" width="60" height="36" rx="18" fill="#2B2D42"/><text y="9" fill="#FFFFFF">x2</text></g>
+        <g transform="translate(308 12)"><rect x="-30" y="-18" width="60" height="36" rx="18" fill="#2B2D42"/><text y="9" fill="#FFFFFF">x1</text></g>
+        <g transform="translate(478 12)"><rect x="-30" y="-18" width="60" height="36" rx="18" fill="#2B2D42"/><text y="9" fill="#FFFFFF">x3</text></g>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1280" height="620" fill="#FBEFD5"/>
+  <text x="640" y="30" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">SOU-136 power-up icons on the tray glass plate (150 px slots, icon 112 px)</text>
+
+  <!-- left: deep water -->
+  <rect x="20" y="50" width="600" height="300" fill="url(#deep)"/>
+  <text x="320" y="76" font-size="15" fill="#FFFFFF" text-anchor="middle">deep water</text>
+  <use href="#tray" x="75" y="130"/>
+
+  <!-- right: pool bottom with pieces behind the tray -->
+  <rect x="660" y="50" width="600" height="300" fill="url(#pool)"/>
+  <rect x="660" y="330" width="600" height="20" fill="#F3D690"/>
+  <text x="960" y="76" font-size="15" fill="#FFFFFF" text-anchor="middle">pool bottom, pieces behind the plates</text>
+  <g>
+    <image href="../../../assets/creatures/puffer_bubble_back.png" x="700" y="170" width="160" height="160"/>
+    <image href="../../../assets/creatures/puffer_base.png" x="700" y="170" width="160" height="160"/>
+    <image href="../../../assets/creatures/puffer_bubble_front.png" x="700" y="170" width="160" height="160"/>
+    <image href="../../../assets/creatures/puffer_eyes_open.png" x="700" y="170" width="160" height="160"/>
+    <image href="../../../assets/creatures/turtle_bubble_back.png" x="980" y="130" width="200" height="200"/>
+    <image href="../../../assets/creatures/turtle_base.png" x="980" y="130" width="200" height="200"/>
+    <image href="../../../assets/creatures/turtle_bubble_front.png" x="980" y="130" width="200" height="200"/>
+    <image href="../../../assets/creatures/turtle_eyes_open.png" x="980" y="130" width="200" height="200"/>
+  </g>
+  <use href="#tray" x="715" y="160"/>
+
+  <!-- row 2: the tray at 0.32 (plates 48 px, icons 36 px) -->
+  <text x="640" y="392" font-size="15" fill="#2B2D42" text-anchor="middle">the same tray at 0.32 scale: plate 48 px, icon 36 px (badges scale with it)</text>
+  <rect x="20" y="410" width="600" height="190" fill="url(#deep)"/>
+  <g transform="translate(242 470) scale(0.32)"><use href="#tray"/></g>
+  <rect x="660" y="410" width="600" height="190" fill="url(#pool)"/>
+  <g transform="translate(882 470) scale(0.32)"><use href="#tray"/></g>
+  <!-- and the bare icons at 48 px on the plate colour for comparison -->
+  <g transform="translate(300 540)">
+    <image href="../../icons/powerup_pop.svg" x="0" y="0" width="48" height="48"/>
+    <image href="../../icons/powerup_shrink.svg" x="60" y="0" width="48" height="48"/>
+    <image href="../../icons/powerup_wave.svg" x="120" y="0" width="48" height="48"/>
+  </g>
+  <g transform="translate(940 540)">
+    <image href="../../icons/powerup_pop.svg" x="0" y="0" width="48" height="48"/>
+    <image href="../../icons/powerup_shrink.svg" x="60" y="0" width="48" height="48"/>
+    <image href="../../icons/powerup_wave.svg" x="120" y="0" width="48" height="48"/>
+  </g>
+</svg>

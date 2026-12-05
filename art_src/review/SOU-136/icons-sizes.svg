@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-136 review sheet 1: every M2 icon at 128 px and at 48 px, on the light panel colour (top, CREAM #FFF3D6,
+  the ModalPanel card and Shop card fill) and on deep water (bottom, #0E4FA6 to #0A2E70, UiTokens DEEP_OCEAN /
+  DEEP_OCEAN_DARK). Icons are placed from their sources in art_src/icons/ with <image>; nothing is exported.
+  Note on the bottom half: the one-colour navy icons (mono variants, menu, lock, check) are never placed straight on
+  deep water in the game (they sit on a light SecondaryButton, IconButton or card); they are shown there because
+  the Task asks for it, and the last column repeats them on a light button plate.
+  Hand-authored SVG. Rendered by the Board (game-artist has no SVG rasteriser).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="2000" height="760" viewBox="0 0 2000 760" font-family="sans-serif">
+  <defs>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E4FA6"/><stop offset="1" stop-color="#0A2E70"/>
+    </linearGradient>
+    <!-- one row of the 13 icons at 128 px, columns 140 apart, centres x 100 + 140 i -->
+    <g id="row128">
+      <image href="../../icons/coin.svg" x="36" y="0" width="128" height="128"/>
+      <image href="../../icons/coin_small.svg" x="176" y="0" width="128" height="128"/>
+      <image href="../../icons/powerup_pop.svg" x="316" y="0" width="128" height="128"/>
+      <image href="../../icons/powerup_shrink.svg" x="456" y="0" width="128" height="128"/>
+      <image href="../../icons/powerup_wave.svg" x="596" y="0" width="128" height="128"/>
+      <image href="../../icons/tag_new.svg" x="736" y="0" width="128" height="128"/>
+      <image href="../../icons/powerup_pop_mono.svg" x="876" y="0" width="128" height="128"/>
+      <image href="../../icons/powerup_shrink_mono.svg" x="1016" y="0" width="128" height="128"/>
+      <image href="../../icons/powerup_wave_mono.svg" x="1156" y="0" width="128" height="128"/>
+      <image href="../../icons/menu_shop.svg" x="1296" y="0" width="128" height="128"/>
+      <image href="../../icons/menu_book.svg" x="1436" y="0" width="128" height="128"/>
+      <image href="../../icons/lock.svg" x="1576" y="0" width="128" height="128"/>
+      <image href="../../icons/check.svg" x="1716" y="0" width="128" height="128"/>
+    </g>
+    <g id="row48">
+      <image href="../../icons/coin.svg" x="76" y="0" width="48" height="48"/>
+      <image href="../../icons/coin_small.svg" x="216" y="0" width="48" height="48"/>
+      <image href="../../icons/powerup_pop.svg" x="356" y="0" width="48" height="48"/>
+      <image href="../../icons/powerup_shrink.svg" x="496" y="0" width="48" height="48"/>
+      <image href="../../icons/powerup_wave.svg" x="636" y="0" width="48" height="48"/>
+      <image href="../../icons/tag_new.svg" x="776" y="0" width="48" height="48"/>
+      <image href="../../icons/powerup_pop_mono.svg" x="916" y="0" width="48" height="48"/>
+      <image href="../../icons/powerup_shrink_mono.svg" x="1056" y="0" width="48" height="48"/>
+      <image href="../../icons/powerup_wave_mono.svg" x="1196" y="0" width="48" height="48"/>
+      <image href="../../icons/menu_shop.svg" x="1336" y="0" width="48" height="48"/>
+      <image href="../../icons/menu_book.svg" x="1476" y="0" width="48" height="48"/>
+      <image href="../../icons/lock.svg" x="1616" y="0" width="48" height="48"/>
+      <image href="../../icons/check.svg" x="1756" y="0" width="48" height="48"/>
+    </g>
+    <g id="labels" font-size="15" text-anchor="middle">
+      <text x="100">coin</text><text x="240">coin_small</text><text x="380">powerup_pop</text>
+      <text x="520">powerup_shrink</text><text x="660">powerup_wave</text><text x="800">tag_new</text>
+      <text x="940">pop_mono</text><text x="1080">shrink_mono</text><text x="1220">wave_mono</text>
+      <text x="1360">menu_shop</text><text x="1500">menu_book</text><text x="1640">lock</text><text x="1780">check</text>
+    </g>
+  </defs>
+
+  <rect width="2000" height="380" fill="#FFF3D6"/>
+  <rect y="380" width="2000" height="380" fill="url(#deep)"/>
+
+  <text x="1000" y="32" font-size="22" font-weight="bold" fill="#2B2D42" text-anchor="middle">SOU-136 M2 icons at 128 px and 48 px: on the light panel (top) and on deep water (bottom)</text>
+
+  <!-- panel half -->
+  <use href="#labels" x="0" y="72" fill="#2B2D42"/>
+  <use href="#row128" x="0" y="90"/>
+  <use href="#row48" x="0" y="260"/>
+  <text x="20" y="160" font-size="14" fill="#2B2D42">128</text>
+  <text x="20" y="290" font-size="14" fill="#2B2D42">48</text>
+
+  <!-- deep water half -->
+  <use href="#labels" x="0" y="452" fill="#FFFFFF"/>
+  <use href="#row128" x="0" y="470"/>
+  <use href="#row48" x="0" y="640"/>
+  <text x="20" y="540" font-size="14" fill="#FFFFFF">128</text>
+  <text x="20" y="670" font-size="14" fill="#FFFFFF">48</text>
+
+  <!-- the navy icons on a light button plate over deep water, as they are used (48 px glyph on a 72 px plate) -->
+  <g transform="translate(1922 470)">
+    <text x="0" y="-18" font-size="13" fill="#FFFFFF" text-anchor="middle">on a plate</text>
+    <rect x="-36" y="0" width="72" height="72" rx="20" fill="#7BCBF7" stroke="#2B2D42" stroke-width="4"/>
+    <image href="../../icons/menu_shop.svg" x="-24" y="12" width="48" height="48"/>
+    <rect x="-36" y="90" width="72" height="72" rx="20" fill="#7BCBF7" stroke="#2B2D42" stroke-width="4"/>
+    <image href="../../icons/menu_book.svg" x="-24" y="102" width="48" height="48"/>
+    <rect x="-36" y="180" width="72" height="72" rx="20" fill="#FFF3D6" stroke="#2B2D42" stroke-width="4"/>
+    <image href="../../icons/lock.svg" x="-24" y="192" width="48" height="48"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 check icon (SOU-136, style sheet section 20). 128x128, transparent, glyph #2B2D42 only,
+     inside the 96x96 live area (section 11 icon rule). For the Shop's "full" Buy state and the earned book reward.
+     One stroke M 30 66 L 54 90 L 98 40, width 16, round caps and join -> x 22..106, y 32..98 (centred).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 30 66 L 54 90 L 98 40" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
