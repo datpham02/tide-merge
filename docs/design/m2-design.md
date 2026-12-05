@@ -9,6 +9,7 @@ Status: draft for `director` review, then Board approval. Task SOU-132 (2026-12-
 - M1 acceptance item 36 (menu contents): replaced by AC-48 (section 13). The menu now also shows the coin balance and the Shop, Ocean Book and Settings buttons.
 - M1 open question 18 (tapping the Buoy): closed by section 5.1 (there is no tap on the Buoy any more).
 - M1 acceptance item 3 (drop shares over 500 drops): holds for the normal pieces; with specials on, measure it over the non-special draws or with `specials_enabled` false.
+- **The drop timer is off in M2** (M1 revision 6, Board decision 2026-12-05, SOU-141): `drop_timer_enabled` is false, so an M2 game has no ring, no warning and no auto-drop. Every line below about the timer is conditional: it describes what happens **when the timer is on**, which only an M3 level that turns it on (M1 section 4.1) or a QA setting does. M2 has no selectable Hard mode.
 - M1 acceptance item 17 ("Tapping beside the pool or below the floor drops a piece"): narrowed. A touch that starts on a tray slot or on the hint pill drops nothing (8.2, AC-50). Every other tap beside the pool or below the floor still drops.
 - The M1 rewarded-ad placement map: **unchanged and still a stub** (section 1). One placement text changes: Revive in the M1 section 9 table sits "next to Play again"; it is now "its own row above Play again" (section 1). It is still a stub and draws nothing.
 
@@ -159,7 +160,7 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 5. Tapping the other slot while armed moves the armed state to it.
 6. Target picking: the touch point selects the valid piece whose bubble contains it; if none, the valid piece whose bubble edge is nearest within `powerup_target_slop_units` = 2 units (20 px); bubbles do not overlap, so the choice is unique except at a tie, where the smaller piece wins. A piece whose centre lies under a tray slot cannot be picked by touch (the slot takes the touch); the bottom 11 units of the pool are the least needed.
 7. **One finger (M1 section 4).** Only a counted finger arms or picks; a second counted finger is ignored. A tilt finger (Buttons mode) is not counted, so a held tilt button does not stop a power-up.
-8. **Arming is not a drop.** It does not start the cooldown, does not count as a drop, and a tap kept during the cooldown (M1 section 4) is **discarded** when a slot is armed. The drop timer keeps running while armed: arming is not a free pause, or the timer would be useless (a player could stand in the armed state for ever). If the timer runs out while a slot is armed, the waiting piece is auto-dropped at the pool centre as usual (M1 section 4, revision 6); the slot stays armed, its 8 s timeout is not changed, and the auto-drop's cooldown starts normally.
+8. **Arming is not a drop.** It does not start the cooldown, does not count as a drop, and a tap kept during the cooldown (M1 section 4) is **discarded** when a slot is armed. **When the drop timer is on (M3 levels; it is off in M2, M1 section 4),** it keeps running while armed: arming is not a free pause, or the timer would be useless (a player could stand in the armed state for ever). If the timer runs out while a slot is armed, the waiting piece is auto-dropped at the pool centre as usual (M1 section 4, revision 6); the slot stays armed, its 8 s timeout is not changed, and the auto-drop's cooldown starts normally. In M2 there is no timer, so there is nothing to keep running.
 
 **Wave slot.** The Wave slot has the meter ring (6.4). One slot, two sources:
 - **Meter full** (the ring is full and glowing): **one tap** sweeps the wave, free. Owned Wave-nows are not used and the meter resets.
@@ -181,7 +182,7 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 
 | Rule | What happens |
 | --- | --- |
-| Drop timer | Keeps running while armed and when a power-up resolves. A use never resets, pauses or refills it. |
+| Drop timer (only when on; off in M2) | Keeps running while armed and when a power-up resolves. A use never resets, pauses or refills it. |
 | Cooldown | A use does not start one and works during one. A kept tap is discarded when a slot is armed. |
 | Next / waiting piece | Never changed by a power-up. |
 | Loss rule | Evaluated on the next frame. A Pop or a wave that removes the last settled piece over the line resets the loss timer to 0 at once (the existing rule). A power-up used in the same frame the loss timer reaches 2.0 s wins (the use is processed before the loss check, like "the tap wins" for the drop timer). Shrink does not give a piece a new `drop_exempt_time`. |
@@ -275,7 +276,7 @@ Copied from M1 section 9 with the corrections of 5.1. Chances and radii are the 
 - **Never in the first 3 pieces** of a game (the opening sequence of M1 is unchanged: 1, 1, 2).
 - `specials_enabled` = false turns all of this off (for QA, and for the M1 item 3 share test).
 - A special shows in the Next porthole like any piece (its own art). With 9% and the one-at-a-time rule a 100-drop game sees about 8 specials. That may be too many; the target is **4 to 8 per game**, tuned by lowering the three chances in proportion if the log shows more (12).
-- **Specials have no drop timer** (M1 section 4, revision 6). No ring, no warning and no auto-drop while a special waits, however long it waits. Reason: an auto-drop would throw away the player's tool (a Pearl, a Buoy or a Jellyfish dropped at the pool centre is not where the player wanted it), and specials are rare (9% of draws), so the free thinking time is accepted. The tap drops it at the tapped x, clamped with its own radius, like any piece.
+- **Specials have no drop timer** (M1 section 4, revision 6). In M2 no piece has a timer, because the timer is off. In a level where the timer is on (M3), a special still has no ring, no warning and no auto-drop while it waits, however long it waits. Reason: an auto-drop would throw away the player's tool (a Pearl, a Buoy or a Jellyfish dropped at the pool centre is not where the player wanted it), and specials are rare (9% of draws), so the free thinking time is accepted. The tap drops it at the tapped x, clamped with its own radius, like any piece.
 - A special is dropped like any piece, so a tap during the cooldown is kept for it too, and `drop_exempt_time` (1.0 s) applies to it for the loss rule.
 - Mass of the Buoy and the Pearl follows the piece formula with their radius (`piece_mass_exponent`).
 
@@ -617,7 +618,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-11. A turtle shrunk to a puffer that touches a puffer merges with them with the normal score and counts toward the combo and the coins.
 - AC-12. Tapping the armed slot again, tapping empty water, pressing Android Back, opening Pause, or waiting 8 s each cancels the arm and spends nothing. A tap on empty water that cancels drops no piece; the next tap drops normally.
 - AC-13. A tap on a slot never drops a piece. A tap beside the tray still drops. A tap kept during the cooldown is discarded when a slot is armed.
-- AC-14. While armed, the drop timer keeps running and auto-drops the waiting piece at 5.0 s as usual; the slot stays armed. A power-up use does not start the cooldown, does not change Next and does not reset the drop timer.
+- AC-14. With the drop timer on (`drop_timer_enabled` = true: the QA flag or an M3 level; M1 AC 48), while armed the drop timer keeps running and auto-drops the waiting piece at 5.0 s as usual; the slot stays armed. With the shipped data (timer off) a slot armed for its full 8 s timeout shows no ring and causes no auto-drop. A power-up use does not start the cooldown, does not change Next and does not reset the drop timer (when on).
 - AC-15. A second counted finger does not arm or pick; with a tilt button held (Buttons mode) a slot can still be armed and a piece picked.
 - AC-16. A power-up used in the frame the loss timer would reach 2.0 s prevents the loss if it removes the last settled piece over the line; a Pop of the only over-the-line piece resets the loss timer to 0. A shrunk piece over the line still counts (no new exempt time).
 - AC-17. No power-up works, nothing is spent and nothing is queued in Pause, Settings, the menu, the Shop, the Book, the blue whale celebration, the Game Over sink and Game Over. An armed slot is cancelled at the start of the celebration.
@@ -643,7 +644,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 
 **Special pieces**
 - AC-33. Over 1,000 pieces with specials on, about 9% (between 7% and 11%) of pieces that enter the queue are specials, split about 4 : 2 : 3, never in the first 3 pieces of a game, never two among the waiting piece and Next. With `specials_enabled` false there are none.
-- AC-34. A waiting special has no ring, no warning, no tick and no auto-drop, however long it waits.
+- AC-34. A waiting special has no ring, no warning, no tick and no auto-drop, however long it waits, with the timer off (shipped data) and with it on (`drop_timer_enabled` = true).
 - AC-35. A Buoy that touches a size 3 piece clips on; the piece rises straight at 60 units/s through other pieces without moving them sideways, cannot merge, be picked by a power-up or count for the loss rule, and at 132 units the Buoy pops and the piece becomes the next waiting piece with the Next preview showing it at once (the old Next moves back). The Buoy plays `drop_swap` once.
 - AC-36. A Buoy that touches a size 6 or larger piece, a Pearl, a Jellyfish, another Buoy or the floor fades and does nothing. With a returned piece already waiting, a second Buoy's lifted piece falls back at the top with `drop_exempt_time` and the Buoy is removed.
 - AC-37. A lifted piece high over the line never starts the loss timer.
@@ -758,7 +759,7 @@ Why this order: the **save and economy core (M2-05)** has no scene, so it runs b
 
 **Open questions**
 1. **Wave meter speed (6.5).** May give too many free waves. Decide with the M1 log `merges` column. Same as M1 question 10.
-2. **Accessibility of the drop timer (M1 question 19, "Board: decide before M2").** Still open. M2 adds nothing to it. An armed power-up does not pause the timer on purpose (3.3).
+2. **Accessibility of the drop timer (M1 question 19).** **Closed by the Board on 2026-12-05:** the timer is off by default (and off in all of M2), so no relaxed mode is needed. Where a later M3 level turns the timer on, an armed power-up does not pause it on purpose (3.3).
 3. **The book date format.** "5 Dec 2026" is shown in the local format; `ui-designer` decides the exact pattern once localisation exists.
 4. **Fact text language.** English only in M2, like the rest of the UI.
 5. **Menu Book label.** "Ocean Book" may not fit a 296 px button at the label size; "Book" is the fallback and is allowed.
