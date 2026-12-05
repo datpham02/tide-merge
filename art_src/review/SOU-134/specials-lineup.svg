@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-134 review sheet 2.
+  Top: line-up at game scale (9.4 px per pool unit, the 940 px pool of a 1080 px screen), all resting on
+  one floor line (y 360), 20 px apart: plankton r 42.3, shrimp 54.5, crab 69.6, clownfish 87.4, puffer
+  108.1 (radii 4.5 / 5.8 / 7.4 / 9.3 / 11.5, m1-design s3), then Buoy 56.4, Pearl 47.0, Jellyfish 75.2
+  (radii 6 / 5 / 8, s9). Engine scale of a piece = r / 200.
+  Bottom: contacts at the same scale, every pair tangent (centre distance = r1 + r2):
+  (a) Buoy clipped on top of a crab's bubble: crab (150,640), Buoy (150,514), distance 126.0 = 69.6 + 56.4.
+  (b) Buoy clipped at 45 deg: crab (380,640), Buoy (469.1,550.9), distance 126.0.
+  (c) Jellyfish as a shelf with a shrimp resting on it: Jellyfish (700,650), shrimp (655.6,528.1),
+      distance 129.7 = 75.2 + 54.5.
+  (d) Pearl touching a clownfish just before the merge: clownfish (980,650), Pearl (1096.4,582.8),
+      distance 134.4 = 87.4 + 47.0.
+  Water: UiTokens OCEAN_BLUE #2AA6E0 to DEEP_OCEAN #0E4FA6. Creatures from the exported PNG layers in the
+  engine draw order; specials from their source SVGs. Rendered by the Board.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="780" viewBox="0 0 1280 780" font-family="sans-serif">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AA6E0"/><stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="780" fill="url(#sea)"/>
+  <text x="640" y="34" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">SOU-134 line-up at game scale (9.4 px per pool unit) and contacts</text>
+  <line x1="0" y1="360" x2="1280" y2="360" stroke="#F3D690" stroke-width="2"/>
+
+  <!-- Line-up -->
+  <g transform="translate(72.3 317.7) scale(0.2115)">
+    <image href="../../../assets/creatures/plankton_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(189.1 305.5) scale(0.2725)">
+    <image href="../../../assets/creatures/shrimp_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/shrimp_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/shrimp_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/shrimp_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(333.2 290.4) scale(0.348)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(510.2 272.6) scale(0.437)">
+    <image href="../../../assets/creatures/clownfish_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/clownfish_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/clownfish_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/clownfish_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(725.7 251.9) scale(0.5405)">
+    <image href="../../../assets/creatures/puffer_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/puffer_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/puffer_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/puffer_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(910.2 303.6) scale(0.282)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(1033.6 313) scale(0.235)"><image href="../../specials/pearl.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(1175.8 284.8) scale(0.376)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g font-size="14" fill="#FFFFFF" text-anchor="middle">
+    <text x="72.3" y="384">plankton 4.5</text><text x="189.1" y="384">shrimp 5.8</text><text x="333.2" y="384">crab 7.4</text>
+    <text x="510.2" y="384">clownfish 9.3</text><text x="725.7" y="384">puffer 11.5</text>
+    <text x="910.2" y="384" font-weight="bold">Buoy 6</text><text x="1033.6" y="384" font-weight="bold">Pearl 5</text><text x="1175.8" y="384" font-weight="bold">Jellyfish 8</text>
+  </g>
+
+  <!-- Contacts -->
+  <line x1="0" y1="420" x2="1280" y2="420" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- (a) Buoy on top of a crab -->
+  <g transform="translate(150 640) scale(0.348)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(150 514) scale(0.282)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <!-- (b) Buoy clipped at 45 deg -->
+  <g transform="translate(380 640) scale(0.348)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(469.1 550.9) scale(0.282)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <!-- (c) Jellyfish shelf with a shrimp on it -->
+  <g transform="translate(700 650) scale(0.376)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(655.6 528.1) scale(0.2725)">
+    <image href="../../../assets/creatures/shrimp_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/shrimp_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/shrimp_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/shrimp_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <!-- (d) Pearl touching a clownfish -->
+  <g transform="translate(980 650) scale(0.437)">
+    <image href="../../../assets/creatures/clownfish_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/clownfish_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/clownfish_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/clownfish_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(1096.4 582.8) scale(0.235)"><image href="../../specials/pearl.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g font-size="14" fill="#FFFFFF" text-anchor="middle">
+    <text x="150" y="760">(a) Buoy clipped on a crab</text><text x="410" y="760">(b) Buoy clipped at 45 deg</text>
+    <text x="700" y="760">(c) Jellyfish shelf, shrimp on it</text><text x="1030" y="760">(d) Pearl touching a clownfish</text>
+  </g>
+</svg>

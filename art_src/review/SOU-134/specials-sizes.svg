@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-134 review sheet 1: the three special pieces at 90 px and 48 px (collider diameter), on the light sky
+  (top, #8EDBFF to #D6F4FF, UiTokens SKY / SKY_LIGHT) and on deep water (bottom, #0E4FA6 to #0A2E70,
+  UiTokens DEEP_OCEAN / DEEP_OCEAN_DARK). Two normal creatures (plankton, crab) from the exported PNG layers
+  in the engine draw order sit at the right of each row for comparison.
+  Each piece: translate(centre) scale(D / 400), the 512 source placed at -256, so the collider (r 200) is
+  D px across. Specials are placed from their source SVGs (art_src/specials/); creatures from
+  assets/creatures/<species>_{bubble_back,base,bubble_front,eyes_open}.png.
+  Hand-authored SVG, no image model. Rendered by the Board (game-artist has no rasteriser).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="780" viewBox="0 0 1200 780" font-family="sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EDBFF"/><stop offset="1" stop-color="#D6F4FF"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E4FA6"/><stop offset="1" stop-color="#0A2E70"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="390" fill="url(#sky)"/>
+  <rect y="390" width="1200" height="390" fill="url(#deep)"/>
+
+  <text x="600" y="34" font-size="22" font-weight="bold" fill="#2B2D42" text-anchor="middle">SOU-134 special pieces: 90 px and 48 px, on sky (top) and on deep water (bottom)</text>
+  <g font-size="16" fill="#2B2D42" text-anchor="middle">
+    <text x="140" y="80">Buoy</text><text x="360" y="80">Pearl</text><text x="580" y="80">Jellyfish</text>
+    <text x="800" y="80">plankton (creature)</text><text x="1020" y="80">crab (creature)</text>
+  </g>
+  <g font-size="16" fill="#FFFFFF" text-anchor="middle">
+    <text x="140" y="470">Buoy</text><text x="360" y="470">Pearl</text><text x="580" y="470">Jellyfish</text>
+    <text x="800" y="470">plankton (creature)</text><text x="1020" y="470">crab (creature)</text>
+  </g>
+
+  <!-- ===== Sky row, centres y 200 (90 px) and y 200 (48 px) ===== -->
+  <g transform="translate(110 200) scale(0.225)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(195 200) scale(0.12)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(330 200) scale(0.225)"><image href="../../specials/pearl.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(415 200) scale(0.12)"><image href="../../specials/pearl.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(550 200) scale(0.225)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(635 200) scale(0.12)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(770 200) scale(0.225)">
+    <image href="../../../assets/creatures/plankton_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(855 200) scale(0.12)">
+    <image href="../../../assets/creatures/plankton_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(990 200) scale(0.225)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(1075 200) scale(0.12)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g font-size="13" fill="#2B2D42" text-anchor="middle">
+    <text x="110" y="270">90</text><text x="195" y="270">48</text><text x="330" y="270">90</text><text x="415" y="270">48</text>
+    <text x="550" y="270">90</text><text x="635" y="270">48</text><text x="770" y="270">90</text><text x="855" y="270">48</text>
+    <text x="990" y="270">90</text><text x="1075" y="270">48</text>
+  </g>
+
+  <!-- ===== Deep water row, centres y 590 ===== -->
+  <g transform="translate(110 590) scale(0.225)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(195 590) scale(0.12)"><image href="../../specials/buoy.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(330 590) scale(0.225)"><image href="../../specials/pearl.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(415 590) scale(0.12)"><image href="../../specials/pearl.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(550 590) scale(0.225)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(635 590) scale(0.12)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(770 590) scale(0.225)">
+    <image href="../../../assets/creatures/plankton_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(855 590) scale(0.12)">
+    <image href="../../../assets/creatures/plankton_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/plankton_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(990 590) scale(0.225)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(1075 590) scale(0.12)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g font-size="13" fill="#FFFFFF" text-anchor="middle">
+    <text x="110" y="660">90</text><text x="195" y="660">48</text><text x="330" y="660">90</text><text x="415" y="660">48</text>
+    <text x="550" y="660">90</text><text x="635" y="660">48</text><text x="770" y="660">90</text><text x="855" y="660">48</text>
+    <text x="990" y="660">90</text><text x="1075" y="660">48</text>
+  </g>
+  <text x="600" y="750" font-size="14" fill="#FFFFFF" text-anchor="middle">Sizes are the collider diameter. In play (9.4 px per pool unit): Buoy 113 px, Pearl 94 px, Jellyfish 150 px.</text>
+</svg>
