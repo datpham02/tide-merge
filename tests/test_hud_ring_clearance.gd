@@ -145,6 +145,10 @@ func test_the_score_row_keeps_a_large_fixed_font_and_clears_everything_at_the_th
 		var layout: PoolLayout = game.layout
 		var clownfish: Rect2 = _ring_outer_rect(game, 4)
 		var band: float = layout.hud_band_px
+		# The tall phones keep main's scale: 10 px per unit (only 9:16 scales down).
+		if size.y >= 2400:
+			assert_eq(layout.pixels_per_unit, 10.0, "%s: px per unit is main's 10" % tag)
+			assert_eq(layout.right_x - layout.left_x, 1000.0, "%s: the pool is 1000 px wide as on main" % tag)
 		# The drop height is unchanged: 160 units above the floor, at this scale.
 		assert_eq(game.balance.get_float("drop_height"), 160.0, "%s: drop_height is still 160 units" % tag)
 		assert_true(is_equal_approx(layout.floor_y - layout.drop_y, 160.0 * layout.pixels_per_unit), "%s: the waiting piece is 160 units above the floor" % tag)
@@ -179,7 +183,7 @@ func test_the_score_row_keeps_a_large_fixed_font_and_clears_everything_at_the_th
 			assert_true(not box.intersects(clownfish), "%s: clears the clownfish ring %s" % [where, clownfish])
 			assert_true(clownfish.position.y >= box.end.y, "%s: the waiting clownfish's ring (top %.0f) is below the score (bottom %.0f)" % [where, clownfish.position.y, box.end.y])
 			assert_true(screen.encloses(box), "%s: on screen" % where)
-		assert_true(fixed_size >= 180, "%s: the fixed size (%d) keeps the large score" % [tag, fixed_size])
+		assert_true(fixed_size >= 130, "%s: the fixed size (%d) keeps the large score (130 px at least)" % [tag, fixed_size])
 		# The Best pill: each widest value fits with padding.
 		for best_value: int in BESTS:
 			hud.on_score_changed(0, best_value)

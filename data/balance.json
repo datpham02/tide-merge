@@ -7,7 +7,7 @@
     "pool_side_margin": 4,
     "pool_floor_margin": 6,
     "pool_top_margin": 12,
-    "hud_band_height": 54,
+    "hud_band_height": 45,
     "pool_wall_height": 150,
     "limit_line_height": 115,
     "drop_height": 160,

@@ -28,9 +28,9 @@ const PREVIEW_MAX_RADIUS: float = 64.0
 const SCORE_PADDING: float = 40.0
 ## The score has its own row below the top bar. Its font is fixed: the largest
 ## size at which the widest 6-character value (`UiFormat.score_compact`) fits the
-## row at the peak of its bump, never above this. At 200 px the bump peak is about
-## 207 px tall, which the 230 px row (and the HUD band) holds.
-const SCORE_FONT_MAX: int = 200
+## row at the peak of its bump, never above this. At 140 px (outline 21) the bump
+## peak is about 145 px tall, which the 170 px row (and the HUD band) holds.
+const SCORE_FONT_MAX: int = 140
 ## Widest-looking values of the short form, measured to size the font.
 const SCORE_WIDEST: PackedStringArray = ["888,8K", "999,9K", "100,0K", "88,8M", "8,88M", "888M", "88 888"]
 

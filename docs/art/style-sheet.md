@@ -558,10 +558,10 @@ The HUD shows numbers in the short form (`UiFormat.score_compact`, design sectio
 | Part | Value |
 |---|---|
 | Top bar | Pause 136, Best pill 270 × 136, Next porthole 208 (its NEXT tag ends at about y 224); 16 px between them; unchanged apart from the wider pill |
-| Score row | `ScoreRow`, **below the top bar**, full width (1032 px), 230 px tall (y 216 to 446 at the base layout), the score centred in it. Inside the HUD band (`hud_band_height` = 54 units, design section 12) |
-| Score font | **fixed, never per value**: the largest size, at most **200 px**, at which the widest short form (`888,8K`, `999,9K`) at the 1.15× bump peak fits the row width less 40 px padding each side (about 952 px). At 1080 wide that is 200 px. Outline 30 px (the HeroLabel's 36 px at 224 px was the old hero; this keeps the look, 11 % smaller), the same navy `#17306E` and soft shadow. The bump peak is about 207 px tall and stays inside the 230 px row |
+| Score row | `ScoreRow`, **below the top bar**, full width (1032 px), 170 px tall (y 216 to 386 at the base layout), the score centred in it. Inside the HUD band (`hud_band_height` = 45 units, design section 12) |
+| Score font | **fixed, never per value**: the largest size, at most **140 px** (Board round 4: smaller row, smaller pool loss; never below 130), at which the widest short form (`888,8K`, `999,9K`) at the 1.15× bump peak fits the row width less 40 px padding each side (about 952 px). At 1080 wide that is 140 px. Outline 21 px (the HeroLabel's 36 px at 224 px, scaled), the same navy `#17306E` and soft shadow. The bump peak is about 145 px tall and stays inside the 170 px row |
 | Best pill | 270 px wide (was 190), 136 px tall, `BEST` caption over the value at the body size (58 px); the widest value (`999,9K`, about 190 px) fits with at least 24 px padding each side |
-| Ring clearance | the waiting clownfish's ring at its warning peak starts below the score row at 1080 × 1920 (pool scale 8.28), 2400 and 2640. A puffer shows no ring |
+| Ring clearance | the waiting clownfish's ring at its warning peak starts below the score row at 1080 × 1920 (pool scale 8.61), 2400 and 2640 (scale 10). A puffer shows no ring |
 | Full numbers | Game Over and the menu keep the full number (`UiFormat.score`) at the large hero size |
 
 ## 18. Main menu and Home buttons (SOU-122, PROPOSED until `director` and the Board approve the render)
