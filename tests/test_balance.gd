@@ -31,7 +31,12 @@ func test_design_values_are_read_from_file() -> bool:
 func test_drop_timer_values_are_read_from_file() -> bool:
 	# Revision 3 keys (section 12).
 	var balance: Balance = Balance.load_default()
-	assert_eq(balance.get_bool("drop_timer_enabled"), true, "drop_timer_enabled")
+	# Revision 6: off in the normal game; a mode or level turns it on (4.1).
+	assert_eq(balance.get_bool("drop_timer_enabled"), false, "drop_timer_enabled is off in the shipped data")
+	assert_eq(balance.get_float("auto_drop_tap_guard_s"), 0.3, "auto_drop_tap_guard_s")
+	assert_eq(balance.get_float("auto_drop_resume_min_s"), 1.0, "auto_drop_resume_min_s")
+	assert_true(balance.get_float("auto_drop_tap_guard_s") < balance.get_float("drop_cooldown_max"), "the tap guard is shorter than the cooldown")
+	assert_true(balance.get_float("auto_drop_resume_min_s") < balance.get_float("drop_timer_s"), "the resume minimum is shorter than the timer")
 	assert_eq(balance.get_float("drop_timer_s"), 5.0, "drop_timer_s")
 	assert_eq(balance.get_float("drop_timer_warn_s"), 1.5, "drop_timer_warn_s")
 	assert_true(balance.get_float("drop_timer_warn_s") < balance.get_float("drop_timer_s"), "the warning is shorter than the timer")

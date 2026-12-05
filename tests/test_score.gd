@@ -43,3 +43,12 @@ func test_score_keeper_tracks_best_and_largest() -> bool:
 	assert_eq(reloaded.score, 5, "new game starts at zero")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SCORE_PATH))
 	return true
+
+
+func test_the_default_path_is_redirected_under_the_test_runner() -> bool:
+	# SOU-144: a keeper made with no path never reaches the player's file here.
+	var keeper: ScoreKeeper = ScoreKeeper.new()
+	assert_eq(keeper.path, ScoreKeeper.SAVE_PATH, "the game's keeper keeps its real path")
+	assert_eq(keeper.resolved_path(), ScoreKeeper.TEST_RUN_PATH, "but saves to the stand-in file")
+	assert_eq(ScoreKeeper.new(SCORE_PATH).resolved_path(), SCORE_PATH, "a test path is used as given")
+	return true

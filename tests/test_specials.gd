@@ -251,8 +251,10 @@ func _wait_with(game: Node2D, code: int) -> Piece:
 
 
 func test_a_waiting_special_has_no_drop_timer() -> bool:
-	# AC-34: no ring, no warning, no tick and no swap, however long it waits.
+	# AC-34: no ring, no warning, no tick and no auto-drop, however long it
+	# waits, with the timer on (QA's flag; the shipped data has it off).
 	var game: Node2D = await _boot_game()
+	game.balance.values["drop_timer_enabled"] = true
 	for code: int in SpecialPieces.KINDS:
 		var held: Piece = await _wait_with(game, code)
 		assert_eq(held.special, code, "%s waits" % SpecialPieces.display_name(code))
@@ -262,10 +264,10 @@ func test_a_waiting_special_has_no_drop_timer() -> bool:
 			game._update_drop_timer(1.0)
 		await step_physics(_ticks(0.5))
 		assert_eq(game._held, held, "%s: still the same waiting piece after 20 s" % SpecialPieces.display_name(code))
-		assert_eq(game.drop_timer_swaps, 0, "%s: no swap" % SpecialPieces.display_name(code))
+		assert_eq(game.auto_drops, 0, "%s: no auto-drop" % SpecialPieces.display_name(code))
 		assert_eq(game.sound.count(SoundStub.CUE_TIMER_TICK), 0, "%s: no tick" % SpecialPieces.display_name(code))
 		assert_eq(held.visual.shake_offset(), 0.0, "%s: no warning shake" % SpecialPieces.display_name(code))
-		assert_eq(game.drop_timer.draw_swap(held.size), 0, "a special has no swap draw")
+		assert_true(not game._timer_ring.is_shown(), "%s: no ring" % SpecialPieces.display_name(code))
 		# Drop it at the far left: clamped with its own radius, exempt like any drop.
 		var largest: int = game.score.largest_size
 		game.pointer_pressed(Vector2(0.0, game.layout.drop_y))
@@ -283,8 +285,9 @@ func test_a_waiting_special_has_no_drop_timer() -> bool:
 # --- 5.2: Buoy -----------------------------------------------------------------
 
 func test_buoy_clips_onto_a_crab_rises_and_hops_to_the_queue() -> bool:
-	# AC-35 and AC-37.
+	# AC-35 and AC-37; with the timer on (QA's flag) the returned piece has it.
 	var game: Node2D = await _boot_game()
+	game.balance.values["drop_timer_enabled"] = true
 	var layout: PoolLayout = game.layout
 	var crab: Piece = _on_floor(game, 3, layout.centre_x)
 	var shrimp_x: float = layout.centre_x - crab.radius_px - _radius_px(game, 2) - 1.0

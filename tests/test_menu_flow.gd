@@ -171,12 +171,13 @@ func test_app_starts_on_the_menu_with_no_game_running() -> bool:
 	assert_true(not ui.menu_accepts_input(), "the menu is locked during its entry")
 	await _wait_menu_ready(main)
 	assert_true(ui.menu_accepts_input(), "the menu accepts input after the entry")
-	# Time passes on the menu: no piece, no swap, no clock, no sound, no log line.
+	# Time passes on the menu: no piece, no auto-drop, no clock, no sound, no log line.
 	game.sound.reset_counts()
 	await step_physics(_ticks(1.0))
 	assert_eq(game._held, null, "still no waiting piece after a second")
 	assert_eq(game._pieces.get_child_count(), 0, "still no pieces")
-	assert_eq(game.drop_timer_swaps, 0, "no swap")
+	assert_eq(game.auto_drops, 0, "no auto-drop")
+	assert_eq(game.drops, 0, "no drop")
 	assert_eq(game.play_time, 0.0, "the playtest clock did not run")
 	assert_eq(game.tide_time, 0.0, "the tide did not move")
 	assert_true(not game.loss.warning_active, "no loss warning")
@@ -410,11 +411,13 @@ func test_home_from_game_over_returns_to_the_menu_without_a_new_log_line() -> bo
 # --- Nothing runs on the menu ------------------------------------------------
 
 func test_the_drop_timer_and_the_game_clocks_do_not_run_on_the_menu() -> bool:
-	# Acceptance 44: Home with the timer in its warning; then nothing moves.
+	# Acceptance 44 and 49: Home with the timer in its warning; then nothing
+	# moves. The timer is off in the shipped data; QA's flag turns it on.
 	var main: Node = await _boot()
 	var ui: UiRoot = _ui(main)
 	var game: Node2D = _game(main)
 	await _start_game(main)
+	game.balance.values["drop_timer_enabled"] = true
 	game.balance.values["drop_timer_s"] = SHORT_TIMER_S
 	game.balance.values["drop_timer_warn_s"] = SHORT_WARN_S
 	for _drop: int in 3:
@@ -434,14 +437,16 @@ func test_the_drop_timer_and_the_game_clocks_do_not_run_on_the_menu() -> bool:
 	assert_true(not game._timer_ring.is_shown(), "no ring")
 	var play_time: float = game.play_time
 	var tide_time: float = game.tide_time
+	var drops: int = game.drops
 	game.sound.reset_counts()
 	await step_physics(_ticks(SHORT_TIMER_S * 2.0))
-	assert_eq(game.drop_timer_swaps, 0, "no swap on the menu")
+	assert_eq(game.auto_drops, 0, "no auto-drop on the menu")
+	assert_eq(game.drops, drops, "no piece dropped on the menu")
 	assert_eq(game._held, null, "no waiting piece appeared")
 	assert_eq(game._pieces.get_child_count(), 0, "no pieces")
 	assert_true(not game.drop_timer.is_running(), "the timer still does not run")
 	assert_eq(game.sound.count(SoundStub.CUE_TIMER_TICK), 0, "no timer_tick")
-	assert_eq(game.sound.count(SoundStub.CUE_DROP_SWAP), 0, "no drop_swap")
+	assert_eq(game.sound.count(SoundStub.CUE_DROP), 0, "no drop cue")
 	assert_eq(game.sound.count(SoundStub.CUE_PULSE), 0, "no pulse")
 	assert_eq(game.play_time, play_time, "the playtest clock is stopped")
 	assert_eq(game.tide_time, tide_time, "the tide is stopped")
@@ -450,7 +455,7 @@ func test_the_drop_timer_and_the_game_clocks_do_not_run_on_the_menu() -> bool:
 	# The next game starts with a full timer later: the first piece has none.
 	await _start_game(main)
 	assert_true(not game.drop_timer.is_running(), "no leftover timer on the first piece")
-	assert_eq(game.drop_timer_swaps, 0, "swaps reset")
+	assert_eq(game.auto_drops, 0, "auto_drops reset")
 	assert_eq(game._held.visual.shake_offset(), 0.0, "no leftover shake")
 	await _shut_down(main)
 	return true
