@@ -12,17 +12,22 @@
       distance 129.7 = 75.2 + 54.5.
   (d) Pearl touching a clownfish just before the merge: clownfish (980,650), Pearl (1096.4,582.8),
       distance 134.4 = 87.4 + 47.0.
+  (e) Jellyfish frozen on its first contact, resting on a crab (round 2, director review), distance
+      144.8 = 75.2 + 69.6 in both: at 0 deg (straight down) crab (350,1080), Jellyfish (350,935.2); at
+      40 deg from straight down crab (850,1080), Jellyfish (756.9,969.1) (offset 144.8 x (sin 40, cos 40)
+      = (93.1, 110.9)). The painted gap under the Jellyfish is at most 10.3 x 0.376 = 3.9 px (table in the
+      jellyfish.svg header).
   Water: UiTokens OCEAN_BLUE #2AA6E0 to DEEP_OCEAN #0E4FA6. Creatures from the exported PNG layers in the
   engine draw order; specials from their source SVGs. Rendered by the Board.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="1280" height="780" viewBox="0 0 1280 780" font-family="sans-serif">
+     width="1280" height="1190" viewBox="0 0 1280 1190" font-family="sans-serif">
   <defs>
     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2AA6E0"/><stop offset="1" stop-color="#0E4FA6"/>
     </linearGradient>
   </defs>
-  <rect width="1280" height="780" fill="url(#sea)"/>
+  <rect width="1280" height="1190" fill="url(#sea)"/>
   <text x="640" y="34" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">SOU-134 line-up at game scale (9.4 px per pool unit) and contacts</text>
   <line x1="0" y1="360" x2="1280" y2="360" stroke="#F3D690" stroke-width="2"/>
 
@@ -76,5 +81,20 @@
   <g font-size="14" fill="#FFFFFF" text-anchor="middle">
     <text x="150" y="760">(a) Buoy clipped on a crab</text><text x="410" y="760">(b) Buoy clipped at 45 deg</text>
     <text x="700" y="760">(c) Jellyfish shelf, shrimp on it</text><text x="1030" y="760">(d) Pearl touching a clownfish</text>
+  </g>
+
+  <!-- (e) Jellyfish frozen on a crab, tangent: at 0 deg and at 40 deg from straight down -->
+  <line x1="0" y1="790" x2="1280" y2="790" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="2"/>
+  <g transform="translate(350 1080) scale(0.348)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(350 935.2) scale(0.376)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g transform="translate(850 1080) scale(0.348)">
+    <image href="../../../assets/creatures/crab_bubble_back.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_base.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_bubble_front.png" x="-256" y="-256" width="512" height="512"/><image href="../../../assets/creatures/crab_eyes_open.png" x="-256" y="-256" width="512" height="512"/>
+  </g>
+  <g transform="translate(756.9 969.1) scale(0.376)"><image href="../../specials/jellyfish.svg" x="-256" y="-256" width="512" height="512"/></g>
+  <g font-size="14" fill="#FFFFFF" text-anchor="middle">
+    <text x="350" y="1175">(e) Jellyfish frozen on a crab, contact straight down (0 deg)</text>
+    <text x="820" y="1175">(e) Jellyfish frozen on a crab, contact at 40 deg</text>
   </g>
 </svg>

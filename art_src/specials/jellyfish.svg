@@ -7,39 +7,59 @@
   Proposal (s19): NO creature bubble. It is alive, so it gets the family's outline, gradient volume and a
   face; but it is not part of the chain and never merges, and in this game the bubble means "a chain
   creature that merges" (s2a). Without the bubble, its own bell is the disc: the dome follows the collider
-  over the top 238 deg, so pieces that land on it or lean on its sides touch its painted edge (it is a
-  shelf). Below the bell, a soft scalloped hem and four short tentacles reach down to the collider.
+  over the top 260 deg (down to 50 deg from straight down on each side), so pieces that land on it or lean
+  on its sides touch its painted edge (it is a shelf). Below the bell, a soft scalloped hem, and four
+  curled tentacles whose lower runs lie on the collider, so it also rests on what it lands on with no gap
+  (round 2, director review: it freezes on its first contact, which is almost always low).
   It sleeps (closed, drooping eyes): it parks where it lands and does nothing. Pink #F38BC8 is used by no
   creature. One-line rule: the Jellyfish is the only pink, frilled, sleeping piece.
 
   All figures are FINAL canvas units (no 0.85 scale). Weights: main outline 13.6 (= 16 cu x 0.85),
   tentacles 6.8 of outline per side (stroke-built limbs, s16.2a (d)), eye lids 10.2 (= 12 cu, the closed-eye
   weight), mouth 8.5 (= 10 cu).
-  - Bell: one closed path. A circular arc r 193.2 (outer edge r 200 = collider) from (87.2,350) over the
-    top to (424.8,350) (29.1 deg below the horizontal on each side, 238.2 deg of arc), then the hem back to
-    the start: 5 convex lobes (bottoms y 368) and 4 rounded troughs (tops y 352), 33.76 apart, cubic
-    segments with horizontal handles of 15 at every lobe and trough (collinear), curvature radius 21.1 on
-    the path at lobes and troughs (painted concave radius 14.3 at the troughs: no V-notch, s16.2a item 3).
-    The first and last hem segments leave the arc along its tangent (handle 14 along (-0.486, 0.874) and
-    its mirror), so the bell's two lower corners are smooth too.
+  - Angles below are measured from straight down (a = 0 at (256,456) on the collider), + to the right.
+  - Bell: one closed path. A circular arc r 193.2 (outer edge r 200 = collider) from (108,380.2) over the
+    top to (404,380.2) (a = -50 and +50, 260 deg of arc), then the hem back to the start: 5 convex lobes
+    (bottoms y 396) and 4 rounded troughs (tops y 382), 29.6 apart, cubic segments with horizontal handles
+    of 13.2 at every lobe and trough (collinear), curvature radius 18.7 on the path at lobes and troughs
+    (painted concave radius 11.9 at the troughs: no V-notch, s16.2a item 3). The first and last hem
+    segments leave the arc along its tangent (handle 14 along (-0.643, 0.766) and its mirror), so the
+    bell's two lower corners are smooth too; that first segment stays inside r 193.2 (curvature radius 123
+    at the corner, tighter than the arc), so its outline reaches at most 200.
   - Bell paint (s16.5 recipe, jelly row): linear (0.18,0.08) to (0.82,0.95): light #F7AED9 0, base #F38BC8
     0.42, deep #C26FA0 1 (base x 0.8). Inner dome (the jelly look): a lighter dome #FCE0F0, 85 % at the top
     fading to 15 % at its bottom, no outline. Ambient shade #AA618C (base x 0.7) 0 % to 50 %, 55 % at the
     edge. One soft white highlight (176,133) rx 64 ry 29 rotated -35 (s16.6 position and size).
     Base contrast to the outline 6.0:1 (rule 3:1).
-  - Tentacles (details_back, behind the bell): four cubic strokes, navy 29.6 under deep #C26FA0 16, round
-    caps (tip radius 14.8, 8 of fill), roots at y 336, 9 inside the hem outline's inner edge:
-    M 154.7 336 C 146 370 184 382 178 410; M 222.2 336 C 210 374 240 400 228 432; and the mirrors about
-    x 256. They come out of the four troughs and curl in. Gaps between tentacles 23 or more.
+  - Tentacles (details_back, behind the bell): navy 29.6 under deep #C26FA0 16, round caps (painted tip
+    radius 14.8, 8 of fill). Each is one cubic from its root (under a trough, y 366, 9.2 inside the hem
+    outline's inner edge) that lands tangentially on the circle r 185 (painted outer edge 199.8), then an
+    exact arc of that circle that curls the tip inward:
+      inner right M 285.6 366 C 290 392 305.04 434.93 291.3 437.6, arc a 11 -> 6, tip (275.34,439.99)
+      outer right M 344.8 366 C 350 382 382.51 391.93 369.9 401.78, arc a 38 -> 26, tip (337.1,422.28)
+      and the mirrors about x 256. The cubics stay inside r 185 (checked at t 0.8 / 0.9 / 0.95: inner 180.5
+      / 183.8 / 184.7, outer 182.1 / 184.3 / 184.8). Gaps: inner tip to inner tip 9.1; inner tentacle to
+      outer tip 10.7 (rule 8).
+  - Contact reach (director round 1 acceptance: at every contact point P on the collider, every 5 deg
+    from straight down to the bell corner, the nearest painted part is at most 12). Distance from P to the
+    nearest painted part (outline included), same on both sides:
+      a  0: 10.3 (between the inner tips)     a 30: 0.2 (outer arc)
+      a  5:  0.6 (inner tip)                   a 35: 0.2 (outer arc)
+      a 10:  0.2 (inner arc)                   a 40: 1.0 (outer tentacle, where it lands)
+      a 15:  4.1 (inner tentacle hook)         a 45: 1.3 (hem, first segment)
+      a 20: 10.3 (outer tip)                   a 50: 0   (bell corner; the bell arc covers 50 to 180)
+      a 25:  0.6 (outer tip)
+    Largest 10.3, so a frozen Jellyfish shows at most 10.3 x 0.376 = 3.9 px under it in play.
   - Face (sleeping): lids at (207.5,262) and (304.5,262), 97 apart (the creature pair 114 cu x 0.85),
     each M -27 -6 q 27 22 54 0, 10.2, round caps (a drooping, relaxed curve: the opposite of the creatures'
     happy closed arcs). Mouth: small content smile M 244 300 q 12 9 24 0, 8.5. Lid to mouth 23.6
     (rule 25 cu = 21.3 final). Blush #E0408A 70 % at (167.5,315) and (344.5,315), rx 22 ry 13.
-  - Reach (outline and caps included): bell r 200 exactly (the collider) over the dome; hem lobes 179.8;
-    tentacle tips 193.0 (inner pair) and 187.4 (outer pair). Nothing beyond r 200.
+  - Reach (outline and caps included): bell r 200 exactly (the collider) over the dome; hem outer lobes
+    190.2; tentacle arcs 199.8. Nothing beyond r 200.
   Self-check (s16.2a item 6): bell = 1 arc + 10 cubic nodes on the hem, all collinear (lobes and troughs
-  with horizontal handles; the two arc ends with the arc tangent); tentacles = 2-node cubic strokes with
-  round caps (exception (d), stroke-built limbs); lids and mouth = quadratic strokes, round caps.
+  with horizontal handles; the two arc ends with the arc tangent); tentacles = cubic + arc strokes, the
+  join collinear (the cubic's last handle lies on the arc tangent), round caps (exception (d), stroke-built
+  limbs); lids and mouth = quadratic strokes, round caps.
   No straight segment, no cusp.
   Layers (draw order): `details_back` (tentacles), `body` (bell: fill, inner dome, shade, highlight, outline
   last), `details` (blush, mouth), `eyes_sleepy` (the lids; always shown, no blink), hidden `dissolve`
@@ -53,7 +73,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="jellyfish_bell_clip">
-      <path d="M 87.2 350 A 193.2 193.2 0 1 1 424.8 350 C 418 362.2 406.04 368 391.04 368 C 376.04 368 372.28 352 357.28 352 C 342.28 352 338.52 368 323.52 368 C 308.52 368 304.76 352 289.76 352 C 274.76 352 271 368 256 368 C 241 368 237.24 352 222.24 352 C 207.24 352 203.48 368 188.48 368 C 173.48 368 169.72 352 154.72 352 C 139.72 352 135.96 368 120.96 368 C 105.96 368 94 362.2 87.2 350 Z"/>
+      <path d="M 108 380.2 A 193.2 193.2 0 1 1 404 380.2 C 395 390.92 387.6 396 374.4 396 C 361.2 396 358 382 344.8 382 C 331.6 382 328.4 396 315.2 396 C 302 396 298.8 382 285.6 382 C 272.4 382 269.2 396 256 396 C 242.8 396 239.6 382 226.4 382 C 213.2 382 210 396 196.8 396 C 183.6 396 180.4 382 167.2 382 C 154 382 150.8 396 137.6 396 C 124.4 396 117 390.92 108 380.2 Z"/>
     </clipPath>
     <linearGradient id="jellyfish_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
       <stop offset="0" stop-color="#F7AED9"/>
@@ -87,24 +107,24 @@
   <!-- Behind the bell: four tentacles (navy 29.6 under deep pink 16, round caps) -->
   <g id="details_back" fill="none" stroke-linecap="round">
     <g stroke="#2B2D42" stroke-width="29.6">
-      <path d="M 154.7 336 C 146 370 184 382 178 410"/><path d="M 222.2 336 C 210 374 240 400 228 432"/>
-      <path d="M 289.8 336 C 302 374 272 400 284 432"/><path d="M 357.3 336 C 366 370 328 382 334 410"/>
+      <path d="M 167.2 366 C 162 382 129.49 391.93 142.1 401.78 A 185 185 0 0 0 174.9 422.28"/><path d="M 226.4 366 C 222 392 206.96 434.93 220.7 437.6 A 185 185 0 0 0 236.66 439.99"/>
+      <path d="M 285.6 366 C 290 392 305.04 434.93 291.3 437.6 A 185 185 0 0 1 275.34 439.99"/><path d="M 344.8 366 C 350 382 382.51 391.93 369.9 401.78 A 185 185 0 0 1 337.1 422.28"/>
     </g>
     <g stroke="#C26FA0" stroke-width="16">
-      <path d="M 154.7 336 C 146 370 184 382 178 410"/><path d="M 222.2 336 C 210 374 240 400 228 432"/>
-      <path d="M 289.8 336 C 302 374 272 400 284 432"/><path d="M 357.3 336 C 366 370 328 382 334 410"/>
+      <path d="M 167.2 366 C 162 382 129.49 391.93 142.1 401.78 A 185 185 0 0 0 174.9 422.28"/><path d="M 226.4 366 C 222 392 206.96 434.93 220.7 437.6 A 185 185 0 0 0 236.66 439.99"/>
+      <path d="M 285.6 366 C 290 392 305.04 434.93 291.3 437.6 A 185 185 0 0 1 275.34 439.99"/><path d="M 344.8 366 C 350 382 382.51 391.93 369.9 401.78 A 185 185 0 0 1 337.1 422.28"/>
     </g>
   </g>
 
   <!-- Bell: gradient fill, inner dome, ambient shade and highlight clipped to the bell, outline last -->
   <g id="body">
-    <path fill="url(#jellyfish_body_grad)" d="M 87.2 350 A 193.2 193.2 0 1 1 424.8 350 C 418 362.2 406.04 368 391.04 368 C 376.04 368 372.28 352 357.28 352 C 342.28 352 338.52 368 323.52 368 C 308.52 368 304.76 352 289.76 352 C 274.76 352 271 368 256 368 C 241 368 237.24 352 222.24 352 C 207.24 352 203.48 368 188.48 368 C 173.48 368 169.72 352 154.72 352 C 139.72 352 135.96 368 120.96 368 C 105.96 368 94 362.2 87.2 350 Z"/>
+    <path fill="url(#jellyfish_body_grad)" d="M 108 380.2 A 193.2 193.2 0 1 1 404 380.2 C 395 390.92 387.6 396 374.4 396 C 361.2 396 358 382 344.8 382 C 331.6 382 328.4 396 315.2 396 C 302 396 298.8 382 285.6 382 C 272.4 382 269.2 396 256 396 C 242.8 396 239.6 382 226.4 382 C 213.2 382 210 396 196.8 396 C 183.6 396 180.4 382 167.2 382 C 154 382 150.8 396 137.6 396 C 124.4 396 117 390.92 108 380.2 Z"/>
     <g clip-path="url(#jellyfish_bell_clip)">
       <path d="M 116 318 C 116 190 184 104 256 104 C 328 104 396 190 396 318 C 344 338 168 338 116 318 Z" fill="url(#jellyfish_dome_grad)"/>
-      <rect x="62.8" y="62.8" width="386.4" height="305.2" fill="url(#jellyfish_ao)"/>
+      <rect x="62.8" y="62.8" width="386.4" height="340" fill="url(#jellyfish_ao)"/>
       <ellipse cx="176" cy="133" rx="64" ry="29" transform="rotate(-35 176 133)" fill="url(#jellyfish_highlight)"/>
     </g>
-    <path fill="none" stroke="#2B2D42" stroke-width="13.6" stroke-linejoin="round" d="M 87.2 350 A 193.2 193.2 0 1 1 424.8 350 C 418 362.2 406.04 368 391.04 368 C 376.04 368 372.28 352 357.28 352 C 342.28 352 338.52 368 323.52 368 C 308.52 368 304.76 352 289.76 352 C 274.76 352 271 368 256 368 C 241 368 237.24 352 222.24 352 C 207.24 352 203.48 368 188.48 368 C 173.48 368 169.72 352 154.72 352 C 139.72 352 135.96 368 120.96 368 C 105.96 368 94 362.2 87.2 350 Z"/>
+    <path fill="none" stroke="#2B2D42" stroke-width="13.6" stroke-linejoin="round" d="M 108 380.2 A 193.2 193.2 0 1 1 404 380.2 C 395 390.92 387.6 396 374.4 396 C 361.2 396 358 382 344.8 382 C 331.6 382 328.4 396 315.2 396 C 302 396 298.8 382 285.6 382 C 272.4 382 269.2 396 256 396 C 242.8 396 239.6 382 226.4 382 C 213.2 382 210 396 196.8 396 C 183.6 396 180.4 382 167.2 382 C 154 382 150.8 396 137.6 396 C 124.4 396 117 390.92 108 380.2 Z"/>
   </g>
 
   <!-- In front: blush and the small content smile -->
