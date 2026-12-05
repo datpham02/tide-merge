@@ -111,6 +111,14 @@
     "drop_swap_particles": 6
   },
 
+  "wave": {
+    "combo_window_s": 1.5,
+    "wave_meter_max": 20,
+    "wave_clears_sizes": [1, 2],
+    "wave_score_per_piece": 2,
+    "wave_sweep_s": 0.8
+  },
+
   "haptics": {
     "haptic_drop_ms": 15,
     "haptic_merge_ms": 40,
