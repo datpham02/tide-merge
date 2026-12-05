@@ -5,12 +5,11 @@ Status: draft for `director` review, then Board approval. Task SOU-132 (2026-12-
 **What this file is.** The one design reference for the M2 features the Board chose on 2026-12-05: **coins, power-ups, the Ocean Book, special pieces and the wave meter**. The programmer, UI and art Tasks are written from it (section 15). The numbers are starting values and are expected to change after the playtest, like the M1 numbers.
 
 **What it overrides.** `docs/design/m1-design.md` is not edited by this Task. Where this file differs from it, **this file wins** for the items below, and the M1 file is brought in line by a later wording-only Task (section 15, task M2-02):
-- Section 9 of M1 ("Special pieces", "Wave meter"): replaced by sections 5 and 6 here. The wave meter numbers are **unchanged**; the Buoy is corrected (section 5.1).
+- Section 9 of M1 ("Special pieces", "Wave meter"): replaced by sections 5 and 6 here. The wave meter numbers are **unchanged except `wave_meter_max`, 20 to 40** (Board decision 2026-12-05, section 6.1); the Buoy is corrected (section 5.1).
 - M1 acceptance item 36 (menu contents): replaced by AC-48 (section 13). The menu now also shows the coin balance and the Shop, Ocean Book and Settings buttons.
 - M1 open question 18 (tapping the Buoy): closed by section 5.1 (there is no tap on the Buoy any more).
 - M1 acceptance item 3 (drop shares over 500 drops): holds for the normal pieces; with specials on, measure it over the non-special draws or with `specials_enabled` false.
 - M1 acceptance item 17 ("Tapping beside the pool or below the floor drops a piece"): narrowed. A touch that starts on a tray slot or on the hint pill drops nothing (8.2, AC-50). Every other tap beside the pool or below the floor still drops.
-- M1 acceptance item 42 ("Home is below Play again"): replaced by the Game Over row of 8.6 and AC-56 (Home left, Play again centre, Shop right, in one row).
 - The M1 rewarded-ad placement map: **unchanged and still a stub** (section 1). One placement text changes: Revive in the M1 section 9 table sits "next to Play again"; it is now "its own row above Play again" (section 1). It is still a stub and draws nothing.
 
 **Rules for this round (Board, 2026-12-05).**
@@ -196,7 +195,7 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 
 ### 3.6 Where players buy: the Shop
 
-- **From the main menu (the Shop button) and from Game Over (a Shop icon button).** Not from Pause.
+- **From the main menu (the Shop button) and from Game Over (a Shop button below Home, 8.6).** Not from Pause.
 - Why Game Over: the coins have just been counted, it is the moment of "I can afford one now", and it is one tap, with no trip through the menu. Why not Pause: Pause is a quick stop with five buttons and Home last; a shop inside a running game is a panic purchase and a long screen in the one place that must stay quick, and the balance is not on the HUD. Why not both menu and Pause: two entry points to maintain for no gain. The player who has coins and no power-up mid-game buys one next time.
 - **Purchase flow: one tap, no confirm.** The Buy button shows a coin icon and the price. A tap buys one: the balance drops, the owned count rises, the card bounces. Reasons for no confirm: the prices are small, no real money is involved, the cap is 3, and a confirm is an extra screen. The mistake costs at most 90 coins and can be undone by simply playing. States of the Buy button: **normal** (affordable, below the cap), **can't afford** (greyed, the price in the "short" colour; a tap shakes the button and does nothing), **full** (owned 3/3: greyed, a check mark in place of the price; a tap does nothing). No refunds, no selling back.
 - No text beyond the names and a one-line effect per card (8.3).
@@ -333,11 +332,12 @@ They give no coins and no score by themselves, have no book page, are not affect
 
 ## 6. Wave meter (M2 reference)
 
-**All M1 numbers are kept**: `combo_window_s` = 1.5, `wave_meter_max` = 20, `wave_clears_sizes` = [1, 2], `wave_score_per_piece` = 2, sweep 0.8 s (`wave_sweep_time_s`). No real problem was found, so none is changed. Two clarifications are added (6.2 and 6.3) and one risk is reported (6.5).
+**All M1 numbers are kept except one**: `combo_window_s` = 1.5, `wave_meter_max` = **40** (M1: 20; changed by the Board on 2026-12-05, see 6.1), `wave_clears_sizes` = [1, 2], `wave_score_per_piece` = 2, sweep 0.8 s (`wave_sweep_time_s`). Two clarifications are added (6.2 and 6.3) and one risk is reported (6.5).
 
 ### 6.1 The meter
 
-- A **combo** is a run of merges, each within `combo_window_s` of the previous one. The combo level starts at 1 and rises by 1 per merge in the run. Each merge adds its combo level to the meter. A merge outside the window adds 1 and resets the level to 1. A run of N merges adds N(N+1)/2: 3 → 6, 4 → 10, 5 → 15, 6 → 21 (full). The meter is capped at 20 and the extra is lost.
+- A **combo** is a run of merges, each within `combo_window_s` of the previous one. The combo level starts at 1 and rises by 1 per merge in the run. Each merge adds its combo level to the meter. A merge outside the window adds 1 and resets the level to 1. A run of N merges adds N(N+1)/2: 3 → 6, 4 → 10, 5 → 15, 6 → 21, 8 → 36, 9 → 45 (full). The meter is capped at `wave_meter_max` = **40** and the extra is lost.
+- **Why 40, not 20 (Board decision 2026-12-05, after the Board's engine recording of the SOU-133 build).** With 20 the meter filled after about 24 drops, so free waves came too often and would make the bought Wave now pointless. 40 doubles the merges needed per free wave. This is a start value like the others; open question 1 of section 16 (wave meter speed) stays open for the playtest log, and 6.5 gives the target.
 - **What counts as a merge:** any normal merge, a Pearl merge, and a merge caused by a Shrink. **Not:** a wave removal, a Pop, a swap, a blue whale clear.
 - Merges in the same physics step count one after the other (by piece id) in the same run.
 - The window and the meter run in play time: frozen in Pause, Settings, background and the celebration, and the meter **does not fill during the blue whale celebration** (M1 rule).
@@ -369,7 +369,7 @@ On the Wave slot of the tray as a ring around its plate (8.2): the ring fills cl
 
 ### 6.5 Risk to watch (not changed)
 
-The meter may fill too fast. A typical game has about 70 merges; if most come in runs of 2 to 3, the meter fills every 15 to 25 merges, which is **3 to 5 free waves per game**, and the bought Wave now (45 coins) would then be nearly worthless. The M1 log has `merges` per game, so the analyst can compute waves per game before the build is final. **Target: 1 to 3 free waves per typical game.** If it is above 4, raise `wave_meter_max` (try 30), and if the free wave then feels too rare, lower the Wave now price instead of touching the meter. Open question 10 of M1 (any merge vs combos only) stays open for the same playtest.
+The meter may fill too fast. A typical game has about 70 merges; if most come in runs of 2 to 3, the meter fills every 15 to 25 merges, which is **3 to 5 free waves per game**, and the bought Wave now (45 coins) would then be nearly worthless. The M1 log has `merges` per game, so the analyst can compute waves per game before the build is final. **Target: 1 to 3 free waves per typical game.** The Board raised `wave_meter_max` from 20 to 40 on 2026-12-05 (6.1), which roughly halves these counts; if the playtest still shows more than 3, raise it again (try 60), and if the free wave then feels too rare, lower the Wave now price instead of touching the meter. Open question 10 of M1 (any merge vs combos only) stays open for the same playtest.
 
 ---
 
@@ -464,7 +464,7 @@ The menu's input lock (M1 section 10) applies to the Shop and Book buttons. The 
 M1 content stays (final score, best with "New best", largest creature, Play again, Home). New:
 - A **coin row** under the largest creature: coin icon, "+38" at the hero size (the number counts up, 9.1), and the new total small beneath it ("1 240").
 - An **Ocean Book row** only when the game unlocked entries: the small pictures of the entries (at most 5 shown, then "+n"), and "+N" coins for them. The book coins were already added to the balance mid-game, so the coin row counts only the 2.1 formula and the book row shows its own "+N"; the total line under the coin row is the balance after both.
-- Buttons: **Home** (square icon button, left), **Play again** (primary, centre, the gold button), **Shop** (square icon button, right). The two squares are 196 px (the height of Play again); Play again takes the rest of the width (at least 512 px). Revive and Double coins stay stubs with no place drawn.
+- Buttons, **top to bottom in one column (Board decision 2026-12-05: Home stays below Play again, M1 acceptance item 42 stands)**: **Play again** (primary, the gold button, unchanged place and size), **Home** (secondary, directly below Play again, nothing between them), then **Shop** (secondary, the last button, below Home, no larger than Home). Each secondary button is at least 136 px tall and in the lower half of the screen. Nothing sits beside Play again or between it and Home. Revive would be its own row above Play again and Double coins stays under the coin total; both stay stubs with no place drawn.
 
 ---
 
@@ -571,7 +571,7 @@ Added by task M2-02 (the designer; the Write set of this Task is the design file
 | `powerups` | `powerup_arm_timeout_s` | 8 | 3.3. |
 | `powerups` | `powerup_target_slop_units` | 2 | 3.3: a thumb is wider than a bubble edge. |
 | `wave` | `combo_window_s` | 1.5 | M1 number, unchanged. |
-| `wave` | `wave_meter_max` | 20 | M1 number, unchanged (6.5 for the risk). |
+| `wave` | `wave_meter_max` | 40 | M1 number 20, **raised by the Board on 2026-12-05**: with 20 the meter filled after about 24 drops (SOU-133 recording), so free waves came too often (6.1, 6.5). |
 | `wave` | `wave_clears_sizes` | [1, 2] | M1 number, unchanged. |
 | `wave` | `wave_score_per_piece` | 2 | M1 number, unchanged. |
 | `wave` | `wave_sweep_time_s` | 0.8 | M1 number, unchanged (was in the prose). |
@@ -652,7 +652,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-40. The blue whale celebration removes Buoys, Pearls, Jellyfish and lifted pieces with the rest and gives no extra score for them.
 
 **Wave meter**
-- AC-41. A run of merges 1 s apart adds 1, 2, 3, 4, 5 (15 in all); a merge more than 1.5 s after the previous one adds 1 and resets the level; the meter caps at 20 and the extra is lost.
+- AC-41. A run of merges 1 s apart adds 1, 2, 3, 4, 5 (15 in all); a merge more than 1.5 s after the previous one adds 1 and resets the level; the meter caps at `wave_meter_max` (40) and the extra is lost.
 - AC-42. At full the Wave slot's ring is full and pulses gold; the sweep does not fire by itself, takes 0.8 s left to right, removes every size 1 and 2 piece as the front passes (a piece that has merged into size 3 stays), gives 2 points each, plays `wave_sweep` once and resets the meter. The meter does not fill during the celebration and a sweep adds nothing to it.
 - AC-43. A sweep during the cooldown, with the waiting piece present, or while dropping does not lock input, the drop timer or the cooldown; the Wave slot is greyed for the 0.8 s.
 - AC-44. A Pearl merge and a Shrink-caused merge feed the meter; a wave removal, a Pop and a swap do not.
@@ -675,7 +675,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-55. Pop and Shrink use `drop_swap` (Shrink at pitch 0.8), arm and cancel use `ui_tap`; haptics of 30 ms (Pop, Shrink) and 60 ms (sweep) fire only with Haptics on.
 
 **Game Over layout**
-- AC-56. **Replaces M1 item 42.** Game Over shows Home (square, left), Play again (primary, centre) and Shop (square, right) in one row. Home still goes to the menu in one tap. Play again starts a game without showing the menu.
+- AC-56. **Keeps M1 item 42 (Board decision 2026-12-05).** Game Over shows, top to bottom, Play again (primary), Home (secondary, directly below Play again, no button between them) and Shop (secondary, below Home, last). Play again is the largest and the highest of the three; Home and Shop are at least 136 px tall, in the lower half, and Shop is not larger than Home. Home goes to the menu in one tap and the menu's best score equals the Game Over best. Play again starts a game without showing the menu. Shop opens the Shop in one tap and Back returns to Game Over (AC-21).
 
 ---
 
@@ -709,10 +709,10 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `
 | 5 | **Menu row** | The three-button row; the Book dot. |
 | 6 | **Shop screen** | Three cards and the Buy button states of 3.6. |
 | 7 | **Ocean Book list and page** | Cards, page, arrows, swipe; silhouette via a shader or modulate. |
-| 8 | **Game Over additions** | The coin row, the book row, the Shop icon button. |
+| 8 | **Game Over additions** | The coin row, the book row, the Shop button below Home (8.6). |
 | 9 | **Settings** | The two developer buttons (Reset progress, Grant 500 coins), hidden outside debug. |
 
-**Existing components to reuse:** `PrimaryButton` (Play, Play again), `SecondaryButton` (the menu row, Back, Shop and Book as needed), `IconButton` (the Shop and Home squares on Game Over, the arrows), `ModalPanel` (the Shop, the page), `SectionHeader` (the Shop and book headers), `CreaturePreview` (the book art, the Next porthole, the toast picture), `ScoreDisplay` (the coin and "n / 11" numbers), the `HudPanel` and the Best pill language (the coin pill), the `TiltButton` glass look (the slots), the theme's gold (`GOLD`, `GOLD_DARK`) and navy tokens in `scripts/ui/ui_tokens.gd`, and `UiMotion` for press scale and entry. `SegmentedControl` and `ToggleSwitch` are not needed.
+**Existing components to reuse:** `PrimaryButton` (Play, Play again), `SecondaryButton` (the menu row, Back, Shop and Book as needed, and Home and Shop on Game Over), `IconButton` (the arrows), `ModalPanel` (the Shop, the page), `SectionHeader` (the Shop and book headers), `CreaturePreview` (the book art, the Next porthole, the toast picture), `ScoreDisplay` (the coin and "n / 11" numbers), the `HudPanel` and the Best pill language (the coin pill), the `TiltButton` glass look (the slots), the theme's gold (`GOLD`, `GOLD_DARK`) and navy tokens in `scripts/ui/ui_tokens.gd`, and `UiMotion` for press scale and entry. `SegmentedControl` and `ToggleSwitch` are not needed.
 
 ---
 

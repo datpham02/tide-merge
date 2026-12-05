@@ -1,7 +1,7 @@
 extends TestCase
 ## M2-02 (SOU-133): the wave meter of m1-design.md section 9 ("Wave meter
 ## (M2)"). The combo and meter numbers asserted here are typed in from the
-## design (1.5 s window, max 20, sizes 1 and 2, 2 points each, 0.8 s sweep), so
+## design (1.5 s window, max 40, sizes 1 and 2, 2 points each, 0.8 s sweep), so
 ## a drifting data file or code that ignores it is caught. The pure logic runs
 ## on its own `WaveMeter`; the sweep, the freezes and the resets run on the
 ## live game scene under real physics; the HUD checks run on the main scene at
@@ -17,7 +17,7 @@ const VARIANTS: Array[String] = [SettingsStore.VARIANT_NONE, SettingsStore.VARIA
 
 ## Design values (section 9).
 const COMBO_WINDOW_S: float = 1.5
-const METER_MAX: int = 20
+const METER_MAX: int = 40
 const SCORE_PER_PIECE: int = 2
 const SWEEP_S: float = 0.8
 
@@ -83,9 +83,9 @@ func _lay_row(game: Node2D) -> Array[Piece]:
 	return pieces
 
 
-## Fills the meter with six merges inside one window: 1+2+3+4+5+6 = 21, capped at 20.
+## Fills the meter with nine merges inside one window: 1+2+...+9 = 45, capped at 40.
 func _fill(meter: WaveMeter) -> void:
-	for _merge: int in 6:
+	for _merge: int in 9:
 		meter.record_merge()
 
 
@@ -123,7 +123,11 @@ func test_combo_levels_and_meter_values_for_a_scripted_run_of_merges() -> bool:
 		Vector3(3.0, 1, 13),   # a long gap
 		Vector3(0.5, 2, 15),
 		Vector3(0.5, 3, 18),
-		Vector3(0.5, 4, 20),   # 18 + 4 = 22, capped at 20
+		Vector3(0.5, 4, 22),
+		Vector3(0.5, 5, 27),
+		Vector3(0.5, 6, 33),
+		Vector3(0.5, 7, 40),
+		Vector3(0.5, 8, 40),   # 40 + 8 = 48, capped at 40
 	]
 	for index: int in script.size():
 		var row: Vector3 = script[index]
@@ -131,7 +135,7 @@ func test_combo_levels_and_meter_values_for_a_scripted_run_of_merges() -> bool:
 		meter.record_merge()
 		assert_eq(meter.combo, int(row.y), "merge %d: combo level" % (index + 1))
 		assert_eq(meter.value, int(row.z), "merge %d: meter value" % (index + 1))
-	assert_true(meter.is_full(), "the meter is full at 20")
+	assert_true(meter.is_full(), "the meter is full at 40")
 	assert_true(meter.is_ready(), "and the Wave button may light")
 	return true
 
