@@ -5,8 +5,7 @@ extends TestCase
 
 func test_pool_fills_the_width_minus_the_margin() -> bool:
 	var balance: Balance = Balance.load_default()
-	# 1080 x 2400: width-limited (at 1080 x 1920 the taller HUD band makes the height the limit).
-	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 2400))
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
 	assert_eq(layout.pixels_per_unit, 10.0, "1080 px = 100 + 2 x 4 units")
 	assert_eq(layout.left_x, 40.0, "left wall at the margin")
 	assert_eq(layout.right_x, 1040.0, "right wall at the margin")
@@ -29,11 +28,11 @@ func test_clamp_keeps_the_piece_inside_the_walls() -> bool:
 	return true
 
 
-func test_tall_phone_is_width_limited_and_leaves_the_hud_band() -> bool:
+func test_base_viewport_is_width_limited_and_leaves_the_hud_band() -> bool:
 	var balance: Balance = Balance.load_default()
-	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 2400))
-	assert_true(not layout.height_limited, "1080 x 2400 is limited by the width")
-	assert_eq(layout.hud_band_px, balance.get_float("hud_band_height") * 10.0, "HUD band in units x 10 px")
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
+	assert_true(not layout.height_limited, "1080 x 1920 is limited by the width")
+	assert_eq(layout.hud_band_px, 120.0, "HUD band 12 units = 120 px")
 	assert_eq(layout.playfield_top_y, layout.drop_y - 120.0, "top margin 12 units above the drop centre")
 	assert_true(layout.playfield_top_y >= layout.hud_band_px, "the playfield starts below the HUD band")
 	var puffer_top: float = layout.drop_y - layout.px(balance.radius_units(5))
@@ -46,7 +45,7 @@ func test_short_viewport_fits_the_height_and_centres_the_pool() -> bool:
 	var balance: Balance = Balance.load_default()
 	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1954, 1920))
 	assert_true(layout.height_limited, "1954 x 1920 is limited by the height")
-	var expected: float = 1920.0 / (6.0 + 160.0 + 12.0 + balance.get_float("hud_band_height"))
+	var expected: float = 1920.0 / (6.0 + 160.0 + 12.0 + 12.0)
 	assert_true(is_equal_approx(layout.pixels_per_unit, expected), "scale = height / (floor + drop + top + hud)")
 	assert_true(layout.pixels_per_unit < 1954.0 / 108.0, "smaller than the width-based scale")
 	assert_true(is_equal_approx(layout.centre_x, 977.0), "pool centred horizontally")

@@ -615,7 +615,7 @@ func test_ring_geometry_follows_the_style_sheet() -> bool:
 	# 8 px gap, puffer 16 px with 12 px; the pulse grows the width by a quarter.
 	var balance: Balance = Balance.load_default()
 	var ring: DropTimerRing = DropTimerRing.new()
-	ring.setup(DropTimer.new(balance, 1), balance, PoolLayout.new(balance, Vector2(1080, 2400)))
+	ring.setup(DropTimer.new(balance, 1), balance, PoolLayout.new(balance, Vector2(1080, 1920)))
 	assert_true(is_equal_approx(ring.width_for(balance.radius_units(1)), float(UiTokens.RING_WIDTH_MIN)), "plankton ring width")
 	assert_true(is_equal_approx(ring.gap_for(balance.radius_units(1)), float(UiTokens.RING_GAP_MIN)), "plankton gap")
 	assert_true(is_equal_approx(ring.width_for(balance.radius_units(5)), float(UiTokens.RING_WIDTH_MAX)), "puffer ring width")

@@ -1,10 +1,11 @@
 extends TestCase
 ## M1-20 (SOU-131): the HUD shows scores in the short form (`score_compact`),
-## on its own row below the top bar, at a large font that never changes with the
-## value. At each phone size and for scores of 1 to 8 digits, at the peak of the
-## bump: the score fits its row with padding, the row is below the top bar and
-## inside the HUD band, and the waiting piece's ring (clownfish, the real worst
-## case, at its warning peak) is below the score. The drop height is unchanged.
+## in the top-left corner under Pause and the Best pill, left-aligned at the
+## Pause button's left edge, at a font that never changes with the value. At each
+## phone size and for scores of 1 to 8 digits, at the peak of the bump: the score
+## fits its room, and touches neither Pause, the Best pill, the Next porthole nor
+## the waiting piece's ring (clownfish, the real worst case, at its warning peak).
+## The pool is exactly as on main (10 px per unit, 1000 px wide, band 12 units).
 ## Every rectangle comes from the real nodes of the live main scene.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
@@ -132,7 +133,7 @@ func test_score_compact_is_short_truncated_and_leaves_score_alone() -> bool:
 	return true
 
 
-func test_the_score_row_keeps_a_large_fixed_font_and_clears_everything_at_the_three_phone_sizes() -> bool:
+func test_the_corner_score_keeps_a_fixed_font_and_clears_everything_at_the_three_phone_sizes() -> bool:
 	var main: Node = await _boot_game()
 	var game: Node2D = main.get_node("Game") as Node2D
 	var hud: HudScreen = (main.get_node("Ui") as UiRoot).hud
@@ -144,26 +145,22 @@ func test_the_score_row_keeps_a_large_fixed_font_and_clears_everything_at_the_th
 		var screen: Rect2 = game.get_viewport().get_visible_rect()
 		var layout: PoolLayout = game.layout
 		var clownfish: Rect2 = _ring_outer_rect(game, 4)
-		var band: float = layout.hud_band_px
-		# The tall phones keep main's scale: 10 px per unit (only 9:16 scales down).
-		if size.y >= 2400:
-			assert_eq(layout.pixels_per_unit, 10.0, "%s: px per unit is main's 10" % tag)
-			assert_eq(layout.right_x - layout.left_x, 1000.0, "%s: the pool is 1000 px wide as on main" % tag)
-		# The drop height is unchanged: 160 units above the floor, at this scale.
+		# The pool is exactly as on main at every size: 10 px per unit, 1000 px wide,
+		# the band still 12 units, the drop height 160 units.
+		assert_eq(layout.pixels_per_unit, 10.0, "%s: px per unit is main's 10" % tag)
+		assert_eq(layout.right_x - layout.left_x, 1000.0, "%s: the pool is 1000 px wide as on main" % tag)
+		assert_eq(game.balance.get_float("hud_band_height"), 12.0, "%s: hud_band_height is main's 12" % tag)
 		assert_eq(game.balance.get_float("drop_height"), 160.0, "%s: drop_height is still 160 units" % tag)
-		assert_true(is_equal_approx(layout.floor_y - layout.drop_y, 160.0 * layout.pixels_per_unit), "%s: the waiting piece is 160 units above the floor" % tag)
-		# Taps: the score row is HUD band (drops nothing); just below the band drops.
-		var score_row: Rect2 = _control(hud, "ScoreRow").get_global_rect()
-		assert_true(not game.in_play_area(score_row.get_center()), "%s: a tap on the score row is not in the play area" % tag)
-		assert_true(score_row.end.y <= layout.playfield_top_y + 0.5, "%s: the row ends where the play area begins" % tag)
-		assert_true(game.in_play_area(Vector2(layout.centre_x, layout.playfield_top_y + 1.0)), "%s: a tap just below the band is in the play area" % tag)
+		assert_eq(layout.floor_y - layout.drop_y, 1600.0, "%s: the waiting piece is 160 units above the floor" % tag)
+		# The score never takes touches, so a tap on it still drops a piece.
+		assert_eq(label.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: the score label ignores the mouse" % tag)
+		assert_eq(_control(hud, "ScoreHolder").mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: so does its holder" % tag)
 		var fixed_size: int = -1
 		for value: int in SCORES:
 			hud.on_score_changed(value, 0)
 			await tree().process_frame
 			await tree().process_frame
 			var where: String = "%s, score %d (%s)" % [tag, value, hud.score_text()]
-			var row: Rect2 = _control(hud, "ScoreRow").get_global_rect()
 			var best: Rect2 = _control(hud, "BestPanel").get_global_rect()
 			var next: Rect2 = _control(hud, "NextHolder").get_global_rect().merge(_control(hud, "NextTag").get_global_rect())
 			var pause: Rect2 = hud.pause_button().get_global_rect()
@@ -173,17 +170,17 @@ func test_the_score_row_keeps_a_large_fixed_font_and_clears_everything_at_the_th
 			if fixed_size < 0:
 				fixed_size = font_size
 			assert_eq(font_size, fixed_size, "%s: the font size is fixed (never shrinks with the value)" % where)
-			assert_true(box.position.x >= row.position.x + HudScreen.SCORE_PADDING - 0.5 and box.end.x <= row.end.x - HudScreen.SCORE_PADDING + 0.5, "%s: the score at its peak %s fits its row %s with padding" % [where, box, row])
-			assert_true(box.position.y >= row.position.y - 0.5 and box.end.y <= row.end.y + 0.5, "%s: the score at its peak %s stays inside its row %s" % [where, box, row])
-			assert_true(box.end.y <= band + 0.5, "%s: the row's score (%s) is inside the HUD band (%.0f px)" % [where, box, band])
+			# Left-aligned at the Pause button's left edge, in its room (Pause + gap + Best).
+			assert_true(box.position.x >= pause.position.x - 1.0, "%s: the score at its peak %s starts at the Pause button's left edge (%.0f)" % [where, box, pause.position.x])
+			assert_true(box.end.x <= pause.position.x + HudScreen.SCORE_ROOM + 1.0, "%s: and fits the room (%.0f px wide) at its peak" % [where, HudScreen.SCORE_ROOM])
+			assert_true(box.position.y >= best.end.y, "%s: the score is under the Best pill (%s)" % [where, best])
+			assert_true(box.position.y >= pause.end.y, "%s: and under Pause" % where)
 			assert_true(not box.intersects(best), "%s: clears the Best pill %s" % [where, best])
 			assert_true(not box.intersects(next), "%s: clears the Next porthole %s" % [where, next])
 			assert_true(not box.intersects(pause), "%s: clears Pause" % where)
-			assert_true(box.position.y >= maxf(best.end.y, maxf(next.end.y, pause.end.y)), "%s: the row is below the whole top bar" % where)
-			assert_true(not box.intersects(clownfish), "%s: clears the clownfish ring %s" % [where, clownfish])
-			assert_true(clownfish.position.y >= box.end.y, "%s: the waiting clownfish's ring (top %.0f) is below the score (bottom %.0f)" % [where, clownfish.position.y, box.end.y])
+			assert_true(not box.intersects(clownfish), "%s: clears the clownfish ring %s (rect)" % [where, clownfish])
 			assert_true(screen.encloses(box), "%s: on screen" % where)
-		assert_true(fixed_size >= 130, "%s: the fixed size (%d) keeps the large score (130 px at least)" % [tag, fixed_size])
+		assert_true(fixed_size >= 90 and fixed_size <= 110, "%s: the fixed size (%d) is a moderate score (90 to 110 px)" % [tag, fixed_size])
 		# The Best pill: each widest value fits with padding.
 		for best_value: int in BESTS:
 			hud.on_score_changed(0, best_value)

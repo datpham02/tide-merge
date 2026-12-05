@@ -161,7 +161,10 @@ func test_the_hud_shows_a_score_of_0_on_screen_when_a_game_starts() -> bool:
 	assert_eq(label.get_theme_font_size("font_size"), label.fixed_font_size, "a 0 is shown at the HUD slot's fixed size (SOU-131), never shrunk")
 	var box: Rect2 = _score_box(hud, false)
 	assert_true(screen.encloses(box), "the 0 is on screen (%s in %s)" % [box, screen])
-	assert_true(absf(box.get_center().x - screen.get_center().x) < 1.0, "the 0 is centred (x %.0f, screen centre %.0f)" % [box.get_center().x, screen.get_center().x])
+	var pause_left: float = hud.pause_button().get_global_rect().position.x
+	var best_bottom: float = _hud_control(hud, "BestPanel").get_global_rect().end.y
+	assert_true(box.position.x >= pause_left - 1.0 and box.position.x <= pause_left + 40.0, "the 0 is at the top left, from the Pause button's left edge (x %.0f, Pause %.0f)" % [box.position.x, pause_left])
+	assert_true(box.position.y >= best_bottom, "the 0 is under the Best pill (y %.0f, pill bottom %.0f)" % [box.position.y, best_bottom])
 	await _shut_down(main)
 	return true
 

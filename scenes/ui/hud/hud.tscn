@@ -186,31 +186,6 @@ layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 text = "NEXT"
 
-[node name="ScoreRow" type="Control" parent="Safe/Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 170)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="ScoreLabel" parent="Safe/Layout/ScoreRow" instance=ExtResource("5_score")]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -516.0
-offset_top = -100.0
-offset_right = 516.0
-offset_bottom = 100.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/outline_size = 21
-vertical_alignment = 1
-compact = true
-fixed_font_size = 140
-
 [node name="Fill" type="Control" parent="Safe/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -242,3 +217,18 @@ theme_type_variation = &"TiltButton"
 icon = ExtResource("8_right")
 icon_alignment = 1
 expand_icon = true
+
+[node name="ScoreHolder" type="Control" parent="Safe"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ScoreLabel" parent="Safe/ScoreHolder" instance=ExtResource("5_score")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_right = 200.0
+offset_bottom = 180.0
+theme_override_constants/outline_size = 16
+vertical_alignment = 1
+compact = true
+fixed_font_size = 96

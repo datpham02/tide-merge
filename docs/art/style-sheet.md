@@ -551,17 +551,18 @@ Pieces between the two interpolate on their radius. The ring is centred on the p
 
 **Review evidence.** `art_src/review/SOU-118/ring_mockup.svg` (full, half and warning for plankton on sky and for puffer on deep water; the warning cells show the pulse peak); `before_hud_540x960.png` and `after_hud_540x960.png` (Pause button in the running HUD).
 
-### 17.3 HUD score row and Best pill (SOU-131, Board decision 2026-12-05, round 3)
+### 17.3 HUD score and Best pill (SOU-131, Board decision 2026-12-05, final layout)
 
 The HUD shows numbers in the short form (`UiFormat.score_compact`, design section 10), at most 6 characters, so the score never has to shrink. Sizes at the 1080 px base width; the code is in `scenes/ui/hud/hud.tscn` and `scripts/ui/hud/hud.gd`.
 
 | Part | Value |
 |---|---|
-| Top bar | Pause 136, Best pill 270 × 136, Next porthole 208 (its NEXT tag ends at about y 224); 16 px between them; unchanged apart from the wider pill |
-| Score row | `ScoreRow`, **below the top bar**, full width (1032 px), 170 px tall (y 216 to 386 at the base layout), the score centred in it. Inside the HUD band (`hud_band_height` = 45 units, design section 12) |
-| Score font | **fixed, never per value**: the largest size, at most **140 px** (Board round 4: smaller row, smaller pool loss; never below 130), at which the widest short form (`888,8K`, `999,9K`) at the 1.15× bump peak fits the row width less 40 px padding each side (about 952 px). At 1080 wide that is 140 px. Outline 21 px (the HeroLabel's 36 px at 224 px, scaled), the same navy `#17306E` and soft shadow. The bump peak is about 145 px tall and stays inside the 170 px row |
+| Top bar | Pause 136, Best pill 270 × 136, Next porthole 208 (its NEXT tag ends at about y 224); 16 px between them; unchanged apart from the wider pill (Pause + gap + Best = x 24 to 446) |
+| Score place | **Top-left corner, directly under the Pause button and the Best pill** (`ScoreHolder` / `ScoreLabel`), left-aligned at the Pause button's left edge (x 24), its top (at the bump peak) 6 px under the Best pill's bottom (y 144). Room: 388 px (x 24 to 412), which stays 4 px left of the drop timer ring's left edge (x 416 at 1080 px wide). The label ignores touches. At 1080 × 1920 its lower part lies over the top of the pool area (above the ring's top at its left and clear of it), which is allowed. The hud band stays 12 units, the pool is as before |
+| Score style | The same display style as before: white fill, navy outline `#17306E` (16 px at this size), soft shadow, no panel behind it. To keep it apart from the Best pill it has a 6 px gap under the pill, no pill background and is about 3 times the pill value's height; the pill keeps its gold-edged panel |
+| Score font | **fixed, never per value**: the largest size, at most 110 px, at which the widest short form (`888,8K`, `999,9K`) at the 1.15× bump peak fits the 388 px room. At 1080 wide that is about 96 px. It never changes at run time |
 | Best pill | 270 px wide (was 190), 136 px tall, `BEST` caption over the value at the body size (58 px); the widest value (`999,9K`, about 190 px) fits with at least 24 px padding each side |
-| Ring clearance | the waiting clownfish's ring at its warning peak starts below the score row at 1080 × 1920 (pool scale 8.61), 2400 and 2640 (scale 10). A puffer shows no ring |
+| Ring clearance | the score at its bump peak does not touch the waiting clownfish's ring at its warning peak (ring rectangle) at 1080 × 1920, 2400 and 2640 (pool scale 10 at all three). A puffer shows no ring |
 | Full numbers | Game Over and the menu keep the full number (`UiFormat.score`) at the large hero size |
 
 ## 18. Main menu and Home buttons (SOU-122, PROPOSED until `director` and the Board approve the render)
