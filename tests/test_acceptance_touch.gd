@@ -499,7 +499,10 @@ func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
 	var settings: Button = menu.settings_button()
 	var ribbon: Control = menu.get_node("%Ribbon") as Control
 	var best: Control = menu.get_node("Safe/Layout/BestCenter") as Control
-	var elements: Array[CanvasItem] = [ribbon, best, play, settings]
+	# M2 (8.1): the coin pill enters with the best score and the three-button row enters
+	# as one element, so the four steps and the 0.43 s do not change.
+	var row: Control = menu.get_node("%Row") as Control
+	var elements: Array[CanvasItem] = [ribbon, best, play, row]
 	assert_true(not ui.menu_accepts_input() and menu.is_entering(), "the entry is running")
 	# Replay it from a known frame so the times below start with the entry.
 	await _wait_menu_ready(main)
@@ -650,7 +653,7 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 	for button: Button in ui.menu_screen.buttons():
 		if button.is_visible_in_tree():
 			visible_buttons += 1
-	assert_eq(visible_buttons, 2, "the menu has exactly two buttons")
+	assert_eq(visible_buttons, 4, "the menu has exactly four buttons: Play and the row Shop, Ocean Book, Settings (M2 8.1)")
 	var chest: Control = ui.menu_screen.get_node("%ChestBand") as Control
 	for child: Node in chest.get_children():
 		assert_true(not (child is CanvasItem and (child as CanvasItem).visible), "the reserved chest band draws nothing")

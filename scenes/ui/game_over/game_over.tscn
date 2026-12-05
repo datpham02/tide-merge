@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_over/game_over.gd" id="1_over"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="10_star"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/secondary_button.tscn" id="11_secondary"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/home.svg" id="12_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/m2/coin.svg" id="13_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/m2/coin_small.svg" id="14_coin_small"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_shop.svg" id="15_shop"]
 
 [node name="GameOver" type="Control"]
 visible = false
@@ -56,6 +59,13 @@ alignment = 2
 layout_mode = 2
 title = "Game Over"
 banner_kind = 1
+
+[node name="Margin" parent="Safe/Layout/Panel/Card" index="0"]
+theme_override_constants/margin_top = 104
+theme_override_constants/margin_bottom = 36
+
+[node name="Body" parent="Safe/Layout/Panel/Card/Margin" index="0"]
+theme_override_constants/separation = 16
 
 [node name="ScoreCaption" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body"]
 layout_mode = 2
@@ -158,7 +168,7 @@ horizontal_alignment = 1
 
 [node name="CreatureView" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox" instance=ExtResource("6_preview")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 300)
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 plate = true
 
@@ -167,6 +177,99 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Plankton"
 horizontal_alignment = 1
+
+[node name="CoinBox" type="VBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -8
+
+[node name="CoinRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body/CoinBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/CoinBox/CoinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinLabel" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/CoinBox/CoinRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeroLabel"
+theme_override_colors/font_color = Color(0.847059, 0.541176, 0.047059, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_font_sizes/font_size = 104
+text = "+0"
+
+[node name="TotalRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body/CoinBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="TotalIcon" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/CoinBox/TotalRow"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("14_coin_small")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TotalLabel" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/CoinBox/TotalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+text = "0"
+
+[node name="BookRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BookCaption" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/BookRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+text = "NEW IN BOOK"
+
+[node name="BookPictures" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body/BookRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="BookMore" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/BookRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+text = "+1"
+
+[node name="BookCoins" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/BookRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.847059, 0.541176, 0.047059, 1)
+text = "+0"
 
 [node name="PlayGap" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body"]
 custom_minimum_size = Vector2(0, 8)
@@ -190,8 +293,14 @@ layout_mode = 2
 text = "Home"
 icon = ExtResource("12_home")
 
+[node name="ShopButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn" instance=ExtResource("11_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Shop"
+icon = ExtResource("15_shop")
+
 [node name="BottomGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_filter = 2
 

@@ -180,3 +180,43 @@ const TOAST_RISE_PX: float = 24.0
 const TOAST_IN_S: float = 0.25
 const TOAST_HOLD_S: float = 1.6
 const TOAST_OUT_S: float = 0.2
+
+# --- Coins, menu row and Shop (M2-10, SOU-146; m2-design.md 8.1, 8.3, 8.6) --------------------
+## Coin pill (menu, Shop): display only, at most 300 x 96 px.
+const COIN_PILL_MAX: Vector2 = Vector2(300.0, 96.0)
+const COIN_PILL_ICON: int = 64
+const COIN_PILL_FONT: int = 56
+## The pill's balance moves to a new value in these seconds: a purchase (9.1) and the
+## return to the menu from an abandoned game (2.4).
+const COIN_PURCHASE_COUNT_S: float = 0.3
+const COIN_RETURN_COUNT_S: float = 0.6
+## Menu row (8.1): three buttons of 296 x 140, 32 px apart (952 px in all), the icon
+## above a short label. The label is smaller than FONT_BUTTON so "Settings" fits.
+const MENU_ROW_BUTTON: Vector2 = Vector2(296.0, 140.0)
+const MENU_ROW_GAP: int = 32
+const MENU_ROW_FONT: int = 40
+const MENU_ROW_ICON: int = 64
+## Gold "new" dot on the Book button (a dot of this diameter, navy outline).
+const NEW_DOT: int = 40
+## Shop (8.3): card height, icon, Buy button, bounce of the card on a purchase.
+const SHOP_CARD_HEIGHT: int = 270
+const SHOP_ICON: int = 150
+const SHOP_BUY: Vector2 = Vector2(260.0, 136.0)
+const SHOP_BUY_FONT: int = 60
+const SHOP_BUY_ICON: int = 56
+const SHOP_BOUNCE_PEAK: float = 1.06
+const SHOP_BOUNCE_S: float = 0.15
+const SHOP_SHAKE_PX: float = 12.0
+const SHOP_SHAKE_S: float = 0.15
+## Buy button when it cannot buy: a grey plate (a tap shakes it), and the price in the
+## "short" colour, dark enough to read on the grey (contrast above 4.5:1).
+const BUY_GREY: Color = Color("#D5D8E2")
+const BUY_GREY_DARK: Color = Color("#9AA0B4")
+const COIN_SHORT: Color = Color("#B3122E")
+## Game Over coin row (8.6): "+N" size, the coin icon, the total line under it.
+const OVER_COIN_FONT: int = 120
+const OVER_COIN_ICON: int = 96
+const OVER_TOTAL_ICON: int = 40
+const OVER_BOOK_ICON: int = 72
+const COIN_ICON_BOUNCE: float = 1.15
+const COIN_ICON_BOUNCE_S: float = 0.1

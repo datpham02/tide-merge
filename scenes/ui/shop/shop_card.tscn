@@ -1,0 +1,79 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shop/shop_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/buy_button.tscn" id="2_buy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/powerups/powerup_pop.svg" id="3_icon"]
+
+[node name="ShopCard" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 270)
+theme_type_variation = &"HudPanel"
+script = ExtResource("1_card")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Row" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Icon" type="TextureRect" parent="Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Margin/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionLabel"
+text = "Pop"
+
+[node name="Effect" type="Label" parent="Margin/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+theme_override_font_sizes/font_size = 36
+text = "Remove one piece."
+autowrap_mode = 3
+
+[node name="Owned" type="Label" parent="Margin/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.054902, 0.309804, 0.65098, 1)
+theme_override_font_sizes/font_size = 40
+text = "Owned 0/3"
+
+[node name="BuyHolder" type="Control" parent="Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 136)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Buy" parent="Margin/Row/BuyHolder" instance=ExtResource("2_buy")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

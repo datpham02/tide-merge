@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 lock icon (SOU-136, style sheet section 20). 128x128, transparent, glyph #2B2D42 only,
+     inside the 96x96 live area (section 11 icon rule). For the locked Ocean Book card and page.
+       body     rect x 34 y 58, 60 x 48, rx 12, filled navy, navy stroke 6 -> x 31..97, y 55..109
+       shackle  M 46 60 V 46 arc r 18 to (82,46) V 60, navy stroke 12, round caps -> top y 22; hole 24 wide
+       keyhole  cut out (transparent, by a mask): circle r 7 at (64,78) and a slot 6 x 14 rx 3 below it
+                (keyhole y 71..94: 16 of navy above it, 15 below it)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="keyhole" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <circle cx="64" cy="78" r="7" fill="#000000"/>
+      <rect x="61" y="80" width="6" height="14" rx="3" fill="#000000"/>
+    </mask>
+  </defs>
+  <path d="M 46 60 V 46 A 18 18 0 0 1 82 46 V 60" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+  <rect mask="url(#keyhole)" x="34" y="58" width="60" height="48" rx="12" fill="#2B2D42" stroke="#2B2D42" stroke-width="6"/>
+</svg>

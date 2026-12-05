@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 coin icon, small (SOU-136, style sheet section 20). 48x48, transparent. For 24-64 px uses
+     (coin pill, Buy button, toast "+N", Game Over rows). Same coin as coin.svg, simplified for small sizes:
+     heavier outline (3 at 48 = 8 at 128), three-lobe shell, no ribs, rim groove kept.
+     Geometry (centre (24,24)):
+       disc        circle r 20, GOLD #FFC531, outline 3 -> outer edge r 21.5 (2.5 margin)
+       rim groove  circle r 14.5, GOLD_DARK #D98A0C 2.5 -> 13.25..15.75; rim band 15.75..18.5
+       highlight   arc r 17.1, phi 200..240 deg, white 60 %, width 1.8, round caps
+       relief      shell, hinge (24,30): fan r 11 from 150 to 30 deg, three lobes (arc r 4, chord 7.5), sides to the
+                   hinge, hinge bar 7 x 4 rx 2. Farthest point 9.8 + 0.6 stroke from the centre (2.8 inside the groove).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="20" fill="#FFC531" stroke="#2B2D42" stroke-width="3"/>
+  <circle cx="24" cy="24" r="14.5" fill="none" stroke="#D98A0C" stroke-width="2.5"/>
+  <path d="M 7.93 18.15 A 17.1 17.1 0 0 1 15.45 9.19" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round"/>
+  <g fill="#D98A0C" stroke="#D98A0C" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M 14.47 24.5
+             A 4 4 0 0 1 20.24 19.66
+             A 4 4 0 0 1 27.76 19.66
+             A 4 4 0 0 1 33.53 24.5
+             Q 31 29 26.5 31
+             L 21.5 31
+             Q 17 29 14.47 24.5 Z"/>
+    <rect x="20.5" y="30.5" width="7" height="4" rx="2"/>
+  </g>
+</svg>

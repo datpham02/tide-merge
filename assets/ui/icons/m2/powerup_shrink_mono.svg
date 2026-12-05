@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 power-up icon: Shrink, one-colour navy variant (SOU-136, style sheet section 20). 128x128,
+     transparent, glyph #2B2D42 only (section 11). Identical geometry to powerup_shrink.svg; the disc is solid navy
+     and has no gloss. Provenance: original, hand-authored SVG text. No image model. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-width="6" stroke-linecap="round">
+    <path d="M 75.39 106.50 A 44 44 0 0 1 52.61 106.50"/>
+    <path d="M 21.50 75.39 A 44 44 0 0 1 21.50 52.61"/>
+    <path d="M 52.61 21.50 A 44 44 0 0 1 75.39 21.50"/>
+    <path d="M 106.50 52.61 A 44 44 0 0 1 106.50 75.39"/>
+  </g>
+  <g fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 85.22 97.94 L 83.80 83.80 L 97.94 85.22"/>
+    <path d="M 42.78 30.06 L 44.20 44.20 L 30.06 42.78"/>
+    <path d="M 85.22 30.06 L 83.80 44.20 L 97.94 42.78"/>
+    <path d="M 42.78 97.94 L 44.20 83.80 L 30.06 85.22"/>
+  </g>
+  <circle cx="64" cy="64" r="15" fill="#2B2D42" stroke="#2B2D42" stroke-width="6"/>
+</svg>

@@ -8,14 +8,23 @@ extends UiScreen
 
 signal play_pressed
 signal settings_pressed
-## The last entry element (Settings) is in place; the menu may take input.
+## The Shop and Ocean Book buttons of the row (m2-design.md 8.1).
+signal shop_pressed
+signal book_pressed
+## The last entry element (the button row) is in place; the menu may take input.
 signal entry_finished
 
 @onready var _best_label: Label = %BestLabel
 @onready var _logo_holder: Control = $Safe/Layout/LogoHolder
 @onready var _best_center: Control = $Safe/Layout/BestCenter
 @onready var _play_button: Button = %PlayButton
+@onready var _shop_button: Button = %ShopButton
+@onready var _book_button: Button = %BookButton
 @onready var _settings_button: Button = %SettingsButton
+@onready var _row: Control = %Row
+@onready var _coin_pill: CoinPill = %CoinPill
+@onready var _pill_safe: MarginContainer = %PillSafe
+@onready var _new_dot: Control = %NewDot
 @onready var _fill: Control = %Fill
 @onready var _life: MenuOceanLife = %Life
 @onready var _ribbon: Control = %Ribbon
@@ -27,7 +36,12 @@ const RIBBON_SIZE: Vector2 = Vector2(900.0, 170.0)
 ## The decorative creatures are drawn this many times larger than in SOU-122.
 const CREATURE_SCALE: float = 1.5
 
-## The entry groups, in order: title (logo and ribbon), best score, Play, Settings.
+## The Book button's label when "Ocean Book" does not fit its width.
+const BOOK_LABEL_FULL: String = "Ocean Book"
+const BOOK_LABEL_SHORT: String = "Book"
+
+## The entry groups, in order: title (logo and ribbon), best score with the coin
+## pill, Play, the row of three buttons (m2-design.md 8.1: four steps, 0.43 s).
 var _groups: Array[Array] = []
 ## Layout position and the rise currently added to it, per group (see `_apply_rise`).
 var _rise: Array[float] = [0.0, 0.0, 0.0, 0.0]
@@ -43,9 +57,18 @@ func _ready() -> void:
 	# gap must live there (the scene sets 56 too; this keeps it tied to the token).
 	edge_bottom = UiTokens.MENU_BOTTOM_GAP
 	_ribbon.custom_minimum_size = RIBBON_SIZE
-	_groups = [[_logo_holder, _ribbon], [_best_center], [_play_button], [_settings_button]]
+	_groups = [[_logo_holder, _ribbon], [_best_center, _coin_pill], [_play_button], [_row]]
 	_play_button.pressed.connect(func() -> void: play_pressed.emit())
+	_shop_button.pressed.connect(func() -> void: shop_pressed.emit())
+	_book_button.pressed.connect(func() -> void: book_pressed.emit())
 	_settings_button.pressed.connect(func() -> void: settings_pressed.emit())
+	# Focus order: Play, Shop, Book, Settings.
+	var order: Array[Button] = buttons()
+	for index: int in range(order.size()):
+		order[index].focus_next = order[(index + 1) % order.size()].get_path()
+		order[index].focus_previous = order[(index + order.size() - 1) % order.size()].get_path()
+	_book_button.resized.connect(_fit_book_label)
+	_fit_book_label()
 	# Play breathes while idle and holds still while it is pressed.
 	_play_button.button_down.connect(_stop_breathing)
 	_play_button.button_up.connect(_resume_breathing, CONNECT_DEFERRED)
@@ -186,9 +209,62 @@ func settings_button() -> Button:
 	return _settings_button
 
 
-## The buttons in on-screen order (Play first), for tests and layout checks.
+func shop_button() -> Button:
+	return _shop_button
+
+
+func book_button() -> Button:
+	return _book_button
+
+
+## The coin pill, top right (display only).
+func coin_pill() -> CoinPill:
+	return _coin_pill
+
+
+## The buttons in on-screen and focus order (Play, Shop, Book, Settings).
 func buttons() -> Array[Button]:
-	return [_play_button, _settings_button]
+	return [_play_button, _shop_button, _book_button, _settings_button]
+
+
+## Shows `balance` in the coin pill at once.
+func set_coins(balance: int) -> void:
+	_coin_pill.show_balance(balance)
+
+
+## Moves the coin pill's number to `balance` over `seconds` (the 0.6 s count on the
+## return from an abandoned game, 2.4).
+func count_coins_to(balance: int, seconds: float) -> void:
+	_coin_pill.count_to(balance, seconds)
+
+
+func coin_text() -> String:
+	return _coin_pill.text()
+
+
+## The gold "new" dot on the Book button (an Ocean Book entry not yet opened, 4.4).
+## The Ocean Book screen (M2-11) drives it from `ProgressStore.has_unseen()`.
+func set_book_new(visible_dot: bool) -> void:
+	_new_dot.visible = visible_dot
+
+
+func book_new_visible() -> bool:
+	return _new_dot.visible
+
+
+## The coin pill keeps the same top gap as the content under the notch.
+func set_insets(top: float, bottom: float) -> void:
+	super.set_insets(top, bottom)
+	_pill_safe.add_theme_constant_override("margin_top", edge_top + int(top))
+
+
+## "Ocean Book" if it fits the button, else "Book" (8.1).
+func _fit_book_label() -> void:
+	var font: Font = _book_button.get_theme_font("font")
+	var font_size: int = _book_button.get_theme_font_size("font_size")
+	var room: float = _book_button.size.x - 48.0
+	var wide: float = font.get_string_size(BOOK_LABEL_FULL, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	_book_button.text = BOOK_LABEL_FULL if wide <= room else BOOK_LABEL_SHORT
 
 
 ## Section 10: Play's centre sits at 70% of the height and Settings' centre 12% of
