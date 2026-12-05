@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - special piece: Buoy (radius 6 pool units, docs/design/m1-design.md s9), SOU-134.
+  Style sheet s19. Source canvas 512x512, collider circle centre (256,256) r 200 = the outer edge of the
+  disc's outline, pivot (256,256), the same convention as the creatures (s2). The engine scales the PNG by
+  (2 x 6 x px per unit) / 400, exactly as a creature of radius 6 would be scaled.
+
+  Look fixed by the design (s9 "Look of the Buoy"): solid, opaque, hard-looking, the family's dark outline,
+  two flat colours in horizontal bands, a small ring on top for the clip, NO bubble: the disc fills its own
+  collider. Never see-through, no gloss arc, no highlight, no wobble (it bobs rigidly as one sprite).
+
+  All figures are FINAL canvas units (no 0.85 scale: there is no bubble to sit inside). Weights match the
+  creatures' final weights: main outline 13.6 (= 16 cu x 0.85), small parts 6.8 per side, inner line 8.5.
+  - Disc: circle r 193.2, outline 13.6 #2B2D42 (outer edge r 200 = collider; inner edge r 186.4).
+  - Bands (paint, two colours): red #EC3B4C (3.4:1 against the outline, the s7 rule is 3:1; hue 354 deg, so
+    it is cooler than the crab #F0533A, hue 8 deg) top cap and bottom band, white #F7F9FB middle band.
+    The band edges are two quadratic curves that sag 22 units at the middle (the sphere seen a little from
+    above): top edge Q from (40,172) via (256,216) to (472,172), y 194 at the axis; bottom edge Q from
+    (40,316) via (256,360) to (472,316), y 338 at the axis. Bands at the axis: red 56-194 (138), white
+    194-338 (144), red 338-456 (118). No line between the bands: colour change only.
+  - Shade: one soft ambient shade over the whole disc, radial, navy #2B2D42 0 % to 50 % of the radius,
+    30 % at the edge, centre (0.35, 0.30) of the box: the same shading recipe as v7 s16.6, in a neutral
+    colour because the disc has two paint colours. It is the only volume cue: matte paint, no highlight.
+  - Ring (layer `ring`, for the clip): a steel eye on the top pole, which shows inside the disc because the
+    buoy is seen a little from above. Bar centreline circle (256,116) r 24: navy stroke 26 (bar r 11-37)
+    under steel #D5DCE4 stroke 12.4 (r 17.8-30.2), so 6.8 of navy on each side; hole 22 across.
+    Mount plate: ellipse (256,150) rx 30 ry 11, steel, outline 6.8, drawn over the ring's foot.
+    Clearances: ring top 79 to the disc outline's inner edge 69.6 = 9.4 (rule: at least 8 final);
+    plate bottom 164.4 to the top band edge (y 193 at x 226-286) = 28.6.
+  - Everything lies inside r 200: farthest painted point = the disc outline, r 200 exactly. Ring top is
+    177 from the centre. Nothing crosses the collider, so buoys and bubbles touch exactly (s8).
+  Line quality (s16.2a): disc = circle, ring = circle, plate = ellipse; band edges are paint boundaries,
+  not outlines. No node, no corner, no straight segment visible.
+  Layers (top-level groups, draw order): `body` (bands, shade, outline last), `ring` (plate over the bar),
+  hidden `collider`. No bubble_back / bubble_front (no bubble), no eyes (an object).
+  Export (integration Task): buoy_base.png = body + ring, or body and ring separately if the engine draws
+  the clip from the ring; 512x512, transparent, collider hidden.
+  Provenance: original, hand-authored SVG text by game-artist (SOU-134), no image model, no traced or
+  borrowed reference; built from the design text and the style sheet only.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="buoy_disc_clip">
+      <circle cx="256" cy="256" r="193.2"/>
+    </clipPath>
+    <radialGradient id="buoy_shade" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#2B2D42" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#2B2D42" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2B2D42" stop-opacity="0.3"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Body: red disc, white middle band, soft shade, outline last (outer edge r 200 = collider) -->
+  <g id="body">
+    <circle cx="256" cy="256" r="193.2" fill="#EC3B4C"/>
+    <g clip-path="url(#buoy_disc_clip)">
+      <path d="M 40 172 Q 256 216 472 172 L 472 316 Q 256 360 40 316 Z" fill="#F7F9FB"/>
+      <rect x="62.8" y="62.8" width="386.4" height="386.4" fill="url(#buoy_shade)"/>
+    </g>
+    <circle cx="256" cy="256" r="193.2" fill="none" stroke="#2B2D42" stroke-width="13.6"/>
+  </g>
+
+  <!-- Ring: steel eye on the top pole for the clip; the mount plate covers the ring's foot -->
+  <g id="ring">
+    <circle cx="256" cy="116" r="24" fill="none" stroke="#2B2D42" stroke-width="26"/>
+    <circle cx="256" cy="116" r="24" fill="none" stroke="#D5DCE4" stroke-width="12.4"/>
+    <ellipse cx="256" cy="150" rx="30" ry="11" fill="#D5DCE4" stroke="#2B2D42" stroke-width="6.8"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the disc -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

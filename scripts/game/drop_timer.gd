@@ -50,12 +50,14 @@ func _read_tunables() -> void:
 ## enabled, the piece is past the opening sequence (`counts`) and a larger
 ## droppable size exists: a puffer gets no timer at all, because a swap can
 ## never make it bigger and the design shows no ring or warning for it.
+## A special piece (`piece_size` below 1, m2-design.md 5.1) has no timer
+## either: no ring, no warning, no tick and no swap, however long it waits.
 func start(piece_size: int, counts: bool) -> void:
 	_read_tunables()
 	size = piece_size
 	remaining = total
 	_ticks_played = 0
-	_running = enabled and counts and total > 0.0 and has_larger(piece_size)
+	_running = enabled and counts and total > 0.0 and piece_size >= 1 and has_larger(piece_size)
 
 
 ## The piece was dropped, swapped away, sunk or cleared: nothing waits.
@@ -121,9 +123,12 @@ func _ticks_due() -> int:
 	return mini(due, slots)
 
 
-## Droppable sizes strictly larger than `piece_size`, in order.
+## Droppable sizes strictly larger than `piece_size`, in order. None for a
+## special piece (`piece_size` below 1): it has no size, so nothing is larger.
 func larger_sizes(piece_size: int) -> PackedInt32Array:
 	var result: PackedInt32Array = []
+	if piece_size < 1:
+		return result
 	for candidate: int in _balance.droppable_sizes():
 		if candidate > piece_size and _balance.drop_weight(candidate) > 0.0:
 			result.append(candidate)
@@ -149,8 +154,11 @@ func swap_chances(piece_size: int) -> Dictionary:
 
 
 ## One swap draw: a size strictly larger than `piece_size`, or 0 when none
-## exists (the puffer does not swap).
+## exists (the puffer does not swap) or the piece is a special (it has no
+## size; the swap draws from the drop pool's sizes only).
 func draw_swap(piece_size: int) -> int:
+	if piece_size < 1:
+		return 0
 	var sizes: PackedInt32Array = larger_sizes(piece_size)
 	if sizes.is_empty():
 		return 0

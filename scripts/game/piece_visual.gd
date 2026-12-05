@@ -14,10 +14,13 @@ const PLACEHOLDER_COLOURS: Dictionary = {
 	"clownfish": Color("#FF9F1C"), "puffer": Color("#FFD23F"), "turtle": Color("#4CBB6C"),
 	"octopus": Color("#9B5DE5"), "dolphin": Color("#86C5F0"), "shark": Color("#8E9AAF"),
 	"whale": Color("#6577D8"), "blue_whale": Color("#1E88E5"),
+	"buoy": Color("#EC3B4C"), "pearl": Color("#F4DDEC"), "jellyfish": Color("#F38BC8"),
 }
 const OUTLINE_COLOUR: Color = Color("#2B2D42")
 
 var size: int = 0
+## The `SpecialPieces` code of a special piece's picture (NONE for a creature).
+var special: int = SpecialPieces.NONE
 var creature_id: String = ""
 var radius_px: float = 0.0
 var blink_enabled: bool = true
@@ -42,20 +45,42 @@ func setup(piece_size: int, balance: Balance, textures: CreatureTextures, piece_
 	size = piece_size
 	_balance = balance
 	creature_id = balance.creature_id(piece_size)
+	_build(piece_radius_px,
+		textures.get_layer(creature_id, CreatureTextures.LAYER_BUBBLE_BACK),
+		textures.get_layer(creature_id, CreatureTextures.LAYER_BASE),
+		textures.get_layer(creature_id, CreatureTextures.LAYER_BUBBLE_FRONT),
+		textures.get_layer(creature_id, CreatureTextures.LAYER_EYES_OPEN),
+		textures.get_layer(creature_id, CreatureTextures.LAYER_EYES_CLOSED))
+
+
+## A special piece (m2-design.md section 5): its one opaque picture (style
+## sheet section 19: no bubble layers, no blink), scaled like a creature of
+## the same radius so the disc's outline sits on the collider. `code` is a
+## `SpecialPieces` code.
+func setup_special(code: int, balance: Balance, textures: CreatureTextures, piece_radius_px: float) -> void:
+	size = 0
+	special = code
+	_balance = balance
+	creature_id = SpecialPieces.id(code)
+	blink_enabled = false
+	_build(piece_radius_px, null, textures.get_special(creature_id), null, null, null)
+
+
+func _build(piece_radius_px: float, bubble_back: Texture2D, base: Texture2D, bubble_front: Texture2D, eyes_open: Texture2D, eyes_closed: Texture2D) -> void:
 	radius_px = piece_radius_px
 	_rng.randomize()
 	_squash = Node2D.new()
 	_squash.name = "Squash"
 	add_child(_squash)
 	var sprite_scale: float = CreatureTextures.scale_for_radius(piece_radius_px)
-	_bubble_back = _make_layer("BubbleBack", textures.get_layer(creature_id, CreatureTextures.LAYER_BUBBLE_BACK), sprite_scale)
-	_base = _make_layer("Base", textures.get_layer(creature_id, CreatureTextures.LAYER_BASE), sprite_scale)
-	_bubble_front = _make_layer("BubbleFront", textures.get_layer(creature_id, CreatureTextures.LAYER_BUBBLE_FRONT), sprite_scale)
+	_bubble_back = _make_layer("BubbleBack", bubble_back, sprite_scale)
+	_base = _make_layer("Base", base, sprite_scale)
+	_bubble_front = _make_layer("BubbleFront", bubble_front, sprite_scale)
 	_eyes = Node2D.new()
 	_eyes.name = "Eyes"
 	_squash.add_child(_eyes)
-	_eyes_open = _make_layer("EyesOpen", textures.get_layer(creature_id, CreatureTextures.LAYER_EYES_OPEN), sprite_scale, _eyes)
-	_eyes_closed = _make_layer("EyesClosed", textures.get_layer(creature_id, CreatureTextures.LAYER_EYES_CLOSED), sprite_scale, _eyes)
+	_eyes_open = _make_layer("EyesOpen", eyes_open, sprite_scale, _eyes)
+	_eyes_closed = _make_layer("EyesClosed", eyes_closed, sprite_scale, _eyes)
 	_eyes_closed.visible = false
 	_has_textures = _base.texture != null
 	_schedule_blink()
@@ -209,10 +234,46 @@ func play_shrink(seconds: float) -> Tween:
 	return tween
 
 
+## The Jellyfish sticks (m2-design.md 9.1): one wobble of the whole picture to
+## `peak` and back over `seconds`.
+func play_stick_wobble(peak: float, seconds: float) -> void:
+	var tween: Tween = _squash.create_tween()
+	tween.tween_property(_squash, "scale", Vector2(peak, peak), seconds * 0.5)
+	tween.tween_property(_squash, "scale", Vector2.ONE, seconds * 0.5)
+
+
+## The Jellyfish warning (5.4 rule 2), set every physics frame by the game
+## from play time, so Pause freezes it: the picture is scaled by `pulse` and
+## brightened toward `tint` by `phase` (0 at rest, 1 at the peak).
+func set_warning_pulse(pulse: float, phase: float, tint: Color) -> void:
+	_squash.scale = Vector2(pulse, pulse)
+	_squash.modulate = Color.WHITE.lerp(tint, clampf(phase, 0.0, 1.0))
+
+
+## The picture's warning scale (1 at rest; for tests).
+func warning_scale() -> float:
+	return _squash.scale.x
+
+
+## The picture's squash scale: the landing squash, the stick wobble and the
+## warning pulse all scale it (Vector2.ONE at rest; for tests).
+func squash_scale() -> Vector2:
+	return _squash.scale
+
+
+## Fades the whole picture out over `seconds` (a Buoy that lets go, a Jellyfish
+## that dissolves) and returns the tween so the caller can chain the removal.
+func play_fade(seconds: float) -> Tween:
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, seconds)
+	return tween
+
+
 func _draw() -> void:
 	if _has_textures:
 		return
 	var colour: Color = PLACEHOLDER_COLOURS.get(creature_id, Color.WHITE)
 	draw_circle(Vector2.ZERO, radius_px, colour)
 	draw_arc(Vector2.ZERO, radius_px - 2.0, 0.0, TAU, 48, OUTLINE_COLOUR, 4.0)
-	draw_arc(Vector2.ZERO, radius_px * 0.98, 0.0, TAU, 48, Color(1, 1, 1, 0.6), 2.0)
+	if special == SpecialPieces.NONE:
+		draw_arc(Vector2.ZERO, radius_px * 0.98, 0.0, TAU, 48, Color(1, 1, 1, 0.6), 2.0)

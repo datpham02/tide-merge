@@ -143,6 +143,9 @@ func test_a_changed_value_in_the_file_changes_the_live_game() -> bool:
 
 func test_drop_sizes_shares_and_the_opening_sequence() -> bool:
 	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE)
+	# m2-design header: item 3 holds for the normal pieces, so it is measured with
+	# specials off (the Restarts below read this before the live item 3 part).
+	game.balance.values["specials_enabled"] = false
 	# Item 4, live: the first three pieces of a game, in a fresh game and after Restart.
 	for game_number: int in 2:
 		var seen: Array[int] = []

@@ -34,7 +34,13 @@ func reset() -> void:
 ## settled (slow), and it was not dropped less than `drop_exempt_time` ago.
 ## `seconds_since_drop` is negative for a piece that was never dropped (born
 ## from a merge): such a piece is never exempt.
-func counts(centre_height: float, speed: float, seconds_since_drop: float, line_height: float) -> bool:
+## `excluded` is true for a piece the loss rule never counts (m2-design.md
+## 5.2): a piece a Buoy lifts and the Buoy that lifts it (both rise high over
+## the line, moved by the game, not by physics), and a Buoy fading out. The
+## Pearl and the Jellyfish count like any piece and are not excluded.
+func counts(centre_height: float, speed: float, seconds_since_drop: float, line_height: float, excluded: bool = false) -> bool:
+	if excluded:
+		return false
 	if centre_height <= line_height:
 		return false
 	if speed >= _settle_speed:

@@ -17,6 +17,11 @@ const LAYERS: Array[String] = [
 ## Source canvas and the bubble (= collider) radius on it, style sheet 2a.
 const CANVAS_SIZE: float = 512.0
 const BUBBLE_RADIUS: float = 200.0
+## The special pieces (m2-design.md section 5, style sheet section 19): one
+## texture each, the source SVG copied unchanged to `assets/specials/<id>.svg`
+## and imported by Godot. Same canvas (512) and collider circle (r 200) as a
+## creature, so `scale_for_radius` puts the disc's outline on the collider.
+const SPECIALS_DIRECTORY: String = "res://assets/specials/"
 
 var _cache: Dictionary = {}
 
@@ -31,6 +36,24 @@ func get_layer(creature_id: String, layer: String) -> Texture2D:
 		return _cache[key]
 	var texture: Texture2D = null
 	var path: String = path_for(creature_id, layer)
+	if ResourceLoader.exists(path):
+		texture = load(path) as Texture2D
+	_cache[key] = texture
+	return texture
+
+
+static func special_path(special_id: String) -> String:
+	return "%s%s.svg" % [SPECIALS_DIRECTORY, special_id]
+
+
+## The texture of a special piece by id ("buoy", "pearl", "jellyfish"), or
+## null when the file is missing (the visual then draws a flat placeholder).
+func get_special(special_id: String) -> Texture2D:
+	var key: String = "special/" + special_id
+	if _cache.has(key):
+		return _cache[key]
+	var texture: Texture2D = null
+	var path: String = special_path(special_id)
 	if ResourceLoader.exists(path):
 		texture = load(path) as Texture2D
 	_cache[key] = texture
