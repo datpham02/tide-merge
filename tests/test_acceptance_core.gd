@@ -47,8 +47,10 @@ func _wait_until(condition: Callable) -> int:
 
 
 ## The standalone game scene in a given twist variant, with the log and the
-## best score redirected to test files. The scene starts a game by itself.
-func _boot(variant: String) -> Node2D:
+## best score redirected to test files. With `timer_on` the game is started
+## through the mode override of section 4.1 (`drop_timer_enabled` true, the
+## QA setting); otherwise it runs on the shipped data (timer off).
+func _boot(variant: String, timer_on: bool = false) -> Node2D:
 	_remove_files()
 	SettingsStore.shared().set_variant(variant)
 	var game: Node2D = (load(GAME_SCENE) as PackedScene).instantiate() as Node2D
@@ -57,7 +59,8 @@ func _boot(variant: String) -> Node2D:
 	game.playtest_log = PlaytestLog.new(LOG_PATH)
 	game.score.path = BEST_PATH
 	game.score.load_best()
-	game._start_game()
+	game.prepare_game({"drop_timer_enabled": true} if timer_on else {})
+	game.begin_play()
 	await step_physics(2)
 	return game
 
@@ -105,10 +108,11 @@ func test_design_chain_and_tunables_match_the_data_file() -> bool:
 		"drop_cooldown_max": 0.6, "drop_wall_margin": 1.0, "drop_timer_s": 5.0,
 		"drop_timer_warn_s": 1.5, "whale_clear_duration": 1.2, "whale_clear_bonus": 500.0,
 		"whale_clear_per_piece": 10.0, "game_over_sink_time": 0.4,
+		"auto_drop_tap_guard_s": 0.3, "auto_drop_resume_min_s": 1.0,
 	}
 	for key: String in expected:
 		assert_true(is_equal_approx(balance.get_float(key), expected[key] as float), "%s is %s in the file" % [key, expected[key]])
-	assert_eq(balance.get_bool("drop_timer_enabled"), true, "the drop timer is on")
+	assert_eq(balance.get_bool("drop_timer_enabled"), false, "the drop timer is off in the shipped data (revision 6, item 51)")
 	assert_eq(balance.get_bool("guide_line_enabled"), false, "no guide line")
 	assert_eq(balance.get_bool("drop_buffer_release"), true, "a tap in the cooldown is kept")
 	assert_eq(balance.get_int_array("opening_sequence"), PackedInt32Array([1, 1, 2]), "opening sequence 1, 1, 2")
@@ -186,33 +190,6 @@ func test_drop_sizes_shares_and_the_opening_sequence() -> bool:
 		var share: float = float(counts.get(size, 0)) / float(draws) * 100.0
 		assert_true(absf(share - weights[size] as float) <= 5.0, "size %d appears %.1f%% of the time, weight %s" % [size, share, weights[size]])
 	assert_eq(counts.size(), 5, "no size outside 1 to 5 was ever drawn")
-	return true
-
-
-# --- Items 25 and 34: the swap draw ------------------------------------------
-
-func test_swap_draw_is_never_equal_or_smaller_and_matches_the_section_4_table() -> bool:
-	var timer: DropTimer = DropTimer.new(Balance.load_default())
-	# Section 4 table, typed in from the design: size to chance of each larger size.
-	var table: Dictionary = {
-		1: {2: 28.0 / 70.0, 3: 20.0 / 70.0, 4: 14.0 / 70.0, 5: 8.0 / 70.0},
-		2: {3: 20.0 / 42.0, 4: 14.0 / 42.0, 5: 8.0 / 42.0},
-		3: {4: 14.0 / 22.0, 5: 8.0 / 22.0},
-		4: {5: 1.0},
-	}
-	for from_size: int in table:
-		var counts: Dictionary = {}
-		var draws: int = 1000
-		for _draw: int in draws:
-			var drawn: int = timer.draw_swap(from_size)
-			assert_true(drawn > from_size and drawn <= 5, "from size %d a swap gave %d: never equal, never smaller, never above 5" % [from_size, drawn])
-			counts[drawn] = int(counts.get(drawn, 0)) + 1
-		var chances: Dictionary = table[from_size]
-		for size: int in chances:
-			var share: float = float(counts.get(size, 0)) / float(draws)
-			assert_true(absf(share - (chances[size] as float)) <= 0.05, "from size %d, size %d appears %.1f%%, chance %.1f%%" % [from_size, size, share * 100.0, (chances[size] as float) * 100.0])
-		assert_eq(counts.size(), chances.size(), "from size %d only the sizes of the table appear" % from_size)
-	assert_eq(timer.draw_swap(5), 0, "a puffer has nothing to swap to")
 	return true
 
 
@@ -441,7 +418,7 @@ func test_a_lost_game_appends_one_correct_line_to_the_playtest_log() -> bool:
 	return true
 
 
-# --- Items 21 to 23, 26, 28, 33: the drop timer on the real clock -------------
+# --- Items 21 to 28, 33: the drop timer on the real clock (flag on) ----------
 
 ## Drops the three opening pieces (each idles `idle_s` first when it is above
 ## 0), forces the fourth waiting piece to `fourth` with `next` as the preview,
@@ -455,9 +432,9 @@ func _to_fourth_piece(game: Node2D, fourth: int, next: int, idle_s: float) -> vo
 			assert_true(not game.drop_timer.is_running(), "opening piece %d has no timer" % (index + 1))
 			assert_true(not game._timer_ring.is_shown(), "opening piece %d shows no ring" % (index + 1))
 			await step_physics(_ticks(idle_s))
-			assert_eq(game._held, piece, "opening piece %d is still the same piece after %.0f s" % [index + 1, idle_s])
+			assert_eq(game._held, piece, "opening piece %d is still the same piece after %.1f s" % [index + 1, idle_s])
 			assert_eq(piece.size, size, "opening piece %d did not change size" % (index + 1))
-			assert_eq(game.drop_timer_swaps, 0, "no swap in the opening")
+			assert_eq(game.auto_drops, 0, "no auto-drop in the opening")
 		_tap(game, game.layout.centre_x + game.layout.px(float(index) * 30.0 - 30.0))
 		await step_physics(1)
 	# The file's own timer values for the fourth piece (the timer reads them when it starts).
@@ -468,11 +445,11 @@ func _to_fourth_piece(game: Node2D, fourth: int, next: int, idle_s: float) -> vo
 	await _wait_until(func() -> bool: return game._held != null)
 
 
-func test_drop_timer_on_the_real_clock_ring_warning_swap_and_the_idle_climb_to_a_puffer() -> bool:
-	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE)
-	# Item 26: the first three pieces never swap, however long they wait. Each waits 5.5 s
-	# with the file's 5.0 s timer (a swap would have come at 5.0 s); the design's 20 s wait
-	# is not run here only to keep the suite under its 300 s watchdog.
+func test_drop_timer_on_the_real_clock_ring_warning_and_auto_drop_at_the_centre() -> bool:
+	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE, true)
+	# Item 26: the first three pieces are never auto-dropped, however long they
+	# wait. Each waits 5.5 s with the file's 5.0 s timer (an auto-drop would have
+	# come at 5.0 s); the design's 20 s wait is not run to keep the suite short.
 	await _to_fourth_piece(game, 1, 3, 5.5)
 	assert_eq(game.drops, 3, "three opening pieces were dropped")
 	var held: Piece = game._held
@@ -482,21 +459,22 @@ func test_drop_timer_on_the_real_clock_ring_warning_swap_and_the_idle_climb_to_a
 	assert_true(game.drop_timer.is_running(), "the timer runs on the fourth waiting piece")
 	assert_true(game._timer_ring.is_shown(), "the ring is shown on the fourth piece")
 	assert_true(game.drop_timer.fraction() > 0.97, "and it is full when the piece appears (%.3f)" % game.drop_timer.fraction())
-	# Items 22, 23, 24: one full timer, tick by tick.
+	# Items 22, 23, 24, 30: one full timer, tick by tick.
 	var next_before: int = game.queue.next()
 	var drops_before: int = game.drops
-	var largest_before: int = game.score.largest_size
 	game.sound.reset_counts()
 	var started: float = game.play_time
 	var previous_fraction: float = 1.0
 	var warning_at: float = -1.0
 	var worst_error: float = 0.0
-	var swapped_at: float = -1.0
+	var dropped_at: float = -1.0
+	var x_at_release: float = 0.0
 	for _tick: int in 400:
 		await step_physics(1)
 		var elapsed: float = game.play_time - started
-		if game.drop_timer_swaps > 0:
-			swapped_at = elapsed
+		if game.auto_drops > 0:
+			dropped_at = elapsed
+			x_at_release = held.position.x
 			break
 		var fraction: float = game.drop_timer.fraction()
 		worst_error = maxf(worst_error, absf(fraction - (5.0 - elapsed) / 5.0))
@@ -506,53 +484,71 @@ func test_drop_timer_on_the_real_clock_ring_warning_swap_and_the_idle_climb_to_a
 			warning_at = elapsed
 	assert_true(worst_error < 0.02, "the ring's share equals the remaining time over 5.0 s on every tick (worst error %.4f)" % worst_error)
 	assert_true(absf(warning_at - 3.5) < 0.05, "the warning starts at 1.5 s remaining, i.e. 3.5 s in (%.3f)" % warning_at)
-	assert_true(absf(swapped_at - 5.0) < 0.05, "the swap happens at 5.0 s (%.3f)" % swapped_at)
+	assert_true(absf(dropped_at - 5.0) < 0.05, "the auto-drop happens at 5.0 s (%.3f)" % dropped_at)
 	assert_eq(game.sound.count(SoundStub.CUE_TIMER_TICK), 3, "three timer_tick cues (at 1.5, 1.0 and 0.5 s remaining)")
-	assert_eq(game.sound.count(SoundStub.CUE_DROP_SWAP), 1, "one drop_swap cue")
-	assert_true(game._held != held and game._held.size > 1, "the waiting piece was replaced by a larger one (size %d)" % game._held.size)
-	assert_eq(game.queue.next(), next_before, "Next is unchanged by the swap")
-	assert_eq(game.drops, drops_before, "a swap is not a drop")
-	assert_eq(game.drop_timer_swaps, 1, "drop_timer_swaps rose by one")
-	assert_eq(game.score.largest_size, largest_before, "a swap does not update the largest-creature value")
-	assert_true(is_equal_approx(game._held.position.x, game.layout.centre_x), "the new piece waits at the top centre")
-	# Items 28 and 33: idle on. Sizes only climb, 5.0 s apart, to a puffer; then nothing happens.
-	var sizes: Array[int] = [1, game._held.size]
-	var last_swap_time: float = game.play_time
-	# The climb runs on a 1.0 s timer (the piece that is waiting now already has its 5.0 s).
-	game.balance.values["drop_timer_s"] = SHORT_TIMER_S
-	game.balance.values["drop_timer_warn_s"] = SHORT_WARN_S
-	while game._held.size < 5 and sizes.size() < 6:
-		var swaps_now: int = game.drop_timer_swaps
-		var expected_wait: float = 5.0 if sizes.size() == 2 else SHORT_TIMER_S
-		for _tick: int in 400:
-			await step_physics(1)
-			if game.drop_timer_swaps != swaps_now:
-				break
-		assert_true(absf((game.play_time - last_swap_time) - expected_wait) < 0.05, "the next swap came %.1f s later (%.3f s)" % [expected_wait, game.play_time - last_swap_time])
-		last_swap_time = game.play_time
-		sizes.append(game._held.size)
-		assert_true(sizes[sizes.size() - 1] > sizes[sizes.size() - 2], "sizes only rise: %s" % [sizes])
-	assert_eq(game._held.size, 5, "an idle player ends on a puffer (%s)" % [sizes])
-	assert_true(game.drop_timer_swaps <= 4, "within at most 4 swaps (%d)" % game.drop_timer_swaps)
-	assert_true(not game.drop_timer.is_running(), "a waiting puffer has no timer")
-	assert_true(not game._timer_ring.is_shown(), "no ring on a puffer")
-	var puffer: Piece = game._held
-	var swaps_at_puffer: int = game.drop_timer_swaps
-	game.sound.reset_counts()
-	await step_physics(_ticks(6.0))
-	assert_eq(game._held, puffer, "the puffer waited 6 s (six timer lengths) and was never replaced")
-	assert_eq(game.drop_timer_swaps, swaps_at_puffer, "no swap counted")
-	assert_eq(game.sound.count(SoundStub.CUE_DROP_SWAP) + game.sound.count(SoundStub.CUE_TIMER_TICK), 0, "no drop_swap and no timer_tick")
-	assert_eq(game.drops, drops_before, "the game dropped nothing for the player")
-	assert_true(absf(puffer.visual.shake_offset()) < 0.0001, "no warning shake")
-	_tap(game, game.layout.centre_x)
-	assert_eq(game.drops, drops_before + 1, "a tap drops the puffer normally")
+	assert_eq(game.sound.count(SoundStub.CUE_DROP), 1, "one drop cue, as for a tap")
+	assert_eq(game.sound.count(SoundStub.CUE_DROP_SWAP), 0, "no drop_swap cue")
+	assert_true(not held.is_held, "the waiting piece itself was dropped, not replaced")
+	assert_eq(held.size, 1, "and not changed")
+	assert_true(absf(game.layout.x_to_units(x_at_release) - 50.0) < 0.01, "released at the pool centre, 50 units (%.3f)" % game.layout.x_to_units(x_at_release))
+	assert_eq(game.drops, drops_before + 1, "an auto-drop is a drop")
+	assert_eq(game.auto_drops, 1, "auto_drops rose by one")
+	assert_eq(game._held, null, "the cooldown runs: no waiting piece yet")
+	assert_true(game._timer_ring.is_flashing(), "the ring flashes white")
+	await step_physics(_ticks(0.15))
+	assert_true(not game._timer_ring.is_flashing() and not game._timer_ring.is_shown(), "then the ring is hidden")
+	await _wait_until(func() -> bool: return game._held != null)
+	assert_eq(game._held.size, next_before, "the piece that was Next waits now")
+	# Item 28: an idle player gets a piece dropped at the centre every 5.0 s plus the cooldown.
+	var last_drop_time: float = game.play_time
+	var auto_before: int = game.auto_drops
+	for _tick: int in 400:
+		await step_physics(1)
+		if game.auto_drops != auto_before:
+			break
+	assert_eq(game.auto_drops, auto_before + 1, "the next idle piece was auto-dropped")
+	assert_true(absf((game.play_time - last_drop_time) - 5.0) < 0.05, "5.0 s after it appeared (%.3f)" % (game.play_time - last_drop_time))
 	await _shut_down(game)
 	return true
 
 
-func test_drop_timer_is_frozen_not_reset_in_pause_background_celebration_and_game_over() -> bool:
-	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE)
+func test_auto_drop_lands_at_the_centre_for_every_size_and_after_any_tap() -> bool:
+	# Item 25 (shortened: 2 auto-drops per size instead of 50, with a 0.5 s
+	# timer; the place is fixed, so more draws add no information): once after
+	# a tap at the far right, once after an auto-drop. Item 33 (the puffer
+	# auto-drops) and item 24 (largest creature, drop_exempt_time).
+	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE, true)
+	await _to_fourth_piece(game, 1, 1, 0.0)
+	game.balance.values["drop_timer_s"] = 0.5
+	game.balance.values["drop_timer_warn_s"] = 0.2
+	_tap(game, game.layout.units_to_x(5.0))
+	for size: int in [1, 2, 3, 4, 5]:
+		for after_tap: bool in [true, false]:
+			if after_tap:
+				await _wait_until(func() -> bool: return game._held != null)
+				_tap(game, game.layout.units_to_x(95.0))
+			# The cooldown runs: the next waiting piece is forced to `size`.
+			game.queue._queue[0] = size
+			await _wait_until(func() -> bool: return game._held != null)
+			var piece: Piece = game._held
+			assert_eq(piece.size, size, "the waiting piece is size %d" % size)
+			var auto_before: int = game.auto_drops
+			var frames: int = await _wait_until(func() -> bool: return game.auto_drops != auto_before)
+			var label: String = "size %d after %s" % [size, "a tap at 95 units" if after_tap else "an auto-drop"]
+			assert_eq(game.auto_drops, auto_before + 1, "%s: auto-dropped (%d ticks)" % [label, frames])
+			assert_true(absf(game.layout.x_to_units(piece.position.x) - 50.0) < 0.01, "%s: released at the centre (%.4f)" % [label, game.layout.x_to_units(piece.position.x)])
+			assert_true(piece.seconds_since_drop(game.play_time) < 0.1, "%s: drop_exempt_time starts at the auto-drop" % label)
+			assert_true(game.score.largest_size >= size, "%s: the largest-creature statistic counts it" % label)
+			# Clear the pool so the pile never reaches the line.
+			for pool_piece: Piece in game._pool_pieces():
+				game._remove_piece(pool_piece)
+	await _shut_down(game)
+	return true
+
+
+func test_drop_timer_is_frozen_in_pause_background_celebration_and_game_over_with_the_resume_minimum() -> bool:
+	# Item 27 and 49.
+	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE, true)
 	await _to_fourth_piece(game, 1, 1, 0.0)
 	for _tick: int in 400:
 		await step_physics(1)
@@ -565,7 +561,7 @@ func test_drop_timer_is_frozen_not_reset_in_pause_background_celebration_and_gam
 	await step_physics(_ticks(4.0))
 	game._set_paused(false)
 	assert_eq(game.drop_timer.remaining, remaining, "Pause for 4 s, twice the 2.0 s left (the design says 10 s): the same time remains")
-	assert_eq(game.drop_timer_swaps, 0, "and no swap happened")
+	assert_eq(game.auto_drops, 0, "and no auto-drop happened")
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	assert_true(tree().paused, "the app background pauses the game")
 	await step_physics(_ticks(4.0))
@@ -582,15 +578,25 @@ func test_drop_timer_is_frozen_not_reset_in_pause_background_celebration_and_gam
 	await _wait_until(func() -> bool: return game.state == game.State.PLAYING)
 	assert_true(absf(game.drop_timer.remaining - remaining) < 0.1, "the celebration cost the timer nothing (%.3f vs %.3f)" % [game.drop_timer.remaining, remaining])
 	assert_eq(game._held, held, "the waiting piece is the same piece")
-	assert_eq(game.drop_timer_swaps, 0, "no swap in the celebration")
+	assert_eq(game.auto_drops, 0, "no auto-drop in the celebration")
+	# 0.1 s left, Pause, Resume: exactly 1.0 s left.
+	await _wait_until(func() -> bool: return game.drop_timer.remaining <= 0.1)
+	game._set_paused(true)
+	await step_physics(_ticks(0.5))
+	game._set_paused(false)
+	assert_true(absf(game.drop_timer.remaining - 1.0) < 0.0001, "a resume with 0.1 s left gives auto_drop_resume_min_s = 1.0 s (%.3f)" % game.drop_timer.remaining)
+	var resumed_at: float = game.play_time
+	await _wait_until(func() -> bool: return game.auto_drops > 0)
+	assert_true(absf((game.play_time - resumed_at) - 1.0) < 0.05, "the piece fell about 1.0 s after the resume (%.3f)" % (game.play_time - resumed_at))
 	game._start_game_over()
 	await step_physics(_ticks(1.0))
 	assert_true(not game.drop_timer.is_running(), "the timer does not run in the sink or on Game Over")
-	assert_eq(game.drop_timer_swaps, 0, "no swap after Game Over")
+	assert_eq(game.auto_drops, 1, "no auto-drop after Game Over")
 	game.restart()
 	await step_physics(2)
 	assert_true(not game.drop_timer.is_running(), "after Restart the first piece has no timer")
-	assert_eq(game.drop_timer_swaps, 0, "swaps reset")
+	assert_eq(game.auto_drops, 0, "auto_drops reset")
+	assert_eq(game.drop_timer.get_overrides(), {"drop_timer_enabled": true}, "Restart keeps the mode's timer")
 	await _shut_down(game)
 	return true
 
@@ -608,21 +614,41 @@ func test_drop_timer_warning_colour_is_not_the_limit_line_red() -> bool:
 	return true
 
 
-func test_playtest_log_has_the_drop_timer_swaps_column_after_drops_and_a_swap_is_not_a_drop() -> bool:
-	# Items 31 and 41, section 8. This was defect D1; SOU-120 fixed it on main:
-	# 12 columns, `drop_timer_swaps` right after `drops`, a swap is not a drop.
+func test_playtest_log_has_the_auto_drops_column_after_drops_and_an_auto_drop_is_a_drop() -> bool:
+	# Items 31 and 41, section 8 (revision 6): 12 columns, `auto_drops` right
+	# after `drops` (where `drop_timer_swaps` was), an auto-drop counts in both.
 	assert_eq(PlaytestLog.COLUMNS.size(), 12, "the log has 12 columns")
 	var drops_at: int = PlaytestLog.COLUMNS.find("drops")
 	assert_true(drops_at >= 0, "there is a drops column")
-	assert_eq(PlaytestLog.COLUMNS.find("drop_timer_swaps"), drops_at + 1, "drop_timer_swaps is right after drops")
+	assert_eq(PlaytestLog.COLUMNS.find("auto_drops"), drops_at + 1, "auto_drops is right after drops")
+	assert_eq(PlaytestLog.COLUMNS.find("drop_timer_swaps"), -1, "drop_timer_swaps is gone")
+	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE, true)
+	await _to_fourth_piece(game, 1, 1, 0.0)
+	game.balance.values["drop_timer_s"] = SHORT_TIMER_S
+	game.balance.values["drop_timer_warn_s"] = SHORT_WARN_S
+	var drops_before: int = game.drops
+	game._auto_drop_held()
+	assert_eq(game.auto_drops, 1, "an auto-drop adds one to auto_drops")
+	assert_eq(game.drops, drops_before + 1, "and one to drops")
+	game.restart()
+	var lines: PackedStringArray = game.playtest_log.read_lines()
+	assert_eq(lines.size(), 2, "the header and one game line (%s)" % [lines])
+	if lines.size() == 2:
+		var fields: PackedStringArray = lines[1].split(",")
+		assert_eq(fields[drops_at], str(drops_before + 1), "drops includes the auto-drop")
+		assert_eq(fields[drops_at + 1], "1", "auto_drops is the number of auto-drops")
+	await _shut_down(game)
+	return true
+
+
+func test_shipped_game_logs_auto_drops_zero() -> bool:
+	# Items 31 and 51: with the timer off a logged game has auto_drops 0.
 	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE)
 	await _to_fourth_piece(game, 1, 1, 0.0)
-	var drops_before: int = game.drops
-	var swaps_before: int = game.drop_timer_swaps
-	var held: Piece = game._held
-	game._swap_held()
-	assert_eq(game.drop_timer_swaps, swaps_before + 1, "a swap adds one to drop_timer_swaps")
-	assert_eq(game.drops, drops_before, "a swap is not counted in drops")
-	assert_true(game._held != held, "the swap replaced the waiting piece")
+	game.restart()
+	var lines: PackedStringArray = game.playtest_log.read_lines()
+	assert_eq(lines.size(), 2, "the header and one game line")
+	if lines.size() == 2:
+		assert_eq(lines[1].split(",")[PlaytestLog.COLUMNS.find("auto_drops")], "0", "auto_drops is 0 with the timer off")
 	await _shut_down(game)
 	return true

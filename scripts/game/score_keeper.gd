@@ -2,12 +2,21 @@ class_name ScoreKeeper
 extends RefCounted
 ## Score, best score and the largest creature of the game. The best score is
 ## saved in `user://best_score.cfg`.
+##
+## Test isolation (SOU-144): under the headless test runner the player's real
+## file is never written or read. A keeper whose path is SAVE_PATH then uses
+## TEST_RUN_PATH instead (`resolved_path()`); tests give their own path.
 
 signal score_changed(score: int, best: int)
 
 const SAVE_PATH: String = "user://best_score.cfg"
+## Stands in for SAVE_PATH while the test runner runs.
+const TEST_RUN_PATH: String = "user://test_run_default_best_score.cfg"
 const SECTION: String = "score"
 const KEY_BEST: String = "best"
+
+## Saves the test runner redirected away from the player's file (for the proof test).
+static var redirected_saves: int = 0
 
 var score: int = 0
 var best: int = 0
@@ -19,6 +28,13 @@ var _best_at_start: int = 0
 func _init(file_path: String = SAVE_PATH) -> void:
 	path = file_path
 	best = _load_best()
+
+
+## The file actually used: `path`, except SAVE_PATH under the test runner.
+func resolved_path() -> String:
+	if path == SAVE_PATH and PlaytestLog.is_test_run():
+		return TEST_RUN_PATH
+	return path
 
 
 func start_game() -> void:
@@ -55,11 +71,14 @@ func reset_best() -> void:
 
 
 func save_best() -> Error:
+	var file_path: String = resolved_path()
+	if file_path != path:
+		redirected_saves += 1
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value(SECTION, KEY_BEST, best)
-	var err: Error = config.save(path)
+	var err: Error = config.save(file_path)
 	if err != OK:
-		push_error("ScoreKeeper: cannot save %s (%s)" % [path, error_string(err)])
+		push_error("ScoreKeeper: cannot save %s (%s)" % [file_path, error_string(err)])
 	return err
 
 
@@ -72,6 +91,6 @@ func load_best() -> int:
 
 func _load_best() -> int:
 	var config: ConfigFile = ConfigFile.new()
-	if config.load(path) != OK:
+	if config.load(resolved_path()) != OK:
 		return 0
 	return int(config.get_value(SECTION, KEY_BEST, 0))

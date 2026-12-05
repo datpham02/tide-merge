@@ -1,23 +1,20 @@
 extends TestCase
-## Tap to drop and the drop timer on the live game scene (m1-design.md
-## section 4, acceptance 15 to 34): a tap drops at its x, controls and the
-## HUD band never drop, the one-finger rule with a tilt finger, the kept tap
-## during the cooldown, the timer that swaps to a larger size only, the puffer
-## and the opening pieces that never swap, Pause that freezes the timer, and
-## Next that a swap never changes. Every wait is a bounded number of physics
-## ticks; the timer tunables are shortened through `balance.values` so the
-## waits stay short (the timer reads them on every start).
+## Tap to drop on the live game scene (m1-design.md section 4, acceptance 15
+## to 20): a tap drops at its x, controls and the HUD band never drop, the
+## one-finger rule with a tilt finger and the kept tap during the cooldown;
+## and the drop timer ring's geometry. The drop timer's auto-drop (revision 6,
+## items 21 to 34 and 48 to 51) is in test_auto_drop.gd and
+## test_acceptance_core.gd. Every wait is a bounded number of physics ticks.
+## The playtest log and the best score go to test files, never the player's.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_FRAMES: int = 400
 const LOG_PATH: String = "user://test_tap_to_drop_log.csv"
-## Short timer for the integration runs: 1.0 s with a 0.4 s warning (so half
-## time is outside the warning).
+const BEST_PATH: String = "user://test_tap_to_drop_best.cfg"
+## Short timer for the ring check: 1.0 s with a 0.4 s warning.
 const SHORT_TIMER_S: float = 1.0
 const SHORT_WARN_S: float = 0.4
-
-var _swaps_seen: Array[Vector2i] = []
 
 
 func _boot_game() -> Node2D:
@@ -25,8 +22,14 @@ func _boot_game() -> Node2D:
 	var packed: PackedScene = load(GAME_SCENE) as PackedScene
 	var game: Node2D = packed.instantiate() as Node2D
 	tree().root.add_child(game)
+	_use_test_files(game)
 	await step_physics(2)
 	return game
+
+
+func _use_test_files(game: Node2D) -> void:
+	game.playtest_log = PlaytestLog.new(LOG_PATH)
+	game.score.path = BEST_PATH
 
 
 ## The full main scene: background, the real UI (HUD, Pause, Game Over,
@@ -38,6 +41,7 @@ func _boot_main() -> Node:
 	var main: Node = packed.instantiate()
 	tree().root.add_child(main)
 	var game: Node2D = main.get_node("Game") as Node2D
+	_use_test_files(game)
 	var ui: UiRoot = main.get_node("Ui") as UiRoot
 	await _wait_until(func() -> bool: return ui.menu_accepts_input())
 	ui.menu_screen.play_button().pressed.emit()
@@ -110,10 +114,6 @@ func _emulated_click(viewport: Viewport, at: Vector2, pressed: bool) -> void:
 	viewport.push_input(click, true)
 
 
-func _record_swap(old_size: int, new_size: int) -> void:
-	_swaps_seen.append(Vector2i(old_size, new_size))
-
-
 # --- Tap to drop -------------------------------------------------------------
 
 func test_tap_drops_at_the_tap_x_straight_down_and_the_next_waits_at_the_centre() -> bool:
@@ -177,6 +177,8 @@ func test_ring_follows_the_waiting_piece_without_interpolation() -> bool:
 	# in _process and opts out, so it is drawn exactly on the waiting piece.
 	assert_eq(ProjectSettings.get_setting("physics/common/physics_interpolation"), true, "physics interpolation is on in project.godot")
 	var game: Node2D = await _boot_game()
+	# The timer is a challenge modifier, off in the shipped data: QA's flag.
+	game.balance.values["drop_timer_enabled"] = true
 	await _past_opening(game, 1, 1)
 	var piece: Piece = game._held
 	assert_true(game._timer_ring.is_shown(), "the ring is shown")
@@ -380,234 +382,6 @@ func test_tap_during_cooldown_is_kept_and_the_latest_x_wins() -> bool:
 	return true
 
 
-# --- Drop timer --------------------------------------------------------------
-
-func test_opening_pieces_have_no_timer_and_never_swap() -> bool:
-	# Acceptance 21 and 26.
-	var game: Node2D = await _boot_game()
-	_shorten_timer(game)
-	var sizes: Array[int] = []
-	for _piece: int in 3:
-		await _wait_until(func() -> bool: return game._held != null)
-		sizes.append(game._held.size)
-		assert_true(not game.drop_timer.is_running(), "no timer for opening piece %d" % sizes.size())
-		assert_true(not game._timer_ring.is_shown(), "no ring for opening piece %d" % sizes.size())
-		await step_physics(_ticks(SHORT_TIMER_S * 2.0))
-		assert_eq(game.drop_timer_swaps, 0, "no swap while waiting on opening piece %d" % sizes.size())
-		assert_eq(game._held.size, sizes[sizes.size() - 1], "opening piece %d kept its size" % sizes.size())
-		_tap(game, game.layout.centre_x)
-		await step_physics(1)
-	assert_eq(sizes, [1, 1, 2], "the opening is plankton, plankton, shrimp")
-	await _wait_until(func() -> bool: return game._held != null)
-	var fourth_can_swap: bool = game.drop_timer.has_larger(game._held.size)
-	assert_eq(game.drop_timer.is_running(), fourth_can_swap, "the timer first runs on the fourth piece (unless it is a puffer)")
-	assert_eq(game._timer_ring.is_shown(), fourth_can_swap, "the ring first appears on the fourth piece")
-	await _shut_down(game)
-	return true
-
-
-func test_timer_swaps_to_a_larger_size_and_next_is_unchanged() -> bool:
-	# Acceptance 22, 23, 24, 30 and 31.
-	var game: Node2D = await _boot_game()
-	_shorten_timer(game)
-	_swaps_seen.clear()
-	GameEvents.drop_timer_swapped.connect(_record_swap)
-	await _past_opening(game, 1, 3)
-	var old: Piece = game._held
-	assert_eq(old.size, 1, "the fourth piece is a plankton")
-	assert_eq(game.queue.next(), 3, "Next is a crab")
-	assert_true(game.drop_timer.is_running(), "the timer runs")
-	assert_true(game._timer_ring.is_shown(), "the ring is shown")
-	assert_eq(game.drop_timer.fraction(), 1.0, "full when the piece appears")
-	var drops_before: int = game.drops
-	var largest_before: int = game.score.largest_size
-	game.sound.reset_counts()
-	await step_physics(_ticks(SHORT_TIMER_S * 0.5))
-	assert_true(absf(game.drop_timer.fraction() - 0.5) < 0.05, "half full at half time (%.2f)" % game.drop_timer.fraction())
-	assert_true(not game.drop_timer.is_warning(), "no warning yet")
-	assert_eq(old.visual.shake_offset(), 0.0, "no shake before the warning")
-	await step_physics(_ticks(SHORT_WARN_S * 0.5))
-	assert_true(game.drop_timer.is_warning(), "the warning is on in the last drop_timer_warn_s")
-	var shaken: bool = false
-	for _tick: int in 4:
-		await step_physics(1)
-		shaken = shaken or not is_zero_approx(old.visual.shake_offset())
-	assert_true(shaken, "the piece shakes in the warning")
-	assert_true(game.sound.count(SoundStub.CUE_TIMER_TICK) >= 1, "a timer_tick played in the warning")
-	var frames: int = await _wait_until(func() -> bool: return game.drop_timer_swaps == 1)
-	assert_eq(game.drop_timer_swaps, 1, "the piece was swapped after drop_timer_s (%d ticks)" % frames)
-	var piece: Piece = game._held
-	assert_not_null(piece, "a new piece waits")
-	assert_true(piece != old, "it is a different piece")
-	assert_true(piece.size > 1, "the swap gave a strictly larger size (%d)" % piece.size)
-	assert_true(piece.size <= 5, "and a droppable one")
-	assert_true(is_equal_approx(piece.position.x, game.layout.centre_x) and is_equal_approx(piece.position.y, game.layout.drop_y), "at the top centre")
-	assert_true(piece.is_held, "waiting, not dropped: the game never drops a piece")
-	assert_eq(game.queue.next(), 3, "Next is unchanged by the swap")
-	assert_eq(game._hud.preview_size(), 3, "the Next preview is unchanged")
-	assert_eq(game.drops, drops_before, "a swap is not a drop")
-	assert_eq(game.score.largest_size, largest_before, "the largest creature is unchanged")
-	assert_true(game._cooldown <= 0.0, "no cooldown started")
-	assert_eq(game.sound.count(SoundStub.CUE_DROP_SWAP), 1, "the drop_swap cue played once")
-	assert_eq(_swaps_seen, [Vector2i(1, piece.size)], "drop_timer_swapped carried the sizes")
-	assert_true(game.drop_timer.is_running() == game.drop_timer.has_larger(piece.size), "the timer restarted unless the new piece is a puffer")
-	if game.drop_timer.is_running():
-		assert_true(game.drop_timer.fraction() > 0.9, "the ring refilled")
-		assert_true(game._timer_ring.is_shown(), "the ring is shown around the new piece")
-	else:
-		assert_true(not game._timer_ring.is_shown(), "no ring for a puffer")
-	assert_true(piece.visual.is_popping(), "the swap pop is playing")
-	# A tap during the swap animation drops the new piece at full size.
-	_tap(game, game.layout.centre_x)
-	assert_eq(game._held, null, "the tap dropped the swapped piece")
-	assert_eq(piece.visual.scale, Vector2.ONE, "shown at full size")
-	assert_true(not piece.visual.is_popping(), "the pop was cancelled")
-	assert_eq(piece.visual.shake_offset(), 0.0, "no leftover shake")
-	assert_true(not game._timer_ring.is_shown(), "no leftover ring")
-	assert_eq(game.drops, drops_before + 1, "the tap was a drop")
-	GameEvents.drop_timer_swapped.disconnect(_record_swap)
-	await _shut_down(game)
-	return true
-
-
-func test_logged_game_carries_the_swap_count_and_drops_exclude_swaps() -> bool:
-	# Acceptance 31: the log line of a game with swaps has them in the
-	# drop_timer_swaps column, directly after drops, and drops stays the number
-	# of taps that dropped a piece (the three opening pieces here).
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOG_PATH))
-	var game: Node2D = await _boot_game()
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	_shorten_timer(game)
-	await _past_opening(game, 1, 1)
-	assert_eq(game.drops, 3, "the opening pieces were dropped")
-	var frames: int = await _wait_until(func() -> bool: return game.drop_timer_swaps == 1)
-	assert_eq(game.drop_timer_swaps, 1, "one swap happened (%d ticks)" % frames)
-	assert_eq(game.drops, 3, "the swap is not a drop")
-	# Restart logs the running game as quit.
-	game.restart()
-	var lines: PackedStringArray = (game.playtest_log as PlaytestLog).read_lines()
-	assert_eq(lines.size(), 2, "the header and one game line")
-	if lines.size() == 2:
-		assert_eq(lines[0].split(",")[8], "drop_timer_swaps", "the column after drops is drop_timer_swaps")
-		var fields: PackedStringArray = lines[1].split(",")
-		assert_eq(fields.size(), PlaytestLog.COLUMNS.size(), "twelve fields")
-		assert_eq(fields[7], "3", "drops excludes the swap")
-		assert_eq(fields[8], "1", "drop_timer_swaps equals the number of swaps in the game")
-		assert_eq(fields[11], PlaytestLog.END_QUIT, "logged as quit")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOG_PATH))
-	await _shut_down(game)
-	return true
-
-
-func test_puffer_never_swaps_and_shows_no_ring_warning_or_tick() -> bool:
-	# Acceptance 33.
-	var game: Node2D = await _boot_game()
-	_shorten_timer(game)
-	await _past_opening(game, 5, 2)
-	var puffer: Piece = game._held
-	assert_eq(puffer.size, 5, "the fourth piece is a puffer")
-	assert_true(not game.drop_timer.is_running(), "no timer for a puffer")
-	assert_true(not game._timer_ring.is_shown(), "no ring for a puffer")
-	game.sound.reset_counts()
-	await step_physics(_ticks(SHORT_TIMER_S * 3.0))
-	assert_eq(game._held, puffer, "the puffer is never replaced")
-	assert_eq(game.drop_timer_swaps, 0, "no swap counted")
-	assert_eq(game.sound.count(SoundStub.CUE_DROP_SWAP), 0, "no drop_swap cue")
-	assert_eq(game.sound.count(SoundStub.CUE_TIMER_TICK), 0, "no timer_tick")
-	assert_eq(puffer.visual.shake_offset(), 0.0, "no warning shake")
-	assert_true(not game._timer_ring.is_shown(), "still no ring")
-	_tap(game, game.layout.centre_x)
-	assert_eq(game._held, null, "a tap drops the puffer as usual")
-	assert_eq(game.drops, 4, "four drops")
-	await _shut_down(game)
-	return true
-
-
-func test_pause_freezes_the_timer_and_resume_continues() -> bool:
-	# Acceptance 27 (Pause; Settings from Pause and the app background also pause the tree).
-	var game: Node2D = await _boot_game()
-	await _past_opening(game, 2, 1)
-	assert_true(game.drop_timer.is_running(), "the timer runs on the fourth piece")
-	var total: float = game.balance.get_float("drop_timer_s")
-	await step_physics(_ticks(total - 2.0))
-	var left: float = game.drop_timer.remaining
-	assert_true(absf(left - 2.0) < 0.05, "about 2.0 s remain (%.3f)" % left)
-	GameEvents.request_pause()
-	assert_true(tree().paused, "paused")
-	await step_physics(_ticks(10.0))
-	assert_eq(game.drop_timer.remaining, left, "the timer did not move in 10 s of Pause")
-	assert_eq(game.drop_timer_swaps, 0, "no swap in Pause")
-	assert_true(game._timer_ring.is_shown(), "the ring stays on screen, frozen")
-	GameEvents.request_resume()
-	await step_physics(1)
-	assert_true(game.drop_timer.remaining < left, "the timer continues after Resume")
-	assert_true(game.drop_timer.remaining > left - 0.05, "from the remaining time, not refilled")
-	# The blue whale celebration freezes it the same way.
-	left = game.drop_timer.remaining
-	game.state = game.State.CELEBRATING
-	await step_physics(_ticks(3.0))
-	assert_eq(game.drop_timer.remaining, left, "frozen during the celebration")
-	game.state = game.State.PLAYING
-	# Restart resets everything: the first piece has no timer and no swaps.
-	game.restart()
-	await step_physics(1)
-	assert_eq(game.drop_timer_swaps, 0, "swaps reset")
-	assert_true(not game.drop_timer.is_running(), "the first piece of a new game has no timer")
-	assert_true(not game._timer_ring.is_shown(), "no ring on the first piece")
-	await _shut_down(game)
-	return true
-
-
-func test_tap_in_the_frame_of_expiry_drops_and_never_swaps() -> bool:
-	# Acceptance 29.
-	var game: Node2D = await _boot_game()
-	_shorten_timer(game)
-	await _past_opening(game, 1, 1)
-	var piece: Piece = game._held
-	await _wait_until(func() -> bool: return game.drop_timer.remaining <= 1.0 / float(Engine.physics_ticks_per_second))
-	assert_true(game.drop_timer.remaining > 0.0, "a sliver of time is left")
-	_tap(game, game.layout.centre_x)
-	await step_physics(2)
-	assert_eq(game.drop_timer_swaps, 0, "the tap wins: no swap")
-	assert_true(not piece.is_held, "the old piece dropped")
-	assert_eq(game.drops, 4, "four drops")
-	await _shut_down(game)
-	return true
-
-
-func test_game_over_stops_the_timer_and_hides_the_ring() -> bool:
-	var game: Node2D = await _boot_game()
-	await _past_opening(game, 1, 1)
-	assert_true(game._timer_ring.is_shown(), "ring shown before the loss")
-	game._start_game_over()
-	assert_true(not game.drop_timer.is_running(), "the timer stops in the sink")
-	assert_true(not game._timer_ring.is_shown(), "the ring is hidden in the sink")
-	game.pointer_pressed(Vector2(game.layout.centre_x, game.layout.drop_y))
-	assert_eq(game.drops, 3, "a touch in the sink drops nothing")
-	game.pointer_released()
-	await step_physics(_ticks(game.balance.get_float("game_over_sink_time")) + 4)
-	assert_eq(game.state, game.State.GAME_OVER, "game over")
-	assert_eq(game.drop_timer_swaps, 0, "no swap after the loss")
-	await _shut_down(game)
-	return true
-
-
-func test_timer_disabled_in_the_file_removes_ring_warning_and_swap() -> bool:
-	# Acceptance 32.
-	var game: Node2D = await _boot_game()
-	_shorten_timer(game)
-	game.balance.values["drop_timer_enabled"] = false
-	await _past_opening(game, 1, 1)
-	assert_true(not game.drop_timer.is_running(), "no timer when disabled")
-	assert_true(not game._timer_ring.is_shown(), "no ring when disabled")
-	game.sound.reset_counts()
-	await step_physics(_ticks(SHORT_TIMER_S * 2.0))
-	assert_eq(game.drop_timer_swaps, 0, "no swap when disabled")
-	assert_eq(game.sound.count(SoundStub.CUE_TIMER_TICK), 0, "no warning tick when disabled")
-	await _shut_down(game)
-	return true
-
-
 # --- Ring view ---------------------------------------------------------------
 
 func test_ring_geometry_follows_the_style_sheet() -> bool:
@@ -615,7 +389,7 @@ func test_ring_geometry_follows_the_style_sheet() -> bool:
 	# 8 px gap, puffer 16 px with 12 px; the pulse grows the width by a quarter.
 	var balance: Balance = Balance.load_default()
 	var ring: DropTimerRing = DropTimerRing.new()
-	ring.setup(DropTimer.new(balance, 1), balance, PoolLayout.new(balance, Vector2(1080, 1920)))
+	ring.setup(DropTimer.new(balance), balance, PoolLayout.new(balance, Vector2(1080, 1920)))
 	assert_true(is_equal_approx(ring.width_for(balance.radius_units(1)), float(UiTokens.RING_WIDTH_MIN)), "plankton ring width")
 	assert_true(is_equal_approx(ring.gap_for(balance.radius_units(1)), float(UiTokens.RING_GAP_MIN)), "plankton gap")
 	assert_true(is_equal_approx(ring.width_for(balance.radius_units(5)), float(UiTokens.RING_WIDTH_MAX)), "puffer ring width")

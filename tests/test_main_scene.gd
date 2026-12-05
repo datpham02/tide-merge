@@ -5,6 +5,8 @@ extends TestCase
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
+const LOG_PATH: String = "user://test_main_scene_log.csv"
+const BEST_PATH: String = "user://test_main_scene_best.cfg"
 
 
 func test_sanity() -> bool:
@@ -50,6 +52,10 @@ func test_main_scene_hides_the_placeholder_hud_in_code() -> bool:
 	await tree().process_frame
 	var root: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree().root.add_child(root)
+	# The playtest log and the best score go to test files (SOU-144).
+	var game_node: Node2D = root.get_node("Game") as Node2D
+	game_node.playtest_log = PlaytestLog.new(LOG_PATH)
+	game_node.score.path = BEST_PATH
 	var placeholder: CanvasLayer = root.get_node("Game/HUD") as CanvasLayer
 	assert_true(not placeholder.visible, "main.gd hides the placeholder HUD")
 	for path: String in ["Game/HUD/PauseButton", "Game/HUD/InfoLabel", "Game/HUD/ScoreLabel", "Game/HUD/BestLabel", "Game/HUD/NextLabel"]:

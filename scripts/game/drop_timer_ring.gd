@@ -4,8 +4,8 @@ extends Node2D
 ## `docs/art/style-sheet.md` section 17.2). A view only: it reads the
 ## `DropTimer` the game owns and never changes it. Drawn in the world above
 ## the pieces and below the HUD layer; it never catches a touch. Hidden while
-## no piece waits, for the opening pieces, for a puffer and when the timer is
-## off, because then the timer is not running. Every colour and size comes
+## no piece waits, for the opening pieces, for a special and when the timer is
+## off (the shipped data), because then the timer is not running. Every colour and size comes
 ## from `UiTokens`; the warning threshold comes from the timer (the design
 ## file), never from here. Nothing here advances while the tree is paused.
 ## The ring is moved in `_process`, so it opts out of physics interpolation:
@@ -26,8 +26,11 @@ var _piece: Piece = null
 var _px_scale: float = 1.0
 var _radius_min_units: float = 0.0
 var _radius_max_units: float = 0.0
-## Seconds of the white flash left after a swap (frozen with the tree).
+## Seconds of the white flash left after an auto-drop (frozen with the tree),
+## and the bubble size it is drawn around (the dropped piece's).
 var _flash_left: float = 0.0
+var _flash_radius_px: float = 0.0
+var _flash_radius_units: float = 0.0
 
 
 func _ready() -> void:
@@ -58,9 +61,16 @@ func detach() -> void:
 	queue_redraw()
 
 
-## The ring flashes white for `RING_WARNING_FADE` seconds (on a swap).
-func flash() -> void:
+## The auto-drop (m1-design.md section 11): the full ring flashes white for
+## `RING_WARNING_FADE` (0.1 s) where `piece` waited, then is hidden. Called
+## with the piece still at the top centre, before it falls; the ring stops
+## following any piece.
+func flash_and_hide(piece: Piece) -> void:
+	_piece = null
 	_flash_left = UiTokens.RING_WARNING_FADE
+	_flash_radius_px = piece.radius_px
+	_flash_radius_units = piece.radius_units
+	global_position = piece.global_position
 	queue_redraw()
 
 
@@ -68,9 +78,15 @@ func is_shown() -> bool:
 	return _piece != null and is_instance_valid(_piece) and _timer != null and _timer.is_running()
 
 
+## True while the white flash of an auto-drop is on screen.
+func is_flashing() -> bool:
+	return _flash_left > 0.0
+
+
 func _process(delta: float) -> void:
 	if _flash_left > 0.0:
 		_flash_left = maxf(0.0, _flash_left - delta)
+		queue_redraw()
 	if is_shown():
 		# Global to global: `to_local` would be relative to the ring's own
 		# transform and made it alternate between the origin and the piece.
@@ -106,6 +122,8 @@ static func pulse_at(elapsed: float) -> float:
 
 func _draw() -> void:
 	if not is_shown():
+		if is_flashing():
+			_draw_flash()
 		return
 	var outline: float = float(UiTokens.RING_OUTLINE) * _px_scale
 	var base_width: float = width_for(_piece.radius_units)
@@ -118,8 +136,6 @@ func _draw() -> void:
 		width = base_width * pulse_at(elapsed)
 		var fade: float = 1.0 if UiTokens.RING_WARNING_FADE <= 0.0 else clampf(elapsed / UiTokens.RING_WARNING_FADE, 0.0, 1.0)
 		fill_colour = UiTokens.RING_NORMAL.lerp(UiTokens.RING_WARNING, fade)
-	if _flash_left > 0.0:
-		fill_colour = UiTokens.WHITE
 	# The inner edge stays fixed: the centre-line radius grows with the width.
 	var centre_radius: float = _piece.radius_px + gap + width * 0.5
 	var track_width: float = width + 2.0 * outline
@@ -139,3 +155,12 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, centre_radius, start_angle, end_angle, points, fill_colour, width, true)
 	draw_circle(start_cap, width * 0.5, fill_colour)
 	draw_circle(end_cap, width * 0.5, fill_colour)
+
+
+## The full ring in white, at the size it had around the dropped piece.
+func _draw_flash() -> void:
+	var outline: float = float(UiTokens.RING_OUTLINE) * _px_scale
+	var width: float = width_for(_flash_radius_units)
+	var centre_radius: float = _flash_radius_px + gap_for(_flash_radius_units) + width * 0.5
+	draw_arc(Vector2.ZERO, centre_radius, 0.0, TAU, FULL_CIRCLE_POINTS, UiTokens.RING_OUTLINE_COLOR, width + 2.0 * outline, true)
+	draw_arc(Vector2.ZERO, centre_radius, 0.0, TAU, FULL_CIRCLE_POINTS, UiTokens.WHITE, width, true)

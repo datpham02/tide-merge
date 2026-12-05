@@ -47,9 +47,11 @@
     "opening_sequence": [1, 1, 2],
     "queue_depth": 2,
     "drop_snap_visual_s": 0,
-    "drop_timer_enabled": true,
+    "drop_timer_enabled": false,
     "drop_timer_s": 5.0,
-    "drop_timer_warn_s": 1.5
+    "drop_timer_warn_s": 1.5,
+    "auto_drop_tap_guard_s": 0.3,
+    "auto_drop_resume_min_s": 1.0
   },
 
   "loss": {

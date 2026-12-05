@@ -5,20 +5,34 @@ extends RefCounted
 ## `export_log()` ("Export log"): on Android it hands the file to the system
 ## share sheet, on desktop it opens the folder that holds the file.
 ##
-## `drop_timer_swaps` (revision 3, written directly after `drops`) counts the
-## drop timer's swaps in the game; a swap is not a drop and is not in `drops`.
-## A log file written before revision 3 has one column fewer; old files are
-## not read back, and a new file gets the new header.
+## `auto_drops` (revision 6, written directly after `drops`, where revision 3
+## had `drop_timer_swaps`) counts the drop timer's auto-drops in the game. An
+## auto-drop is a drop, so `drops` includes them. It is 0 in every game with
+## the timer off (the normal game). A file written before revision 6 has
+## another meaning in that column; old files are not read back, and a new
+## file gets the new header.
+##
+## Test isolation (SOU-144): under the headless test runner the player's real
+## file is never written or read. A log whose path is DEFAULT_PATH then uses
+## TEST_RUN_PATH instead (`resolved_path()`), so a test that forgets to give
+## its own path cannot touch the player's file; tests give their own path.
 
 const DEFAULT_PATH: String = "user://playtest_log.csv"
+## Stands in for DEFAULT_PATH while the test runner runs.
+const TEST_RUN_PATH: String = "user://test_run_default_playtest_log.csv"
+## The headless test runner (`AGENTS.md`); its SceneTree script is the main loop.
+const TEST_RUNNER_SCRIPT: String = "res://tests/run_tests.gd"
 const END_LOSS: String = "loss"
 const END_QUIT: String = "quit"
 
 const COLUMNS: PackedStringArray = [
 	"date_time", "variant", "tilt_control", "duration_s", "score",
-	"largest_creature", "merges", "drops", "drop_timer_swaps", "tilt_seconds",
+	"largest_creature", "merges", "drops", "auto_drops", "tilt_seconds",
 	"blue_whale_clears", "ended",
 ]
+
+## Writes the test runner redirected away from a player file (for the proof test).
+static var redirected_writes: int = 0
 
 var path: String = DEFAULT_PATH
 
@@ -27,15 +41,31 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 	path = file_path
 
 
+## True when the main loop is the headless test runner.
+static func is_test_run() -> bool:
+	var loop: MainLoop = Engine.get_main_loop()
+	if loop == null:
+		return false
+	var script: Script = loop.get_script() as Script
+	return script != null and script.resource_path == TEST_RUNNER_SCRIPT
+
+
+## The file actually used: `path`, except DEFAULT_PATH under the test runner.
+func resolved_path() -> String:
+	if path == DEFAULT_PATH and is_test_run():
+		return TEST_RUN_PATH
+	return path
+
+
 ## Appends one game. `largest_creature` is the creature id (e.g. "shark").
 func append_game(
 	date_time: String, variant: String, tilt_control: String, duration_s: float,
-	score: int, largest_creature: String, merges: int, drops: int, drop_timer_swaps: int,
+	score: int, largest_creature: String, merges: int, drops: int, auto_drops: int,
 	tilt_seconds: float, blue_whale_clears: int, ended: String
 ) -> Error:
 	var fields: PackedStringArray = [
 		date_time, variant, tilt_control, "%.1f" % duration_s, str(score),
-		largest_creature, str(merges), str(drops), str(drop_timer_swaps),
+		largest_creature, str(merges), str(drops), str(auto_drops),
 		"%.1f" % tilt_seconds, str(blue_whale_clears), ended,
 	]
 	return append_fields(fields)
@@ -45,10 +75,13 @@ func append_fields(fields: PackedStringArray) -> Error:
 	if fields.size() != COLUMNS.size():
 		push_error("PlaytestLog: %d fields, expected %d" % [fields.size(), COLUMNS.size()])
 		return ERR_INVALID_PARAMETER
-	var is_new: bool = not FileAccess.file_exists(path)
-	var file: FileAccess = FileAccess.open(path, FileAccess.READ_WRITE if not is_new else FileAccess.WRITE)
+	var file_path: String = resolved_path()
+	if file_path != path:
+		redirected_writes += 1
+	var is_new: bool = not FileAccess.file_exists(file_path)
+	var file: FileAccess = FileAccess.open(file_path, FileAccess.READ_WRITE if not is_new else FileAccess.WRITE)
 	if file == null:
-		push_error("PlaytestLog: cannot open %s (%s)" % [path, error_string(FileAccess.get_open_error())])
+		push_error("PlaytestLog: cannot open %s (%s)" % [file_path, error_string(FileAccess.get_open_error())])
 		return FileAccess.get_open_error()
 	if is_new:
 		file.store_csv_line(COLUMNS)
@@ -61,9 +94,10 @@ func append_fields(fields: PackedStringArray) -> Error:
 
 ## Reads every line (header included); empty when the file does not exist.
 func read_lines() -> PackedStringArray:
-	if not FileAccess.file_exists(path):
+	var file_path: String = resolved_path()
+	if not FileAccess.file_exists(file_path):
 		return []
-	var text: String = FileAccess.get_file_as_string(path)
+	var text: String = FileAccess.get_file_as_string(file_path)
 	var lines: PackedStringArray = text.split("\n", false)
 	return lines
 
@@ -71,9 +105,10 @@ func read_lines() -> PackedStringArray:
 ## "Export log": share on Android, reveal in the file manager on desktop.
 ## Returns false when there is nothing to export or the platform cannot.
 func export_log() -> bool:
-	if not FileAccess.file_exists(path):
+	var file_path: String = resolved_path()
+	if not FileAccess.file_exists(file_path):
 		return false
-	var global_path: String = ProjectSettings.globalize_path(path)
+	var global_path: String = ProjectSettings.globalize_path(file_path)
 	if OS.get_name() == "Android":
 		# Godot has no built-in share sheet; opening the file with the
 		# system viewer is the M1 fallback. A share plugin is an Android

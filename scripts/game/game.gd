@@ -62,8 +62,9 @@ var power_ups: PowerUps
 var state: State = State.MENU
 var merges: int = 0
 var drops: int = 0
-## Drop timer swaps this game (section 4: a swap is not a drop).
-var drop_timer_swaps: int = 0
+## Drop timer auto-drops this game (section 4, revision 6). An auto-drop is a
+## drop, so it is in `drops` too. Always 0 with the timer off.
+var auto_drops: int = 0
 var whale_clears: int = 0
 var tilt_seconds: float = 0.0
 var play_time: float = 0.0
@@ -79,6 +80,12 @@ var _spawned: int = 0
 ## piece appears and drops at `_queued_drop_x` in the same frame.
 var _drop_queued: bool = false
 var _queued_drop_x: float = 0.0
+## Play time of the last auto-drop; a touch-down within
+## `auto_drop_tap_guard_s` after it drops nothing and is not kept.
+var _auto_drop_time: float = -INF
+## The running mode's or level's drop timer override (section 4.1); empty for
+## the normal game. Restart and Play again keep it; `prepare_game` sets it.
+var _drop_timer_overrides: Dictionary = {}
 ## Pointer ids (touch index or MOUSE_POINTER) that are down and count for the
 ## one-finger rule. A finger that began on a control (Pause, a tilt button, an
 ## overlay button) is consumed by that control and never reaches this list.
@@ -240,9 +247,10 @@ func relayout(viewport_size: Vector2) -> void:
 
 # --- Game flow ---------------------------------------------------------------
 
-## A full fresh game that starts at once (standalone scene, Restart, Play again).
+## A full fresh game that starts at once (standalone scene, Restart, Play
+## again). Restart keeps the running mode's drop timer override.
 func _start_game() -> void:
-	prepare_game()
+	prepare_game(_drop_timer_overrides)
 	begin_play()
 
 
@@ -251,7 +259,20 @@ func _start_game() -> void:
 ## tide at its start, the settings as they are now. The flow owner calls this
 ## when Play is pressed and `begin_play()` when the 0.2 s transition ends; in
 ## between the state is STARTING and touches drop nothing.
-func prepare_game() -> void:
+##
+## `drop_timer_overrides` is the one place a mode or level turns the drop
+## timer on (m1-design.md section 4.1): `{"drop_timer_enabled": true}` and
+## optionally `"drop_timer_s": 4.0`. Empty (the default, the normal game)
+## uses `data/balance.json`, where the timer is off, so a normal game never
+## inherits a level's timer. A rejected override (unknown key, or a
+## `drop_timer_s` not above `drop_timer_warn_s` and `auto_drop_resume_min_s`)
+## is reported and the game runs with the data file's values.
+func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
+	var problem: String = drop_timer.set_overrides(drop_timer_overrides)
+	if not problem.is_empty():
+		push_error("Game: drop timer override rejected: %s" % problem)
+		drop_timer.set_overrides({})
+	_drop_timer_overrides = drop_timer.get_overrides()
 	_game_id += 1
 	get_tree().paused = false
 	sound.stop_game_effects()
@@ -280,12 +301,13 @@ func prepare_game() -> void:
 	tide_time = 0.0
 	merges = 0
 	drops = 0
-	drop_timer_swaps = 0
+	auto_drops = 0
 	whale_clears = 0
 	tilt_seconds = 0.0
 	_cooldown = 0.0
 	_spawned = 0
 	_drop_queued = false
+	_auto_drop_time = -INF
 	_counted_fingers.clear()
 	_queued_drop_x = layout.centre_x
 	_stamina = balance.get_float("tilt_stamina_s")
@@ -419,6 +441,10 @@ func _set_paused(paused: bool) -> void:
 	_sync_power_ups(PowerUps.CancelReason.PAUSE)
 	if not paused and _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
 		_calibrate()
+	# Resume (also after the background or Settings from Pause): the waiting
+	# piece gets at least `auto_drop_resume_min_s` (section 4).
+	if not paused:
+		drop_timer.resume()
 	GameEvents.pause_state_changed.emit(paused)
 
 
@@ -446,15 +472,20 @@ func _physics_process(delta: float) -> void:
 		_update_wave_sweep(delta)
 		_update_tilt(delta)
 		_update_tide(delta)
-		# The timer steps before the cooldown, so a piece that appears in this
-		# tick starts its timer at full and loses nothing in the same tick.
-		_update_drop_timer(delta)
-		_update_cooldown(delta)
 		_scan_resting_contacts()
 		# After the normal merges, so a normal merge claimed in this step wins
 		# over a Pearl (5.3 rule 5).
 		_update_specials(delta)
+		# Section 4 frame order: taps and power-up use (input, before this
+		# step), then the loss check, then the drop timer. A loss in this tick
+		# ends the game and no auto-drop follows.
 		_update_loss(delta)
+		if state != State.PLAYING:
+			return
+		# The timer steps before the cooldown, so a piece that appears in this
+		# tick starts its timer at full and loses nothing in the same tick.
+		_update_drop_timer(delta)
+		_update_cooldown(delta)
 	elif state == State.CELEBRATING:
 		play_time += delta
 		_set_lateral(0.0)
@@ -536,10 +567,12 @@ func _update_cooldown(delta: float) -> void:
 
 ## The drop timer counts only here: in play, with a waiting piece. Pause,
 ## Settings, the app background, the celebration and the sink never reach
-## this, so the timer freezes and continues from the remaining time. A Wave
-## sweep locks drops, so it freezes the timer too.
+## this, so the timer freezes and continues from the remaining time (at
+## least `auto_drop_resume_min_s`, see `DropTimer.resume`). A Wave sweep and
+## an armed power-up do not touch it (section 4, "Other states"). With the
+## timer off (the shipped data) it never runs, so nothing happens here.
 func _update_drop_timer(delta: float) -> void:
-	if _held == null or not drop_timer.is_running() or _sweeping:
+	if _held == null or not drop_timer.is_running():
 		return
 	var ticks: int = drop_timer.step(delta)
 	for _tick: int in ticks:
@@ -549,7 +582,7 @@ func _update_drop_timer(delta: float) -> void:
 		var hz: float = balance.get_float("drop_timer_shake_hz")
 		_held.visual.set_shake(amplitude * sin(TAU * hz * drop_timer.warning_elapsed()))
 	if drop_timer.is_expired():
-		_swap_held()
+		_auto_drop_held()
 
 
 func _update_loss(delta: float) -> void:
@@ -684,34 +717,23 @@ func _on_dropped_landed(_piece: Piece) -> void:
 	_cooldown = 0.0
 
 
-## The drop timer ran out (section 4, "What happens at zero"): the waiting
-## piece is replaced by a strictly larger size at the same place, Next is
-## untouched, the timer restarts. Not a drop: no cooldown, no `drops`, no
-## largest-creature update. A puffer never reaches this (no timer runs for it).
-func _swap_held() -> void:
+## The drop timer ran out (section 4, "What happens at zero", revision 6):
+## the game drops the waiting piece at the pool centre (`pool_width` / 2,
+## through the same wall clamp as a tap). It is a normal drop in every way:
+## `_drop_held` gives it the cooldown, `drops`, the largest-creature update,
+## `drop_exempt_time`, the `drop` cue and the 15 ms drop haptic. On top: the
+## ring flashes white for 0.1 s and hides, `auto_drops` rises, and the tap
+## guard starts. The piece is never changed.
+func _auto_drop_held() -> void:
 	if _held == null or state != State.PLAYING:
 		return
-	var old: Piece = _held
-	var new_size: int = drop_timer.draw_swap(old.size)
-	if new_size <= 0:
-		_start_drop_timer(old.size, true)
+	var piece: Piece = _held
+	_drop_held(layout.units_to_x(balance.get_float("pool_width") * 0.5))
+	if _held != null:
 		return
-	var old_size: int = old.size
-	_held = null
-	old.visual.set_shake(0.0)
-	old.visual.finish_pop()
-	_effects.shrink_ghost(old.visual, old.position, balance.get_float("merge_shrink_time"))
-	_pieces.remove_child(old)
-	old.queue_free()
-	var piece: Piece = _place_held(new_size)
-	piece.visual.play_pop()
-	_effects.swap_burst(piece.position, piece.radius_px)
-	sound.play(SoundStub.CUE_DROP_SWAP)
-	_haptic(balance.get_int("haptic_swap_ms"))
-	drop_timer_swaps += 1
-	_start_drop_timer(new_size, true)
-	_timer_ring.flash()
-	GameEvents.drop_timer_swapped.emit(old_size, new_size)
+	_timer_ring.flash_and_hide(piece)
+	auto_drops += 1
+	_auto_drop_time = play_time
 
 
 ## A piece born in the pool (a merge): placed at `at`, so the interpolation is
@@ -1079,6 +1101,8 @@ func _start_whale_clear() -> void:
 	_limit_line.set_warning(false)
 	GameEvents.warning_changed.emit(false)
 	state = State.PLAYING
+	# Play resumes: the waiting piece gets at least `auto_drop_resume_min_s`.
+	drop_timer.resume()
 	wave.set_frozen(false)
 	_sync_power_ups()
 
@@ -1105,8 +1129,8 @@ func _pop_piece(piece: Piece, shrink: float) -> void:
 ## and only with a full meter. The wave runs left to right across the pool
 ## over `wave_sweep_s`; every plankton and shrimp (`wave_clears_sizes`) pops
 ## as the front passes its centre, for `wave_score_per_piece` each; then the
-## meter resets. Drops are locked and the drop timer frozen meanwhile; the
-## physics, the cooldown and the loss rule run as usual.
+## meter resets. Drops are locked meanwhile; the physics, the cooldown, the
+## loss rule and the drop timer (when on, with its auto-drop) run as usual.
 func request_wave() -> void:
 	if state != State.PLAYING or _sweeping or get_tree().paused:
 		return
@@ -1388,7 +1412,7 @@ func _log_game(ended: String) -> void:
 	var tilt_mode: String = _tilt_control if _tilt_enabled else "off"
 	playtest_log.append_game(
 		Time.get_datetime_string_from_system(), settings.variant, tilt_mode, play_time,
-		score.score, largest, merges, drops, drop_timer_swaps, tilt_seconds, whale_clears, ended)
+		score.score, largest, merges, drops, auto_drops, tilt_seconds, whale_clears, ended)
 
 
 ## "Export log" (Settings, M1 developer section).
@@ -1445,7 +1469,9 @@ func _input(event: InputEvent) -> void:
 ##   Game Over nothing happens, now or on resume.
 ## - The HUD band above the playfield never drops; beside the pool or below
 ##   the floor does, with the x clamped.
-## - During the cooldown the tap is kept and the latest x wins.
+## - During the cooldown the tap is kept and the latest x wins, except in the
+##   `auto_drop_tap_guard_s` after an auto-drop: then it drops nothing and is
+##   not kept (section 4). A tap drop never starts the guard.
 ## - With a power-up armed the tap picks a target or cancels, and never drops
 ##   (m2-design.md 3.3); this works during a sweep too.
 func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
@@ -1464,12 +1490,19 @@ func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
 		return
 	if not in_play_area(screen_position):
 		return
+	if in_auto_drop_guard():
+		return
 	var x: float = _to_world(screen_position).x
 	if _held != null:
 		_drop_held(x)
 	elif balance.get_bool("drop_buffer_release"):
 		_drop_queued = true
 		_queued_drop_x = x
+
+
+## True within `auto_drop_tap_guard_s` of play time after an auto-drop.
+func in_auto_drop_guard() -> bool:
+	return play_time - _auto_drop_time < drop_timer.tap_guard_s
 
 
 ## The finger `pointer_id` lifted. Nothing drops on a lift.
