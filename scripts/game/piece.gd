@@ -39,7 +39,7 @@ var buoy_side: Vector2 = Vector2.UP
 ## A special that is going away (a Buoy letting go or popping, a Jellyfish
 ## dissolving): no more contacts, no loss count, removed when its fade ends.
 var is_fading: bool = false
-## A Jellyfish that stuck (5.4): a static body where it touched first.
+## A Jellyfish that stuck (5.4): a fixed body where it touched first.
 var is_stuck: bool = false
 ## Play time a stuck Jellyfish has lived (5.4: it dissolves at 12 s).
 var stuck_age: float = 0.0
@@ -246,15 +246,21 @@ func release_lift(game_time: float) -> void:
 	angular_velocity = 0.0
 
 
-## A Jellyfish's first contact (5.4 rule 1): it becomes a static body where it
+## A Jellyfish's first contact (5.4 rule 1): it becomes a fixed body where it
 ## is. Pieces still collide with it; nothing (gravity, the Tilt force, a push)
 ## moves it.
+##
+## Frozen as KINEMATIC, not STATIC: a body frozen STATIC on the tick it is
+## still bouncing off its first contact makes Godot Physics 2D register a
+## piece resting on it only one tick in three, so that piece falls and is
+## caught in a 3-tick loop (1.4 px, never asleep): the jitter the Board saw.
+## A kinematic freeze holds it just as still and lets resting pieces settle.
 func stick() -> void:
 	is_stuck = true
 	stuck_age = 0.0
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
-	freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
+	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	freeze = true
 
 

@@ -255,6 +255,12 @@ func warning_scale() -> float:
 	return _squash.scale.x
 
 
+## The picture's squash scale: the landing squash, the stick wobble and the
+## warning pulse all scale it (Vector2.ONE at rest; for tests).
+func squash_scale() -> Vector2:
+	return _squash.scale
+
+
 ## Fades the whole picture out over `seconds` (a Buoy that lets go, a Jellyfish
 ## that dissolves) and returns the tween so the caller can chain the removal.
 func play_fade(seconds: float) -> Tween:

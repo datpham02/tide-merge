@@ -578,6 +578,68 @@ func test_jellyfish_sticks_on_a_piece_in_every_variant() -> bool:
 	return true
 
 
+## Watches `piece` for one second: its largest sideways and vertical drift
+## (px), its squash scale range, and the land and contact events it reports.
+func _watch_rest(piece: Piece) -> Dictionary:
+	var events: Dictionary = {"landed": 0, "touched": 0}
+	var on_landed: Callable = func(_piece: Piece) -> void: events["landed"] += 1
+	var on_touched: Callable = func(_piece: Piece, _other: Node) -> void: events["touched"] += 1
+	piece.landed.connect(on_landed)
+	piece.touched.connect(on_touched)
+	var start: Vector2 = piece.position
+	var drift: Vector2 = Vector2.ZERO
+	var squash_min: float = 1.0
+	var squash_max: float = 1.0
+	for _tick: int in _ticks(1.0):
+		await step_physics(1)
+		drift.x = maxf(drift.x, absf(piece.position.x - start.x))
+		drift.y = maxf(drift.y, absf(piece.position.y - start.y))
+		var squash: Vector2 = piece.visual.squash_scale()
+		squash_min = minf(squash_min, minf(squash.x, squash.y))
+		squash_max = maxf(squash_max, maxf(squash.x, squash.y))
+	piece.landed.disconnect(on_landed)
+	piece.touched.disconnect(on_touched)
+	return {"drift": drift, "squash_min": squash_min, "squash_max": squash_max,
+		"landed": events["landed"], "touched": events["touched"]}
+
+
+func _assert_still(rest: Dictionary, phase: String) -> void:
+	var drift: Vector2 = rest["drift"]
+	assert_true(drift.x < 0.5, "%s: sideways drift %.3f px is under 0.5 px over 1 s" % [phase, drift.x])
+	assert_true(drift.y < 0.5, "%s: vertical drift %.3f px is under 0.5 px over 1 s" % [phase, drift.y])
+	assert_true(is_equal_approx(rest["squash_min"], 1.0) and is_equal_approx(rest["squash_max"], 1.0),
+		"%s: no repeated squash (scale %.3f to %.3f)" % [phase, rest["squash_min"], rest["squash_max"]])
+	assert_eq(rest["landed"], 0, "%s: no repeated land event" % phase)
+	assert_eq(rest["touched"], 0, "%s: no contact lost and found again" % phase)
+
+
+func test_a_piece_resting_on_a_jellyfish_is_still() -> bool:
+	# Board 2026-12-05: a piece on the Jellyfish jittered (it was frozen STATIC
+	# on the tick it bounced off the floor; see Piece.stick). It must rest as
+	# still as on the floor, before and during the warning.
+	var game: Node2D = await _boot_game()
+	var layout: PoolLayout = game.layout
+	var jelly: Piece = _at_height(game, SpecialPieces.JELLYFISH, layout.centre_x, 40.0)
+	await _wait_until(func() -> bool: return jelly.is_stuck)
+	assert_true(jelly.is_stuck, "the Jellyfish stuck where it landed")
+	var jelly_at: Vector2 = jelly.position
+	var plankton: Piece = _above(game, 1, jelly)
+	await step_physics(_ticks(1.0))
+	assert_true(plankton.position.y < jelly.position.y, "the plankton rests on top of the Jellyfish")
+	var lifetime: float = game.balance.get_float("jellyfish_lifetime_s")
+	var warn: float = game.balance.get_float("jellyfish_warn_s")
+	assert_true(jelly.stuck_age < lifetime - warn - 1.0, "the first watch is before the warning")
+	_assert_still(await _watch_rest(plankton), "before the warning")
+	jelly.stuck_age = lifetime - warn + 0.1
+	await step_physics(1)
+	assert_true(jelly.visual.warning_scale() > 1.0, "the warning pulse runs")
+	_assert_still(await _watch_rest(plankton), "during the warning")
+	assert_true(jelly.stuck_age < lifetime and not jelly.is_fading, "the second watch ends before the dissolve")
+	assert_true(jelly.position.is_equal_approx(jelly_at), "the Jellyfish itself never moved")
+	await _shut_down(game)
+	return true
+
+
 # --- 5.5 and the other rules ---------------------------------------------------
 
 func test_the_wave_sweep_never_touches_specials_or_lifted_pieces() -> bool:
