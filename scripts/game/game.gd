@@ -17,6 +17,13 @@ enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER }
 const WALL_THICKNESS: float = 200.0
 ## Pointer id of the desktop mouse in the finger count (touches use their index).
 const MOUSE_POINTER: int = -1
+## The Wave sweep's look (section 9, M2): a band of water this many pool units
+## wide trails the wave front, with a bright foam line at the front; it fades
+## out over WAVE_FADE_S once the front reaches the right wall. Cosmetic only.
+const WAVE_BAND_UNITS: float = 30.0
+const WAVE_FOAM_UNITS: float = 1.2
+const WAVE_FOAM_COLOUR: Color = Color(1, 1, 1, 0.75)
+const WAVE_FADE_S: float = 0.15
 
 ## True when the scene runs on its own (`scenes/game/game.tscn` with its
 ## placeholder HUD): a game starts in `_ready`. The flow owner sets it false
@@ -37,6 +44,8 @@ var score: ScoreKeeper
 var sound: SoundStub
 var drop_timer: DropTimer
 var playtest_log: PlaytestLog = PlaytestLog.new()
+## The wave meter (section 9, M2), shared with the HUD's meter and Wave button.
+var wave: WaveMeter
 
 var state: State = State.MENU
 var merges: int = 0
@@ -70,6 +79,14 @@ var _lateral_g: float = 0.0
 var _default_gravity: float = 980.0
 var _game_id: int = 0
 var _shake_amplitude: float = 0.0
+## Waves swept this game, and the pool x of every piece the last sweep removed,
+## in the order it removed them (for tests).
+var wave_sweeps: int = 0
+var wave_pop_xs: Array[float] = []
+## A Wave sweep is running: drops are locked and the drop timer is frozen.
+var _sweeping: bool = false
+var _sweep_time: float = 0.0
+var _sweep_view: ColorRect = null
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -93,6 +110,8 @@ func _ready() -> void:
 	score = ScoreKeeper.new()
 	sound = SoundStub.new(settings)
 	drop_timer = DropTimer.new(balance)
+	wave = WaveMeter.shared()
+	wave.wave_requested.connect(request_wave)
 	score.score_changed.connect(func(current: int, best: int) -> void: GameEvents.score_changed.emit(current, best))
 	get_tree().debug_collisions_hint = settings.debug_physics
 	_apply_layout()
@@ -209,8 +228,11 @@ func prepare_game() -> void:
 	get_tree().paused = false
 	sound.stop_game_effects()
 	_clear_pieces()
+	_end_sweep()
 	for child: Node in _effects.get_children():
 		child.queue_free()
+	wave.reset()
+	wave_sweeps = 0
 	state = State.STARTING
 	_world.visible = true
 	_tilt_enabled = settings.tilt_enabled()
@@ -306,8 +328,10 @@ func _enter_menu() -> void:
 	get_tree().paused = false
 	sound.stop_game_effects()
 	_clear_pieces()
+	_end_sweep()
 	for child: Node in _effects.get_children():
 		child.queue_free()
+	wave.reset()
 	state = State.MENU
 	_drop_queued = false
 	_counted_fingers.clear()
@@ -376,6 +400,8 @@ func _on_setting_changed(key: String) -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.PLAYING:
 		play_time += delta
+		wave.step(delta)
+		_update_wave_sweep(delta)
 		_update_tilt(delta)
 		_update_tide(delta)
 		# The timer steps before the cooldown, so a piece that appears in this
@@ -465,9 +491,10 @@ func _update_cooldown(delta: float) -> void:
 
 ## The drop timer counts only here: in play, with a waiting piece. Pause,
 ## Settings, the app background, the celebration and the sink never reach
-## this, so the timer freezes and continues from the remaining time.
+## this, so the timer freezes and continues from the remaining time. A Wave
+## sweep locks drops, so it freezes the timer too.
 func _update_drop_timer(delta: float) -> void:
-	if _held == null or not drop_timer.is_running():
+	if _held == null or not drop_timer.is_running() or _sweeping:
 		return
 	var ticks: int = drop_timer.step(delta)
 	for _tick: int in ticks:
@@ -696,6 +723,10 @@ func _merge(a: Piece, b: Piece) -> void:
 		_pieces.remove_child(old)
 		old.queue_free()
 	merges += 1
+	# Every player merge feeds the wave meter; it adds nothing while frozen
+	# (a sweep running). The merge that makes a blue whale is a player merge
+	# and counts; the celebration it starts then freezes the meter.
+	wave.record_merge()
 	var piece: Piece = _create_pool_piece(new_size, at, velocity)
 	piece.visual.play_pop()
 	var points: int = merge_rules.score_for(new_size)
@@ -731,6 +762,10 @@ func _start_whale_clear() -> void:
 	state = State.CELEBRATING
 	whale_clears += 1
 	_drop_queued = false
+	# A sweep cut short by a blue whale still used the meter; the meter does
+	# not fill during the celebration (section 9).
+	_end_sweep()
+	wave.set_frozen(true)
 	var pieces: Array[Piece] = _pool_pieces()
 	pieces.sort_custom(_smaller_then_lower)
 	var count: int = pieces.size()
@@ -755,6 +790,7 @@ func _start_whale_clear() -> void:
 	_limit_line.set_warning(false)
 	GameEvents.warning_changed.emit(false)
 	state = State.PLAYING
+	wave.set_frozen(false)
 
 
 ## Whale clear order: smallest first; among equals the lower piece first.
@@ -773,11 +809,119 @@ func _pop_piece(piece: Piece, shrink: float) -> void:
 	piece.queue_free()
 
 
+# --- Wave sweep (section 9, M2) ----------------------------------------------
+
+## The Wave button was tapped. Only in play, not paused, not during a sweep,
+## and only with a full meter. The wave runs left to right across the pool
+## over `wave_sweep_s`; every plankton and shrimp (`wave_clears_sizes`) pops
+## as the front passes its centre, for `wave_score_per_piece` each; then the
+## meter resets. Drops are locked and the drop timer frozen meanwhile; the
+## physics, the cooldown and the loss rule run as usual.
+func request_wave() -> void:
+	if state != State.PLAYING or _sweeping or get_tree().paused:
+		return
+	if not wave.begin_wave():
+		return
+	_sweeping = true
+	_sweep_time = 0.0
+	_drop_queued = false
+	wave_sweeps += 1
+	wave_pop_xs.clear()
+	_sweep_view = ColorRect.new()
+	_sweep_view.color = Effects.WAVE_COLOUR
+	_sweep_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var foam: ColorRect = ColorRect.new()
+	foam.color = WAVE_FOAM_COLOUR
+	foam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sweep_view.add_child(foam)
+	_effects.add_child(_sweep_view)
+	_place_sweep_view()
+	_sweep_view.reset_physics_interpolation()
+	sound.play(SoundStub.CUE_TIDE_TURN)
+	_haptic(balance.get_int("haptic_merge_ms"))
+
+
+## True while a Wave sweep runs.
+func is_sweeping() -> bool:
+	return _sweeping
+
+
+## The wave front's x in the pool, from the left wall to the right wall.
+func _sweep_front_x() -> float:
+	var progress: float = clampf(_sweep_time / balance.get_float("wave_sweep_s"), 0.0, 1.0)
+	return lerpf(layout.left_x, layout.right_x, progress)
+
+
+func _update_wave_sweep(delta: float) -> void:
+	if not _sweeping:
+		return
+	var duration: float = balance.get_float("wave_sweep_s")
+	_sweep_time = minf(_sweep_time + delta, duration)
+	var front: float = _sweep_front_x()
+	var clears: PackedInt32Array = balance.get_int_array("wave_clears_sizes")
+	var passed: Array[Piece] = []
+	for piece: Piece in _pool_pieces():
+		if clears.has(piece.size) and piece.position.x <= front:
+			passed.append(piece)
+	passed.sort_custom(func(x: Piece, y: Piece) -> bool: return x.position.x < y.position.x)
+	for piece: Piece in passed:
+		_wave_pop(piece)
+	_place_sweep_view()
+	if _sweep_time >= duration:
+		_end_sweep()
+
+
+## Removes one plankton or shrimp with the merge pop effect and a score pop.
+func _wave_pop(piece: Piece) -> void:
+	var points: int = balance.get_int("wave_score_per_piece")
+	var at: Vector2 = piece.position
+	wave_pop_xs.append(at.x)
+	piece.retire()
+	_effects.merge_burst(at, piece.radius_px)
+	_effects.shrink_ghost(piece.visual, at, balance.get_float("merge_shrink_time"))
+	_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points)
+	sound.play_merge(piece.size, balance.max_size())
+	_pieces.remove_child(piece)
+	piece.queue_free()
+	score.add(points)
+
+
+## The water band trailing the front, from the left wall, over the pool walls.
+func _place_sweep_view() -> void:
+	if _sweep_view == null or not is_instance_valid(_sweep_view):
+		return
+	var front: float = _sweep_front_x()
+	var left: float = maxf(layout.left_x, front - layout.px(WAVE_BAND_UNITS))
+	_sweep_view.position = Vector2(left, layout.wall_top_y)
+	_sweep_view.size = Vector2(maxf(front - left, 0.0), layout.floor_y - layout.wall_top_y)
+	var foam: ColorRect = _sweep_view.get_child(0) as ColorRect
+	var foam_width: float = minf(layout.px(WAVE_FOAM_UNITS), _sweep_view.size.x)
+	foam.position = Vector2(_sweep_view.size.x - foam_width, 0.0)
+	foam.size = Vector2(foam_width, _sweep_view.size.y)
+
+
+## Ends a sweep (finished, or cut short by a blue whale, the loss, Restart or
+## Home): the meter resets and drops unlock. The water band fades out.
+func _end_sweep() -> void:
+	if not _sweeping:
+		return
+	_sweeping = false
+	wave.finish_wave()
+	var view: ColorRect = _sweep_view
+	_sweep_view = null
+	if view != null and is_instance_valid(view) and not view.is_queued_for_deletion():
+		var tween: Tween = view.create_tween()
+		tween.tween_property(view, "modulate:a", 0.0, WAVE_FADE_S)
+		tween.tween_callback(view.queue_free)
+
+
 # --- Game over ---------------------------------------------------------------
 
 func _start_game_over() -> void:
 	state = State.SINKING
 	_drop_queued = false
+	_end_sweep()
+	wave.set_frozen(true)
 	drop_timer.stop()
 	_timer_ring.detach()
 	_set_lateral(0.0)
@@ -858,6 +1002,7 @@ func _input(event: InputEvent) -> void:
 ## do. `pointer_id` is the touch index (the mouse is MOUSE_POINTER).
 ## - Only the first counted finger down can drop; a second one is ignored
 ##   until every counted finger has lifted (one-finger rule).
+## - A Wave sweep locks drops: a tap during it drops nothing, now or later.
 ## - Taps are accepted only in play: in the celebration, the sink and after
 ##   Game Over nothing happens, now or on resume.
 ## - The HUD band above the playfield never drops; beside the pool or below
@@ -869,7 +1014,7 @@ func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
 	_counted_fingers.append(pointer_id)
 	if not first:
 		return
-	if state != State.PLAYING:
+	if state != State.PLAYING or _sweeping:
 		return
 	if not in_play_area(screen_position):
 		return

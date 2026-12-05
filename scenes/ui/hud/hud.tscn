@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -47,6 +47,71 @@ content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="wave_lit"]
+bg_color = Color(1, 0.772549, 0.192157, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.168627, 0.176471, 0.258824, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+shadow_color = Color(0.85098, 0.541176, 0.047059, 1)
+shadow_size = 1
+shadow_offset = Vector2(0, 8)
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="wave_lit_p"]
+bg_color = Color(0.94, 0.66, 0.13, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.168627, 0.176471, 0.258824, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+shadow_color = Color(0.85098, 0.541176, 0.047059, 1)
+shadow_size = 1
+shadow_offset = Vector2(0, 2)
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="wave_track"]
+bg_color = Color(1, 0.952941, 0.839216, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.168627, 0.176471, 0.258824, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.168627, 0.176471, 0.258824, 0.35)
+shadow_size = 1
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="wave_fill"]
+bg_color = Color(0.164706, 0.65098, 0.878431, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.168627, 0.176471, 0.258824, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [node name="Hud" type="Control"]
 layout_mode = 3
@@ -185,6 +250,56 @@ theme_type_variation = &"HudPanel"
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 text = "NEXT"
+
+[node name="WaveRow" type="MarginContainer" parent="Safe/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="WaveLine" type="HBoxContainer" parent="Safe/Layout/WaveRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Spacer" type="Control" parent="Safe/Layout/WaveRow/WaveLine"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WaveBox" type="VBoxContainer" parent="Safe/Layout/WaveRow/WaveLine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 0)
+layout_mode = 2
+mouse_filter = 0
+theme_override_constants/separation = 12
+
+[node name="WaveMeter" type="ProgressBar" parent="Safe/Layout/WaveRow/WaveLine/WaveBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("wave_track")
+theme_override_styles/fill = SubResource("wave_fill")
+max_value = 20.0
+step = 1.0
+show_percentage = false
+
+[node name="WaveButton" parent="Safe/Layout/WaveRow/WaveLine/WaveBox" instance=ExtResource("3_icon_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 136)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("wave_lit")
+theme_override_styles/hover = SubResource("wave_lit")
+theme_override_styles/pressed = SubResource("wave_lit_p")
+theme_override_styles/hover_pressed = SubResource("wave_lit_p")
+disabled = true
+text = "WAVE"
+edge_color = Color(0.85098, 0.541176, 0.047059, 1)
+corner_radius = 44
 
 [node name="Fill" type="Control" parent="Safe/Layout"]
 layout_mode = 2
