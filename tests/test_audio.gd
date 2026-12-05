@@ -119,6 +119,22 @@ func test_two_buses_sfx_and_music_go_to_master() -> bool:
 	return true
 
 
+## Board fix 2026-12-05: merges stacked on the music clipped at 0 dBFS, so the
+## Master bus holds the sum under -1 dBFS with a hard limiter.
+func test_master_bus_has_a_hard_limiter_at_minus_1_db() -> bool:
+	var master: int = AudioServer.get_bus_index(&"Master")
+	assert_eq(master, 0, "Master is bus 0")
+	assert_eq(AudioServer.get_bus_effect_count(master), 1, "Master has one effect")
+	var limiter: AudioEffectHardLimiter = AudioServer.get_bus_effect(master, 0) as AudioEffectHardLimiter
+	assert_not_null(limiter, "the Master effect is an AudioEffectHardLimiter")
+	if limiter != null:
+		assert_true(is_equal_approx(limiter.ceiling_db, -1.0), "ceiling -1 dB (got %s)" % limiter.ceiling_db)
+		assert_true(is_zero_approx(limiter.pre_gain_db), "pre-gain 0 dB (got %s)" % limiter.pre_gain_db)
+	assert_true(AudioServer.is_bus_effect_enabled(master, 0), "the limiter is on")
+	assert_true(is_zero_approx(AudioServer.get_bus_volume_db(master)), "Master plays at 0 dB")
+	return true
+
+
 # --- Item 7: merge pitch ---------------------------------------------------------
 
 func test_merge_pitch_follows_the_spec_table_d5_c6_c7() -> bool:
