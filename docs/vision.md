@@ -1,6 +1,6 @@
 # Tide Merge: vision
 
-Working title. Store name is chosen by the Board from `docs/design/naming.md`.
+Tide Merge is the internal project name. The store name is **"Splash Merge: Ocean Animals"**, chosen by the Board on 2026-12-03 (`docs/design/naming.md`).
 Status: draft for Director review, then Board approval. Based on the Board decisions of 2026-12-03 (SOU-105).
 
 ## One-line pitch
