@@ -1,0 +1,220 @@
+class_name PowerUpSlot
+extends Button
+## One slot of the power-up fan (m2-design.md 8.2 and 9.1): a see-through glass
+## plate, an opaque icon and a `×n` badge at the top right. A slot has no logic:
+## a tap emits `tapped(kind)` and the HUD hands it to `PowerUps.tap_slot`. It
+## plays no sound. The meter ring is on the power-up button, not on a slot.
+##
+## The slot is a Button only for its touch handling; everything drawn lives on
+## the `Body` child, which is what lifts (armed), shakes (rejected) and dims.
+
+signal tapped(kind: String)
+
+const PLATE_CORNER: float = 44.0
+const ICON_PATHS: Dictionary = {
+	PowerUps.POP: "res://assets/ui/icons/powerups/powerup_pop.svg",
+	PowerUps.SHRINK: "res://assets/ui/icons/powerups/powerup_shrink.svg",
+	PowerUps.WAVE: "res://assets/ui/icons/powerups/powerup_wave.svg",
+}
+const SHAKE_PX: float = 8.0
+const SHAKE_WAVES: float = 3.0
+
+@export var kind: String = PowerUps.POP
+
+var _body: Control
+var _icon: TextureRect
+var _badge: Label
+var _count: int = 0
+var _armed: bool = false
+var _enabled: bool = true
+var _lift: float = 0.0
+var _shake_t: float = -1.0
+var _lift_tween: Tween = null
+var _shake_tween: Tween = null
+var _plate: StyleBoxFlat = StyleBoxFlat.new()
+
+
+func _ready() -> void:
+	custom_minimum_size = Vector2(UiTokens.SLOT_SIZE, UiTokens.SLOT_SIZE)
+	size = custom_minimum_size
+	focus_mode = Control.FOCUS_NONE
+	flat = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_plate.set_corner_radius_all(int(PLATE_CORNER))
+	_build_body()
+	pressed.connect(_on_pressed)
+	resized.connect(_on_resized)
+	_on_resized()
+	_apply_look()
+
+
+func _on_pressed() -> void:
+	tapped.emit(kind)
+
+
+func _build_body() -> void:
+	_body = Control.new()
+	_body.name = "Body"
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_body)
+	_body.draw.connect(_draw_body)
+	_icon = TextureRect.new()
+	_icon.name = "Icon"
+	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon.texture = load(ICON_PATHS[kind]) as Texture2D
+	_body.add_child(_icon)
+	_badge = Label.new()
+	_badge.name = "Badge"
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge.add_theme_font_size_override("font_size", UiTokens.FONT_CAPTION - 4)
+	_badge.add_theme_color_override("font_color", UiTokens.WHITE)
+	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var pill: StyleBoxFlat = StyleBoxFlat.new()
+	pill.bg_color = UiTokens.NAVY
+	pill.set_corner_radius_all(UiTokens.RADIUS_PILL)
+	pill.content_margin_left = 12.0
+	pill.content_margin_right = 12.0
+	pill.content_margin_top = 0.0
+	pill.content_margin_bottom = 0.0
+	_badge.add_theme_stylebox_override("normal", pill)
+	_body.add_child(_badge)
+	_set_badge_text()
+
+
+# --- State the HUD sets ------------------------------------------------------------
+
+## The owned count shown in the badge; 0 dims the slot to 40 %.
+func set_count(value: int) -> void:
+	_count = maxi(value, 0)
+	_set_badge_text()
+	_apply_look()
+
+
+func count() -> int:
+	return _count
+
+
+## The slot is armed: lifted 12 px with a gold outline. Only the armed slot.
+func set_armed(on: bool) -> void:
+	if on == _armed:
+		return
+	_armed = on
+	if _lift_tween != null:
+		_lift_tween.kill()
+	_lift_tween = create_tween()
+	_lift_tween.tween_method(_set_lift, _lift, float(UiTokens.SLOT_LIFT) if on else 0.0, UiTokens.SLOT_LIFT_S)
+	_body.queue_redraw()
+
+
+func is_armed() -> bool:
+	return _armed
+
+
+## The tray works (false: greyed, e.g. Pause or the celebration).
+func set_slot_enabled(on: bool) -> void:
+	_enabled = on
+	_apply_look()
+
+
+func is_slot_enabled() -> bool:
+	return _enabled
+
+
+## Opacity of the whole slot now: 40 % with none left, grey when the tray is off.
+func slot_alpha() -> float:
+	return _body.modulate.a if _body != null else 1.0
+
+
+func is_dimmed() -> bool:
+	return _count <= 0
+
+
+## Nothing to use: a shake of 0.15 s, no sound.
+func shake() -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+	_shake_tween = create_tween()
+	_shake_tween.tween_method(_set_shake, 0.0, PowerUps.REJECT_SHAKE_S, PowerUps.REJECT_SHAKE_S)
+	_shake_tween.tween_callback(_set_shake.bind(-1.0))
+
+
+## The body's offset from its resting place (lift and shake), for tests.
+func body_offset() -> Vector2:
+	return _body.position
+
+
+func badge_text() -> String:
+	return _badge.text
+
+
+# --- Drawing -----------------------------------------------------------------------
+
+func _set_badge_text() -> void:
+	_badge.text = "×%d" % _count
+	_place_badge()
+
+
+func _place_badge() -> void:
+	var badge_size: Vector2 = _badge.get_minimum_size()
+	badge_size.y = 44.0
+	badge_size.x = maxf(badge_size.x, 60.0)
+	_badge.size = badge_size
+	_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
+
+
+func _on_resized() -> void:
+	if _body == null:
+		return
+	var icon_side: float = float(UiTokens.SLOT_ICON)
+	_icon.size = Vector2(icon_side, icon_side)
+	_icon.position = (size - _icon.size) * 0.5
+	_place_badge()
+	_body.pivot_offset = size * 0.5
+	_body.queue_redraw()
+
+
+func _apply_look() -> void:
+	if _body == null:
+		return
+	var alpha: float = UiTokens.SLOT_DIM_ALPHA if _count <= 0 else 1.0
+	var tint: Color = Color.WHITE
+	if not _enabled:
+		tint = UiTokens.SLOT_GREY
+	_body.modulate = Color(tint.r, tint.g, tint.b, minf(alpha, tint.a))
+	_body.queue_redraw()
+
+
+func _set_lift(value: float) -> void:
+	_lift = value
+	_sync_offset()
+
+
+func _set_shake(t: float) -> void:
+	_shake_t = t
+	_sync_offset()
+
+
+func _sync_offset() -> void:
+	var dx: float = 0.0
+	if _shake_t >= 0.0:
+		var phase: float = _shake_t / PowerUps.REJECT_SHAKE_S
+		dx = sin(phase * TAU * SHAKE_WAVES) * SHAKE_PX * (1.0 - phase)
+	_body.position = Vector2(dx, -_lift)
+
+
+func _draw_body() -> void:
+	var rect: Rect2 = Rect2(Vector2.ZERO, size)
+	var plate_colour: Color = UiTokens.CREAM
+	plate_colour.a = UiTokens.SLOT_PLATE_ALPHA
+	_plate.bg_color = plate_colour
+	var border: Color = UiTokens.GOLD if _armed else UiTokens.NAVY
+	border.a = 1.0 if _armed else UiTokens.SLOT_PLATE_ALPHA
+	_plate.border_color = border
+	_plate.set_border_width_all(UiTokens.BORDER + (2 if _armed else 0))
+	_body.draw_style_box(_plate, rect)

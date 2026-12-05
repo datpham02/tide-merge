@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/power_up_button.gd" id="1_button"]
+
+[node name="PowerUpButton" type="Button"]
+custom_minimum_size = Vector2(132, 132)
+focus_mode = 0
+flat = true
+script = ExtResource("1_button")
