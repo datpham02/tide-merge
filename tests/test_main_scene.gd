@@ -5,8 +5,10 @@ extends TestCase
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
-const LOG_PATH: String = "user://test_main_scene_log.csv"
-const BEST_PATH: String = "user://test_main_scene_best.cfg"
+
+## Per-process test files (SOU-145): every checkout shares one `user://` folder.
+var _log_path: String = "user://test_main_scene_log_%d.csv" % OS.get_process_id()
+var _best_path: String = "user://test_main_scene_best_%d.cfg" % OS.get_process_id()
 
 
 func test_sanity() -> bool:
@@ -54,8 +56,8 @@ func test_main_scene_hides_the_placeholder_hud_in_code() -> bool:
 	tree().root.add_child(root)
 	# The playtest log and the best score go to test files (SOU-144).
 	var game_node: Node2D = root.get_node("Game") as Node2D
-	game_node.playtest_log = PlaytestLog.new(LOG_PATH)
-	game_node.score.path = BEST_PATH
+	game_node.playtest_log = PlaytestLog.new(_log_path)
+	game_node.score.path = _best_path
 	var placeholder: CanvasLayer = root.get_node("Game/HUD") as CanvasLayer
 	assert_true(not placeholder.visible, "main.gd hides the placeholder HUD")
 	for path: String in ["Game/HUD/PauseButton", "Game/HUD/InfoLabel", "Game/HUD/ScoreLabel", "Game/HUD/BestLabel", "Game/HUD/NextLabel"]:
@@ -192,8 +194,9 @@ func test_game_events_autoload_contract() -> bool:
 	if script == null:
 		return true
 	var events: Node = script.new()
-	for signal_name: String in ["score_changed", "next_changed", "game_over", "tide_changed", "warning_changed", "drop_timer_swapped"]:
+	for signal_name: String in ["score_changed", "next_changed", "game_over", "tide_changed", "warning_changed"]:
 		assert_true(events.has_signal(signal_name), "signal %s" % signal_name)
+	assert_true(not events.has_signal("drop_timer_swapped"), "the dead drop_timer_swapped signal is gone")
 	for method_name: String in ["request_pause", "request_resume", "request_restart", "request_recalibrate"]:
 		assert_true(events.has_method(method_name), "method %s" % method_name)
 	assert_eq(ProjectSettings.get_setting("autoload/GameEvents"), "*res://scripts/common/game_events.gd", "autoload registered")
