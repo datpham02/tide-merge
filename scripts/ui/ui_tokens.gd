@@ -143,16 +143,17 @@ const MENU_BUBBLES: int = 14
 const MENU_BOB_PX: float = 14.0
 
 # --- Power-up tray (M2-09, SOU-143; m2-design.md 8.2) --------------------------------------
-## Board decision 2026-12-05: one round power-up button at the bottom centre
-## (the touch minimum) fans three slots out above it. Each slot is at least 132 px.
+## Board decision 2026-12-05: one round power-up button (the touch minimum) under
+## the Next porthole fans three slots out downward and to the left of it, into
+## the water above the limit line. Each slot is at least 132 px.
 const POWER_BUTTON: int = 132
-const SLOT_SIZE: int = 140
-## Gap between the button's bottom edge and the safe-area bottom edge.
-const TRAY_BOTTOM_GAP: int = 24
-## The fan: distance from the button's centre to each slot's centre (px), the
-## angle of the outer slots from straight up (degrees) and the opening time (s).
-const FAN_RADIUS: float = 240.0
-const FAN_ANGLE_DEG: float = 55.0
+const SLOT_SIZE: int = 132
+## The fan: each slot's centre from the button's centre (px, y down), in the order
+## Pop, Shrink, Wave: Pop is level with the button on its left, Shrink down-left,
+## Wave straight below. Pop stays right of the widest drop timer ring (x 661 at
+## 1080 px wide) and Wave ends above the highest the limit line reaches in the
+## Tide variant (y 560 at 1920 px tall: the button's centre is at y 302).
+const FAN_OFFSETS: Array[Vector2] = [Vector2(-205.0, 0.0), Vector2(-150.0, 140.0), Vector2(0.0, 185.0)]
 const FAN_OPEN_S: float = 0.15
 ## An armed slot lifts this far (px) and gets a gold outline.
 const SLOT_LIFT: int = 12

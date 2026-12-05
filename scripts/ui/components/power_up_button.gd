@@ -1,6 +1,6 @@
 class_name PowerUpButton
 extends Button
-## The round power-up button at the bottom centre (Board decision 2026-12-05,
+## The round power-up button under the Next porthole (Board decision 2026-12-05,
 ## m2-design.md 8.2): a glass plate like the tilt buttons, a sparkle on it, the
 ## wave meter ring inside its edge (12 px, filling clockwise from the top in 20
 ## steps, a gold glow pulsing twice a second when full), and a small dot when the

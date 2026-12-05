@@ -5,8 +5,9 @@ extends UiScreen
 ## pool. In Buttons tilt mode the two tilt buttons sit in the bottom corners.
 ## Driven by `GameEvents`, and (M2-09, m2-design.md 8.2) by the shared
 ## `PowerUps` and `WaveMeter` for the power-up tray (Board decision 2026-12-05):
-## one round power-up button at the bottom centre with the wave meter ring, that
-## fans three slots (Pop, Shrink, Wave) out above it; the hint pill and a toast
+## one round power-up button under the Next porthole with the wave meter ring,
+## that fans three slots (Pop, Shrink, Wave) out downward and to the left of it,
+## into the empty water above the limit line; the hint pill and a toast
 ## slot at the top centre; a white ring on every valid target while Pop or Shrink
 ## is armed. A tap on a slot calls `PowerUps.tap_slot`.
 ##
@@ -375,16 +376,14 @@ func _hide_slots() -> void:
 		tray_slot.visible = false
 
 
-## Places the slots on the arc: Pop left, Shrink middle, Wave right, each at
+## Places the slots on the arc: Pop left, Shrink down-left, Wave below, each at
 ## `progress` of the way from the button's centre to its place.
 func _set_fan(progress: float) -> void:
 	_fan_progress = progress
 	var centre: Vector2 = Vector2(UiTokens.POWER_BUTTON, UiTokens.POWER_BUTTON) * 0.5
-	var angles: Array[float] = [-UiTokens.FAN_ANGLE_DEG, 0.0, UiTokens.FAN_ANGLE_DEG]
 	var slots: Array[PowerUpSlot] = _slots()
 	for index: int in slots.size():
-		var angle: float = deg_to_rad(angles[index])
-		var offset: Vector2 = Vector2(sin(angle), -cos(angle)) * UiTokens.FAN_RADIUS * progress
+		var offset: Vector2 = UiTokens.FAN_OFFSETS[index] * progress
 		var tray_slot: PowerUpSlot = slots[index]
 		tray_slot.size = Vector2(UiTokens.SLOT_SIZE, UiTokens.SLOT_SIZE)
 		tray_slot.pivot_offset = tray_slot.size * 0.5
