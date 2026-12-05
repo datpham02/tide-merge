@@ -3,17 +3,21 @@ extends UiScreen
 ## The in-game HUD (m1-design.md sections 2 and 10): score and best at the top
 ## left, the Next preview and the Pause button at the top right, all above the
 ## pool. In Buttons tilt mode the two tilt buttons sit in the bottom corners.
-## Driven by `GameEvents`, and by the shared `WaveMeter` for the wave meter (M2,
-## section 9): a slim meter and the Wave button under the Next porthole. The
-## button is lit (gold, pulsing) only when the meter is full and a wave may
-## start; a tap on it asks the game for a wave (`WaveMeter.request_wave`).
+## Driven by `GameEvents`, and (M2-09, m2-design.md 8.2) by the shared
+## `PowerUps` and `WaveMeter` for the power-up tray (Board decision 2026-12-05):
+## one round power-up button under the Next porthole with the wave meter ring,
+## that fans three slots (Pop, Shrink, Wave) out downward and to the left of it,
+## into the empty water above the limit line; the hint pill and a toast
+## slot at the top centre; a white ring on every valid target while Pop or Shrink
+## is armed. A tap on a slot calls `PowerUps.tap_slot`.
 ##
-## Touches (m1-design.md section 4, "Play area"): the buttons and the Next
-## porthole (with its NEXT tag) stop touches, so a tap on them never drops a
-## piece; the game's `control_under` reads the same rectangles for raw
-## touches. The wave box (meter, gap and Wave button) stops touches too, lit or
-## not, so a tap on it never drops a piece. Everything else ignores the mouse, so a tap anywhere else in the
-## play area still drops.
+## Touches (m1-design.md section 4, "Play area"): the buttons, the open fan's
+## slots and the Next porthole (with its NEXT tag) stop touches, so a tap on them
+## never drops a piece; the game's `control_under` reads the same rectangles for
+## raw touches. While the fan is open and nothing is armed a scrim takes the tap
+## outside the slots (it closes the fan and drops nothing). Everything else
+## ignores the mouse (the hint pill, the toast slot, the target rings), so a tap
+## anywhere else in the play area still drops.
 
 ## The tilt buttons feed the core through the `tilt_left` / `tilt_right` input
 ## actions, which the core reads every frame (`Hud.tilt_direction()`).
@@ -42,9 +46,9 @@ const SCORE_DIGIT_EM: float = 0.75
 const SCORE_FONT_MAX: int = 110
 ## Widest-looking values of the short form, measured to size the font.
 const SCORE_WIDEST: PackedStringArray = ["888,8K", "999,9K", "100,0K", "88,8M", "8,88M", "888M", "88 888"]
-## The lit Wave button's glow pulse: brightness at the peak; one full pulse
-## takes the Play button's breath time (`UiMotion.MENU_BREATH_S`).
-const WAVE_GLOW: Color = Color(1.3, 1.3, 1.3, 1.0)
+## Hint pill texts (m2-design.md 8.2).
+const HINT_TARGET: String = "Tap a piece"
+const HINT_WAVE: String = "Tap again for wave"
 
 @onready var _top_bar: Container = %TopBar
 @onready var _best_panel: Control = %BestPanel
@@ -55,17 +59,32 @@ const WAVE_GLOW: Color = Color(1.3, 1.3, 1.3, 1.0)
 @onready var _pause_button: Button = %PauseButton
 @onready var _tilt_left_button: Button = %TiltLeftButton
 @onready var _tilt_right_button: Button = %TiltRightButton
-@onready var _wave_box: Control = %WaveBox
-@onready var _wave_meter: ProgressBar = %WaveMeter
-@onready var _wave_button: Button = %WaveButton
+@onready var _tray: Control = %Tray
+@onready var _pop_slot: PowerUpSlot = %PopSlot
+@onready var _shrink_slot: PowerUpSlot = %ShrinkSlot
+@onready var _wave_slot: PowerUpSlot = %WaveSlot
+@onready var _hint_pill: Control = %HintPill
+@onready var _hint_label: Label = %HintLabel
+@onready var _toast_slot: Control = %ToastSlot
+@onready var _target_rings: Control = %TargetRings
+@onready var _power_button: PowerUpButton = %PowerButton
+@onready var _fan_scrim: Control = %FanScrim
 
+## The fan is open (or opening); how far out it is, 0 to 1; its tween.
+var _fan_open: bool = false
+var _fan_progress: float = 0.0
+var _fan_tween: Tween = null
+## The armed kind the slots and the pill show now ("" = nothing armed).
+var _shown_armed: String = ""
 var _balance: Balance
 var _textures: CreatureTextures
 var _refit_queued: bool = false
 var _wave: WaveMeter
-var _wave_pulse: Tween = null
-var _fill_normal: StyleBox
-var _fill_full: StyleBoxFlat
+var _power_ups: PowerUps
+var _targets: Array[Piece] = []
+var _ring_clock: float = 0.0
+var _toast: Control = null
+var _toast_tween: Tween = null
 ## A special piece shown in the Next porthole (null when a creature is shown).
 var _next_special: PieceVisual = null
 
@@ -88,13 +107,16 @@ func _ready() -> void:
 	GameEvents.next_changed.connect(on_next_changed)
 	_next_view.resized.connect(_centre_next_special)
 	show_tilt_buttons(false)
-	_fill_normal = _wave_meter.get_theme_stylebox("fill")
-	_fill_full = (_fill_normal as StyleBoxFlat).duplicate() as StyleBoxFlat
-	_fill_full.bg_color = UiTokens.GOLD
+	_target_rings.draw.connect(_draw_target_rings)
 	_wave = WaveMeter.shared()
 	_wave.changed.connect(on_wave_changed)
-	_wave_button.pressed.connect(_wave.request_wave)
 	on_wave_changed(_wave.value, _wave.maximum, _wave.is_ready())
+	for tray_slot: PowerUpSlot in _slots():
+		tray_slot.tapped.connect(_on_slot_tapped)
+		tray_slot.visible = false
+	_power_button.tapped.connect(_on_power_button_tapped)
+	_fan_scrim.gui_input.connect(_on_scrim_input)
+	bind_power_ups(PowerUps.shared())
 
 
 func on_score_changed(score: int, best: int) -> void:
@@ -207,41 +229,365 @@ func next_special() -> int:
 	return _next_special.special if _next_special != null else SpecialPieces.NONE
 
 
-## The wave meter changed: the bar shows `value` of `maximum` (gold when full)
-## and the Wave button is lit and pulses only when `lit`.
-func on_wave_changed(value: int, maximum: int, lit: bool) -> void:
-	_wave_meter.max_value = float(maximum)
-	_wave_meter.value = float(value)
-	_wave_meter.add_theme_stylebox_override("fill", _fill_full if value >= maximum else _fill_normal)
-	_wave_button.disabled = not lit
-	if lit and _wave_pulse == null:
-		var half: float = UiMotion.MENU_BREATH_S * 0.5
-		_wave_pulse = create_tween().set_loops()
-		_wave_pulse.tween_property(_wave_button, "modulate", WAVE_GLOW, half).set_trans(Tween.TRANS_SINE)
-		_wave_pulse.tween_property(_wave_button, "modulate", Color.WHITE, half).set_trans(Tween.TRANS_SINE)
-	elif not lit and _wave_pulse != null:
-		_wave_pulse.kill()
-		_wave_pulse = null
-		_wave_button.modulate = Color.WHITE
+## The wave meter changed: the ring on the power-up button shows `value` of `maximum`.
+func on_wave_changed(value: int, maximum: int, _lit: bool) -> void:
+	_power_button.set_meter(value, maximum)
 
 
-func wave_button() -> Button:
-	return _wave_button
+# --- Power-up button and fan (m2-design.md 3.3, 8.2, 9.1) ------------------------------
+
+## Binds the tray to a `PowerUps` (the shared one by default; tests pass their
+## own). The state is read at once, for a tray built after the signals fired.
+func bind_power_ups(power_ups: PowerUps) -> void:
+	if _power_ups != null:
+		_unbind_power_ups()
+	_power_ups = power_ups
+	_power_ups.armed.connect(_on_armed)
+	_power_ups.cancelled.connect(_on_cancelled)
+	_power_ups.used.connect(_on_used)
+	_power_ups.counts_changed.connect(_on_counts_changed)
+	_power_ups.slot_rejected.connect(_on_slot_rejected)
+	_power_ups.valid_targets_changed.connect(_on_valid_targets_changed)
+	_power_ups.availability_changed.connect(_on_availability_changed)
+	_on_counts_changed(power_ups.count(PowerUps.POP), power_ups.count(PowerUps.SHRINK), power_ups.count(PowerUps.WAVE))
+	_on_availability_changed(power_ups.is_slot_enabled(PowerUps.POP), power_ups.is_slot_enabled(PowerUps.WAVE))
+	_shown_armed = "?"
+	_close_fan_now()
+	_set_targets([])
+	_sync_state()
+	if power_ups.is_armed():
+		_set_targets(power_ups.valid_targets)
+	_power_button.set_meter(_wave.value, _wave.maximum)
 
 
-## The meter and the Wave button together (the box that stops touches).
-func wave_box() -> Control:
-	return _wave_box
+func _unbind_power_ups() -> void:
+	_power_ups.armed.disconnect(_on_armed)
+	_power_ups.cancelled.disconnect(_on_cancelled)
+	_power_ups.used.disconnect(_on_used)
+	_power_ups.counts_changed.disconnect(_on_counts_changed)
+	_power_ups.slot_rejected.disconnect(_on_slot_rejected)
+	_power_ups.valid_targets_changed.disconnect(_on_valid_targets_changed)
+	_power_ups.availability_changed.disconnect(_on_availability_changed)
 
 
-## True when the Wave button is lit (full meter, a wave may start).
-func wave_lit() -> bool:
-	return not _wave_button.disabled
+func _slots() -> Array[PowerUpSlot]:
+	return [_pop_slot, _shrink_slot, _wave_slot]
 
 
-## The value the meter bar shows.
-func wave_meter_value() -> int:
-	return int(_wave_meter.value)
+## The slot of `kind` (`PowerUps.POP`, `SHRINK` or `WAVE`).
+func slot(kind: String) -> PowerUpSlot:
+	match kind:
+		PowerUps.POP:
+			return _pop_slot
+		PowerUps.SHRINK:
+			return _shrink_slot
+	return _wave_slot
+
+
+## The tray (the button and its fan).
+func tray() -> Control:
+	return _tray
+
+
+## The round power-up button.
+func power_button() -> PowerUpButton:
+	return _power_button
+
+
+func fan_open() -> bool:
+	return _fan_open
+
+
+func _on_slot_tapped(kind: String) -> void:
+	_power_ups.tap_slot(kind)
+
+
+## A tap on the button: opens the fan, closes it, or (a slot armed) cancels the arm.
+func _on_power_button_tapped() -> void:
+	if _power_ups == null or not _power_ups.is_enabled():
+		return
+	if _power_ups.is_armed():
+		_power_ups.cancel(PowerUps.CancelReason.SLOT)
+		return
+	if _fan_open:
+		close_fan()
+	else:
+		open_fan()
+
+
+## Fans the three slots out above the button. Nothing while the tray is off.
+func open_fan() -> void:
+	if _fan_open or _power_ups == null or not _power_ups.is_enabled():
+		return
+	_fan_open = true
+	for tray_slot: PowerUpSlot in _slots():
+		tray_slot.visible = true
+	_power_button.set_open(true)
+	_tween_fan(1.0)
+	_update_scrim()
+
+
+## Folds the fan back into the button.
+func close_fan() -> void:
+	if not _fan_open:
+		return
+	_fan_open = false
+	_power_button.set_open(false)
+	_tween_fan(0.0)
+	_update_scrim()
+
+
+func _close_fan_now() -> void:
+	_fan_open = false
+	if _fan_tween != null:
+		_fan_tween.kill()
+		_fan_tween = null
+	_power_button.set_open(false)
+	_set_fan(0.0)
+	_hide_slots()
+	_update_scrim()
+
+
+## Android Back (8.5): cancels an arm, or else closes an open fan; one press is
+## one step. False when neither applies, so Back goes on to Pause.
+func handle_back() -> bool:
+	if _power_ups != null and _power_ups.handle_back():
+		close_fan()
+		return true
+	if _fan_open:
+		close_fan()
+		return true
+	return false
+
+
+func _tween_fan(target: float) -> void:
+	if _fan_tween != null:
+		_fan_tween.kill()
+	_fan_tween = create_tween()
+	_fan_tween.tween_method(_set_fan, _fan_progress, target, UiTokens.FAN_OPEN_S).set_trans(Tween.TRANS_SINE)
+	if target <= 0.0:
+		_fan_tween.tween_callback(_hide_slots)
+
+
+func _hide_slots() -> void:
+	if _fan_open:
+		return
+	for tray_slot: PowerUpSlot in _slots():
+		tray_slot.visible = false
+
+
+## Places the slots on the arc: Pop left, Shrink down-left, Wave below, each at
+## `progress` of the way from the button's centre to its place.
+func _set_fan(progress: float) -> void:
+	_fan_progress = progress
+	var centre: Vector2 = Vector2(UiTokens.POWER_BUTTON, UiTokens.POWER_BUTTON) * 0.5
+	var slots: Array[PowerUpSlot] = _slots()
+	for index: int in slots.size():
+		var offset: Vector2 = UiTokens.FAN_OFFSETS[index] * progress
+		var tray_slot: PowerUpSlot = slots[index]
+		tray_slot.size = Vector2(UiTokens.SLOT_SIZE, UiTokens.SLOT_SIZE)
+		tray_slot.pivot_offset = tray_slot.size * 0.5
+		tray_slot.position = centre + offset - tray_slot.size * 0.5
+		tray_slot.scale = Vector2.ONE * lerpf(0.5, 1.0, progress)
+		tray_slot.modulate.a = progress
+
+
+## While the fan is open and nothing is armed, a full-screen scrim (under the
+## HUD's own buttons) takes a tap outside the slots: it closes the fan and, as a
+## control, drops nothing. Armed, a tap goes to the game (pick or cancel).
+func _update_scrim() -> void:
+	var catching: bool = _fan_open and _shown_armed == ""
+	_fan_scrim.mouse_filter = Control.MOUSE_FILTER_STOP if catching else Control.MOUSE_FILTER_IGNORE
+
+
+func _on_scrim_input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.pressed:
+		# Deferred: the touch's raw event reaches the game after this emulated
+		# mouse press, and the game must still see the scrim under it then.
+		close_fan.call_deferred()
+
+
+## The armed look follows `PowerUps.armed_kind` itself (also polled every frame),
+## so a silent disarm (a new game, Home) can never leave a slot or the pill
+## showing an arm that is not there. Only the armed slot looks armed, and the
+## pill shows only while something is armed.
+func _sync_state() -> void:
+	if _power_ups == null:
+		return
+	var kind: String = _power_ups.armed_kind
+	if kind != _shown_armed:
+		_shown_armed = kind
+		for tray_slot: PowerUpSlot in _slots():
+			tray_slot.set_armed(kind != PowerUps.NONE and tray_slot.kind == kind)
+		if kind == PowerUps.NONE:
+			_hide_hint()
+			close_fan()
+		else:
+			_show_hint(HINT_WAVE if kind == PowerUps.WAVE else HINT_TARGET)
+		_update_scrim()
+	if _fan_open and not _power_ups.is_enabled():
+		close_fan()
+
+
+func _on_armed(_kind: String) -> void:
+	_sync_state()
+
+
+func _on_cancelled(_kind: String, reason: PowerUps.CancelReason) -> void:
+	# MOVED: another slot takes the arm in the same call, so the fan stays.
+	if reason == PowerUps.CancelReason.MOVED:
+		return
+	_set_targets([])
+	_sync_state()
+
+
+func _on_used(_kind: String) -> void:
+	_set_targets([])
+	_sync_state()
+
+
+func _on_counts_changed(pop: int, shrink: int, wave: int) -> void:
+	_pop_slot.set_count(pop)
+	_shrink_slot.set_count(shrink)
+	_wave_slot.set_count(wave)
+	_power_button.set_owns_any(pop + shrink + wave > 0)
+
+
+func _on_slot_rejected(kind: String) -> void:
+	slot(kind).shake()
+
+
+## Greys the tray (`enabled` false) or only the Wave slot (a sweep runs). The fan
+## closes when the tray goes off and when a sweep starts (the free wave was used).
+func _on_availability_changed(enabled: bool, wave_enabled: bool) -> void:
+	_pop_slot.set_slot_enabled(enabled)
+	_shrink_slot.set_slot_enabled(enabled)
+	_wave_slot.set_slot_enabled(enabled and wave_enabled)
+	_power_button.set_button_enabled(enabled)
+	if _fan_open and (not enabled or not wave_enabled):
+		close_fan()
+
+
+func _on_valid_targets_changed(targets: Array[Piece]) -> void:
+	_set_targets(targets)
+
+
+# --- Valid-target rings --------------------------------------------------------------
+
+func _set_targets(targets: Array[Piece]) -> void:
+	_targets = targets.duplicate()
+	_target_rings.queue_redraw()
+
+
+## The pieces that carry a white ring now.
+func target_ring_pieces() -> Array[Piece]:
+	return _targets.duplicate()
+
+
+func _process(delta: float) -> void:
+	_sync_state()
+	if not _targets.is_empty():
+		_ring_clock += delta
+		_target_rings.queue_redraw()
+
+
+
+## A white ring (navy edge on both sides, so it shows on light and dark water)
+## round each valid target, pulsing: it follows the piece's picture on screen.
+func _draw_target_rings() -> void:
+	var pulse: float = 0.5 - 0.5 * cos(_ring_clock * TAU / UiTokens.TARGET_RING_PULSE_S)
+	for piece: Piece in _targets:
+		if not is_instance_valid(piece) or not piece.is_inside_tree():
+			continue
+		var canvas: Transform2D = piece.get_global_transform_with_canvas()
+		var centre: Vector2 = _target_rings.get_global_transform().affine_inverse() * canvas.origin
+		var radius: float = piece.radius_px * canvas.get_scale().x + UiTokens.TARGET_RING_GAP + 4.0 * pulse
+		var edge: float = UiTokens.TARGET_RING_WIDTH + 6.0
+		var white: Color = UiTokens.WHITE
+		white.a = 0.65 + 0.35 * pulse
+		_target_rings.draw_arc(centre, radius, 0.0, TAU, 48, UiTokens.NAVY, edge, true)
+		_target_rings.draw_arc(centre, radius, 0.0, TAU, 48, white, UiTokens.TARGET_RING_WIDTH, true)
+
+
+# --- Hint pill and toast slot -------------------------------------------------------------
+
+func _show_hint(text: String) -> void:
+	_hint_label.text = text
+	_fit_hint_font()
+	_hint_pill.visible = true
+	_toast_slot.visible = false
+
+
+func _hide_hint() -> void:
+	_hint_pill.visible = false
+	_toast_slot.visible = true
+
+
+## The largest caption size at which the text fits the pill on one line.
+func _fit_hint_font() -> void:
+	var font: Font = _hint_label.get_theme_font("font")
+	var room: float = 370.0 - 2.0 * 24.0
+	var fitted: int = UiTokens.FONT_CAPTION
+	while fitted > UiTokens.HINT_FONT_MIN and font.get_string_size(_hint_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	_hint_label.add_theme_font_size_override("font_size", fitted)
+
+
+## True when the hint pill is showing.
+func hint_visible() -> bool:
+	return _hint_pill.visible
+
+
+func hint_text() -> String:
+	return _hint_label.text
+
+
+## The pill's rectangle (the toast slot has the same one).
+func hint_rect() -> Rect2:
+	return _hint_pill.get_global_rect()
+
+
+func toast_rect() -> Rect2:
+	return _toast_slot.get_global_rect()
+
+
+## Shows `content` (the Ocean Book Task builds the creature, "NEW", name and
+## "+N") in the toast slot: it rises 24 px in 0.25 s, holds, then fades in 0.2 s
+## and is freed. The pill wins: with the pill showing nothing is shown and
+## false is returned. A new toast replaces the one on screen.
+func show_toast(content: Control, hold_s: float = UiTokens.TOAST_HOLD_S) -> bool:
+	if _hint_pill.visible:
+		content.queue_free()
+		return false
+	clear_toast()
+	_toast = content
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_toast_slot.add_child(content)
+	content.modulate.a = 0.0
+	content.position.y = UiTokens.TOAST_RISE_PX
+	_toast_tween = create_tween()
+	_toast_tween.set_parallel(true)
+	_toast_tween.tween_property(content, "modulate:a", 1.0, UiTokens.TOAST_IN_S)
+	_toast_tween.tween_property(content, "position:y", 0.0, UiTokens.TOAST_IN_S)
+	_toast_tween.chain().tween_interval(hold_s)
+	_toast_tween.chain().tween_property(content, "modulate:a", 0.0, UiTokens.TOAST_OUT_S)
+	_toast_tween.chain().tween_callback(clear_toast)
+	return true
+
+
+func clear_toast() -> void:
+	if _toast_tween != null:
+		_toast_tween.kill()
+		_toast_tween = null
+	if _toast != null and is_instance_valid(_toast):
+		_toast.queue_free()
+	_toast = null
+
+
+func toast_showing() -> bool:
+	return _toast != null and is_instance_valid(_toast)
 
 
 ## The size drawn in the Next preview (0 when empty).

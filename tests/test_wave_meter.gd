@@ -4,15 +4,13 @@ extends TestCase
 ## design (1.5 s window, max 40, sizes 1 and 2, 2 points each, 0.8 s sweep), so
 ## a drifting data file or code that ignores it is caught. The pure logic runs
 ## on its own `WaveMeter`; the sweep, the freezes and the resets run on the
-## live game scene under real physics; the HUD checks run on the main scene at
-## the three phone sizes.
+## live game scene under real physics. The meter's place in the HUD (the Wave
+## slot's ring) is checked in `test_power_up_tray.gd`.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
-const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const LOG_PATH: String = "user://test_wave_meter_log.csv"
 const BEST_PATH: String = "user://test_wave_meter_best.cfg"
 const MAX_FRAMES: int = 400
-const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
 const VARIANTS: Array[String] = [SettingsStore.VARIANT_NONE, SettingsStore.VARIANT_TILT, SettingsStore.VARIANT_TIDE, SettingsStore.VARIANT_BOTH]
 
 ## Design values (section 9).
@@ -354,151 +352,3 @@ func test_the_wave_works_in_every_twist_variant() -> bool:
 		await _shut_down(game)
 	return true
 
-
-# --- On the main scene: HUD -------------------------------------------------
-
-func _touch(viewport: Viewport, at: Vector2, pressed: bool) -> void:
-	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
-	touch.position = viewport.get_final_transform() * at
-	touch.index = 0
-	touch.pressed = pressed
-	Input.parse_input_event(touch)
-	await tree().process_frame
-	await tree().process_frame
-
-
-func _tap(viewport: Viewport, at: Vector2) -> void:
-	await _touch(viewport, at, true)
-	await _touch(viewport, at, false)
-
-
-func _boot_main() -> Node:
-	_remove_files()
-	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
-	await tree().process_frame
-	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
-	main.quits_app = false
-	tree().root.add_child(main)
-	var game: Node2D = main.get_node("Game") as Node2D
-	var ui: UiRoot = main.get_node("Ui") as UiRoot
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	game.score.path = BEST_PATH
-	game.score.load_best()
-	ui.show_menu(game.best_score(), false)
-	await step_physics(2)
-	await _wait_until(func() -> bool: return ui.menu_accepts_input() and not main.transitioning())
-	await _tap(game.get_viewport(), ui.menu_screen.play_button().get_global_rect().get_center())
-	await _wait_until(func() -> bool: return game.state == game.State.PLAYING and game._held != null)
-	await tree().process_frame
-	return main
-
-
-func _shut_down_main(main: Node) -> void:
-	await step_physics(2)
-	tree().paused = false
-	tree().root.remove_child(main)
-	main.free()
-	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
-	_remove_files()
-
-
-func _resize(size: Vector2i) -> void:
-	tree().root.size = size
-	await step_physics(4)
-	await tree().process_frame
-	await tree().process_frame
-
-
-func _control(hud: HudScreen, unique_name: String) -> Control:
-	return hud.get_node("%" + unique_name) as Control
-
-
-## The ring around a waiting clownfish at its warning peak (the widest ring).
-func _ring_outer_rect(game: Node2D, piece_size: int) -> Rect2:
-	var ring: DropTimerRing = game._timer_ring
-	var units: float = game.balance.radius_units(piece_size)
-	var peak_width: float = ring.width_for(units) * (1.0 + UiTokens.RING_PULSE_GROW)
-	var outline: float = float(UiTokens.RING_OUTLINE) * ring._px_scale
-	var centre_radius: float = game.layout.px(units) + ring.gap_for(units) + peak_width * 0.5
-	var outer: float = centre_radius + (peak_width + 2.0 * outline) * 0.5
-	return Rect2(game.layout.centre_x - outer, game.layout.drop_y - outer, outer * 2.0, outer * 2.0)
-
-
-## The score label's rectangle grown by the bump around its centre (generous:
-## the label is taller than its digits).
-func _score_peak_rect(hud: HudScreen) -> Rect2:
-	var rect: Rect2 = _control(hud, "ScoreLabel").get_global_rect()
-	var pivot: Vector2 = rect.get_center()
-	return Rect2(pivot + (rect.position - pivot) * UiMotion.BUMP_PEAK, rect.size * UiMotion.BUMP_PEAK)
-
-
-func test_the_meter_and_button_clear_the_hud_at_the_three_phone_sizes() -> bool:
-	var main: Node = await _boot_main()
-	var game: Node2D = main.get_node("Game") as Node2D
-	var hud: HudScreen = (main.get_node("Ui") as UiRoot).hud
-	var original: Vector2i = tree().root.size
-	hud.show_tilt_buttons(true)
-	hud.on_score_changed(12345678, 12345678)
-	for size: Vector2i in PHONE_SIZES:
-		await _resize(size)
-		var tag: String = "%dx%d" % [size.x, size.y]
-		var screen: Rect2 = game.get_viewport().get_visible_rect()
-		var box: Rect2 = hud.wave_box().get_global_rect()
-		var button: Rect2 = hud.wave_button().get_global_rect()
-		var meter: Rect2 = _control(hud, "WaveMeter").get_global_rect()
-		var next: Rect2 = _control(hud, "NextHolder").get_global_rect().merge(_control(hud, "NextTag").get_global_rect())
-		var others: Dictionary = {
-			"Pause": hud.pause_button().get_global_rect(),
-			"Best": _control(hud, "BestPanel").get_global_rect(),
-			"Next": next,
-			"score": _score_peak_rect(hud),
-			"clownfish ring": _ring_outer_rect(game, 4),
-			"tilt left": _control(hud, "TiltLeftButton").get_global_rect(),
-			"tilt right": _control(hud, "TiltRightButton").get_global_rect(),
-		}
-		assert_true(box.encloses(button) and box.encloses(meter), "%s: the box holds the meter and the button" % tag)
-		for name: String in others:
-			var other: Rect2 = others[name]
-			assert_true(not box.intersects(other), "%s: the wave box %s clears %s %s" % [tag, box, name, other])
-		assert_true(screen.encloses(box), "%s: on screen" % tag)
-		assert_true(box.position.y >= next.end.y + 8.0, "%s: under the Next porthole" % tag)
-		assert_true(box.get_center().x > screen.get_center().x, "%s: on the right, the thumb's side" % tag)
-		var porthole: Rect2 = _control(hud, "NextHolder").get_global_rect()
-		assert_true(absf(box.get_center().x - porthole.get_center().x) < 2.0, "%s: centred under the porthole (box %s, porthole %s)" % [tag, box, porthole])
-		assert_true(button.size.x >= UiTokens.TOUCH_MIN and button.size.y >= UiTokens.TOUCH_MIN, "%s: the button is at least 48 dp (%s)" % [tag, button.size])
-		assert_eq(box.size.x, float(UiTokens.PORTHOLE), "%s: as wide as the porthole" % tag)
-		assert_true(meter.size.y <= 48.0, "%s: the meter is slim (%.0f px)" % [tag, meter.size.y])
-	tree().root.size = original
-	await _shut_down_main(main)
-	return true
-
-
-func test_a_tap_on_the_wave_button_or_meter_drops_nothing_and_a_lit_one_sweeps() -> bool:
-	var main: Node = await _boot_main()
-	var game: Node2D = main.get_node("Game") as Node2D
-	var hud: HudScreen = (main.get_node("Ui") as UiRoot).hud
-	var viewport: Viewport = game.get_viewport()
-	assert_eq(hud.wave_meter_value(), 0, "the HUD meter starts empty")
-	assert_true(not hud.wave_lit(), "the button is not lit")
-	game.wave.record_merge()
-	assert_eq(hud.wave_meter_value(), 1, "the HUD meter follows the meter")
-	var drops: int = game.drops
-	for point: Vector2 in [hud.wave_button().get_global_rect().get_center(), _control(hud, "WaveMeter").get_global_rect().get_center()]:
-		assert_true(game.control_under(point), "the game sees the wave box as a control at %s" % point)
-		await _tap(viewport, point)
-		assert_eq(game.drops, drops, "a tap at %s drops nothing (not lit)" % point)
-	assert_true(not game.is_sweeping(), "and starts no wave")
-	_fill(game.wave)
-	assert_true(hud.wave_lit(), "a full meter lights the button")
-	assert_eq(hud.wave_meter_value(), METER_MAX, "the HUD meter is full")
-	await _wait_until(func() -> bool: return game._held != null)
-	await _tap(viewport, hud.wave_button().get_global_rect().get_center())
-	assert_eq(game.drops, drops, "a tap on the lit button drops nothing")
-	assert_true(game.is_sweeping(), "it starts the wave")
-	assert_true(not hud.wave_lit(), "the button goes dark while the wave sweeps")
-	await _wait_until(func() -> bool: return not game.is_sweeping())
-	await tree().process_frame
-	assert_eq(hud.wave_meter_value(), 0, "the HUD meter is empty after the wave")
-	assert_true(not hud.wave_lit(), "and the button dark")
-	await _shut_down_main(main)
-	return true

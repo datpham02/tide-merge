@@ -141,3 +141,42 @@ const HOME_BUTTON: int = 196
 ## Rising bubbles and bobbing creatures on the menu (kept few: it is a phone).
 const MENU_BUBBLES: int = 14
 const MENU_BOB_PX: float = 14.0
+
+# --- Power-up tray (M2-09, SOU-143; m2-design.md 8.2) --------------------------------------
+## Board decision 2026-12-05: one round power-up button (the touch minimum) under
+## the Next porthole fans three slots out downward and to the left of it, into
+## the water above the limit line. Each slot is at least 132 px.
+const POWER_BUTTON: int = 132
+const SLOT_SIZE: int = 132
+## The fan: each slot's centre from the button's centre (px, y down), in the order
+## Pop, Shrink, Wave: Pop is level with the button on its left, Shrink down-left,
+## Wave straight below. Pop stays right of the widest drop timer ring (x 661 at
+## 1080 px wide) and Wave ends above the highest the limit line reaches in the
+## Tide variant (y 560 at 1920 px tall: the button's centre is at y 302).
+const FAN_OFFSETS: Array[Vector2] = [Vector2(-205.0, 0.0), Vector2(-150.0, 140.0), Vector2(0.0, 185.0)]
+const FAN_OPEN_S: float = 0.15
+## An armed slot lifts this far (px) and gets a gold outline.
+const SLOT_LIFT: int = 12
+const SLOT_LIFT_S: float = 0.1
+## Glass plate opacity (at most 70 %) and the dim of a slot with none left (40 %).
+const SLOT_PLATE_ALPHA: float = 0.7
+const SLOT_DIM_ALPHA: float = 0.4
+## A greyed tray (Pause, the celebration, a sweep for the Wave slot).
+const SLOT_GREY: Color = Color(0.72, 0.72, 0.78, 0.6)
+## Icon drawn at this size in the plate (the art's live area is 75 % of it).
+const SLOT_ICON: int = 104
+## The power-up button's meter ring: width, steps, glow pulses per second.
+const SLOT_RING_WIDTH: int = 12
+const SLOT_RING_STEPS: int = 20
+const SLOT_GLOW_HZ: float = 2.0
+## White ring on a valid target: gap to the piece, width and pulse period (s).
+const TARGET_RING_GAP: float = 8.0
+const TARGET_RING_WIDTH: float = 6.0
+const TARGET_RING_PULSE_S: float = 0.8
+## Hint pill and toast slot: the box between the Best pill and the Next porthole.
+## (The scene places it: 370 px wide, 106 px tall, 24 px under the screen top.)
+const HINT_FONT_MIN: int = 30
+const TOAST_RISE_PX: float = 24.0
+const TOAST_IN_S: float = 0.25
+const TOAST_HOLD_S: float = 1.6
+const TOAST_OUT_S: float = 0.2
