@@ -12,7 +12,10 @@ signal touched(piece: Piece, other: Node)
 ## Physics layer shared by the pool walls and every piece in the pool.
 const LAYER_POOL: int = 1
 
+## The creature size 1..11; 0 for a special piece.
 var size: int = 0
+## The `SpecialPieces` code (m2-design.md section 5); NONE for a creature.
+var special: int = SpecialPieces.NONE
 var radius_units: float = 0.0
 var radius_px: float = 0.0
 ## Game clock when the piece was dropped; -1 when born from a merge.
@@ -23,7 +26,27 @@ var visual: PieceVisual
 ## The one collider (the bubble); resized with the layout.
 var circle_shape: CircleShape2D
 
+## A creature a Buoy lifts (5.2): it rises straight, moved by the game, with no
+## collision with pieces; it cannot merge, be targeted or count for the loss.
+var is_lifted: bool = false
+## The waiting piece came back from a Buoy (5.2 rule 5: at most one waits).
+var is_returned: bool = false
+## A Buoy: the creature it clipped onto (null until it clips).
+var buoy_target: Piece = null
+## A Buoy: the side of the lifted piece it sits on (a unit vector from the
+## piece's centre), kept for the whole rise.
+var buoy_side: Vector2 = Vector2.UP
+## A special that is going away (a Buoy letting go or popping, a Jellyfish
+## dissolving): no more contacts, no loss count, removed when its fade ends.
+var is_fading: bool = false
+## A Jellyfish that stuck (5.4): a static body where it touched first.
+var is_stuck: bool = false
+## Play time a stuck Jellyfish has lived (5.4: it dissolves at 12 s).
+var stuck_age: float = 0.0
+
 var _balance: Balance
+## Bodies a special touched since the game last read them (`take_touches`).
+var _touches: Array[Node] = []
 var _shape: CollisionShape2D
 ## `piece_keep_upright`: the body still rolls (the pile settles the same) but
 ## the drawing is counter-rotated every frame so the creature stays upright
@@ -37,12 +60,33 @@ static func create(piece_size: int, balance: Balance, layout: PoolLayout, textur
 	return piece
 
 
-func _setup(piece_size: int, balance: Balance, layout: PoolLayout, textures: CreatureTextures) -> void:
+## A special piece (m2-design.md section 5) of `code` (a `SpecialPieces`
+## code): the same body as a creature, with the special's radius and picture.
+## Its mass follows the piece formula with its radius (5.1).
+static func create_special(code: int, balance: Balance, layout: PoolLayout, textures: CreatureTextures) -> Piece:
+	var piece: Piece = Piece.new()
+	piece._setup(0, balance, layout, textures, code)
+	return piece
+
+
+## A piece from a queue code: a creature size (1..11) or a special's code.
+static func create_from_code(code: int, balance: Balance, layout: PoolLayout, textures: CreatureTextures) -> Piece:
+	if SpecialPieces.is_special(code):
+		return create_special(code, balance, layout, textures)
+	return create(code, balance, layout, textures)
+
+
+func _setup(piece_size: int, balance: Balance, layout: PoolLayout, textures: CreatureTextures, special_code: int = SpecialPieces.NONE) -> void:
 	_balance = balance
 	size = piece_size
-	radius_units = balance.radius_units(piece_size)
+	special = special_code
+	if is_special():
+		radius_units = SpecialPieces.radius_units(special, balance)
+		name = "Special_%s" % SpecialPieces.id(special)
+	else:
+		radius_units = balance.radius_units(piece_size)
+		name = "Piece_%s" % balance.creature_id(piece_size)
 	radius_px = layout.px(radius_units)
-	name = "Piece_%s" % balance.creature_id(piece_size)
 
 	circle_shape = CircleShape2D.new()
 	circle_shape.radius = radius_px
@@ -53,7 +97,10 @@ func _setup(piece_size: int, balance: Balance, layout: PoolLayout, textures: Cre
 
 	visual = PieceVisual.new()
 	visual.name = "Visual"
-	visual.setup(piece_size, balance, textures, radius_px)
+	if is_special():
+		visual.setup_special(special, balance, textures, radius_px)
+	else:
+		visual.setup(piece_size, balance, textures, radius_px)
 	add_child(visual)
 	_keep_upright = balance.get_bool("piece_keep_upright")
 
@@ -151,12 +198,100 @@ func retire() -> void:
 	set_deferred("contact_monitor", false)
 
 
+func is_special() -> bool:
+	return special != SpecialPieces.NONE
+
+
+func is_buoy() -> bool:
+	return special == SpecialPieces.BUOY
+
+
+func is_pearl() -> bool:
+	return special == SpecialPieces.PEARL
+
+
+func is_jellyfish() -> bool:
+	return special == SpecialPieces.JELLYFISH
+
+
+## A creature of size 1 to 11 in the pool that is free: not waiting, not
+## lifted, not going away. The pieces a Buoy can clip onto and a Pearl can
+## merge with are among these.
+func is_free_creature() -> bool:
+	return not is_special() and not is_held and not is_lifted and not is_fading and not is_queued_for_deletion()
+
+
+## A Buoy clipped on (5.2 rule 2): the piece is moved by the game, straight up,
+## and has no collision with pieces or walls (it rises straight, so it stays
+## between the walls it was already between). Pieces that rested on it fall.
+func lift() -> void:
+	is_lifted = true
+	_detach_from_physics()
+
+
+## The Buoy that lifts a piece rides with it, the same way.
+func ride() -> void:
+	_detach_from_physics()
+
+
+## A lifted piece the Buoy let go of at the top (5.2 rule 5): a normal piece
+## again where it is, falling from rest, with a fresh `drop_exempt_time`.
+func release_lift(game_time: float) -> void:
+	is_lifted = false
+	dropped_at = game_time
+	collision_layer = LAYER_POOL
+	collision_mask = LAYER_POOL
+	freeze = false
+	linear_velocity = Vector2.ZERO
+	angular_velocity = 0.0
+
+
+## A Jellyfish's first contact (5.4 rule 1): it becomes a static body where it
+## is. Pieces still collide with it; nothing (gravity, the Tilt force, a push)
+## moves it.
+func stick() -> void:
+	is_stuck = true
+	stuck_age = 0.0
+	linear_velocity = Vector2.ZERO
+	angular_velocity = 0.0
+	freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
+	freeze = true
+
+
+## A special going away (fade or dissolve): no collisions from now on, so
+## pieces that rested on it fall, and no more contacts.
+func begin_fade() -> void:
+	is_fading = true
+	_detach_from_physics()
+
+
+func _detach_from_physics() -> void:
+	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	linear_velocity = Vector2.ZERO
+	angular_velocity = 0.0
+	collision_layer = 0
+	collision_mask = 0
+
+
+## The bodies a special touched since the last call, oldest first (the game
+## resolves a special's first contact from them, 5.2 to 5.4).
+func take_touches() -> Array[Node]:
+	var result: Array[Node] = _touches
+	_touches = []
+	return result
+
+
 func _on_body_entered(body: Node) -> void:
 	if is_held:
 		return
+	if is_special() and not is_stuck and not is_fading and buoy_target == null:
+		_touches.append(body)
 	if not has_landed:
 		has_landed = true
-		visual.play_squash()
-		visual.play_wobble()
+		# A Jellyfish sticks with its own wobble instead (9.1).
+		if not is_jellyfish():
+			visual.play_squash()
+			visual.play_wobble()
 		landed.emit(self)
 	touched.emit(self, body)

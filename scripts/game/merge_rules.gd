@@ -45,6 +45,27 @@ func try_merge(id_a: int, size_a: int, id_b: int, size_b: int) -> bool:
 	return true
 
 
+## A Pearl (m2-design.md 5.3) merges with a creature of size 1 to 10: the
+## result is the creature's next size. Never with a special (size below 1),
+## never with the blue whale (nothing is above it).
+func can_pearl_merge(creature_size: int) -> bool:
+	return creature_size >= 1 and creature_size < _balance.max_size()
+
+
+## Claims a Pearl and the creature it touches for one Pearl merge. Returns
+## false (and claims nothing) when the creature cannot take a Pearl, or when
+## either piece is already part of a merge in this step: a normal merge
+## claimed first wins and the Pearl keeps waiting (5.3 rule 5).
+func try_pearl_merge(pearl_id: int, creature_id: int, creature_size: int) -> bool:
+	if pearl_id == creature_id or not can_pearl_merge(creature_size):
+		return false
+	if _consumed.has(pearl_id) or _consumed.has(creature_id):
+		return false
+	_consumed[pearl_id] = true
+	_consumed[creature_id] = true
+	return true
+
+
 func is_consumed(id: int) -> bool:
 	return _consumed.has(id)
 

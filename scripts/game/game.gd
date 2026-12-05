@@ -2,7 +2,8 @@ extends Node2D
 ## The Tide Merge M1 game core (m1-design.md sections 2 to 8 and 11):
 ## pool, drop queue, tap to drop, the drop timer, merging, scoring, loss rule,
 ## blue whale clear, the Tilt and Tide twists, feel effects and the playtest
-## log. Every number comes from `data/balance.json` through `Balance`.
+## log, and the M2 wave meter and special pieces (m2-design.md sections 5 and
+## 6). Every number comes from `data/balance.json` through `Balance`.
 ## Screens talk to this scene only through the `GameEvents` autoload; the
 ## flow owner (`main.gd`) calls `prepare_game()`, `begin_play()` and
 ## `abandon_game()` for the main menu (section 10, revision 4).
@@ -24,6 +25,15 @@ const WAVE_BAND_UNITS: float = 30.0
 const WAVE_FOAM_UNITS: float = 1.2
 const WAVE_FOAM_COLOUR: Color = Color(1, 1, 1, 0.75)
 const WAVE_FADE_S: float = 0.15
+## The Buoy hop's arc (m2-design.md 9.1, cosmetic): the lifted piece's picture
+## flies to the Next porthole, at the top right of the screen (fractions of the
+## viewport width and of the HUD band height), over a curve that rises
+## HOP_LIFT_UNITS above its start, and ends at HOP_END_SCALE of its size.
+const HOP_TARGET_X: float = 0.86
+const HOP_TARGET_Y: float = 0.5
+const HOP_CONTROL_X: float = 0.3
+const HOP_LIFT_UNITS: float = 10.0
+const HOP_END_SCALE: float = 0.4
 
 ## True when the scene runs on its own (`scenes/game/game.tscn` with its
 ## placeholder HUD): a game starts in `_ready`. The flow owner sets it false
@@ -83,6 +93,10 @@ var _shake_amplitude: float = 0.0
 ## in the order it removed them (for tests).
 var wave_sweeps: int = 0
 var wave_pop_xs: Array[float] = []
+## Special pieces (m2-design.md section 5) that entered the pool this game, by
+## `SpecialPieces` code, and the pieces Buoys returned to the queue.
+var specials_dropped: Dictionary = {}
+var buoy_returns: int = 0
 ## A Wave sweep is running: drops are locked and the drop timer is frozen.
 var _sweeping: bool = false
 var _sweep_time: float = 0.0
@@ -238,7 +252,10 @@ func prepare_game() -> void:
 	_tilt_enabled = settings.tilt_enabled()
 	_tide_enabled = settings.tide_enabled()
 	_tilt_control = _resolve_tilt_control()
+	queue.set_specials_enabled(balance.get_bool("specials_enabled"))
 	queue.reset()
+	specials_dropped.clear()
+	buoy_returns = 0
 	merge_rules.clear()
 	loss.reset()
 	tilt.reset()
@@ -409,6 +426,9 @@ func _physics_process(delta: float) -> void:
 		_update_drop_timer(delta)
 		_update_cooldown(delta)
 		_scan_resting_contacts()
+		# After the normal merges, so a normal merge claimed in this step wins
+		# over a Pearl (5.3 rule 5).
+		_update_specials(delta)
 		_update_loss(delta)
 	elif state == State.CELEBRATING:
 		play_time += delta
@@ -510,7 +530,7 @@ func _update_drop_timer(delta: float) -> void:
 func _update_loss(delta: float) -> void:
 	var any_counted: bool = false
 	for piece: Piece in _pool_pieces():
-		if loss.counts(piece.centre_height(layout), piece.speed_units(layout), piece.seconds_since_drop(play_time), line_height):
+		if loss.counts(piece.centre_height(layout), piece.speed_units(layout), piece.seconds_since_drop(play_time), line_height, _loss_excluded(piece)):
 			any_counted = true
 			break
 	var was_warning: bool = loss.warning_active
@@ -524,6 +544,12 @@ func _update_loss(delta: float) -> void:
 			sound.play(SoundStub.CUE_PULSE)
 	if lost:
 		_start_game_over()
+
+
+## The loss rule never counts a lifted piece, the Buoy riding with it, or a
+## special that is going away (m2-design.md 5.2, AC-37).
+static func _loss_excluded(piece: Piece) -> bool:
+	return piece.is_lifted or piece.buoy_target != null or piece.is_fading
 
 
 # --- Pieces ------------------------------------------------------------------
@@ -555,25 +581,28 @@ func _clear_pieces() -> void:
 
 ## The next waiting piece appears at the top centre (section 4: it never
 ## remembers the previous drop's x). A tap kept during the cooldown drops it
-## in this same frame, so its drop timer never visibly runs.
+## in this same frame, so its drop timer never visibly runs. A special piece
+## (m2-design.md 5.1) waits with no drop timer at all.
 func _spawn_held() -> void:
-	var size: int = queue.take()
+	var code: int = queue.take()
 	_spawned += 1
-	_place_held(size)
+	var piece: Piece = _place_held(code)
+	piece.is_returned = queue.took_returned()
 	# The HUD previews the piece after the waiting one (section 4).
 	GameEvents.next_changed.emit(queue.next())
 	var past_opening: bool = _spawned > balance.get_int_array("opening_sequence").size()
-	_start_drop_timer(size, past_opening)
+	_start_drop_timer(piece.size, past_opening)
 	if _drop_queued:
 		_drop_queued = false
 		_drop_held(_queued_drop_x)
 
 
-## Creates the waiting piece of `size` at the top centre, frozen. Placed, not
-## moved: with physics interpolation on, the interpolation is reset so the
-## piece shows at the top centre at once instead of gliding there.
-func _place_held(size: int) -> Piece:
-	var piece: Piece = Piece.create(size, balance, layout, textures)
+## Creates the waiting piece of queue `code` (a creature size or a special's
+## code) at the top centre, frozen. Placed, not moved: with physics
+## interpolation on, the interpolation is reset so the piece shows at the top
+## centre at once instead of gliding there.
+func _place_held(code: int) -> Piece:
+	var piece: Piece = Piece.create_from_code(code, balance, layout, textures)
 	piece.hold()
 	piece.position = Vector2(layout.centre_x, layout.drop_y)
 	_pieces.add_child(piece, true)
@@ -616,7 +645,10 @@ func _drop_held(x: float) -> void:
 	piece.reset_physics_interpolation()
 	piece.landed.connect(_on_dropped_landed, CONNECT_ONE_SHOT)
 	drops += 1
-	score.record_size(piece.size)
+	if piece.is_special():
+		specials_dropped[piece.special] = int(specials_dropped.get(piece.special, 0)) + 1
+	else:
+		score.record_size(piece.size)
 	_cooldown = balance.get_float("drop_cooldown_max")
 	sound.play(SoundStub.CUE_DROP)
 	_haptic(balance.get_int("haptic_drop_ms"))
@@ -658,9 +690,10 @@ func _swap_held() -> void:
 
 
 ## A piece born in the pool (a merge): placed at `at`, so the interpolation is
-## reset and it appears there instead of gliding in from the origin.
-func _create_pool_piece(size: int, at: Vector2, velocity: Vector2) -> Piece:
-	var piece: Piece = Piece.create(size, balance, layout, textures)
+## reset and it appears there instead of gliding in from the origin. `code` is
+## a creature size, or a special's code (tests place specials this way).
+func _create_pool_piece(code: int, at: Vector2, velocity: Vector2) -> Piece:
+	var piece: Piece = Piece.create_from_code(code, balance, layout, textures)
 	piece.position = at
 	_pieces.add_child(piece, true)
 	piece.reset_physics_interpolation()
@@ -685,20 +718,19 @@ func _on_piece_touched(piece: Piece, other: Node) -> void:
 ## already keep for `body_entered`.
 func _scan_resting_contacts() -> void:
 	for piece: Piece in _pool_pieces():
-		if not piece.contact_monitor or merge_rules.is_consumed(piece.get_instance_id()):
+		if not piece.contact_monitor or piece.is_special() or merge_rules.is_consumed(piece.get_instance_id()):
 			continue
 		for body: Node2D in piece.get_colliding_bodies():
 			if _try_merge_pair(piece, body as Piece):
 				break
 
 
-## Claims the pair for one merge when both are equal pieces in the pool and
-## neither is already part of a merge; the merge itself runs deferred, after
-## the physics callback.
+## Claims the pair for one merge when both are equal free creatures in the
+## pool (not waiting, not lifted by a Buoy, not going away; a special never
+## merges this way) and neither is already part of a merge; the merge itself
+## runs deferred, after the physics callback.
 func _try_merge_pair(piece: Piece, partner: Piece) -> bool:
-	if partner == null or partner.is_held or piece.is_held:
-		return false
-	if piece.is_queued_for_deletion() or partner.is_queued_for_deletion():
+	if partner == null or not piece.is_free_creature() or not partner.is_free_creature():
 		return false
 	if not merge_rules.try_merge(piece.get_instance_id(), piece.size, partner.get_instance_id(), partner.size):
 		return false
@@ -711,9 +743,27 @@ func _merge(a: Piece, b: Piece) -> void:
 		return
 	merge_rules.release(a.get_instance_id())
 	merge_rules.release(b.get_instance_id())
-	if state != State.PLAYING or a.is_queued_for_deletion() or b.is_queued_for_deletion():
+	if state != State.PLAYING or not a.is_free_creature() or not b.is_free_creature():
 		return
-	var new_size: int = merge_rules.result_size(a.size)
+	_complete_merge(a, b, merge_rules.result_size(a.size))
+
+
+## A Pearl merge (m2-design.md 5.3), claimed in `_update_pearl`: the Pearl and
+## the creature become the creature's next size, exactly like a normal merge.
+func _pearl_merge(pearl: Piece, creature: Piece) -> void:
+	if not is_instance_valid(pearl) or not is_instance_valid(creature):
+		return
+	merge_rules.release(pearl.get_instance_id())
+	merge_rules.release(creature.get_instance_id())
+	if state != State.PLAYING or pearl.is_fading or pearl.is_queued_for_deletion() or not creature.is_free_creature():
+		return
+	_complete_merge(pearl, creature, merge_rules.result_size(creature.size))
+
+
+## Removes `a` and `b` and creates `new_size` at their midpoint with the
+## normal score, feedback, combo step and, for a blue whale, the clear. Used by
+## a normal merge and a Pearl merge alike (5.3 rules 1, 3, 4 and 7).
+func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	var at: Vector2 = MergeRules.midpoint(a.position, b.position)
 	var velocity: Vector2 = MergeRules.average_velocity(a.linear_velocity, b.linear_velocity)
 	var shrink: float = balance.get_float("merge_shrink_time")
@@ -754,6 +804,212 @@ func _apply_shake(strength: float) -> void:
 	_world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_amplitude * strength
 
 
+# --- Special pieces (m2-design.md section 5) ---------------------------------
+
+## Every physics tick in play, after the normal merges: each special in the
+## pool resolves its contacts (the touches its body reported since the last
+## tick, then its current contacts, so a short bounce is never missed), a
+## clipped Buoy rises, a stuck Jellyfish ages. Runs in play time only, so
+## Pause, the celebration and the sink freeze all of it.
+func _update_specials(delta: float) -> void:
+	for piece: Piece in _pool_pieces():
+		if not is_instance_valid(piece) or piece.is_queued_for_deletion() or not piece.is_special() or piece.is_fading:
+			continue
+		if piece.is_buoy():
+			_update_buoy(piece, delta)
+		elif piece.is_pearl():
+			_update_pearl(piece)
+		elif piece.is_jellyfish():
+			_update_jellyfish(piece, delta)
+
+
+## What a special touched: the bodies its `body_entered` reported since the
+## last tick (oldest first), then the bodies it touches now.
+static func _special_contacts(piece: Piece) -> Array[Node]:
+	var contacts: Array[Node] = piece.take_touches()
+	if piece.contact_monitor and not piece.freeze:
+		for body: Node2D in piece.get_colliding_bodies():
+			contacts.append(body)
+	return contacts
+
+
+## The Buoy (5.2). Free: its first deciding contact clips it onto a small
+## creature or makes it let go. Clipped: it rises with its piece.
+func _update_buoy(buoy: Piece, delta: float) -> void:
+	if buoy.buoy_target != null:
+		_rise_buoy(buoy, delta)
+		return
+	for body: Node in _special_contacts(buoy):
+		if not is_instance_valid(body):
+			continue
+		if body == _pool_body:
+			# The floor makes it let go; a wall does nothing (rule 4).
+			if _touches_floor(buoy):
+				_buoy_let_go(buoy)
+				return
+			continue
+		var other: Piece = body as Piece
+		if other == null or other == buoy or other.is_held or other.is_lifted:
+			continue
+		if other.is_special() or other.size > SpecialPieces.BUOY_MAX_LIFT_SIZE:
+			# A Pearl, a Jellyfish, another Buoy or a creature of size 6 or
+			# larger: it lets go with no effect (rule 4).
+			_buoy_let_go(buoy)
+			return
+		if other.is_fading or other.is_queued_for_deletion() or merge_rules.is_consumed(other.get_instance_id()):
+			# In a merge in this step: no clip (rule 1); the next contact decides.
+			continue
+		_clip_buoy(buoy, other)
+		return
+
+
+func _touches_floor(piece: Piece) -> bool:
+	return piece.position.y + piece.radius_px >= layout.floor_y - layout.px(SpecialPieces.FLOOR_CONTACT_UNITS)
+
+
+## Rule 1: the Buoy sits against the outside of the piece, on the side it
+## touched, and the piece becomes lifted (rule 2).
+func _clip_buoy(buoy: Piece, target: Piece) -> void:
+	var side: Vector2 = buoy.position - target.position
+	buoy.buoy_side = side.normalized() if side.length() > 0.001 else Vector2.UP
+	buoy.buoy_target = target
+	buoy.ride()
+	target.lift()
+	_place_buoy(buoy)
+	buoy.visual.play_squash()
+
+
+func _place_buoy(buoy: Piece) -> void:
+	var target: Piece = buoy.buoy_target
+	buoy.position = target.position + buoy.buoy_side * (target.radius_px + buoy.radius_px)
+
+
+## Rule 2: straight up at `buoy_rise_speed`, through every other piece; at
+## `buoy_float_height` the piece hops into the queue (rule 3), or falls back
+## when a returned piece already waits (rule 5).
+func _rise_buoy(buoy: Piece, delta: float) -> void:
+	var target: Piece = buoy.buoy_target
+	if not is_instance_valid(target) or target.is_queued_for_deletion():
+		buoy.buoy_target = null
+		_buoy_let_go(buoy)
+		return
+	target.position.y -= layout.px(balance.get_float("buoy_rise_speed")) * delta
+	_place_buoy(buoy)
+	if target.centre_height(layout) < balance.get_float("buoy_float_height"):
+		return
+	buoy.buoy_target = null
+	if queue.has_returned() or (_held != null and _held.is_returned):
+		target.release_lift(play_time)
+		_buoy_let_go(buoy)
+		return
+	_buoy_hop(buoy, target)
+
+
+## Rule 3: the Buoy pops with a small bubble ring and the piece hops into the
+## queue as the next waiting piece; Next shows it at once (9.1: it arcs to the
+## Next porthole in 0.3 s, `drop_swap`, the swap haptic).
+func _buoy_hop(buoy: Piece, target: Piece) -> void:
+	var size: int = target.size
+	buoy_returns += 1
+	queue.push_returned(size)
+	GameEvents.next_changed.emit(queue.next())
+	_effects.swap_burst(buoy.position, buoy.radius_px)
+	buoy.begin_fade()
+	_effects.shrink_ghost(buoy.visual, buoy.position, balance.get_float("merge_shrink_time"))
+	_remove_piece(buoy)
+	_hop_ghost(target)
+	_remove_piece(target)
+	sound.play(SoundStub.CUE_DROP_SWAP)
+	_haptic(balance.get_int("haptic_swap_ms"))
+
+
+## The lifted piece's picture arcs up toward the Next porthole (top right)
+## and shrinks away over `SpecialPieces.HOP_ARC_S`. Cosmetic only.
+func _hop_ghost(target: Piece) -> void:
+	var ghost: PieceVisual = target.visual
+	var start: Vector2 = target.position
+	target.remove_child(ghost)
+	ghost.blink_enabled = false
+	ghost.position = start
+	_effects.add_child(ghost)
+	ghost.reset_physics_interpolation()
+	var viewport: Vector2 = get_viewport_rect().size
+	var finish: Vector2 = _to_world(Vector2(viewport.x * HOP_TARGET_X, layout.playfield_top_y * HOP_TARGET_Y))
+	var control: Vector2 = Vector2(lerpf(start.x, finish.x, HOP_CONTROL_X), minf(start.y, finish.y) - layout.px(HOP_LIFT_UNITS))
+	var arc: Callable = func(t: float) -> void:
+		ghost.position = start.lerp(control, t).lerp(control.lerp(finish, t), t)
+	var tween: Tween = ghost.create_tween().set_parallel(true)
+	tween.tween_method(arc, 0.0, 1.0, SpecialPieces.HOP_ARC_S).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(ghost, "scale", Vector2(HOP_END_SCALE, HOP_END_SCALE), SpecialPieces.HOP_ARC_S)
+	tween.chain().tween_callback(ghost.queue_free)
+
+
+## Rule 4 (and rule 5 at the top): the Buoy lets go with no effect; it fades
+## in 0.3 s and is removed.
+func _buoy_let_go(buoy: Piece) -> void:
+	_fade_away(buoy, SpecialPieces.BUOY_FADE_S)
+
+
+## A special goes away: no collisions at once (pieces resting on it fall), its
+## picture fades over `seconds`, then it is removed.
+func _fade_away(piece: Piece, seconds: float) -> void:
+	piece.begin_fade()
+	var tween: Tween = piece.visual.play_fade(seconds)
+	tween.tween_callback(_remove_piece.bind(piece))
+
+
+func _remove_piece(piece: Piece) -> void:
+	if not is_instance_valid(piece) or piece.is_queued_for_deletion():
+		return
+	if piece.get_parent() == _pieces:
+		_pieces.remove_child(piece)
+	piece.queue_free()
+
+
+## The Pearl (5.3): it merges with the first free creature it touches (sizes
+## 1 to 10); the floor, a wall and another special do nothing. A creature
+## already claimed by a normal merge in this step is skipped (rule 5).
+func _update_pearl(pearl: Piece) -> void:
+	if merge_rules.is_consumed(pearl.get_instance_id()):
+		return
+	for body: Node in _special_contacts(pearl):
+		if not is_instance_valid(body):
+			continue
+		var other: Piece = body as Piece
+		if other == null or not other.is_free_creature():
+			continue
+		if merge_rules.try_pearl_merge(pearl.get_instance_id(), other.get_instance_id(), other.size):
+			_pearl_merge.call_deferred(pearl, other)
+			return
+
+
+## The Jellyfish (5.4): static where it first touched anything, for
+## `jellyfish_lifetime_s` of play time, pulsing in the last
+## `jellyfish_warn_s`, then it dissolves.
+func _update_jellyfish(jelly: Piece, delta: float) -> void:
+	if not jelly.is_stuck:
+		jelly.take_touches()
+		if jelly.has_landed or jelly.get_contact_count() > 0:
+			jelly.stick()
+			jelly.visual.play_stick_wobble(SpecialPieces.JELLYFISH_STICK_WOBBLE, SpecialPieces.JELLYFISH_STICK_WOBBLE_S)
+		return
+	jelly.stuck_age += delta
+	var lifetime: float = balance.get_float("jellyfish_lifetime_s")
+	if jelly.stuck_age >= lifetime:
+		_dissolve_jellyfish(jelly)
+		return
+	var into_warning: float = jelly.stuck_age - (lifetime - balance.get_float("jellyfish_warn_s"))
+	if into_warning >= 0.0:
+		jelly.visual.set_warning_pulse(SpecialPieces.pulse_scale(into_warning), SpecialPieces.pulse_phase(into_warning), SpecialPieces.JELLYFISH_WARN_GLOW)
+
+
+## Rule 3: 0.3 s with a bubble ring, no score, no sound; pieces on it fall.
+func _dissolve_jellyfish(jelly: Piece) -> void:
+	jelly.visual.set_warning_pulse(1.0, 0.0, SpecialPieces.JELLYFISH_WARN_GLOW)
+	_effects.merge_burst(jelly.position, jelly.radius_px)
+	_fade_away(jelly, SpecialPieces.JELLYFISH_DISSOLVE_S)
+
+
 # --- Blue whale clear --------------------------------------------------------
 
 ## Input is locked and the drop timer is frozen (not stepped) for the
@@ -769,7 +1025,13 @@ func _start_whale_clear() -> void:
 	var pieces: Array[Piece] = _pool_pieces()
 	pieces.sort_custom(_smaller_then_lower)
 	var count: int = pieces.size()
-	var bonus: int = balance.get_int("whale_clear_bonus") + balance.get_int("whale_clear_per_piece") * count
+	# Buoys, Pearls, Jellyfish and lifted pieces go with the rest but give no
+	# per-piece bonus (m2-design.md AC-40).
+	var scored: int = 0
+	for piece: Piece in pieces:
+		if not piece.is_special() and not piece.is_lifted:
+			scored += 1
+	var bonus: int = balance.get_int("whale_clear_bonus") + balance.get_int("whale_clear_per_piece") * scored
 	score.add(bonus)
 	_effects.score_pop(Vector2(layout.centre_x, layout.wall_top_y + layout.wall_height_px * 0.5), bonus)
 	var duration: float = balance.get_float("whale_clear_duration")
@@ -861,7 +1123,8 @@ func _update_wave_sweep(delta: float) -> void:
 	var clears: PackedInt32Array = balance.get_int_array("wave_clears_sizes")
 	var passed: Array[Piece] = []
 	for piece: Piece in _pool_pieces():
-		if clears.has(piece.size) and piece.position.x <= front:
+		# Never a special (size 0) or a piece a Buoy lifts (m2-design.md 6.2).
+		if clears.has(piece.size) and piece.is_free_creature() and piece.position.x <= front:
 			passed.append(piece)
 	passed.sort_custom(func(x: Piece, y: Piece) -> bool: return x.position.x < y.position.x)
 	for piece: Piece in passed:

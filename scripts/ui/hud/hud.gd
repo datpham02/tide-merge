@@ -66,6 +66,8 @@ var _wave: WaveMeter
 var _wave_pulse: Tween = null
 var _fill_normal: StyleBox
 var _fill_full: StyleBoxFlat
+## A special piece shown in the Next porthole (null when a creature is shown).
+var _next_special: PieceVisual = null
 
 
 func _ready() -> void:
@@ -84,6 +86,7 @@ func _ready() -> void:
 	visibility_changed.connect(_queue_refit)
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
+	_next_view.resized.connect(_centre_next_special)
 	show_tilt_buttons(false)
 	_fill_normal = _wave_meter.get_theme_stylebox("fill")
 	_fill_full = (_fill_normal as StyleBoxFlat).duplicate() as StyleBoxFlat
@@ -159,11 +162,49 @@ func _place_score() -> void:
 	_score_label.offset_bottom = centre + half_height
 
 
+## `creature_size` is the size of the next piece, or a special's negative
+## `SpecialPieces` code (m2-design.md 5.1: a special shows in Next like any
+## piece, with its own art, so it is telegraphed before it waits).
 func on_next_changed(creature_size: int) -> void:
+	_clear_next_special()
+	if _balance != null and SpecialPieces.is_special(creature_size):
+		_next_view.show_creature(0, _balance, _textures, PREVIEW_MAX_RADIUS)
+		_show_next_special(creature_size)
+		return
 	var radius: float = PREVIEW_MAX_RADIUS
 	if _balance != null and creature_size >= 1 and creature_size <= _balance.max_size():
 		radius = clampf(_balance.radius_units(creature_size) * PREVIEW_PX_PER_UNIT, PREVIEW_MIN_RADIUS, PREVIEW_MAX_RADIUS)
 	_next_view.show_creature(creature_size, _balance, _textures, radius)
+
+
+## Draws a special in the Next porthole, sized like a creature of its radius.
+func _show_next_special(code: int) -> void:
+	var radius: float = clampf(SpecialPieces.radius_units(code, _balance) * PREVIEW_PX_PER_UNIT, PREVIEW_MIN_RADIUS, PREVIEW_MAX_RADIUS)
+	_next_special = PieceVisual.new()
+	_next_special.name = "NextSpecial"
+	_next_special.setup_special(code, _balance, _textures, radius)
+	_next_view.add_child(_next_special)
+	_centre_next_special()
+
+
+func _clear_next_special() -> void:
+	if _next_special == null:
+		return
+	if is_instance_valid(_next_special):
+		_next_view.remove_child(_next_special)
+		_next_special.queue_free()
+	_next_special = null
+
+
+func _centre_next_special() -> void:
+	if _next_special != null and is_instance_valid(_next_special):
+		_next_special.position = _next_view.size * 0.5
+
+
+## The special code drawn in the Next preview (SpecialPieces.NONE when a
+## creature or nothing is shown).
+func next_special() -> int:
+	return _next_special.special if _next_special != null else SpecialPieces.NONE
 
 
 ## The wave meter changed: the bar shows `value` of `maximum` (gold when full)
