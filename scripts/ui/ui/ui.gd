@@ -66,6 +66,7 @@ func _ready() -> void:
 	if _game == null:
 		_game = get_node_or_null("../Game")
 	UiMotion.wire_buttons(self)
+	_wire_ui_taps()
 	settings_screen.setup(_settings)
 	pause_screen.close()
 	game_over_screen.close()
@@ -164,6 +165,19 @@ func menu_open() -> bool:
 ## not during the cross-fade or the entry, and not under Settings.
 func menu_accepts_input() -> bool:
 	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open()
+
+
+## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
+## In the HUD only Pause: the tilt buttons are play controls, not UI, and a
+## tap that drops a piece is no button at all. Gated by Sound in `Audio`.
+func _wire_ui_taps() -> void:
+	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
+	if audio == null:
+		return
+	for node: Node in find_children("*", "BaseButton", true, false):
+		if hud.is_ancestor_of(node) and node != hud.pause_button():
+			continue
+		(node as BaseButton).pressed.connect(audio.play_ui_tap)
 
 
 func _on_menu_play_pressed() -> void:

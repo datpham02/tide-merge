@@ -2,7 +2,7 @@
 
 Owner: `game-designer`. Task: SOU-127. Status: draft for `director` (fit with the tone), then Board approval.
 
-This is a spec only. No audio file and no code is added here. The Board generates the files with ElevenLabs (sound effects and music) after approval and judges each one by ear against the acceptance line in its row. The plan used for generation ends on **2026-12-09**, so the generation order in section 7 puts the most important sounds first.
+This is a spec only. No audio file and no code is added here. The Board generates the files with ElevenLabs (sound effects and music) after approval and judges each one by ear against the acceptance line in its row. The plan used for generation ends on **2026-12-09**, so the generation order in section 8 puts the most important sounds first.
 
 Sources: `docs/vision.md` (pillar 2, "merges feel like a splash"), `docs/design/m1-design.md` sections 4, 5, 7, 10 ("Sound and music on the menu") and 11, the cue names in `scripts/game/sound_stub.gd`, and `docs/art/style-sheet.md` sections 1, 2 and 16 (round, cute, bubble look).
 
@@ -53,10 +53,10 @@ Length is the length of the **file** (trimmed, no leading silence beyond 5 ms an
 - **When and how often.** On every merge (every new piece of size 2 to 11, including the blue whale). Often: several per minute, and a chain can fire one per physics step. See section 4 for the pitch and section 6 for the voice limit.
 - **Length.** 0.30 s max at the reference pitch (0.53 s at the lowest pitch, 0.15 s at the highest, because the pitch shift also changes the length).
 - **Feel.** The reward. A bright, glassy bubble pop with one clear, soft, musical note and a tiny splash on the front. Cute, satisfying, never shrill. The note must be clear enough that the pitch shift is heard as notes going up.
-- **Reference pitch.** The note in the file is **C5 (about 523 Hz)**. This is the pitch at size 6 (section 4).
+- **Reference pitch.** The note in the file is **C6 (about 1047 Hz)**. This is the pitch at size 6 (section 4). (Board decision 2026-12-05: the generated note came out an octave above the planned C5, so the reference became C6 and the ratio ladder of section 4 stayed as it was.)
 - **Must clearly differ from.** `drop_swap` (merge has a clear note; the swap is a noisy swoosh with no note) and `drop` (merge is brighter and tonal).
 - **Prompt.** `Short bright bubble pop with one clear soft musical note near C5 and a tiny glassy splash. Cute, rewarding single hit, no reverb tail.`
-- **Acceptance.** It sounds like a happy pop with a definite note, the note is C5 within 50 cents on a tuner app (if it is not, the Board writes the measured note in the PR and the programmer sets an offset, section 4), and at +12 semitones (an octave up, played in an audio editor) it still sounds like the same sound and not a squeak.
+- **Acceptance.** It sounds like a happy pop with a definite note, the note is C6 within 50 cents on a tuner app (if it is not, the Board writes the measured note in the PR and the programmer sets an offset, section 4), and at +12 semitones (an octave up, played in an audio editor) it still sounds like the same sound and not a squeak.
 
 ### 3.3 `pulse`
 
@@ -138,27 +138,27 @@ Length is the length of the **file** (trimmed, no leading silence beyond 5 ms an
 
 **One `merge` sample, pitch-shifted at runtime. No size bands.**
 
-- The reference note (the file) is **C5** and plays at size 6 (the turtle).
+- The reference note (the file) is **C6** and plays at size 6 (the turtle).
 - Each new size moves the note along the **C major pentatonic scale** (C D E G A), one step up per size. So a chain of merges climbs a little tune, and every merge note fits the music, which is in C major.
 - Semitone offset and pitch ratio for the size **created** (the value `play_merge(size, …)` receives, sizes 2 to 11; size 1 is never created by a merge):
 
-| Size created | Creature | Note | Semitones from C5 | `pitch_scale` (2^(st/12)) |
+| Size created | Creature | Note | Semitones from C6 | `pitch_scale` (2^(st/12)) |
 | --- | --- | --- | --- | --- |
-| 2 | Shrimp | D4 | −10 | 0.561 |
-| 3 | Crab | E4 | −8 | 0.630 |
-| 4 | Clownfish | G4 | −5 | 0.749 |
-| 5 | Puffer | A4 | −3 | 0.841 |
-| 6 | Turtle | C5 | 0 | 1.000 |
-| 7 | Octopus | D5 | +2 | 1.122 |
-| 8 | Dolphin | E5 | +4 | 1.260 |
-| 9 | Shark | G5 | +7 | 1.498 |
-| 10 | Whale | A5 | +9 | 1.682 |
-| 11 | Blue whale | C6 | +12 | 2.000 |
+| 2 | Shrimp | D5 | −10 | 0.561 |
+| 3 | Crab | E5 | −8 | 0.630 |
+| 4 | Clownfish | G5 | −5 | 0.749 |
+| 5 | Puffer | A5 | −3 | 0.841 |
+| 6 | Turtle | C6 | 0 | 1.000 |
+| 7 | Octopus | D6 | +2 | 1.122 |
+| 8 | Dolphin | E6 | +4 | 1.260 |
+| 9 | Shark | G6 | +7 | 1.498 |
+| 10 | Whale | A6 | +9 | 1.682 |
+| 11 | Blue whale | C7 | +12 | 2.000 |
 
 - **Range across the 11 sizes:** 22 semitones, from −10 (size 2) to +12 (size 11), a ratio of 0.561 to 2.0 (one octave up from the reference, a little less than one octave down). The steps are 2, 2, 3, 2, 2, 2, 2, 3, 2 semitones, a musical scale, not a straight line.
 - **Why one sample.** It is one file to generate and judge, smaller, and the pitch ladder is exactly the "rises with size" of section 11. The range stays within one octave up and about one octave down so the shifted sample still sounds like the same sound (section 3.2).
 - **This replaces the stub's formula.** `SoundStub.play_merge` today computes `1.0 + (size − 1) / (max_size − 1)`, which gives 1.1 to 2.0 on a straight line and is not tied to notes. The programmer replaces it with the table above (a constant array of semitones indexed by size, `pitch_scale = 2^(st / 12)`). Tests that pin `last_pitch` change with it. The size 11 `merge` still plays, together with `whale_chord`.
-- **If the generated sample is not on C5.** ElevenLabs does not guarantee a pitch. The Board measures the note with a tuner app and reports it in the PR; the programmer adds one constant `MERGE_BASE_OFFSET_ST` (semitones, may be fractional) to every row so the ladder stays on the C major pentatonic.
+- **If the generated sample is not on C6.** ElevenLabs does not guarantee a pitch. The Board measures the note with a tuner app and reports it in the PR; the programmer adds one constant `MERGE_BASE_OFFSET_ST` (semitones, may be fractional) to every row so the ladder stays on the C major pentatonic.
 - **Fallback.** If the Board hears the shifted sample as bad at the low end (size 2 to 3) or the high end (size 10 to 11), the Board generates one more sample and the programmer uses two samples with the same table (one for sizes 2 to 6, one for 7 to 11). This is a Board decision made by ear after the first playtest; it is not needed by the spec.
 
 ## 5. Technical targets
@@ -233,7 +233,7 @@ This puts the frequent effects about 6 to 10 dB above the music in loudness, and
 
 **B. For QA, in the build** (extends item 46 of `docs/design/m1-design.md` section 13; the programmer's task, not this one):
 
-7. With Sound on, a tap drop plays `drop`; a merge plays `merge`; at sizes 2, 6 and 11 the pitch is D4, C5 and C6 (`pitch_scale` 0.561, 1.0, 2.0 within 1%).
+7. With Sound on, a tap drop plays `drop`; a merge plays `merge`; at sizes 2, 6 and 11 the pitch is D5, C6 and C7 (`pitch_scale` 0.561, 1.0, 2.0 within 1%).
 8. Ten merges in the same frame never play more than four `merge` voices at once; two merges of the same size in the same frame play one.
 9. A pile over the line for 2.0 s plays `pulse` about every 0.5 s from 0.5 s on (3 to 4 times) and then `game_over` once; the pulse stops when the pile goes under the line.
 10. A swap plays `drop_swap` once; the warning plays three `timer_tick` at 1.5, 1.0 and 0.5 s left; none for a puffer.

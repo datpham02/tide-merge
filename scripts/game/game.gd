@@ -207,6 +207,7 @@ func _start_game() -> void:
 func prepare_game() -> void:
 	_game_id += 1
 	get_tree().paused = false
+	sound.stop_game_effects()
 	_clear_pieces()
 	for child: Node in _effects.get_children():
 		child.queue_free()
@@ -303,6 +304,7 @@ func _enter_menu() -> void:
 	_game_id += 1
 	var was_paused: bool = get_tree().paused
 	get_tree().paused = false
+	sound.stop_game_effects()
 	_clear_pieces()
 	for child: Node in _effects.get_children():
 		child.queue_free()
@@ -489,6 +491,10 @@ func _update_loss(delta: float) -> void:
 	if loss.warning_active != was_warning:
 		_limit_line.set_warning(loss.warning_active)
 		GameEvents.warning_changed.emit(loss.warning_active)
+		# The first pulse sounds when the warning starts (0.5 s over the line);
+		# the line's `pulsed` adds one every 0.5 s after it (audio spec 3.3).
+		if loss.warning_active:
+			sound.play(SoundStub.CUE_PULSE)
 	if lost:
 		_start_game_over()
 
