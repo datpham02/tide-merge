@@ -120,7 +120,7 @@ Reading it: a typical player buys about one power-up every 2 to 3 games (7 to 10
 
 **Added or cut, with reasons.**
 - **Kept the three of the brief.** They answer the three ways a pile goes wrong: a piece in the way (Pop), a piece one size too big to merge (Shrink), too many small pieces (Wave now).
-- **Cut: Swap the waiting piece with Next / Skip token.** It is a free re-roll, which open question 20 of M1 closed on purpose, and it devalues the drop timer. It also belongs to the "Extra moves" ad placement, which is out of this round.
+- **Cut: Swap the waiting piece with Next / Skip token.** It is a free re-roll, which the Board refused in M1 (open question 20: waiting must never make the game easier), and it devalues the drop timer. It also belongs to the "Extra moves" ad placement, which is out of this round.
 - **Cut: freeze the drop timer, calm the tide, steady the tilt.** Each helps only one twist variant, and the first one removes the pressure the Board wants. Power-ups must work in every variant.
 - **Cut: Revive.** It is an ad placement (stub).
 - **No fourth power-up.** Three slots fit the tray between the tilt buttons (8.2) at the touch minimum. A fourth would need a second row or smaller slots.
@@ -159,7 +159,7 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 5. Tapping the other slot while armed moves the armed state to it.
 6. Target picking: the touch point selects the valid piece whose bubble contains it; if none, the valid piece whose bubble edge is nearest within `powerup_target_slop_units` = 2 units (20 px); bubbles do not overlap, so the choice is unique except at a tie, where the smaller piece wins. A piece whose centre lies under a tray slot cannot be picked by touch (the slot takes the touch); the bottom 11 units of the pool are the least needed.
 7. **One finger (M1 section 4).** Only a counted finger arms or picks; a second counted finger is ignored. A tilt finger (Buttons mode) is not counted, so a held tilt button does not stop a power-up.
-8. **Arming is not a drop.** It does not start the cooldown, does not count as a drop, and a tap kept during the cooldown (M1 section 4) is **discarded** when a slot is armed. The drop timer keeps running while armed: arming is not a free pause, or the timer would be useless (a player could stand in the armed state for ever). If the waiting piece swaps while armed, the swap happens as usual.
+8. **Arming is not a drop.** It does not start the cooldown, does not count as a drop, and a tap kept during the cooldown (M1 section 4) is **discarded** when a slot is armed. The drop timer keeps running while armed: arming is not a free pause, or the timer would be useless (a player could stand in the armed state for ever). If the timer runs out while a slot is armed, the waiting piece is auto-dropped at the pool centre as usual (M1 section 4, revision 6); the slot stays armed, its 8 s timeout is not changed, and the auto-drop's cooldown starts normally.
 
 **Wave slot.** The Wave slot has the meter ring (6.4). One slot, two sources:
 - **Meter full** (the ring is full and glowing): **one tap** sweeps the wave, free. Owned Wave-nows are not used and the meter resets.
@@ -226,7 +226,7 @@ The count is the number of times a piece of that size entered the pool or was cr
 
 ### 4.3 When an entry unlocks, and the coin reward
 
-- **Unlock moment.** The first time a piece of that size **enters the pool**: dropped (sizes 1 to 5), created by a merge, or created by a Pearl. Not when it is only the waiting piece, the Next piece or a swap result; not by Shrink; not by the Pearl or any special itself.
+- **Unlock moment.** The first time a piece of that size **enters the pool**: dropped (sizes 1 to 5; a piece dropped by the drop timer counts like one dropped by a tap), created by a merge, or created by a Pearl. Not when it is only the waiting piece or the Next piece; not by Shrink; not by the Pearl or any special itself.
 - **A second unlock of the same size gives nothing.** Entries never lock again (not even on Reset best score, 10.3).
 - **Reward: coins on the first unlock, once per entry** (`book_unlock_coins`, index = size): **2, 3, 5, 8, 12, 18, 25, 35, 50, 70, 100** (plankton first), total **328** over a lifetime. It is added to the balance in the same save write as the unlock flag. The reward is added when the entry unlocks, mid-game; the Game Over screen lists it under the Ocean Book row.
 - Why a reward: the book is a goal that exists beside the score; a small coin reward makes the first whale and blue whale a milestone. Why small: 328 in total is about 9 typical games' income, so the book can never replace playing.
@@ -275,7 +275,7 @@ Copied from M1 section 9 with the corrections of 5.1. Chances and radii are the 
 - **Never in the first 3 pieces** of a game (the opening sequence of M1 is unchanged: 1, 1, 2).
 - `specials_enabled` = false turns all of this off (for QA, and for the M1 item 3 share test).
 - A special shows in the Next porthole like any piece (its own art). With 9% and the one-at-a-time rule a 100-drop game sees about 8 specials. That may be too many; the target is **4 to 8 per game**, tuned by lowering the three chances in proportion if the log shows more (12).
-- **Specials have no drop timer.** No ring, no warning and no swap while a special waits (the swap draw uses sizes of the drop pool only, and a special has no size). A waiting special waits for ever, like a puffer. The tap drops it at the tapped x, clamped with its own radius, like any piece.
+- **Specials have no drop timer** (M1 section 4, revision 6). No ring, no warning and no auto-drop while a special waits, however long it waits. Reason: an auto-drop would throw away the player's tool (a Pearl, a Buoy or a Jellyfish dropped at the pool centre is not where the player wanted it), and specials are rare (9% of draws), so the free thinking time is accepted. The tap drops it at the tapped x, clamped with its own radius, like any piece.
 - A special is dropped like any piece, so a tap during the cooldown is kept for it too, and `drop_exempt_time` (1.0 s) applies to it for the loss rule.
 - Mass of the Buoy and the Pearl follows the piece formula with their radius (`piece_mass_exponent`).
 
@@ -338,7 +338,7 @@ They give no coins and no score by themselves, have no book page, are not affect
 
 - A **combo** is a run of merges, each within `combo_window_s` of the previous one. The combo level starts at 1 and rises by 1 per merge in the run. Each merge adds its combo level to the meter. A merge outside the window adds 1 and resets the level to 1. A run of N merges adds N(N+1)/2: 3 → 6, 4 → 10, 5 → 15, 6 → 21, 8 → 36, 9 → 45 (full). The meter is capped at `wave_meter_max` = **40** and the extra is lost.
 - **Why 40, not 20 (Board decision 2026-12-05, after the Board's engine recording of the SOU-133 build).** With 20 the meter filled after about 24 drops, so free waves came too often and would make the bought Wave now pointless. 40 doubles the merges needed per free wave. This is a start value like the others; open question 1 of section 16 (wave meter speed) stays open for the playtest log, and 6.5 gives the target.
-- **What counts as a merge:** any normal merge, a Pearl merge, and a merge caused by a Shrink. **Not:** a wave removal, a Pop, a swap, a blue whale clear.
+- **What counts as a merge:** any normal merge, a Pearl merge, and a merge caused by a Shrink. **Not:** a wave removal, a Pop, a Buoy hop, a blue whale clear.
 - Merges in the same physics step count one after the other (by piece id) in the same run.
 - The window and the meter run in play time: frozen in Pause, Settings, background and the celebration, and the meter **does not fill during the blue whale celebration** (M1 rule).
 - The meter starts at 0 and the combo at none in every game, and is not saved between games. Restart and Home clear it.
@@ -617,7 +617,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-11. A turtle shrunk to a puffer that touches a puffer merges with them with the normal score and counts toward the combo and the coins.
 - AC-12. Tapping the armed slot again, tapping empty water, pressing Android Back, opening Pause, or waiting 8 s each cancels the arm and spends nothing. A tap on empty water that cancels drops no piece; the next tap drops normally.
 - AC-13. A tap on a slot never drops a piece. A tap beside the tray still drops. A tap kept during the cooldown is discarded when a slot is armed.
-- AC-14. While armed, the drop timer keeps running and swaps at 5.0 s as usual. A power-up use does not start the cooldown, does not change Next and does not reset the drop timer.
+- AC-14. While armed, the drop timer keeps running and auto-drops the waiting piece at 5.0 s as usual; the slot stays armed. A power-up use does not start the cooldown, does not change Next and does not reset the drop timer.
 - AC-15. A second counted finger does not arm or pick; with a tilt button held (Buttons mode) a slot can still be armed and a piece picked.
 - AC-16. A power-up used in the frame the loss timer would reach 2.0 s prevents the loss if it removes the last settled piece over the line; a Pop of the only over-the-line piece resets the loss timer to 0. A shrunk piece over the line still counts (no new exempt time).
 - AC-17. No power-up works, nothing is spent and nothing is queued in Pause, Settings, the menu, the Shop, the Book, the blue whale celebration, the Game Over sink and Game Over. An armed slot is cancelled at the start of the celebration.
@@ -633,7 +633,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 **Ocean Book**
 - AC-24. The menu Book button opens the list of 11 cards in chain order with "n / 11". A new install shows 0 / 11 and 11 locked silhouettes.
 - AC-25. The first plankton drop unlocks entry 1 and the first shrimp unlocks entry 2, silently (no toast), +2 and +3 coins, saved at once. A first creation of size 3 or higher shows the toast (picture, "NEW", name, "+N") for 1.6 s and plays `book_unlock` 0.25 s after the merge cue.
-- AC-26. An entry unlocks the first time a piece of that size is dropped or created by a merge or a Pearl; **not** when it is only the waiting or Next piece, a swap result, or a Shrink result. A second creation adds no coins.
+- AC-26. An entry unlocks the first time a piece of that size is dropped or created by a merge or a Pearl; **not** when it is only the waiting or Next piece, or a Shrink result. A second creation adds no coins.
 - AC-27. A locked page shows the silhouette, "???", "Size n of 11", the hint "Merge two <Name>s." (or "Keep merging!") and the reward; an unlocked page shows the art, the name, the fact of 4.5, "First reached: <date>" and "Made n times".
 - AC-28. The page arrows and a horizontal swipe change page; Android Back closes the page, then the list.
 - AC-29. The unlock coins are on the balance at once and the Game Over screen shows an Ocean Book row with the game's unlocks and "+N". Entries and coins survive an app restart.
@@ -643,7 +643,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 
 **Special pieces**
 - AC-33. Over 1,000 pieces with specials on, about 9% (between 7% and 11%) of pieces that enter the queue are specials, split about 4 : 2 : 3, never in the first 3 pieces of a game, never two among the waiting piece and Next. With `specials_enabled` false there are none.
-- AC-34. A waiting special has no ring, no warning, no tick and no swap, however long it waits.
+- AC-34. A waiting special has no ring, no warning, no tick and no auto-drop, however long it waits.
 - AC-35. A Buoy that touches a size 3 piece clips on; the piece rises straight at 60 units/s through other pieces without moving them sideways, cannot merge, be picked by a power-up or count for the loss rule, and at 132 units the Buoy pops and the piece becomes the next waiting piece with the Next preview showing it at once (the old Next moves back). The Buoy plays `drop_swap` once.
 - AC-36. A Buoy that touches a size 6 or larger piece, a Pearl, a Jellyfish, another Buoy or the floor fades and does nothing. With a returned piece already waiting, a second Buoy's lifted piece falls back at the top with `drop_exempt_time` and the Buoy is removed.
 - AC-37. A lifted piece high over the line never starts the loss timer.
@@ -655,7 +655,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-41. A run of merges 1 s apart adds 1, 2, 3, 4, 5 (15 in all); a merge more than 1.5 s after the previous one adds 1 and resets the level; the meter caps at `wave_meter_max` (40) and the extra is lost.
 - AC-42. At full the Wave slot's ring is full and pulses gold; the sweep does not fire by itself, takes 0.8 s left to right, removes every size 1 and 2 piece as the front passes (a piece that has merged into size 3 stays), gives 2 points each, plays `wave_sweep` once and resets the meter. The meter does not fill during the celebration and a sweep adds nothing to it.
 - AC-43. A sweep during the cooldown, with the waiting piece present, or while dropping does not lock input, the drop timer or the cooldown; the Wave slot is greyed for the 0.8 s.
-- AC-44. A Pearl merge and a Shrink-caused merge feed the meter; a wave removal, a Pop and a swap do not.
+- AC-44. A Pearl merge and a Shrink-caused merge feed the meter; a wave removal, a Pop and a Buoy hop do not.
 
 **Save, reset, screens**
 - AC-45. "Reset best score" with confirm sets the best score to 0 and changes **nothing** in coins, power-up counts or book. The developer "Reset progress" (with confirm) deletes the progress; "Grant 500 coins" adds 500.
