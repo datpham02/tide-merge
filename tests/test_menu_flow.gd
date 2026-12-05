@@ -14,9 +14,6 @@ extends TestCase
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
-const LOG_PATH: String = "user://test_menu_flow_log.csv"
-const BEST_PATH: String = "user://test_menu_flow_best.cfg"
-const SETTINGS_PATH: String = "user://test_menu_flow_settings.cfg"
 const MAX_FRAMES: int = 400
 ## Physics ticks that cover the cross-fade plus the entry, with a margin.
 const MENU_READY_S: float = UiRoot.MENU_FADE_S + UiRoot.MENU_ENTRY_S + 0.2
@@ -24,13 +21,20 @@ const MENU_READY_S: float = UiRoot.MENU_FADE_S + UiRoot.MENU_ENTRY_S + 0.2
 const SHORT_TIMER_S: float = 1.0
 const SHORT_WARN_S: float = 0.4
 
+## Per-process test files (SOU-145): every checkout shares one `user://`
+## folder, so with fixed names another checkout's suite running this file at
+## the same time could write its best (120 in the Home-from-Pause test) into
+## this run's file between saving 250 and reading it back.
+var _log_path: String = "user://test_menu_flow_log_%d.csv" % OS.get_process_id()
+var _best_path: String = "user://test_menu_flow_best_%d.cfg" % OS.get_process_id()
+var _settings_path: String = "user://test_menu_flow_settings_%d.cfg" % OS.get_process_id()
 var _signals: Array[String] = []
 
 
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:
-	for path: String in [LOG_PATH, BEST_PATH, SETTINGS_PATH]:
+	for path: String in [_log_path, _best_path, _settings_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -57,8 +61,8 @@ func _boot() -> Node:
 	main.quits_app = false
 	tree().root.add_child(main)
 	var game: Node2D = main.get_node("Game") as Node2D
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	game.score.path = BEST_PATH
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
 	game.score.load_best()
 	# The menu opened with the player's saved best before the redirect: show
 	# it again the way launch does, from the (empty) test file.
@@ -141,7 +145,7 @@ func _log_lines(game: Node2D) -> PackedStringArray:
 
 
 func _saved_best() -> int:
-	return ScoreKeeper.new(BEST_PATH).best
+	return ScoreKeeper.new(_best_path).best
 
 
 func _record(name: String) -> void:
@@ -586,9 +590,9 @@ func test_menu_and_home_buttons_emit_the_handoff_signals() -> bool:
 	# SOU-122 hand-off: MainMenuScreen `play_pressed` and `settings_pressed`,
 	# PauseScreen and GameOverScreen `home_pressed`, and UiRoot re-emits them
 	# as `menu_play_pressed`, `menu_settings_pressed` and `home_pressed`.
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings_path))
 	var ui: UiRoot = (load(UI_SCENE) as PackedScene).instantiate() as UiRoot
-	ui.setup(SettingsStore.load_from(SETTINGS_PATH), null)
+	ui.setup(SettingsStore.load_from(_settings_path), null)
 	tree().root.add_child(ui)
 	for pair: Array in [[ui.menu_screen, "play_pressed"], [ui.menu_screen, "settings_pressed"], [ui.pause_screen, "home_pressed"], [ui.game_over_screen, "home_pressed"], [ui, "menu_play_pressed"], [ui, "menu_settings_pressed"], [ui, "home_pressed"]]:
 		var node: Node = pair[0]
@@ -618,5 +622,5 @@ func test_menu_and_home_buttons_emit_the_handoff_signals() -> bool:
 	assert_eq(_signals, ["ui.home_pressed", "pause.home_pressed", "ui.home_pressed", "game_over.home_pressed"], "both Home buttons reach the flow owner")
 	tree().root.remove_child(ui)
 	ui.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings_path))
 	return true

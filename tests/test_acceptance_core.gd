@@ -9,8 +9,6 @@ extends TestCase
 ## go to test files, never to the player's.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
-const LOG_PATH: String = "user://test_acceptance_core_log.csv"
-const BEST_PATH: String = "user://test_acceptance_core_best.cfg"
 const MAX_FRAMES: int = 400
 ## The headless loop runs in real time and run_tests.gd has a 300 s watchdog for
 ## the whole suite, so every wait in this file is kept as short as the check
@@ -26,11 +24,17 @@ const DESIGN_CHAIN: Array[Array] = [
 	[9, 21.5, 36, 0.0], [10, 24.3, 45, 0.0], [11, 27.5, 55, 0.0],
 ]
 
+## Per-process test files (SOU-145): every checkout shares one `user://`
+## folder, so with fixed names another checkout's suite running this file at
+## the same time could append its own game line to this run's log.
+var _log_path: String = "user://test_acceptance_core_log_%d.csv" % OS.get_process_id()
+var _best_path: String = "user://test_acceptance_core_best_%d.cfg" % OS.get_process_id()
+
 
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:
-	for path: String in [LOG_PATH, BEST_PATH]:
+	for path: String in [_log_path, _best_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -56,8 +60,8 @@ func _boot(variant: String, timer_on: bool = false) -> Node2D:
 	var game: Node2D = (load(GAME_SCENE) as PackedScene).instantiate() as Node2D
 	game.set("autostart", false)
 	tree().root.add_child(game)
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	game.score.path = BEST_PATH
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
 	game.score.load_best()
 	game.prepare_game({"drop_timer_enabled": true} if timer_on else {})
 	game.begin_play()

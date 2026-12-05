@@ -9,8 +9,6 @@ extends TestCase
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const RUNNER: String = "res://tests/run_tests.gd"
-const LOG_PATH: String = "user://test_cleanup_m1_log.csv"
-const BEST_PATH: String = "user://test_cleanup_m1_best.cfg"
 const MAX_FRAMES: int = 500
 const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
 ## Short to long scores and bests; a long best widens the Best pill. A merge
@@ -24,11 +22,15 @@ const SCORES: Array[Vector2i] = [
 ## Height of a digit in Fredoka bold, as a fraction of the font size (generous).
 const DIGIT_HEIGHT_EM: float = 0.75
 
+## Per-process test files (SOU-145): every checkout shares one `user://` folder.
+var _log_path: String = "user://test_cleanup_m1_log_%d.csv" % OS.get_process_id()
+var _best_path: String = "user://test_cleanup_m1_best_%d.cfg" % OS.get_process_id()
+
 
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:
-	for path: String in [LOG_PATH, BEST_PATH]:
+	for path: String in [_log_path, _best_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -58,8 +60,8 @@ func _boot_game() -> Node:
 	main.quits_app = false
 	tree().root.add_child(main)
 	var game: Node2D = _game(main)
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	game.score.path = BEST_PATH
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
 	game.score.load_best()
 	_ui(main).show_menu(game.best_score(), false)
 	await step_physics(2)

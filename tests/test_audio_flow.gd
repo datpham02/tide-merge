@@ -8,10 +8,12 @@ extends TestCase
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
-const LOG_PATH: String = "user://test_audio_flow_log.csv"
-const BEST_PATH: String = "user://test_audio_flow_best.cfg"
 const MAX_FRAMES: int = 400
 
+## Per-process test files (SOU-145): every checkout shares one `user://`
+## folder, so a fixed name could be written by another checkout's suite.
+var _log_path: String = "user://test_audio_flow_log_%d.csv" % OS.get_process_id()
+var _best_path: String = "user://test_audio_flow_best_%d.cfg" % OS.get_process_id()
 var _sound_was: bool = true
 var _music_was: bool = true
 
@@ -23,7 +25,7 @@ func _audio() -> AudioDirector:
 
 
 func _remove_files() -> void:
-	for path: String in [LOG_PATH, BEST_PATH]:
+	for path: String in [_log_path, _best_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -65,8 +67,8 @@ func _boot_game(variant: String) -> Node2D:
 	var game: Node2D = (load(GAME_SCENE) as PackedScene).instantiate() as Node2D
 	game.set("autostart", false)
 	tree().root.add_child(game)
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	game.score.path = BEST_PATH
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
 	game.score.load_best()
 	game._start_game()
 	await step_physics(2)
@@ -94,8 +96,8 @@ func _boot_main() -> Node:
 	main.quits_app = false
 	tree().root.add_child(main)
 	var game: Node2D = main.get_node("Game") as Node2D
-	game.playtest_log = PlaytestLog.new(LOG_PATH)
-	game.score.path = BEST_PATH
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
 	game.score.load_best()
 	await step_physics(2)
 	return main
@@ -238,24 +240,62 @@ func test_the_blue_whale_plays_merge_11_and_whale_chord_once_and_ducks_the_music
 	audio.reset_started()
 	_merge_pair(game, 10, 24.3, layout.centre_x)
 	await _wait_until(func() -> bool: return game.state == game.State.CELEBRATING)
-	var chord_start: int = Time.get_ticks_msec()
 	assert_eq(audio.started_count(AudioDirector.CUE_MERGE), 1, "the blue whale plays merge")
 	var pitches: Array[float] = audio.active_pitches(AudioDirector.CUE_MERGE)
 	assert_true(not pitches.is_empty() and absf(pitches.back() - 2.0) <= 0.02, "at size 11's pitch, 2.0 (got %s)" % [pitches])
 	assert_eq(audio.started_count(AudioDirector.CUE_WHALE), 1, "and whale_chord once")
 	assert_true(audio.music_ducked(), "the music ducks from the chord's start")
-	await _wait(0.1)
+	var chord: AudioDirector.Voice = _active_voice(audio, AudioDirector.CUE_WHALE)
+	assert_not_null(chord, "the whale chord has a voice")
+	if chord == null:
+		await _shut_down_game(game)
+		return true
+	var chord_length: float = audio.stream_for(AudioDirector.CUE_WHALE).get_length()
+	assert_true(chord_length > 0.0, "the chord has a length (%.2f s)" % chord_length)
+	# SOU-145: no wall clock. The chord's length is the audio's own clock: the
+	# music must stay ducked for as long as the chord's player plays, and come
+	# back only when that player stopped by itself at the end of its stream
+	# (never cut or faded). The 0.4 s release is the release tween's own clock.
+	await _wait_until(func() -> bool: return absf(music.volume_db - AudioDirector.DUCK_DB) <= 0.05, _ticks(1.0))
 	assert_true(absf(music.volume_db + 6.0) <= 0.05, "6 dB lower (got %.2f)" % music.volume_db)
+	var held_frames: int = 0
+	var broke_early: bool = false
+	while audio.music_ducked() and held_frames < _ticks(chord_length + 2.0):
+		if not chord.active or chord.fading:
+			broke_early = true
+		await step_physics(1)
+		held_frames += 1
+	assert_true(not broke_early, "the music stays ducked only while the chord is playing")
+	assert_true(not audio.music_ducked(), "the music comes back after the chord (%d ticks)" % held_frames)
+	assert_true(not chord.active and not chord.fading and not chord.player.playing, "it comes back because the chord's player finished its %.2f s stream, not because it was stopped or faded" % chord_length)
+	# The release: from the duck level back to 0 dB, linear over DUCK_RELEASE_S
+	# of the tween's own elapsed time, whatever the frame rate.
+	var release: Tween = audio._duck_tween
+	assert_not_null(release, "a release tween runs")
+	var worst: float = 0.0
+	var release_frames: int = 0
+	while release != null and release.is_valid() and release.is_running() and release_frames < _ticks(4.0):
+		var elapsed: float = release.get_total_elapsed_time()
+		var expected_db: float = AudioDirector.DUCK_DB * (1.0 - clampf(elapsed / AudioDirector.DUCK_RELEASE_S, 0.0, 1.0))
+		worst = maxf(worst, absf(music.volume_db - expected_db))
+		await step_physics(1)
+		release_frames += 1
+	assert_true(worst <= 0.05, "the release follows %.1f s of the tween's clock linearly (worst %.3f dB off)" % [AudioDirector.DUCK_RELEASE_S, worst])
+	assert_true(release != null and release.get_total_elapsed_time() >= AudioDirector.DUCK_RELEASE_S - 0.001, "the release took %.1f s of game time (%.3f s)" % [AudioDirector.DUCK_RELEASE_S, release.get_total_elapsed_time() if release != null else -1.0])
+	assert_true(music.volume_db > -0.01, "the music is back at 0 dB (got %.2f)" % music.volume_db)
 	await _wait_until(func() -> bool: return game.state == game.State.PLAYING)
 	assert_eq(audio.started_count(AudioDirector.CUE_MERGE), 1, "the popping pieces play no merge")
 	assert_eq(audio.started_count(AudioDirector.CUE_WHALE), 1, "whale_chord once")
-	await _wait_until(func() -> bool: return music.volume_db > -0.01, _ticks(4.0))
-	var seconds: float = float(Time.get_ticks_msec() - chord_start) / 1000.0
-	var chord_length: float = audio.stream_for(AudioDirector.CUE_WHALE).get_length()
-	var expected: float = chord_length + AudioDirector.DUCK_RELEASE_S
-	assert_true(absf(seconds - expected) <= 0.25, "ducked for the chord's length plus 0.4 s: %.2f s (got %.2f s)" % [expected, seconds])
 	await _shut_down_game(game)
 	return true
+
+
+## The active voice playing `cue`, or null.
+func _active_voice(audio: AudioDirector, cue: String) -> AudioDirector.Voice:
+	for voice: AudioDirector.Voice in audio._voices:
+		if voice.active and voice.cue == cue:
+			return voice
+	return null
 
 
 # --- Item 13 and item 46: music through the flow, ui_tap -------------------------------
