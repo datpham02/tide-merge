@@ -246,6 +246,38 @@ func release_lift(game_time: float) -> void:
 	angular_velocity = 0.0
 
 
+## The Shrink power-up (m2-design.md 3.2): the creature becomes size `size - 1`
+## at the same centre and with the same velocity. The collider takes the new
+## radius at once; the picture is the new size's, scaled from the old radius
+## to the new one over `seconds`. The drop age is kept (no new
+## `drop_exempt_time`), and the mass follows the piece formula for the new
+## radius. Returns false (and changes nothing) for a special or a plankton.
+func shrink_one_size(balance: Balance, layout: PoolLayout, textures: CreatureTextures, seconds: float) -> bool:
+	if is_special() or size <= 1:
+		return false
+	var velocity: Vector2 = linear_velocity
+	var old_radius_px: float = radius_px
+	size -= 1
+	radius_units = balance.radius_units(size)
+	radius_px = layout.px(radius_units)
+	circle_shape.radius = radius_px
+	mass = pow(radius_units / balance.radius_units(1), balance.get_float("piece_mass_exponent"))
+	linear_velocity = velocity
+	var old_visual: PieceVisual = visual
+	remove_child(old_visual)
+	old_visual.queue_free()
+	visual = PieceVisual.new()
+	visual.name = "Visual"
+	visual.setup(size, balance, textures, radius_px)
+	add_child(visual)
+	keep_visual_upright()
+	if seconds > 0.0 and radius_px > 0.0:
+		var start: float = old_radius_px / radius_px
+		visual.scale = Vector2(start, start)
+		visual.create_tween().tween_property(visual, "scale", Vector2.ONE, seconds)
+	return true
+
+
 ## A Jellyfish's first contact (5.4 rule 1): it becomes a fixed body where it
 ## is. Pieces still collide with it; nothing (gravity, the Tilt force, a push)
 ## moves it.

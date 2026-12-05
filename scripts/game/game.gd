@@ -56,6 +56,8 @@ var drop_timer: DropTimer
 var playtest_log: PlaytestLog = PlaytestLog.new()
 ## The wave meter (section 9, M2), shared with the HUD's meter and Wave button.
 var wave: WaveMeter
+## The power-up tray's logic (m2-design.md section 3), shared with the tray.
+var power_ups: PowerUps
 
 var state: State = State.MENU
 var merges: int = 0
@@ -99,6 +101,8 @@ var specials_dropped: Dictionary = {}
 var buoy_returns: int = 0
 ## A Wave sweep is running: drops are locked and the drop timer is frozen.
 var _sweeping: bool = false
+## The running sweep is a bought Wave now: it leaves the meter alone (3.2).
+var _sweep_bought: bool = false
 var _sweep_time: float = 0.0
 var _sweep_view: ColorRect = null
 
@@ -126,6 +130,13 @@ func _ready() -> void:
 	drop_timer = DropTimer.new(balance)
 	wave = WaveMeter.shared()
 	wave.wave_requested.connect(request_wave)
+	power_ups = PowerUps.shared()
+	power_ups.meter = wave
+	power_ups.can_sweep = has_sweep_targets
+	power_ups.armed.connect(_on_power_up_armed)
+	power_ups.cancelled.connect(_on_power_up_cancelled)
+	power_ups.target_rejected.connect(_on_power_up_target_rejected)
+	power_ups.wave_now_requested.connect(start_wave_now)
 	score.score_changed.connect(func(current: int, best: int) -> void: GameEvents.score_changed.emit(current, best))
 	get_tree().debug_collisions_hint = settings.debug_physics
 	_apply_layout()
@@ -146,6 +157,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_set_lateral(0.0)
+	if power_ups != null:
+		power_ups.set_enabled(false)
+		power_ups.set_sweeping(false)
 
 
 ## The app went to the background: a running game pauses; the menu stays as
@@ -248,6 +262,8 @@ func prepare_game() -> void:
 	wave.reset()
 	wave_sweeps = 0
 	state = State.STARTING
+	power_ups.new_game()
+	_sync_power_ups()
 	_world.visible = true
 	_tilt_enabled = settings.tilt_enabled()
 	_tide_enabled = settings.tide_enabled()
@@ -295,6 +311,10 @@ func begin_play() -> void:
 	if state != State.STARTING:
 		return
 	state = State.PLAYING
+	# Power-ups work from the first frame of a game (3.2); the counts are read
+	# again in case the Shop changed them.
+	_sync_power_ups()
+	power_ups.refresh_counts()
 	_spawn_held()
 
 
@@ -350,6 +370,8 @@ func _enter_menu() -> void:
 		child.queue_free()
 	wave.reset()
 	state = State.MENU
+	power_ups.new_game()
+	_sync_power_ups()
 	_drop_queued = false
 	_counted_fingers.clear()
 	_cooldown = 0.0
@@ -393,6 +415,8 @@ func _set_paused(paused: bool) -> void:
 	if get_tree().paused == paused:
 		return
 	get_tree().paused = paused
+	# Pause cancels an arm (3.5); the tray does nothing under the overlay.
+	_sync_power_ups(PowerUps.CancelReason.PAUSE)
 	if not paused and _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
 		_calibrate()
 	GameEvents.pause_state_changed.emit(paused)
@@ -418,6 +442,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.PLAYING:
 		play_time += delta
 		wave.step(delta)
+		_update_power_ups(delta)
 		_update_wave_sweep(delta)
 		_update_tilt(delta)
 		_update_tide(delta)
@@ -1022,6 +1047,8 @@ func _start_whale_clear() -> void:
 	# not fill during the celebration (section 9).
 	_end_sweep()
 	wave.set_frozen(true)
+	# No power-up works in the celebration; an armed slot is cancelled (3.2).
+	_sync_power_ups()
 	var pieces: Array[Piece] = _pool_pieces()
 	pieces.sort_custom(_smaller_then_lower)
 	var count: int = pieces.size()
@@ -1053,6 +1080,7 @@ func _start_whale_clear() -> void:
 	GameEvents.warning_changed.emit(false)
 	state = State.PLAYING
 	wave.set_frozen(false)
+	_sync_power_ups()
 
 
 ## Whale clear order: smallest first; among equals the lower piece first.
@@ -1084,7 +1112,33 @@ func request_wave() -> void:
 		return
 	if not wave.begin_wave():
 		return
+	_begin_sweep(false)
+
+
+## Wave now (m2-design.md 3.2 and 3.3), already paid for by `PowerUps`: the
+## same sweep as the meter's, but it does not fill, freeze or reset the meter
+## or the combo. `PowerUps` checks first that there is something to sweep and
+## that no sweep runs.
+func start_wave_now() -> void:
+	if state != State.PLAYING or _sweeping or get_tree().paused:
+		return
+	_begin_sweep(true)
+
+
+## True when a sweep would remove a piece now: a free creature of a
+## `wave_clears_sizes` size in the pool (3.3 "Nothing to sweep").
+func has_sweep_targets() -> bool:
+	var clears: PackedInt32Array = balance.get_int_array("wave_clears_sizes")
+	for piece: Piece in _pool_pieces():
+		if clears.has(piece.size) and piece.is_free_creature():
+			return true
+	return false
+
+
+func _begin_sweep(bought: bool) -> void:
 	_sweeping = true
+	_sweep_bought = bought
+	power_ups.set_sweeping(true)
 	_sweep_time = 0.0
 	_drop_queued = false
 	wave_sweeps += 1
@@ -1100,7 +1154,7 @@ func request_wave() -> void:
 	_place_sweep_view()
 	_sweep_view.reset_physics_interpolation()
 	sound.play(SoundStub.CUE_TIDE_TURN)
-	_haptic(balance.get_int("haptic_merge_ms"))
+	_haptic(balance.get_int("haptic_wave_ms"))
 
 
 ## True while a Wave sweep runs.
@@ -1164,12 +1218,16 @@ func _place_sweep_view() -> void:
 
 
 ## Ends a sweep (finished, or cut short by a blue whale, the loss, Restart or
-## Home): the meter resets and drops unlock. The water band fades out.
+## Home): the meter resets, unless the sweep was a bought Wave now, and drops
+## unlock. The water band fades out.
 func _end_sweep() -> void:
 	if not _sweeping:
 		return
 	_sweeping = false
-	wave.finish_wave()
+	if not _sweep_bought:
+		wave.finish_wave()
+	_sweep_bought = false
+	power_ups.set_sweeping(false)
 	var view: ColorRect = _sweep_view
 	_sweep_view = null
 	if view != null and is_instance_valid(view) and not view.is_queued_for_deletion():
@@ -1178,10 +1236,127 @@ func _end_sweep() -> void:
 		tween.tween_callback(view.queue_free)
 
 
+# --- Power-ups (m2-design.md section 3) --------------------------------------
+
+## The tray works only in play and not paused: not in the STARTING
+## transition, the celebration, the sink, Game Over or on the menu (3.2).
+## Turning it off cancels an arm for `reason` (nothing is spent).
+func _sync_power_ups(reason: PowerUps.CancelReason = PowerUps.CancelReason.BLOCKED) -> void:
+	power_ups.set_enabled(state == State.PLAYING and not get_tree().paused, reason)
+
+
+## In play: the arm timeout runs in play time, and the valid targets are
+## reported for their pulse while Pop or Shrink is armed.
+func _update_power_ups(delta: float) -> void:
+	power_ups.step(delta)
+	if power_ups.is_targeting():
+		power_ups.set_valid_targets(power_up_targets(power_ups.armed_kind))
+
+
+## The pool pieces `kind` can target now (3.2).
+func power_up_targets(kind: String) -> Array[Piece]:
+	var result: Array[Piece] = []
+	for piece: Piece in _pool_pieces():
+		if is_power_up_target(kind, piece):
+			result.append(piece)
+	return result
+
+
+func is_power_up_target(kind: String, piece: Piece) -> bool:
+	return PowerUps.is_valid_target(kind, piece, balance, merge_rules.is_consumed(piece.get_instance_id()))
+
+
+## A counted tap in the play area while a slot is armed, at pool point
+## `point` (3.3). Wave now armed: any tap in the pool cancels it. Pop or
+## Shrink: a valid piece under the finger is used; another piece under the
+## finger (an invalid target, the waiting piece, a Buoy) shakes and the arm
+## stays; else the valid piece nearest within `powerup_target_slop_units`;
+## else the tap was on empty water and cancels. Nothing drops in any case.
+func _power_up_tap(point: Vector2) -> void:
+	if not power_ups.is_targeting():
+		power_ups.cancel(PowerUps.CancelReason.WATER)
+		return
+	var kind: String = power_ups.armed_kind
+	var targets: Array[Piece] = power_up_targets(kind)
+	var picked: Piece = PowerUps.pick_target(targets, point, 0.0)
+	if picked == null:
+		var under: Piece = PowerUps.pick_target(_all_pieces(), point, 0.0)
+		if under != null:
+			power_ups.reject_target(under)
+			return
+		picked = PowerUps.pick_target(targets, point, layout.px(balance.get_float("powerup_target_slop_units")))
+	if picked == null:
+		power_ups.cancel(PowerUps.CancelReason.WATER)
+		return
+	# Spent and saved first (10.1), then the effect.
+	if not power_ups.use_on(picked):
+		return
+	if kind == PowerUps.POP:
+		_pop_piece_by_power_up(picked)
+	else:
+		_shrink_piece_by_power_up(picked)
+
+
+## Pop (3.2): the piece shrinks to 0 over `merge_shrink_time` with the merge
+## bubble ring. No score, no merge, no combo, no meter, no coins, no book
+## count. Pieces resting on it fall; the loss rule sees it gone next frame.
+func _pop_piece_by_power_up(piece: Piece) -> void:
+	var at: Vector2 = piece.position
+	piece.retire()
+	_effects.merge_burst(at, piece.radius_px)
+	_effects.shrink_ghost(piece.visual, at, balance.get_float("merge_shrink_time"))
+	_remove_piece(piece)
+	sound.play(SoundStub.CUE_DROP_SWAP)
+	_haptic(balance.get_int("haptic_powerup_ms"))
+
+
+## Shrink (3.2): one size smaller at the same centre and velocity, with the
+## swap ring. No score, no coins, no book count; the drop age is kept. A
+## merge it then causes is a normal merge.
+func _shrink_piece_by_power_up(piece: Piece) -> void:
+	if not piece.shrink_one_size(balance, layout, textures, PowerUps.SHRINK_VISUAL_S):
+		return
+	_effects.swap_burst(piece.position, piece.radius_px)
+	sound.play(SoundStub.CUE_DROP_SWAP, PowerUps.SHRINK_CUE_PITCH)
+	_haptic(balance.get_int("haptic_powerup_ms"))
+
+
+## Arming is not a drop: a tap kept during the cooldown is discarded (3.3
+## item 8). Cue `ui_tap`.
+func _on_power_up_armed(_kind: String) -> void:
+	_drop_queued = false
+	sound.play(SoundStub.CUE_UI_TAP)
+
+
+## A cancel by a second tap on the slot, empty water or Back plays `ui_tap`
+## (audio spec section 4); the timeout, Pause and the rest are silent.
+func _on_power_up_cancelled(_kind: String, reason: PowerUps.CancelReason) -> void:
+	if PowerUps.plays_cancel_cue(reason):
+		sound.play(SoundStub.CUE_UI_TAP)
+
+
+## An invalid target shakes for `PowerUps.REJECT_SHAKE_S` (3.3 item 4), with
+## the drop timer warning's sideways shake; no sound, no haptic.
+func _on_power_up_target_rejected(piece: Piece) -> void:
+	if not is_instance_valid(piece) or piece.visual == null:
+		return
+	var target: PieceVisual = piece.visual
+	var amplitude: float = layout.px(balance.get_float("drop_timer_shake_units"))
+	var hz: float = balance.get_float("drop_timer_shake_hz")
+	var shake: Callable = func(t: float) -> void:
+		if is_instance_valid(target):
+			target.set_shake(amplitude * sin(TAU * hz * t))
+	var tween: Tween = target.create_tween()
+	tween.tween_method(shake, 0.0, PowerUps.REJECT_SHAKE_S, PowerUps.REJECT_SHAKE_S)
+	tween.tween_callback(target.set_shake.bind(0.0))
+
+
 # --- Game over ---------------------------------------------------------------
 
 func _start_game_over() -> void:
 	state = State.SINKING
+	# No power-up in the sink or after; items held stay held (3.5).
+	_sync_power_ups()
 	_drop_queued = false
 	_end_sweep()
 	wave.set_frozen(true)
@@ -1271,13 +1446,21 @@ func _input(event: InputEvent) -> void:
 ## - The HUD band above the playfield never drops; beside the pool or below
 ##   the floor does, with the x clamped.
 ## - During the cooldown the tap is kept and the latest x wins.
+## - With a power-up armed the tap picks a target or cancels, and never drops
+##   (m2-design.md 3.3); this works during a sweep too.
 func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
 	var first: bool = _counted_fingers.is_empty()
 	_counted_fingers.erase(pointer_id)
 	_counted_fingers.append(pointer_id)
 	if not first:
 		return
-	if state != State.PLAYING or _sweeping:
+	if state != State.PLAYING:
+		return
+	if power_ups.is_armed():
+		if in_play_area(screen_position):
+			_power_up_tap(_to_world(screen_position))
+		return
+	if _sweeping:
 		return
 	if not in_play_area(screen_position):
 		return
