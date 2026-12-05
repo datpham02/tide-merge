@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - special piece: Pearl (radius 5 pool units, docs/design/m1-design.md s9), SOU-134.
+  Style sheet s19. Source canvas 512x512, collider circle centre (256,256) r 200 = the outer edge of the
+  outline, pivot (256,256), as the creatures (s2). The engine scales it like a radius-5 piece.
+
+  Proposal (s19): NO creature bubble. The Pearl is an object, not a chain creature; the bubble means "a
+  creature of the chain" (s2a), so the Pearl is its own opaque, outlined ball that fills its collider, like
+  the Buoy. No face. It is told apart from the Buoy by colour and light: one pale nacre tone that glows,
+  with a soft luster and a sparkle, against the Buoy's bold red and white bands, matte, with a ring.
+  One-line rule: the Pearl is the only piece that shines.
+
+  All figures are FINAL canvas units (no 0.85 scale, no bubble). Weights: main outline 13.6 (= 16 cu x
+  0.85), sparkle outline 6.8 (= 8 cu x 0.85, the thin-part weight of s16.2).
+  - Ball: circle r 193.2, outline 13.6 #2B2D42 (outer edge r 200 = collider, inner edge r 186.4).
+  - Nacre fill (radial, centre (0.36, 0.32) of the box, r 0.75): #FFFFFF 0, #FDF5FA 0.25, base #F4DDEC 0.6,
+    deep #D9C3E5 1 (pale blush pink to lavender). Contrast of base to the outline 10.6:1.
+  - Ambient shade (s16.6 recipe): radial centre (0.35, 0.30) r 0.87, #A88FC4 0 % to 50 %, 50 % at the edge.
+  - Reflected light (the nacre's colour shift, lower right): ellipse (318,392) rx 92 ry 30 rotated -28,
+    radial #A6EDE3 60 % to 0, clipped to the ball. Soft, no edge.
+  - Luster highlight: ellipse (186,170) rx 64 ry 40 rotated -35, radial white 95 % / 55 % at 0.55 / 0,
+    clipped to the ball. Soft, no hard edge; it is NOT the creature bubble's crisp rim arc (s2a).
+  - Sparkle (layer `shine`, so the engine can twinkle or rotate it): a four-point star centred (320,150),
+    vertical tips at 56, horizontal tips at 38, round tips r 7 on the fill path (s16.2a item 2), concave
+    cubic sides with collinear handles at every node, fill #FFFFFF, outline 6.8. Arm fill at mid-arm about
+    18 wide (11 visible after the stroke). Reach: top tip (320,94) = 174.2 from the centre + 3.4 half
+    stroke = 177.6, 8.8 inside the ball outline's inner edge r 186.4 (rule: at least 8). Left tip x 282,
+    clear of the luster core.
+  - Everything lies inside r 200; the farthest painted point is the outline, r 200 exactly.
+  Self-check (s16.2a item 6): sparkle = 8 nodes, all collinear (arc ends with vertical or horizontal
+  tangents meeting cubic handles along the same lines), tip radius 7; ball = circle. No straight segment.
+  Layers (draw order): `body` (fill, shade, reflected light, luster, outline last), `shine` (sparkle),
+  hidden `collider`. No bubble layers, no eyes.
+  Export (integration Task): pearl_base.png (body) and pearl_shine.png (shine), 512x512, same pivot.
+  Provenance: original, hand-authored SVG text by game-artist (SOU-134), no image model, no traced or
+  borrowed reference.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="pearl_ball_clip">
+      <circle cx="256" cy="256" r="193.2"/>
+    </clipPath>
+    <radialGradient id="pearl_nacre" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.25" stop-color="#FDF5FA"/>
+      <stop offset="0.6" stop-color="#F4DDEC"/>
+      <stop offset="1" stop-color="#D9C3E5"/>
+    </radialGradient>
+    <radialGradient id="pearl_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#A88FC4" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#A88FC4" stop-opacity="0"/>
+      <stop offset="1" stop-color="#A88FC4" stop-opacity="0.5"/>
+    </radialGradient>
+    <radialGradient id="pearl_reflect" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#A6EDE3" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#A6EDE3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pearl_luster" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Body: nacre fill, ambient shade, reflected light, luster, outline last -->
+  <g id="body">
+    <circle cx="256" cy="256" r="193.2" fill="url(#pearl_nacre)"/>
+    <g clip-path="url(#pearl_ball_clip)">
+      <rect x="62.8" y="62.8" width="386.4" height="386.4" fill="url(#pearl_ao)"/>
+      <ellipse cx="318" cy="392" rx="92" ry="30" transform="rotate(-28 318 392)" fill="url(#pearl_reflect)"/>
+      <ellipse cx="186" cy="170" rx="64" ry="40" transform="rotate(-35 186 170)" fill="url(#pearl_luster)"/>
+    </g>
+    <circle cx="256" cy="256" r="193.2" fill="none" stroke="#2B2D42" stroke-width="13.6"/>
+  </g>
+
+  <!-- Shine: four-point sparkle with round tips (r 7), white, outline 6.8 -->
+  <g id="shine">
+    <path transform="translate(320 150)" fill="#FFFFFF" stroke="#2B2D42" stroke-width="6.8" stroke-linejoin="round"
+          d="M -7 -49 A 7 7 0 0 1 7 -49 C 7 -26 14 -7 31 -7 A 7 7 0 0 1 31 7 C 14 7 7 26 7 49 A 7 7 0 0 1 -7 49 C -7 26 -14 7 -31 7 A 7 7 0 0 1 -31 -7 C -14 -7 -7 -26 -7 -49 Z"/>
+  </g>
+
+  <!-- Physics collider (hidden): r 200 = the outer edge of the outline -->
+  <g id="collider" style="display:none">
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="4" stroke-dasharray="12 8"/>
+  </g>
+</svg>

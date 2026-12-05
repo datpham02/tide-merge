@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-134 review sheet 3: silhouettes. Top row: the three special pieces as solid #2B2D42 shapes, copied
+  from the source geometry (Buoy and Pearl: the disc r 200; Jellyfish: the bell path plus the four tentacle
+  strokes at 29.6 with round caps), each at scale 0.5 inside its dashed collider ring (r 200). Second row:
+  the same three as two-value shapes (navy = the darker paint, white = the light paint), because the Buoy and
+  the Pearl share the circle silhouette by design (both fill their colliders) and are told apart by their
+  paint pattern, not by their outline. Bottom: the approved creature silhouette sheet
+  (art_src/mockups/silhouettes.svg, v7) placed as an image for comparison.
+  Hand-authored SVG, no image model. Rendered by the Board.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="1240" viewBox="0 0 1280 1240" font-family="sans-serif">
+  <rect width="1280" height="1240" fill="#FFFFFF"/>
+  <text x="640" y="34" font-size="22" font-weight="bold" fill="#2B2D42" text-anchor="middle">SOU-134 silhouettes: special pieces (top), two-value read (middle), the 11 creatures (bottom)</text>
+
+  <!-- Row 1: solid silhouettes, centres y 170 -->
+  <g transform="translate(320 170) scale(0.5) translate(-256 -256)">
+    <circle cx="256" cy="256" r="200" fill="#2B2D42"/>
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="3" stroke-dasharray="12 8"/>
+  </g>
+  <g transform="translate(640 170) scale(0.5) translate(-256 -256)">
+    <circle cx="256" cy="256" r="200" fill="#2B2D42"/>
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="3" stroke-dasharray="12 8"/>
+  </g>
+  <g transform="translate(960 170) scale(0.5) translate(-256 -256)">
+    <g fill="none" stroke="#2B2D42" stroke-width="29.6" stroke-linecap="round">
+      <path d="M 167.2 366 C 162 382 129.49 391.93 142.1 401.78 A 185 185 0 0 0 174.9 422.28"/><path d="M 226.4 366 C 222 392 206.96 434.93 220.7 437.6 A 185 185 0 0 0 236.66 439.99"/>
+      <path d="M 285.6 366 C 290 392 305.04 434.93 291.3 437.6 A 185 185 0 0 1 275.34 439.99"/><path d="M 344.8 366 C 350 382 382.51 391.93 369.9 401.78 A 185 185 0 0 1 337.1 422.28"/>
+    </g>
+    <path fill="#2B2D42" stroke="#2B2D42" stroke-width="13.6" stroke-linejoin="round" d="M 108 380.2 A 193.2 193.2 0 1 1 404 380.2 C 395 390.92 387.6 396 374.4 396 C 361.2 396 358 382 344.8 382 C 331.6 382 328.4 396 315.2 396 C 302 396 298.8 382 285.6 382 C 272.4 382 269.2 396 256 396 C 242.8 396 239.6 382 226.4 382 C 213.2 382 210 396 196.8 396 C 183.6 396 180.4 382 167.2 382 C 154 382 150.8 396 137.6 396 C 124.4 396 117 390.92 108 380.2 Z"/>
+    <circle cx="256" cy="256" r="200" fill="none" stroke="#FF00FF" stroke-width="3" stroke-dasharray="12 8"/>
+  </g>
+  <g font-size="16" fill="#2B2D42" text-anchor="middle">
+    <text x="320" y="290">Buoy (solid)</text><text x="640" y="290">Pearl (solid)</text><text x="960" y="290">Jellyfish (solid)</text>
+  </g>
+
+  <!-- Row 2: two-value read, centres y 430 -->
+  <defs>
+    <clipPath id="sil_disc"><circle cx="256" cy="256" r="193.2"/></clipPath>
+  </defs>
+  <g transform="translate(320 430) scale(0.5) translate(-256 -256)">
+    <circle cx="256" cy="256" r="193.2" fill="#2B2D42"/>
+    <g clip-path="url(#sil_disc)"><path d="M 40 172 Q 256 216 472 172 L 472 316 Q 256 360 40 316 Z" fill="#FFFFFF"/></g>
+    <circle cx="256" cy="116" r="24" fill="none" stroke="#FFFFFF" stroke-width="12.4"/>
+    <circle cx="256" cy="256" r="193.2" fill="none" stroke="#2B2D42" stroke-width="13.6"/>
+  </g>
+  <g transform="translate(640 430) scale(0.5) translate(-256 -256)">
+    <circle cx="256" cy="256" r="193.2" fill="#E6E6EA" stroke="#2B2D42" stroke-width="13.6"/>
+    <path transform="translate(320 150)" fill="#FFFFFF" stroke="#2B2D42" stroke-width="6.8" stroke-linejoin="round"
+          d="M -7 -49 A 7 7 0 0 1 7 -49 C 7 -26 14 -7 31 -7 A 7 7 0 0 1 31 7 C 14 7 7 26 7 49 A 7 7 0 0 1 -7 49 C -7 26 -14 7 -31 7 A 7 7 0 0 1 -31 -7 C -14 -7 -7 -26 -7 -49 Z"/>
+  </g>
+  <g transform="translate(960 430) scale(0.5) translate(-256 -256)">
+    <g fill="none" stroke="#2B2D42" stroke-width="29.6" stroke-linecap="round">
+      <path d="M 167.2 366 C 162 382 129.49 391.93 142.1 401.78 A 185 185 0 0 0 174.9 422.28"/><path d="M 226.4 366 C 222 392 206.96 434.93 220.7 437.6 A 185 185 0 0 0 236.66 439.99"/>
+      <path d="M 285.6 366 C 290 392 305.04 434.93 291.3 437.6 A 185 185 0 0 1 275.34 439.99"/><path d="M 344.8 366 C 350 382 382.51 391.93 369.9 401.78 A 185 185 0 0 1 337.1 422.28"/>
+    </g>
+    <path fill="#8A8A96" stroke="#2B2D42" stroke-width="13.6" stroke-linejoin="round" d="M 108 380.2 A 193.2 193.2 0 1 1 404 380.2 C 395 390.92 387.6 396 374.4 396 C 361.2 396 358 382 344.8 382 C 331.6 382 328.4 396 315.2 396 C 302 396 298.8 382 285.6 382 C 272.4 382 269.2 396 256 396 C 242.8 396 239.6 382 226.4 382 C 213.2 382 210 396 196.8 396 C 183.6 396 180.4 382 167.2 382 C 154 382 150.8 396 137.6 396 C 124.4 396 117 390.92 108 380.2 Z"/>
+  </g>
+  <g font-size="16" fill="#2B2D42" text-anchor="middle">
+    <text x="320" y="550">Buoy: dark-light-dark bands, ring</text><text x="640" y="550">Pearl: one light value, sparkle</text><text x="960" y="550">Jellyfish: mid value, frilled hem, tentacles</text>
+  </g>
+
+  <!-- Bottom: the approved creature silhouettes (v7) -->
+  <image href="../../mockups/silhouettes.svg" x="0" y="580" width="1280" height="660"/>
+</svg>

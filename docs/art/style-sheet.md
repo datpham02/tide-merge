@@ -597,3 +597,83 @@ The menu is a `UiScreen` (opened with `open()`), so it takes the safe-area inset
 | Signal | `home_pressed` on both screens; `UiRoot` re-emits it as `home_pressed` |
 
 **Review evidence.** Committed in `art_src/review/SOU-122/`: `menu_1080x1920.png`, `menu_1080x2400.png`, `menu_1080x1800.png`, `pause_home_1080x1800.png`, `game_over_home_1080x1800.png` (540-px-wide frames, 0.5x scale; 432 px wide for 1080x2400).
+
+## 19. Special pieces (SOU-134, PROPOSED until `director` and the Board approve the render)
+
+The three special pieces of `docs/design/m1-design.md` section 9: **Buoy** (radius 6), **Pearl** (radius 5) and **Jellyfish** (radius 8). Sources: `art_src/specials/buoy.svg`, `pearl.svg` and `jellyfish.svg`. Each file's header has the full geometry, reach and self-check. Hand-authored SVG, no image model, nothing traced (§13).
+
+### 19.1 Family rule: only chain creatures wear a bubble
+
+The bubble (§2a) means "a creature of the chain: it merges with its twin". **No special piece has a bubble.** Each one is its own opaque disc with the family's navy outline, and that disc fills its collider: the outline's outer edge is r 200, the collider. Pieces that touch a special piece therefore touch its painted edge, as bubbles touch each other (§8). This keeps the Buoy rule of the design ("opaque with a dark outline", "no bubble") and extends it to the other two:
+
+| Piece | Bubble? | Reason |
+|---|---|---|
+| Buoy | no (fixed by the design, s9) | an object; it clips onto a bubble from the outside |
+| Pearl | **no** (proposed) | an object, not a creature: no bubble and no face. Inside a bubble it would read as a 12th creature waiting for its twin, and the Pearl never merges with another Pearl |
+| Jellyfish | **no** (proposed) | it is alive, so it gets a face, gradient volume and the family's outline. But it is not in the chain and never merges, and a bubble would promise a merge. Without a bubble its bell is the disc, so pieces resting on the shelf touch the jelly itself, not a shell around it |
+
+### 19.2 One-line rules (what keeps each one distinct)
+
+- **Buoy:** the only piece with red and white **stripes**: matte, banded, with a steel ring on top. No face, no shine.
+- **Pearl:** the only piece that **shines**: one pale nacre colour, a soft luster and a sparkle. No face, no pattern.
+- **Jellyfish:** the only **pink, frilled, sleeping** piece: a dome with a scalloped hem, four curled tentacles and closed, drooping eyes.
+
+Against the creatures, all three lack the white bubble rim, the gloss arc and the big open eyes, and each has its own colour family. Against each other, the Buoy is a bold dark-light-dark pattern, the Pearl is one light value, and the Jellyfish is a mid pink with a broken lower outline (see `art_src/review/SOU-134/specials-silhouettes.svg`, row 2). Known limit: the **Buoy and the Pearl share the circle silhouette**, because both fill their colliders. They are told apart by paint (pattern and value), not by outline. A protruding ring or sparkle would break the "touch at r 200" rule.
+
+### 19.3 Construction (shared)
+
+| Rule | Value |
+|---|---|
+| Canvas, collider, pivot | 512 × 512, collider circle (256, 256) r 200 = the outline's outer edge, pivot (256, 256); the engine scales a piece of radius R like a creature of radius R (scale = 2 R px / 400) |
+| Units | **final canvas units**: no 0.85 scale, because there is no bubble to sit inside. Weights are the creatures' final weights: main outline **13.6** (= 16 cu), small-part and limb outline **6.8** per side, eye lids **10.2** (= 12 cu), inner lines **8.5** (= 10 cu) |
+| Disc | Buoy and Pearl: circle r 193.2, stroke 13.6. Jellyfish: the bell follows the same circle over the top 260° and closes with a scalloped hem; below it the tentacles' lower runs lie on the collider (§19.6) |
+| Volume | the v7 recipe of §16.5 and §16.6: gradient fill or paint, the ambient shade (radial (0.35, 0.30), r 0.87, 0 to 50 %, then up to 30–55 % at the edge), and at most one soft highlight. The Buoy has no highlight (matte) |
+| Line quality | §16.2a: no straight visible segment, no cusp, round joins and caps, tip radius ≥ 6 on the fill path, fillets or rounded troughs, never V-notches |
+| Readability | every gap and visible band ≥ 8 final units (§16.2) |
+| Not allowed | filters, masks, patterns, images, `use`, text (§16.8) |
+
+### 19.4 Buoy
+
+| Item | Value |
+|---|---|
+| Paint | red `#EC3B4C` (3.4:1 against the outline; hue 354°, cooler than the crab `#F0533A`, so a Buoy clipped on a crab stays apart) and white `#F7F9FB`. Three bands: red top cap, white middle, red bottom. The edges sag 22 units at the middle (y 194 and 338 at the axis), so the ball reads as a sphere seen a little from above. No line between the bands |
+| Shade | navy `#2B2D42`, ambient shade only, up to 30 % at the lower right. No highlight, no gloss arc, never see-through (s9) |
+| Ring | steel `#D5DCE4` eye on the top pole: bar circle (256, 116) r 24, navy 26 under steel 12.4, hole 22 across; mount plate ellipse rx 30 ry 11 over its foot. 9.4 inside the disc outline. It is a separate layer for the clip |
+| Layers | `body`, `ring`, hidden `collider` |
+| Motion | none in the art. It bobs rigidly as one sprite and does not wobble (s9) |
+
+### 19.5 Pearl
+
+| Item | Value |
+|---|---|
+| Paint | nacre radial `#FFFFFF` → `#FDF5FA` → base `#F4DDEC` → deep `#D9C3E5` (blush pink to lavender; base 10.6:1 against the outline); ambient shade `#A88FC4` up to 50 %; aqua reflected light `#A6EDE3` 60 % at the lower right; one soft luster highlight, white 95 %, upper left |
+| Sparkle | a four-point star (vertical tips 56, horizontal 38, round tips r 7, concave sides), white with a 6.8 outline, at the upper right, 8.8 inside the outline |
+| Layers | `body`, `shine` (the sparkle, so the engine can twinkle it), hidden `collider` |
+| Not | a bubble: the Pearl is opaque and outlined, and its highlight is a soft spot, not the bubble's crisp rim arc |
+
+### 19.6 Jellyfish
+
+| Item | Value |
+|---|---|
+| Bell | arc r 193.2 from (108, 380.2) over the top to (404, 380.2), i.e. down to 50° from straight down on each side; hem: 5 convex lobes (y 396) and 4 rounded troughs (y 382), 29.6 apart, horizontal handles 13.2, curvature radius 18.7 on the path (troughs painted 11.9); the first and last hem segments leave the arc along its tangent |
+| Paint (jelly ramp, by the §16.5 recipe) | light `#F7AED9`, base `#F38BC8`, deep `#C26FA0`, ao `#AA618C`; base 6.0:1 against the outline; a lighter inner dome `#FCE0F0`, 85 % at the top to 15 % at the bottom, with no outline (the jelly look); one soft highlight at the §16.6 spot |
+| Tentacles | four stroke-built limbs behind the bell (navy 29.6 under deep 16, round caps), out of the four troughs. Each is a cubic that lands tangentially on the circle r 185 and then an exact arc of it that curls the tip inward (inner pair 11° → 6°, outer pair 38° → 26° from straight down), so their painted outer edge is 199.8: the collider |
+| Contact rule (director, round 1) | the Jellyfish freezes on its first contact, which is almost always on its lower half. At every contact point on the collider, every 5° from straight down to the bell corner (50°), the nearest painted part is at most **12** final units away; the source has at most 10.3 (between the inner tips, and at 20°), i.e. 3.9 px in play. Table in the `jellyfish.svg` header; contact (e) in `specials-lineup.svg` |
+| Face | sleeping: two drooping lid curves (`q 27 22 54 0`, 10.2) 97 apart, small content smile (8.5), blush `#E0408A` 70 %. No open eyes and no blink: it parks where it lands |
+| Layers | `details_back` (tentacles), `body`, `details` (blush, mouth), `eyes_sleepy`, hidden `dissolve` (eight outlined jelly drops for the 12 s dissolve), hidden `collider` |
+| Not | an octopus: it has a pink round dome with a frilled hem, not a wide purple head; four thin tentacles with curled tips that hang from under the hem, not six thick arms; sleeping eyes; and no bubble |
+
+### 19.7 Palette additions
+
+| Use | Hex |
+|---|---|
+| Buoy red / white | `#EC3B4C` / `#F7F9FB` |
+| Buoy ring steel | `#D5DCE4` |
+| Pearl nacre | `#FFFFFF`, `#FDF5FA`, `#F4DDEC`, `#D9C3E5`; shade `#A88FC4`; reflected `#A6EDE3` |
+| Jellyfish | `#F7AED9`, `#F38BC8`, `#C26FA0`, ao `#AA618C`, inner dome `#FCE0F0`, blush `#E0408A` |
+
+### 19.8 Export (for the integration Task; nothing is exported in SOU-134)
+
+512 × 512 PNG per layer with a transparent background, the same pivot and the `collider` hidden. Buoy: `buoy_base.png` (`body`) and `buoy_ring.png` (`ring`), or one PNG with both if the engine does not need the ring apart. Pearl: `pearl_base.png`, `pearl_shine.png`. Jellyfish: `jellyfish_base.png` (`details_back` + `body` + `details` + `eyes_sleepy`), `jellyfish_dissolve.png`. `tools/export_creatures.gd` reads `art_src/creatures/` only; extending it or adding a specials exporter belongs to `gameplay-programmer`.
+
+**Review evidence** (`art_src/review/SOU-134/`, rendered by the Board): `specials-sizes.svg` (90 px and 48 px on sky and on deep water, next to plankton and crab), `specials-lineup.svg` (line-up at game scale with plankton, shrimp, crab, clownfish and puffer; the Buoy clipped on a crab's bubble at the top and at 45°; a shrimp on the Jellyfish shelf; the Pearl touching a clownfish; (e) the Jellyfish frozen on a crab at 0° and at 40°), `specials-silhouettes.svg` (solid, two-value, and the creature sheet). It also answers the §14 open item "Special pieces: no palette entry yet".
