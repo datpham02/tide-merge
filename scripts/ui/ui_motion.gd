@@ -10,6 +10,16 @@ const POP_TIME: float = 0.24
 const POP_FROM: float = 0.92
 const BUMP_PEAK: float = 1.15
 const BUMP_TIME: float = 0.15
+## Main menu entry (section 11): four elements, each rising MENU_RISE_PX into place
+## while fading in over MENU_ELEMENT_S, one MENU_STAGGER_S after the other.
+const MENU_ELEMENT_COUNT: int = 4
+const MENU_RISE_PX: float = 24.0
+const MENU_ELEMENT_S: float = 0.25
+const MENU_STAGGER_S: float = 0.06
+const MENU_ENTRY_TOTAL_S: float = MENU_ELEMENT_S + MENU_STAGGER_S * float(MENU_ELEMENT_COUNT - 1)
+## Play breathes while idle: 1.0 to MENU_BREATH_PEAK and back over MENU_BREATH_S.
+const MENU_BREATH_PEAK: float = 1.04
+const MENU_BREATH_S: float = 1.6
 
 
 ## Gives every button under `root` the press-scale feedback.
