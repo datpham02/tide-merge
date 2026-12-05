@@ -80,6 +80,7 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="TopBar" type="HBoxContainer" parent="Safe/Layout"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
@@ -155,7 +156,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(208, 208)
 layout_mode = 2
 size_flags_vertical = 0
-mouse_filter = 2
 
 [node name="NextView" parent="Safe/Layout/TopBar/NextHolder" instance=ExtResource("4_preview")]
 unique_name_in_owner = true
@@ -168,6 +168,7 @@ grow_vertical = 2
 porthole = true
 
 [node name="NextTag" type="PanelContainer" parent="Safe/Layout/TopBar/NextHolder"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -178,7 +179,6 @@ offset_top = -52.0
 offset_bottom = 8.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 2
 theme_type_variation = &"HudPanel"
 
 [node name="NextCaption" type="Label" parent="Safe/Layout/TopBar/NextHolder/NextTag"]
@@ -219,6 +219,7 @@ icon_alignment = 1
 expand_icon = true
 
 [node name="ScoreHolder" type="Control" parent="Safe"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
@@ -227,7 +228,8 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = -40.0
-offset_bottom = 300.0
+offset_top = -74.0
+offset_bottom = 266.0
 grow_horizontal = 2
+vertical_alignment = 1
 max_text_width = 440.0
