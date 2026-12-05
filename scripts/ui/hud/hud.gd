@@ -24,13 +24,14 @@ const PREVIEW_MIN_RADIUS: float = 52.0
 const PREVIEW_MAX_RADIUS: float = 64.0
 
 ## Gap kept between the score and its neighbours in the top row (px).
-const SCORE_GAP: float = 12.0
-## Room kept above the score at the screen top (px); the score never grows into the ring below.
-const SCORE_TOP_PAD: int = 4
-## Clear space kept between the score's bump peak and the ring (px).
-const SCORE_RING_GAP: float = 4.0
-## Height of a digit in Fredoka bold, as a fraction of the font size (generous).
-const SCORE_DIGIT_EM: float = 0.75
+const SCORE_GAP: float = 16.0
+## The score's font is fixed for its slot: the largest size at which the widest
+## 6-character value (`UiFormat.score_compact`) fits the slot at the peak of its
+## bump, never above this. At 96 the bump peak is about 110 px tall, which keeps
+## it inside the 120 px HUD band (the ring below it starts lower).
+const SCORE_FONT_MAX: int = 96
+## Widest-looking values of the short form, measured to size the slot.
+const SCORE_WIDEST: PackedStringArray = ["888,8K", "999,9K", "100,0K", "88,8M", "8,88M", "888M", "88 888"]
 
 @onready var _top_bar: Container = %TopBar
 @onready var _best_panel: Control = %BestPanel
@@ -46,14 +47,9 @@ const SCORE_DIGIT_EM: float = 0.75
 var _balance: Balance
 var _textures: CreatureTextures
 var _refit_queued: bool = false
-## The score label's own vertical offsets from the scene (the 9:20 position).
-var _score_base_top: float = 0.0
-var _score_base_bottom: float = 0.0
 
 
 func _ready() -> void:
-	_score_base_top = _score_label.offset_top
-	_score_base_bottom = _score_label.offset_bottom
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
 	_pause_button.pressed.connect(GameEvents.request_pause)
@@ -75,8 +71,8 @@ func _ready() -> void:
 
 
 func on_score_changed(score: int, best: int) -> void:
-	_best_label.text = UiFormat.score(best)
-	_fit_score_width()
+	_best_label.text = UiFormat.score_compact(best)
+	_fit_score_font()
 	_score_label.show_score(score)
 	_place_score()
 
@@ -101,7 +97,7 @@ func _queue_refit() -> void:
 
 func _refit_score() -> void:
 	_refit_queued = false
-	_fit_score_width()
+	_fit_score_font()
 	_place_score()
 
 
@@ -109,68 +105,29 @@ func _layout_ready() -> bool:
 	return is_node_ready() and _score_holder.size.x > 1.0 and _next_holder.size.x > 1.0
 
 
-func _fit_score_width() -> void:
+## Sets the score's fixed font for the slot: the widest short-form value, at the
+## peak of its bump, just fits the room between the Best pill and the Next
+## porthole. It depends on the slot only, never on the value, so the number never
+## shrinks while playing; it changes only when the layout does (a resize).
+func _fit_score_font() -> void:
 	if not _layout_ready():
 		return
 	var room: Vector2 = _score_room()
-	var widest: float = (room.y - room.x) / UiMotion.BUMP_PEAK - float(UiTokens.OUTLINE_SCORE)
-	_score_label.set_max_width(maxf(widest, float(UiTokens.FONT_BODY)))
-
-
-## Top of the drop timer ring around the largest waiting piece (a puffer) at
-## the peak of its warning pulse, in screen y. Mirrors `DropTimerRing`'s sizes:
-## piece radius, gap, pulsed width and the track outline, all scaled with the pool.
-func _ring_top_y() -> float:
-	var layout: PoolLayout = PoolLayout.new(_balance, get_viewport_rect().size)
-	var sizes: PackedInt32Array = _balance.droppable_sizes()
-	var radius_units: float = _balance.radius_units(sizes[sizes.size() - 1]) if sizes.size() > 0 else 0.0
-	var base_ppu: float = DropTimerRing.BASE_VIEWPORT_WIDTH / (_balance.get_float("pool_width") + 2.0 * _balance.get_float("pool_side_margin"))
-	var token_scale: float = layout.pixels_per_unit / base_ppu if base_ppu > 0.0 else 1.0
-	var ring: float = float(UiTokens.RING_GAP_MAX) + float(UiTokens.RING_WIDTH_MAX) * (1.0 + UiTokens.RING_PULSE_GROW) + float(UiTokens.RING_OUTLINE)
-	return layout.drop_y - layout.px(radius_units) - ring * token_scale
-
-
-## The score never reaches the drop timer ring: where the screen is too short
-## (9:16) its peak size is capped so it fits between the screen top and the ring
-## (SCORE_GAP clear), and it is centred in that space. Where there is room (9:20
-## and taller) nothing changes: full size, at the scene's own position.
-func _fit_score_height() -> void:
-	var label: ScoreDisplay = _score_label
-	# Back to the width-fitted size first: a cap from an earlier call must not stick.
-	label.set_max_width(label.max_text_width)
-	var font: Font = label.get_theme_font("font")
-	var outline: float = float(label.get_theme_constant("outline_size"))
-	var top: float = float(SCORE_TOP_PAD)
-	var space: float = _ring_top_y() - SCORE_RING_GAP - top
-	var size_now: int = label.get_theme_font_size("font_size")
-	# Peak height of the drawn digits for a font size, as the bump scales it.
-	var peak_height: float = (SCORE_DIGIT_EM * float(size_now) + outline) * UiMotion.BUMP_PEAK
-	var smallest_peak: float = (SCORE_DIGIT_EM * float(UiTokens.FONT_BODY) + outline) * UiMotion.BUMP_PEAK
-	var base_top: float = _score_base_top
-	var base_bottom: float = _score_base_bottom
-	# A short window (desktop) leaves less room than the smallest readable score
-	# needs: capping would only shrink it for nothing, so it is left as it was.
-	if peak_height > space and space >= smallest_peak:
-		var capped: int = int(floorf((space / UiMotion.BUMP_PEAK - outline) / SCORE_DIGIT_EM))
-		size_now = maxi(mini(size_now, capped), UiTokens.FONT_BODY)
-		label.add_theme_font_size_override("font_size", size_now)
-		# Centre the capped digits in the space: the digit box sits `dy` above or
-		# below the label's centre (the label centres its line vertically).
-		var height: float = SCORE_DIGIT_EM * float(size_now) + outline
-		var box_centre_dy: float = font.get_ascent(size_now) - font.get_height(size_now) * 0.5 - height * 0.5 + outline * 0.5
-		var want: float = top + space * 0.5 - box_centre_dy * UiMotion.BUMP_PEAK
-		var shift: float = want - (_score_holder.global_position.y + (base_top + base_bottom) * 0.5)
-		base_top += shift
-		base_bottom += shift
-	label.offset_top = base_top
-	label.offset_bottom = base_bottom
+	var outline: float = float(_score_label.get_theme_constant("outline_size"))
+	var font: Font = _score_label.get_theme_font("font")
+	var reference: int = 100
+	var widest: float = 1.0
+	for value: String in SCORE_WIDEST:
+		widest = maxf(widest, font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1.0, reference).x)
+	var glyph_room: float = (room.y - room.x) / UiMotion.BUMP_PEAK - outline
+	var fitted: int = int(floorf(float(reference) * glyph_room / widest))
+	_score_label.set_fixed_font_size(clampi(fitted, UiTokens.FONT_BODY, SCORE_FONT_MAX))
 
 
 ## Slides a long number sideways, only as far as needed, to stay inside the room.
 func _place_score() -> void:
 	if not _layout_ready():
 		return
-	_fit_score_height()
 	var holder: Control = _score_holder
 	var room: Vector2 = _score_room()
 	var width: float = _score_label.visual_width() * UiMotion.BUMP_PEAK

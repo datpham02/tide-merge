@@ -551,6 +551,19 @@ Pieces between the two interpolate on their radius. The ring is centred on the p
 
 **Review evidence.** `art_src/review/SOU-118/ring_mockup.svg` (full, half and warning for plankton on sky and for puffer on deep water; the warning cells show the pulse peak); `before_hud_540x960.png` and `after_hud_540x960.png` (Pause button in the running HUD).
 
+### 17.3 HUD score slot and Best pill (SOU-131, Board decision 2026-12-05)
+
+The HUD shows numbers in the short form (`UiFormat.score_compact`, design section 10), at most 6 characters, so the score never has to shrink. Sizes at the 1080 px base width; the code is in `scenes/ui/hud/hud.tscn` and `scripts/ui/hud/hud.gd`.
+
+| Part | Value |
+|---|---|
+| Top bar row | Pause 136, Best pill 270 × 136, **score slot** (flexible, at least 360 × 120), Next porthole 208; 16 px between them |
+| Score slot | `ScoreSlot`, between the Best pill and the Next porthole, fully inside the 120 px HUD band (`hud_band_height` = 12 units = 120 px at the base width). The score is centred in it, 16 px clear of the pill and the porthole |
+| Score font | **fixed per slot, never per value**: the largest size, at most 96 px, at which the widest short form (`888,8K`) at the 1.15× bump peak still fits the slot (about 88 to 96 px at 1080 wide). Outline 20 px (the HeroLabel's 36 px is too heavy at this size), the same navy `#17306E` and soft shadow. At 96 px the bump peak is about 110 px tall, inside the 120 px band |
+| Best pill | 270 px wide (was 190), 136 px tall, `BEST` caption over the value at the body size (58 px); the widest value (`999,9K`, about 190 px) fits with at least 24 px padding each side |
+| Ring clearance | the waiting clownfish's ring at its warning peak starts about 136 px from the top at 1080 × 1920, below the 120 px band, so the score and the ring never touch. A puffer shows no ring |
+| Full numbers | Game Over and the menu keep the full number (`UiFormat.score`) at the large hero size |
+
 ## 18. Main menu and Home buttons (SOU-122, PROPOSED until `director` and the Board approve the render)
 
 Code: `scenes/ui/main_menu/`, `scripts/ui/main_menu/`; tokens in `scripts/ui/ui_tokens.gd` ("Main menu" block). Pixels are at the 1080 px base width. Flow and edge cases are `game-designer`'s (`docs/design/m1-design.md` section 10); this section is the look only.

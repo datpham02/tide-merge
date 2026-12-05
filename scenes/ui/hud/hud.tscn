@@ -99,7 +99,7 @@ corner_radius = 44
 
 [node name="BestPanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 136)
+custom_minimum_size = Vector2(270, 136)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -146,7 +146,9 @@ layout_mode = 2
 text = "0"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Safe/Layout/TopBar"]
+[node name="ScoreSlot" type="Control" parent="Safe/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -228,8 +230,10 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = -74.0
-offset_bottom = 266.0
+offset_top = -18.0
+offset_bottom = 122.0
 grow_horizontal = 2
+theme_override_constants/outline_size = 20
 vertical_alignment = 1
-max_text_width = 440.0
+compact = true
+fixed_font_size = 88
