@@ -1,6 +1,6 @@
 # Tide Merge: store name options
 
-Status: for the Board to pick. Conflict checks: **not checked**. Web search was not available in the run that wrote this document, so no Google Play or trademark search was done for any option. Before the name is used in the store listing, the producer should search Google Play for the brand word and the full title, and run a trademark search in the target countries.
+Status: **decided.** The Board chose **option 2, "Splash Merge: Ocean Animals"**, on 2026-12-03 (the menu logo shows it, SOU-122; recorded 2026-12-05, SOU-130). "Tide Merge" stays as the internal project name (repository and project id `tide-merge`). The options and the recommendation below are kept as the record of the choice. Conflict checks: **not checked**. Web search was not available in the run that wrote this document, so no Google Play or trademark search was done for any option. Before the name is used in the store listing, the producer should search Google Play for the brand word and the full title, and run a trademark search in the target countries.
 
 ## Constraints
 
