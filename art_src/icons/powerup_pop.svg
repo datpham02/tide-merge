@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 power-up icon: Pop (SOU-136, style sheet section 20). 128x128, transparent, 96x96 live area.
+     "A bubble with a small burst" (m2-design 14.1 item 5). Colour glyph for the tray's glass plate and the Shop card.
+     Shape idea (must read without colour): a round bubble at the lower left with a spiky burst star breaking out
+     behind it at the upper right. Shrink is symmetric (disc in a dashed ring with four chevrons), Wave is a curling
+     mass with a notch: three different outlines at 48 px.
+     Geometry:
+       burst  8-point star, centre (84,44), outer r 22, inner r 12, first tip straight up; CORAL_PINK #FF7A8A,
+              navy #2B2D42 outline 6 with round joins (the tips are rounded by the join). Reach: x 109, y 19.
+              Its lower-left points lie behind the bubble.
+       bubble circle (56,72) r 30, SKY_LIGHT #D6F4FF, navy outline 6 -> x 23..89, y 39..105.
+       gloss  arc r 21 on the bubble, phi 200..245 deg, white 90 %, width 6, round caps; dot r 3 at phi 278 deg
+              (6 clear of the arc end, 7.5 clear of the outline's inner edge).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 84 22 L 88.59 32.91 L 99.56 28.44 L 95.09 39.41 L 106 44 L 95.09 48.59 L 99.56 59.56 L 88.59 55.09
+           L 84 66 L 79.41 55.09 L 68.44 59.56 L 72.91 48.59 L 62 44 L 72.91 39.41 L 68.44 28.44 L 79.41 32.91 Z"
+        fill="#FF7A8A" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="56" cy="72" r="30" fill="#D6F4FF" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 36.27 64.82 A 21 21 0 0 1 47.13 52.97" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="58.92" cy="51.20" r="3" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

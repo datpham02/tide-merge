@@ -677,3 +677,82 @@ Against the creatures, all three lack the white bubble rim, the gloss arc and th
 512 × 512 PNG per layer with a transparent background, the same pivot and the `collider` hidden. Buoy: `buoy_base.png` (`body`) and `buoy_ring.png` (`ring`), or one PNG with both if the engine does not need the ring apart. Pearl: `pearl_base.png`, `pearl_shine.png`. Jellyfish: `jellyfish_base.png` (`details_back` + `body` + `details` + `eyes_sleepy`), `jellyfish_dissolve.png`. `tools/export_creatures.gd` reads `art_src/creatures/` only; extending it or adding a specials exporter belongs to `gameplay-programmer`.
 
 **Review evidence** (`art_src/review/SOU-134/`, rendered by the Board): `specials-sizes.svg` (90 px and 48 px on sky and on deep water, next to plankton and crab), `specials-lineup.svg` (line-up at game scale with plankton, shrimp, crab, clownfish and puffer; the Buoy clipped on a crab's bubble at the top and at 45°; a shrimp on the Jellyfish shelf; the Pearl touching a clownfish; (e) the Jellyfish frozen on a crab at 0° and at 40°), `specials-silhouettes.svg` (solid, two-value, and the creature sheet). It also answers the §14 open item "Special pieces: no palette entry yet".
+
+## 20. M2 icons and effects (SOU-136, PROPOSED until `director` and the Board approve the render)
+
+Items 4 to 10 of `docs/design/m2-design.md` §14.1. Sources: `art_src/icons/` and `art_src/fx/`; each file's header has its full geometry and clearances. Hand-authored SVG, no image model, nothing traced (§13). Nothing is exported in SOU-136: the PNG export and the import settings belong to the UI and integration Tasks (M2-09 to M2-12).
+
+### 20.1 Two icon families
+
+| Family | Files | Rule |
+|---|---|---|
+| **One-colour navy** (the §11 rule) | `menu_shop`, `menu_book`, `lock`, `check`, and the variants `powerup_pop_mono`, `powerup_shrink_mono`, `powerup_wave_mono` | `#2B2D42` only, full opacity; filled shapes carry a round-joined stroke of their own colour; inner details are **transparent cut-outs made with an SVG `mask`** (the `music_off` method), never a second colour. They sit on a light plate (SecondaryButton, IconButton, card), never straight on deep water |
+| **Colour glyph** (the Pause-glyph language of §17.1, `assets/ui/art/pause_button.svg`) | `coin`, `coin_small`, `powerup_pop`, `powerup_shrink`, `powerup_wave`, `tag_new` | flat fills from the UI tokens, **navy outline 6** (at 128) with round joins, at most one white highlight (an arc or a pill, 50–95 %) at the upper left. No gradient, no texture, no text |
+
+### 20.2 Construction (shared)
+
+| Rule | Value |
+|---|---|
+| Canvas | 128 × 128, `viewBox="0 0 128 128"`, transparent; live area the central 96 × 96 (§11). Exception: `coin_small.svg` is 48 × 48 (live area 43, margin 2.5) |
+| Weights at 128 | outlines 6; navy glyph strokes 8–16 (check 16, lock shackle 12, chevrons 8, dashed ring 6, bag handle 9); cut-out lines 5–7. At 48 px a 6-unit line is 2.25 px |
+| Smallest gap | every gap between two separate parts and every cut-out is ≥ 5 units at 128 (≥ 1.9 px at 48); listed per file. A notch that carries the silhouette needs **≥ 6 clear** between the two outlines (≥ 2.25 px at 48): the Wave tube mouth is 6.45 clear at the lip tip and 7.05 at the lip end (round 2; round 1 had about 2.5 and closed at 48). `menu_book`'s spine and page cuts are one joined L-shaped cut, so no thin navy bridge is left between them. Highlights and relief painted inside one filled shape are exempt (they never merge into the silhouette): the coin shell sits 2.1 inside the rim groove, the coin's rim highlight fills its rim band with 1.25 to spare, the Wave foam is 4.8 from the tube outline |
+| Line quality | round caps and joins everywhere, no cusp (§16.2a for the organic shapes: the wave's lip meets its round tip tangentially) |
+| Allowed SVG | paths, circles, rects, linear gradient (the band only), `mask` (one-colour icons only, as §11 and §14 already allow for `music_off` / `haptics_off`). No filter, pattern, image, `use`, text or font |
+
+### 20.3 The assets
+
+| Asset | File | What it is | Why it reads |
+|---|---|---|---|
+| Coin | `coin.svg` (128), `coin_small.svg` (48) | gold disc `#FFC531`, rim groove `#D98A0C`, a **scallop shell in relief** (`#D98A0C` with gold ribs), white rim highlight at 10 o'clock. **No number, no currency sign** | the shell is the coin's own motif; a wave relief was rejected because the wave belongs to the Wave power-up (`art_src/review/SOU-136/candidates.svg`). The small file drops the ribs, has a three-lobe shell and a heavier outline for 24–64 px (coin pill, Buy button, toast "+N") |
+| Pop | `powerup_pop.svg` | a light bubble `#D6F4FF` with a white gloss, and a **coral `#FF7A8A` 8-point burst** breaking out behind it at the upper right | silhouette: a round blob with one spiky corner |
+| Shrink | `powerup_shrink.svg` | the **old size** as a dashed navy circle (four 30° arcs), the **new size** as a small purple `#A66BE0` disc, and **four navy chevrons** on the diagonals pointing in | silhouette: symmetric dot-in-a-frame; nothing else in the set is symmetric with a hole |
+| Wave now | `powerup_wave.svg` | one blue `#2AA6E0` water mass whose crest **curls over to the left** into a tube with a hanging lip, white foam along the crest, a foam dot and a soft swell line | silhouette: flat-bottomed, asymmetric, with a notch (the tube mouth, opening down-left between the lip tip and the face, ≥ 6.45 clear between outlines, 2.4 px at 48) |
+| Mono variants | `powerup_*_mono.svg` | the same outlines in navy; Pop's bubble becomes a ring (stroke 10) with a 6-unit masked gap to the burst, Wave's foam and swell are cut out, Shrink's disc is solid | for the Shop cards if the UI wants them (m2-design §14.1 item 5) |
+| Shop | `menu_shop.svg` | a shopping bag with a round handle, a cuff line and a **coin ring** cut out of its front | the bag is the usual shop sign; the shell (also allowed by the design) was rejected because the coin already uses it |
+| Ocean Book | `menu_book.svg` | a closed book: spine band and page strip split off by one L-shaped cut, two **waves** cut out of the cover | same weight and corner as `settings.svg` (the third button of the row) |
+| NEW tag | `tag_new.svg` | a gold ten-scallop seal with a white four-point sparkle. **No letters**: the word "NEW" is set by the UI (translatable), as §11 does for `new_best` | at 24–40 px the seal alone is the "new" gold dot of m2-design §4.1 and §4.4 (Book button, list card) |
+| Lock | `lock.svg` | padlock: body 60 × 48 rx 12, shackle stroke 12, keyhole cut out | locked Ocean Book card and page |
+| Check | `check.svg` | one stroke 16, round | the Shop's "full" Buy state, the earned book reward |
+| Wave sweep band | `art_src/fx/wave_sweep_band.svg` | 128 × 128 tile, **tiled vertically**: white from 0 % at the trailing (left) edge to 45 % at the front, a wavy foam front (white 90 %, width 10, two waves per tile), a soft inner foam line and four small bubbles. No outline | the front curve has vertical tangents at y 0 and 128, so tiles join with no seam; the engine sets the on-screen width and moves it left to right in 0.8 s (m2-design §6.2) |
+
+**Telling the power-ups apart without colour** (task rule; `art_src/review/SOU-136/mono-test.svg` row B): Pop = round blob with one spiky corner, Shrink = symmetric dot in a dashed frame with four chevrons, Wave = flat-bottomed curl with a notch. They differ in symmetry (none / four-fold / none), in outline (spiky / broken / smooth hook) and in where the mass sits (lower left / centre / bottom). The coin is a plain disc and the NEW seal a scalloped disc, so neither is mistaken for a power-up.
+
+### 20.4 Palette additions (all from `scripts/ui/ui_tokens.gd`)
+
+| Use | Hex | Token |
+|---|---|---|
+| Coin face, NEW seal | `#FFC531` | `GOLD` |
+| Coin relief and rim groove | `#D98A0C` | `GOLD_DARK` |
+| Pop bubble | `#D6F4FF` | `SKY_LIGHT` |
+| Pop burst | `#FF7A8A` | `CORAL_PINK` |
+| Shrink disc | `#A66BE0` | `CORAL_PURPLE` |
+| Wave body | `#2AA6E0` | `OCEAN_BLUE` |
+| Highlights, foam, sparkle | `#FFFFFF` at 60–95 % | `WHITE` |
+| Outline and one-colour glyphs | `#2B2D42` | `NAVY` |
+
+### 20.5 Ocean Book frame (item 7): reuse, no new file
+
+`art_src/ui/book_frame.svg` is **not made**. The page and the list card are built from pieces already in the theme, which keeps the book in the same family as Settings, Pause and Game Over:
+
+| Part of the frame | Reused piece |
+|---|---|
+| Rounded page panel | `ModalPanel`'s card (`card` stylebox in `assets/ui/theme.tres`: cream `#FFF3D6`, navy border 6, corner 60, soft shadow) |
+| Ribbon for the creature's name | `TitleBanner` in its purple ribbon kind (as on Game Over and the menu's "Ocean Animals"); the name is its title |
+| Star for "n / 11" | `assets/ui/art/star.svg` (gold star, navy outline), the same star as the Best pill |
+| List card (296 × 296) | the same card stylebox at `RADIUS_M` 44; the `tag_new` seal in its top-right corner when the entry is new; `lock.svg` over the silhouette when locked; `check.svg` beside the reward once earned |
+
+If `ui-designer` finds the existing ribbon cannot carry a long name ("Blue whale") at the card size, that is a follow-up Task for a ribbon variant, not new art here.
+
+### 20.6 Locked silhouette (item 8): no new art, no flat export needed
+
+Checked against the sources: every `<species>_base.png` is exported from the `details_back`, `body` and `details` layers only (§12). Those layers do contain partly transparent paint: gradients with partial `stop-opacity` in `body` and `details` (for example `blue_whale_ao`, `blue_whale_highlight` and `blue_whale_blush` in `blue_whale.svg`). Every one of them is clipped by the creature's `<species>_body_clip` and painted over the **opaque body fill**, so it changes colour only, never alpha; the only partial `opacity` that reaches the edge of the alpha is in `bubble_back` and `bubble_front`, which are not part of the base PNG, and the eyes are separate PNGs. So the alpha of `<species>_base.png` is exactly the creature silhouette drawn in `art_src/mockups/silhouettes.svg` (built from the same paths, §10), and all 11 pass the silhouette test there. Inside the bubble nothing touches the creature (rim at r ≥ 192, creature ≤ 190, §2a), so the bubble rim and gloss never merge with the dark shape.
+
+Advice for `ui-designer` (M2-11): use a **shader that sets RGB to navy and keeps alpha** (`COLOR.rgb = navy; COLOR.a = texture alpha`). Plain `modulate` multiplies: white parts become navy, but the coloured parts and the outline become darker than navy (the outline almost black), so the shape is dark but not flat. Either reads; the shader gives the exact flat `#2B2D42` that m2-design §4.2 asks for. Draw no eyes on a locked page. **No species needs a flat export.** UNVERIFIED for `game-artist`: the in-game look of the tint (needs the M2-11 screen).
+
+### 20.7 Export notes (for the UI and integration Tasks)
+
+- Icons: PNG at the display size or at 128 (the engine scales, as §11), transparent; `coin_small.svg` at 48 or its display size. The one-colour icons use `mask`: the importer must render it (Godot's SVG loader, ThorVG, does per §11; UNVERIFIED for these files until imported).
+- The wave band: import with **repeat enabled** (vertical tiling) and filter on; it is drawn additively or alpha-blended over the pool, above the pieces, below the HUD (`gameplay-programmer` decides).
+- The mono variants are optional for the UI; nothing requires them.
+
+**Review evidence** (`art_src/review/SOU-136/`, to be rendered by the Board; `game-artist` has no SVG rasteriser): `icons-sizes.svg` (all 13 icon files at 128 and 48 px on the panel colour and on deep water), `glass-plate.svg` (the three power-ups on the tray plates over deep water and over pieces, at full size and at 0.32), `mono-test.svg` (greyscale, solid silhouettes at 48 and 32 px, the one-colour files next to `settings` and `close`, a menu-row stand-in), `wave-sweep.svg` (the band tiled six times over the pool with pieces, over deep water with the seams marked, and the tile alone), `candidates.svg` (the L1 candidates and why the rejected ones fail), `README.md`.

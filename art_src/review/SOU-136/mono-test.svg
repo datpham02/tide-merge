@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-136 review sheet 3: mono test. Can the icons be told apart without colour?
+  Row A: the colour icons in greyscale (feColorMatrix saturate 0), 128 px and 48 px.
+  Row B: the colour icons as solid navy silhouettes (alpha only: feFlood #2B2D42 + feComposite in), 48 px and 32 px.
+         This is the hardest case: shape alone. Pop, Shrink, Wave, coin and tag_new side by side.
+  Row C: the one-colour navy files (the three *_mono variants, menu_shop, menu_book, lock, check) at 128 and 48 px
+         next to the existing M1 icons settings.svg and close.svg, for weight and family fit.
+  The filters exist only in this review sheet; no source file uses a filter. Rendered by the Board.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1500" height="900" viewBox="0 0 1500 900" font-family="sans-serif">
+  <defs>
+    <filter id="grey" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <filter id="sil" color-interpolation-filters="sRGB">
+      <feFlood flood-color="#2B2D42"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+  </defs>
+  <rect width="1500" height="900" fill="#FFF3D6"/>
+  <text x="750" y="32" font-size="22" font-weight="bold" fill="#2B2D42" text-anchor="middle">SOU-136 mono test: shape alone</text>
+
+  <!-- Row A: greyscale -->
+  <text x="20" y="70" font-size="16" font-weight="bold" fill="#2B2D42">A. Colour icons in greyscale (128 and 48 px)</text>
+  <g filter="url(#grey)">
+    <image href="../../icons/powerup_pop.svg" x="40" y="90" width="128" height="128"/>
+    <image href="../../icons/powerup_shrink.svg" x="190" y="90" width="128" height="128"/>
+    <image href="../../icons/powerup_wave.svg" x="340" y="90" width="128" height="128"/>
+    <image href="../../icons/coin.svg" x="490" y="90" width="128" height="128"/>
+    <image href="../../icons/tag_new.svg" x="640" y="90" width="128" height="128"/>
+    <image href="../../icons/powerup_pop.svg" x="820" y="130" width="48" height="48"/>
+    <image href="../../icons/powerup_shrink.svg" x="890" y="130" width="48" height="48"/>
+    <image href="../../icons/powerup_wave.svg" x="960" y="130" width="48" height="48"/>
+    <image href="../../icons/coin.svg" x="1030" y="130" width="48" height="48"/>
+    <image href="../../icons/tag_new.svg" x="1100" y="130" width="48" height="48"/>
+  </g>
+  <g font-size="13" fill="#2B2D42" text-anchor="middle">
+    <text x="104" y="236">Pop</text><text x="254" y="236">Shrink</text><text x="404" y="236">Wave</text>
+    <text x="554" y="236">coin</text><text x="704" y="236">tag_new</text>
+  </g>
+
+  <!-- Row B: solid silhouettes -->
+  <text x="20" y="290" font-size="16" font-weight="bold" fill="#2B2D42">B. Solid silhouettes (alpha only): 48 px, then 32 px</text>
+  <g filter="url(#sil)">
+    <image href="../../icons/powerup_pop.svg" x="40" y="310" width="48" height="48"/>
+    <image href="../../icons/powerup_shrink.svg" x="110" y="310" width="48" height="48"/>
+    <image href="../../icons/powerup_wave.svg" x="180" y="310" width="48" height="48"/>
+    <image href="../../icons/coin.svg" x="250" y="310" width="48" height="48"/>
+    <image href="../../icons/tag_new.svg" x="320" y="310" width="48" height="48"/>
+    <image href="../../icons/powerup_pop.svg" x="440" y="318" width="32" height="32"/>
+    <image href="../../icons/powerup_shrink.svg" x="490" y="318" width="32" height="32"/>
+    <image href="../../icons/powerup_wave.svg" x="540" y="318" width="32" height="32"/>
+    <image href="../../icons/coin.svg" x="590" y="318" width="32" height="32"/>
+    <image href="../../icons/tag_new.svg" x="640" y="318" width="32" height="32"/>
+  </g>
+  <text x="720" y="340" font-size="13" fill="#2B2D42">Expected: Pop = round blob with a spiky corner; Shrink = dot inside four dashes and four chevrons;</text>
+  <text x="720" y="358" font-size="13" fill="#2B2D42">Wave = flat-bottomed mass with a hooked curl and a notch; coin = plain disc; tag_new = scalloped disc.</text>
+
+  <!-- Row C: one-colour files -->
+  <text x="20" y="420" font-size="16" font-weight="bold" fill="#2B2D42">C. One-colour navy files with the M1 icons settings and close (128 and 48 px)</text>
+  <g>
+    <image href="../../icons/powerup_pop_mono.svg" x="20" y="440" width="128" height="128"/>
+    <image href="../../icons/powerup_shrink_mono.svg" x="155" y="440" width="128" height="128"/>
+    <image href="../../icons/powerup_wave_mono.svg" x="290" y="440" width="128" height="128"/>
+    <image href="../../icons/menu_shop.svg" x="425" y="440" width="128" height="128"/>
+    <image href="../../icons/menu_book.svg" x="560" y="440" width="128" height="128"/>
+    <image href="../../icons/settings.svg" x="695" y="440" width="128" height="128"/>
+    <image href="../../icons/lock.svg" x="830" y="440" width="128" height="128"/>
+    <image href="../../icons/check.svg" x="965" y="440" width="128" height="128"/>
+    <image href="../../icons/close.svg" x="1100" y="440" width="128" height="128"/>
+  </g>
+  <g font-size="13" fill="#2B2D42" text-anchor="middle">
+    <text x="84" y="586">pop_mono</text><text x="219" y="586">shrink_mono</text><text x="354" y="586">wave_mono</text>
+    <text x="489" y="586">menu_shop</text><text x="624" y="586">menu_book</text><text x="759" y="586">settings (M1)</text>
+    <text x="894" y="586">lock</text><text x="1029" y="586">check</text><text x="1164" y="586">close (M1)</text>
+  </g>
+  <g>
+    <image href="../../icons/powerup_pop_mono.svg" x="60" y="610" width="48" height="48"/>
+    <image href="../../icons/powerup_shrink_mono.svg" x="195" y="610" width="48" height="48"/>
+    <image href="../../icons/powerup_wave_mono.svg" x="330" y="610" width="48" height="48"/>
+    <image href="../../icons/menu_shop.svg" x="465" y="610" width="48" height="48"/>
+    <image href="../../icons/menu_book.svg" x="600" y="610" width="48" height="48"/>
+    <image href="../../icons/settings.svg" x="735" y="610" width="48" height="48"/>
+    <image href="../../icons/lock.svg" x="870" y="610" width="48" height="48"/>
+    <image href="../../icons/check.svg" x="1005" y="610" width="48" height="48"/>
+    <image href="../../icons/close.svg" x="1140" y="610" width="48" height="48"/>
+  </g>
+
+  <!-- Row D: the menu row as it will be used: three SecondaryButton-like plates, icon above a short label -->
+  <text x="20" y="720" font-size="16" font-weight="bold" fill="#2B2D42">D. Menu row stand-in (296 x 140 plates at 0.5 scale, icon 48 px): Shop, Book, Settings</text>
+  <g transform="translate(20 740)">
+    <rect x="0" y="0" width="148" height="70" rx="22" fill="#7BCBF7" stroke="#2B2D42" stroke-width="3"/>
+    <image href="../../icons/menu_shop.svg" x="50" y="4" width="48" height="48"/>
+    <text x="74" y="64" font-size="13" font-weight="bold" fill="#2B2D42" text-anchor="middle">Shop</text>
+    <rect x="164" y="0" width="148" height="70" rx="22" fill="#7BCBF7" stroke="#2B2D42" stroke-width="3"/>
+    <image href="../../icons/menu_book.svg" x="214" y="4" width="48" height="48"/>
+    <text x="238" y="64" font-size="13" font-weight="bold" fill="#2B2D42" text-anchor="middle">Book</text>
+    <circle cx="300" cy="10" r="10" fill="#FFC531" stroke="#2B2D42" stroke-width="3"/>
+    <rect x="328" y="0" width="148" height="70" rx="22" fill="#7BCBF7" stroke="#2B2D42" stroke-width="3"/>
+    <image href="../../icons/settings.svg" x="378" y="4" width="48" height="48"/>
+    <text x="402" y="64" font-size="13" font-weight="bold" fill="#2B2D42" text-anchor="middle">Settings</text>
+  </g>
+</svg>

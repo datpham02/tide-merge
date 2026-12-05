@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SOU-136 review sheet 4: the wave sweep band (art_src/fx/wave_sweep_band.svg), tiled vertically six times
+  (128 x 768) as the engine will tile it, moving left to right (front with foam on the right).
+  Left panel: over the pool water (#2AA6E0 to #0E4FA6) with small pieces ahead of and behind the front.
+  Right panel: over deep water (#0E4FA6 to #0A2E70), and the tile seam marked at y 128 k (it must not show).
+  Panel 3: the tile alone at 128 and at 2x, with its 128-unit frame dashed.
+  Rendered by the Board (no rasteriser for game-artist).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="900" viewBox="0 0 1280 900" font-family="sans-serif">
+  <defs>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AA6E0"/><stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E4FA6"/><stop offset="1" stop-color="#0A2E70"/>
+    </linearGradient>
+    <g id="band6">
+      <image href="../../fx/wave_sweep_band.svg" x="0" y="0" width="128" height="128"/>
+      <image href="../../fx/wave_sweep_band.svg" x="0" y="128" width="128" height="128"/>
+      <image href="../../fx/wave_sweep_band.svg" x="0" y="256" width="128" height="128"/>
+      <image href="../../fx/wave_sweep_band.svg" x="0" y="384" width="128" height="128"/>
+      <image href="../../fx/wave_sweep_band.svg" x="0" y="512" width="128" height="128"/>
+      <image href="../../fx/wave_sweep_band.svg" x="0" y="640" width="128" height="128"/>
+    </g>
+    <g id="plankton">
+      <image href="../../../assets/creatures/plankton_bubble_back.png" x="-38" y="-38" width="77" height="77"/>
+      <image href="../../../assets/creatures/plankton_base.png" x="-38" y="-38" width="77" height="77"/>
+      <image href="../../../assets/creatures/plankton_bubble_front.png" x="-38" y="-38" width="77" height="77"/>
+      <image href="../../../assets/creatures/plankton_eyes_open.png" x="-38" y="-38" width="77" height="77"/>
+    </g>
+    <g id="shrimp">
+      <image href="../../../assets/creatures/shrimp_bubble_back.png" x="-51" y="-51" width="102" height="102"/>
+      <image href="../../../assets/creatures/shrimp_base.png" x="-51" y="-51" width="102" height="102"/>
+      <image href="../../../assets/creatures/shrimp_bubble_front.png" x="-51" y="-51" width="102" height="102"/>
+      <image href="../../../assets/creatures/shrimp_eyes_open.png" x="-51" y="-51" width="102" height="102"/>
+    </g>
+  </defs>
+  <rect width="1280" height="900" fill="#FBEFD5"/>
+  <text x="640" y="30" font-size="20" font-weight="bold" fill="#2B2D42" text-anchor="middle">SOU-136 wave sweep band, tiled vertically, front moving right</text>
+
+  <!-- panel 1: pool water with pieces -->
+  <rect x="20" y="60" width="500" height="768" fill="url(#pool)"/>
+  <use href="#plankton" x="120" y="200"/>
+  <use href="#shrimp" x="140" y="600"/>
+  <use href="#plankton" x="440" y="420"/>
+  <use href="#shrimp" x="420" y="720"/>
+  <use href="#band6" x="200" y="60"/>
+  <text x="270" y="850" font-size="14" fill="#2B2D42" text-anchor="middle">pool water, pieces ahead of and behind the front (scale ~0.8 of play)</text>
+
+  <!-- panel 2: deep water, seams marked outside the band -->
+  <rect x="560" y="60" width="300" height="768" fill="url(#deep)"/>
+  <use href="#band6" x="640" y="60"/>
+  <g stroke="#FFC531" stroke-width="2">
+    <path d="M 560 188 h 14 M 560 316 h 14 M 560 444 h 14 M 560 572 h 14 M 560 700 h 14"/>
+  </g>
+  <text x="710" y="850" font-size="14" fill="#2B2D42" text-anchor="middle">deep water; gold ticks = tile seams</text>
+
+  <!-- panel 3: the tile alone -->
+  <rect x="900" y="60" width="360" height="420" fill="url(#deep)"/>
+  <image href="../../fx/wave_sweep_band.svg" x="920" y="80" width="128" height="128"/>
+  <rect x="920" y="80" width="128" height="128" fill="none" stroke="#FFC531" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <image href="../../fx/wave_sweep_band.svg" x="1000" y="220" width="256" height="256"/>
+  <rect x="1000" y="220" width="256" height="256" fill="none" stroke="#FFC531" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="1080" y="500" font-size="14" fill="#2B2D42" text-anchor="middle">one tile at 128 and at 2x</text>
+</svg>
