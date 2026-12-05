@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 power-up icon: Shrink (SOU-136, style sheet section 20). 128x128, transparent, 96x96 live area.
+     "Two nested circles with inward arrows" (m2-design 14.1 item 5). Colour glyph for the glass plate and the Shop.
+     Shape idea: the old size is a dashed outer circle (four short arcs), the new size a small solid disc in the
+     middle, and four chevrons in the gaps of the dashed circle point inward at it. Fully symmetric, unlike Pop
+     (bubble + burst at one corner) and Wave (curl): the three read apart by outline alone at 48 px.
+     Geometry (centre (64,64)):
+       old size  four arcs of r 44, 30 deg each, centred on 0/90/180/270 deg, navy #2B2D42 stroke 6, round caps
+                 (reach r 47: x and y 17..111)
+       new size  disc r 15, CORAL_PURPLE #A66BE0, navy outline 6 (outer edge r 18); white 90 % gloss arc r 9,
+                 phi 200..250, width 4
+       chevrons  on the four diagonals: tip at r 28, arms back to 39 along and 9 to each side, navy stroke 8,
+                 round caps and join. Clearances: tip cap (r 24) to the disc edge (r 18) 6; arm end cap to the
+                 nearest arc cap 6.0
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-width="6" stroke-linecap="round">
+    <path d="M 75.39 106.50 A 44 44 0 0 1 52.61 106.50"/>
+    <path d="M 21.50 75.39 A 44 44 0 0 1 21.50 52.61"/>
+    <path d="M 52.61 21.50 A 44 44 0 0 1 75.39 21.50"/>
+    <path d="M 106.50 52.61 A 44 44 0 0 1 106.50 75.39"/>
+  </g>
+  <g fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 85.22 97.94 L 83.80 83.80 L 97.94 85.22"/>
+    <path d="M 42.78 30.06 L 44.20 44.20 L 30.06 42.78"/>
+    <path d="M 85.22 30.06 L 83.80 44.20 L 97.94 42.78"/>
+    <path d="M 42.78 97.94 L 44.20 83.80 L 30.06 85.22"/>
+  </g>
+  <circle cx="64" cy="64" r="15" fill="#A66BE0" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 55.54 60.92 A 9 9 0 0 1 60.92 55.54" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round"/>
+</svg>
