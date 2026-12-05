@@ -17,7 +17,7 @@ func test_design_values_are_read_from_file() -> bool:
 	assert_eq(balance.get_float("drop_cooldown_max"), 0.6, "drop_cooldown_max")
 	assert_eq(balance.get_bool("drop_buffer_release"), true, "drop_buffer_release")
 	assert_eq(balance.get_float("pool_top_margin"), 12.0, "pool_top_margin")
-	assert_eq(balance.get_float("hud_band_height"), 12.0, "hud_band_height")
+	assert_eq(balance.get_float("hud_band_height"), 54.0, "hud_band_height")
 	assert_eq(balance.get_float("loss_grace_seconds"), 2.0, "loss_grace_seconds")
 	assert_eq(balance.get_float("tilt_deadzone_deg"), 4.0, "tilt_deadzone_deg")
 	assert_eq(balance.get_float("tide_period_s"), 45.0, "tide_period_s")
@@ -75,7 +75,7 @@ func test_a_changed_value_changes_behaviour() -> bool:
 	file.close()
 	var balance: Balance = Balance.load_from(path)
 	assert_eq(balance.get_float("limit_line_height"), 90.0, "overridden limit line")
-	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 2400))
 	assert_eq(layout.y_to_height(layout.height_to_y(90.0)), 90.0, "round trip through the layout")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true

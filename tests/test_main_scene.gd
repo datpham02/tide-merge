@@ -106,7 +106,8 @@ func test_physics_interpolation_is_on() -> bool:
 
 func test_game_scene_builds_a_piece_with_one_circle_collider() -> bool:
 	var balance: Balance = Balance.load_default()
-	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 1920))
+	# 1080 x 2400: scale exactly 10 (the exact float compare below needs it).
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080, 2400))
 	var textures: CreatureTextures = CreatureTextures.new()
 	for size: int in range(1, 12):
 		var piece: Piece = Piece.create(size, balance, layout, textures)

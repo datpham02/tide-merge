@@ -168,8 +168,9 @@ func test_resizing_the_viewport_keeps_the_pile_in_pool_units() -> bool:
 	var piece: Piece = game._create_pool_piece(3, Vector2(old_layout.centre_x, old_layout.floor_y - radius), Vector2.ZERO)
 	await step_physics(2)
 	var height_before: float = piece.centre_height(old_layout)
-	# A narrower window: relayout for the base 1080 x 1920 viewport.
-	game.relayout(Vector2(1080, 1920))
+	# A different window: relayout for a 1080 x 2400 viewport (width-limited, scale 10;
+	# 1080 x 1920 is the start size and is height-limited since the taller HUD band).
+	game.relayout(Vector2(1080, 2400))
 	var layout: PoolLayout = game.layout
 	assert_true(not is_equal_approx(layout.pixels_per_unit, old_layout.pixels_per_unit), "the scale changed")
 	assert_true(is_equal_approx(piece.radius_px, layout.px(game.balance.radius_units(3))), "the collider follows the new scale")
