@@ -3,12 +3,16 @@ extends UiScreen
 ## The in-game HUD (m1-design.md sections 2 and 10): score and best at the top
 ## left, the Next preview and the Pause button at the top right, all above the
 ## pool. In Buttons tilt mode the two tilt buttons sit in the bottom corners.
-## Driven only by `GameEvents`.
+## Driven by `GameEvents`, and by the shared `WaveMeter` for the wave meter (M2,
+## section 9): a slim meter and the Wave button under the Next porthole. The
+## button is lit (gold, pulsing) only when the meter is full and a wave may
+## start; a tap on it asks the game for a wave (`WaveMeter.request_wave`).
 ##
 ## Touches (m1-design.md section 4, "Play area"): the buttons and the Next
 ## porthole (with its NEXT tag) stop touches, so a tap on them never drops a
 ## piece; the game's `control_under` reads the same rectangles for raw
-## touches. Everything else ignores the mouse, so a tap anywhere else in the
+## touches. The wave box (meter, gap and Wave button) stops touches too, lit or
+## not, so a tap on it never drops a piece. Everything else ignores the mouse, so a tap anywhere else in the
 ## play area still drops.
 
 ## The tilt buttons feed the core through the `tilt_left` / `tilt_right` input
@@ -38,6 +42,9 @@ const SCORE_DIGIT_EM: float = 0.75
 const SCORE_FONT_MAX: int = 110
 ## Widest-looking values of the short form, measured to size the font.
 const SCORE_WIDEST: PackedStringArray = ["888,8K", "999,9K", "100,0K", "88,8M", "8,88M", "888M", "88 888"]
+## The lit Wave button's glow pulse: brightness at the peak; one full pulse
+## takes the Play button's breath time (`UiMotion.MENU_BREATH_S`).
+const WAVE_GLOW: Color = Color(1.3, 1.3, 1.3, 1.0)
 
 @onready var _top_bar: Container = %TopBar
 @onready var _best_panel: Control = %BestPanel
@@ -48,10 +55,17 @@ const SCORE_WIDEST: PackedStringArray = ["888,8K", "999,9K", "100,0K", "88,8M", 
 @onready var _pause_button: Button = %PauseButton
 @onready var _tilt_left_button: Button = %TiltLeftButton
 @onready var _tilt_right_button: Button = %TiltRightButton
+@onready var _wave_box: Control = %WaveBox
+@onready var _wave_meter: ProgressBar = %WaveMeter
+@onready var _wave_button: Button = %WaveButton
 
 var _balance: Balance
 var _textures: CreatureTextures
 var _refit_queued: bool = false
+var _wave: WaveMeter
+var _wave_pulse: Tween = null
+var _fill_normal: StyleBox
+var _fill_full: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -71,6 +85,13 @@ func _ready() -> void:
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
 	show_tilt_buttons(false)
+	_fill_normal = _wave_meter.get_theme_stylebox("fill")
+	_fill_full = (_fill_normal as StyleBoxFlat).duplicate() as StyleBoxFlat
+	_fill_full.bg_color = UiTokens.GOLD
+	_wave = WaveMeter.shared()
+	_wave.changed.connect(on_wave_changed)
+	_wave_button.pressed.connect(_wave.request_wave)
+	on_wave_changed(_wave.value, _wave.maximum, _wave.is_ready())
 
 
 func on_score_changed(score: int, best: int) -> void:
@@ -143,6 +164,43 @@ func on_next_changed(creature_size: int) -> void:
 	if _balance != null and creature_size >= 1 and creature_size <= _balance.max_size():
 		radius = clampf(_balance.radius_units(creature_size) * PREVIEW_PX_PER_UNIT, PREVIEW_MIN_RADIUS, PREVIEW_MAX_RADIUS)
 	_next_view.show_creature(creature_size, _balance, _textures, radius)
+
+
+## The wave meter changed: the bar shows `value` of `maximum` (gold when full)
+## and the Wave button is lit and pulses only when `lit`.
+func on_wave_changed(value: int, maximum: int, lit: bool) -> void:
+	_wave_meter.max_value = float(maximum)
+	_wave_meter.value = float(value)
+	_wave_meter.add_theme_stylebox_override("fill", _fill_full if value >= maximum else _fill_normal)
+	_wave_button.disabled = not lit
+	if lit and _wave_pulse == null:
+		var half: float = UiMotion.MENU_BREATH_S * 0.5
+		_wave_pulse = create_tween().set_loops()
+		_wave_pulse.tween_property(_wave_button, "modulate", WAVE_GLOW, half).set_trans(Tween.TRANS_SINE)
+		_wave_pulse.tween_property(_wave_button, "modulate", Color.WHITE, half).set_trans(Tween.TRANS_SINE)
+	elif not lit and _wave_pulse != null:
+		_wave_pulse.kill()
+		_wave_pulse = null
+		_wave_button.modulate = Color.WHITE
+
+
+func wave_button() -> Button:
+	return _wave_button
+
+
+## The meter and the Wave button together (the box that stops touches).
+func wave_box() -> Control:
+	return _wave_box
+
+
+## True when the Wave button is lit (full meter, a wave may start).
+func wave_lit() -> bool:
+	return not _wave_button.disabled
+
+
+## The value the meter bar shows.
+func wave_meter_value() -> int:
+	return int(_wave_meter.value)
 
 
 ## The size drawn in the Next preview (0 when empty).
