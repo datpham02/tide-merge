@@ -11,7 +11,14 @@
               right and top to its left; lip from the tube's left down to a round tip (semicircle r 5 about (30,73));
               outer curl = circle (52,58) r 32 from its left (20,58) to its top (52,26); back
               C (72,26) (92,46) (106,68); right side down to (106,104). Reach x 17..109, y 23..107.
-              Lip thickness at y 62: 20. Mouth of the tube (lip tip to face): about 22.
+              Lip thickness at y 62: 20. Face C (42,104) (44,74) (52,74) (round 2, director fix 1: was C (34,102)
+              (38,74) (52,74), which left only about 2.5 clear and closed the notch at 48 px). Mouth of the tube,
+              hand-sampled: closest approach of the face path to the lip tip's centre (30,73) is 17.45 at t 0.7
+              (45.8,80.5), so 12.45 path to path and 6.45 clear between the two outlines (2.4 px at 48, 5.6 px at
+              the 112 px tray size); at the lip end (35,73) 13.05 path to path, 7.05 clear.
+              The face now leaves (22,104) along the bottom line, so the left foot is a thin tapering tail (fill
+              0.9 thick at x 27.5, 3.1 at x 32) that the round-joined outline closes into one rounded navy point,
+              as the near-tangent foot of round 1 did.
        foam   white 95 % arc r 22 about (52,58), phi 195..285 deg, width 7, round caps; 3.5 inside the outline's
               inner edge, at least 4.8 clear of the tube outline. The lip's edges meet its round tip tangentially.
        detail one foam dot r 3.5 at (80,52), white 95 %; one swell line white 60 % width 5 from (62,86), two humps
@@ -19,7 +26,7 @@
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <path d="M 106 104 L 22 104
-           C 34 102 38 74 52 74
+           C 42 104 44 74 52 74
            A 12 12 0 1 0 40 62
            C 40 67 35 69 35 73
            A 5 5 0 0 1 25 73
