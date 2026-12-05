@@ -9,7 +9,9 @@ Status: draft for `director` review, then Board approval. Task SOU-132 (2026-12-
 - M1 acceptance item 36 (menu contents): replaced by AC-48 (section 13). The menu now also shows the coin balance and the Shop, Ocean Book and Settings buttons.
 - M1 open question 18 (tapping the Buoy): closed by section 5.1 (there is no tap on the Buoy any more).
 - M1 acceptance item 3 (drop shares over 500 drops): holds for the normal pieces; with specials on, measure it over the non-special draws or with `specials_enabled` false.
-- The M1 rewarded-ad placement map: **unchanged and still a stub** (section 1).
+- M1 acceptance item 17 ("Tapping beside the pool or below the floor drops a piece"): narrowed. A touch that starts on a tray slot or on the hint pill drops nothing (8.2, AC-50). Every other tap beside the pool or below the floor still drops.
+- M1 acceptance item 42 ("Home is below Play again"): replaced by the Game Over row of 8.6 and AC-56 (Home left, Play again centre, Shop right, in one row).
+- The M1 rewarded-ad placement map: **unchanged and still a stub** (section 1). One placement text changes: Revive in the M1 section 9 table sits "next to Play again"; it is now "its own row above Play again" (section 1). It is still a stub and draws nothing.
 
 **Rules for this round (Board, 2026-12-05).**
 - **No ads and no in-app purchases.** Every ad placement of M1 section 9 (Revive, Extra moves, Free power-up, Double coins, Daily chest) stays a stub: no button, no empty slot, no "coming soon". The ad-service interface is not in this round.
@@ -132,7 +134,7 @@ Reading it: a typical player buys about one power-up every 2 to 3 games (7 to 10
 | --- | --- | --- | --- |
 | Valid targets | Creatures of size 1 to `powerup_max_target_size` = 9, a Pearl, a Jellyfish | Creatures of size `shrink_min_size` = 2 to 9 | none (no target) |
 | Never | **Size 10 (whale) and size 11 (blue whale)**, any special except Pearl and Jellyfish, the waiting piece | Size 1 (nothing smaller), size 10 and 11, any special | n/a |
-| Effect | The piece shrinks to 0 over 0.08 s with the merge bubble ring (`merge_particles` = 12). No score, no merge, no combo, no coins, no book count. | The piece becomes size *s* − 1 **at the same centre and with the same velocity**: its picture scales from the old to the new radius over 0.25 s, with the swap ring (`drop_swap_particles` = 6); the collider takes the new radius at once. No score, no coins, no book count, and it never unlocks an entry (size *s* − 1 was already reached to make *s*). | The wave of 6.3 with the meter's numbers: removes every piece of size `wave_clears_sizes` = [1, 2] as the front passes, 2 points each. |
+| Effect | The piece shrinks to 0 over 0.08 s with the merge bubble ring (`merge_particles` = 12). No score, no merge, no combo, no coins, no book count. | The piece becomes size *s* − 1 **at the same centre and with the same velocity**: its picture scales from the old to the new radius over 0.25 s, with the swap ring (`drop_swap_particles` = 6); the collider takes the new radius at once. No score, no coins, no book count, and it never unlocks an entry, by rule (a player can be dealt a puffer, size 5, before ever making a clownfish, size 4, so size *s* − 1 may not have been reached yet; the entry still waits for a real merge or a drop of that size, see 4.3). | The wave of 6.3 with the meter's numbers: removes every piece of size `wave_clears_sizes` = [1, 2] as the front passes, 2 points each. |
 | Meter | No effect | No effect | **Does not fill, reset or change the meter or the combo** |
 
 Why the whale and the blue whale are never targets: they are the player's near-goal and the goal. A Pop on a whale would erase minutes of play for a rescue the player should make with a smaller piece. The blue whale is also never in the pool outside the 1.2 s celebration, in which input is locked, so the rule costs nothing.
@@ -591,7 +593,7 @@ Added by task M2-02 (the designer; the Write set of this Task is the design file
 
 ## 12. Playtest log additions
 
-Append these columns **after the existing ones** (older files simply have fewer columns): `coins_earned` (the 2.1 value of the game), `book_unlocks` (entries unlocked in the game), `pops`, `shrinks`, `waves_meter`, `waves_bought`, `specials_buoy`, `specials_pearl`, `specials_jellyfish` (specials that **entered the pool**). They give the analyst what 2.6, 6.5 and 5.1 need: coins per game, waves per game and specials per game. Nothing else is logged, and there is no analytics SDK.
+Append these columns **after the existing ones** (older files simply have fewer columns): `coins_earned` (the 2.1 value of the game), `book_unlocks` (entries unlocked in the game), `pops`, `shrinks`, `waves_meter`, `waves_bought`, `specials_buoy`, `specials_pearl`, `specials_jellyfish` (specials that **entered the pool**), `arms_cancelled` (power-up arms that ended by a cancel tap, Back, or the arm timeout without a use). They give the analyst what 2.6, 6.5, 5.1 and 8.2 need: coins per game, waves per game, specials per game and how often the tray is armed by mistake. Nothing else is logged, and there is no analytics SDK.
 
 ---
 
@@ -658,7 +660,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 **Save, reset, screens**
 - AC-45. "Reset best score" with confirm sets the best score to 0 and changes **nothing** in coins, power-up counts or book. The developer "Reset progress" (with confirm) deletes the progress; "Grant 500 coins" adds 500.
 - AC-46. A missing, corrupt or empty `progress.cfg` loads the `.bak` or the first-launch state without a crash or an on-screen error, and out-of-range values are clamped.
-- AC-47. The playtest log lines have the 9 new columns after the old ones, and an old log's lines are not rewritten.
+- AC-47. The playtest log lines have the 10 new columns of section 12 (the last is `arms_cancelled`) after the old ones, and an old log's lines are not rewritten.
 - AC-48. **Menu (replaces M1 item 36).** The menu shows, in this order: the coin pill (display only), the title, the best score, Play and the row **Shop, Ocean Book, Settings**; no daily chest, ad button, Continue button or placeholder. Play's centre is at about 70% of the height (unchanged, at least two thirds of the width and 200 px tall), the row's centre is at about 82%, each button is at least 136 px tall, nothing is under the gesture bar or the notch at 1080 × 1920, 2400 and 2640. The entry total is 0.43 s and Home still locks the menu for 0.63 s.
 - AC-49. **Game screen.** At 1080 × 1920, 2400 and 2640 the tray (three slots at least 132 px, 490 px wide at most, centred) does not overlap the tilt buttons, the Pause button, the Best pill, the score, the Next porthole or the drop timer ring; the top-centre pill and toast stay inside x 462 to 832 and y 24 to 130; the Pause overlay covers the tray.
 - AC-50. A tap on a slot or on the hint pill drops nothing; a tap on the water beside the tray drops a piece.
@@ -671,6 +673,9 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 **Audio and feel**
 - AC-54. The three new cues exist with the names `coin`, `wave_sweep`, `book_unlock`; they obey Sound off and play no game cue on the menu. `coin` plays at most 8 times in a count-up and once per purchase; `book_unlock` never plays while `whale_chord` plays.
 - AC-55. Pop and Shrink use `drop_swap` (Shrink at pitch 0.8), arm and cancel use `ui_tap`; haptics of 30 ms (Pop, Shrink) and 60 ms (sweep) fire only with Haptics on.
+
+**Game Over layout**
+- AC-56. **Replaces M1 item 42.** Game Over shows Home (square, left), Play again (primary, centre) and Shop (square, right) in one row. Home still goes to the menu in one tap. Play again starts a game without showing the menu.
 
 ---
 
@@ -718,7 +723,7 @@ In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** t
 | # | Task | Owner | After | Rough Write set |
 | --- | --- | --- | --- | --- |
 | M2-01 | This design | `game-designer` | none | `docs/design/m2-design.md` |
-| M2-02 | Add the M2 keys to `data/balance.json` (section 11) and a wording-only update of `docs/design/m1-design.md` for the overrides at the top of this file | `game-designer` | M2-01 approved | `data/balance.json`, `docs/design/m1-design.md` |
+| M2-02 | Add the M2 keys to `data/balance.json` (section 11) and a wording-only update of `docs/design/m1-design.md` for the overrides at the top of this file (section 9, items 17, 36 and 42, open question 18, the Revive placement text) | `game-designer` | M2-01 approved | `data/balance.json`, `docs/design/m1-design.md` |
 | M2-03 | M2 audio spec for `coin`, `wave_sweep`, `book_unlock` and the changes of 9.2 | `game-designer` | M2-01 approved. **Parallel** with M2-02 | `docs/audio/m2-audio-spec.md` (new) |
 | M2-04 | Art: the list of 14.1 and a style-sheet section | `game-artist` | M2-01 approved. **Parallel** | `art_src/**`, `assets/specials/**`, `assets/ui/art/**`, `docs/art/style-sheet.md` |
 | M2-05 | Progress save and economy core: `progress.cfg` (10), the coin formula (2.1), the purchase, the book unlock rules (4.3), with tests. Pure scripts, no scene | `gameplay-programmer` | M2-02 | `scripts/common/progress_store.gd`, `scripts/common/economy.gd`, `tests/test_progress_store.gd`, `tests/test_economy.gd` |
@@ -758,3 +763,4 @@ Why this order: the **save and economy core (M2-05)** has no scene, so it runs b
 4. **Fact text language.** English only in M2, like the rest of the UI.
 5. **Menu Book label.** "Ocean Book" may not fit a 296 px button at the label size; "Book" is the fallback and is allowed.
 6. **Coins for abandoned games and quit-farming.** A player can quit a good game at its peak with Home and still get the coins. This is intended (the score counted for the best too). The log has `quit` games with `coins_earned`; if it shows farming through Restart, add a minimum of `coins_min_drops` drops before a game pays.
+7. **Stray arms at the tray (8.2).** The tray sits in the bottom centre, where a thumb lands by habit. A stray arm costs a drop tap and the cancel tap after it costs another. If the log shows more than 1 in 3 arms ending in `arms_cancelled`, move the tray or shrink the slots before the final test build.
