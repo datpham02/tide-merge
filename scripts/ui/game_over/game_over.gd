@@ -5,7 +5,7 @@ extends UiScreen
 ## name, and one button, "Play again". No ad button in M1. The panel pops in,
 ## the ribbon stars twinkle and the score counts up.
 
-## Back to the main menu (a square Home button beside Play again).
+## Back to the main menu (a secondary Home button below Play again).
 signal home_pressed
 
 const CREATURE_RADIUS_PX: float = 110.0

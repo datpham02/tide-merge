@@ -332,15 +332,33 @@ func test_touches_in_pause_settings_the_sink_and_game_over_drop_nothing() -> boo
 	await _wait_until(func() -> bool: return game.state == game.State.GAME_OVER)
 	assert_true(ui.game_over_screen.is_open(), "Game Over is open")
 	await step_physics(_ticks(0.5))
-	var again_rect: Rect2 = ui.game_over_screen.play_again_button().get_global_rect()
-	var home_rect: Rect2 = ui.game_over_screen.home_button().get_global_rect()
-	assert_true(again_rect.get_center().y > viewport.get_visible_rect().size.y * 0.5, "Play again is in the lower half of the screen")
-	# DEFECT D5 (docs/qa/m1-acceptance.md, item 42): the design puts Home below Play again.
-	# The build puts them side by side in one row (Home's top is above Play again's bottom).
-	# This line PINS the defect: it passes while they share a row and fails once Home is
-	# below; the fixing task then asserts `home_rect.position.y >= again_rect.end.y`.
-	assert_true(home_rect.position.y < again_rect.end.y and not home_rect.intersects(again_rect), "D5: Home is beside Play again, not below it (Home %s, Play again %s)" % [home_rect, again_rect])
-	assert_true(home_rect.size.x * home_rect.size.y < again_rect.size.x * again_rect.size.y, "Home is the smaller, secondary button")
+	# Item 42 (was defect D5): Home is a secondary button directly below Play again, no
+	# larger than it, at least 48 dp, inside the safe area, at the three phone sizes.
+	var window: Window = tree().root
+	var original: Vector2i = window.size
+	for size: Vector2i in [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]:
+		window.size = size
+		await step_physics(4)
+		await tree().process_frame
+		await tree().process_frame
+		var screen: Vector2 = viewport.get_visible_rect().size
+		var again_rect: Rect2 = ui.game_over_screen.play_again_button().get_global_rect()
+		var home_rect: Rect2 = ui.game_over_screen.home_button().get_global_rect()
+		var tag: String = "%dx%d" % [size.x, size.y]
+		assert_true(again_rect.get_center().y > screen.y * 0.5, "%s: Play again is in the lower half of the screen" % tag)
+		assert_true(home_rect.position.y >= again_rect.end.y and not home_rect.intersects(again_rect), "%s: Home is below Play again (Home %s, Play again %s)" % [tag, home_rect, again_rect])
+		assert_true(home_rect.position.y - again_rect.end.y <= 40.0, "%s: Home is directly below it (gap %.0f px)" % [tag, home_rect.position.y - again_rect.end.y])
+		assert_true(home_rect.size.x * home_rect.size.y < again_rect.size.x * again_rect.size.y, "%s: Home is the smaller, secondary button" % tag)
+		assert_true(home_rect.size.x <= again_rect.size.x and home_rect.size.y <= again_rect.size.y, "%s: Home is no larger than Play again" % tag)
+		assert_true(home_rect.size.y >= 48.0 and home_rect.size.x >= 48.0, "%s: Home is at least 48 dp (%s)" % [tag, home_rect.size])
+		var safe: Rect2 = Rect2(Vector2.ZERO, screen)
+		assert_true(safe.encloses(home_rect) and safe.encloses(again_rect), "%s: both buttons are inside the screen" % tag)
+		assert_true(screen.y - home_rect.end.y >= 32.0, "%s: Home keeps clear of the bottom edge (%.0f px)" % [tag, screen.y - home_rect.end.y])
+		assert_true(home_rect.position.y > again_rect.position.y, "%s: Home is after Play again" % tag)
+	window.size = original
+	await step_physics(4)
+	await tree().process_frame
+	await tree().process_frame
 	await _touch(viewport, pool, false, 0)
 	await _tap(viewport, _centre(ui.game_over_screen.get_node("%CreatureBox") as Control))
 	assert_eq(game.drops, 0, "taps on the Game Over screen drop nothing")
@@ -468,30 +486,106 @@ func _effective_alpha(node: CanvasItem) -> float:
 	return alpha
 
 
-func test_known_defect_d3_menu_entry_is_one_pop_and_play_neither_fades_in_nor_breathes() -> bool:
-	# DEFECT D3 (docs/qa/m1-acceptance.md, item 47): the design wants the title,
-	# best score, Play and Settings to rise 24 px and fade in one after another
-	# (0.25 s each, 0.06 s apart), invisible until their turn, and Play to breathe
-	# from 1.0 to 1.04 over 1.6 s. The build pops the title and best score
-	# together (UiScreen.open, 0.24 s, scale 0.92 to 1) while Play and Settings
-	# sit outside that container and are fully opaque from the first frame; Play
-	# never breathes. This test PINS the defect: it passes while Play is opaque
-	# on the first frame of the entry and never grows past 1.0; it fails once
-	# the entry and the breathing exist, and the fixing task then replaces it
-	# with the real checks of item 47.
+func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
+	# Item 47 (was defect D3): title, best score, Play and Settings are invisible
+	# until their turn, then each rises 24 px while fading in over 0.25 s, 0.06 s
+	# apart in that order; Play then breathes 1.0 to 1.04 over 1.6 s, and holds
+	# still while pressed.
 	var main: Node = await _boot_menu(SettingsStore.VARIANT_NONE)
 	var ui: UiRoot = _ui(main)
-	var play: Button = ui.menu_screen.play_button()
-	var settings: Button = ui.menu_screen.settings_button()
-	assert_true(not ui.menu_accepts_input(), "the entry is running")
-	assert_true(_effective_alpha(play) > 0.99, "D3: Play is already fully opaque during the first frames of the entry (alpha %.2f)" % _effective_alpha(play))
-	assert_true(_effective_alpha(settings) > 0.99, "D3: so is Settings (alpha %.2f)" % _effective_alpha(settings))
+	var menu: MainMenuScreen = ui.menu_screen
+	var play: Button = menu.play_button()
+	var settings: Button = menu.settings_button()
+	var ribbon: Control = menu.get_node("%Ribbon") as Control
+	var best: Control = menu.get_node("Safe/Layout/BestCenter") as Control
+	var elements: Array[CanvasItem] = [ribbon, best, play, settings]
+	assert_true(not ui.menu_accepts_input() and menu.is_entering(), "the entry is running")
+	# Replay it from a known frame so the times below start with the entry.
 	await _wait_menu_ready(main)
+	ui.show_menu(0, false)
+	assert_true(_effective_alpha(play) < 0.001 and _effective_alpha(settings) < 0.001, "Play and Settings are invisible before their turn")
+	assert_true(_effective_alpha(ribbon) < 0.001 and _effective_alpha(best) < 0.001, "so are the title and the best score")
+	# Sample the alpha of each element every tick and record when it starts and ends.
+	var started: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	var done: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	var settled_y: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	var first_y: Array[float] = [NAN, NAN, NAN, NAN]
+	var entered_at: float = -1.0
+	var elapsed: float = 0.0
+	var step: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var entered: Array[bool] = [false]
+	ui.menu_entered.connect(func() -> void: entered[0] = true)
+	for _tick: int in _ticks(0.8):
+		for index: int in range(4):
+			var alpha: float = _effective_alpha(elements[index])
+			if alpha > 0.001 and started[index] < 0.0:
+				started[index] = elapsed
+				first_y[index] = (elements[index] as Control).position.y
+			if alpha > 0.999 and done[index] < 0.0:
+				done[index] = elapsed
+		if entered[0] and entered_at < 0.0:
+			entered_at = elapsed
+		await step_physics(1)
+		elapsed += step
+	for index: int in range(4):
+		assert_true(started[index] >= 0.0 and done[index] >= 0.0, "element %d fades in and ends fully opaque" % index)
+	for index: int in range(3):
+		assert_true(started[index] <= started[index + 1] and done[index] <= done[index + 1], "element %d comes in before element %d" % [index, index + 1])
+		assert_true(started[index + 1] - started[index] <= 0.06 + 0.06, "the stagger is about 0.06 s (%.3f)" % [started[index + 1] - started[index]])
+	assert_true(started[3] - started[0] >= 0.06 * 2.0, "Settings starts well after the title (%.3f s)" % [started[3] - started[0]])
+	assert_true(done[3] - started[0] <= 0.43 + 0.1, "the whole entry takes about 0.43 s (%.3f s)" % [done[3] - started[0]])
+	assert_true(done[3] - started[0] >= 0.43 - 0.1, "and not much less (%.3f s)" % [done[3] - started[0]])
+	assert_true(not menu.is_entering(), "the entry is over")
+	assert_true(ui.menu_accepts_input(), "the lock ended with the entry")
+	assert_true(entered[0], "menu_entered was emitted")
+	assert_true(entered_at >= done[3] - 0.001 and entered_at <= done[3] + 0.1, "the lock ended when the last element was in place (%.3f vs %.3f)" % [entered_at, done[3]])
+	for index: int in range(4):
+		var node: Control = elements[index] as Control
+		assert_true(absf(first_y[index] - node.position.y) >= 8.0 or index == 0, "element %d rose into place (%.1f to %.1f)" % [index, first_y[index], node.position.y])
+		assert_true(absf(_effective_alpha(node) - 1.0) < 0.001, "element %d is opaque and in place" % index)
+		settled_y[index] = node.position.y
+	assert_true(menu.is_breathing(), "Play breathes while idle")
 	var largest: float = 0.0
+	var smallest: float = 9.0
 	for _tick: int in _ticks(1.7):
 		await step_physics(1)
 		largest = maxf(largest, play.scale.x)
-	assert_true(largest <= 1.0001, "D3: Play never scales above 1.0 (largest %.4f; the design breathes to 1.04)" % largest)
+		smallest = minf(smallest, play.scale.x)
+	assert_true(largest >= 1.035 and largest <= 1.0401, "Play breathes up to 1.04 (largest %.4f)" % largest)
+	assert_true(smallest >= 0.9999 and smallest <= 1.005, "and back to 1.0 (smallest %.4f)" % smallest)
+	# Pressed: it holds still at the press scale; released: it breathes again.
+	play.button_down.emit()
+	await step_physics(_ticks(0.3))
+	assert_true(not menu.is_breathing(), "Play does not breathe while pressed")
+	assert_true(absf(play.scale.x - UiMotion.PRESS_SCALE) < 0.001, "Play is at the press scale 0.95 (%.4f)" % play.scale.x)
+	play.button_up.emit()
+	await step_physics(_ticks(0.3))
+	assert_true(menu.is_breathing(), "Play breathes again once released")
+	await _shut_down(main)
+	return true
+
+
+func test_menu_entry_on_home_starts_after_the_cross_fade_and_not_after_settings() -> bool:
+	var main: Node = await _boot_menu(SettingsStore.VARIANT_NONE)
+	var ui: UiRoot = _ui(main)
+	var menu: MainMenuScreen = ui.menu_screen
+	await _wait_menu_ready(main)
+	# Settings and Back: no replay.
+	ui.open_settings_from_menu()
+	await step_physics(2)
+	ui.close_settings()
+	await step_physics(2)
+	assert_true(not menu.is_entering() and ui.menu_accepts_input(), "Back from Settings plays no entry")
+	assert_true(absf(_effective_alpha(menu.play_button()) - 1.0) < 0.001, "Play stays visible")
+	# Home: the elements are invisible through the cross-fade, then the entry runs.
+	ui.show_menu(0, true)
+	await step_physics(_ticks(UiRoot.MENU_FADE_S * 0.5))
+	assert_true(not menu.is_entering(), "the entry waits for the cross-fade")
+	assert_true(menu.play_button().modulate.a < 0.001, "Play is invisible mid cross-fade")
+	await step_physics(_ticks(UiRoot.MENU_FADE_S * 0.5 + 0.1))
+	assert_true(menu.is_entering() and not ui.menu_accepts_input(), "the entry runs after the cross-fade")
+	await _wait_menu_ready(main)
+	assert_true(absf(_effective_alpha(menu.settings_button()) - 1.0) < 0.001, "Settings is in place at the end")
 	await _shut_down(main)
 	return true
 
@@ -531,6 +625,25 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 		var offset: float = (settings.get_center().y - play.get_center().y) / screen.y
 		assert_true(absf(offset - 0.12) < 0.02, "%s: Settings' centre is about 12%% of the height below Play's (%.1f%%)" % [tag, offset * 100.0])
 		assert_true(settings.end.y <= screen.y, "%s: Settings is on screen" % tag)
+		# SOU-125: the decorative creatures are large, clear of the text and buttons, and take no input.
+		var logo: Rect2 = (ui.menu_screen.get_node("Safe/Layout/LogoHolder") as Control).get_global_rect()
+		var blockers: Array[Rect2] = [logo, ribbon, best, play, settings]
+		var life: MenuOceanLife = ui.menu_screen.get_node("%Life") as MenuOceanLife
+		assert_eq(life.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: the creature layer takes no input" % tag)
+		var seen: int = 0
+		for child: Node in life.get_children():
+			var view: PieceVisual = child as PieceVisual
+			if view == null:
+				continue
+			seen += 1
+			var radius: float = view.radius_px * view.get_global_transform().get_scale().x
+			var centre: Vector2 = view.get_global_transform().origin
+			var body: Rect2 = Rect2(centre - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+			for blocker: Rect2 in blockers:
+				assert_true(not body.intersects(blocker), "%s: a creature (centre %s, radius %.0f) clears %s" % [tag, centre, radius, blocker])
+			assert_true(body.position.x >= 0.0 and body.end.x <= screen.x, "%s: a creature is inside the screen width (%s)" % [tag, body])
+			assert_true(radius >= MenuOceanLife.RADIUS_MIN * 0.72 * MainMenuScreen.CREATURE_SCALE - 0.5, "%s: the creature is drawn %.1f times larger (radius %.0f)" % [tag, MainMenuScreen.CREATURE_SCALE, radius])
+		assert_eq(seen, 3, "%s: three creatures" % tag)
 	# Nothing else: the reserved chest slot is empty and no other control is on the menu.
 	var visible_buttons: int = 0
 	for button: Button in ui.menu_screen.buttons():

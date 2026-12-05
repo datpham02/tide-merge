@@ -387,7 +387,7 @@ func test_home_from_game_over_returns_to_the_menu_without_a_new_log_line() -> bo
 	assert_true(ui.game_over_screen.is_open(), "Game Over is open")
 	assert_eq(ui.game_over_screen.best_text(), "Best %s" % UiFormat.score(50), "Game Over shows the best")
 	assert_eq(_log_lines(game).size(), 2, "the lost game is logged")
-	assert_true(ui.game_over_screen.home_button().get_index() < ui.game_over_screen.play_again_button().get_index(), "Home sits before Play again in the row")
+	assert_true(ui.game_over_screen.home_button().get_index() > ui.game_over_screen.play_again_button().get_index(), "Home sits after (below) Play again")
 	ui.game_over_screen.home_button().pressed.emit()
 	assert_true(game.on_menu(), "Home goes to the menu in one tap")
 	assert_true(not ui.game_over_screen.is_open(), "Game Over is closed")

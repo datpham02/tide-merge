@@ -35,7 +35,7 @@ signal menu_hidden
 const MENU_FADE_S: float = 0.2
 ## Length of the menu's entry (section 11: four elements of 0.25 s, 0.06 s
 ## apart). The menu's buttons and Back ignore input until it has finished.
-const MENU_ENTRY_S: float = 0.43
+const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 
 @onready var hud: HudScreen = %Hud
 @onready var menu_screen: MainMenuScreen = %MainMenu
@@ -74,6 +74,7 @@ func _ready() -> void:
 	menu_screen.close()
 	menu_screen.play_pressed.connect(_on_menu_play_pressed)
 	menu_screen.settings_pressed.connect(_on_menu_settings_pressed)
+	menu_screen.entry_finished.connect(_finish_menu_entry)
 	pause_screen.home_pressed.connect(func() -> void: home_pressed.emit())
 	game_over_screen.home_pressed.connect(func() -> void: home_pressed.emit())
 	GameEvents.score_changed.connect(_on_score_changed)
@@ -103,25 +104,24 @@ func show_menu(best: int, fade: bool) -> void:
 	hud.release_tilt()
 	menu_screen.set_best_score(best)
 	_kill_menu_tween()
-	var tween: Tween = create_tween()
-	_menu_tween = tween
+	# The four entry elements are invisible until their turn; the ocean is there.
+	menu_screen.prepare_entry()
 	if fade:
+		var tween: Tween = create_tween()
+		_menu_tween = tween
 		menu_screen.modulate.a = 0.0
 		menu_screen.visible = true
 		tween.tween_property(menu_screen, "modulate:a", 1.0, MENU_FADE_S)
-		# The entry starts when the cross-fade ends: the screen's pop plays
-		# then, on top of the already visible background.
-		tween.tween_callback(menu_screen.close)
+		# The entry starts when the cross-fade ends.
 		tween.tween_callback(_start_menu_entry)
 	else:
 		_start_menu_entry()
-	tween.tween_interval(MENU_ENTRY_S)
-	tween.tween_callback(_finish_menu_entry)
 
 
 func _start_menu_entry() -> void:
 	hud.visible = false
 	menu_screen.open()
+	menu_screen.play_entry()
 
 
 func _finish_menu_entry() -> void:
