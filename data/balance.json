@@ -1,5 +1,5 @@
 {
-  "_comment": "Tide Merge M1 tunables. Owned and edited by game-designer (docs/design/m1-design.md section 12). Every number of the design lives here; gameplay code reads it through scripts/common/balance.gd and keeps no literal. Lengths are in pool units (1 unit = 1 % of pool_width); times in seconds; speeds in units per second.",
+  "_comment": "Tide Merge M1 and M2 tunables. Owned and edited by game-designer (docs/design/m1-design.md section 12; M2 groups economy, powerups, specials and the M2 keys of feel and haptics: docs/design/m2-design.md section 11). Every number of the design lives here; gameplay code reads it through scripts/common/balance.gd and keeps no literal. Lengths are in pool units (1 unit = 1 % of pool_width); times in seconds; speeds in units per second.",
   "version": 1,
 
   "playfield": {
@@ -108,21 +108,64 @@
     "drop_timer_shake_units": 0.6,
     "drop_timer_shake_hz": 14,
     "drop_timer_tick_s": 0.5,
-    "drop_swap_particles": 6
+    "drop_swap_particles": 6,
+    "coin_countup_min_s": 0.4,
+    "coin_countup_max_s": 1.2,
+    "coin_countup_per_coin_s": 0.02,
+    "coin_countup_steps": 8,
+    "book_toast_s": 1.6
   },
 
   "wave": {
     "combo_window_s": 1.5,
-    "wave_meter_max": 20,
+    "wave_meter_max": 40,
     "wave_clears_sizes": [1, 2],
     "wave_score_per_piece": 2,
     "wave_sweep_s": 0.8
+  },
+
+  "economy": {
+    "coins_score_divisor": 40,
+    "coins_creature_bonus": [0, 0, 1, 2, 3, 5, 8, 12, 18, 25, 40],
+    "coins_per_whale_clear": 15,
+    "coins_max": 99999,
+    "book_unlock_coins": [2, 3, 5, 8, 12, 18, 25, 35, 50, 70, 100],
+    "book_toast_min_size": 3
+  },
+
+  "powerups": {
+    "powerup_pop_price": 90,
+    "powerup_shrink_price": 60,
+    "powerup_wave_price": 45,
+    "powerup_max_held": 3,
+    "powerup_start_count": 1,
+    "powerup_max_target_size": 9,
+    "shrink_min_size": 2,
+    "powerup_arm_timeout_s": 8,
+    "powerup_target_slop_units": 2
+  },
+
+  "specials": {
+    "specials_enabled": true,
+    "special_first_piece": 4,
+    "buoy_chance": 0.04,
+    "pearl_chance": 0.02,
+    "jellyfish_chance": 0.03,
+    "buoy_radius": 6,
+    "pearl_radius": 5,
+    "jellyfish_radius": 8,
+    "buoy_rise_speed": 60,
+    "buoy_float_height": 132,
+    "jellyfish_lifetime_s": 12,
+    "jellyfish_warn_s": 2
   },
 
   "haptics": {
     "haptic_drop_ms": 15,
     "haptic_merge_ms": 40,
     "haptic_whale_ms": 120,
-    "haptic_swap_ms": 25
+    "haptic_swap_ms": 25,
+    "haptic_powerup_ms": 30,
+    "haptic_wave_ms": 60
   }
 }
