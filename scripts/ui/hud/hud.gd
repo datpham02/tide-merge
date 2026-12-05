@@ -3,8 +3,13 @@ extends UiScreen
 ## The in-game HUD (m1-design.md sections 2 and 10): score and best at the top
 ## left, the Next preview and the Pause button at the top right, all above the
 ## pool. In Buttons tilt mode the two tilt buttons sit in the bottom corners.
-## Everything outside the buttons ignores the mouse, so a drag anywhere still
-## aims the held piece. Driven only by `GameEvents`.
+## Driven only by `GameEvents`.
+##
+## Touches (m1-design.md section 4, "Play area"): the buttons and the Next
+## porthole (with its NEXT tag) stop touches, so a tap on them never drops a
+## piece; the game's `control_under` reads the same rectangles for raw
+## touches. Everything else ignores the mouse, so a tap anywhere else in the
+## play area still drops.
 
 ## The tilt buttons feed the core through the `tilt_left` / `tilt_right` input
 ## actions, which the core reads every frame (`Hud.tilt_direction()`).
@@ -21,8 +26,10 @@ const PREVIEW_MAX_RADIUS: float = 64.0
 ## Gap kept between the score and its neighbours in the top row (px).
 const SCORE_GAP: float = 12.0
 
+@onready var _top_bar: Container = %TopBar
 @onready var _best_panel: Control = %BestPanel
 @onready var _next_holder: Control = %NextHolder
+@onready var _score_holder: Control = %ScoreHolder
 @onready var _score_label: ScoreDisplay = %ScoreLabel
 @onready var _best_label: Label = %BestLabel
 @onready var _next_view: CreaturePreview = %NextView
@@ -32,6 +39,7 @@ const SCORE_GAP: float = 12.0
 
 var _balance: Balance
 var _textures: CreatureTextures
+var _refit_queued: bool = false
 
 
 func _ready() -> void:
@@ -42,9 +50,14 @@ func _ready() -> void:
 	_tilt_left_button.button_up.connect(_set_tilt.bind(ACTION_TILT_LEFT, false))
 	_tilt_right_button.button_down.connect(_set_tilt.bind(ACTION_TILT_RIGHT, true))
 	_tilt_right_button.button_up.connect(_set_tilt.bind(ACTION_TILT_RIGHT, false))
-	_best_panel.resized.connect(_refit_score)
-	_next_holder.resized.connect(_refit_score)
-	(_score_label.get_parent() as Control).resized.connect(_refit_score)
+	# A container moves a child without resizing it, and `resized` alone missed
+	# that: the score was fitted against the Next porthole still at x = 0 and
+	# pushed off screen until the next score change, so a score of 0 was not
+	# shown. Moves count too, and the refit waits until the layout has settled.
+	_top_bar.sort_children.connect(_queue_refit)
+	for control: Control in [_best_panel, _next_holder, _score_holder]:
+		control.item_rect_changed.connect(_queue_refit)
+	visibility_changed.connect(_queue_refit)
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
 	show_tilt_buttons(false)
@@ -58,39 +71,48 @@ func on_score_changed(score: int, best: int) -> void:
 
 
 ## The score is centred, but it must never run into the Best pill or the Next
-## porthole. The room is the gap between them: the number shrinks to fit it.
+## porthole. The room is the gap between them, in the score holder's x: the
+## number shrinks to fit it, also at the peak of its bump (UiMotion.BUMP_PEAK).
 func _score_room() -> Vector2:
-	var holder: Control = _score_label.get_parent() as Control
-	var left: float = _best_panel.global_position.x + _best_panel.get_combined_minimum_size().x + SCORE_GAP - holder.global_position.x
-	var right: float = _next_holder.global_position.x - SCORE_GAP - holder.global_position.x
+	var origin: float = _score_holder.global_position.x
+	var left: float = _best_panel.get_global_rect().end.x + SCORE_GAP - origin
+	var right: float = _next_holder.get_global_rect().position.x - SCORE_GAP - origin
 	return Vector2(left, right)
 
 
-## Re-fits after a layout change (the first pass runs before the layout exists).
+## Refits once, after the containers have placed everything this frame.
+func _queue_refit() -> void:
+	if _refit_queued:
+		return
+	_refit_queued = true
+	_refit_score.call_deferred()
+
+
 func _refit_score() -> void:
+	_refit_queued = false
 	_fit_score_width()
 	_place_score()
 
 
 func _layout_ready() -> bool:
-	var holder: Control = _score_label.get_parent() as Control
-	return is_node_ready() and holder.size.x > 1.0 and _next_holder.size.x > 1.0
+	return is_node_ready() and _score_holder.size.x > 1.0 and _next_holder.size.x > 1.0
 
 
 func _fit_score_width() -> void:
 	if not _layout_ready():
 		return
 	var room: Vector2 = _score_room()
-	_score_label.set_max_width(maxf(room.y - room.x - float(UiTokens.OUTLINE_SCORE), float(UiTokens.FONT_BODY)))
+	var widest: float = (room.y - room.x) / UiMotion.BUMP_PEAK - float(UiTokens.OUTLINE_SCORE)
+	_score_label.set_max_width(maxf(widest, float(UiTokens.FONT_BODY)))
 
 
 ## Slides a long number sideways, only as far as needed, to stay inside the room.
 func _place_score() -> void:
 	if not _layout_ready():
 		return
-	var holder: Control = _score_label.get_parent() as Control
+	var holder: Control = _score_holder
 	var room: Vector2 = _score_room()
-	var width: float = _score_label.visual_width()
+	var width: float = _score_label.visual_width() * UiMotion.BUMP_PEAK
 	var centre: float = holder.size.x * 0.5
 	var shift: float = 0.0
 	if centre - width * 0.5 < room.x:

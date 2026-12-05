@@ -38,11 +38,14 @@ From the repository root, on a clean checkout:
 
 ```
 godot --headless --path . --import
+mkdir -p build
 godot --headless --path . --export-debug Android build/tide-merge-debug.apk
 sha256sum build/tide-merge-debug.apk
 ```
 
-`build/` and `*.apk` are git-ignored (`.gitignore`); never commit an APK or a
+Create `build/` before the export (`mkdir -p build`, or `mkdir build` in
+`cmd`): Godot does not create the output folder, and the export fails when
+it is missing. `build/` and `*.apk` are git-ignored (`.gitignore`); never commit an APK or a
 keystore. The import step is needed once per checkout so the imported
 textures (including their ETC2/ASTC variants) exist before the export packs
 them. The export also writes `build/tide-merge-debug.apk.idsig` (the APK
@@ -215,10 +218,11 @@ Project > Export > "Android" and read the red lines at the bottom of the dialog.
   single-colour whale silhouette from `game-artist`
   (`art_src/icons/app_icon_monochrome.svg`, 432 × 432, same safe zone), copied
   into `assets/app_icon/` and wired to that key.
-- `art_src/` has no `.gdignore`, so a headless import writes `.import`
-  sidecars next to every SVG and PNG there (untracked, not committed by this
-  task). The preset's `exclude_filter` keeps those textures out of the APK.
-  A follow-up task should add `art_src/.gdignore` or commit the sidecars.
+- `art_src/` has a `.gdignore` (SOU-129): the import no longer writes `.import`
+  sidecars next to its SVG and PNG sources, and nothing in the game loads from
+  `res://art_src/`. `tools/export_creatures.gd` still reads the creature SVGs
+  as text. The preset's `exclude_filter` keeps `art_src/*` out of the APK as
+  before. Sidecars left by an earlier import are untracked and can be deleted.
 - Vulkan: the Mobile renderer uses Vulkan on Android. Phones without a working
   Vulkan driver fall back to nothing in this build; if the Board's phone shows
   a black screen on start, the next build should set
