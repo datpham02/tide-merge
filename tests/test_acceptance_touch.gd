@@ -229,7 +229,7 @@ func test_controls_and_the_hud_band_drop_nothing_by_real_touch() -> bool:
 	assert_true(is_equal_approx(piece.position.x, layout.left_x + layout.px(piece.radius_units + 1.0)), "clamped to the wall margin")
 	await _wait_until(func() -> bool: return game._held != null)
 	var below: Piece = game._held
-	# Beside the power-up tray (x 295 to 785 at the base width): its centre slot takes a tap there.
+	# Beside the power-up button (x 474 to 606 at the base width): it takes a tap at the centre.
 	await _tap(viewport, Vector2(layout.centre_x - 300.0, minf(layout.floor_y + layout.px(2.0), viewport.get_visible_rect().size.y - 2.0)))
 	assert_eq(game.drops, 2, "a tap below the floor dropped")
 	assert_true(below.position.x >= layout.left_x and below.position.x <= layout.right_x, "inside the pool")

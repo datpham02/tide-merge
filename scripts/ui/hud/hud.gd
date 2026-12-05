@@ -4,16 +4,19 @@ extends UiScreen
 ## left, the Next preview and the Pause button at the top right, all above the
 ## pool. In Buttons tilt mode the two tilt buttons sit in the bottom corners.
 ## Driven by `GameEvents`, and (M2-09, m2-design.md 8.2) by the shared
-## `PowerUps` and `WaveMeter` for the power-up tray: three slots (Pop, Shrink,
-## Wave) at the bottom centre, the Wave slot's meter ring, the hint pill and a
-## toast slot at the top centre, and a white ring on every valid target while
-## Pop or Shrink is armed. A tap on a slot calls `PowerUps.tap_slot`.
+## `PowerUps` and `WaveMeter` for the power-up tray (Board decision 2026-12-05):
+## one round power-up button at the bottom centre with the wave meter ring, that
+## fans three slots (Pop, Shrink, Wave) out above it; the hint pill and a toast
+## slot at the top centre; a white ring on every valid target while Pop or Shrink
+## is armed. A tap on a slot calls `PowerUps.tap_slot`.
 ##
-## Touches (m1-design.md section 4, "Play area"): the buttons, the tray's slots
-## and the Next porthole (with its NEXT tag) stop touches, so a tap on them
+## Touches (m1-design.md section 4, "Play area"): the buttons, the open fan's
+## slots and the Next porthole (with its NEXT tag) stop touches, so a tap on them
 ## never drops a piece; the game's `control_under` reads the same rectangles for
-## raw touches. Everything else ignores the mouse (the hint pill, the toast slot,
-## the target rings), so a tap anywhere else in the play area still drops.
+## raw touches. While the fan is open and nothing is armed a scrim takes the tap
+## outside the slots (it closes the fan and drops nothing). Everything else
+## ignores the mouse (the hint pill, the toast slot, the target rings), so a tap
+## anywhere else in the play area still drops.
 
 ## The tilt buttons feed the core through the `tilt_left` / `tilt_right` input
 ## actions, which the core reads every frame (`Hud.tilt_direction()`).
@@ -63,7 +66,15 @@ const HINT_WAVE: String = "Tap again for wave"
 @onready var _hint_label: Label = %HintLabel
 @onready var _toast_slot: Control = %ToastSlot
 @onready var _target_rings: Control = %TargetRings
+@onready var _power_button: PowerUpButton = %PowerButton
+@onready var _fan_scrim: Control = %FanScrim
 
+## The fan is open (or opening); how far out it is, 0 to 1; its tween.
+var _fan_open: bool = false
+var _fan_progress: float = 0.0
+var _fan_tween: Tween = null
+## The armed kind the slots and the pill show now ("" = nothing armed).
+var _shown_armed: String = ""
 var _balance: Balance
 var _textures: CreatureTextures
 var _refit_queued: bool = false
@@ -96,12 +107,14 @@ func _ready() -> void:
 	_next_view.resized.connect(_centre_next_special)
 	show_tilt_buttons(false)
 	_target_rings.draw.connect(_draw_target_rings)
-	set_process(false)
 	_wave = WaveMeter.shared()
 	_wave.changed.connect(on_wave_changed)
 	on_wave_changed(_wave.value, _wave.maximum, _wave.is_ready())
-	for slot: PowerUpSlot in _slots():
-		slot.tapped.connect(_on_slot_tapped)
+	for tray_slot: PowerUpSlot in _slots():
+		tray_slot.tapped.connect(_on_slot_tapped)
+		tray_slot.visible = false
+	_power_button.tapped.connect(_on_power_button_tapped)
+	_fan_scrim.gui_input.connect(_on_scrim_input)
 	bind_power_ups(PowerUps.shared())
 
 
@@ -215,12 +228,12 @@ func next_special() -> int:
 	return _next_special.special if _next_special != null else SpecialPieces.NONE
 
 
-## The wave meter changed: the Wave slot's ring shows `value` of `maximum`.
+## The wave meter changed: the ring on the power-up button shows `value` of `maximum`.
 func on_wave_changed(value: int, maximum: int, _lit: bool) -> void:
-	_wave_slot.set_meter(value, maximum)
+	_power_button.set_meter(value, maximum)
 
 
-# --- Power-up tray (m2-design.md 3.3, 8.2, 9.1) ----------------------------------------
+# --- Power-up button and fan (m2-design.md 3.3, 8.2, 9.1) ------------------------------
 
 ## Binds the tray to a `PowerUps` (the shared one by default; tests pass their
 ## own). The state is read at once, for a tray built after the signals fired.
@@ -237,14 +250,13 @@ func bind_power_ups(power_ups: PowerUps) -> void:
 	_power_ups.availability_changed.connect(_on_availability_changed)
 	_on_counts_changed(power_ups.count(PowerUps.POP), power_ups.count(PowerUps.SHRINK), power_ups.count(PowerUps.WAVE))
 	_on_availability_changed(power_ups.is_slot_enabled(PowerUps.POP), power_ups.is_slot_enabled(PowerUps.WAVE))
-	for slot: PowerUpSlot in _slots():
-		slot.set_armed(false)
-	_hide_hint()
+	_shown_armed = "?"
+	_close_fan_now()
 	_set_targets([])
+	_sync_state()
 	if power_ups.is_armed():
-		_on_armed(power_ups.armed_kind)
 		_set_targets(power_ups.valid_targets)
-	_wave_slot.set_meter(_wave.value, _wave.maximum)
+	_power_button.set_meter(_wave.value, _wave.maximum)
 
 
 func _unbind_power_ups() -> void:
@@ -271,48 +283,191 @@ func slot(kind: String) -> PowerUpSlot:
 	return _wave_slot
 
 
-## The tray (the row of three slots).
+## The tray (the button and its fan).
 func tray() -> Control:
 	return _tray
+
+
+## The round power-up button.
+func power_button() -> PowerUpButton:
+	return _power_button
+
+
+func fan_open() -> bool:
+	return _fan_open
 
 
 func _on_slot_tapped(kind: String) -> void:
 	_power_ups.tap_slot(kind)
 
 
-func _on_armed(kind: String) -> void:
+## A tap on the button: opens the fan, closes it, or (a slot armed) cancels the arm.
+func _on_power_button_tapped() -> void:
+	if _power_ups == null or not _power_ups.is_enabled():
+		return
+	if _power_ups.is_armed():
+		_power_ups.cancel(PowerUps.CancelReason.SLOT)
+		return
+	if _fan_open:
+		close_fan()
+	else:
+		open_fan()
+
+
+## Fans the three slots out above the button. Nothing while the tray is off.
+func open_fan() -> void:
+	if _fan_open or _power_ups == null or not _power_ups.is_enabled():
+		return
+	_fan_open = true
 	for tray_slot: PowerUpSlot in _slots():
-		tray_slot.set_armed(tray_slot.kind == kind)
-	_show_hint(HINT_WAVE if kind == PowerUps.WAVE else HINT_TARGET)
+		tray_slot.visible = true
+	_power_button.set_open(true)
+	_tween_fan(1.0)
+	_update_scrim()
 
 
-func _on_cancelled(kind: String, _reason: PowerUps.CancelReason) -> void:
-	slot(kind).set_armed(false)
-	_hide_hint()
+## Folds the fan back into the button.
+func close_fan() -> void:
+	if not _fan_open:
+		return
+	_fan_open = false
+	_power_button.set_open(false)
+	_tween_fan(0.0)
+	_update_scrim()
+
+
+func _close_fan_now() -> void:
+	_fan_open = false
+	if _fan_tween != null:
+		_fan_tween.kill()
+		_fan_tween = null
+	_power_button.set_open(false)
+	_set_fan(0.0)
+	_hide_slots()
+	_update_scrim()
+
+
+## Android Back (8.5): cancels an arm, or else closes an open fan; one press is
+## one step. False when neither applies, so Back goes on to Pause.
+func handle_back() -> bool:
+	if _power_ups != null and _power_ups.handle_back():
+		close_fan()
+		return true
+	if _fan_open:
+		close_fan()
+		return true
+	return false
+
+
+func _tween_fan(target: float) -> void:
+	if _fan_tween != null:
+		_fan_tween.kill()
+	_fan_tween = create_tween()
+	_fan_tween.tween_method(_set_fan, _fan_progress, target, UiTokens.FAN_OPEN_S).set_trans(Tween.TRANS_SINE)
+	if target <= 0.0:
+		_fan_tween.tween_callback(_hide_slots)
+
+
+func _hide_slots() -> void:
+	if _fan_open:
+		return
+	for tray_slot: PowerUpSlot in _slots():
+		tray_slot.visible = false
+
+
+## Places the slots on the arc: Pop left, Shrink middle, Wave right, each at
+## `progress` of the way from the button's centre to its place.
+func _set_fan(progress: float) -> void:
+	_fan_progress = progress
+	var centre: Vector2 = Vector2(UiTokens.POWER_BUTTON, UiTokens.POWER_BUTTON) * 0.5
+	var angles: Array[float] = [-UiTokens.FAN_ANGLE_DEG, 0.0, UiTokens.FAN_ANGLE_DEG]
+	var slots: Array[PowerUpSlot] = _slots()
+	for index: int in slots.size():
+		var angle: float = deg_to_rad(angles[index])
+		var offset: Vector2 = Vector2(sin(angle), -cos(angle)) * UiTokens.FAN_RADIUS * progress
+		var tray_slot: PowerUpSlot = slots[index]
+		tray_slot.size = Vector2(UiTokens.SLOT_SIZE, UiTokens.SLOT_SIZE)
+		tray_slot.pivot_offset = tray_slot.size * 0.5
+		tray_slot.position = centre + offset - tray_slot.size * 0.5
+		tray_slot.scale = Vector2.ONE * lerpf(0.5, 1.0, progress)
+		tray_slot.modulate.a = progress
+
+
+## While the fan is open and nothing is armed, a full-screen scrim (under the
+## HUD's own buttons) takes a tap outside the slots: it closes the fan and, as a
+## control, drops nothing. Armed, a tap goes to the game (pick or cancel).
+func _update_scrim() -> void:
+	var catching: bool = _fan_open and _shown_armed == ""
+	_fan_scrim.mouse_filter = Control.MOUSE_FILTER_STOP if catching else Control.MOUSE_FILTER_IGNORE
+
+
+func _on_scrim_input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.pressed:
+		# Deferred: the touch's raw event reaches the game after this emulated
+		# mouse press, and the game must still see the scrim under it then.
+		close_fan.call_deferred()
+
+
+## The armed look follows `PowerUps.armed_kind` itself (also polled every frame),
+## so a silent disarm (a new game, Home) can never leave a slot or the pill
+## showing an arm that is not there. Only the armed slot looks armed, and the
+## pill shows only while something is armed.
+func _sync_state() -> void:
+	if _power_ups == null:
+		return
+	var kind: String = _power_ups.armed_kind
+	if kind != _shown_armed:
+		_shown_armed = kind
+		for tray_slot: PowerUpSlot in _slots():
+			tray_slot.set_armed(kind != PowerUps.NONE and tray_slot.kind == kind)
+		if kind == PowerUps.NONE:
+			_hide_hint()
+			close_fan()
+		else:
+			_show_hint(HINT_WAVE if kind == PowerUps.WAVE else HINT_TARGET)
+		_update_scrim()
+	if _fan_open and not _power_ups.is_enabled():
+		close_fan()
+
+
+func _on_armed(_kind: String) -> void:
+	_sync_state()
+
+
+func _on_cancelled(_kind: String, reason: PowerUps.CancelReason) -> void:
+	# MOVED: another slot takes the arm in the same call, so the fan stays.
+	if reason == PowerUps.CancelReason.MOVED:
+		return
 	_set_targets([])
+	_sync_state()
 
 
-func _on_used(kind: String) -> void:
-	slot(kind).set_armed(false)
-	_hide_hint()
+func _on_used(_kind: String) -> void:
 	_set_targets([])
+	_sync_state()
 
 
 func _on_counts_changed(pop: int, shrink: int, wave: int) -> void:
 	_pop_slot.set_count(pop)
 	_shrink_slot.set_count(shrink)
 	_wave_slot.set_count(wave)
+	_power_button.set_owns_any(pop + shrink + wave > 0)
 
 
 func _on_slot_rejected(kind: String) -> void:
 	slot(kind).shake()
 
 
-## Greys the tray (`enabled` false) or only the Wave slot (a sweep runs).
+## Greys the tray (`enabled` false) or only the Wave slot (a sweep runs). The fan
+## closes when the tray goes off and when a sweep starts (the free wave was used).
 func _on_availability_changed(enabled: bool, wave_enabled: bool) -> void:
 	_pop_slot.set_slot_enabled(enabled)
 	_shrink_slot.set_slot_enabled(enabled)
 	_wave_slot.set_slot_enabled(enabled and wave_enabled)
+	_power_button.set_button_enabled(enabled)
+	if _fan_open and (not enabled or not wave_enabled):
+		close_fan()
 
 
 func _on_valid_targets_changed(targets: Array[Piece]) -> void:
@@ -323,7 +478,6 @@ func _on_valid_targets_changed(targets: Array[Piece]) -> void:
 
 func _set_targets(targets: Array[Piece]) -> void:
 	_targets = targets.duplicate()
-	set_process(not _targets.is_empty())
 	_target_rings.queue_redraw()
 
 
@@ -333,8 +487,11 @@ func target_ring_pieces() -> Array[Piece]:
 
 
 func _process(delta: float) -> void:
-	_ring_clock += delta
-	_target_rings.queue_redraw()
+	_sync_state()
+	if not _targets.is_empty():
+		_ring_clock += delta
+		_target_rings.queue_redraw()
+
 
 
 ## A white ring (navy edge on both sides, so it shows on light and dark water)

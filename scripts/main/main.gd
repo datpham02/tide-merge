@@ -164,6 +164,9 @@ func _on_back() -> void:
 	elif _ui.game_over_screen.is_open():
 		_on_home_pressed()
 	elif _game.state == _game.State.PLAYING or _game.state == _game.State.CELEBRATING:
+		# An armed power-up or an open fan takes this press (m2-design 8.5).
+		if _ui.hud.handle_back():
+			return
 		GameEvents.request_pause()
 
 

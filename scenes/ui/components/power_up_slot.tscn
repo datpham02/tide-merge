@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/components/power_up_slot.gd" id="1_slot"]
 
 [node name="PowerUpSlot" type="Button"]
-custom_minimum_size = Vector2(150, 150)
+custom_minimum_size = Vector2(140, 140)
 focus_mode = 0
 flat = true
 script = ExtResource("1_slot")

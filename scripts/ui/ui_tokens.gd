@@ -143,11 +143,17 @@ const MENU_BUBBLES: int = 14
 const MENU_BOB_PX: float = 14.0
 
 # --- Power-up tray (M2-09, SOU-143; m2-design.md 8.2) --------------------------------------
-## Three square slots, bottom centre, above the 132 px touch minimum.
-const SLOT_SIZE: int = 150
-const SLOT_GAP: int = 20
-## Gap between the tray's bottom edge and the safe-area bottom edge.
+## Board decision 2026-12-05: one round power-up button at the bottom centre
+## (the touch minimum) fans three slots out above it. Each slot is at least 132 px.
+const POWER_BUTTON: int = 132
+const SLOT_SIZE: int = 140
+## Gap between the button's bottom edge and the safe-area bottom edge.
 const TRAY_BOTTOM_GAP: int = 24
+## The fan: distance from the button's centre to each slot's centre (px), the
+## angle of the outer slots from straight up (degrees) and the opening time (s).
+const FAN_RADIUS: float = 240.0
+const FAN_ANGLE_DEG: float = 55.0
+const FAN_OPEN_S: float = 0.15
 ## An armed slot lifts this far (px) and gets a gold outline.
 const SLOT_LIFT: int = 12
 const SLOT_LIFT_S: float = 0.1
@@ -157,8 +163,8 @@ const SLOT_DIM_ALPHA: float = 0.4
 ## A greyed tray (Pause, the celebration, a sweep for the Wave slot).
 const SLOT_GREY: Color = Color(0.72, 0.72, 0.78, 0.6)
 ## Icon drawn at this size in the plate (the art's live area is 75 % of it).
-const SLOT_ICON: int = 112
-## The Wave slot's meter ring: width, steps, glow pulses per second.
+const SLOT_ICON: int = 104
+## The power-up button's meter ring: width, steps, glow pulses per second.
 const SLOT_RING_WIDTH: int = 12
 const SLOT_RING_STEPS: int = 20
 const SLOT_GLOW_HZ: float = 2.0

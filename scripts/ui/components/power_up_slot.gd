@@ -1,9 +1,9 @@
 class_name PowerUpSlot
 extends Button
-## One slot of the power-up tray (m2-design.md 8.2 and 9.1): a see-through glass
-## plate, an opaque icon, a `×n` badge at the top right and, for the Wave slot,
-## a 12 px meter ring inside the plate's edge. A slot has no logic: a tap emits
-## `tapped(kind)` and the tray hands it to `PowerUps.tap_slot`. It plays no sound.
+## One slot of the power-up fan (m2-design.md 8.2 and 9.1): a see-through glass
+## plate, an opaque icon and a `×n` badge at the top right. A slot has no logic:
+## a tap emits `tapped(kind)` and the HUD hands it to `PowerUps.tap_slot`. It
+## plays no sound. The meter ring is on the power-up button, not on a slot.
 ##
 ## The slot is a Button only for its touch handling; everything drawn lives on
 ## the `Body` child, which is what lifts (armed), shakes (rejected) and dims.
@@ -18,9 +18,6 @@ const ICON_PATHS: Dictionary = {
 }
 const SHAKE_PX: float = 8.0
 const SHAKE_WAVES: float = 3.0
-const WOBBLE_EVERY_S: float = 3.0
-const WOBBLE_RAD: float = 0.07
-const FLASH_S: float = 0.18
 
 @export var kind: String = PowerUps.POP
 
@@ -30,23 +27,16 @@ var _badge: Label
 var _count: int = 0
 var _armed: bool = false
 var _enabled: bool = true
-var _meter_value: int = 0
-var _meter_max: int = 1
-var _glow: float = 0.0
-var _flash: float = 0.0
 var _lift: float = 0.0
 var _shake_t: float = -1.0
 var _lift_tween: Tween = null
-var _glow_tween: Tween = null
-var _wobble_tween: Tween = null
 var _shake_tween: Tween = null
 var _plate: StyleBoxFlat = StyleBoxFlat.new()
-var _ring_points: PackedVector2Array = PackedVector2Array()
-var _ring_lengths: PackedFloat32Array = PackedFloat32Array()
 
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(UiTokens.SLOT_SIZE, UiTokens.SLOT_SIZE)
+	size = custom_minimum_size
 	focus_mode = Control.FOCUS_NONE
 	flat = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -97,7 +87,7 @@ func _build_body() -> void:
 	_set_badge_text()
 
 
-# --- State the tray sets -----------------------------------------------------------
+# --- State the HUD sets ------------------------------------------------------------
 
 ## The owned count shown in the badge; 0 dims the slot to 40 %.
 func set_count(value: int) -> void:
@@ -110,7 +100,7 @@ func count() -> int:
 	return _count
 
 
-## The slot is armed: lifted 12 px with a gold outline.
+## The slot is armed: lifted 12 px with a gold outline. Only the armed slot.
 func set_armed(on: bool) -> void:
 	if on == _armed:
 		return
@@ -143,39 +133,6 @@ func slot_alpha() -> float:
 
 func is_dimmed() -> bool:
 	return _count <= 0
-
-
-## The Wave slot's ring: `value` of `maximum` in 20 steps, gold glow when full.
-func set_meter(value: int, maximum: int) -> void:
-	var was_full: bool = is_meter_full()
-	_meter_max = maxi(maximum, 1)
-	_meter_value = clampi(value, 0, _meter_max)
-	var now_full: bool = is_meter_full()
-	if now_full and not was_full:
-		_start_glow()
-		_flash_once()
-	elif not now_full and was_full:
-		_stop_glow()
-	_body.queue_redraw()
-
-
-## True while the full ring's gold glow pulses.
-func is_glowing() -> bool:
-	return _glow_tween != null and _glow_tween.is_valid()
-
-
-func is_meter_full() -> bool:
-	return kind == PowerUps.WAVE and _meter_value >= _meter_max
-
-
-## How many of the 20 ring steps are filled.
-func ring_steps() -> int:
-	if kind != PowerUps.WAVE or _meter_value <= 0:
-		return 0
-	if _meter_value >= _meter_max:
-		return UiTokens.SLOT_RING_STEPS
-	var steps: int = int(floor(float(_meter_value) * float(UiTokens.SLOT_RING_STEPS) / float(_meter_max)))
-	return clampi(maxi(steps, 1), 1, UiTokens.SLOT_RING_STEPS - 1)
 
 
 ## Nothing to use: a shake of 0.15 s, no sound.
@@ -219,7 +176,6 @@ func _on_resized() -> void:
 	_icon.position = (size - _icon.size) * 0.5
 	_place_badge()
 	_body.pivot_offset = size * 0.5
-	_build_ring()
 	_body.queue_redraw()
 
 
@@ -252,46 +208,6 @@ func _sync_offset() -> void:
 	_body.position = Vector2(dx, -_lift)
 
 
-func _start_glow() -> void:
-	_stop_glow()
-	var half: float = 0.5 / UiTokens.SLOT_GLOW_HZ
-	_glow_tween = create_tween().set_loops()
-	_glow_tween.tween_method(_set_glow, 0.0, 1.0, half).set_trans(Tween.TRANS_SINE)
-	_glow_tween.tween_method(_set_glow, 1.0, 0.0, half).set_trans(Tween.TRANS_SINE)
-	_wobble_tween = create_tween().set_loops()
-	_wobble_tween.tween_interval(WOBBLE_EVERY_S)
-	_wobble_tween.tween_property(_body, "rotation", WOBBLE_RAD, 0.06)
-	_wobble_tween.tween_property(_body, "rotation", -WOBBLE_RAD, 0.12)
-	_wobble_tween.tween_property(_body, "rotation", 0.0, 0.06)
-
-
-func _stop_glow() -> void:
-	for tween: Tween in [_glow_tween, _wobble_tween]:
-		if tween != null:
-			tween.kill()
-	_glow_tween = null
-	_wobble_tween = null
-	_glow = 0.0
-	_body.rotation = 0.0
-	_body.queue_redraw()
-
-
-func _set_glow(value: float) -> void:
-	_glow = value
-	_body.queue_redraw()
-
-
-func _flash_once() -> void:
-	_flash = 1.0
-	var tween: Tween = create_tween()
-	tween.tween_method(_set_flash, 1.0, 0.0, FLASH_S)
-
-
-func _set_flash(value: float) -> void:
-	_flash = value
-	_body.queue_redraw()
-
-
 func _draw_body() -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	var plate_colour: Color = UiTokens.CREAM
@@ -302,82 +218,3 @@ func _draw_body() -> void:
 	_plate.border_color = border
 	_plate.set_border_width_all(UiTokens.BORDER + (2 if _armed else 0))
 	_body.draw_style_box(_plate, rect)
-	if kind == PowerUps.WAVE:
-		_draw_ring()
-
-
-## The ring's centre line: a rounded square inside the plate's border.
-func _build_ring() -> void:
-	_ring_points = PackedVector2Array()
-	_ring_lengths = PackedFloat32Array()
-	if size.x < 40.0:
-		return
-	var inset: float = float(UiTokens.BORDER) + float(UiTokens.SLOT_RING_WIDTH) * 0.5
-	var left: float = inset
-	var top: float = inset
-	var right: float = size.x - inset
-	var bottom: float = size.y - inset
-	var radius: float = PLATE_CORNER - inset
-	var centre_x: float = size.x * 0.5
-	var pts: PackedVector2Array = PackedVector2Array()
-	pts.append(Vector2(centre_x, top))
-	pts.append(Vector2(right - radius, top))
-	_append_arc(pts, Vector2(right - radius, top + radius), radius, -PI * 0.5, 0.0)
-	pts.append(Vector2(right, bottom - radius))
-	_append_arc(pts, Vector2(right - radius, bottom - radius), radius, 0.0, PI * 0.5)
-	pts.append(Vector2(left + radius, bottom))
-	_append_arc(pts, Vector2(left + radius, bottom - radius), radius, PI * 0.5, PI)
-	pts.append(Vector2(left, top + radius))
-	_append_arc(pts, Vector2(left + radius, top + radius), radius, PI, PI * 1.5)
-	pts.append(Vector2(centre_x, top))
-	_ring_points = pts
-	var total: float = 0.0
-	_ring_lengths.append(0.0)
-	for index: int in range(1, pts.size()):
-		total += pts[index].distance_to(pts[index - 1])
-		_ring_lengths.append(total)
-
-
-func _append_arc(pts: PackedVector2Array, centre: Vector2, radius: float, from: float, to: float) -> void:
-	var segments: int = 8
-	for step: int in range(1, segments + 1):
-		var angle: float = lerpf(from, to, float(step) / float(segments))
-		pts.append(centre + Vector2(cos(angle), sin(angle)) * radius)
-
-
-## The first `fraction` of the ring from the top centre, clockwise.
-func _ring_prefix(fraction: float) -> PackedVector2Array:
-	var result: PackedVector2Array = PackedVector2Array()
-	if _ring_points.size() < 2 or fraction <= 0.0:
-		return result
-	var total: float = _ring_lengths[_ring_lengths.size() - 1]
-	var target: float = total * clampf(fraction, 0.0, 1.0)
-	result.append(_ring_points[0])
-	for index: int in range(1, _ring_points.size()):
-		if _ring_lengths[index] <= target:
-			result.append(_ring_points[index])
-			continue
-		var span: float = _ring_lengths[index] - _ring_lengths[index - 1]
-		var t: float = (target - _ring_lengths[index - 1]) / maxf(span, 0.001)
-		result.append(_ring_points[index - 1].lerp(_ring_points[index], t))
-		break
-	return result
-
-
-func _draw_ring() -> void:
-	if _ring_points.size() < 2:
-		return
-	var width: float = float(UiTokens.SLOT_RING_WIDTH)
-	_body.draw_polyline(_ring_points, UiTokens.RING_TRACK, width, true)
-	var steps: int = ring_steps()
-	if steps <= 0:
-		return
-	var full: bool = is_meter_full()
-	var colour: Color = UiTokens.GOLD if full else UiTokens.OCEAN_BLUE
-	if full:
-		var halo: Color = UiTokens.GOLD_LIGHT
-		halo.a = 0.25 + 0.45 * _glow
-		_body.draw_polyline(_ring_points, halo, width + 8.0 + 6.0 * _glow, true)
-	var prefix: PackedVector2Array = _ring_prefix(float(steps) / float(UiTokens.SLOT_RING_STEPS))
-	if prefix.size() >= 2:
-		_body.draw_polyline(prefix, colour.lerp(UiTokens.WHITE, _flash), width, true)
