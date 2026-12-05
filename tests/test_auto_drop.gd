@@ -59,6 +59,11 @@ func _boot(variant: String, overrides: Dictionary) -> Node2D:
 	game.score.path = BEST_PATH
 	game.score.load_best()
 	_real_economy = game.power_ups.economy
+	# The live queue's random special roll is off for this game and its
+	# restarts (this game's own balance copy, not the data file). A waiting
+	# special has no drop timer, so a random one past the forced pieces never
+	# auto-dropped, and the tap guard test failed now and then.
+	game.balance.values["specials_enabled"] = false
 	game.prepare_game(overrides)
 	game.begin_play()
 	await step_physics(2)

@@ -255,6 +255,12 @@ func test_a_waiting_special_has_no_drop_timer() -> bool:
 	# waits, with the timer on (QA's flag; the shipped data has it off).
 	var game: Node2D = await _boot_game()
 	game.balance.values["drop_timer_enabled"] = true
+	# The test forces each special itself. The live queue's own roll is off,
+	# so the pieces between them are never a random special: `_wait_with`
+	# drops whatever waits, and a random Jellyfish there was counted too
+	# (the "expected 1, got 2" flake). The queue has drawn only opening
+	# pieces so far, and those are never special.
+	game.queue.set_specials_enabled(false)
 	for code: int in SpecialPieces.KINDS:
 		var held: Piece = await _wait_with(game, code)
 		assert_eq(held.special, code, "%s waits" % SpecialPieces.display_name(code))
