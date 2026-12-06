@@ -417,7 +417,7 @@ func test_a_lost_game_appends_one_correct_line_to_the_playtest_log() -> bool:
 		assert_eq(fields[6], "1", "merges")
 		assert_eq(fields[7], "2", "drops")
 		assert_true(fields[1] != "" and fields[0].length() >= 19, "the date and time is a full timestamp")
-		assert_eq(fields[fields.size() - 1], "loss", "ended as a loss")
+		assert_eq(fields[PlaytestLog.COLUMNS.find("ended")], "loss", "ended as a loss")
 	await _shut_down(game)
 	return true
 
@@ -621,7 +621,7 @@ func test_drop_timer_warning_colour_is_not_the_limit_line_red() -> bool:
 func test_playtest_log_has_the_auto_drops_column_after_drops_and_an_auto_drop_is_a_drop() -> bool:
 	# Items 31 and 41, section 8 (revision 6): 12 columns, `auto_drops` right
 	# after `drops` (where `drop_timer_swaps` was), an auto-drop counts in both.
-	assert_eq(PlaytestLog.COLUMNS.size(), 12, "the log has 12 columns")
+	assert_eq(PlaytestLog.COLUMNS.size(), 22, "the log has 22 columns (section 12 layout)")
 	var drops_at: int = PlaytestLog.COLUMNS.find("drops")
 	assert_true(drops_at >= 0, "there is a drops column")
 	assert_eq(PlaytestLog.COLUMNS.find("auto_drops"), drops_at + 1, "auto_drops is right after drops")

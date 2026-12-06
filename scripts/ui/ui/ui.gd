@@ -81,6 +81,14 @@ func economy() -> Economy:
 	return _economy
 
 
+## The flow owner passes the game's economy (M2-12), so the screens and the
+## game read and write the same coins, inventory and book; Settings' developer
+## buttons use it too.
+func set_economy(economy_now: Economy) -> void:
+	_economy = economy_now
+	settings_screen.set_economy(economy_now)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if _settings == null:
@@ -114,6 +122,7 @@ func _ready() -> void:
 	settings_screen.back_pressed.connect(close_settings)
 	settings_screen.reset_best_requested.connect(_on_reset_best_requested)
 	settings_screen.export_log_requested.connect(_on_export_log_requested)
+	settings_screen.progress_changed.connect(_refresh_book_dot)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 
@@ -363,6 +372,17 @@ func _take_back() -> void:
 ## right after `game_over`, with the coins it just saved (`Economy.award_game`).
 func show_game_over_coins(earned: int, animate: bool = true) -> void:
 	game_over_screen.show_coins(earned, economy().coins(), animate)
+
+
+## The Game Over Ocean Book row: the entries the game unlocked and their coins.
+func show_game_over_book(sizes: Array[int], book_coins: int) -> void:
+	game_over_screen.show_book_unlocks(sizes, book_coins)
+
+
+## The in-game book unlock toast (4.4) for the game's `book_toast` hook: false
+## while the hint pill shows, so the game keeps it waiting.
+func show_book_toast(creature_size: int) -> bool:
+	return hud.show_book_toast(creature_size)
 
 
 # --- Settings ----------------------------------------------------------------

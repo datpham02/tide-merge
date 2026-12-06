@@ -7,6 +7,10 @@ extends Node2D
 ## Screens talk to this scene only through the `GameEvents` autoload; the
 ## flow owner (`main.gd`) calls `prepare_game()`, `begin_play()` and
 ## `abandon_game()` for the main menu (section 10, revision 4).
+## The M2 wiring (m2-design.md 2.3, 4.3, 4.4, 10.2 and 12, SOU-151): a lost or
+## abandoned game pays its coins once through the power-ups' `Economy`, every
+## creature entering the pool feeds the Ocean Book, a new entry queues its
+## toast and `book_unlock`, and the log gets the M2 columns.
 
 ## MENU: no game exists (section 10, "Nothing runs on the menu"): no pieces,
 ## no timers, the world hidden. STARTING: a fresh game is built but the first
@@ -36,6 +40,15 @@ const HOP_TARGET_Y: float = 0.5
 const HOP_CONTROL_X: float = 0.3
 const HOP_LIFT_UNITS: float = 10.0
 const HOP_END_SCALE: float = 0.4
+## The book unlock toast and its cue start this long after the merge's own
+## sound (m2-design.md 4.4), in play time.
+const BOOK_TOAST_DELAY_S: float = 0.25
+## A second toast waits for the first to rise (0.25 s) and fade (0.2 s) on top
+## of its `book_toast_s` hold (9.1), so a new one never cuts it short.
+const BOOK_TOAST_IN_OUT_S: float = 0.45
+## Under the test runner the shared economy uses this file instead of the
+## player's `progress.cfg` (see `_isolate_progress_in_tests`).
+const TEST_PROGRESS_PATH: String = "user://test_run_progress.cfg"
 
 ## True when the scene runs on its own (`scenes/game/game.tscn` with its
 ## placeholder HUD): a game starts in `_ready`. The flow owner sets it false
@@ -114,6 +127,23 @@ var _sweeping: bool = false
 var _sweep_bought: bool = false
 var _sweep_time: float = 0.0
 var _sweep_view: WaveSweepView = null
+## Shows the Ocean Book toast of a size: `func(size: int) -> bool`, false when
+## it cannot show now (the hint pill wins, 4.4) so the toast waits. The flow
+## owner binds the HUD's `show_book_toast`; unbound (the scene on its own),
+## the cue plays without a toast.
+var book_toast: Callable = Callable()
+## The M2 results of this game (SOU-151): the coins paid for it (2.1, the
+## Game Over "+N"), the book entries it unlocked in order and their coins
+## (the Game Over book row), and the sweeps fired by the full meter.
+var coins_earned: int = 0
+var book_unlocks: Array[int] = []
+var book_coins: int = 0
+var waves_meter: int = 0
+## The game's coins were paid (once per game: the loss pays at the start of
+## the sink, so a Restart or Home in the sink pays nothing more).
+var _coins_awarded: bool = false
+## Toasts not shown yet, oldest first: {"size": int, "wait": float seconds}.
+var _pending_toasts: Array[Dictionary] = []
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -140,6 +170,7 @@ func _ready() -> void:
 	wave = WaveMeter.shared()
 	wave.wave_requested.connect(request_wave)
 	power_ups = PowerUps.shared()
+	_isolate_progress_in_tests()
 	power_ups.meter = wave
 	power_ups.can_sweep = has_sweep_targets
 	power_ups.armed.connect(_on_power_up_armed)
@@ -174,16 +205,20 @@ func _exit_tree() -> void:
 ## The app went to the background: a running game pauses; the menu stays as
 ## it is (no Pause overlay, section 10). The best score is saved so Android
 ## killing the app never loses it. Closing the app mid-game logs a `quit`.
+## Neither pays coins: a game the system ends pays nothing (m2-design.md 2.3);
+## the book counts so far are saved (10.2).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		if state == State.PLAYING or state == State.CELEBRATING:
 			_set_paused(true)
 		if score != null:
 			score.save_best()
+		_save_book_counts()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if state == State.PLAYING or state == State.CELEBRATING:
 			_log_game(PlaytestLog.END_QUIT)
 		score.save_best()
+		_save_book_counts()
 
 
 # --- Layout ------------------------------------------------------------------
@@ -295,6 +330,7 @@ func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
 	queue.reset()
 	specials_dropped.clear()
 	buoy_returns = 0
+	_reset_m2_results()
 	merge_rules.clear()
 	loss.reset()
 	tilt.reset()
@@ -350,10 +386,12 @@ func restart() -> void:
 	if state == State.MENU or state == State.STARTING:
 		return
 	if state == State.PLAYING or state == State.CELEBRATING:
+		# An abandoned game pays its coins of this moment (m2-design.md 2.3).
+		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
 		score.save_best()
 	elif state == State.SINKING:
-		# The loss is certain; the sink animation is just cut short.
+		# The loss is certain (and already paid); the sink is just cut short.
 		score.save_best()
 		_log_game(PlaytestLog.END_LOSS)
 	_start_game()
@@ -372,6 +410,8 @@ func abandon_game() -> void:
 	if state == State.MENU:
 		return
 	if state == State.PLAYING or state == State.CELEBRATING:
+		# Home pays the coins of this moment, once (m2-design.md 2.3).
+		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
 		score.save_best()
 	elif state == State.SINKING:
@@ -394,6 +434,8 @@ func _enter_menu() -> void:
 		child.queue_free()
 	wave.reset()
 	state = State.MENU
+	# A toast still waiting is dropped with its game (4.4).
+	_pending_toasts.clear()
 	power_ups.new_game()
 	_sync_power_ups()
 	_drop_queued = false
@@ -488,6 +530,7 @@ func _physics_process(delta: float) -> void:
 		# tick starts its timer at full and loses nothing in the same tick.
 		_update_drop_timer(delta)
 		_update_cooldown(delta)
+		_update_book_toasts(delta)
 	elif state == State.CELEBRATING:
 		play_time += delta
 		_set_lateral(0.0)
@@ -709,6 +752,8 @@ func _drop_held(x: float) -> void:
 		specials_dropped[piece.special] = int(specials_dropped.get(piece.special, 0)) + 1
 	else:
 		score.record_size(piece.size)
+		# A dropped creature enters the pool (4.3); a special never counts.
+		_enter_pool(piece.size)
 	_cooldown = balance.get_float("drop_cooldown_max")
 	sound.play(SoundStub.CUE_DROP)
 	_haptic(balance.get_int("haptic_drop_ms"))
@@ -835,6 +880,9 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	if points > 0:
 		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points)
 	sound.play_merge(new_size, balance.max_size())
+	# The created creature enters the pool (a merge or a Pearl, 4.3), after its
+	# merge cue, so the unlock's toast and cue follow it.
+	_enter_pool(new_size)
 	_haptic(balance.get_int("haptic_merge_ms"))
 	if new_size >= balance.get_int("big_merge_min_size"):
 		_shake(layout.px(balance.get_float("big_merge_shake")), balance.get_float("big_merge_shake_time"))
@@ -1168,6 +1216,8 @@ func _begin_sweep(bought: bool) -> void:
 	_sweep_time = 0.0
 	_drop_queued = false
 	wave_sweeps += 1
+	if not bought:
+		waves_meter += 1
 	wave_pop_xs.clear()
 	_sweep_view = WAVE_SWEEP_VIEW_SCENE.instantiate() as WaveSweepView
 	_effects.add_child(_sweep_view)
@@ -1384,6 +1434,10 @@ func _on_power_up_target_rejected(piece: Piece) -> void:
 
 func _start_game_over() -> void:
 	state = State.SINKING
+	# The coins are paid and saved at the start of the sink (m2-design.md 2.3,
+	# AC-2); a book toast still waiting is dropped, Game Over lists it (4.4).
+	_award_coins()
+	_pending_toasts.clear()
 	# No power-up in the sink or after; items held stay held (3.5).
 	_sync_power_ups()
 	_drop_queued = false
@@ -1417,12 +1471,133 @@ func _log_game(ended: String) -> void:
 	var tilt_mode: String = _tilt_control if _tilt_enabled else "off"
 	playtest_log.append_game(
 		Time.get_datetime_string_from_system(), settings.variant, tilt_mode, play_time,
-		score.score, largest, merges, drops, auto_drops, tilt_seconds, whale_clears, ended)
+		score.score, largest, merges, drops, auto_drops, tilt_seconds, whale_clears, ended,
+		m2_log_values())
+
+
+## The section 12 columns of the game so far, by `PlaytestLog.M2_COLUMNS` name.
+func m2_log_values() -> Dictionary:
+	return {
+		"coins_earned": coins_earned,
+		"book_unlocks": book_unlocks.size(),
+		"pops": power_ups.pops,
+		"shrinks": power_ups.shrinks,
+		"waves_meter": waves_meter,
+		"waves_bought": power_ups.waves_bought,
+		"specials_buoy": int(specials_dropped.get(SpecialPieces.BUOY, 0)),
+		"specials_pearl": int(specials_dropped.get(SpecialPieces.PEARL, 0)),
+		"specials_jellyfish": int(specials_dropped.get(SpecialPieces.JELLYFISH, 0)),
+		"arms_cancelled": power_ups.arms_cancelled,
+	}
 
 
 ## "Export log" (Settings, M1 developer section).
 func export_log() -> void:
 	playtest_log.export_log()
+
+
+# --- Coins and the Ocean Book (m2-design.md 2.3, 4.3, 4.4, 10.2) -------------
+
+## The economy the power-ups spend from (one per process, `PowerUps.shared`;
+## tests may give their own). Null only in a bare test set-up.
+func economy() -> Economy:
+	return power_ups.economy if power_ups != null else null
+
+
+func _reset_m2_results() -> void:
+	coins_earned = 0
+	book_unlocks.clear()
+	book_coins = 0
+	waves_meter = 0
+	_coins_awarded = false
+	_pending_toasts.clear()
+
+
+## Pays the game's coins (2.1) and saves them with the book counts, once per
+## game: at the start of the sink, or at Restart / Home from a running game.
+## The app closing or going to the background never calls this.
+func _award_coins() -> void:
+	if _coins_awarded:
+		return
+	_coins_awarded = true
+	var bank: Economy = economy()
+	if bank == null:
+		return
+	coins_earned = bank.award_game(score.score, score.largest_size, whale_clears)
+
+
+## The book counts are saved at the end of a game; this saves them when the
+## app goes to the background or closes (10.2). It adds no coin.
+func _save_book_counts() -> void:
+	var bank: Economy = economy()
+	if bank != null and state != State.MENU:
+		bank.store.save()
+
+
+## A creature of `size` entered the pool (dropped, merged or made by a Pearl;
+## never a special, a Shrink or a waiting piece, 4.3): it is counted, and the
+## first one unlocks its entry with its coins (saved at once by `Economy`).
+## From `book_toast_min_size` up the unlock queues its toast and cue.
+func _enter_pool(size: int) -> void:
+	var bank: Economy = economy()
+	if bank == null:
+		return
+	var was_unlocked: bool = bank.store.is_unlocked(size)
+	bank.piece_entered_pool(size)
+	if was_unlocked or not bank.store.is_unlocked(size):
+		return
+	book_unlocks.append(size)
+	book_coins += bank.book_reward(size)
+	if bank.shows_book_toast(size):
+		_pending_toasts.append({"size": size, "wait": BOOK_TOAST_DELAY_S})
+
+
+## In play only (Pause, the celebration and the sink hold it): the oldest
+## waiting toast shows BOOK_TOAST_DELAY_S after its merge, never while
+## `whale_chord` sounds (the blue whale's toast waits for the celebration and
+## the chord, m2-audio-spec 3.3), and not while the hint pill is up (the
+## pill wins; it is tried again next tick, for up to `powerup_arm_timeout_s`,
+## then the toast and its cue are dropped: Game Over still lists the entry).
+## `book_unlock` starts with the toast.
+func _update_book_toasts(delta: float) -> void:
+	if _pending_toasts.is_empty():
+		return
+	for entry: Dictionary in _pending_toasts:
+		entry["wait"] = maxf(0.0, float(entry["wait"]) - delta)
+	var first: Dictionary = _pending_toasts[0]
+	if float(first["wait"]) > 0.0 or sound.is_sounding(SoundStub.CUE_WHALE):
+		return
+	var size: int = int(first["size"])
+	if book_toast.is_valid() and not bool(book_toast.call(size)):
+		first["refused"] = float(first.get("refused", 0.0)) + delta
+		if float(first["refused"]) > balance.get_float("powerup_arm_timeout_s"):
+			_pending_toasts.pop_front()
+		return
+	_pending_toasts.pop_front()
+	sound.play(SoundStub.CUE_BOOK_UNLOCK)
+	if not _pending_toasts.is_empty():
+		var hold: float = balance.get_float("book_toast_s") + BOOK_TOAST_IN_OUT_S
+		_pending_toasts[0]["wait"] = maxf(float(_pending_toasts[0]["wait"]), hold)
+
+
+## Toasts queued and not shown yet (for tests).
+func pending_book_toasts() -> int:
+	return _pending_toasts.size()
+
+
+## Test isolation (like `PlaytestLog`, SOU-144): under the headless test
+## runner the shared economy on the player's `progress.cfg` is replaced, once,
+## by one on TEST_PROGRESS_PATH, so no test game pays coins into or unlocks
+## entries in the player's real file.
+func _isolate_progress_in_tests() -> void:
+	if not PlaytestLog.is_test_run() or power_ups.economy == null:
+		return
+	if power_ups.economy.store.path != ProgressStore.SAVE_PATH:
+		return
+	var tunables: Balance = power_ups.balance
+	var stand_in: Economy = Economy.new(ProgressStore.load_from(tunables, TEST_PROGRESS_PATH), tunables)
+	stand_in.grant_start_inventory()
+	power_ups.economy = stand_in
 
 
 # --- Input -------------------------------------------------------------------

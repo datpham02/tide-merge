@@ -260,6 +260,56 @@ theme_override_font_sizes/font_size = 48
 label_text = "Physics debug"
 show_state_text = false
 
+[node name="ProgressRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResetProgressButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/ProgressRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Reset progress"
+
+[node name="GrantCoinsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/ProgressRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Grant 500 coins"
+
+[node name="ProgressConfirmBox" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ProgressConfirmLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/ProgressConfirmBox"]
+layout_mode = 2
+text = "Delete all coins, power-ups and Ocean Book entries?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ProgressConfirmRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/ProgressConfirmBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProgressCancelButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/ProgressConfirmBox/ProgressConfirmRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[node name="ProgressConfirmButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/ProgressConfirmBox/ProgressConfirmRow" instance=ExtResource("4_primary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset"
+
 [node name="StatusLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2

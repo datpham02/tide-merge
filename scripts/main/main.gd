@@ -58,6 +58,7 @@ func _ready() -> void:
 	_ui.home_pressed.connect(_on_home_pressed)
 	_ui.menu_hidden.connect(_on_menu_hidden)
 	_ui.menu_entered.connect(_on_menu_entered)
+	_wire_m2()
 	# Launch: the menu, no cross-fade, the entry from the first frame.
 	_transitioning = true
 	_ui.show_menu(_game.best_score(), false)
@@ -76,6 +77,31 @@ func _hide_placeholder_hud() -> void:
 		push_error("Main: the placeholder HUD is missing at %s" % PLACEHOLDER_HUD)
 		return
 	placeholder.visible = false
+
+
+# --- M2 wiring (m2-design.md 2.3, 4.4, 8.6, 10.3; SOU-151) -------------------
+
+## One economy for the game and the screens (the start inventory was given
+## once when it opened, `PowerUps.shared`); the game's book toasts go to the
+## real HUD; Game Over gets the game's coins and book row; a developer button
+## refreshes the tray's counts.
+func _wire_m2() -> void:
+	_ui.set_economy(_game.economy())
+	_game.book_toast = _ui.show_book_toast
+	GameEvents.game_over.connect(_on_game_over)
+	_ui.settings_screen.progress_changed.connect(_on_progress_changed)
+
+
+## Runs after `UiRoot` has filled Game Over (it connected first): the coin row
+## counts up the coins already saved at the start of the sink, with the `coin`
+## cue per step, and the book row lists the game's unlocks.
+func _on_game_over(_score: int, _best: int, _largest: int, _is_new_best: bool) -> void:
+	_ui.show_game_over_coins(_game.coins_earned)
+	_ui.show_game_over_book(_game.book_unlocks, _game.book_coins)
+
+
+func _on_progress_changed() -> void:
+	_game.power_ups.refresh_counts()
 
 
 # --- Flow --------------------------------------------------------------------
