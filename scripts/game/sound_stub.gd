@@ -33,6 +33,14 @@ const CUE_CURRENT_GUST: String = AudioDirector.CUE_CURRENT_GUST
 const CUE_SHARK_WARN: String = AudioDirector.CUE_SHARK_WARN
 const CUE_SHARK_GULP: String = AudioDirector.CUE_SHARK_GULP
 const SHARK_DENIED_PITCH: float = 1.4
+## M3 level win (m3-audio-spec 3.5, 4.2 to 4.4): `level_clear` at 1.0 when the
+## goal is met; the win overlay's stars play `coin` at STAR_PITCHES by the
+## order they fill in; a tier clear plays `level_clear` at TIER_CLEAR_PITCH,
+## then `book_unlock` TIER_BOOK_DELAY_S later.
+const CUE_LEVEL_CLEAR: String = AudioDirector.CUE_LEVEL_CLEAR
+const STAR_PITCHES: Array[float] = [1.0, 1.25, 1.5]
+const TIER_CLEAR_PITCH: float = 1.15
+const TIER_BOOK_DELAY_S: float = 0.25
 
 ## Merge pitch (spec section 4): semitones from the reference note of the
 ## `merge` file for the size created, index = size - 1. One step of the C
@@ -49,6 +57,9 @@ var _settings: SettingsStore
 var _counts: Dictionary = {}
 var _stops: Dictionary = {}
 var _director: AudioDirector
+## Raised by `stop_game_effects()`: a tier clear's `book_unlock` still waiting
+## for its 0.25 s is dropped when the player leaves.
+var _tier_token: int = 0
 
 
 ## `director` defaults to the `Audio` autoload; without one (a bare test
@@ -78,9 +89,33 @@ static func merge_pitch(size: int) -> float:
 	return pow(2.0, (MERGE_SEMITONES[index] + MERGE_BASE_OFFSET_ST) / 12.0)
 
 
+## The win overlay's star cue (m3-audio-spec 4.2): the `order`-th star filled
+## in the animation (0, 1, 2) plays `coin` at 1.0, 1.25 or 1.5; past the
+## table it uses the last pitch.
+func play_star(order: int) -> void:
+	play(CUE_COIN, STAR_PITCHES[clampi(order, 0, STAR_PITCHES.size() - 1)])
+
+
+## The tier clear (m3-audio-spec 4.4, M3-AC-61): `level_clear` at 1.15 now,
+## `book_unlock` at 1.0 TIER_BOOK_DELAY_S later (dropped if the game effects
+## are stopped first: the player left).
+func play_tier_clear() -> void:
+	play(CUE_LEVEL_CLEAR, TIER_CLEAR_PITCH)
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null:
+		play(CUE_BOOK_UNLOCK)
+		return
+	_tier_token += 1
+	var token: int = _tier_token
+	tree.create_timer(TIER_BOOK_DELAY_S).timeout.connect(func() -> void:
+		if token == _tier_token:
+			play(CUE_BOOK_UNLOCK))
+
+
 ## Going to the menu or into a new game: the game effects still playing fade
 ## out within 30 ms; the music and UI taps go on (spec section 6).
 func stop_game_effects() -> void:
+	_tier_token += 1
 	if _director != null and is_instance_valid(_director):
 		_director.stop_game_effects()
 
