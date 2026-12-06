@@ -175,7 +175,14 @@ func test_the_drops_chip_sits_under_the_score_and_clears_everything_at_the_three
 			var peak: Rect2 = _score_peak_box(hud)
 			assert_true(hud.drops_chip_visible(), "%s: the chip shows" % where)
 			assert_eq(hud.drops_text(), "56", "%s: the number of drops left" % where)
-			assert_true(chip.size.x <= 280.0 and chip.size.y <= 56.0, "%s: at most 280 x 56 (%s)" % [where, chip.size])
+			assert_true(chip.size.is_equal_approx(Vector2(280.0, 56.0)), "%s: the full 280 x 56 (%s)" % [where, chip.size])
+			var number: Rect2 = _control(hud, "DropsLabel").get_global_rect()
+			var digit_px: float = 0.75 * float(_control(hud, "DropsLabel").get_theme_font_size("font_size"))
+			assert_true(digit_px >= 0.35 * float(_control(hud, "ScoreLabel").get_theme_font_size("font_size")) and digit_px <= chip.size.y, "%s: a large number, close to the score's size (digits %.0f px)" % [where, digit_px])
+			var ring: Rect2 = _control(hud, "DropsRing").get_global_rect()
+			assert_true(chip.encloses(ring) and ring.size.y >= 44.0, "%s: the drop icon ring scales with it and stays inside (%s)" % [where, ring])
+			var mid_y: float = number.position.y + number.size.y * 0.5
+			assert_true(absf(mid_y - (chip.position.y + chip.size.y * 0.5)) <= 3.0, "%s: the number is centred in the chip" % where)
 			assert_true(is_equal_approx(chip.position.x, pause.position.x), "%s: the same left edge as the score (Pause's left edge)" % where)
 			assert_true(chip.position.y >= peak.end.y, "%s: directly under the score's peak (%.0f under %.0f)" % [where, chip.position.y, peak.end.y])
 			assert_true(chip.position.y - peak.end.y <= 12.0, "%s: close under the score (%.0f px gap)" % [where, chip.position.y - peak.end.y])
@@ -287,7 +294,7 @@ func test_the_win_overlay_shows_a_first_clear() -> bool:
 	var names: Array[String] = []
 	for button: Button in win.buttons():
 		names.append(button.text)
-	assert_eq(names, ["Next level", "Try again", "Levels"], "buttons top to bottom")
+	assert_eq(names, ["Next level", "Try again", "Levels", "Home"], "buttons top to bottom")
 	book_stars.append(3)
 	book_stars.append(7)
 	win.show_book_unlocks(book_stars, 12)
@@ -318,7 +325,7 @@ func test_the_win_overlay_on_a_replay_tier_clear_and_the_last_level() -> bool:
 	var names: Array[String] = []
 	for button: Button in win.buttons():
 		names.append(button.text)
-	assert_eq(names, ["Try again", "Levels"], "6-5: Try again, Levels")
+	assert_eq(names, ["Try again", "Levels", "Home"], "6-5: Try again, Levels, Home")
 	_free(win)
 	return true
 
@@ -369,8 +376,17 @@ func test_the_win_buttons_emit_and_back_goes_to_the_map() -> bool:
 	win.levels.connect(func() -> void: seen.append("levels"))
 	win.next_button().pressed.emit()
 	win.try_again_button().pressed.emit()
+	win.home.connect(func() -> void: seen.append("home"))
 	win.levels_button().pressed.emit()
-	assert_eq(seen, ["next", "again", "levels"], "the three button signals")
+	win.home_button().pressed.emit()
+	assert_eq(seen, ["next", "again", "levels", "home"], "the four button signals")
+	seen.clear()
+	win.show_win("2-3", 1, 1, 15, 0, -1, -1, false)
+	var names: Array[String] = []
+	for button: Button in win.buttons():
+		names.append(button.text)
+	assert_eq(names, ["Next level", "Try again", "Levels", "Home"], "win buttons top to bottom")
+	seen.append("levels")
 	assert_true(win.handle_back(), "Back is handled")
 	assert_eq(seen.back(), "levels", "Back goes to the map and starts nothing")
 	assert_eq(win.total_text(), "", "no total line when none is given")
@@ -432,7 +448,7 @@ func test_the_fail_overlay_shows_the_cause_and_the_goal_progress() -> bool:
 	var names: Array[String] = []
 	for button: Button in fail.buttons():
 		names.append(button.text)
-	assert_eq(names, ["Try again", "Levels", "Shop"], "buttons top to bottom")
+	assert_eq(names, ["Try again", "Levels", "Home", "Shop"], "buttons top to bottom (Shop last)")
 	assert_true(fail.get_node_or_null("%CoinBox") == null and fail.get_node_or_null("%CoinLabel") == null, "no coin row on a fail")
 	assert_true(not fail.book_row().visible, "no Book row without entries")
 	fail.show_book_unlocks([5, 6] as Array[int], 20)
@@ -444,10 +460,12 @@ func test_the_fail_overlay_shows_the_cause_and_the_goal_progress() -> bool:
 	fail.levels.connect(func() -> void: seen.append("levels"))
 	fail.shop.connect(func() -> void: seen.append("shop"))
 	fail.try_again_button().pressed.emit()
+	fail.home.connect(func() -> void: seen.append("home"))
 	fail.levels_button().pressed.emit()
+	fail.home_button().pressed.emit()
 	fail.shop_button().pressed.emit()
 	assert_true(fail.handle_back(), "Back is handled")
-	assert_eq(seen, ["again", "levels", "shop", "levels"], "the button signals; Back goes to the map")
+	assert_eq(seen, ["again", "levels", "home", "shop", "levels"], "the button signals; Back goes to the map")
 	_free(fail)
 	return true
 
@@ -467,7 +485,9 @@ func test_the_fail_overlay_layout_matches_game_over_at_the_three_sizes() -> bool
 		var screen: Rect2 = fail.get_viewport().get_visible_rect()
 		var again: Rect2 = fail.try_again_button().get_global_rect()
 		var play_again: Rect2 = over.play_again_button().get_global_rect()
-		assert_true(again.is_equal_approx(play_again), "%s: Try again is where Play again is, the same size (%s vs %s)" % [tag, again, play_again])
+		# The Home button (Board, 2026-12-06) lengthens the column, so Try again sits
+		# higher than Play again; it keeps the width, the height and the left edge.
+		assert_true(again.size.is_equal_approx(play_again.size) and is_equal_approx(again.position.x, play_again.position.x), "%s: Try again is the size of Play again (%s vs %s)" % [tag, again, play_again])
 		assert_true(again.size.y >= 184.0, "%s: Try again is as tall as the primary button" % tag)
 		var previous_bottom: float = -1.0
 		for button: Button in fail.buttons():

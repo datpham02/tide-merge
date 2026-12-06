@@ -19,6 +19,8 @@ signal next_level
 signal try_again
 ## Back to the level map.
 signal levels
+## Back to the main menu (the wiring Task, M3-10, connects it).
+signal home
 ## A new star filled: its slot (0 Clear, 1 No power-ups, 2 Calm water) and the
 ## pitch of the `coin` cue. The wiring Task adds the 20 ms haptic (8.3).
 signal star_filled(slot: int, pitch: float)
@@ -78,6 +80,7 @@ const COIN_PITCH_TO: float = 1.5
 @onready var _next_button: Button = %NextButton
 @onready var _try_again_button: Button = %TryAgainButton
 @onready var _levels_button: Button = %LevelsButton
+@onready var _home_button: Button = %HomeButton
 @onready var _dim: Control = $Dim
 
 var _balance: Balance
@@ -104,6 +107,7 @@ func _ready() -> void:
 	_next_button.pressed.connect(func() -> void: next_level.emit())
 	_try_again_button.pressed.connect(func() -> void: try_again.emit())
 	_levels_button.pressed.connect(func() -> void: levels.emit())
+	_home_button.pressed.connect(func() -> void: home.emit())
 	# A tap on the panel (not on a button) skips the animation (as Game Over 9.1).
 	_dim.gui_input.connect(_on_panel_input)
 	(get_node("Safe/Layout/Panel/Card") as Control).gui_input.connect(_on_panel_input)
@@ -419,11 +423,16 @@ func levels_button() -> Button:
 	return _levels_button
 
 
-## The visible buttons top to bottom: Next level (not on 6-5), Try again, Levels.
+func home_button() -> Button:
+	return _home_button
+
+
+## The visible buttons top to bottom: Next level (not on 6-5), Try again, Levels, Home.
 func buttons() -> Array[Button]:
 	var list: Array[Button] = []
 	if _next_button.visible:
 		list.append(_next_button)
 	list.append(_try_again_button)
 	list.append(_levels_button)
+	list.append(_home_button)
 	return list

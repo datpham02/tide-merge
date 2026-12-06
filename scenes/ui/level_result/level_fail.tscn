@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/art/levels/menu_levels.svg" id="7_levels"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_shop.svg" id="8_shop"]
 [ext_resource type="Script" path="res://scripts/ui/level_result/book_row.gd" id="9_book"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home.svg" id="10_home"]
 
 [node name="LevelFail" type="Control"]
 visible = false
@@ -110,6 +111,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Levels"
 icon = ExtResource("7_levels")
+
+[node name="HomeButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Home"
+icon = ExtResource("10_home")
 
 [node name="ShopButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true

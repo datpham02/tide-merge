@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/coin_small.svg" id="12_coin_small"]
 [ext_resource type="Script" path="res://scripts/ui/level_result/book_row.gd" id="13_book"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="14_star"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home.svg" id="15_home"]
 
 [node name="LevelWin" type="Control"]
 visible = false
@@ -266,5 +267,11 @@ icon = ExtResource("8_levels")
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_filter = 2
+
+[node name="HomeButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Home"
+icon = ExtResource("15_home")
 
 [editable path="Safe/Layout/Panel"]

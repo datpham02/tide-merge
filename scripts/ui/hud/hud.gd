@@ -104,7 +104,7 @@ const CHIP_BOTTOM_MAX: float = 350.0
 const CHIP_PULSE_HZ: float = 2.0
 const CHIP_PULSE_GROW: float = 0.06
 const CHIP_AMBER: Color = UiTokens.GOLD
-const CHIP_FONT: int = 40
+const CHIP_FONT: int = 56
 
 var _level_mode: bool = false
 var _level_game: Object = null
@@ -727,6 +727,7 @@ func _setup_level_elements() -> void:
 		_chip_style_amber = cream.duplicate() as StyleBoxFlat
 		_chip_style_amber.bg_color = CHIP_AMBER
 	_drops_chip.resized.connect(func() -> void: _drops_chip.pivot_offset = _drops_chip.size * 0.5)
+	(_drops_label.get_parent() as Control).resized.connect(_centre_drops_label)
 	_drops_ring.track_color = Color(UiTokens.NAVY, 0.0)
 
 
@@ -865,6 +866,7 @@ func _refresh_drops() -> void:
 		return
 	_drops_label.text = str(_drops_left)
 	_drops_label.add_theme_font_size_override("font_size", CHIP_FONT)
+	_centre_drops_label()
 	var ending: bool = _end_window_shown()
 	_drops_ring.track_color = Color(UiTokens.NAVY, 0.3 if ending else 0.0)
 	_drops_ring.fraction = clampf(_end_left / _end_total, 0.0, 1.0) if ending else 0.0
@@ -874,6 +876,15 @@ func _refresh_drops() -> void:
 	if not _chip_amber():
 		_drops_chip.scale = Vector2.ONE
 	_queue_refit()
+
+
+## The big number is taller than the chip's line, so it is centred by hand in its
+## holder (a Label never shrinks below its line height).
+func _centre_drops_label() -> void:
+	var holder: Control = _drops_label.get_parent() as Control
+	var line: Vector2 = _drops_label.get_combined_minimum_size()
+	_drops_label.size = Vector2(holder.size.x, line.y)
+	_drops_label.position = Vector2(0.0, (holder.size.y - line.y) * 0.5)
 
 
 ## Amber chip: a gentle 2 Hz grow, so it never relies on colour alone.
@@ -888,8 +899,8 @@ func _pulse_drops_chip(delta: float) -> void:
 ## Puts the chip at the score's left edge, `CHIP_GAP` under the peak of the
 ## score's bump (`peak_bottom` is a global y), and sizes it to its content.
 func _place_drops_chip(peak_bottom: float) -> void:
-	var width: float = clampf(_drops_chip.get_combined_minimum_size().x, 0.0, CHIP_MAX_WIDTH)
-	_drops_chip.size = Vector2(width, CHIP_HEIGHT)
+	# The full size the design allows, so "drops left" reads at a glance.
+	_drops_chip.size = Vector2(CHIP_MAX_WIDTH, CHIP_HEIGHT)
 	_drops_chip.position = Vector2(0.0, peak_bottom + CHIP_GAP - _score_holder.global_position.y)
 	_drops_chip.pivot_offset = _drops_chip.size * 0.5
 

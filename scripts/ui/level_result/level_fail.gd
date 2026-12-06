@@ -14,6 +14,8 @@ extends UiScreen
 signal try_again
 ## Back to the level map.
 signal levels
+## Back to the main menu (the wiring Task, M3-10, connects it).
+signal home
 ## The Shop button: `UiRoot` opens the Shop over this screen (7.7: it returns here).
 signal shop
 
@@ -27,6 +29,7 @@ const CAUSE_OUT_OF_DROPS: String = "Out of drops."
 @onready var _book_row: BookRowView = %BookRow
 @onready var _try_again_button: Button = %TryAgainButton
 @onready var _levels_button: Button = %LevelsButton
+@onready var _home_button: Button = %HomeButton
 @onready var _shop_button: Button = %ShopButton
 
 var _balance: Balance
@@ -38,6 +41,7 @@ func _ready() -> void:
 	_textures = CreatureTextures.new()
 	_try_again_button.pressed.connect(func() -> void: try_again.emit())
 	_levels_button.pressed.connect(func() -> void: levels.emit())
+	_home_button.pressed.connect(func() -> void: home.emit())
 	_shop_button.pressed.connect(func() -> void: shop.emit())
 
 
@@ -98,10 +102,14 @@ func levels_button() -> Button:
 	return _levels_button
 
 
+func home_button() -> Button:
+	return _home_button
+
+
 func shop_button() -> Button:
 	return _shop_button
 
 
-## The three buttons top to bottom: Try again, Levels, Shop.
+## The four buttons top to bottom: Try again, Levels, Home, Shop.
 func buttons() -> Array[Button]:
-	return [_try_again_button, _levels_button, _shop_button]
+	return [_try_again_button, _levels_button, _home_button, _shop_button]
