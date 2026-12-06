@@ -311,7 +311,7 @@ func test_ac25_ac26_ac52_book_unlocks_follow_the_rules_in_every_variant() -> boo
 
 # --- Known defects: the designed behaviour, failing today --------------------
 
-func test_known_defect_d1_a_sweep_does_not_lock_drops_in_any_variant() -> bool:
+func test_d1_a_sweep_does_not_lock_drops_in_any_variant() -> bool:
 	# AC-43 and design 6.2: "The sweep does not lock input. Drops, the drop
 	# timer, the cooldown and the other power-ups keep working." The build
 	# drops nothing while a sweep runs (`game.gd` `pointer_pressed`:
@@ -333,7 +333,7 @@ func test_known_defect_d1_a_sweep_does_not_lock_drops_in_any_variant() -> bool:
 	return true
 
 
-func test_known_defect_d2_a_sweep_shows_one_score_pop_with_the_total() -> bool:
+func test_d2_a_sweep_shows_one_score_pop_with_the_total() -> bool:
 	# Design 6.2 and 9.1: "Removal is the Pop effect without a score pop per
 	# piece; the points (2 each) show as one score pop at the end with the
 	# total." The build pops a "+2" over every removed piece.

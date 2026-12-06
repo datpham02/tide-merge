@@ -121,11 +121,15 @@ var wave_pop_xs: Array[float] = []
 ## `SpecialPieces` code, and the pieces Buoys returned to the queue.
 var specials_dropped: Dictionary = {}
 var buoy_returns: int = 0
-## A Wave sweep is running: drops are locked and the drop timer is frozen.
+## A Wave sweep is running. It does not lock input or the drop timer (6.2).
 var _sweeping: bool = false
 ## The running sweep is a bought Wave now: it leaves the meter alone (3.2).
 var _sweep_bought: bool = false
 var _sweep_time: float = 0.0
+## The running sweep's points so far, and the sum of the spots above the
+## removed pieces, for its one score pop with the total at the end (6.2, 9.1).
+var _sweep_points: int = 0
+var _sweep_pop_sum: Vector2 = Vector2.ZERO
 var _sweep_view: WaveSweepView = null
 ## Shows the Ocean Book toast of a size: `func(size: int) -> bool`, false when
 ## it cannot show now (the hint pill wins, 4.4) so the toast waits. The flow
@@ -1178,9 +1182,10 @@ func _pop_piece(piece: Piece, shrink: float) -> void:
 ## The Wave button was tapped. Only in play, not paused, not during a sweep,
 ## and only with a full meter. The wave runs left to right across the pool
 ## over `wave_sweep_s`; every plankton and shrimp (`wave_clears_sizes`) pops
-## as the front passes its centre, for `wave_score_per_piece` each; then the
-## meter resets. Drops are locked meanwhile; the physics, the cooldown, the
-## loss rule and the drop timer (when on, with its auto-drop) run as usual.
+## as the front passes its centre, for `wave_score_per_piece` each, shown as
+## one score pop with the total at the end; then the meter resets. Input is
+## not locked: taps, the physics, the cooldown, the loss rule and the drop
+## timer (when on, with its auto-drop) run as usual.
 func request_wave() -> void:
 	if state != State.PLAYING or _sweeping or get_tree().paused:
 		return
@@ -1214,7 +1219,8 @@ func _begin_sweep(bought: bool) -> void:
 	_sweep_bought = bought
 	power_ups.set_sweeping(true)
 	_sweep_time = 0.0
-	_drop_queued = false
+	_sweep_points = 0
+	_sweep_pop_sum = Vector2.ZERO
 	wave_sweeps += 1
 	if not bought:
 		waves_meter += 1
@@ -1255,10 +1261,12 @@ func _update_wave_sweep(delta: float) -> void:
 		_wave_pop(piece)
 	_place_sweep_view()
 	if _sweep_time >= duration:
+		_show_sweep_total()
 		_end_sweep()
 
 
-## Removes one plankton or shrimp with the merge pop effect and a score pop.
+## Removes one plankton or shrimp with the merge pop effect. Its points count
+## at once; they show in the sweep's one total pop at the end (6.2, 9.1).
 func _wave_pop(piece: Piece) -> void:
 	var points: int = balance.get_int("wave_score_per_piece")
 	var at: Vector2 = piece.position
@@ -1266,11 +1274,21 @@ func _wave_pop(piece: Piece) -> void:
 	piece.retire()
 	_effects.merge_burst(at, piece.radius_px)
 	_effects.shrink_ghost(piece.visual, at, balance.get_float("merge_shrink_time"))
-	_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points)
+	_sweep_points += points
+	_sweep_pop_sum += at + Vector2(0.0, -piece.radius_px)
 	sound.play_merge(piece.size, balance.max_size())
 	_pieces.remove_child(piece)
 	piece.queue_free()
 	score.add(points)
+
+
+## The sweep reached the right wall: one score pop with its total, at the
+## middle of the spots above the removed pieces (6.2, 9.1). None when the
+## sweep removed nothing.
+func _show_sweep_total() -> void:
+	if _sweep_points <= 0 or wave_pop_xs.is_empty():
+		return
+	_effects.score_pop(_sweep_pop_sum / float(wave_pop_xs.size()), _sweep_points)
 
 
 ## The water block's trailing x: on the left wall while the block expands,
@@ -1297,8 +1315,8 @@ func _place_sweep_view() -> void:
 
 
 ## Ends a sweep (finished, or cut short by a blue whale, the loss, Restart or
-## Home): the meter resets, unless the sweep was a bought Wave now, and drops
-## unlock. The water band fades out.
+## Home): the meter resets, unless the sweep was a bought Wave now, and the
+## Wave slot is live again. The water band fades out.
 func _end_sweep() -> void:
 	if not _sweeping:
 		return
@@ -1644,7 +1662,8 @@ func _input(event: InputEvent) -> void:
 ## do. `pointer_id` is the touch index (the mouse is MOUSE_POINTER).
 ## - Only the first counted finger down can drop; a second one is ignored
 ##   until every counted finger has lifted (one-finger rule).
-## - A Wave sweep locks drops: a tap during it drops nothing, now or later.
+## - A Wave sweep does not lock input (m2-design.md 6.2, AC-43): a tap during
+##   it drops or is kept like any other tap.
 ## - Taps are accepted only in play: in the celebration, the sink and after
 ##   Game Over nothing happens, now or on resume.
 ## - The HUD band above the playfield never drops; beside the pool or below
@@ -1665,8 +1684,6 @@ func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
 	if power_ups.is_armed():
 		if in_play_area(screen_position):
 			_power_up_tap(_to_world(screen_position))
-		return
-	if _sweeping:
 		return
 	if not in_play_area(screen_position):
 		return
