@@ -255,7 +255,9 @@ func test_the_book_toast_shows_the_full_name_beside_the_goal_pill() -> bool:
 			var font: Font = label.get_theme_font("font")
 			var drawn: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x
 			assert_true(drawn <= label.size.x + 0.5, "%s: '%s' (%.0f px) fits its label (%.0f px)" % [tag, label.text, drawn, label.size.x])
-			assert_true(not hud.goal_pill_rect().intersects(hud.toast_rect()), "%s: toast clears the pill" % tag)
+			var rect: Rect2 = toast.get_global_rect()
+			assert_true(absf(rect.get_center().x - float(size.x) * 0.5) < 2.0, "%s: toast is horizontally centred" % tag)
+			assert_true(not hud.goal_pill_rect().intersects(rect), "%s: toast clears the pill" % tag)
 			hud.clear_toast()
 			await _frames(2)
 	await _resize(original)

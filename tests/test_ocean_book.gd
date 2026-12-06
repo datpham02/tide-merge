@@ -562,8 +562,10 @@ func test_the_book_runs_no_game_and_opens_no_other_screen() -> bool:
 # --- The toast (4.4, 8.2, 9.1) ---------------------------------------------------------------------------------
 
 func _toast(hud: HudScreen) -> BookToast:
-	var slot: Control = hud.get_node("%ToastSlot") as Control
-	for child: Node in slot.get_children():
+	var layer: Control = hud.get_node_or_null("BookToastLayer") as Control
+	if layer == null:
+		return null
+	for child: Node in layer.get_children():
 		if child is BookToast and not child.is_queued_for_deletion():
 			return child as BookToast
 	return null
@@ -583,10 +585,11 @@ func test_the_book_toast_shows_the_creature_new_the_name_and_the_coins() -> bool
 	assert_eq(toast.picture().shown_size, 5, "the creature's picture")
 	assert_true(toast.picture().eyes_shown() and not toast.picture().is_silhouette(), "in full art")
 	await step_physics(4)
-	var slot: Rect2 = hud.toast_rect()
-	assert_true(slot.size.x >= 369.0 and slot.size.x <= 371.0 and slot.size.y >= 105.0 and slot.size.y <= 107.0, "the slot is 370 x 106 (%s)" % slot.size)
 	var rect: Rect2 = toast.get_global_rect()
-	assert_true(slot.grow(1.0).encloses(rect.grow(-1.0)) or rect.size.x <= 371.0, "the toast fills the slot and no more (%s in %s)" % [rect, slot])
+	var view: Vector2 = hud.get_global_rect().size
+	assert_true(absf(rect.get_center().x - view.x * 0.5) < 2.0, "the toast is horizontally centred (%s)" % rect)
+	assert_true(absf(rect.get_center().y - view.y * 0.5) < 2.0 + 200.0 * view.y / 1920.0, "the toast starts at the centre of the screen (%s)" % rect)
+	assert_true(rect.size.x <= 371.0 and rect.size.y <= 107.0, "the toast keeps its normal size (%s)" % rect.size)
 	assert_true(toast.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the toast ignores touches")
 	for node: Node in toast.find_children("*", "Control", true, false):
 		assert_true((node as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "%s ignores touches" % node.name)
@@ -633,13 +636,16 @@ func test_the_toast_rises_holds_fades_and_is_freed() -> bool:
 	var hud: HudScreen = _ui.hud
 	hud.show_book_toast(3)
 	var toast: BookToast = _toast(hud)
-	assert_true(toast.modulate.a < 0.5, "it starts transparent and low")
-	await step_physics(20)
-	assert_true(toast.modulate.a > 0.99, "it is fully shown after 0.25 s")
-	await step_physics(60)
-	assert_true(hud.toast_showing(), "it is still held after 1.3 s")
-	await step_physics(60)
-	assert_true(not hud.toast_showing(), "it is gone after 1.6 + 0.25 + 0.2 s")
+	assert_true(toast.modulate.a < 0.5, "it starts transparent")
+	var start_y: float = toast.position.y
+	await tree().create_timer(0.3).timeout
+	assert_true(toast.modulate.a > 0.99 and absf(toast.position.y - start_y) < 1.0, "it is fully shown after 0.15 s, not risen yet (a %.2f, y %.1f from %.1f)" % [toast.modulate.a, toast.position.y, start_y])
+	await tree().create_timer(0.4).timeout
+	assert_true(hud.toast_showing(), "it is still on screen after 0.7 s")
+	assert_true(toast.position.y < start_y - 10.0, "it floats up")
+	await tree().create_timer(0.8).timeout
+	assert_true(not hud.toast_showing(), "it is gone after about 1.2 s")
+	assert_true(_toast(hud) == null, "and freed")
 	assert_true(not hud.show_book_toast(0) and not hud.show_book_toast(12), "a size outside the book shows nothing")
 	await _finish()
 	return true
@@ -652,9 +658,9 @@ func test_a_new_toast_replaces_the_one_on_screen() -> bool:
 	await step_physics(5)
 	hud.show_book_toast(4)
 	await step_physics(2)
-	var slot: Control = hud.get_node("%ToastSlot") as Control
+	var layer: Control = hud.get_node("BookToastLayer") as Control
 	var count: int = 0
-	for child: Node in slot.get_children():
+	for child: Node in layer.get_children():
 		if child is BookToast and not child.is_queued_for_deletion():
 			count += 1
 			assert_eq((child as BookToast).name_text(), "Clownfish", "the newer toast")

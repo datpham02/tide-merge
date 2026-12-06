@@ -658,29 +658,28 @@ func show_book_toast(creature_size: int) -> bool:
 	var coins: int = rewards[creature_size - 1] if creature_size <= rewards.size() else 0
 	var toast: BookToast = BookToast.new()
 	toast.setup(creature_size, _balance, _textures, coins)
-	var shown: bool = show_toast(toast, _balance.get_float("book_toast_s"))
-	if shown:
-		_fit_toast_name(toast)
-	return shown
+	clear_toast()
+	_toast = toast
+	_toast_tween = toast.play(_book_toast_layer(), reduce_motion)
+	_toast_tween.finished.connect(clear_toast)
+	return true
 
 
-## The toast was drawn for a 370 px slot; the slot is what the pill, Pause and
-## Next leave (narrower in a level), so the name is fitted again to the real width
-## and never cut ("Clownfish", not "Clown").
-func _fit_toast_name(toast: BookToast) -> void:
-	var name_label: Label = toast.get_node_or_null("Row/Middle/NameLabel") as Label
-	if name_label == null:
-		return
-	var slot_w: float = _toast_slot.size.x
-	if slot_w < 1.0 or slot_w >= BookToast.SLOT_WIDTH:
-		return
-	var font: Font = name_label.get_theme_font("font")
-	var room: float = slot_w - 2.0 * float(UiTokens.BOOK_TOAST_PAD) - float(UiTokens.BOOK_TOAST_PICTURE) \
-			- float(UiTokens.BOOK_TOAST_COIN_W) - 2.0 * 8.0 - 8.0
-	var fitted: int = name_label.get_theme_font_size("font_size")
-	while fitted > 14 and font.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
-		fitted -= 1
-	name_label.add_theme_font_size_override("font_size", fitted)
+## Reduce Motion: the Ocean Book toast fades in the centre without rising.
+var reduce_motion: bool = false
+var _toast_layer: Control = null
+
+
+## A full-rect, touch-ignoring layer over the water. It is a child of the HUD, so
+## the Pause overlay (a later sibling) draws over it.
+func _book_toast_layer() -> Control:
+	if _toast_layer == null or not is_instance_valid(_toast_layer):
+		_toast_layer = Control.new()
+		_toast_layer.name = "BookToastLayer"
+		_toast_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_toast_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(_toast_layer)
+	return _toast_layer
 
 
 func clear_toast() -> void:

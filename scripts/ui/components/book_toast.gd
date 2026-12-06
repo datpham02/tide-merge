@@ -10,6 +10,13 @@ const COIN_ICON: Texture2D = preload("res://assets/ui/icons/m2/coin_small.svg")
 ## The width of the slot; the name gets what the picture and the coins leave.
 const SLOT_WIDTH: float = 370.0
 
+## The float-up in the middle of the screen (Board 2026-12-06): seconds and pixels
+## at 1080 x 1920.
+const FADE_IN_S: float = 0.15
+const HOLD_S: float = 0.35
+const RISE_S: float = 0.7
+const RISE_PX: float = 200.0
+
 var creature_size: int = 0
 
 var _picture: BookPicture = null
@@ -127,6 +134,32 @@ func _fit_name() -> void:
 	while fitted > UiTokens.BOOK_TOAST_NAME_FONT_MIN and font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
 		fitted -= 2
 	_name_label.add_theme_font_size_override("font_size", fitted)
+
+
+## Places the toast at the centre of `layer` (a full-rect, touch-ignoring Control)
+## and plays it: 0.15 s fade in, a short hold, then it floats up RISE_PX (scaled
+## to the layer's height, 200 px at 1920) while fading out, about 1.2 s in all.
+## `reduce_motion`: no rise, a plain fade in the centre. Returns the tween; the
+## caller frees the toast when it ends.
+func play(layer: Control, reduce_motion: bool = false) -> Tween:
+	layer.add_child(self)
+	var toast_size: Vector2 = get_combined_minimum_size().max(Vector2(SLOT_WIDTH, 106.0))
+	size = toast_size
+	# A layer just added has no size yet: the screen is the reference then.
+	var area: Vector2 = layer.size if layer.size.x > 1.0 and layer.size.y > 1.0 else layer.get_viewport_rect().size
+	var scale_y: float = maxf(area.y, 1.0) / 1920.0
+	position = ((area - toast_size) * 0.5).floor()
+	modulate.a = 0.0
+	var start_y: float = position.y
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "modulate:a", 1.0, FADE_IN_S)
+	tween.tween_interval(HOLD_S)
+	if reduce_motion:
+		tween.tween_property(self, "modulate:a", 0.0, RISE_S)
+	else:
+		tween.tween_property(self, "position:y", start_y - RISE_PX * scale_y, RISE_S).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(self, "modulate:a", 0.0, RISE_S).set_ease(Tween.EASE_IN)
+	return tween
 
 
 func name_text() -> String:
