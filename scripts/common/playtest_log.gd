@@ -16,6 +16,12 @@ extends RefCounted
 ## M1 ones; `append_game` takes their values by column name. An older file
 ## keeps its shorter lines and header (it is never rewritten).
 ##
+## M3 (m3-design.md 11.1, SOU-165): the eleven M3_COLUMNS come after the 22,
+## also by name in the same dictionary. `mode` is `endless`, `level` or
+## `daily`; an endless line leaves every other M3 column empty. `ended` gains
+## `clear` and `out_of_drops` for levels; `variant` is the effective variant;
+## `coins_earned` is the 2.6 sum of a level attempt.
+##
 ## Test isolation (SOU-144): under the headless test runner the player's real
 ## file is never written or read. A log whose path is DEFAULT_PATH then uses
 ## TEST_RUN_PATH instead (`resolved_path()`), so a test that forgets to give
@@ -28,6 +34,14 @@ const TEST_RUN_PATH: String = "user://test_run_default_playtest_log.csv"
 const TEST_RUNNER_SCRIPT: String = "res://tests/run_tests.gd"
 const END_LOSS: String = "loss"
 const END_QUIT: String = "quit"
+## Level endings (m3 11.1): the goal met; the drop budget spent with it unmet.
+const END_CLEAR: String = "clear"
+const END_OUT_OF_DROPS: String = "out_of_drops"
+
+## The `mode` column (m3 11.1).
+const MODE_ENDLESS: String = "endless"
+const MODE_LEVEL: String = "level"
+const MODE_DAILY: String = "daily"
 
 const COLUMNS: PackedStringArray = [
 	"date_time", "variant", "tilt_control", "duration_s", "score",
@@ -37,6 +51,9 @@ const COLUMNS: PackedStringArray = [
 	"coins_earned", "book_unlocks", "pops", "shrinks", "waves_meter",
 	"waves_bought", "specials_buoy", "specials_pearl", "specials_jellyfish",
 	"arms_cancelled",
+	# M3 (m3-design.md 11.1), after the 22: the same names as M3_COLUMNS.
+	"mode", "level_id", "attempt_no", "stars", "drops_left", "warnings",
+	"gusts", "shark_visits", "shark_bites", "shark_denied", "rules",
 ]
 ## The M2 columns (section 12) in file order, each an integer of the game:
 ## `coins_earned` is the 2.1 value paid for it (0 when nothing was paid: the
@@ -48,6 +65,16 @@ const M2_COLUMNS: PackedStringArray = [
 	"coins_earned", "book_unlocks", "pops", "shrinks", "waves_meter",
 	"waves_bought", "specials_buoy", "specials_pearl", "specials_jellyfish",
 	"arms_cancelled",
+]
+## The M3 columns (11.1) in file order: `mode`, then the level ones
+## (`level_id`; `attempt_no` from `t_<id>`; `stars` the mask this attempt
+## earned, 0 to 7; `drops_left`; `warnings` the limit-line warnings that
+## started; `gusts`; `shark_visits`, `shark_bites`, `shark_denied`; `rules`
+## such as `tide+current+tilt+timer+shark`, empty with none). A column with
+## no value is written empty.
+const M3_COLUMNS: PackedStringArray = [
+	"mode", "level_id", "attempt_no", "stars", "drops_left", "warnings",
+	"gusts", "shark_visits", "shark_bites", "shark_denied", "rules",
 ]
 
 ## Writes the test runner redirected away from a player file (for the proof test).
@@ -76,13 +103,15 @@ func resolved_path() -> String:
 	return path
 
 
-## Appends one game. `largest_creature` is the creature id (e.g. "shark").
-## `m2_values` maps names of M2_COLUMNS to their integers; a missing one is 0.
+## Appends one game or level attempt. `largest_creature` is the creature id
+## (e.g. "shark"). `values` maps names of M2_COLUMNS to their integers (a
+## missing one is 0) and names of M3_COLUMNS to their values (a missing one
+## is empty).
 func append_game(
 	date_time: String, variant: String, tilt_control: String, duration_s: float,
 	score: int, largest_creature: String, merges: int, drops: int, auto_drops: int,
 	tilt_seconds: float, blue_whale_clears: int, ended: String,
-	m2_values: Dictionary = {}
+	values: Dictionary = {}
 ) -> Error:
 	var fields: PackedStringArray = [
 		date_time, variant, tilt_control, "%.1f" % duration_s, str(score),
@@ -90,7 +119,9 @@ func append_game(
 		"%.1f" % tilt_seconds, str(blue_whale_clears), ended,
 	]
 	for column: String in M2_COLUMNS:
-		fields.append(str(int(m2_values.get(column, 0))))
+		fields.append(str(int(values.get(column, 0))))
+	for column: String in M3_COLUMNS:
+		fields.append(str(values[column]) if values.has(column) else "")
 	return append_fields(fields)
 
 

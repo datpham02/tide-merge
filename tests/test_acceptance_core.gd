@@ -280,22 +280,20 @@ func _rest_piece_x_after(game: Node2D, ticks: int) -> float:
 	return moved
 
 
-func test_tilt_buttons_slide_pieces_and_motion_obeys_the_deadzone_and_full_angle() -> bool:
+func test_tilt_is_motion_only_and_obeys_the_deadzone_and_full_angle() -> bool:
+	Input.set_accelerometer(Vector3.ZERO)
 	var game: Node2D = await _boot(SettingsStore.VARIANT_TILT)
 	assert_true(game._tilt_enabled, "the Tilt variant enables tilt")
-	# Buttons mode: holding the right button applies the full lateral force without tilting the phone.
-	game._tilt_control = SettingsStore.TILT_BUTTONS
+	game.tilt.calibrate(0.0)
+	# Board 2026-12-06: no tilt buttons. The old button / key input does nothing.
 	Input.action_press("tilt_right")
 	var moved: float = await _rest_piece_x_after(game, _ticks(1.0))
-	assert_true(moved > game.layout.px(3.0), "a held right button slides a resting piece to the right (moved %.1f px)" % moved)
-	var gravity: Vector2 = PhysicsServer2D.area_get_param(game.get_world_2d().space, PhysicsServer2D.AREA_PARAM_GRAVITY_VECTOR)
-	var expected_x: float = Vector2(0.35, 1.0).normalized().x
-	assert_true(absf(gravity.x - expected_x) < 0.01, "the lateral component is 0.35 g (gravity vector x %.3f, expected %.3f)" % [gravity.x, expected_x])
 	Input.action_release("tilt_right")
+	assert_true(absf(moved) < 0.5, "the old tilt_right input slides nothing (moved %.2f px)" % moved)
+	assert_true(is_zero_approx(game.tilt.value), "and gives no tilt")
 	await _shut_down(game)
-	# Motion mode: 3 degrees is inside the 4 degree deadzone, 25 degrees is past the 20 degree full angle.
+	# Motion: 3 degrees is inside the 4 degree deadzone, 25 degrees is past the 20 degree full angle.
 	game = await _boot(SettingsStore.VARIANT_TILT)
-	game._tilt_control = SettingsStore.TILT_MOTION
 	game.tilt.calibrate(0.0)
 	var small: float = deg_to_rad(3.0)
 	Input.set_accelerometer(Vector3(sin(small), cos(small), 0.0) * 9.8)
@@ -621,7 +619,7 @@ func test_drop_timer_warning_colour_is_not_the_limit_line_red() -> bool:
 func test_playtest_log_has_the_auto_drops_column_after_drops_and_an_auto_drop_is_a_drop() -> bool:
 	# Items 31 and 41, section 8 (revision 6): 12 columns, `auto_drops` right
 	# after `drops` (where `drop_timer_swaps` was), an auto-drop counts in both.
-	assert_eq(PlaytestLog.COLUMNS.size(), 22, "the log has 22 columns (section 12 layout)")
+	assert_eq(PlaytestLog.COLUMNS.size(), 33, "the log has 33 columns (m3-design.md 11.1 layout)")
 	var drops_at: int = PlaytestLog.COLUMNS.find("drops")
 	assert_true(drops_at >= 0, "there is a drops column")
 	assert_eq(PlaytestLog.COLUMNS.find("auto_drops"), drops_at + 1, "auto_drops is right after drops")

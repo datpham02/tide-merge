@@ -1,7 +1,8 @@
 extends TestCase
 ## Tap to drop on the live game scene (m1-design.md section 4, acceptance 15
 ## to 20): a tap drops at its x, controls and the HUD band never drop, the
-## one-finger rule with a tilt finger and the kept tap during the cooldown;
+## one-finger rule (no tilt buttons since the Board's decision of 2026-12-06)
+## and the kept tap during the cooldown;
 ## and the drop timer ring's geometry. The drop timer's auto-drop (revision 6,
 ## items 21 to 34 and 48 to 51) is in test_auto_drop.gd and
 ## test_acceptance_core.gd. Every wait is a bounded number of physics ticks.
@@ -270,16 +271,36 @@ func test_tap_on_a_hud_button_does_not_drop() -> bool:
 	return true
 
 
-func test_the_hud_has_no_tilt_buttons() -> bool:
-	# SOU-162 round 6: tilt is phone motion only; the two-thumbs case is gone.
+func test_a_tilt_game_has_no_tilt_buttons_and_a_tap_still_drops() -> bool:
+	# SOU-162 round 6 and Board 2026-12-06: Tilt is phone motion only. A Tilt
+	# game shows no tilt button (the real HUD or the placeholder), a touch where
+	# the left one was drops, and the one-finger rule holds (acceptance 18).
 	var settings: SettingsStore = SettingsStore.shared()
 	settings.set_variant(SettingsStore.VARIANT_TILT)
-	settings.set_tilt_control(SettingsStore.TILT_BUTTONS)
 	var main: Node = await _boot_main()
+	var game: Node2D = main.get_node("Game") as Node2D
 	var ui: UiRoot = main.get_node("Ui") as UiRoot
-	assert_true(not ui.hud.tilt_buttons_visible(), "no tilt buttons")
+	var viewport: Viewport = game.get_viewport()
+	assert_true(game._tilt_enabled, "the Tilt variant is on")
+	assert_true(not ui.hud.tilt_buttons_visible(), "the HUD shows no tilt button")
 	assert_eq(ui.hud.get_node_or_null("%TiltLeftButton"), null, "no left tilt button node")
 	assert_eq(ui.hud.get_node_or_null("%TiltRightButton"), null, "no right tilt button node")
+	assert_true(not game._hud.has_tilt_buttons(), "the placeholder HUD has no tilt button")
+	var pool_at: Vector2 = Vector2(game.layout.centre_x + game.layout.px(10.0), game.layout.drop_y)
+	var piece: Piece = game._held
+	_touch(viewport, pool_at, 0, true)
+	assert_eq(game._held, null, "the tap dropped the piece")
+	assert_true(is_equal_approx(piece.position.x, pool_at.x), "at the tapped x")
+	assert_eq(game.counted_fingers(), 1, "one counted finger down")
+	# A second finger while the first is down: ignored, nothing kept.
+	_touch(viewport, Vector2(pool_at.x - 100.0, pool_at.y), 1, true)
+	assert_true(not game._drop_queued, "a second finger is ignored")
+	_touch(viewport, pool_at, 0, false)
+	_touch(viewport, Vector2(pool_at.x - 100.0, pool_at.y), 1, false)
+	assert_eq(game.counted_fingers(), 0, "both fingers lifted")
+	await step_physics(_cooldown_ticks(game))
+	assert_not_null(game._held, "the next piece waits")
+	assert_eq(game.drops, 1, "one drop in all")
 	settings.set_variant(SettingsStore.VARIANT_NONE)
 	await _shut_down(main)
 	return true

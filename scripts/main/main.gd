@@ -59,6 +59,7 @@ func _ready() -> void:
 	_ui.menu_hidden.connect(_on_menu_hidden)
 	_ui.menu_entered.connect(_on_menu_entered)
 	_wire_m2()
+	_wire_levels()
 	# Launch: the menu, no cross-fade, the entry from the first frame.
 	_transitioning = true
 	_ui.show_menu(_game.best_score(), false)
@@ -69,8 +70,8 @@ func _ready() -> void:
 ## Android export converts the text scene to binary and dropped that override,
 ## so the placeholder showed on top of the real HUD on the phone. The layer is
 ## hidden, not removed: its script keeps the desktop keyboard stand-ins (P, R,
-## M, A/D, 1-4, C, F3, L) and the Buttons-mode tilt reading, which do not
-## depend on it being visible.
+## 1-4, C, F3, L), which do not depend on it being visible. It has no tilt
+## buttons or tilt keys any more (Board 2026-12-06: Tilt is motion only).
 func _hide_placeholder_hud() -> void:
 	var placeholder: CanvasLayer = get_node_or_null(PLACEHOLDER_HUD) as CanvasLayer
 	if placeholder == null:
@@ -114,6 +115,7 @@ func _on_play_pressed() -> void:
 	if _transitioning or not _game.on_menu():
 		return
 	_transitioning = true
+	_ui.set_level_mode(false)
 	_game.prepare_game()
 	_ui.hide_menu_for_play()
 
@@ -139,7 +141,18 @@ func _on_menu_entered() -> void:
 	_transitioning = false
 
 
-# --- Levels (m3-design.md 2, 7.3, 7.7, 7.8; SOU-160) ---------------------------
+# --- Levels (m3-design.md 2, 7.3, 7.5 to 7.8; SOU-160, SOU-165) ----------------
+
+## The level screens' wiring (stage A): Start on the start card starts the
+## level; Levels in Pause leaves it for the map; a developer level button in
+## Settings refreshes the menu's star total. The win and fail overlays (M3-09)
+## call the flow functions below: `next_level()`, `retry_level()`,
+## `leave_level()`, `home_from_level()` and `shop_from_fail()`.
+func _wire_levels() -> void:
+	_ui.level_start_pressed.connect(func(level_id: String) -> void: start_level(level_id))
+	_ui.levels_pressed.connect(func() -> void: leave_level())
+	_ui.settings_screen.levels_changed.connect(_refresh_star_total)
+
 
 ## Starts an attempt of level `level_id` from the menu (the level start card's
 ## Start, M3-08): the same 0.2 s cross-fade as Play, the first waiting piece
@@ -151,7 +164,10 @@ func start_level(level_id: String) -> bool:
 	var bank: Economy = _game.economy()
 	if bank == null or not LevelRunner.is_level_open(_game.levels(), bank.store, level_id):
 		return false
+	# Pause shows the level buttons (7.8) from the first frame of the attempt.
+	_ui.set_level_mode(true)
 	if not _game.prepare_level(level_id):
+		_ui.set_level_mode(false)
 		return false
 	_transitioning = true
 	_ui.hide_menu_for_play()
@@ -160,20 +176,72 @@ func start_level(level_id: String) -> bool:
 
 ## Try again (the fail overlay, or the win overlay for stars): a new attempt
 ## of the same level at once, with the same seed (2.5). Restart in Pause does
-## the same through `GameEvents.request_restart`.
-func retry_level() -> void:
+## the same through `GameEvents.request_restart`. False when nothing started.
+func retry_level() -> bool:
 	if _transitioning or not _game.in_level_mode():
-		return
+		return false
 	_game.retry_level()
+	return true
 
 
-## Levels (Pause in a level, or an overlay): the attempt is abandoned with no
-## write and no coins, the endless values come back, and the menu shows (the
-## level map of M3-08 takes the menu's place there).
-func leave_level() -> void:
-	if not _game.in_level_mode():
-		return
+## Levels (Pause in a level, or an overlay; Back on an overlay, 7.7): the
+## attempt is abandoned (a running one logs `quit`, writes nothing and pays
+## nothing), the endless values come back, and the menu cross-fades in with
+## the level map open over it, scrolled to the first uncleared level. False
+## when not in a level or a transition runs.
+func leave_level() -> bool:
+	if not _leave_level_to_menu():
+		return false
+	_ui.open_levels()
+	return true
+
+
+## Next level on the win overlay (7.5): leaves the level like Levels and opens
+## the next level's start card over the map. False (nothing happens) unless
+## the attempt was won, its celebration is over and a next level exists (none
+## after the last, `6-5`).
+func next_level() -> bool:
+	var result: Dictionary = _game.level_result() if _game.level_over() else {}
+	var next_id: String = str(result.get("next_level_id", ""))
+	if not bool(result.get("won", false)) or next_id.is_empty():
+		return false
+	if not leave_level():
+		return false
+	_ui.open_level_card(next_id)
+	return true
+
+
+## Home on the win or fail overlay (Board 2026-12-06): the attempt is left as
+## by Levels, and the menu shows without the map.
+func home_from_level() -> bool:
+	return _leave_level_to_menu()
+
+
+## Shop on the fail overlay (7.6): the Shop opens over the finished attempt;
+## its Back (or Android Back) closes it and the overlay under it shows again.
+## False unless a failed attempt waits.
+func shop_from_fail() -> bool:
+	if _transitioning or not _game.level_over() or _ui.shop_open():
+		return false
+	if bool(_game.level_result().get("won", true)):
+		return false
+	_ui.shop_screen.setup(_ui.economy())
+	_ui.shop_screen.open()
+	return true
+
+
+func _leave_level_to_menu() -> bool:
+	if _transitioning or not _game.in_level_mode() or _game.on_menu():
+		return false
 	_on_home_pressed()
+	return true
+
+
+## The menu's Levels button follows the saved stars after a developer button.
+func _refresh_star_total() -> void:
+	var bank: Economy = _game.economy()
+	if bank != null:
+		_ui.menu_screen.set_star_total(bank.store.total_stars(), 3 * _game.levels().level_count())
 
 
 ## True while a transition runs (for tests).
@@ -206,13 +274,16 @@ func _input(event: InputEvent) -> void:
 ## menu: exit the app · Settings from the menu: back to the menu · game:
 ## Pause · Game Over sink: nothing · Pause: Resume · Settings from Pause:
 ## back to Pause · Game Over: Home · a transition or the menu entry: nothing.
+## Levels (m3-design.md 7.7): a finished attempt's overlay goes to the map;
+## the win celebration and the fail sink ignore Back; the Shop (also from the
+## fail overlay), the map and the start card are `UiRoot`'s own step.
 ## A second Back in the same frame is the same press and is ignored.
 func _on_back() -> void:
 	var frame: int = Engine.get_process_frames()
 	if frame == _last_back_frame:
 		return
 	_last_back_frame = frame
-	if _transitioning:
+	if _transitioning or _ui.shop_open():
 		return
 	if _ui.menu_open():
 		if _ui.settings_screen.is_open():
