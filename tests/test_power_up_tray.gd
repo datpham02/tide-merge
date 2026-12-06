@@ -513,7 +513,6 @@ func test_the_button_the_fan_and_the_hint_pill_fit_at_the_three_phone_sizes() ->
 	var game: Node2D = main.get_node("Game") as Node2D
 	var hud: HudScreen = (main.get_node("Ui") as UiRoot).hud
 	var original: Vector2i = tree().root.size
-	hud.show_tilt_buttons(true)
 	hud.on_score_changed(12345678, 12345678)
 	for size: Vector2i in PHONE_SIZES:
 		await _resize(size)
@@ -531,13 +530,11 @@ func test_the_button_the_fan_and_the_hint_pill_fit_at_the_three_phone_sizes() ->
 		assert_true(button.end.y < highest_limit_y, "%s: the closed button is above the limit line (button ends %.0f, line %.0f, highest tide %.0f)" % [tag, button.end.y, limit_y, highest_limit_y])
 		var pool_above_line: Rect2 = Rect2(game.layout.left_x, game.layout.wall_top_y, game.layout.right_x - game.layout.left_x, limit_y - game.layout.wall_top_y)
 		print("SOU-143 layout %s: button %s, limit line y %.0f (highest tide %.0f), pool walls from y %.0f to x %.0f, button overlaps the pool's box above the line: %s" % [tag, button, limit_y, highest_limit_y, game.layout.wall_top_y, game.layout.right_x, button.intersects(pool_above_line)])
-		var left_tilt: Rect2 = _control(hud, "TiltLeftButton").get_global_rect()
-		var right_tilt: Rect2 = _control(hud, "TiltRightButton").get_global_rect()
 		var ring: Rect2 = _ring_outer_rect(game, 4)
 		var score: Rect2 = _score_peak_rect(hud)
 		var best: Rect2 = _control(hud, "BestPanel").get_global_rect()
 		var pause: Rect2 = hud.pause_button().get_global_rect()
-		var others: Dictionary = {"Pause": pause, "Best": best, "Next": next, "score": score, "clownfish ring": ring, "tilt left": left_tilt, "tilt right": right_tilt, "hint pill": hud.hint_rect()}
+		var others: Dictionary = {"Pause": pause, "Best": best, "Next": next, "score": score, "clownfish ring": ring, "hint pill": hud.hint_rect()}
 		for name: String in others:
 			assert_true(not button.intersects(others[name]), "%s: the closed button clears %s" % [tag, name])
 		assert_true(not hud.slot(POP).visible, "%s: closed, no slot is shown" % tag)

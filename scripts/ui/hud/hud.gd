@@ -57,8 +57,6 @@ const HINT_WAVE: String = "Tap again for wave"
 @onready var _best_label: Label = %BestLabel
 @onready var _next_view: CreaturePreview = %NextView
 @onready var _pause_button: Button = %PauseButton
-@onready var _tilt_left_button: Button = %TiltLeftButton
-@onready var _tilt_right_button: Button = %TiltRightButton
 @onready var _tray: Control = %Tray
 @onready var _pop_slot: PowerUpSlot = %PopSlot
 @onready var _shrink_slot: PowerUpSlot = %ShrinkSlot
@@ -69,6 +67,56 @@ const HINT_WAVE: String = "Tap again for wave"
 @onready var _target_rings: Control = %TargetRings
 @onready var _power_button: PowerUpButton = %PowerButton
 @onready var _fan_scrim: Control = %FanScrim
+@onready var _goal_panel: Control = %GoalPanel
+@onready var _goal_icon: TextureRect = %GoalIcon
+@onready var _goal_ring: RingMeter = %GoalRing
+@onready var _goal_creature: CreaturePreview = %GoalCreature
+@onready var _goal_check: Control = %GoalCheck
+@onready var _goal_label: Label = %GoalLabel
+@onready var _goal_bar: GoalBar = %GoalBar
+@onready var _drops_chip: PanelContainer = %DropsChip
+@onready var _drops_ring: RingMeter = %DropsRing
+@onready var _drops_label: Label = %DropsLabel
+
+## Level mode (m3-design.md 7.4): the goal pill takes the Best pill's place and
+## the drops chip sits under the score. Everything below is for level mode only;
+## the endless HUD never shows any of it.
+const GOAL_SCORE: String = "score"
+const GOAL_MAKE: String = "make"
+const GOAL_SURVIVE: String = "survive"
+## The goal pill's number: the largest font, the smallest, and the room beside
+## the icon (the pill is 270 px wide, and ends at x 446 like the Best pill).
+const GOAL_FONT_MAX: int = 54
+const GOAL_FONT_MIN: int = 30
+const GOAL_LABEL_ROOM: float = 88.0
+const GOAL_CREATURE_RADIUS: float = 40.0
+## A Make creature not made yet: a dim silhouette; made: lit, with a check.
+const GOAL_DIM: Color = Color(0.25, 0.28, 0.4, 0.55)
+## The drops part is the right half of the goal pill (Board decision 2026-12-06:
+## no separate chip), after a thin divider: a blue drop icon and a big number.
+## Amber and pulsing from 5 left (the game decides, `level_drops_changed`).
+const CHIP_PULSE_HZ: float = 2.0
+const CHIP_PULSE_GROW: float = 0.06
+const CHIP_AMBER: Color = UiTokens.GOLD
+const CHIP_FONT: int = 56
+## The drops number is clamped to 3 digits and its holder is always as wide as
+## "000", so the pill never changes width and the divider never moves.
+const DROPS_MAX: int = 999
+
+var _level_mode: bool = false
+var _level_game: Object = null
+var _goal_type: String = ""
+var _goal_value: int = 0
+var _goal_target: int = 0
+var _drops_left: int = 0
+var _drops_warning: bool = false
+var _end_total: float = 0.0
+var _end_left: float = -1.0
+var _level_over: bool = false
+var _chip_clock: float = 0.0
+var _chip_style_cream: StyleBox = null
+var _chip_style_amber: StyleBoxFlat = null
+var _goal_made_shown: bool = false
 
 ## The fan is open (or opening); how far out it is, 0 to 1; its tween.
 var _fan_open: bool = false
@@ -93,20 +141,18 @@ func _ready() -> void:
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
 	_pause_button.pressed.connect(GameEvents.request_pause)
-	_tilt_left_button.button_down.connect(_set_tilt.bind(ACTION_TILT_LEFT, true))
-	_tilt_left_button.button_up.connect(_set_tilt.bind(ACTION_TILT_LEFT, false))
-	_tilt_right_button.button_down.connect(_set_tilt.bind(ACTION_TILT_RIGHT, true))
-	_tilt_right_button.button_up.connect(_set_tilt.bind(ACTION_TILT_RIGHT, false))
 	# The score sits under the Best pill; the refit waits until the layout has
 	# settled (a container moves a child without always resizing it).
 	_top_bar.sort_children.connect(_queue_refit)
 	_best_panel.item_rect_changed.connect(_queue_refit)
 	_score_holder.item_rect_changed.connect(_queue_refit)
+	_goal_panel.item_rect_changed.connect(_queue_refit)
+	_goal_panel.visibility_changed.connect(_queue_refit)
 	visibility_changed.connect(_queue_refit)
+	_setup_level_elements()
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
 	_next_view.resized.connect(_centre_next_special)
-	show_tilt_buttons(false)
 	_target_rings.draw.connect(_draw_target_rings)
 	_wave = WaveMeter.shared()
 	_wave.changed.connect(on_wave_changed)
@@ -120,6 +166,11 @@ func _ready() -> void:
 
 
 func on_score_changed(score: int, best: int) -> void:
+	# Every new game announces its score: a bound game tells endless from level.
+	if _level_game != null and is_instance_valid(_level_game) and _level_game.has_method("in_level_mode"):
+		var in_level: bool = bool(_level_game.call("in_level_mode"))
+		if in_level != _level_mode:
+			set_level_mode(in_level)
 	_best_label.text = UiFormat.score_compact(best)
 	_fit_score_font()
 	_score_label.show_score(score)
@@ -141,7 +192,13 @@ func _refit_score() -> void:
 
 
 func _layout_ready() -> bool:
-	return is_node_ready() and _score_holder.size.x > 1.0 and _best_panel.size.x > 1.0
+	return is_node_ready() and _score_holder.size.x > 1.0 and _pill_anchor().size.x > 1.0
+
+
+## The pill the score sits under: the Best pill, or the goal pill in a level
+## (the two are the same size and place).
+func _pill_anchor() -> Control:
+	return _goal_panel if _level_mode else _best_panel
 
 
 ## Sets the score's fixed font: the widest short-form value, at the peak of its
@@ -177,7 +234,7 @@ func _place_score() -> void:
 	# centres its one line, and the digits are about centred on it.
 	var outline: float = float(_score_label.get_theme_constant("outline_size"))
 	var peak_height: float = (SCORE_DIGIT_EM * float(_score_label.get_theme_font_size("font_size")) + outline) * UiMotion.BUMP_PEAK
-	var centre_global: float = _best_panel.get_global_rect().end.y + SCORE_GAP_Y + peak_height * 0.5
+	var centre_global: float = _pill_anchor().get_global_rect().end.y + SCORE_GAP_Y + peak_height * 0.5
 	var centre: float = centre_global - _score_holder.global_position.y
 	var half_height: float = 90.0
 	_score_label.offset_top = centre - half_height
@@ -487,6 +544,8 @@ func target_ring_pieces() -> Array[Piece]:
 
 func _process(delta: float) -> void:
 	_sync_state()
+	if _level_mode:
+		_pulse_drops_chip(delta)
 	if not _targets.is_empty():
 		_ring_clock += delta
 		_target_rings.queue_redraw()
@@ -592,7 +651,28 @@ func show_book_toast(creature_size: int) -> bool:
 	var coins: int = rewards[creature_size - 1] if creature_size <= rewards.size() else 0
 	var toast: BookToast = BookToast.new()
 	toast.setup(creature_size, _balance, _textures, coins)
-	return show_toast(toast, _balance.get_float("book_toast_s"))
+	clear_toast()
+	_toast = toast
+	_toast_tween = toast.play(_book_toast_layer(), reduce_motion)
+	_toast_tween.finished.connect(clear_toast)
+	return true
+
+
+## Reduce Motion: the Ocean Book toast fades in the centre without rising.
+var reduce_motion: bool = false
+var _toast_layer: Control = null
+
+
+## A full-rect, touch-ignoring layer over the water. It is a child of the HUD, so
+## the Pause overlay (a later sibling) draws over it.
+func _book_toast_layer() -> Control:
+	if _toast_layer == null or not is_instance_valid(_toast_layer):
+		_toast_layer = Control.new()
+		_toast_layer.name = "BookToastLayer"
+		_toast_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_toast_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(_toast_layer)
+	return _toast_layer
 
 
 func clear_toast() -> void:
@@ -604,6 +684,11 @@ func clear_toast() -> void:
 	_toast = null
 
 
+## The toast on screen (null when none).
+func toast_slot_child() -> BookToast:
+	return _toast as BookToast
+
+
 func toast_showing() -> bool:
 	return _toast != null and is_instance_valid(_toast)
 
@@ -613,11 +698,10 @@ func next_size() -> int:
 	return _next_view.shown_size
 
 
-func show_tilt_buttons(shown: bool) -> void:
-	_tilt_left_button.visible = shown
-	_tilt_right_button.visible = shown
-	if not shown:
-		release_tilt()
+## No-op: tilt is phone motion only and the on-screen tilt buttons are gone.
+## Kept so callers (game.gd, ui.gd) keep working until SOU-165 merges.
+func show_tilt_buttons(_shown: bool) -> void:
+	pass
 
 
 ## Lets go of both tilt actions (pause, game over, restart, buttons hidden).
@@ -640,7 +724,7 @@ func pause_button() -> Button:
 
 
 func tilt_buttons_visible() -> bool:
-	return _tilt_left_button.visible and _tilt_right_button.visible
+	return false
 
 
 func _set_tilt(action: String, held: bool) -> void:
@@ -648,3 +732,262 @@ func _set_tilt(action: String, held: bool) -> void:
 		Input.action_press(action)
 	else:
 		Input.action_release(action)
+
+
+# --- Level mode: goal pill and drops chip (m3-design.md 7.4) ------------------------------
+
+func _setup_level_elements() -> void:
+	_chip_style_cream = _drops_chip.get_theme_stylebox("panel")
+	var cream: StyleBoxFlat = _chip_style_cream as StyleBoxFlat
+	if cream != null:
+		_chip_style_amber = cream.duplicate() as StyleBoxFlat
+		_chip_style_amber.bg_color = CHIP_AMBER
+	_drops_chip.resized.connect(func() -> void: _drops_chip.pivot_offset = _drops_chip.size * 0.5)
+	(_drops_label.get_parent() as Control).resized.connect(_centre_drops_label)
+	_drops_ring.track_color = Color(UiTokens.NAVY, 0.0)
+	_centre_drops_label()
+
+
+## Connects the game's level signals (SOU-160) to the pill and the chip. The
+## wiring Task (M3-10) calls this with the game node; the endless game never
+## emits them, and `score_changed` of a new endless game switches level mode off.
+func bind_game(game: Object) -> void:
+	if _level_game != null and is_instance_valid(_level_game):
+		_level_game.disconnect("level_started", on_level_started)
+		_level_game.disconnect("level_drops_changed", on_level_drops_changed)
+		_level_game.disconnect("level_end_window_changed", on_level_end_window_changed)
+		_level_game.disconnect("level_goal_progress", on_level_goal_progress)
+		_level_game.disconnect("level_won", on_level_won)
+		_level_game.disconnect("level_failed", on_level_failed)
+	_level_game = game
+	if game == null:
+		return
+	game.connect("level_started", on_level_started)
+	game.connect("level_drops_changed", on_level_drops_changed)
+	game.connect("level_end_window_changed", on_level_end_window_changed)
+	game.connect("level_goal_progress", on_level_goal_progress)
+	game.connect("level_won", on_level_won)
+	game.connect("level_failed", on_level_failed)
+
+
+## Level mode on: the goal pill replaces the Best pill and the drops chip shows
+## under the score. Off: the endless HUD exactly as before.
+func set_level_mode(on: bool) -> void:
+	_level_mode = on
+	_best_panel.visible = not on
+	_goal_panel.visible = on
+	if not on:
+		_reset_level_state()
+	else:
+		_refresh_goal()
+		_refresh_drops()
+	_queue_refit()
+
+
+func in_level_mode() -> bool:
+	return _level_mode
+
+
+func _reset_level_state() -> void:
+	_level_over = false
+	_end_left = -1.0
+	_end_total = 0.0
+	_goal_type = ""
+	_goal_value = 0
+	_goal_target = 0
+	_goal_made_shown = false
+	_drops_warning = false
+	_drops_left = 0
+	_drops_chip.scale = Vector2.ONE
+
+
+func on_level_started(_level_id: String) -> void:
+	_reset_level_state()
+	set_level_mode(true)
+
+
+## The drops chip: `drops_left` and whether it is amber (from 5 left, 2.3).
+func on_level_drops_changed(drops_left: int, warning: bool) -> void:
+	_drops_left = maxi(drops_left, 0)
+	_drops_warning = warning
+	_refresh_drops()
+
+
+## The end window after the last drop: the ring drains from `total` to 0.
+func on_level_end_window_changed(seconds_left: float, total: float) -> void:
+	_end_total = maxf(total, 0.0)
+	_end_left = maxf(seconds_left, 0.0)
+	_refresh_drops()
+
+
+func on_level_goal_progress(goal_type: String, value: int, target: int) -> void:
+	_goal_type = goal_type
+	_goal_value = value
+	_goal_target = target
+	_refresh_goal()
+
+
+## The attempt ended: the chip stops pulsing.
+func on_level_won(_level_id: String, _stars: int, _new_stars: int, _coins: int) -> void:
+	_level_over = true
+	_refresh_drops()
+
+
+func on_level_failed(_level_id: String, _reason: String) -> void:
+	_level_over = true
+	_refresh_drops()
+
+
+func _refresh_goal() -> void:
+	if not is_node_ready():
+		return
+	var is_score: bool = _goal_type == GOAL_SCORE
+	var is_make: bool = _goal_type == GOAL_MAKE
+	var is_survive: bool = _goal_type == GOAL_SURVIVE
+	_goal_icon.visible = is_score or _goal_type == ""
+	_goal_bar.visible = is_score
+	_goal_ring.visible = is_survive
+	_goal_creature.visible = is_make
+	_goal_label.visible = not is_make
+	var fraction: float = clampf(float(_goal_value) / float(maxi(_goal_target, 1)), 0.0, 1.0)
+	if is_score:
+		_goal_label.text = UiFormat.score(_goal_target)
+		_goal_bar.fraction = fraction
+	elif is_survive:
+		_goal_label.text = "%d/%d" % [_goal_value, _goal_target]
+		_goal_ring.fraction = fraction
+	elif is_make:
+		if _goal_creature.shown_size != _goal_target:
+			_goal_creature.show_creature(_goal_target, _balance, _textures, GOAL_CREATURE_RADIUS)
+		var lit: bool = _goal_value >= _goal_target
+		_goal_creature.modulate = Color.WHITE if lit else GOAL_DIM
+		_goal_check.visible = lit
+		if lit and not _goal_made_shown and is_visible_in_tree():
+			UiMotion.bump(_goal_creature)
+		_goal_made_shown = lit
+	_fit_font(_goal_label, GOAL_LABEL_ROOM, GOAL_FONT_MAX, GOAL_FONT_MIN)
+
+
+## True while the end window of 2.3 runs (the last drop is made).
+func _end_window_shown() -> bool:
+	return _end_total > 0.0 and _end_left >= 0.0
+
+
+func _chip_amber() -> bool:
+	return (_drops_warning or _end_window_shown()) and not _level_over
+
+
+func _refresh_drops() -> void:
+	if not is_node_ready():
+		return
+	_drops_label.text = str(mini(_drops_left, DROPS_MAX))
+	_drops_label.add_theme_font_size_override("font_size", CHIP_FONT)
+	_centre_drops_label()
+	var ending: bool = _end_window_shown()
+	_drops_ring.track_color = Color(UiTokens.NAVY, 0.3 if ending else 0.0)
+	_drops_ring.fraction = clampf(_end_left / _end_total, 0.0, 1.0) if ending else 0.0
+	var style: StyleBox = _chip_style_amber if (_chip_amber() and _chip_style_amber != null) else _chip_style_cream
+	if style != null:
+		_drops_chip.add_theme_stylebox_override("panel", style)
+	if not _chip_amber():
+		_drops_chip.scale = Vector2.ONE
+	_queue_refit()
+
+
+## The big number is taller than the chip's line, so it is centred by hand in its
+## holder (a Label never shrinks below its line height).
+func _centre_drops_label() -> void:
+	var holder: Control = _drops_label.get_parent() as Control
+	var line: Vector2 = _drops_label.get_combined_minimum_size()
+	# The part is always as wide as three digits, whatever the number.
+	var font: Font = _drops_label.get_theme_font("font")
+	var outline: float = float(_drops_label.get_theme_constant("outline_size"))
+	var room: float = ceilf(font.get_string_size("000", HORIZONTAL_ALIGNMENT_LEFT, -1.0, CHIP_FONT).x + outline * 2.0)
+	if not is_equal_approx(holder.custom_minimum_size.x, room):
+		holder.custom_minimum_size.x = room
+	_drops_label.size = Vector2(holder.size.x, line.y)
+	_drops_label.position = Vector2(0.0, (holder.size.y - line.y) * 0.5)
+
+
+## Amber chip: a gentle 2 Hz grow, so it never relies on colour alone.
+func _pulse_drops_chip(delta: float) -> void:
+	if not _chip_amber():
+		return
+	_chip_clock += delta
+	var pulse: float = 0.5 - 0.5 * cos(_chip_clock * TAU * CHIP_PULSE_HZ)
+	_drops_chip.scale = Vector2.ONE * (1.0 + CHIP_PULSE_GROW * pulse)
+
+
+## The largest font (at most `max_size`, at least `min_size`) at which the label's
+## text fits `room` px on one line.
+func _fit_font(label: Label, room: float, max_size: int, min_size: int) -> void:
+	var font: Font = label.get_theme_font("font")
+	var fitted: int = max_size
+	while fitted > min_size and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	label.add_theme_font_size_override("font_size", fitted)
+
+
+# Read-outs for the tests and the wiring Task.
+
+func best_pill_visible() -> bool:
+	return _best_panel.visible
+
+
+func goal_pill_visible() -> bool:
+	return _goal_panel.visible
+
+
+func goal_pill_rect() -> Rect2:
+	return _goal_panel.get_global_rect()
+
+
+func best_pill_rect() -> Rect2:
+	return _best_panel.get_global_rect()
+
+
+func goal_text() -> String:
+	return _goal_label.text if _goal_label.visible else ""
+
+
+## The Score bar's or the Survive ring's fraction (0 for Make).
+func goal_fraction() -> float:
+	if _goal_type == GOAL_SCORE:
+		return _goal_bar.fraction
+	if _goal_type == GOAL_SURVIVE:
+		return _goal_ring.fraction
+	return 0.0
+
+
+## Make: the creature is lit with a check.
+func goal_made() -> bool:
+	return _goal_creature.visible and _goal_check.visible
+
+
+func goal_creature_size() -> int:
+	return _goal_creature.shown_size if _goal_creature.visible else 0
+
+
+func drops_chip_visible() -> bool:
+	return _drops_chip.is_visible_in_tree()
+
+
+func drops_chip_rect() -> Rect2:
+	return _drops_chip.get_global_rect()
+
+
+func drops_text() -> String:
+	return _drops_label.text
+
+
+func drops_amber() -> bool:
+	return _chip_amber()
+
+
+## The end window's ring: how full it is, and whether it shows.
+func drops_ring_fraction() -> float:
+	return _drops_ring.fraction
+
+
+func drops_ring_visible() -> bool:
+	return _end_window_shown()
