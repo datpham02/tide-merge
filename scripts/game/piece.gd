@@ -312,6 +312,29 @@ func _detach_from_physics() -> void:
 	collision_mask = 0
 
 
+## True when an Ocean Current gust may push this piece (m3-design.md 4.2):
+## a piece in the pool that has made its first contact. Never the waiting
+## piece, a falling piece (a tap lands where it is tapped), a Jellyfish, a
+## lifted piece or the Buoy riding it, a piece going away, or a retired one
+## (its merge shrink, a celebration, the sink). The game also skips a piece
+## claimed by a merge in this step.
+func current_pushes() -> bool:
+	return not is_held and has_landed and not freeze and not is_jellyfish() and not is_lifted \
+		and buoy_target == null and not is_fading and not is_queued_for_deletion()
+
+
+## The Ocean Current's sideways push: an acceleration of `accel_px` pixels
+## per s² (+ right), held as a constant force until changed. Wakes the body,
+## since a constant force does not wake a sleeping one.
+func set_current_push(accel_px: float) -> void:
+	var force: Vector2 = Vector2(accel_px * mass, 0.0)
+	if constant_force == force:
+		return
+	constant_force = force
+	if not is_zero_approx(accel_px):
+		sleeping = false
+
+
 ## The bodies a special touched since the last call, oldest first (the game
 ## resolves a special's first contact from them, 5.2 to 5.4).
 func take_touches() -> Array[Node]:
