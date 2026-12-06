@@ -16,6 +16,8 @@ const FILE_LENGTHS: Dictionary = {
 	"drop": 0.150, "merge": 0.300, "pulse": 0.350, "whale_chord": 2.480,
 	"tide_turn": 1.474, "game_over": 1.600, "drop_swap": 0.350,
 	"timer_tick": 0.100, "ui_tap": 0.120,
+	# M2 (SOU-148), measured on the Board's files.
+	"coin": 0.350, "wave_sweep": 1.000, "book_unlock": 0.880,
 }
 const MUSIC_LENGTH_S: float = 40.0
 ## SHA-256 of the files as the Board delivered them (`SHA256SUMS`, SOU-128):
@@ -31,6 +33,10 @@ const FILE_SHA256: Dictionary = {
 	"sfx/timer_tick.ogg": "70e9ff67f0571062f4ac434dc20214fc0ed2656dc17337d7fd36da1d03419ec9",
 	"sfx/ui_tap.ogg": "d7e122c43728cbce3c739bb6a373d6e623a170708d6c3f12e42f8f32c8d494d4",
 	"sfx/whale_chord.ogg": "c2c63ef22acde4d55272b457f892725bdee5a989f7eaa900d2bbc627b5f2415a",
+	# M2 files (Board, ElevenLabs, 2026-12-06; `SHA256SUMS`, SOU-148).
+	"sfx/book_unlock.ogg": "d631e865962eb449869ba7dfaf4da97f6f9ee90250b39a23315575f52d470b84",
+	"sfx/coin.ogg": "8b2f475db6c0db355c6be281f424f1934299fd6980bd7b01b9596efe55961a91",
+	"sfx/wave_sweep.ogg": "6237f2011730ffbee992a02d8213291d57f60db652f757c5f5cddba08138c243",
 }
 ## Spec section 4, typed in from the table: size created -> pitch_scale.
 const SPEC_PITCH: Dictionary = {
@@ -326,6 +332,124 @@ func test_music_off_stops_the_music_and_on_starts_it_again_while_effects_play() 
 	store.set_music(true)
 	assert_true(not AudioServer.is_bus_mute(music_bus) and director.music_playing(), "Music on: plays again")
 	assert_eq(director.music_starts(), 2, "from the start of the track")
+	_free(director)
+	return true
+
+
+# --- M2 cues (docs/audio/m2-audio-spec.md section 6, SOU-148) ---------------------
+
+func test_m2_cues_are_registered_with_the_voice_limits_and_lists_of_the_m2_spec() -> bool:
+	for cue: String in ["coin", "wave_sweep", "book_unlock"]:
+		assert_true(AudioDirector.CUES.has(cue), "%s is a cue" % cue)
+	assert_eq(AudioDirector.CUES.size(), 12, "nine M1 cues and three M2 cues")
+	assert_eq([AudioDirector.CUE_COIN, AudioDirector.CUE_WAVE_SWEEP, AudioDirector.CUE_BOOK_UNLOCK], ["coin", "wave_sweep", "book_unlock"], "the cue names of spec 5.1")
+	assert_eq([SoundStub.CUE_COIN, SoundStub.CUE_WAVE_SWEEP, SoundStub.CUE_BOOK_UNLOCK], ["coin", "wave_sweep", "book_unlock"], "the game's names for them")
+	assert_eq(int(AudioDirector.VOICE_LIMITS[AudioDirector.CUE_COIN]), 2, "coin: 2 voices")
+	assert_eq(int(AudioDirector.VOICE_LIMITS[AudioDirector.CUE_WAVE_SWEEP]), 1, "wave_sweep: 1 voice")
+	assert_eq(int(AudioDirector.VOICE_LIMITS[AudioDirector.CUE_BOOK_UNLOCK]), 1, "book_unlock: 1 voice")
+	assert_true(AudioDirector.TAKEN_FIRST.has(AudioDirector.CUE_COIN), "coin is taken first")
+	assert_true(not AudioDirector.TAKEN_FIRST.has(AudioDirector.CUE_WAVE_SWEEP) and not AudioDirector.TAKEN_FIRST.has(AudioDirector.CUE_BOOK_UNLOCK), "wave_sweep and book_unlock are not taken first")
+	assert_eq(AudioDirector.UI_CUES, [AudioDirector.CUE_UI_TAP, AudioDirector.CUE_COIN] as Array[String], "coin is a UI cue")
+	assert_eq(AudioDirector.DUCK_CUES, [AudioDirector.CUE_WHALE, AudioDirector.CUE_GAME_OVER] as Array[String], "the duck cues do not change")
+	assert_eq(AudioDirector.NEVER_TAKEN, [AudioDirector.CUE_WHALE, AudioDirector.CUE_GAME_OVER] as Array[String], "the never-taken cues do not change")
+	assert_eq(AudioDirector.TOTAL_VOICES, 12, "still 12 players")
+	var director: AudioDirector = await _director()
+	# A fast coin run: never a third voice.
+	for step: int in 8:
+		director.play_cue(AudioDirector.CUE_COIN, 1.0 + 0.5 * float(step) / 7.0)
+		assert_true(director.active_voice_count(AudioDirector.CUE_COIN) <= 2, "coin step %d: 2 voices at most" % step)
+	var pitches: Array[float] = director.active_pitches(AudioDirector.CUE_COIN)
+	assert_true(pitches.size() == 2 and _near(pitches[1], 1.5, 0.001), "the two newest coins play (got %s)" % [pitches])
+	director.play_cue(AudioDirector.CUE_WAVE_SWEEP)
+	director.play_cue(AudioDirector.CUE_BOOK_UNLOCK)
+	assert_true(not director.music_ducked(), "no new cue ducks the music")
+	# Going to the menu: the coins go on, the game cues stop.
+	director.stop_game_effects()
+	await _wait(0.05)
+	assert_eq(director.sounding_voice_count(AudioDirector.CUE_COIN), 2, "going to the menu cuts no coin")
+	assert_eq(director.sounding_voice_count(AudioDirector.CUE_WAVE_SWEEP) + director.sounding_voice_count(AudioDirector.CUE_BOOK_UNLOCK), 0, "wave_sweep and book_unlock are game effects and stop")
+	_free(director)
+	return true
+
+
+func test_coin_is_taken_first_when_every_player_is_busy() -> bool:
+	var director: AudioDirector = await _director()
+	for cue: String in [
+		AudioDirector.CUE_WHALE, AudioDirector.CUE_GAME_OVER, AudioDirector.CUE_PULSE,
+		AudioDirector.CUE_TIDE_TURN, AudioDirector.CUE_DROP_SWAP,
+		AudioDirector.CUE_WAVE_SWEEP,
+		AudioDirector.CUE_COIN, AudioDirector.CUE_COIN,
+	]:
+		director.play_cue(cue)
+	for size: int in range(2, 6):
+		director.play_cue(AudioDirector.CUE_MERGE, 1.0, size)
+	assert_eq(director.active_voice_count(), 12, "twelve players busy")
+	director.play_cue(AudioDirector.CUE_UI_TAP)
+	assert_eq(director.active_voice_count(), 12, "still twelve")
+	assert_eq(director.active_voice_count(AudioDirector.CUE_COIN), 1, "the oldest coin made room (it started before the merges)")
+	assert_eq(director.active_voice_count(AudioDirector.CUE_MERGE), 4, "the merges go on")
+	assert_eq(director.active_voice_count(AudioDirector.CUE_WAVE_SWEEP), 1, "wave_sweep is not taken first")
+	_free(director)
+	# book_unlock is not taken first either (no whale chord here, so it plays).
+	director = await _director()
+	for cue: String in [
+		AudioDirector.CUE_GAME_OVER, AudioDirector.CUE_PULSE, AudioDirector.CUE_TIDE_TURN,
+		AudioDirector.CUE_DROP_SWAP, AudioDirector.CUE_WAVE_SWEEP, AudioDirector.CUE_BOOK_UNLOCK,
+		AudioDirector.CUE_COIN, AudioDirector.CUE_COIN,
+	]:
+		director.play_cue(cue)
+	for size: int in range(2, 6):
+		director.play_cue(AudioDirector.CUE_MERGE, 1.0, size)
+	assert_eq(director.active_voice_count(), 12, "twelve players busy again")
+	director.play_cue(AudioDirector.CUE_UI_TAP)
+	director.play_cue(AudioDirector.CUE_UI_TAP)
+	assert_eq(director.active_voice_count(AudioDirector.CUE_COIN), 0, "both coins made room")
+	assert_eq(director.active_voice_count(AudioDirector.CUE_BOOK_UNLOCK) + director.active_voice_count(AudioDirector.CUE_WAVE_SWEEP), 2, "book_unlock and wave_sweep go on")
+	_free(director)
+	return true
+
+
+## m2-audio-spec 3.3 and 6, AC-54: `book_unlock` never sounds with
+## `whale_chord`; it waits for the chord to stop, and is dropped by going to
+## the menu or by Sound off.
+func test_book_unlock_waits_until_the_whale_chord_has_stopped() -> bool:
+	var director: AudioDirector = await _director(5.0, {AudioDirector.CUE_WHALE: _wav(0.3), AudioDirector.CUE_BOOK_UNLOCK: _wav(0.3)})
+	assert_true(director.play_cue(AudioDirector.CUE_BOOK_UNLOCK), "with no chord it plays at once")
+	await _wait(0.4)
+	director.reset_started()
+	director.play_cue(AudioDirector.CUE_WHALE)
+	assert_true(not director.play_cue(AudioDirector.CUE_BOOK_UNLOCK), "asked while the chord sounds: it does not start")
+	assert_true(director.book_unlock_waiting(), "it waits")
+	assert_eq(director.active_voice_count(AudioDirector.CUE_BOOK_UNLOCK), 0, "no book_unlock voice yet")
+	var together: bool = false
+	# Bounded by the clock, not frames: headless frames can be much shorter
+	# than the 0.3 s chord.
+	var deadline: int = Time.get_ticks_msec() + 2000
+	while director.started_count(AudioDirector.CUE_BOOK_UNLOCK) == 0 and Time.get_ticks_msec() < deadline:
+		together = together or (director.sounding_voice_count(AudioDirector.CUE_WHALE) > 0 and director.sounding_voice_count(AudioDirector.CUE_BOOK_UNLOCK) > 0)
+		await tree().process_frame
+	assert_eq(director.started_count(AudioDirector.CUE_BOOK_UNLOCK), 1, "it plays once the chord has stopped")
+	assert_eq(director.sounding_voice_count(AudioDirector.CUE_WHALE), 0, "the chord is silent when it starts")
+	assert_true(not together, "the two never sound together")
+	assert_true(not director.book_unlock_waiting(), "nothing waits any more")
+	# While the chord fades out (going to the menu), it still waits, and going
+	# to the menu drops it.
+	await _wait(0.4)
+	director.reset_started()
+	director.play_cue(AudioDirector.CUE_WHALE)
+	director.play_cue(AudioDirector.CUE_BOOK_UNLOCK)
+	director.stop_game_effects()
+	assert_true(not director.book_unlock_waiting(), "going to the menu drops the waiting book_unlock")
+	await _wait(0.45)
+	assert_eq(director.started_count(AudioDirector.CUE_BOOK_UNLOCK), 0, "and it never plays")
+	# Sound off drops it too, and nothing starts later.
+	director.play_cue(AudioDirector.CUE_WHALE)
+	director.play_cue(AudioDirector.CUE_BOOK_UNLOCK)
+	_store(director).set_sound(false)
+	assert_true(not director.book_unlock_waiting(), "Sound off drops it")
+	_store(director).set_sound(true)
+	await _wait(0.45)
+	assert_eq(director.started_count(AudioDirector.CUE_BOOK_UNLOCK), 0, "nothing starts after Sound on")
 	_free(director)
 	return true
 

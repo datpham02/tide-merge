@@ -227,6 +227,50 @@ func test_tide_turn_plays_at_each_turn_in_the_tide_variant_only() -> bool:
 	return true
 
 
+# --- M2 spec 7.B items 11 and 12: the wave sweep plays wave_sweep (SOU-148) ---------
+
+## Two plankton on the floor, so a sweep has something to remove.
+func _lay_plankton(game: Node2D) -> void:
+	var layout: PoolLayout = game.layout
+	var radius: float = game.balance.radius_units(1)
+	for x_units: float in [10.0, 80.0]:
+		game._create_pool_piece(1, Vector2(layout.units_to_x(x_units), layout.height_to_y(radius)), Vector2.ZERO)
+	await step_physics(4)
+
+
+func test_the_wave_sweep_plays_wave_sweep_never_tide_turn_and_the_tide_turn_keeps_tide_turn() -> bool:
+	for variant: String in [SettingsStore.VARIANT_NONE, SettingsStore.VARIANT_TIDE]:
+		var game: Node2D = await _boot_game(variant)
+		var audio: AudioDirector = _audio()
+		# From the full meter.
+		await _lay_plankton(game)
+		for _merge: int in 9:
+			game.wave.record_merge()
+		audio.reset_started()
+		game.request_wave()
+		assert_true(game.is_sweeping(), "%s: the full meter starts the sweep" % variant)
+		assert_eq(audio.started_count(AudioDirector.CUE_WAVE_SWEEP), 1, "%s: the meter's sweep plays wave_sweep once" % variant)
+		assert_eq(audio.started_count(AudioDirector.CUE_TIDE_TURN), 0, "%s: and no tide_turn" % variant)
+		await _wait_until(func() -> bool: return not game.is_sweeping())
+		# A bought Wave now.
+		await _lay_plankton(game)
+		audio.reset_started()
+		game.start_wave_now()
+		assert_true(game.is_sweeping(), "%s: Wave now starts the sweep" % variant)
+		assert_eq(audio.started_count(AudioDirector.CUE_WAVE_SWEEP), 1, "%s: Wave now plays wave_sweep once" % variant)
+		assert_eq(audio.started_count(AudioDirector.CUE_TIDE_TURN), 0, "%s: and no tide_turn" % variant)
+		await _wait_until(func() -> bool: return not game.is_sweeping())
+		# The Tide variant's turn still plays tide_turn, never wave_sweep, after the wave was used.
+		audio.reset_started()
+		game.tide_time = 22.4
+		await step_physics(_ticks(0.25))
+		var expected: int = 1 if variant == SettingsStore.VARIANT_TIDE else 0
+		assert_eq(audio.started_count(AudioDirector.CUE_TIDE_TURN), expected, "%s: %d tide_turn at the turn" % [variant, expected])
+		assert_eq(audio.started_count(AudioDirector.CUE_WAVE_SWEEP), 0, "%s: the turn plays no wave_sweep" % variant)
+		await _shut_down_game(game)
+	return true
+
+
 # --- Item 12: the blue whale -------------------------------------------------------
 
 func test_the_blue_whale_plays_merge_11_and_whale_chord_once_and_ducks_the_music() -> bool:
