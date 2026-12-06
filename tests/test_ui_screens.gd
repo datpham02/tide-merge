@@ -93,11 +93,12 @@ func test_hud_follows_the_game_events() -> bool:
 
 
 func test_tilt_buttons_show_only_in_buttons_mode() -> bool:
+	# SOU-162 round 6: the on-screen tilt buttons are gone in every mode.
 	var ui: UiRoot = _make_ui()
 	GameEvents.game_started.emit(SettingsStore.VARIANT_NONE, SettingsStore.TILT_BUTTONS)
 	assert_true(not ui.hud.tilt_buttons_visible(), "no tilt buttons without the Tilt variant")
 	GameEvents.game_started.emit(SettingsStore.VARIANT_TILT, SettingsStore.TILT_BUTTONS)
-	assert_true(ui.hud.tilt_buttons_visible(), "tilt buttons in the Tilt variant with Buttons")
+	assert_true(not ui.hud.tilt_buttons_visible(), "no tilt buttons in the Tilt variant with Buttons")
 	GameEvents.game_started.emit(SettingsStore.VARIANT_BOTH, SettingsStore.TILT_MOTION)
 	assert_true(not ui.hud.tilt_buttons_visible(), "no tilt buttons with Motion control")
 	_drop(ui)

@@ -361,9 +361,6 @@ func test_music_is_never_restarted_by_play_restart_home_or_play_again_and_button
 	assert_eq(game.drops, 1, "the touch dropped a piece")
 	assert_eq(audio.started_count(AudioDirector.CUE_DROP), 1, "the drop played drop")
 	assert_eq(audio.started_count(AudioDirector.CUE_UI_TAP), 1, "and no ui_tap")
-	# The tilt buttons are play controls, not UI.
-	(ui.hud.get_node("%TiltLeftButton") as Button).pressed.emit()
-	assert_eq(audio.started_count(AudioDirector.CUE_UI_TAP), 1, "a tilt button does not tap")
 	# HUD Pause, then Restart.
 	ui.hud.pause_button().pressed.emit()
 	assert_eq(audio.started_count(AudioDirector.CUE_UI_TAP), 2, "the HUD Pause button taps")

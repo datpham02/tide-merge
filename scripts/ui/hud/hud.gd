@@ -57,8 +57,6 @@ const HINT_WAVE: String = "Tap again for wave"
 @onready var _best_label: Label = %BestLabel
 @onready var _next_view: CreaturePreview = %NextView
 @onready var _pause_button: Button = %PauseButton
-@onready var _tilt_left_button: Button = %TiltLeftButton
-@onready var _tilt_right_button: Button = %TiltRightButton
 @onready var _tray: Control = %Tray
 @onready var _pop_slot: PowerUpSlot = %PopSlot
 @onready var _shrink_slot: PowerUpSlot = %ShrinkSlot
@@ -143,10 +141,6 @@ func _ready() -> void:
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
 	_pause_button.pressed.connect(GameEvents.request_pause)
-	_tilt_left_button.button_down.connect(_set_tilt.bind(ACTION_TILT_LEFT, true))
-	_tilt_left_button.button_up.connect(_set_tilt.bind(ACTION_TILT_LEFT, false))
-	_tilt_right_button.button_down.connect(_set_tilt.bind(ACTION_TILT_RIGHT, true))
-	_tilt_right_button.button_up.connect(_set_tilt.bind(ACTION_TILT_RIGHT, false))
 	# The score sits under the Best pill; the refit waits until the layout has
 	# settled (a container moves a child without always resizing it).
 	_top_bar.sort_children.connect(_queue_refit)
@@ -159,7 +153,6 @@ func _ready() -> void:
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
 	_next_view.resized.connect(_centre_next_special)
-	show_tilt_buttons(false)
 	_target_rings.draw.connect(_draw_target_rings)
 	_wave = WaveMeter.shared()
 	_wave.changed.connect(on_wave_changed)
@@ -705,11 +698,10 @@ func next_size() -> int:
 	return _next_view.shown_size
 
 
-func show_tilt_buttons(shown: bool) -> void:
-	_tilt_left_button.visible = shown
-	_tilt_right_button.visible = shown
-	if not shown:
-		release_tilt()
+## No-op: tilt is phone motion only and the on-screen tilt buttons are gone.
+## Kept so callers (game.gd, ui.gd) keep working until SOU-165 merges.
+func show_tilt_buttons(_shown: bool) -> void:
+	pass
 
 
 ## Lets go of both tilt actions (pause, game over, restart, buttons hidden).
@@ -732,7 +724,7 @@ func pause_button() -> Button:
 
 
 func tilt_buttons_visible() -> bool:
-	return _tilt_left_button.visible and _tilt_right_button.visible
+	return false
 
 
 func _set_tilt(action: String, held: bool) -> void:

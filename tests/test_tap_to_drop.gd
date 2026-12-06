@@ -270,56 +270,16 @@ func test_tap_on_a_hud_button_does_not_drop() -> bool:
 	return true
 
 
-func test_tap_while_a_tilt_button_is_held_still_drops() -> bool:
-	# Acceptance 18, two thumbs (Buttons mode): the finger on the tilt button
-	# is a tilt finger and is not counted; the other thumb taps to drop.
+func test_the_hud_has_no_tilt_buttons() -> bool:
+	# SOU-162 round 6: tilt is phone motion only; the two-thumbs case is gone.
 	var settings: SettingsStore = SettingsStore.shared()
 	settings.set_variant(SettingsStore.VARIANT_TILT)
 	settings.set_tilt_control(SettingsStore.TILT_BUTTONS)
 	var main: Node = await _boot_main()
-	var game: Node2D = main.get_node("Game") as Node2D
 	var ui: UiRoot = main.get_node("Ui") as UiRoot
-	var viewport: Viewport = game.get_viewport()
-	assert_true(ui.hud.tilt_buttons_visible(), "tilt buttons are shown")
-	var left_button: Button = ui.hud.get_node("%TiltLeftButton") as Button
-	var tilt_at: Vector2 = left_button.get_global_rect().get_center()
-	var pool_at: Vector2 = Vector2(game.layout.centre_x + game.layout.px(10.0), game.layout.drop_y)
-	assert_true(game.control_under(tilt_at), "the tilt button stops touches")
-	# Thumb A on the tilt button: the emulated click presses it, the raw touch falls through.
-	_emulated_click(viewport, tilt_at, true)
-	_touch(viewport, tilt_at, 0, true)
-	assert_eq(game._hud.tilt_direction(), -1, "the tilt button is held")
-	assert_eq(game.counted_fingers(), 0, "the tilt finger is not counted")
-	assert_not_null(game._held, "nothing dropped")
-	# Thumb B taps in the pool: drops while the tilt keeps applying.
-	var piece: Piece = game._held
-	_touch(viewport, pool_at, 1, true)
-	assert_eq(game._held, null, "the tap dropped the piece")
-	assert_true(is_equal_approx(piece.position.x, pool_at.x), "at the tapped x")
-	assert_eq(game._hud.tilt_direction(), -1, "the tilt is still applied")
-	assert_eq(game.counted_fingers(), 1, "one counted finger down")
-	# A third finger while thumb B is down: ignored, nothing kept.
-	_touch(viewport, Vector2(pool_at.x - 100.0, pool_at.y), 2, true)
-	assert_true(not game._drop_queued, "a third finger is ignored")
-	_touch(viewport, pool_at, 1, false)
-	_touch(viewport, Vector2(pool_at.x - 100.0, pool_at.y), 2, false)
-	assert_eq(game.counted_fingers(), 0, "both counted fingers lifted")
-	await step_physics(_cooldown_ticks(game))
-	assert_not_null(game._held, "the next piece waits")
-	_touch(viewport, pool_at, 1, true)
-	assert_eq(game._held, null, "thumb B taps again and drops again")
-	_touch(viewport, pool_at, 1, false)
-	# A touch on the other tilt button drops nothing.
-	var right_button: Button = ui.hud.get_node("%TiltRightButton") as Button
-	await step_physics(_cooldown_ticks(game))
-	_touch(viewport, right_button.get_global_rect().get_center(), 1, true)
-	assert_not_null(game._held, "a touch on a second tilt button is a control touch")
-	_touch(viewport, right_button.get_global_rect().get_center(), 1, false)
-	_touch(viewport, tilt_at, 0, false)
-	_emulated_click(viewport, tilt_at, false)
-	assert_eq(game._hud.tilt_direction(), 0, "the tilt button released")
-	assert_eq(game.drops, 2, "two drops in all")
-	ui.hud.release_tilt()
+	assert_true(not ui.hud.tilt_buttons_visible(), "no tilt buttons")
+	assert_eq(ui.hud.get_node_or_null("%TiltLeftButton"), null, "no left tilt button node")
+	assert_eq(ui.hud.get_node_or_null("%TiltRightButton"), null, "no right tilt button node")
 	settings.set_variant(SettingsStore.VARIANT_NONE)
 	await _shut_down(main)
 	return true
