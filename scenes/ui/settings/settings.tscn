@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/settings/settings.gd" id="1_settings"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -17,7 +17,6 @@
 [ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="15_close"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/gamepad.svg" id="16_gamepad"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/code.svg" id="17_code"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/info.svg" id="18_info"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/trophy.svg" id="19_trophy"]
 
 [node name="Settings" type="Control"]
@@ -146,32 +145,6 @@ label_text = "Haptics"
 icon_on = ExtResource("13_haptics_on")
 icon_off = ExtResource("14_haptics_off")
 
-[node name="TiltControl" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box" instance=ExtResource("7_segmented")]
-unique_name_in_owner = true
-layout_mode = 2
-option_ids = PackedStringArray("motion", "buttons")
-option_labels = PackedStringArray("Motion", "Buttons")
-
-[node name="TiltInfo" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="InfoIcon" type="TextureRect" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box/TiltInfo"]
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 2
-size_flags_vertical = 0
-mouse_filter = 2
-texture = ExtResource("18_info")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="TiltNote" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box/TiltInfo"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"CaptionLabel"
-text = "Tilt only. Changing it restarts the game."
-autowrap_mode = 3
-
 [node name="ResetBestButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/ControlsCard/Margin/Box" instance=ExtResource("5_secondary")]
 unique_name_in_owner = true
 layout_mode = 2
@@ -228,9 +201,10 @@ text = "Developer (M1 playtest)"
 icon = ExtResource("17_code")
 
 [node name="VariantHeading" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
-text = "Twist variant. Changing it restarts the game."
+text = "Twist variant (endless game only). Changing it restarts the game."
 autowrap_mode = 3
 
 [node name="VariantControl" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("7_segmented")]
@@ -309,6 +283,56 @@ custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Reset"
+
+[node name="LevelRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UnlockLevelsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/LevelRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Unlock all levels"
+
+[node name="ClearLevelsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/LevelRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Clear level progress"
+
+[node name="LevelConfirmBox" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LevelConfirmLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/LevelConfirmBox"]
+layout_mode = 2
+text = "Delete all level stars, attempts and unlocks?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="LevelConfirmRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/LevelConfirmBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LevelCancelButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/LevelConfirmBox/LevelConfirmRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[node name="LevelConfirmButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/LevelConfirmBox/LevelConfirmRow" instance=ExtResource("4_primary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Clear"
 
 [node name="StatusLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 unique_name_in_owner = true
