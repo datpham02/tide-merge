@@ -10,6 +10,8 @@ extends TestCase
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_FRAMES: int = 300
+## The win celebration and the fail sink in this file (seconds).
+const FAST_END_S: float = 0.15
 
 var _progress_path: String = "user://test_level_flow_ui_progress_%d.cfg" % OS.get_process_id()
 var _log_path: String = "user://test_level_flow_ui_log_%d.csv" % OS.get_process_id()
@@ -63,6 +65,12 @@ func _boot_main(economy: Economy) -> Node:
 	game.playtest_log = PlaytestLog.new(_log_path)
 	game.score.path = _best_path
 	game.score.load_best()
+	# This file plays many attempts: a short celebration and sink keep it within
+	# the runner's watchdog. Their real 1.0 s and 0.4 s are checked in
+	# test_level_flow.gd; the order (celebration or sink, then the overlay) is
+	# what this file checks.
+	game.balance.values["level_win_celebration_s"] = FAST_END_S
+	game.balance.values["game_over_sink_time"] = FAST_END_S
 	_real_economy = game.power_ups.economy
 	game.power_ups.economy = economy
 	ui.set_economy(economy)
