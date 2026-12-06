@@ -144,10 +144,12 @@ func test_menu_buttons_are_the_four_in_focus_order_and_nothing_else() -> bool:
 	for node: Node in all:
 		if (node as BaseButton).is_visible_in_tree():
 			visible_buttons += 1
-	assert_eq(visible_buttons, 4, "no other button on the menu: no daily chest, no ad, no Continue")
-	var buttons: Array[Button] = menu.buttons()
+	# M3 7.1: the Levels button is the fifth button and comes first in the focus order.
+	assert_eq(visible_buttons, 5, "no other button on the menu than Levels and the four: no daily chest, no ad, no Continue")
+	var buttons: Array[Button] = menu.focus_order()
+	assert_eq(buttons[0].text, "Levels", "Levels first in the focus order")
 	for index: int in range(buttons.size()):
-		assert_eq(buttons[index].get_node(buttons[index].focus_next), buttons[(index + 1) % 4], "focus goes %d -> next" % index)
+		assert_eq(buttons[index].get_node(buttons[index].focus_next), buttons[(index + 1) % buttons.size()], "focus goes %d -> next" % index)
 	var chest: Control = menu.get_node("%ChestBand") as Control
 	for child: Node in chest.get_children():
 		assert_true(not (child is CanvasItem and (child as CanvasItem).visible), "the chest band stays empty")
