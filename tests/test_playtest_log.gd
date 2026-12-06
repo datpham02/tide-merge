@@ -29,8 +29,8 @@ func test_header_and_one_line_per_game() -> bool:
 		_remove()
 		return true
 	assert_eq(lines[0], ",".join(PlaytestLog.COLUMNS), "header line")
-	assert_eq(lines[1], "2026-12-03T10:00:00,tide,buttons,183.4,412,shark,37,52,0,0.0,0,loss,0,0,0,0,0,0,0,0,0,0", "first game line: the M2 columns default to 0")
-	assert_eq(lines[2], "2026-12-03T10:05:00,both,motion,60.0,90,turtle,10,20,3,12.5,1,quit,38,2,1,0,2,1,3,1,2,4", "second game line with three auto-drops and its M2 values")
+	assert_eq(lines[1], "2026-12-03T10:00:00,tide,buttons,183.4,412,shark,37,52,0,0.0,0,loss,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,", "first game line: the M2 columns default to 0, the M3 ones to empty")
+	assert_eq(lines[2], "2026-12-03T10:05:00,both,motion,60.0,90,turtle,10,20,3,12.5,1,quit,38,2,1,0,2,1,3,1,2,4,,,,,,,,,,,", "second game line with three auto-drops and its M2 values")
 	var fields: PackedStringArray = lines[2].split(",")
 	assert_eq(fields[7], "20", "drops is the drops count (auto-drops included)")
 	assert_eq(fields[8], "3", "the auto-drop count is written directly after drops")
@@ -39,7 +39,7 @@ func test_header_and_one_line_per_game() -> bool:
 
 
 func test_columns_match_the_design() -> bool:
-	assert_eq(PlaytestLog.COLUMNS.size(), 22, "twelve M1 columns and ten M2 columns")
+	assert_eq(PlaytestLog.COLUMNS.size(), 33, "twelve M1 columns, ten M2 columns and eleven M3 columns")
 	assert_eq(PlaytestLog.COLUMNS[0], "date_time", "first column")
 	assert_eq(PlaytestLog.COLUMNS[7], "drops", "drops column")
 	assert_eq(PlaytestLog.COLUMNS[8], "auto_drops", "auto_drops is the column after drops")
@@ -47,9 +47,9 @@ func test_columns_match_the_design() -> bool:
 	assert_eq(PlaytestLog.COLUMNS[9], "tilt_seconds", "tilt_seconds follows it")
 	assert_eq(PlaytestLog.COLUMNS[11], "ended", "last M1 column")
 	# m2-design.md section 12 (AC-47): appended after the M1 ones, in order.
-	assert_eq(PlaytestLog.COLUMNS.slice(12), PlaytestLog.M2_COLUMNS, "the M2 columns follow")
+	assert_eq(PlaytestLog.COLUMNS.slice(12, 22), PlaytestLog.M2_COLUMNS, "the M2 columns follow")
 	assert_eq(PlaytestLog.COLUMNS[12], "coins_earned", "first M2 column")
-	assert_eq(PlaytestLog.COLUMNS[21], "arms_cancelled", "last column")
+	assert_eq(PlaytestLog.COLUMNS[21], "arms_cancelled", "last M2 column")
 	return true
 
 
@@ -69,7 +69,7 @@ func test_an_old_shorter_log_is_appended_to_not_rewritten() -> bool:
 	if lines.size() == 3:
 		assert_eq(lines[0], old_header, "the old header is not rewritten")
 		assert_eq(lines[1], old_line, "the old line is not rewritten")
-		assert_eq(lines[2].split(",").size(), 22, "the new line has every column")
+		assert_eq(lines[2].split(",").size(), 33, "the new line has every column")
 	_remove()
 	return true
 

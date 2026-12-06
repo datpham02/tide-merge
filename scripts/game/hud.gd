@@ -2,10 +2,14 @@ class_name Hud
 extends CanvasLayer
 ## Placeholder HUD for SOU-110 (section 10 lists the real screens, built by
 ## `ui-designer` later against the `GameEvents` signals). Shows score, best,
-## the Next preview, a pause button, the tilt buttons in Buttons mode, and
-## minimal Pause and Game Over overlays. Also the desktop keyboard stand-ins.
+## the Next preview, a pause button, and minimal Pause and Game Over
+## overlays. Also the desktop keyboard stand-ins.
 ## This layer keeps processing while the tree is paused so its buttons and
 ## keys work in Pause.
+##
+## No tilt buttons (Board 2026-12-06): Tilt is phone motion only. The two
+## buttons the scene still holds are removed when the layer is ready, and the
+## A/D keys and the tilt-mode key are gone.
 
 ## Pause screen "Export log" (section 10, developer section).
 signal export_log_requested
@@ -13,7 +17,8 @@ signal export_log_requested
 const ACTION_PAUSE: String = "pause"
 const ACTION_RESTART: String = "restart"
 const ACTION_RECALIBRATE: String = "recalibrate"
-const ACTION_TILT_MODE: String = "tilt_mode_toggle"
+## The tilt buttons the scene file still holds; removed in `_ready`.
+const TILT_BUTTON_NODES: Array[String] = ["%TiltLeftButton", "%TiltRightButton"]
 const ACTION_DEBUG_PHYSICS: String = "debug_physics_toggle"
 const ACTION_EXPORT_LOG: String = "export_log"
 const VARIANT_ACTIONS: Dictionary = {
@@ -25,15 +30,13 @@ const VARIANT_ACTIONS: Dictionary = {
 ## Keeps the preview inside the HUD band (`hud_band_height`, 120 px at the
 ## base scale) between the "Next" label and the pause button.
 const PREVIEW_MAX_RADIUS: float = 44.0
-const KEYS_HELP: String = "Mouse: click = drop at the cursor x · Keys: Esc/P pause · R restart · 1-4 variant · M tilt mode · A/D tilt · C recalibrate · F3 physics debug · L export log"
+const KEYS_HELP: String = "Mouse: click = drop at the cursor x · Keys: Esc/P pause · R restart · 1-4 variant · C recalibrate · F3 physics debug · L export log"
 
 @onready var score_label: Label = %ScoreLabel
 @onready var best_label: Label = %BestLabel
 @onready var next_preview: Node2D = %NextPreview
 @onready var info_label: Label = %InfoLabel
 @onready var pause_button: Button = %PauseButton
-@onready var tilt_left_button: Button = %TiltLeftButton
-@onready var tilt_right_button: Button = %TiltRightButton
 @onready var pause_overlay: Control = %PauseOverlay
 @onready var resume_button: Button = %ResumeButton
 @onready var restart_button: Button = %RestartButton
@@ -51,8 +54,6 @@ var _textures: CreatureTextures
 var _layout: PoolLayout
 var _settings: SettingsStore
 var _paused: bool = false
-var _left_held: bool = false
-var _right_held: bool = false
 var _preview: PieceVisual
 
 
@@ -76,28 +77,27 @@ func _ready() -> void:
 	play_again_button.pressed.connect(GameEvents.request_restart)
 	recalibrate_button.pressed.connect(GameEvents.request_recalibrate)
 	export_log_button.pressed.connect(func() -> void: export_log_requested.emit())
-	tilt_left_button.button_down.connect(func() -> void: _left_held = true)
-	tilt_left_button.button_up.connect(func() -> void: _left_held = false)
-	tilt_right_button.button_down.connect(func() -> void: _right_held = true)
-	tilt_right_button.button_up.connect(func() -> void: _right_held = false)
 	pause_overlay.visible = false
 	game_over_overlay.visible = false
-	show_tilt_buttons(false)
+	_remove_tilt_buttons()
 
 
-## -1 left, +1 right, 0 none: the on-screen buttons or the keyboard stand-in.
-func tilt_direction() -> int:
-	var left: bool = _left_held or Input.is_action_pressed("tilt_left")
-	var right: bool = _right_held or Input.is_action_pressed("tilt_right")
-	return int(right) - int(left)
+## The scene's two tilt buttons go away for good (Board 2026-12-06).
+func _remove_tilt_buttons() -> void:
+	for path: String in TILT_BUTTON_NODES:
+		var button: Node = get_node_or_null(path)
+		if button != null:
+			button.get_parent().remove_child(button)
+			button.queue_free()
 
 
-func show_tilt_buttons(shown: bool) -> void:
-	tilt_left_button.visible = shown
-	tilt_right_button.visible = shown
-	if not shown:
-		_left_held = false
-		_right_held = false
+## True while a tilt button is in this layer (never, since the Board's
+## decision of 2026-12-06; for tests).
+func has_tilt_buttons() -> bool:
+	for path: String in TILT_BUTTON_NODES:
+		if get_node_or_null(path) != null:
+			return true
+	return false
 
 
 func show_recalibrate(shown: bool) -> void:
@@ -114,10 +114,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameEvents.request_restart()
 	elif event.is_action_pressed(ACTION_RECALIBRATE):
 		GameEvents.request_recalibrate()
-	elif event.is_action_pressed(ACTION_TILT_MODE):
-		var next_mode: String = SettingsStore.TILT_BUTTONS if _settings.tilt_control == SettingsStore.TILT_MOTION else SettingsStore.TILT_MOTION
-		_settings.set_tilt_control(next_mode)
-		_settings.save()
 	elif event.is_action_pressed(ACTION_DEBUG_PHYSICS):
 		_settings.set_debug_physics(not _settings.debug_physics)
 		_settings.save()
@@ -159,7 +155,7 @@ func _on_game_started(variant: String, tilt_control: String) -> void:
 	pause_overlay.visible = false
 	_paused = false
 	var tilt_text: String = tilt_control if variant == SettingsStore.VARIANT_TILT or variant == SettingsStore.VARIANT_BOTH else "off"
-	info_label.text = "Variant: %s · Tilt control: %s\n%s" % [variant, tilt_text, KEYS_HELP]
+	info_label.text = "Variant: %s · Tilt: %s\n%s" % [variant, tilt_text, KEYS_HELP]
 
 
 func _on_pause_state_changed(paused: bool) -> void:

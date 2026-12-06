@@ -1,10 +1,21 @@
 class_name SettingsStore
 extends RefCounted
 ## Player settings (m1-design.md section 10), saved in `user://settings.cfg`.
-## Sound, music, haptics, tilt control, twist variant and physics debug.
+## Sound, music, haptics, twist variant and physics debug.
 ## Reach the shared instance with `SettingsStore.shared()`; call `save()` after
 ## a change. The `changed` signal fires on every `set_*` call that changed a
 ## value so the running game can react (the variant restarts the game).
+##
+## No tilt control (Board 2026-12-06): Tilt is phone motion only, so the
+## "Tilt control: Motion / Buttons" choice is gone. A `tilt_control` an older
+## file holds is ignored and dropped at the next save. TILT_MOTION and
+## TILT_BUTTONS stay only as the values of `GameEvents.game_started`, which is
+## always TILT_MOTION now.
+##
+## The twist variant (m3-design.md 6.3): only a debug build uses it, and only
+## for the endless game. A release build plays the endless game as variant
+## None whatever the file holds; the saved value is ignored, not deleted
+## (`effective_variant()`).
 ##
 ## Test isolation (SOU-145, like `PlaytestLog` and `ScoreKeeper` in SOU-144):
 ## under the headless test runner the player's real file is never written or
@@ -27,14 +38,15 @@ const VARIANT_TIDE: String = "tide"
 const VARIANT_BOTH: String = "both"
 const VARIANTS: Array[String] = [VARIANT_NONE, VARIANT_TILT, VARIANT_TIDE, VARIANT_BOTH]
 
+## The tilt input named in `GameEvents.game_started`: always TILT_MOTION.
 const TILT_MOTION: String = "motion"
+## No longer used by the game (no tilt buttons); kept for the screens that
+## still compare against it until they drop their tilt buttons.
 const TILT_BUTTONS: String = "buttons"
-const TILT_CONTROLS: Array[String] = [TILT_MOTION, TILT_BUTTONS]
 
 const KEY_SOUND: String = "sound"
 const KEY_MUSIC: String = "music"
 const KEY_HAPTICS: String = "haptics"
-const KEY_TILT_CONTROL: String = "tilt_control"
 const KEY_VARIANT: String = "variant"
 const KEY_DEBUG_PHYSICS: String = "debug_physics"
 
@@ -45,10 +57,13 @@ static var redirected_saves: int = 0
 var sound: bool = true
 var music: bool = true
 var haptics: bool = true
-var tilt_control: String = TILT_MOTION
+## The saved twist variant; what the endless game uses is `effective_variant()`.
 var variant: String = VARIANT_NONE
 var debug_physics: bool = false
 var path: String = SAVE_PATH
+## True in a debug build (the editor, a debug export): the variant applies.
+## Tests set it false to stand for a release build.
+var debug_build: bool = OS.is_debug_build()
 
 
 ## The process-wide instance, loaded from disk on first use (from the
@@ -71,7 +86,6 @@ static func load_from(file_path: String) -> SettingsStore:
 	store.sound = bool(config.get_value(SECTION, KEY_SOUND, store.sound))
 	store.music = bool(config.get_value(SECTION, KEY_MUSIC, store.music))
 	store.haptics = bool(config.get_value(SECTION, KEY_HAPTICS, store.haptics))
-	store.tilt_control = _valid(str(config.get_value(SECTION, KEY_TILT_CONTROL, store.tilt_control)), TILT_CONTROLS, store.tilt_control)
 	store.variant = _valid(str(config.get_value(SECTION, KEY_VARIANT, store.variant)), VARIANTS, store.variant)
 	store.debug_physics = bool(config.get_value(SECTION, KEY_DEBUG_PHYSICS, store.debug_physics))
 	return store
@@ -89,7 +103,6 @@ func save() -> Error:
 	config.set_value(SECTION, KEY_SOUND, sound)
 	config.set_value(SECTION, KEY_MUSIC, music)
 	config.set_value(SECTION, KEY_HAPTICS, haptics)
-	config.set_value(SECTION, KEY_TILT_CONTROL, tilt_control)
 	config.set_value(SECTION, KEY_VARIANT, variant)
 	config.set_value(SECTION, KEY_DEBUG_PHYSICS, debug_physics)
 	var file_path: String = resolved_path()
@@ -119,15 +132,6 @@ func set_haptics(value: bool) -> void:
 		changed.emit(KEY_HAPTICS)
 
 
-func set_tilt_control(value: String) -> void:
-	if not TILT_CONTROLS.has(value):
-		push_error("SettingsStore: unknown tilt control `%s`" % value)
-		return
-	if tilt_control != value:
-		tilt_control = value
-		changed.emit(KEY_TILT_CONTROL)
-
-
 func set_variant(value: String) -> void:
 	if not VARIANTS.has(value):
 		push_error("SettingsStore: unknown variant `%s`" % value)
@@ -143,12 +147,20 @@ func set_debug_physics(value: bool) -> void:
 		changed.emit(KEY_DEBUG_PHYSICS)
 
 
+## The variant the endless game plays (6.3): the saved one in a debug build,
+## always None in a release build.
+func effective_variant() -> String:
+	return variant if debug_build else VARIANT_NONE
+
+
 func tilt_enabled() -> bool:
-	return variant == VARIANT_TILT or variant == VARIANT_BOTH
+	var playing: String = effective_variant()
+	return playing == VARIANT_TILT or playing == VARIANT_BOTH
 
 
 func tide_enabled() -> bool:
-	return variant == VARIANT_TIDE or variant == VARIANT_BOTH
+	var playing: String = effective_variant()
+	return playing == VARIANT_TIDE or playing == VARIANT_BOTH
 
 
 static func _valid(value: String, allowed: Array[String], fallback: String) -> String:
