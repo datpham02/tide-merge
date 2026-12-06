@@ -82,27 +82,22 @@ func _ignores_touch(node: Node) -> bool:
 
 # --- Menu (8.1, AC-48) -----------------------------------------------------------
 
-func test_menu_has_the_coin_pill_and_the_row_in_order_at_the_three_sizes() -> bool:
+func test_menu_has_no_coin_pill_and_the_row_in_order_at_the_three_sizes() -> bool:
 	await _start(1240)
 	await _open_menu()
 	var menu: MainMenuScreen = _ui.menu_screen
-	assert_eq(menu.coin_text(), "1 240", "the pill shows the balance with the thin grouping")
-	assert_true(_ignores_touch(menu.coin_pill()), "the coin pill is display only: it and its children ignore touches")
+	assert_true(menu.find_children("*", "CoinPill", true, false).is_empty(), "the menu has no coin pill (Board decision 2026-12-06)")
+	assert_true(not menu.has_method("coin_pill") and not menu.has_method("coin_text"), "the menu has no coin accessors")
 	for size: Vector2i in SIZES:
 		await _resize(size)
 		var tag: String = "%dx%d" % [size.x, size.y]
 		var screen: Vector2 = Vector2(1080.0, float(size.y))
-		var pill: Rect2 = menu.coin_pill().get_global_rect()
 		var ribbon: Rect2 = (menu.get_node("%Ribbon") as Control).get_global_rect()
 		var best: Rect2 = (menu.get_node("%BestLabel") as Control).get_global_rect()
 		var play: Rect2 = menu.play_button().get_global_rect()
 		var shop: Rect2 = menu.shop_button().get_global_rect()
 		var book: Rect2 = menu.book_button().get_global_rect()
 		var settings: Rect2 = menu.settings_button().get_global_rect()
-		assert_true(pill.size.x <= 300.0 + 0.5 and pill.size.y <= 96.0 + 0.5, "%s: the pill is at most 300 x 96 (%s)" % [tag, pill.size])
-		assert_true(pill.end.x <= screen.x - 32.0 and pill.position.y >= 32.0 - 0.5, "%s: the pill is top right, inside the margins (%s)" % [tag, pill])
-		assert_true(pill.position.x > screen.x * 0.5, "%s: the pill is in the right half" % tag)
-		assert_true(pill.position.y < best.position.y and pill.position.y < play.position.y, "%s: the pill is the first thing from the top" % tag)
 		assert_true(best.position.y < play.position.y and ribbon.position.y < best.position.y, "%s: title, best score, Play from top to bottom" % tag)
 		# The row: one line, Shop, Book, Settings from left to right, below Play.
 		assert_true(shop.end.x <= book.position.x and book.end.x <= settings.position.x, "%s: Shop, Book, Settings from left to right" % tag)
@@ -197,35 +192,28 @@ func test_the_menu_lock_applies_to_the_shop_and_book_buttons() -> bool:
 	return true
 
 
-func test_the_entry_is_still_four_steps_of_0_43_s_and_the_pill_enters_with_the_best_score() -> bool:
+func test_the_entry_is_still_four_steps_of_0_43_s_with_the_best_score_in_step_two() -> bool:
 	assert_true(is_equal_approx(UiMotion.MENU_ENTRY_TOTAL_S, 0.43), "the entry total is 0.43 s")
 	await _start(5)
 	_ui.show_menu(0, false)
 	var menu: MainMenuScreen = _ui.menu_screen
 	await step_physics(1)
 	var best: Control = menu.get_node("Safe/Layout/BestCenter") as Control
-	# Same step: both start together and end together.
-	assert_true(absf(best.modulate.a - menu.coin_pill().modulate.a) < 0.001, "the pill and the best score share one fade")
+	assert_true(best.modulate.a < 1.0, "the best score is still entering on the first frame")
 	await _open_menu()
-	assert_true(absf(menu.coin_pill().modulate.a - 1.0) < 0.001, "the pill ends fully shown")
+	assert_true(absf(best.modulate.a - 1.0) < 0.001, "the best score ends fully shown")
 	await _stop_after_menu()
 	return true
 
 
-func test_the_pill_counts_up_on_the_return_to_the_menu_and_is_still_after_launch() -> bool:
+func test_the_menu_shows_no_coin_balance_on_launch_or_on_the_return_from_a_game() -> bool:
 	await _start(100)
 	await _open_menu()
-	assert_eq(_ui.menu_screen.coin_text(), "100", "launch shows the balance")
+	assert_true(_ui.menu_screen.find_children("*", "CoinPill", true, false).is_empty(), "launch: no coin pill on the menu")
 	_economy.grant_coins(50)
 	_ui.show_menu(0, true)
-	for _frame: int in range(60):
-		if _ui.menu_screen.coin_pill().is_counting():
-			break
-		await step_physics(1)
-	assert_true(_ui.menu_screen.coin_pill().is_counting(), "on a return from a game the pill counts to the new balance")
-	assert_eq(_ui.menu_screen.coin_pill().balance_value(), 150, "to 150")
 	await step_physics(50)
-	assert_eq(_ui.menu_screen.coin_text(), "150", "and shows it in 0.6 s")
+	assert_true(_ui.menu_screen.find_children("*", "CoinPill", true, false).is_empty(), "the return from a game: still no coin pill")
 	await _stop_after_menu()
 	return true
 
@@ -377,7 +365,7 @@ func test_prices_follow_the_data_file() -> bool:
 	return true
 
 
-func test_shop_back_and_close_return_to_the_menu_and_the_menu_pill_follows() -> bool:
+func test_shop_back_and_close_return_to_the_menu() -> bool:
 	await _start(100)
 	await _open_menu()
 	_tap_button(_ui.menu_screen.shop_button())
@@ -386,7 +374,7 @@ func test_shop_back_and_close_return_to_the_menu_and_the_menu_pill_follows() -> 
 	_tap_button(_ui.shop_screen.card_for("pop").buy_button())
 	_tap_button(_ui.shop_screen.back_button())
 	assert_true(not _ui.shop_open() and _ui.menu_open(), "Back returns to the menu")
-	assert_eq(_ui.menu_screen.coin_text(), "10", "the menu's pill shows what was bought")
+	assert_eq(_economy.coins(), 10, "the purchase is kept, and the menu shows no balance")
 	assert_true(_ui.menu_accepts_input(), "the menu answers at once")
 	_ui.open_shop_from_menu()
 	_tap_button(_ui.shop_screen.close_button())
