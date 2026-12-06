@@ -24,6 +24,10 @@ const CUE_UI_TAP: String = AudioDirector.CUE_UI_TAP
 const CUE_COIN: String = AudioDirector.CUE_COIN
 const CUE_WAVE_SWEEP: String = AudioDirector.CUE_WAVE_SWEEP
 const CUE_BOOK_UNLOCK: String = AudioDirector.CUE_BOOK_UNLOCK
+## M3 Ocean Current (docs/audio/m3-audio-spec.md 3.1, 3.2): the arrow appears;
+## a gust starts.
+const CUE_CURRENT_WARN: String = AudioDirector.CUE_CURRENT_WARN
+const CUE_CURRENT_GUST: String = AudioDirector.CUE_CURRENT_GUST
 
 ## Merge pitch (spec section 4): semitones from the reference note of the
 ## `merge` file for the size created, index = size - 1. One step of the C
@@ -38,6 +42,7 @@ var last_cue: String = ""
 var last_pitch: float = 1.0
 var _settings: SettingsStore
 var _counts: Dictionary = {}
+var _stops: Dictionary = {}
 var _director: AudioDirector
 
 
@@ -75,6 +80,18 @@ func stop_game_effects() -> void:
 		_director.stop_game_effects()
 
 
+## Stops `cue` now with the 30 ms fade (the `current_gust` stop rules).
+func stop(cue: String) -> void:
+	_stops[cue] = int(_stops.get(cue, 0)) + 1
+	if _director != null and is_instance_valid(_director):
+		_director.stop_cue(cue)
+
+
+## How often `stop(cue)` was called since the last `reset_counts()` (tests).
+func stop_count(cue: String) -> int:
+	return int(_stops.get(cue, 0))
+
+
 ## True while a voice of `cue` still sounds (playing or fading out). The game
 ## holds the book unlock toast and its `book_unlock` while `whale_chord`
 ## sounds (m2-audio-spec 3.3). False without a director.
@@ -91,6 +108,7 @@ func count(cue: String) -> int:
 
 func reset_counts() -> void:
 	_counts.clear()
+	_stops.clear()
 	last_cue = ""
 
 
