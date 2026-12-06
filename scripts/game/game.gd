@@ -72,6 +72,7 @@ const MOUSE_POINTER: int = -1
 const WAVE_BAND_FRACTION: float = 0.3
 const WAVE_FADE_S: float = 0.15
 const WAVE_SWEEP_VIEW_SCENE: PackedScene = preload("res://scenes/game/wave_sweep_view.tscn")
+const CURRENT_VIEW_SCENE: PackedScene = preload("res://scenes/game/current_view.tscn")
 ## The Buoy hop's arc (m2-design.md 9.1, cosmetic): the lifted piece's picture
 ## flies to the Next porthole, at the top right of the screen (fractions of the
 ## viewport width and of the HUD band height), over a curve that rises
@@ -213,6 +214,8 @@ var events: EventScheduler
 var current: CurrentField
 ## Some pool piece may still hold a current push (cleared once at gust end).
 var _current_pushing: bool = false
+## The arrow band and the stream on screen (7.4, 8.1), driven by `current`.
+var current_view: CurrentView = null
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -242,6 +245,7 @@ func _ready() -> void:
 	current.current_gust_started.connect(current_gust_started.emit)
 	current.current_gust_ended.connect(current_gust_ended.emit)
 	current.current_cancelled.connect(current_cancelled.emit)
+	_add_current_view()
 	wave = WaveMeter.shared()
 	wave.wave_requested.connect(request_wave)
 	power_ups = PowerUps.shared()
@@ -312,6 +316,8 @@ func _build_layout(viewport_size: Vector2) -> void:
 	_limit_line.setup(layout, balance)
 	_timer_ring.setup(drop_timer, balance, layout)
 	_effects.setup(balance, layout)
+	if current_view != null:
+		current_view.setup(layout, balance)
 	for child: Node in _pool_body.get_children():
 		child.queue_free()
 	var width: float = layout.right_x - layout.left_x
@@ -532,6 +538,7 @@ func _reset_game(variant: String) -> void:
 	# A gust of the previous attempt is cut; the level's grid starts again.
 	_cancel_events()
 	current.reset()
+	current_view.clear()
 	events.clear()
 	current.schedule_on(events)
 	merges = 0
@@ -656,6 +663,7 @@ func _enter_menu() -> void:
 	_pool_view.set_tilt(0.0)
 	_world.position = Vector2.ZERO
 	_hud.show_tilt_buttons(false)
+	current_view.clear()
 	_world.visible = false
 	if was_paused:
 		GameEvents.pause_state_changed.emit(false)
@@ -689,6 +697,10 @@ func _set_paused(paused: bool) -> void:
 	if get_tree().paused == paused:
 		return
 	get_tree().paused = paused
+	# A sounding gust stops at once and is not resumed (m3-audio-spec 3.2);
+	# the arrow and the gust freeze with the tree.
+	if paused and current.enabled:
+		sound.stop(SoundStub.CUE_CURRENT_GUST)
 	# Pause cancels an arm (3.5); the tray does nothing under the overlay.
 	_sync_power_ups(PowerUps.CancelReason.PAUSE)
 	if not paused and _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
@@ -1786,12 +1798,46 @@ func _apply_current_push() -> void:
 	_current_pushing = pushing
 
 
+## The Current on screen and its sound (7.4, 8.1, m3-audio-spec 3.1 and 3.2):
+## the view sits in the world just above the water (its streaks under the
+## pieces, its band above them; the UI layer and the power-up fan are drawn
+## over it) and follows the field's signals; `current_warn` plays when the
+## arrow appears, `current_gust` and its haptic when the gust starts.
+func _add_current_view() -> void:
+	current_view = CURRENT_VIEW_SCENE.instantiate() as CurrentView
+	current_view.name = "CurrentView"
+	_world.add_child(current_view)
+	_world.move_child(current_view, _pool_view.get_index() + 1)
+	current_view.reduce_motion = CurrentView.system_reduce_motion()
+	current.current_warning.connect(_on_current_warning)
+	current.current_gust_started.connect(_on_current_gust_started)
+	current.current_gust_ended.connect(current_view.end_gust)
+	current.current_cancelled.connect(current_view.cancel)
+
+
+func _on_current_warning(direction: int, strength: int, seconds: float) -> void:
+	current_view.show_warning(direction, strength, seconds)
+	sound.play(SoundStub.CUE_CURRENT_WARN)
+
+
+func _on_current_gust_started(direction: int, strength: int) -> void:
+	current_view.show_gust(direction, strength)
+	sound.play(SoundStub.CUE_CURRENT_GUST)
+	_haptic(balance.get_int("haptic_gust_ms"))
+
+
 ## Cuts a pending arrow or an active gust (`current_cancelled`) and frees the
-## scheduler; the schedule goes on after, on the level clock (5.4).
+## scheduler; the schedule goes on after, on the level clock (5.4). Every
+## caller is a stop rule of `current_gust` (the whale, the goal, a fail,
+## Restart, leaving the level), and the whale also cuts a sounding
+## `current_warn` (m3-audio-spec 3.2 and 6), so both stop here at once.
 func _cancel_events() -> void:
 	if current == null:
 		return
-	current.cancel()
+	var was_on: bool = current.cancel()
+	if was_on or current.enabled:
+		sound.stop(SoundStub.CUE_CURRENT_GUST)
+		sound.stop(SoundStub.CUE_CURRENT_WARN)
 	events.cancel_active(level_time)
 	for piece: Piece in _pool_pieces():
 		piece.set_current_push(0.0)

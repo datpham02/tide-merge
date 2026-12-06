@@ -1,0 +1,331 @@
+class_name CurrentView
+extends Control
+## The Ocean Current on screen (m3-design.md 4.2, 7.4, 8.1; SOU-163 round 2).
+## Purely cosmetic: it follows the `CurrentField` signals and never decides
+## anything. Two layers:
+##
+## - The **arrow band** (`%Band`): a translucent band across the pool width,
+##   y 380 to 550 at 1080 x 1920 (scaled with the pool layout), with 1, 2 or 3
+##   chevrons from `assets/levels/current_chevron.svg` (the strength), flipped
+##   for a push to the left. It fades in and pulses at
+##   `current_arrow_pulse_hz` during the 2.0 s warning, is solid during the
+##   gust, and fades out over FADE_S when the gust ends or is cancelled. It
+##   sits above the pieces in the world, so the UI layer (the power-up fan)
+##   is drawn over it.
+## - The **streaks** (`%Streaks`): during the gust, light elongated bubbles
+##   from `assets/levels/current_streak.svg` drift the push direction across
+##   the water at 40 pool units/s (8.1), at most `current_streak_max` alive,
+##   under the pieces.
+##
+## Reduce Motion: no streaks and no pulse; the arrow keeps a plain fade.
+## Nothing here catches a touch (every Control ignores the mouse).
+## Time runs in `_process`, so Pause (a paused tree) freezes it with the game.
+
+enum Phase { HIDDEN, WARNING, GUST, FADING }
+
+const CHEVRON_TEXTURE: Texture2D = preload("res://assets/levels/current_chevron.svg")
+const STREAK_TEXTURE: Texture2D = preload("res://assets/levels/current_streak.svg")
+
+## The band in the base 1080 x 1920 layout (7.4); scaled with the pool.
+const BASE_VIEWPORT: Vector2 = Vector2(1080.0, 1920.0)
+const BAND_TOP_PX: float = 380.0
+const BAND_BOTTOM_PX: float = 550.0
+## One chevron is 128 px at the base layout; the next one sits 96 px further
+## (the art handoff in the SVG: they nest without touching).
+const CHEVRON_PX: float = 128.0
+const CHEVRON_STEP_PX: float = 96.0
+## A faint wash behind the chevrons, so the band reads as one strip.
+const BAND_TINT: Color = Color(1.0, 1.0, 1.0, 0.12)
+## Fade in at the warning's start and fade out at the end (7.4: 0.3 s).
+const FADE_S: float = 0.3
+## The pulse swings the arrow's alpha between this and 1.
+const PULSE_LOW: float = 0.45
+## Streaks: lifetime, length at the base layout (the SVG handoff: 48-96 px),
+## height = length / 3, peak alpha, and the water they cross (fractions of
+## the tank height from the wall top).
+const STREAK_LIFE_S: float = 1.0
+const STREAK_MIN_PX: float = 48.0
+const STREAK_MAX_PX: float = 96.0
+const STREAK_ALPHA: float = 0.75
+const STREAK_TOP: float = 0.12
+const STREAK_BOTTOM: float = 0.96
+## Streak speed in pool units per second (8.1: 40 units/s).
+const STREAK_SPEED_UNITS: float = 40.0
+
+var reduce_motion: bool = false:
+	set(value):
+		reduce_motion = value
+		if value:
+			_streaks.clear()
+			if _streak_layer != null:
+				_streak_layer.queue_redraw()
+
+var _phase: Phase = Phase.HIDDEN
+var _direction: int = 1
+var _strength: int = 0
+## Seconds in the current phase (warning: since the arrow appeared; fading:
+## since the fade began).
+var _time: float = 0.0
+var _alpha: float = 0.0
+var _fade_from: float = 0.0
+var _pulse_hz: float = 2.0
+var _streak_max: int = 30
+var _scale: float = 1.0
+var _pixels_per_unit: float = 1.0
+var _spawn_wait: float = 0.0
+## Live streaks: {"position": Vector2 (local), "age": float, "length": float}.
+var _streaks: Array[Dictionary] = []
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+@onready var _band: Control = %Band
+@onready var _streak_layer: Control = %Streaks
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_streak_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_streak_layer.clip_contents = true
+	_band.draw.connect(_draw_band)
+	_streak_layer.draw.connect(_draw_streaks)
+	_rng.seed = 0x5EA
+	_apply_phase_visibility()
+
+
+## Fits the view to the pool of `layout`: the control covers the tank (the
+## inner walls, from the wall top to the floor), the band sits at y 380 to 550
+## of the base layout scaled with the pool. Reads the pulse and streak tunables.
+func setup(layout: PoolLayout, balance: Balance) -> void:
+	_pulse_hz = balance.get_float("current_arrow_pulse_hz")
+	_streak_max = balance.get_int("current_streak_max")
+	var base: PoolLayout = PoolLayout.new(balance, BASE_VIEWPORT)
+	_scale = layout.pixels_per_unit / base.pixels_per_unit
+	_pixels_per_unit = layout.pixels_per_unit
+	position = Vector2(layout.left_x, layout.wall_top_y)
+	size = Vector2(layout.right_x - layout.left_x, layout.floor_y - layout.wall_top_y)
+	var band_top: float = layout.wall_top_y + (BAND_TOP_PX - base.wall_top_y) * _scale
+	var band_bottom: float = layout.wall_top_y + (BAND_BOTTOM_PX - base.wall_top_y) * _scale
+	_band.position = Vector2(0.0, band_top - layout.wall_top_y)
+	_band.size = Vector2(size.x, band_bottom - band_top)
+	_streak_layer.position = Vector2.ZERO
+	_streak_layer.size = size
+	_band.queue_redraw()
+	_streak_layer.queue_redraw()
+
+
+## The OS asks for less animation (Android "Remove animations"); false where
+## the display server cannot tell.
+static func system_reduce_motion() -> bool:
+	if DisplayServer.has_method("accessibility_should_reduce_animation"):
+		return bool(DisplayServer.call("accessibility_should_reduce_animation"))
+	return false
+
+
+# --- Signals from the CurrentField ---------------------------------------------
+
+## The arrow appears (`current_warning`): `direction` +1 right, -1 left.
+func show_warning(direction: int, strength: int, _seconds: float = 0.0) -> void:
+	_direction = 1 if direction >= 0 else -1
+	_strength = clampi(strength, 1, 3)
+	_phase = Phase.WARNING
+	_time = 0.0
+	_update_alpha()
+	_apply_phase_visibility()
+
+
+## The gust starts (`current_gust_started`): the arrow is solid.
+func show_gust(direction: int, strength: int) -> void:
+	_direction = 1 if direction >= 0 else -1
+	_strength = clampi(strength, 1, 3)
+	_phase = Phase.GUST
+	_time = 0.0
+	_spawn_wait = 0.0
+	_update_alpha()
+	_apply_phase_visibility()
+
+
+## The gust ended by itself: the arrow fades out over FADE_S; the streaks
+## already drifting finish their short life.
+func end_gust() -> void:
+	_start_fade()
+
+
+## Cut (the whale celebration, the goal, a fail, Restart, leaving the
+## level): the arrow fades out over FADE_S and the streaks go at once.
+func cancel() -> void:
+	_streaks.clear()
+	_streak_layer.queue_redraw()
+	_start_fade()
+
+
+## Nothing shown, at once (a new attempt, the menu).
+func clear() -> void:
+	_phase = Phase.HIDDEN
+	_time = 0.0
+	_alpha = 0.0
+	_streaks.clear()
+	_apply_phase_visibility()
+	_streak_layer.queue_redraw()
+
+
+func _start_fade() -> void:
+	if _phase == Phase.HIDDEN or _phase == Phase.FADING:
+		return
+	_fade_from = _alpha
+	_phase = Phase.FADING
+	_time = 0.0
+	_update_alpha()
+
+
+# --- Time --------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+## Advances the view by `delta` seconds (`_process`; tests call it directly).
+func advance(delta: float) -> void:
+	if _phase == Phase.HIDDEN and _streaks.is_empty():
+		return
+	_time += delta
+	if _phase == Phase.FADING and _time >= FADE_S:
+		_phase = Phase.HIDDEN
+		_time = 0.0
+	_update_alpha()
+	_step_streaks(delta)
+	_apply_phase_visibility()
+
+
+func _update_alpha() -> void:
+	match _phase:
+		Phase.WARNING:
+			var fade_in: float = clampf(_time / FADE_S, 0.0, 1.0)
+			_alpha = fade_in if reduce_motion else fade_in * pulse_at(_time)
+		Phase.GUST:
+			_alpha = 1.0
+		Phase.FADING:
+			_alpha = _fade_from * clampf(1.0 - _time / FADE_S, 0.0, 1.0)
+		_:
+			_alpha = 0.0
+	_band.queue_redraw()
+
+
+## The pulse factor `t` seconds into the warning: 1 at the start, down to
+## PULSE_LOW and back `current_arrow_pulse_hz` times a second.
+func pulse_at(t: float) -> float:
+	return lerpf(PULSE_LOW, 1.0, 0.5 + 0.5 * cos(TAU * _pulse_hz * t))
+
+
+func _apply_phase_visibility() -> void:
+	_band.visible = _phase != Phase.HIDDEN
+	visible = _phase != Phase.HIDDEN or not _streaks.is_empty()
+
+
+func _step_streaks(delta: float) -> void:
+	var alive: Array[Dictionary] = []
+	var speed: float = STREAK_SPEED_UNITS * _pixels_per_unit * float(_direction)
+	for streak: Dictionary in _streaks:
+		streak["age"] = float(streak["age"]) + delta
+		if float(streak["age"]) >= STREAK_LIFE_S:
+			continue
+		streak["position"] = (streak["position"] as Vector2) + Vector2(speed * delta, 0.0)
+		alive.append(streak)
+	_streaks = alive
+	if _phase == Phase.GUST and not reduce_motion and _streak_max > 0:
+		# A steady stream that keeps `current_streak_max` alive at most.
+		var every: float = STREAK_LIFE_S / float(_streak_max)
+		_spawn_wait -= delta
+		while _spawn_wait <= 0.0:
+			_spawn_wait += every
+			if _streaks.size() < _streak_max:
+				_streaks.append(_new_streak())
+	_streak_layer.queue_redraw()
+
+
+func _new_streak() -> Dictionary:
+	var length: float = _rng.randf_range(STREAK_MIN_PX, STREAK_MAX_PX) * _scale
+	var y: float = _rng.randf_range(STREAK_TOP, STREAK_BOTTOM) * size.y
+	return {"position": Vector2(_rng.randf_range(0.0, size.x), y), "age": 0.0, "length": length}
+
+
+# --- Drawing -----------------------------------------------------------------
+
+func _draw_band() -> void:
+	if _alpha <= 0.0:
+		return
+	var band: Vector2 = _band.size
+	_band.draw_rect(Rect2(Vector2.ZERO, band), Color(BAND_TINT, BAND_TINT.a * _alpha))
+	var modulate_colour: Color = Color(1.0, 1.0, 1.0, _alpha)
+	var centre: Vector2 = band * 0.5
+	# Mirror the whole group about the band's centre for a push to the left.
+	_band.draw_set_transform(centre, 0.0, Vector2(float(_direction), 1.0))
+	for rect: Rect2 in chevron_rects_local():
+		_band.draw_texture_rect(CHEVRON_TEXTURE, rect, false, modulate_colour)
+	_band.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_streaks() -> void:
+	for streak: Dictionary in _streaks:
+		var life: float = float(streak["age"]) / STREAK_LIFE_S
+		var alpha: float = STREAK_ALPHA * sin(PI * clampf(life, 0.0, 1.0))
+		var length: float = float(streak["length"])
+		var rect: Rect2 = Rect2(Vector2(-length * 0.5, -length / 6.0), Vector2(length, length / 3.0))
+		_streak_layer.draw_set_transform(streak["position"] as Vector2, 0.0, Vector2(float(_direction), 1.0))
+		_streak_layer.draw_texture_rect(STREAK_TEXTURE, rect, false, Color(1.0, 1.0, 1.0, alpha))
+	_streak_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The chevrons' rects around the band's centre, before the left flip: the
+## strength's 1 to 3 chevrons, each CHEVRON_PX tall, CHEVRON_STEP_PX apart.
+func chevron_rects_local() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	var side: float = minf(CHEVRON_PX * _scale, _band.size.y)
+	var step: float = CHEVRON_STEP_PX * _scale
+	var count: int = chevron_count()
+	var first: float = -step * float(count - 1) * 0.5
+	for index: int in count:
+		var centre_x: float = first + step * float(index)
+		rects.append(Rect2(Vector2(centre_x - side * 0.5, -side * 0.5), Vector2(side, side)))
+	return rects
+
+
+# --- Queries (tests, QA) -----------------------------------------------------
+
+func phase() -> Phase:
+	return _phase
+
+
+## Chevrons drawn now (0 while hidden).
+func chevron_count() -> int:
+	return _strength if _phase != Phase.HIDDEN else 0
+
+
+## +1 the chevrons point right, -1 left.
+func arrow_direction() -> int:
+	return _direction
+
+
+## The arrow's opacity now, 0 to 1 (on top of the art's own 80 %).
+func arrow_alpha() -> float:
+	return _alpha if _phase != Phase.HIDDEN else 0.0
+
+
+func is_arrow_visible() -> bool:
+	return _band.visible and arrow_alpha() > 0.0
+
+
+## The band's rect in the world (the game's) coordinates.
+func band_rect() -> Rect2:
+	return Rect2(position + _band.position, _band.size)
+
+
+func streak_count() -> int:
+	return _streaks.size()
+
+
+## The live streaks' positions in this control's coordinates.
+func streak_positions() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	for streak: Dictionary in _streaks:
+		result.append(streak["position"] as Vector2)
+	return result
