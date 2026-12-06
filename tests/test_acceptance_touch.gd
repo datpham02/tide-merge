@@ -209,16 +209,8 @@ func test_controls_and_the_hud_band_drop_nothing_by_real_touch() -> bool:
 	assert_true(not tree().paused, "a real tap on Resume resumes")
 	assert_eq(game.drops, 0, "the Resume tap dropped nothing")
 	assert_eq(game._held, piece, "still waiting")
-	# A tilt button (Buttons mode): held it tilts, and it drops nothing, also on release.
-	var right: Button = ui.hud.get_node("%TiltRightButton") as Button
-	assert_true(ui.hud.tilt_buttons_visible(), "the Tilt variant in Buttons mode shows the two tilt buttons")
-	await _touch(viewport, _centre(right), true)
-	assert_true(Input.is_action_pressed("tilt_right"), "holding the right button presses tilt_right")
-	assert_eq(game.drops, 0, "touching a tilt button drops nothing")
-	assert_eq(game.counted_fingers(), 0, "a finger that began on a tilt button is not counted")
-	await _touch(viewport, _centre(right), false)
-	assert_true(not Input.is_action_pressed("tilt_right"), "releasing it stops the tilt")
-	assert_eq(game.drops, 0, "lifting from the tilt button dropped nothing")
+	# Board 2026-12-06: Tilt is motion only, so the Tilt variant shows no tilt button.
+	assert_true(not ui.hud.tilt_buttons_visible(), "the Tilt variant shows no tilt button")
 	# The HUD band above the pool: a tap there drops nothing.
 	await _tap(viewport, Vector2(layout.centre_x, layout.playfield_top_y - 8.0))
 	assert_eq(game.drops, 0, "a tap in the HUD band dropped nothing")
@@ -237,9 +229,9 @@ func test_controls_and_the_hud_band_drop_nothing_by_real_touch() -> bool:
 	return true
 
 
-# --- Item 18: one finger, and two thumbs in Buttons mode ---------------------
+# --- Item 18: one finger (no tilt buttons since 2026-12-06) -------------------
 
-func test_one_finger_rule_and_two_thumbs_by_real_touch() -> bool:
+func test_one_finger_rule_by_real_touch() -> bool:
 	var main: Node = await _boot_game(SettingsStore.VARIANT_TILT)
 	var game: Node2D = _game(main)
 	var ui: UiRoot = _ui(main)
@@ -263,33 +255,8 @@ func test_one_finger_rule_and_two_thumbs_by_real_touch() -> bool:
 	await _touch(viewport, b, true, 0)
 	assert_eq(game.drops, 2, "after both lifted the next touch drops")
 	await _touch(viewport, b, false, 0)
-	# Two thumbs: hold the right tilt button (finger 0), tap elsewhere with finger 1.
-	await _wait_until(func() -> bool: return game._held != null)
-	var right: Button = ui.hud.get_node("%TiltRightButton") as Button
-	var left: Button = ui.hud.get_node("%TiltLeftButton") as Button
-	await _touch(viewport, _centre(right), true, 0)
-	assert_true(Input.is_action_pressed("tilt_right"), "the right tilt button is held")
-	var piece: Piece = game._held
-	var drops_before: int = game.drops
-	await _touch(viewport, a, true, 1)
-	assert_eq(game.drops, drops_before + 1, "a tap with a tilt button held drops one piece")
-	assert_true(absf(piece.position.x - (game.layout.left_x + game.layout.px(30.0))) < game.layout.px(1.0), "at the tapped x")
-	assert_true(Input.is_action_pressed("tilt_right"), "the tilt keeps applying")
-	# A third finger while a counted finger is down is ignored.
-	await _touch(viewport, b, true, 2)
-	assert_eq(game.drops, drops_before + 1, "a third finger drops nothing")
-	# A second tilt button is a control touch: it drops nothing.
-	await _touch(viewport, _centre(left), true, 3)
-	assert_eq(game.drops, drops_before + 1, "touching the other tilt button drops nothing")
-	for index: int in [3, 2, 1]:
-		await _touch(viewport, a, false, index)
-	# A finger that began on a tilt button and slides into the play area drops nothing.
-	await _wait_until(func() -> bool: return game._held != null)
-	await _drag(viewport, _centre(right), b, 0)
-	assert_eq(game.drops, drops_before + 1, "a finger sliding off the tilt button into the play area drops nothing")
-	assert_eq(game.counted_fingers(), 0, "and stays a tilt finger (not counted)")
-	await _touch(viewport, b, false, 0)
-	assert_true(not Input.is_action_pressed("tilt_right"), "lifting ends the tilt")
+	# Board 2026-12-06: no tilt buttons, so there is no tilt finger and no two-thumb case.
+	assert_true(not ui.hud.tilt_buttons_visible(), "no tilt button in the Tilt variant")
 	await _shut_down(main)
 	return true
 
