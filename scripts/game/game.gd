@@ -18,13 +18,15 @@ enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER }
 const WALL_THICKNESS: float = 200.0
 ## Pointer id of the desktop mouse in the finger count (touches use their index).
 const MOUSE_POINTER: int = -1
-## The Wave sweep's look (section 9, M2): a band of water this many pool units
-## wide trails the wave front, with a bright foam line at the front; it fades
-## out over WAVE_FADE_S once the front reaches the right wall. Cosmetic only.
-const WAVE_BAND_UNITS: float = 30.0
-const WAVE_FOAM_UNITS: float = 1.2
-const WAVE_FOAM_COLOUR: Color = Color(1, 1, 1, 0.75)
+## The Wave sweep's look (section 9, M2; SOU-149): a block of water inside the
+## tank (`WaveSweepView`). Its front is the wave front; its trailing edge stays
+## on the left wall until the block is WAVE_BAND_FRACTION of the pool's inner
+## width wide (the first 30 % of the sweep), then trails the front at that
+## width, so the block reaches the right wall as the sweep ends. It fades out
+## over WAVE_FADE_S there. Cosmetic only.
+const WAVE_BAND_FRACTION: float = 0.3
 const WAVE_FADE_S: float = 0.15
+const WAVE_SWEEP_VIEW_SCENE: PackedScene = preload("res://scenes/game/wave_sweep_view.tscn")
 ## The Buoy hop's arc (m2-design.md 9.1, cosmetic): the lifted piece's picture
 ## flies to the Next porthole, at the top right of the screen (fractions of the
 ## viewport width and of the HUD band height), over a curve that rises
@@ -111,7 +113,7 @@ var _sweeping: bool = false
 ## The running sweep is a bought Wave now: it leaves the meter alone (3.2).
 var _sweep_bought: bool = false
 var _sweep_time: float = 0.0
-var _sweep_view: ColorRect = null
+var _sweep_view: WaveSweepView = null
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -1167,13 +1169,7 @@ func _begin_sweep(bought: bool) -> void:
 	_drop_queued = false
 	wave_sweeps += 1
 	wave_pop_xs.clear()
-	_sweep_view = ColorRect.new()
-	_sweep_view.color = Effects.WAVE_COLOUR
-	_sweep_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var foam: ColorRect = ColorRect.new()
-	foam.color = WAVE_FOAM_COLOUR
-	foam.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sweep_view.add_child(foam)
+	_sweep_view = WAVE_SWEEP_VIEW_SCENE.instantiate() as WaveSweepView
 	_effects.add_child(_sweep_view)
 	_place_sweep_view()
 	_sweep_view.reset_physics_interpolation()
@@ -1227,18 +1223,27 @@ func _wave_pop(piece: Piece) -> void:
 	score.add(points)
 
 
-## The water band trailing the front, from the left wall, over the pool walls.
+## The water block's trailing x: on the left wall while the block expands,
+## then WAVE_BAND_FRACTION of the inner width behind the front. The front
+## moves at one speed for the whole sweep, so the expansion takes the first
+## 30 % of `wave_sweep_s` (0.24 s of 0.8 s) and the translation the rest.
+func _sweep_trail_x() -> float:
+	var band: float = (layout.right_x - layout.left_x) * WAVE_BAND_FRACTION
+	return maxf(layout.left_x, _sweep_front_x() - band)
+
+
+## The Tilt twist's surface tilt as `PoolView` draws it, for the block's top.
+func _sweep_surface_tilt() -> float:
+	return tilt.value if _tilt_enabled and tilt != null else 0.0
+
+
+## The water block from its trailing x to the wave front (the same x the
+## sweep removes pieces at), inside the tank's water.
 func _place_sweep_view() -> void:
 	if _sweep_view == null or not is_instance_valid(_sweep_view):
 		return
-	var front: float = _sweep_front_x()
-	var left: float = maxf(layout.left_x, front - layout.px(WAVE_BAND_UNITS))
-	_sweep_view.position = Vector2(left, layout.wall_top_y)
-	_sweep_view.size = Vector2(maxf(front - left, 0.0), layout.floor_y - layout.wall_top_y)
-	var foam: ColorRect = _sweep_view.get_child(0) as ColorRect
-	var foam_width: float = minf(layout.px(WAVE_FOAM_UNITS), _sweep_view.size.x)
-	foam.position = Vector2(_sweep_view.size.x - foam_width, 0.0)
-	foam.size = Vector2(foam_width, _sweep_view.size.y)
+	_sweep_view.setup(layout, balance.get_float("tilt_visual_max_deg"), _sweep_surface_tilt)
+	_sweep_view.set_band(_sweep_trail_x(), _sweep_front_x())
 
 
 ## Ends a sweep (finished, or cut short by a blue whale, the loss, Restart or
@@ -1252,7 +1257,7 @@ func _end_sweep() -> void:
 		wave.finish_wave()
 	_sweep_bought = false
 	power_ups.set_sweeping(false)
-	var view: ColorRect = _sweep_view
+	var view: WaveSweepView = _sweep_view
 	_sweep_view = null
 	if view != null and is_instance_valid(view) and not view.is_queued_for_deletion():
 		var tween: Tween = view.create_tween()
