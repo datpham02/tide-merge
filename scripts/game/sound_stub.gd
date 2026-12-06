@@ -75,6 +75,15 @@ func stop_game_effects() -> void:
 		_director.stop_game_effects()
 
 
+## True while a voice of `cue` still sounds (playing or fading out). The game
+## holds the book unlock toast and its `book_unlock` while `whale_chord`
+## sounds (m2-audio-spec 3.3). False without a director.
+func is_sounding(cue: String) -> bool:
+	if _director == null or not is_instance_valid(_director):
+		return false
+	return _director.sounding_voice_count(cue) > 0
+
+
 ## How often `cue` played since the last `reset_counts()` (for tests).
 func count(cue: String) -> int:
 	return int(_counts.get(cue, 0))
