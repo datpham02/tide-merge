@@ -30,8 +30,8 @@ signal menu_book_pressed
 signal menu_levels_pressed
 ## A node of the map was chosen (an open or cleared level): the start card opens.
 signal level_chosen(level_id: String)
-## Start on the start card. Starting the level is wired in M3-10; until then nothing
-## listens.
+## Start on the start card. The flow owner (`main.gd`, M3-10) starts the level
+## (`start_level`): the map and the card close when the level's game starts.
 signal level_start_pressed(level_id: String)
 ## Pause in level mode: Levels (abandon the attempt and go to the map, m3-design.md 7.8).
 ## The owner logs `quit`, pays nothing and calls `open_levels`.
