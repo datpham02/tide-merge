@@ -208,6 +208,8 @@ func test_the_sweep_removes_exactly_plankton_and_shrimp_left_to_right_for_2_each
 		if int(entry.x) <= 2:
 			clears += 1
 	assert_eq(_pool_sizes(game), [1, 1, 2, 2, 3, 5], "the row is laid")
+	await _wait_until(func() -> bool: return game._held != null)
+	assert_eq(game._held.size, 1, "the waiting piece is the opening plankton")
 	game.wave.request_wave()
 	assert_true(not game.is_sweeping(), "a tap with a meter that is not full does nothing")
 	_fill(game.wave)
@@ -221,29 +223,57 @@ func test_the_sweep_removes_exactly_plankton_and_shrimp_left_to_right_for_2_each
 	await step_physics(_ticks(SWEEP_S * 0.5))
 	var popped_halfway: int = game.wave_pop_xs.size()
 	assert_true(popped_halfway >= 2 and popped_halfway < clears, "halfway the left plankton and shrimp are gone, not the right ones (%d)" % popped_halfway)
-	# A tap during the sweep drops nothing.
-	game.pointer_pressed(Vector2(game.layout.centre_x, game.layout.drop_y))
+	# A tap during the sweep drops the waiting plankton (6.2, AC-43: no input
+	# lock). It drops ahead of the front, between the puffer (60) and the right
+	# shrimp (80), so the front passes it while it falls and removes it too.
+	assert_true(game._held != null, "a piece still waits")
+	game.pointer_pressed(Vector2(game.layout.units_to_x(70.0), game.layout.drop_y))
 	game.pointer_released()
-	assert_eq(game.drops, drops, "drops are locked during the sweep")
+	assert_eq(game.drops, drops + 1, "a tap during the sweep drops")
 	await step_physics(_ticks(SWEEP_S * 0.5) + 4)
 	assert_true(not game.is_sweeping(), "the sweep ends after 0.8 s")
 	assert_eq(_pool_sizes(game), [3, 5], "only the crab and the puffer are left")
-	assert_eq(game.wave_pop_xs.size(), clears, "every plankton and shrimp was removed once")
+	assert_eq(game.wave_pop_xs.size(), clears + 1, "every plankton and shrimp, the dropped one too, was removed once")
 	var ordered: Array[float] = game.wave_pop_xs.duplicate()
 	ordered.sort()
 	assert_eq(game.wave_pop_xs, ordered, "in the order the wave passed them (left to right)")
-	assert_eq(game.score.score - score_before, clears * SCORE_PER_PIECE, "2 points each")
+	assert_eq(game.score.score - score_before, (clears + 1) * SCORE_PER_PIECE, "2 points each")
 	assert_eq(game.merges, 0, "a sweep is no merge")
 	assert_eq(game.wave.value, 0, "the meter resets")
 	assert_true(not game.wave.frozen, "and is live again")
 	if game.settings.sound:
-		assert_eq(game.sound.count(SoundStub.CUE_MERGE), clears, "merge's pop for each removed piece")
+		assert_eq(game.sound.count(SoundStub.CUE_MERGE), clears + 1, "merge's pop for each removed piece")
 	# After the sweep a tap drops again.
 	await _wait_until(func() -> bool: return game._held != null)
 	game.pointer_pressed(Vector2(game.layout.centre_x, game.layout.drop_y))
 	game.pointer_released()
-	assert_eq(game.drops, drops + 1, "a tap after the sweep drops")
+	assert_eq(game.drops, drops + 2, "a tap after the sweep drops")
 	await _shut_down(game)
+	return true
+
+
+func test_a_plankton_dropped_behind_the_front_stays_in_every_twist_variant() -> bool:
+	# 6.2: the front removes only the pieces it passes; "a plankton dropped in
+	# the first half of the sweep behind the front stays".
+	for variant: String in VARIANTS:
+		var game: Node2D = await _boot(variant)
+		await _wait_until(func() -> bool: return game._held != null)
+		assert_eq(game._held.size, 1, "%s: the waiting piece is the opening plankton" % variant)
+		_fill(game.wave)
+		game.wave.request_wave()
+		assert_true(game.is_sweeping(), "%s: the sweep starts" % variant)
+		# The front is past 40 % of the pool; drop at 15 %, behind it.
+		await step_physics(_ticks(SWEEP_S * 0.45))
+		assert_true(game.is_sweeping(), "%s: the sweep still runs" % variant)
+		var drops: int = game.drops
+		game.pointer_pressed(Vector2(game.layout.units_to_x(15.0), game.layout.drop_y))
+		game.pointer_released()
+		assert_eq(game.drops, drops + 1, "%s: a tap during the sweep drops" % variant)
+		await _wait_until(func() -> bool: return not game.is_sweeping())
+		await step_physics(2)
+		assert_eq(_pool_sizes(game), [1], "%s: the plankton dropped behind the front stays" % variant)
+		assert_eq(game.wave_pop_xs.size(), 0, "%s: the sweep removed nothing" % variant)
+		await _shut_down(game)
 	return true
 
 
