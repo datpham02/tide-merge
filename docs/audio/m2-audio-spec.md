@@ -37,19 +37,20 @@ Same fields and rules as M1 section 3. Length is the length of the **file** (tri
 
 ### 3.1 `coin`
 
+> **Board decision, 2026-12-06 (SOU-148).** The Board chose a **classic game coin**: a bright metallic double chime, 0.35 s, note **G6**. It replaces the "soft glassy chime" first written here. The length, shape, feel, reference note and acceptance below follow the delivered file; where section 2 ("no harsh or metallic sound") or section 8 (generation notes) say otherwise for `coin`, this brief wins.
+
 - **When and how often.** Two places only, both UI, both one-shot:
   1. **Game Over count-up** (design 9.1, AC-5): one `coin` per step, at most **8** per game, spread over `clamp(0.02 s × N, 0.4, 1.2)` s (so 0.05 s to 0.15 s apart), with the pitch climbing from `pitch_scale` 1.0 to 1.5 across the steps. A game that gives 0 coins plays none.
   2. **Each purchase** in the Shop: one `coin` at `pitch_scale` 1.25, no haptic. A tap that cannot buy (can't afford, full) is silent.
 
   The menu pill count-up after an abandoned game (design 2.4) is **silent**: design 9.1, the table of events, gives it no cue, and this spec follows 9.1 (see section 9, point 3).
-- **Length.** 0.25 s max at pitch 1.0 (0.17 s at pitch 1.5).
-- **Shape (important).** The coin voice limit is 2 (design 9.2). In a fast run (0.05 s apart) a copy is stopped by the third copy after 0.10 s. So the **note and its sparkle must be in the first 0.10 s**; 0.10 s to 0.25 s is only a soft, quiet tail that may be cut by the 10 ms steal fade without being missed. No slow swell, no late sparkle.
-- **Feel.** One tiny, bright, glassy chime with a short sparkle: a small happy "ding". Round and soft, never a metallic clink, never a cash-register or slot-machine sound, never the two-note retro coin blip. A clear note you can hum. It is a small reward heard up to 8 times, so it must never nag.
-- **Reference pitch.** The note in the file is **C6 (about 1047 Hz)**, the same reference as `merge`. Why C6: at the two fixed pitches of the design it lands in key. At 1.25 the note is E6 (1309 Hz against 1319 Hz, 12 cents flat) and at 1.5 it is G6 (1571 Hz against 1568 Hz, 3 cents sharp), so the purchase sound is a major third above the reference and the top of the count-up is a fifth above it, together a C major triad. The steps between (linear from 1.0 to 1.5, design 9.1) pass through in-between pitches during a 0.4 to 1.2 s run; that is accepted, it reads as a quick rising sparkle (section 9, point 2 has an optional snap to scale notes).
-- **Must clearly differ from.** `drop` (coin has a clear high note and a sparkle; the drop is a low, dry, untuned plop), `ui_tap` (coin is higher and rings with a chime; the tap is a soft, short, rounded bubble), `merge` (coin is shorter, thinner, glassy with no splash and no bubble pop; played at 1.0 against `merge` at size 6, both are C6, so the Board must hear a chime against a bubble pop), and `book_unlock` (one note, not three).
-- **Prompt A (114 chars).** `One tiny bright glassy coin ding, a soft round chime with a short sparkle. Cute and very short, no echo, no music.`
-- **Prompt B (121 chars).** `Single soft glass bell tap, bright and round, a quick twinkle on the front, then quiet. Very short, clear pitch, no echo.`
-- **Acceptance.** (1) It is a clear chime, not a clink and not a pop. (2) The note is **C6 within 50 cents** on a tuner app (if not, the Board writes the measured note in the PR and the programmer adds one constant `COIN_BASE_OFFSET_ST`, as M1 section 4 does for `merge`). (3) Played 8 times, 0.05 s apart, with pitch rising from 1.0 to 1.5 and only 2 voices, it sounds like a quick bright rising sparkle, not a click or a smear. (4) Played once at 1.25 it is a pleasant "bought" ding. (5) Played 8 times in a row it is never annoying.
+- **Length.** **0.35 s** at pitch 1.0 (0.28 s at 1.25, 0.23 s at 1.5). The Board kept 0.35 s so the double chime stays whole; it is longer than the 0.25 s first planned.
+- **Shape.** The coin voice limit is 2 (design 9.2). In a fast run (0.05 s apart) a copy is stopped by the third copy after about 0.10 s, with the 10 ms steal fade. So in a fast count-up the tail of each double chime is cut and the run is heard as a stream of chime fronts; a purchase (one coin) and a slow run let the whole double chime ring. The Board judges the fast run by ear in the build (acceptance 3).
+- **Feel.** A **classic game coin**: a bright, metallic double chime, a quick happy "pickup" sound. Clean and short, never a cash register, never a slot-machine jingle or a payout cascade. A clear note you can hum. It is a small reward heard up to 8 times, so it must never nag.
+- **Reference pitch.** The note in the file is **G6 (about 1568 Hz)**, a note of C major; it is not shifted to C6. At the two fixed pitches of the design it stays in key: at 1.25 the note is B6 (1960 Hz against 1976 Hz, 14 cents flat) and at 1.5 it is D7 (2352 Hz against 2349 Hz, 2 cents sharp). Reference, purchase and top of the count-up are G, B and D, a G major triad, which sits inside C major. The steps between (linear from 1.0 to 1.5, design 9.1) pass through in-between pitches during a 0.4 to 1.2 s run; that is accepted, it reads as a quick rising run (section 9, point 2 has an optional snap to scale notes, which would then be counted from G). No offset constant is needed: the game plays the file at the design's pitch scales as it is.
+- **Must clearly differ from.** `drop` (coin has a clear high note and rings; the drop is a low, dry, untuned plop), `ui_tap` (coin is higher, metallic and rings with two chimes; the tap is a soft, short, rounded bubble), `merge` (coin is a metallic chime with no splash and no bubble pop; at pitch 1.0 it is G6, a fifth above `merge` at size 6, C6, so the Board must hear a chime against a bubble pop), and `book_unlock` (a two-note coin chime, not three soft rising glassy notes).
+- **Prompts.** The delivered file follows the Board's choice of a classic game coin. Prompts A and B first written here asked for a soft glassy ding, so they no longer describe the file and have been removed.
+- **Acceptance.** (1) It is a clear, bright classic-coin double chime, not a pop. (2) The note is **G6 within 50 cents** on a tuner app (Board, 2026-12-06). (3) Played 8 times, 0.05 s apart, with pitch rising from 1.0 to 1.5 and only 2 voices, it sounds like a quick bright rising coin run, not a click or a smear. (4) Played once at 1.25 it is a pleasant "bought" sound. (5) Played 8 times in a row it is never annoying.
 
 ### 3.2 `wave_sweep`
 
@@ -87,7 +88,7 @@ All the M1 files stay as they are (they are live, SOU-128). **No existing file i
 | `drop_swap` | New uses, same file: **Pop** (once per use, the 0.08 s shrink), **Shrink at `pitch_scale` 0.8** (so it is 0.44 s long and lower, "smaller"), and the **Buoy hop** to the Next porthole. Voice limit stays 1. Pop and Shrink need two taps, so two of them cannot start inside 0.35 s in practice. | Design 9.1 and 9.2. The file already says "the game changed your piece", which is also what Pop, Shrink and the Buoy do. | At 0.8 the swoosh-pop must still be the same sound and must not be mistaken for `merge` at the pitch of size 2 (the M1 pair check, now with a lower swap). |
 | `tide_turn` | **The wave sweep stops using it.** Today `game.gd` plays `tide_turn` for the sweep in every variant; after M2-13 it plays `wave_sweep`, and `tide_turn` is again **only the Tide variant's turn** (M1 spec 3.5, never in None or Tilt). File and peak unchanged. | `wave_sweep` is new and has its own character (section 3.2). | The pair `tide_turn` and `wave_sweep`, see 3.2. |
 | `merge` | **No change.** A Pearl merge plays `merge` at the pitch of the size created, like any merge. A merge caused by a Shrink is a normal merge. Pop, the wave and the Buoy create no merge sound. | Design 9.1. | none |
-| `game_over` | No change to the file. **New overlap:** the coin count-up starts when the Game Over screen opens, up to about 1.2 s before `game_over` has finished (it is up to 1.6 s long and starts at the sink, which is 0.4 s). The music is already ducked 6 dB, and `coin` is at C6 to G6 while `game_over` falls through lower notes. | Design 8.6, 9.1. | Both must be heard. If the first coins smear into the falling notes in the build, the fix is a timing rule (the count-up starts when `game_over` stops sounding), decided by the designer after the Board listens. Not changed now. |
+| `game_over` | No change to the file. **New overlap:** the coin count-up starts when the Game Over screen opens, up to about 1.2 s before `game_over` has finished (it is up to 1.6 s long and starts at the sink, which is 0.4 s). The music is already ducked 6 dB, and `coin` is at G6 to D7 while `game_over` falls through lower notes. | Design 8.6, 9.1. | Both must be heard. If the first coins smear into the falling notes in the build, the fix is a timing rule (the count-up starts when `game_over` stops sounding), decided by the designer after the Board listens. Not changed now. |
 | `whale_chord` | No change. New rule: `book_unlock` never plays while it sounds (section 3.3). | AC-54. | none |
 | `drop`, `pulse`, `timer_tick`, `main_theme` | No change. | | none |
 
@@ -107,18 +108,18 @@ Same format as M1 section 5: OGG Vorbis, 44.1 kHz, **mono**, quality 5, committe
 
 Measured today (2026-12-05, `assets/audio/`): **742,757 bytes** (0.74 MB): `main_theme.ogg` 645,817 and the nine effects 96,940 (largest `whale_chord.ogg` 22,396).
 
-| New file | Estimate (mono, quality 5; M1 effects of 0.1 to 1.5 s are 5 to 22 KB) | Ceiling (M1 rule: 150 KB per effect) |
-| --- | --- | --- |
-| `coin.ogg` (0.25 s) | about 8 KB | 150 KB |
-| `wave_sweep.ogg` (1.0 s) | about 20 KB | 150 KB |
-| `book_unlock.ogg` (0.9 s) | about 18 KB | 150 KB |
-| **Total added** | **about 46 KB** | **450 KB** |
+| New file | First estimate | **Delivered** (Board files, 2026-12-06, SOU-148) | Ceiling (M1 rule: 150 KB per effect) |
+| --- | --- | --- | --- |
+| `coin.ogg` | about 8 KB (0.25 s) | **7,667 bytes** (0.35 s) | 150 KB |
+| `wave_sweep.ogg` | about 20 KB (1.0 s) | **13,262 bytes** | 150 KB |
+| `book_unlock.ogg` | about 18 KB (0.9 s) | **11,977 bytes** | 150 KB |
+| **Total added** | about 46 KB | **32,906 bytes** | 450 KB |
 
 | | Bytes | MB |
 | --- | --- | --- |
-| Today | 742,757 | 0.74 |
-| **After, estimate** | **about 789,000** | **about 0.79** |
-| After, worst case (all three at the 150 KB ceiling) | 1,192,757 | 1.19 |
+| Before M2-13 | 742,757 | 0.74 |
+| **After M2-13 (measured)** | **775,663** | **0.78** |
+| Worst case (all three at the 150 KB ceiling) | 1,192,757 | 1.19 |
 
 Both are far under 3.0 MB. A file over 150 KB is a take to regenerate or trim, not a budget problem. The `.import` sidecars add under 1 KB each.
 
@@ -160,13 +161,13 @@ For the programmer (task M2-12 and M2-13, not this task): add `CUE_COIN`, `CUE_W
 **A. For the Board, by ear, per file** (before the file is committed). The "Acceptance" line of the cue's brief (3.1 to 3.3), and all of these (the same six checks as M1 section 7A):
 
 1. It starts within 5 ms and ends with no click.
-2. Its length is within the maximum in its brief: `coin` 0.25 s, `wave_sweep` 1.0 s, `book_unlock` 0.9 s.
+2. Its length is within the maximum in its brief: `coin` 0.35 s, `wave_sweep` 1.0 s, `book_unlock` 0.9 s.
 3. Its peak is within 1 dB of section 5.3.
 4. The file name and place are exactly those of section 5.1, and it is OGG, 44.1 kHz, mono.
 5. It has been played with the others at phone-speaker volume and is not confused with its "must clearly differ from" cues. Pairs to play back to back: **`wave_sweep` and `tide_turn`**, **`coin` (pitch 1.0) and `merge` (size 6)**, **`book_unlock` and `merge` (sizes 3 to 5)**, `coin` and `ui_tap`, `wave_sweep` and `drop_swap`, and `ui_tap` at pitch 1.4 against `timer_tick` (section 4).
 6. The prompt, the file and the PR text name no real artist, song, film or game.
 
-Two extra checks by tuner app: the `coin` note is C6 within 50 cents, and the three `book_unlock` notes are notes of C major within 50 cents.
+Two extra checks by tuner app: the `coin` note is G6 within 50 cents (3.1, Board decision 2026-12-06), and the three `book_unlock` notes are notes of C major within 50 cents.
 
 **B. For QA, in the build** (extends AC-54 and AC-55 of `docs/design/m2-design.md`; the programmer's task, not this one):
 

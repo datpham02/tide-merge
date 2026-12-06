@@ -1177,7 +1177,7 @@ func _begin_sweep(bought: bool) -> void:
 	_effects.add_child(_sweep_view)
 	_place_sweep_view()
 	_sweep_view.reset_physics_interpolation()
-	sound.play(SoundStub.CUE_TIDE_TURN)
+	sound.play(SoundStub.CUE_WAVE_SWEEP)
 	_haptic(balance.get_int("haptic_wave_ms"))
 
 

@@ -19,6 +19,11 @@ const CUE_DROP_SWAP: String = AudioDirector.CUE_DROP_SWAP
 const CUE_TIMER_TICK: String = AudioDirector.CUE_TIMER_TICK
 ## Every UI button press (Board decision 2026-12-05); played by the UI.
 const CUE_UI_TAP: String = AudioDirector.CUE_UI_TAP
+## M2 (docs/audio/m2-audio-spec.md): coins gained or spent (a UI cue), the
+## wave sweep, and a new Ocean Book entry (waits for the whale chord).
+const CUE_COIN: String = AudioDirector.CUE_COIN
+const CUE_WAVE_SWEEP: String = AudioDirector.CUE_WAVE_SWEEP
+const CUE_BOOK_UNLOCK: String = AudioDirector.CUE_BOOK_UNLOCK
 
 ## Merge pitch (spec section 4): semitones from the reference note of the
 ## `merge` file for the size created, index = size - 1. One step of the C

@@ -1,7 +1,8 @@
 class_name AudioDirector
 extends Node
-## Plays the M1 sound effects and the music (docs/audio/m1-audio-spec.md
-## sections 2, 5 and 6). Registered as the `Audio` autoload, so it lives above
+## Plays the sound effects and the music (docs/audio/m1-audio-spec.md
+## sections 2, 5 and 6; the M2 cues of docs/audio/m2-audio-spec.md section
+## 6). Registered as the `Audio` autoload, so it lives above
 ## the scenes: the music starts at launch on the menu, loops, and is never
 ## restarted or cut by Play, Home, Restart or Play again.
 ##
@@ -11,11 +12,14 @@ extends Node
 ## - Effects: a fixed pool of TOTAL_VOICES players. Each cue has a voice limit;
 ##   at the limit the oldest copy of that cue fades out over STEAL_FADE_S. Two
 ##   or more `merge` of the same size in the same frame play once. When every
-##   player is busy, the oldest `drop`, `merge`, `ui_tap` or `timer_tick` is
-##   taken first; `whale_chord` and `game_over` are never taken.
+##   player is busy, the oldest `drop`, `merge`, `ui_tap`, `timer_tick` or
+##   `coin` is taken first; `whale_chord` and `game_over` are never taken.
+## - `book_unlock` never sounds with `whale_chord`: asked while the chord
+##   sounds, it waits and plays once the chord has stopped (m2-audio-spec 3.3).
 ## - The music ducks by DUCK_DB while a `whale_chord` or a `game_over` plays.
 ## - `stop_game_effects()` (going to the menu, a new game) fades every game
-##   effect out over MENU_FADE_S and leaves the music alone.
+##   effect out over MENU_FADE_S, drops a waiting `book_unlock` and leaves the
+##   music and the UI cues (`ui_tap`, `coin`) alone.
 ## Keeps processing while the tree is paused: Pause is a paused tree, and its
 ## buttons tap and the music keeps playing there.
 
@@ -28,9 +32,14 @@ const CUE_GAME_OVER: String = "game_over"
 const CUE_DROP_SWAP: String = "drop_swap"
 const CUE_TIMER_TICK: String = "timer_tick"
 const CUE_UI_TAP: String = "ui_tap"
+## M2 cues (m2-audio-spec section 6).
+const CUE_COIN: String = "coin"
+const CUE_WAVE_SWEEP: String = "wave_sweep"
+const CUE_BOOK_UNLOCK: String = "book_unlock"
 const CUES: Array[String] = [
 	CUE_DROP, CUE_MERGE, CUE_PULSE, CUE_WHALE, CUE_TIDE_TURN,
 	CUE_GAME_OVER, CUE_DROP_SWAP, CUE_TIMER_TICK, CUE_UI_TAP,
+	CUE_COIN, CUE_WAVE_SWEEP, CUE_BOOK_UNLOCK,
 ]
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
@@ -38,7 +47,7 @@ const MUSIC_PATH: String = "res://assets/audio/music/main_theme.ogg"
 const BUS_SFX: StringName = &"SFX"
 const BUS_MUSIC: StringName = &"Music"
 
-## Spec section 6, "Voice limits".
+## M1 spec section 6, "Voice limits"; the last three from M2 spec section 6.
 const VOICE_LIMITS: Dictionary = {
 	CUE_DROP: 2,
 	CUE_MERGE: 4,
@@ -49,17 +58,21 @@ const VOICE_LIMITS: Dictionary = {
 	CUE_DROP_SWAP: 1,
 	CUE_TIMER_TICK: 1,
 	CUE_UI_TAP: 2,
+	CUE_COIN: 2,
+	CUE_WAVE_SWEEP: 1,
+	CUE_BOOK_UNLOCK: 1,
 }
 ## At most this many effect players exist, so at most this many play at once.
 const TOTAL_VOICES: int = 12
 ## Taken first when every player is busy (spec section 6, "Total").
-const TAKEN_FIRST: Array[String] = [CUE_DROP, CUE_MERGE, CUE_UI_TAP, CUE_TIMER_TICK]
+const TAKEN_FIRST: Array[String] = [CUE_DROP, CUE_MERGE, CUE_UI_TAP, CUE_TIMER_TICK, CUE_COIN]
 ## Never stopped to make room for another cue.
 const NEVER_TAKEN: Array[String] = [CUE_WHALE, CUE_GAME_OVER]
 ## The cues the music ducks under.
 const DUCK_CUES: Array[String] = [CUE_WHALE, CUE_GAME_OVER]
-## UI cues are not game effects: going to the menu does not stop them.
-const UI_CUES: Array[String] = [CUE_UI_TAP]
+## UI cues are not game effects: going to the menu does not stop them (a
+## purchase's `coin` in the Shop is never cut).
+const UI_CUES: Array[String] = [CUE_UI_TAP, CUE_COIN]
 
 ## Fade of the oldest copy of a cue at its voice limit.
 const STEAL_FADE_S: float = 0.01
@@ -102,6 +115,8 @@ var _started: Dictionary = {}
 ## Frame of the last `merge` request and the sizes asked in it.
 var _merge_frame: String = ""
 var _merge_sizes: Array[int] = []
+## A `book_unlock` asked while `whale_chord` sounds, held until it stops.
+var _book_unlock_waiting: bool = false
 
 
 ## Optional: tests bind a store and their own streams before adding the node.
@@ -179,6 +194,9 @@ func play_cue(cue: String, pitch: float = 1.0, size: int = 0) -> bool:
 	if stream == null:
 		return false
 	_reap()
+	if cue == CUE_BOOK_UNLOCK and _whale_sounding():
+		_book_unlock_waiting = true
+		return false
 	if cue == CUE_MERGE:
 		var frame: String = "%d:%d" % [Engine.get_process_frames(), Engine.get_physics_frames()]
 		if frame != _merge_frame:
@@ -204,8 +222,9 @@ func play_ui_tap() -> void:
 
 ## Going to the menu or into a new game: every game effect still playing (a
 ## pulse, a timer tick, the tail of a whale chord) fades out over MENU_FADE_S.
-## UI taps and the music are not touched.
+## UI cues and the music are not touched. A waiting `book_unlock` is dropped.
 func stop_game_effects() -> void:
+	_book_unlock_waiting = false
 	for voice: Voice in _voices:
 		if voice.active and not UI_CUES.has(voice.cue):
 			_fade_out(voice, MENU_FADE_S)
@@ -278,6 +297,26 @@ func _release(voice: Voice) -> void:
 	voice.fading = false
 	if was_duck:
 		_update_duck()
+	if voice.cue == CUE_WHALE and _book_unlock_waiting and not _whale_sounding():
+		# Deferred: a release can happen inside `play_cue` (a fading voice is
+		# taken), which must finish before another cue starts.
+		_play_waiting_book_unlock.call_deferred()
+
+
+## The `book_unlock` that waited for the whale chord, once it has stopped.
+func _play_waiting_book_unlock() -> void:
+	if not _book_unlock_waiting or not is_inside_tree() or _whale_sounding():
+		return
+	_book_unlock_waiting = false
+	play_cue(CUE_BOOK_UNLOCK)
+
+
+## A `whale_chord` voice is playing or still fading out.
+func _whale_sounding() -> bool:
+	for voice: Voice in _voices:
+		if voice.cue == CUE_WHALE and (voice.active or voice.fading) and voice.player.playing:
+			return true
+	return false
 
 
 func _on_voice_finished(voice: Voice) -> void:
@@ -351,6 +390,7 @@ func _update_duck() -> void:
 func _apply_sound() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), not _settings.sound)
 	if not _settings.sound:
+		_book_unlock_waiting = false
 		for voice: Voice in _voices:
 			if voice.active or voice.fading:
 				_release(voice)
@@ -400,6 +440,11 @@ func started_count(cue: String) -> int:
 
 func reset_started() -> void:
 	_started.clear()
+
+
+## A `book_unlock` is waiting for the whale chord to stop.
+func book_unlock_waiting() -> bool:
+	return _book_unlock_waiting
 
 
 func stream_for(cue: String) -> AudioStream:
