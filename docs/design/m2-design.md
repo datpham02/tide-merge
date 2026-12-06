@@ -6,7 +6,7 @@ Status: draft for `director` review, then Board approval. Task SOU-132 (2026-12-
 
 **What it overrides.** `docs/design/m1-design.md` is not edited by this Task. Where this file differs from it, **this file wins** for the items below, and the M1 file is brought in line by a later wording-only Task (section 15, task M2-02):
 - Section 9 of M1 ("Special pieces", "Wave meter"): replaced by sections 5 and 6 here. The wave meter numbers are **unchanged except `wave_meter_max`, 20 to 40** (Board decision 2026-12-05, section 6.1); the Buoy is corrected (section 5.1).
-- M1 acceptance item 36 (menu contents): replaced by AC-48 (section 13). The menu now also shows the coin balance and the Shop, Ocean Book and Settings buttons.
+- M1 acceptance item 36 (menu contents): replaced by AC-48 (section 13). The menu now also shows the Shop, Ocean Book and Settings buttons (no coin balance: Board decision 2026-12-06: no coin balance on the menu).
 - M1 open question 18 (tapping the Buoy): closed by section 5.1 (there is no tap on the Buoy any more).
 - M1 acceptance item 3 (drop shares over 500 drops): holds for the normal pieces; with specials on, measure it over the non-special draws or with `specials_enabled` false.
 - **The drop timer is off in M2** (M1 revision 6, Board decision 2026-12-05, SOU-141): `drop_timer_enabled` is false, so an M2 game has no ring, no warning and no auto-drop. Every line below about the timer is conditional: it describes what happens **when the timer is on**, which only an M3 level that turns it on (M1 section 4.1) or a QA setting does. M2 has no selectable Hard mode.
@@ -76,7 +76,7 @@ No coin is added while the game is paused, on the menu, or by a power-up.
 
 | Place | Shown? | How |
 | --- | --- | --- |
-| Main menu | **Yes** | Coin pill, top right (section 8.1). Display only. On return from an abandoned game (Home from Pause) it counts up from the old balance to the new one in 0.6 s. |
+| Main menu | **No** | Board decision 2026-12-06: no coin balance on the menu. The balance is seen in the Shop (while buying) and on Game Over (coins earned). |
 | Shop | Yes | The same pill at the top right (8.3). |
 | Game Over | Yes | "+N coins" with a count-up, and the new total under it (9.1). |
 | Game HUD | **No** | The HUD is full (Pause, Best, Score, Next) and the balance cannot change during a game except by a book unlock, which has its own toast (4.4). A number that never moves in play is noise. Pillar 1. |
@@ -405,16 +405,16 @@ All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designe
 ### 8.1 Main menu (replaces M1 acceptance item 36)
 
 Top to bottom:
-1. **Coin pill**, top right, inside the safe area: coin icon and the balance, 300 × 96 px at most, **display only** (it ignores touches). It does not move the logo: if the logo is within 120 px of the safe top on a short screen, `ui-designer` moves the pill into the logo's top margin, never the logo.
-2. Title / logo (unchanged).
-3. Best score (unchanged).
-4. The reserved chest band (unchanged, still empty: the daily chest is out of this round, section 1).
-5. **Play** (unchanged: primary, full width, 220 px, centre at 70% of the height).
-6. **One row of three secondary buttons, centre at 82% of the height (where Settings is)**: **Shop**, **Ocean Book** ("Book" if the label does not fit), **Settings**, each about 296 × 140 px (952 content width, 32 px gaps), icon above a short label. Each is at least 136 px tall, below the middle of the screen, in thumb reach. The Book button carries the gold "new" dot (4.4). Play and the row do not move when the chest is added later.
+**No coin balance on the menu** (Board decision 2026-12-06: no coin balance on the menu). Item 1, the coin pill, is removed; the balance stays in the Shop (8.3) and on Game Over (9.1). Nothing else moves.
+1. Title / logo (unchanged).
+2. Best score (unchanged).
+3. The reserved chest band (unchanged, still empty: the daily chest is out of this round, section 1).
+4. **Play** (unchanged: primary, full width, 220 px, centre at 70% of the height).
+5. **One row of three secondary buttons, centre at 82% of the height (where Settings is)**: **Shop**, **Ocean Book** ("Book" if the label does not fit), **Settings**, each about 296 × 140 px (952 content width, 32 px gaps), icon above a short label. Each is at least 136 px tall, below the middle of the screen, in thumb reach. The Book button carries the gold "new" dot (4.4). Play and the row do not move when the chest is added later.
 
 Focus order: Play, Shop, Book, Settings. Play is the default focus.
 
-**Entry animation** (M1 section 11): the coin pill enters **with the Best score** (the same step), and the three-button row enters as one element, so the four steps (title, best + coin pill, Play, row) and the total of 0.43 s do not change, and neither do the input-lock times (Home 0.63 s, launch 0.43 s).
+**Entry animation** (M1 section 11): the three-button row enters as one element, so the four steps (title, best score, Play, row) and the total of 0.43 s do not change, and neither do the input-lock times (Home 0.63 s, launch 0.43 s).
 
 The menu still runs nothing: the Shop and the Ocean Book open over it and do not start a game or a clock.
 
@@ -500,7 +500,7 @@ M1 content stays (final score, best with "New best", largest creature, Play agai
 | `wave_sweep` | Wave sweep (meter or Wave now) | 1.0 s max | −6 dBFS | 1 | `A fast rising bubbly water wash, a bright fizzing wave sweeping past from left to right. Playful and airy, no crash, no music.` |
 | `book_unlock` | A new Ocean Book entry | 0.9 s max | −3 dBFS | 1 | `Short magical sparkle jingle, three soft glassy rising notes with a twinkle. Cute and rewarding, major key, no echo.` |
 
-Must clearly differ from: `wave_sweep` from `tide_turn` (the tide is slow, calm and soft; the sweep is quick, bright and fizzy, so the two are never taken for each other in the Tide variant); `book_unlock` from `merge` and `whale_chord` (three notes, not one; not a chord); `coin` from `drop` and `ui_tap` (higher, with a chime). `book_unlock` never plays while `whale_chord` plays (4.4). `coin` and `book_unlock` never play on the menu except the purchase `coin` in the Shop and the menu pill count (the M1 rule "nothing runs on the menu" is about game cues; these are UI cues, like `ui_tap`).
+Must clearly differ from: `wave_sweep` from `tide_turn` (the tide is slow, calm and soft; the sweep is quick, bright and fizzy, so the two are never taken for each other in the Tide variant); `book_unlock` from `merge` and `whale_chord` (three notes, not one; not a chord); `coin` from `drop` and `ui_tap` (higher, with a chime). `book_unlock` never plays while `whale_chord` plays (4.4). `coin` and `book_unlock` never play on the menu except the purchase `coin` in the Shop (the M1 rule "nothing runs on the menu" is about game cues; these are UI cues, like `ui_tap`).
 
 ### 9.3 Haptics
 
@@ -608,7 +608,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-3. A game abandoned with Home from Pause or Restart adds the coins of its score and largest creature at that moment, once. A game killed by the system adds none.
 - AC-4. The balance never goes below 0 or above 99999 and shows as an integer.
 - AC-5. The Game Over "+N" counts up in `clamp(0.02 × N, 0.4, 1.2)` s with at most 8 `coin` cues; a tap on the panel (not a button) skips it; the saved balance does not change at the skip.
-- AC-6. The HUD shows no coin number at any time. The menu and the Shop show the balance. Pause shows no Shop.
+- AC-6. The HUD shows no coin number at any time. The Shop shows the balance and Game Over the coins earned; the menu shows none (Board decision 2026-12-06: no coin balance on the menu). Pause shows no Shop.
 
 **Power-ups: arming and use**
 - AC-7. A new install starts with Pop ×1, Shrink ×1, Wave ×1 and 0 coins. After the counts are used and the app restarted, the starter items are **not** given again.
@@ -662,7 +662,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-45. "Reset best score" with confirm sets the best score to 0 and changes **nothing** in coins, power-up counts or book. The developer "Reset progress" (with confirm) deletes the progress; "Grant 500 coins" adds 500.
 - AC-46. A missing, corrupt or empty `progress.cfg` loads the `.bak` or the first-launch state without a crash or an on-screen error, and out-of-range values are clamped.
 - AC-47. The playtest log lines have the 10 new columns of section 12 (the last is `arms_cancelled`) after the old ones, and an old log's lines are not rewritten.
-- AC-48. **Menu (replaces M1 item 36).** The menu shows, in this order: the coin pill (display only), the title, the best score, Play and the row **Shop, Ocean Book, Settings**; no daily chest, ad button, Continue button or placeholder. Play's centre is at about 70% of the height (unchanged, at least two thirds of the width and 200 px tall), the row's centre is at about 82%, each button is at least 136 px tall, nothing is under the gesture bar or the notch at 1080 × 1920, 2400 and 2640. The entry total is 0.43 s and Home still locks the menu for 0.63 s.
+- AC-48. **Menu (replaces M1 item 36).** The menu shows, in this order: the title, the best score (no coin balance, Board decision 2026-12-06: no coin balance on the menu), Play and the row **Shop, Ocean Book, Settings**; no daily chest, ad button, Continue button or placeholder. Play's centre is at about 70% of the height (unchanged, at least two thirds of the width and 200 px tall), the row's centre is at about 82%, each button is at least 136 px tall, nothing is under the gesture bar or the notch at 1080 × 1920, 2400 and 2640. The entry total is 0.43 s and Home still locks the menu for 0.63 s.
 - AC-49. **Game screen.** At 1080 × 1920, 2400 and 2640 the closed power-up button (132 px, under the Next porthole, above the limit line) and the open fan (three slots at least 132 px, on screen, above the limit line) do not overlap Next and its tag, the hint pill, the score, the Best pill, Pause, the drop timer ring or the tilt buttons; the top-centre pill and toast stay inside x 462 to 832 and y 24 to 130; the Pause overlay covers the tray.
 - AC-50. A tap on the power-up button, on a slot or on the hint pill drops nothing; with the fan shut, a tap on the water or below the floor drops a piece.
 - AC-51. No ad, ad button, ad SDK call, real-money price or purchase of coins exists anywhere in the build; the revive, double-coins and daily-chest placements are not drawn.
@@ -706,7 +706,7 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `
 | 1 | **Power-up slot** (new component, `scenes/ui/components/power_up_slot.tscn`) | The glass plate, icon, count badge, armed lift, dim, shake, and the meter ring (used by the Wave slot only). |
 | 2 | **Tray** | Three slots in the place of 8.2, in `hud.tscn`, as a child of the bottom layer that holds the tilt buttons or beside it, so the Pause overlay covers it. |
 | 3 | **Hint pill and toast** | One top-centre component for both, 8.2. |
-| 4 | **Coin pill** (new) | Used in the menu, the Shop and Game Over. |
+| 4 | **Coin pill** (new) | Used in the Shop (and Game Over); not on the menu (Board decision 2026-12-06: no coin balance on the menu). |
 | 5 | **Menu row** | The three-button row; the Book dot. |
 | 6 | **Shop screen** | Three cards and the Buy button states of 3.6. |
 | 7 | **Ocean Book list and page** | Cards, page, arrows, swipe; silhouette via a shader or modulate. |
