@@ -169,5 +169,77 @@
     "haptic_swap_ms": 25,
     "haptic_powerup_ms": 30,
     "haptic_wave_ms": 60
+  },
+
+  "_comment_m3": "M3 block (docs/design/m3-design.md section 10; level content is in data/levels.json). All M3 keys are in this block, in the groups levels, current, shark, feel_m3, haptics_m3 and daily; the loader flattens groups, so the group name is for the reader only. Starting values: expected to change after the level playtest (m3-design.md section 11.2).",
+
+  "levels": {
+    "level_tiers": 6,
+    "levels_per_tier": 5,
+    "level_clear_coins": [15, 20, 25, 30, 40, 50],
+    "level_star_coins": [5, 5, 8, 8, 10, 12],
+    "tier_clear_coins": [25, 30, 40, 50, 60, 100],
+    "level_assist_after_fails": 3,
+    "level_end_window_s": 3.0,
+    "level_win_celebration_s": 1.0,
+    "drops_warn_at": 5,
+    "level_drops_max_limit": 120,
+    "level_min_slack_make": 1.8,
+    "level_max_score_per_unit": 3.4,
+    "level_timer_min_s": 5.0,
+    "tier_hazard_cap": [0, 1, 1, 2, 3, 4],
+    "mixes": {
+      "gentle":  [34, 30, 20, 12, 4],
+      "base":    [30, 28, 20, 14, 8],
+      "lively":  [28, 26, 20, 16, 10],
+      "heavy":   [26, 24, 20, 17, 13],
+      "crowded": [24, 22, 20, 19, 15]
+    },
+    "tide_presets": {
+      "gentle":   { "tide_low": 107, "tide_high": 123, "tide_period_s": 60 },
+      "standard": { "tide_low": 100, "tide_high": 130, "tide_period_s": 45 },
+      "fast":     { "tide_low": 100, "tide_high": 130, "tide_period_s": 36 }
+    }
+  },
+
+  "current": {
+    "current_strength_g": [0.10, 0.18, 0.28],
+    "current_duration_s": 2.0,
+    "current_ramp_s": 0.3,
+    "current_warn_s": 2.0,
+    "current_first_delay_s": 12,
+    "current_interval_min_s": 8,
+    "current_settle_grace_s": 1.5
+  },
+
+  "shark": {
+    "shark_warn_s": 3.0,
+    "shark_bite_s": 0.35,
+    "shark_leave_s": 0.6,
+    "shark_target_max_size": 4,
+    "shark_first_delay_s": 20,
+    "shark_interval_min_s": 20,
+    "shark_retry_s": 6.0,
+    "event_gap_s": 1.0,
+    "event_defer_max_s": 6.0
+  },
+
+  "feel_m3": {
+    "current_arrow_pulse_hz": 2,
+    "shark_ring_pulse_hz": 2,
+    "current_streak_max": 30,
+    "shark_gulp_particles": 8,
+    "gift_ring_s": 1.0
+  },
+
+  "haptics_m3": {
+    "haptic_gust_ms": 30,
+    "haptic_bite_ms": 40,
+    "haptic_level_clear_ms": 120,
+    "haptic_star_ms": 20
+  },
+
+  "daily": {
+    "daily_clear_coins": 40
   }
 }
