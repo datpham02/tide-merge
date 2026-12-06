@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -11,6 +11,31 @@
 [ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="9_star"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/power_up_slot.tscn" id="10_slot"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/power_up_button.tscn" id="11_button"]
+[ext_resource type="Script" path="res://scripts/ui/hud/ring_meter.gd" id="12_ring"]
+[ext_resource type="Script" path="res://scripts/ui/hud/goal_bar.gd" id="13_bar"]
+[ext_resource type="Script" path="res://scripts/ui/hud/check_badge.gd" id="14_check"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/levels/goal_score.svg" id="15_goal_score"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/levels/goal_survive.svg" id="16_goal_survive"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/levels/goal_drops.svg" id="17_goal_drops"]
+
+[sub_resource type="StyleBoxFlat" id="chip_n"]
+bg_color = Color(1, 0.952941, 0.839216, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.168627, 0.176471, 0.258824, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.168627, 0.176471, 0.258824, 0.35)
+shadow_size = 1
+shadow_offset = Vector2(0, 4)
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 20.0
+content_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="pause_n"]
 bg_color = Color(1, 0.772549, 0.192157, 1)
@@ -168,6 +193,112 @@ layout_mode = 2
 text = "0"
 horizontal_alignment = 1
 
+[node name="GoalPanel" type="PanelContainer" parent="Safe/Layout/TopBar"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(270, 144)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="GoalMargin" type="MarginContainer" parent="Safe/Layout/TopBar/GoalPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 8
+
+[node name="GoalBox" type="VBoxContainer" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="GoalRow" type="HBoxContainer" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="GoalIcon" type="TextureRect" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox/GoalRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("15_goal_score")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoalRing" type="Control" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox/GoalRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("12_ring")
+ring_width = 9.0
+
+[node name="GoalRingIcon" type="TextureRect" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox/GoalRow/GoalRing"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -23.0
+offset_top = -23.0
+offset_right = 23.0
+offset_bottom = 23.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("16_goal_survive")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoalCreature" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox/GoalRow" instance=ExtResource("4_preview")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="GoalCheck" type="Control" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox/GoalRow/GoalCreature"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("14_check")
+
+[node name="GoalLabel" type="Label" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox/GoalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 54
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GoalBar" type="Control" parent="Safe/Layout/TopBar/GoalPanel/GoalMargin/GoalBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("13_bar")
+
 [node name="Spacer" type="Control" parent="Safe/Layout/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -283,6 +414,59 @@ theme_override_constants/outline_size = 16
 vertical_alignment = 1
 compact = true
 fixed_font_size = 96
+
+[node name="DropsChip" type="PanelContainer" parent="Safe/ScoreHolder"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("chip_n")
+
+[node name="DropsRow" type="HBoxContainer" parent="Safe/ScoreHolder/DropsChip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="DropsRing" type="Control" parent="Safe/ScoreHolder/DropsChip/DropsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("12_ring")
+fraction = 0.0
+ring_width = 6.0
+sweep_color = Color(0.168627, 0.176471, 0.258824, 1)
+edged = false
+
+[node name="DropsIcon" type="TextureRect" parent="Safe/ScoreHolder/DropsChip/DropsRow/DropsRing"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 15.0
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("17_goal_drops")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DropsLabel" type="Label" parent="Safe/ScoreHolder/DropsChip/DropsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 40
+text = "0"
+vertical_alignment = 1
 
 [node name="Tray" type="Control" parent="Safe/Layout/TopBar/NextHolder"]
 unique_name_in_owner = true
