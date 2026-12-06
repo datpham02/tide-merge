@@ -216,7 +216,7 @@ func test_the_sweep_removes_exactly_plankton_and_shrimp_left_to_right_for_2_each
 	game.sound.reset_counts()
 	game.wave.request_wave()
 	assert_true(game.is_sweeping(), "a tap on a full meter starts the sweep")
-	assert_eq(game.sound.count(SoundStub.CUE_TIDE_TURN), 1 if game.settings.sound else 0, "the tide_turn cue plays for the sweep")
+	assert_eq(game.sound.count(SoundStub.CUE_WAVE_SWEEP), 1 if game.settings.sound else 0, "the wave_sweep cue plays for the sweep")
 	# Halfway: the front is at the pool's middle; the left ones are gone, the right ones not yet.
 	await step_physics(_ticks(SWEEP_S * 0.5))
 	var popped_halfway: int = game.wave_pop_xs.size()
