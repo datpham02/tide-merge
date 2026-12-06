@@ -63,7 +63,7 @@ A level has **one goal** and a **drop budget** (2.3). The goal is shown on the H
 | **Score** | `score` = N | The score (the HUD number, wave points and whale bonus included) first reaches N. | The score counts merges as in M1. |
 | **Make** | `size` = S (4 to 9; 4 and 5 only in tier 1) | A creature of size S is **created by a merge or by a Pearl**. | A Shrink result or a drop does not count. The creature does not have to stay. |
 | **Survive** | `drops` = N (also the budget) | The N-th drop has been made and the pile is still legal when the end window (2.3) ends. | Used from tier 4, where the rules are the challenge. |
-| *Clear whales* | not used in M3 | n/a | **Not shipped.** One blue whale needs at least 1,024 plankton-equivalents of mass, which is 252 drops at the base mix (2.3), about 9 minutes, past the 2 to 5 minute session. A whale (size 10) needs 126 drops, 4.4 minutes of perfect play. The goal type is not built; open question 1. |
+| *Clear whales* | not used in M3 | n/a | **Not shipped.** One blue whale needs at least 1,024 plankton-equivalents of mass, which is 253 drops at the base mix (2.3), about 9 minutes, past the 2 to 5 minute session. A whale (size 10) needs 127 drops, 4.4 minutes of perfect play. The goal type is not built; open question 1. |
 
 Win order inside a frame: taps and power-ups, then the goal check, then the loss check, then the drop timer and the events. **A win beats a loss in the same frame** (a merge that makes the goal piece is processed with the tap that caused it).
 
@@ -77,7 +77,7 @@ Win order inside a frame: taps and power-ups, then the goal check, then the loss
   - The loss rule can end the window earlier: **fail, "Pile too high"**.
 - **Why a budget.** (a) It bounds a level to a known length (pillar 4). (b) It is the pressure of a level with no timer: the player has a fixed number of moves, so a careless drop costs a move. (c) It makes retries comparable.
 - **Length.** About 2.1 s per drop for a typical player (M2 section 2.2: 100 drops in 3.5 minutes) and about 1.2 s for a fast one. `level_drops_max_limit` = 120, so the longest level is about 4.2 minutes, inside 2 to 5. Level 1-1 (15 drops) is about 30 seconds.
-- **Mass arithmetic used to set budgets** (estimate, from the M1 numbers). A creature of size *s* holds 2^(*s*−1) plankton-equivalents of mass; merges keep mass. The mean mass of one drop at the base weights (30, 28, 20, 14, 8) is 4.06. So making size *s* needs at least ceil(2^(*s*−1) / mean mass) drops with perfect play: size 6: 8, size 7: 16, size 8: 32, size 9: 63, size 10: 126, size 11: 252. The typical player yields about **2.96 score per mass unit** (the M2 typical game: 1,200 score from 406 mass); the most any play can yield is 3.92. So a typical player scores about 12 per drop at the base mix and the cap is 13.8 per drop (3.4 per unit).
+- **Mass arithmetic used to set budgets** (estimate, from the M1 numbers). A creature of size *s* holds 2^(*s*−1) plankton-equivalents of mass; merges keep mass. The mean mass of one drop at the base weights (30, 28, 20, 14, 8) is 4.06. So making size *s* needs at least ceil(2^(*s*−1) / mean mass) drops with perfect play: size 6: 8, size 7: 16, size 8: 32, size 9: 64, size 10: 127, size 11: 253. The typical player yields about **2.96 score per mass unit** (the M2 typical game: 1,200 score from 406 mass); the most any play can yield is 3.92. So a typical player scores about 12 per drop at the base mix and the cap is 13.8 per drop (3.4 per unit).
 - **Authoring rule (data check, 3.5).** For a Make level: `drops_max` ≥ 1.8 × minimum drops at the level's own mix. For a Score level: `score` ≤ 3.4 × mean mass × `drops_max`. These are floors for the data, not targets; the targets are the first-try clear rates of 11.2.
 
 ### 2.4 Stars
@@ -162,7 +162,7 @@ Tilt is a **tool, not a hazard**: it gives the player a way to push the pool, an
 | 5 | Kelp Reef | Tilt as the answer to the current; the timer | Current, shark, timer (cap 3, only the finale reaches 3) | Make 8, Score, Survive | heavy | 5-4: 8.0 s, 5-5: 7.0 s |
 | 6 | The Deep | All rules together | Tide, Current, shark, timer (cap 4, only the finale reaches 4) | Make 8 to 9, Score, Survive | crowded | 7.0 s down to 5.0 s |
 
-**One new thing per tier.** Tier 1 teaches goals; tier 2 the shark; tier 3 the tide; tier 4 the current; tier 5 the tilt answer and the timer; tier 6 the combination. A rule appears on a start card with a one-line explainer the first time (7.3).
+**One new thing per tier.** Tier 1 teaches goals; tier 2 the hungry shark; tier 3 the tide; tier 4 the current; tier 5 the tilt answer and the timer; tier 6 the combination. A rule appears on a start card with a one-line explainer the first time (7.3).
 
 ### 3.3 The numbers that rise
 
@@ -173,7 +173,7 @@ Tilt is a **tool, not a hazard**: it gives the player a way to push the pool, an
 | 3 | off | none | gentle 107 to 123, 60; standard 100 to 130, 45 | 0.84; 2.09 | none | base (4.06) | 2.5 to 3.3 |
 | 4 | off | 1 (0.10 g) at 20 and 18; 2 (0.18 g) at 18, 16 | gentle in 4-5 | 0.84 | none | lively (4.48) | 2.6 to 3.7 |
 | 5 | 8.0, 7.0 | 2 and 3 (0.28 g) at 14 to 20 | none | none | 30 | heavy (4.98) | 2.7 to 3.1 |
-| 6 | 7.0, 6.5, 6.0, 5.5, 5.0 | 1 to 3 at 12 to 20 | gentle, standard, fast (100 to 130, 36) | 0.84; 2.09; 2.62 | 25 to 30 | crowded (5.40) | 2.1 to 2.8 |
+| 6 | 7.0, 6.5, 6.0, 5.5, 5.0 | 1 to 3 at 12 to 20 | gentle, standard, fast (100 to 130, 36) | 0.84; 2.09; 2.62 | 25 and 28 | crowded (5.40) | 2.1 to 2.8 |
 
 - **Tide peak speed** = (high − low) / 2 × 2π / period, in units per second.
 - **Spawn mixes** (weights of sizes 1 to 5): **gentle** 34, 30, 20, 12, 4 · **base** 30, 28, 20, 14, 8 (the file's `drop_weight`s) · **lively** 28, 26, 20, 16, 10 · **heavy** 26, 24, 20, 17, 13 · **crowded** 24, 22, 20, 19, 15. A later mix gives larger pieces more often: more mass per drop, and pieces that are harder to place. Score targets in 3.4 are set from the mix's mean mass, so a heavier mix does not make a score goal easier.
@@ -182,7 +182,7 @@ Tilt is a **tool, not a hazard**: it gives the player a way to push the pool, an
 
 ### 3.4 The 30 levels
 
-All values are **starting values**. Drops are `drops_max`. "Timer" is `drop_timer_s` (a dash is off). Current is "strength / interval s" with the pattern right, left, right, left, ... unless stated. Shark is its interval in seconds (first visit at 20 s). Tide: **G** gentle, **S** standard, **F** fast (3.3). **Tilt** is on in every level of tiers 5 and 6. Gifts are "piece@n" (the n-th piece to enter the queue). `seed` = 1000 × tier + 10 × number (so `3-2` is 3020).
+All values are **starting values**. Drops are `drops_max`. "Timer" is `drop_timer_s` (a dash is off). Current is "strength / interval s" with the pattern right, left, right, left, ... unless stated. Shark is the hungry shark's visit interval in seconds (first visit at 20 s); it is not the size-9 Shark creature, which appears only in the Goal column of `6-3` and `6-5`. Tide: **G** gentle, **S** standard, **F** fast (3.3). **Tilt** is on in every level of tiers 5 and 6. Gifts are "piece@n" (the n-th piece to enter the queue). `seed` = 1000 × tier + 10 × number (so `3-2` is 3020).
 
 | Id | Goal | Drops | Mix | Tide | Current | Shark | Timer | Gifts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ All values are **starting values**. Drops are `drops_max`. "Timer" is `drop_time
 | 5-5 | Score 1180 | 80 | heavy | – | 3 / 18 | 30 | 7.0 | Pearl@50 |
 | 6-1 | Make 8 (Dolphin) | 66 | crowded | S | 2 / 18 | – | 7.0 | – |
 | 6-2 | Survive 90 | 90 | crowded | – | 2 / 14 | 28 | 6.5 | – |
-| 6-3 | Make 9 (Shark) | 120 | crowded | G | 1 / 20 | 30 | 6.0 | – |
+| 6-3 | Make 9 (Shark) | 120 | crowded | G | 1 / 20 | – | 6.0 | – |
 | 6-4 | Score 1680 | 100 | crowded | F | 2 / 14 | – | 5.5 | – |
 | 6-5 | Make 9 (Shark) | 100 | crowded | S | 3 / 12 | 25 | 5.0 | Pearl@45, Buoy@70 |
 
@@ -232,6 +232,7 @@ A level that breaks one is rejected; the test names the id.
 8. Tide: `tide_low` < `tide_high`, both inside 100 to 130 (the `buoy_float_height` of 132 must stay above the high tide).
 9. A gift's piece is `pearl` or `buoy`, and its index is ≥ 4 (never in the opening) and ≤ `drops_max`.
 10. The `daily` list names existing level ids only (12.1).
+11. The first id of the `daily` list is the level that opens the daily challenge (12.1): its level index is the lowest index in the list. Then at least one id is eligible whenever the card shows.
 
 ---
 
@@ -295,7 +296,7 @@ The Board asked to compare. The Food chain idea: now and then the shark eats a s
 
 | | **Permanent rule** (the size-9 shark in the pool eats a smaller neighbour) | **Event** (a hungry shark visits the pool) |
 | --- | --- | --- |
-| When it happens | Whenever a Shark piece is in the pool. A Shark needs 63 drops of mass: rare, or absent, in a 2 to 4 minute level. | On a schedule the level sets: every 25 to 30 s from the first visit. |
+| When it happens | Whenever a Shark piece is in the pool. A Shark needs 64 drops of mass: rare, or absent, in a 2 to 4 minute level. | On a schedule the level sets: every 25 to 30 s from the first visit. |
 | Telegraph | Needs one added for every shark piece, every time; hard to make clear. | One telegraph of 3.0 s with a marker on the target. |
 | Randomness | Which neighbour, when: random or a hidden rule. | None: a fixed schedule and a visible target rule. |
 | Effect on the chain | Gives the size-9 piece a second behaviour and a new contact rule (today a touch between different sizes does nothing, M1 section 3). | None: the size chain is untouched. |
@@ -358,7 +359,7 @@ E3 is the Board's "bonus moment": a scripted rescue the player sees coming. E4 a
 | **Current** | Work. | Pearl and unclipped Buoy pushed. | Unchanged. | Cancels an active gust. | Timer frozen during and 1.5 s after (4.2). | None. |
 | **Shark** | A marked piece is a valid Pop or Shrink target. Pop on it denies the shark. | Immune. | A sweep that removes the target denies it; a bite adds nothing to the meter. | Cancels a visit. | Events come after the loss check. | A bite gives nothing. |
 | **Gift piece** | n/a | A normal special from the queue. | n/a | n/a | n/a | n/a |
-| **Drop budget** | Work in the end window. | A Buoy return does not consume a drop. | n/a | n/a | End window of 2.0 to 3.0 s (2.3). | n/a |
+| **Drop budget** | Work in the end window. | A Buoy return does not consume a drop. | n/a | n/a | End window of 3.0 s (2.3). | n/a |
 
 ### 6.2 What a level can combine
 
@@ -388,7 +389,7 @@ Top to bottom: title, best score, **Levels** (new), **Play** (unchanged), the ro
 ### 7.2 Level map
 
 A full screen opened by Levels (a screen like the Shop: no game, no clock, no log line). Top to bottom:
-1. **Header**: "Levels" and the star total "★ n / 90" (top right). If the daily challenge is unlocked (12.1), a **Today** card under the header (952 × 150 px) that scrolls away with the list.
+1. **Header**: "Levels" and the star total "★ n / 90" (top right). If the daily challenge is unlocked (after `3-2` is cleared, 12.1), a **Today** card under the header (952 × 150 px) that scrolls away with the list.
 2. **Tier panels**, scrolling vertically, **tier 1 at the bottom, tier 6 at the top** (the climb goes up). Each panel is 952 px wide, about 520 px tall: the tier name, its **rule icons** (Tide, Current, Tilt, Timer, shark) in a row, and **five level nodes** in two rows (3 + 2) of **136 px round buttons** with 32 px gaps. A node shows its number and one of four states: **locked** (grey, a lock), **open** (gold ring, the first uncleared one pulses), **cleared** (the three star slots under the node: filled, empty or crossed icons), **finale** (a larger ring on the 5th node). A locked tier panel shows its name and a lock.
 3. On opening, the list **scrolls so that the first uncleared level is centred in the lower half**. A tap on an open or cleared node opens the level start card (7.3). A tap on a locked node shakes it for 0.15 s and does nothing.
 4. **Back** at the bottom (secondary, at least 136 px tall), always visible.
@@ -652,8 +653,8 @@ These four are short on purpose. Each says how it connects to levels and whether
 ### 12.1 Daily challenge: recommendation, ship in M3 as the last task (decision 15)
 
 - **What.** One level a day, picked from the `daily` list (3.5, 10) by the local date, played once for a coin reward. It reuses the whole level machinery, so it is small: one more start card and one more reward row.
-- **Which level.** Among the `daily` ids whose tier is **at most the highest tier the player has opened**, the one at index (days since 2026-01-01) mod (how many are eligible). The **seed is the date** (YYYYMMDD) so the piece order is the same on a replay of the day. No server, no leaderboard.
-- **When it opens.** After level `1-5` is cleared. Until then the Today card is hidden and the Levels button shows no daily dot.
+- **Which level.** **Eligible = the `daily` ids whose level index (1 to 30, 3.4: `1-1` is 1, `3-2` is 12, `6-5` is 30) is at most `unlocked`** (9.1). So only levels the player has already reached are picked and nothing ahead is spoiled. The day's level is the eligible id at position (days since 2026-01-01) mod (how many are eligible), counting from 0 in `daily` order. The count is never 0 (next bullet). The **seed is the date** (YYYYMMDD) so the piece order is the same on a replay of the day. No server, no leaderboard.
+- **When it opens.** After level `3-2` is cleared (the first id of the `daily` list). Clearing `3-2` sets `unlocked` to at least 13, so at least one id is eligible whenever the card shows. Until then the Today card is hidden and the Levels button shows no daily dot. Data check 11 (3.5) keeps this true if the list changes.
 - **Reward.** `daily_clear_coins` = 40 for the first clear of the day, once. A retry the same day is free and pays nothing again. No stars, no streak, no penalty for a missed day (no pressure; pillar 4), no "login reward".
 - **Where.** The **Today** card on the level map (7.2) and a gold dot on the menu Levels button while it is unplayed.
 - **Known limit.** The date is the device date; changing the clock gives another reward. Accepted: 40 coins is small and the player must clear a level for each.
@@ -768,7 +769,7 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 - M3-AC-62. Each level of tiers 5 and 6 can be completed once in Buttons mode with one thumb (a manual QA run, noted in the report).
 
 **Daily challenge (if built)**
-- M3-AC-63. The Today card shows only after `1-5` is cleared; the day's level is chosen from the `daily` ids of tiers up to the highest opened tier by the local date; its seed is the date; the first clear of the day adds 40 coins once; a second clear the same day adds 0; the next date offers a level again; a daily log line has `mode` = `daily`.
+- M3-AC-63. The Today card shows only after `3-2` is cleared; the day's level is chosen by the local date from the `daily` ids whose level index is at most `unlocked` (never an unreached level, and never an empty list: with `3-2` just cleared, `unlocked` is at least 13 and `3-2` is the only eligible id, so every date offers `3-2`; at `unlocked` = 30 all 12 ids are eligible); its seed is the date; the first clear of the day adds 40 coins once; a second clear the same day adds 0; the next date offers a level again; a daily log line has `mode` = `daily`.
 
 ---
 
@@ -776,7 +777,7 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 
 ### 14.1 For `game-artist`
 
-Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `#2B2D42` outline, round, two tones, big eyes. The visitor shark and the arrow are **not pool pieces** and must not look like one: no bubble.
+Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `#2B2D42` outline, round, two tones, big eyes. The visitor shark and the arrow are **not pool pieces** and must not look like one: no bubble. **Name and readability:** the visitor is called the **"hungry shark"** everywhere in text a person reads (UI text, docs, art file names, start-card explainer), never just "Shark", because the size-9 piece is the **Shark** creature (id `shark` in `data/balance.json`) and the two appear together in `6-5` (Make 9). The visitor's tunables, cues and log columns keep the `shark_` prefix of this file (the creature id is exactly `shark`, so no id clashes); the short column heading "Shark" in the tables of 3.3 and 3.4 means the hungry shark visit. The visitor must not be confused with the size-9 piece: it is a **flat navy silhouette** in the water that is never inside a bubble and never in the Shark creature's colours, and its open-mouth bite frame is larger and plainer than the size-9 art. `art-check`: shown side by side at 1080 px wide, a tester tells them apart at once.
 
 | # | Asset | Notes |
 | --- | --- | --- |
@@ -870,7 +871,7 @@ Why this order: the **level core (M3-06)** has no scene and runs beside the art 
 19. **Audio generation (8.2).** The ElevenLabs plan named in the M2 design ends 2026-12-09. The five M3 prompts are in 8.2; the Board is asked to pass them before then, or to name another source.
 
 **Open questions**
-1. **A blue-whale-clear goal.** Not shipped: 252 drops of mass at least (2.3). Revisit only if the Board accepts a 9 minute level, or after a rule that makes mass cheaper.
+1. **A blue-whale-clear goal.** Not shipped: 253 drops of mass at least (2.3). Revisit only if the Board accepts a 9 minute level, or after a rule that makes mass cheaper.
 2. **Tilt as a tier-5 tool.** The M1 playtest result for Tilt ("In control" mean, tilt seconds per minute) was not in the read set. If Tilt failed there, tier 5 keeps the Current and the timer and drops the Tilt rule, and Tilt stays out of tier 6; the level table changes only in the `tilt` column.
 3. **Telegraph colours.** The marker and arrow colours are for `game-artist` and `ui-designer` within the three exclusions of 5.4.
 4. **Spawn mix and score goals** are set from estimates (2.96 score per mass unit). The first playtest sets them (11.2).
