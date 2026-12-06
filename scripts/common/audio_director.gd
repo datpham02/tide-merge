@@ -52,6 +52,12 @@ const CURRENT_CUES: Array[String] = [CUE_CURRENT_WARN, CUE_CURRENT_GUST]
 const CUE_SHARK_WARN: String = "shark_warn"
 const CUE_SHARK_GULP: String = "shark_gulp"
 const SHARK_CUES: Array[String] = [CUE_SHARK_WARN, CUE_SHARK_GULP]
+## M3 level win (m3-audio-spec 3.5, 4.3, 6): the goal met (pitch 1.0) and the
+## tier clear (pitch 1.15). An ordinary game effect: 1 voice, not taken
+## first, no duck, cut by going to the menu. The game holds it while
+## `whale_chord` sounds.
+const CUE_LEVEL_CLEAR: String = "level_clear"
+const LEVEL_CUES: Array[String] = [CUE_LEVEL_CLEAR]
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const MUSIC_PATH: String = "res://assets/audio/music/main_theme.ogg"
@@ -76,6 +82,7 @@ const VOICE_LIMITS: Dictionary = {
 	CUE_CURRENT_GUST: 1,
 	CUE_SHARK_WARN: 1,
 	CUE_SHARK_GULP: 1,
+	CUE_LEVEL_CLEAR: 1,
 }
 ## At most this many effect players exist, so at most this many play at once.
 const TOTAL_VOICES: int = 12
@@ -145,7 +152,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if _settings == null:
 		_settings = SettingsStore.shared()
-	for cue: String in CUES + CURRENT_CUES + SHARK_CUES:
+	for cue: String in CUES + CURRENT_CUES + SHARK_CUES + LEVEL_CUES:
 		if not _streams.has(cue):
 			_streams[cue] = _load_stream(SFX_DIR + cue + ".ogg")
 	if not _streams.has("music"):

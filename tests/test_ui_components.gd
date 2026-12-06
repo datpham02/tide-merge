@@ -46,6 +46,16 @@ func _make_segmented() -> SegmentedControl:
 	return control
 
 
+## A segmented control with the four twist variants (the Settings selector).
+func _make_variant_segmented() -> SegmentedControl:
+	var packed: PackedScene = load(SEGMENTED_SCENE) as PackedScene
+	var control: SegmentedControl = packed.instantiate() as SegmentedControl
+	control.option_ids = PackedStringArray(SettingsStore.VARIANTS)
+	control.option_labels = PackedStringArray(["None", "Tilt", "Tide", "Both"])
+	tree().root.add_child(control)
+	return control
+
+
 func test_toggle_switch_state_and_signal() -> bool:
 	var toggle: ToggleSwitch = _make_toggle()
 	_toggles.clear()
@@ -87,17 +97,18 @@ func test_segmented_control_round_trips_through_the_settings_store() -> bool:
 	var path: String = "user://test_ui_components_store.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var store: SettingsStore = SettingsStore.load_from(path)
-	var control: SegmentedControl = _make_segmented()
+	# The variant is the store's remaining choice (Board 2026-12-06: no tilt control).
+	var control: SegmentedControl = _make_variant_segmented()
 	control.selection_changed.connect(func(id: String) -> void:
-		store.set_tilt_control(id)
+		store.set_variant(id)
 		store.save())
-	control.select(store.tilt_control)
-	assert_eq(control.selected_id, SettingsStore.TILT_MOTION, "shows the stored default")
-	control.button_for(SettingsStore.TILT_BUTTONS).button_pressed = true
-	assert_eq(SettingsStore.load_from(path).tilt_control, SettingsStore.TILT_BUTTONS, "the choice is saved")
-	var again: SegmentedControl = _make_segmented()
-	again.select(SettingsStore.load_from(path).tilt_control)
-	assert_eq(again.selected_id, SettingsStore.TILT_BUTTONS, "a new control shows the saved choice")
+	control.select(store.variant)
+	assert_eq(control.selected_id, SettingsStore.VARIANT_NONE, "shows the stored default")
+	control.button_for(SettingsStore.VARIANT_TIDE).button_pressed = true
+	assert_eq(SettingsStore.load_from(path).variant, SettingsStore.VARIANT_TIDE, "the choice is saved")
+	var again: SegmentedControl = _make_variant_segmented()
+	again.select(SettingsStore.load_from(path).variant)
+	assert_eq(again.selected_id, SettingsStore.VARIANT_TIDE, "a new control shows the saved choice")
 	_drop(control)
 	_drop(again)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

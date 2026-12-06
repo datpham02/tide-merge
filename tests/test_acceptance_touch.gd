@@ -209,7 +209,7 @@ func test_controls_and_the_hud_band_drop_nothing_by_real_touch() -> bool:
 	assert_true(not tree().paused, "a real tap on Resume resumes")
 	assert_eq(game.drops, 0, "the Resume tap dropped nothing")
 	assert_eq(game._held, piece, "still waiting")
-	# The on-screen tilt buttons are gone (SOU-162 round 6): tilt is phone motion only.
+	# The on-screen tilt buttons are gone (SOU-162 round 6, Board 2026-12-06): tilt is phone motion only.
 	assert_true(not ui.hud.tilt_buttons_visible(), "the HUD has no tilt buttons")
 	# The HUD band above the pool: a tap there drops nothing.
 	await _tap(viewport, Vector2(layout.centre_x, layout.playfield_top_y - 8.0))
@@ -229,9 +229,9 @@ func test_controls_and_the_hud_band_drop_nothing_by_real_touch() -> bool:
 	return true
 
 
-# --- Item 18: one finger, and two thumbs in Buttons mode ---------------------
+# --- Item 18: one finger (no tilt buttons since 2026-12-06) -------------------
 
-func test_one_finger_rule_and_two_thumbs_by_real_touch() -> bool:
+func test_one_finger_rule_by_real_touch() -> bool:
 	var main: Node = await _boot_game(SettingsStore.VARIANT_TILT)
 	var game: Node2D = _game(main)
 	var ui: UiRoot = _ui(main)
@@ -255,7 +255,7 @@ func test_one_finger_rule_and_two_thumbs_by_real_touch() -> bool:
 	await _touch(viewport, b, true, 0)
 	assert_eq(game.drops, 2, "after both lifted the next touch drops")
 	await _touch(viewport, b, false, 0)
-	# The two-thumbs case with tilt buttons is gone (SOU-162 round 6): tilt is phone motion only.
+	# The two-thumbs case with tilt buttons is gone (SOU-162 round 6, Board 2026-12-06): tilt is phone motion only.
 	assert_true(not ui.hud.tilt_buttons_visible(), "the HUD has no tilt buttons")
 	await _shut_down(main)
 	return true

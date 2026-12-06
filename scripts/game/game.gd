@@ -159,7 +159,6 @@ var _drop_timer_overrides: Dictionary = {}
 var _counted_fingers: Array[int] = []
 var _tilt_enabled: bool = false
 var _tide_enabled: bool = false
-var _tilt_control: String = SettingsStore.TILT_BUTTONS
 var _stamina: float = 0.0
 var _lateral_g: float = 0.0
 var _default_gravity: float = 980.0
@@ -230,6 +229,16 @@ var current_view: CurrentView = null
 ## without one, and its silhouette, marker and bite on screen.
 var shark: SharkEvent
 var shark_view: SharkView = null
+
+## Limit-line warnings that started in this game or attempt (m3 11.1).
+var warnings: int = 0
+## The win's `level_clear` and its haptic wait while `whale_chord` sounds
+## (m3-audio-spec 4.3); dropped when the attempt is left first.
+var _level_clear_cue_pending: bool = false
+## The finished attempt (won or failed), for the overlays (`level_result()`).
+var _level_result: Dictionary = {}
+## The ids that M3 log rows list in `rules` (11.1): the rules of 3.1, not a gift.
+const LOG_RULES: Array[String] = [ProgressStore.RULE_TIDE, ProgressStore.RULE_CURRENT, ProgressStore.RULE_TILT, ProgressStore.RULE_TIMER, ProgressStore.RULE_SHARK]
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -305,8 +314,8 @@ func _exit_tree() -> void:
 ## Neither pays coins: a game the system ends pays nothing (m2-design.md 2.3);
 ## the book counts so far are saved (10.2).
 func _notification(what: int) -> void:
-	# A level attempt never changes the endless best (m3-design.md 2.6) and is
-	# not logged here (the level log columns are M3-10).
+	# A level attempt never changes the endless best (m3-design.md 2.6); one
+	# running when the app closes is logged `quit` like an endless game.
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		if state == State.PLAYING or state == State.CELEBRATING:
 			_set_paused(true)
@@ -314,9 +323,9 @@ func _notification(what: int) -> void:
 			score.save_best()
 		_save_book_counts()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if state == State.PLAYING or state == State.CELEBRATING:
+			_log_game(PlaytestLog.END_QUIT)
 		if not in_level_mode():
-			if state == State.PLAYING or state == State.CELEBRATING:
-				_log_game(PlaytestLog.END_QUIT)
 			score.save_best()
 		_save_book_counts()
 
@@ -417,9 +426,10 @@ func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
 	_leave_level_mode()
 	_apply_drop_timer_overrides(drop_timer_overrides)
 	_drop_timer_overrides = drop_timer.get_overrides()
+	# A release build plays the endless game as variant None (m3 6.3).
 	_tilt_enabled = settings.tilt_enabled()
 	_tide_enabled = settings.tide_enabled()
-	_reset_game(settings.variant)
+	_reset_game(settings.effective_variant())
 
 
 ## Builds an attempt of level `id` like `prepare_game()` builds a game (the
@@ -538,7 +548,9 @@ func _reset_game(variant: String) -> void:
 	power_ups.new_game()
 	_sync_power_ups()
 	_world.visible = true
-	_tilt_control = _resolve_tilt_control()
+	_level_clear_cue_pending = false
+	_level_result = {}
+	warnings = 0
 	if in_level_mode():
 		# The level's seed, mix, gifts and specials switch (2.7, 2.8).
 		level_runner.configure_queue(queue)
@@ -584,11 +596,11 @@ func _reset_game(variant: String) -> void:
 	GameEvents.warning_changed.emit(false)
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
-	if _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
+	# Tilt is phone motion only (Board 2026-12-06): no tilt buttons anywhere.
+	if _tilt_enabled and balance.get_bool("tilt_calibrate_on_start"):
 		_calibrate()
-	_hud.show_tilt_buttons(_tilt_enabled and _tilt_control == SettingsStore.TILT_BUTTONS)
-	_hud.show_recalibrate(_tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION)
-	GameEvents.game_started.emit(variant, _tilt_control)
+	_hud.show_recalibrate(_tilt_enabled)
+	GameEvents.game_started.emit(variant, SettingsStore.TILT_MOTION)
 	# The HUD shows the piece after the first waiting one from the first frame.
 	GameEvents.next_changed.emit(queue.after_next())
 
@@ -616,6 +628,10 @@ func restart() -> void:
 	if in_level_mode():
 		# A level is restarted with its seed: a running attempt is abandoned
 		# with no write and no coins, a finished one keeps its result (2.5).
+		# The abandoned one is logged `quit` (7.8, 11.1); a finished one was
+		# logged when it ended.
+		if state == State.PLAYING or state == State.CELEBRATING:
+			_log_game(PlaytestLog.END_QUIT)
 		level_runner.quit()
 		_start_game()
 		return
@@ -645,7 +661,10 @@ func abandon_game() -> void:
 		return
 	if in_level_mode():
 		# Leaving a level (Levels from Pause, or from an overlay): no coins, no
-		# best score, no write for a running attempt (2.5, 7.8).
+		# best score, no write for a running attempt (2.5, 7.8); a running one
+		# is logged `quit` (11.1), a finished one was logged when it ended.
+		if state == State.PLAYING or state == State.CELEBRATING:
+			_log_game(PlaytestLog.END_QUIT)
 		level_runner.quit()
 	elif state == State.PLAYING or state == State.CELEBRATING:
 		# Home pays the coins of this moment, once (m2-design.md 2.3).
@@ -686,7 +705,8 @@ func _enter_menu() -> void:
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
 	_world.position = Vector2.ZERO
-	_hud.show_tilt_buttons(false)
+	_level_clear_cue_pending = false
+	_level_result = {}
 	current_view.clear()
 	shark_view.clear()
 	_world.visible = false
@@ -703,12 +723,6 @@ func on_menu() -> bool:
 ## score": read every time the menu opens).
 func best_score() -> int:
 	return score.load_best()
-
-
-func _resolve_tilt_control() -> String:
-	if settings.tilt_control == SettingsStore.TILT_MOTION and OS.has_feature("mobile"):
-		return SettingsStore.TILT_MOTION
-	return SettingsStore.TILT_BUTTONS
 
 
 ## Pause freezes physics, the loss timer, the tide and the drop timer (the
@@ -728,7 +742,7 @@ func _set_paused(paused: bool) -> void:
 		sound.stop(SoundStub.CUE_CURRENT_GUST)
 	# Pause cancels an arm (3.5); the tray does nothing under the overlay.
 	_sync_power_ups(PowerUps.CancelReason.PAUSE)
-	if not paused and _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
+	if not paused and _tilt_enabled and balance.get_bool("tilt_calibrate_on_start"):
 		_calibrate()
 	# Resume (also after the background or Settings from Pause): the waiting
 	# piece gets at least `auto_drop_resume_min_s` (section 4).
@@ -741,22 +755,15 @@ func _calibrate() -> void:
 	tilt.calibrate(TiltController.roll_from_accelerometer(Input.get_accelerometer()))
 
 
-## The twist variant and the tilt control restart the running game (Pause >
-## Settings). From the menu there is no game: nothing starts, the next Play
+## The twist variant restarts the running endless game (Pause > Settings, a
+## debug build). From the menu there is no game: nothing starts, the next Play
 ## uses the new value (section 10, "Settings from the menu").
-## In a level the variant has no effect (m3-design.md 6.3) and a new tilt
-## control applies at once, without a new attempt.
+## In a level the variant has no effect (m3-design.md 6.3); in a release build
+## it never reaches the game (the endless game is always None).
 func _on_setting_changed(key: String) -> void:
-	if in_level_mode() and key == SettingsStore.KEY_VARIANT:
-		return
-	if in_level_mode() and key == SettingsStore.KEY_TILT_CONTROL:
-		_tilt_control = _resolve_tilt_control()
-		var running: bool = state == State.PLAYING or state == State.CELEBRATING
-		_hud.show_tilt_buttons(running and _tilt_enabled and _tilt_control == SettingsStore.TILT_BUTTONS)
-		_hud.show_recalibrate(_tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION)
-		return
-	if key == SettingsStore.KEY_VARIANT or key == SettingsStore.KEY_TILT_CONTROL:
-		restart()
+	if key == SettingsStore.KEY_VARIANT:
+		if not in_level_mode() and settings.debug_build:
+			restart()
 	elif key == SettingsStore.KEY_DEBUG_PHYSICS:
 		get_tree().debug_collisions_hint = settings.debug_physics
 
@@ -764,6 +771,9 @@ func _on_setting_changed(key: String) -> void:
 # --- Per-frame ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	# A win's `level_clear` waiting for `whale_chord` to stop (m3-audio-spec 4.3).
+	if _level_clear_cue_pending:
+		_play_level_clear_when_free()
 	if state == State.PLAYING:
 		play_time += delta
 		# The level clock runs in play only (4.3).
@@ -802,20 +812,15 @@ func _physics_process(delta: float) -> void:
 		_pool_view.set_tilt(0.0)
 
 
+## Tilt is phone motion only (Board 2026-12-06): the accelerometer's roll is
+## the only tilt input; there is no button or key path.
 func _update_tilt(delta: float) -> void:
 	if not _tilt_enabled:
 		return
-	var fraction: float
-	if _tilt_control == SettingsStore.TILT_MOTION:
-		var raw: float = TiltController.roll_from_accelerometer(Input.get_accelerometer())
-		fraction = tilt.step_motion(raw, delta)
-		if tilt.is_tilting(raw - tilt.calibration_deg):
-			tilt_seconds += delta
-	else:
-		var direction: int = _hud.tilt_direction()
-		fraction = tilt.step_buttons(direction, delta)
-		if direction != 0:
-			tilt_seconds += delta
+	var raw: float = TiltController.roll_from_accelerometer(Input.get_accelerometer())
+	var fraction: float = tilt.step_motion(raw, delta)
+	if tilt.is_tilting(raw - tilt.calibration_deg):
+		tilt_seconds += delta
 	if balance.get_bool("tilt_stamina_enabled"):
 		if is_zero_approx(fraction):
 			_stamina = minf(balance.get_float("tilt_stamina_s"), _stamina + balance.get_float("tilt_stamina_refill_per_s") * delta)
@@ -919,6 +924,7 @@ func _update_loss(delta: float) -> void:
 		# the line's `pulsed` adds one every 0.5 s after it (audio spec 3.3).
 		if loss.warning_active:
 			sound.play(SoundStub.CUE_PULSE)
+			warnings += 1
 			# ★ Calm water is lost once a warning starts (m3 2.4).
 			if in_level_mode():
 				level_runner.report_warning_started()
@@ -1944,6 +1950,10 @@ func _on_shark_cancelled() -> void:
 ## Input locks, the level clock freezes, and every piece pops smallest first
 ## over `level_win_celebration_s`, like a short whale clear; then the attempt
 ## waits in GAME_OVER and `level_won` fires for the overlay.
+## `level_clear` and its haptic start with the celebration (8.1), unless
+## `whale_chord` still sounds: then they wait until it has stopped (8.2,
+## m3-audio-spec 4.3) while the pops already run. The attempt is logged
+## `clear` here (11.1), and `level_result()` holds what the overlay shows.
 func _start_level_clear() -> void:
 	state = State.LEVEL_CLEAR
 	_drop_queued = false
@@ -1959,8 +1969,11 @@ func _start_level_clear() -> void:
 	GameEvents.warning_changed.emit(false)
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
-	_hud.show_tilt_buttons(false)
 	level_assist_changed.emit(false)
+	_level_result = _make_level_result(true, "")
+	_log_game(PlaytestLog.END_CLEAR)
+	_level_clear_cue_pending = true
+	_play_level_clear_when_free()
 	var pieces: Array[Piece] = _all_pieces()
 	_held = null
 	pieces.sort_custom(_smaller_then_lower)
@@ -1979,6 +1992,75 @@ func _start_level_clear() -> void:
 	_clear_pieces()
 	state = State.GAME_OVER
 	level_won.emit(level_runner.level_id, level_runner.stars_earned, level_runner.new_stars, level_runner.coins_earned)
+
+
+## Plays the waiting `level_clear` (pitch 1.0) with `haptic_level_clear_ms`
+## once `whale_chord` is silent; called at the win and every tick after it.
+func _play_level_clear_when_free() -> void:
+	if not _level_clear_cue_pending or sound.is_sounding(SoundStub.CUE_WHALE):
+		return
+	_level_clear_cue_pending = false
+	sound.play(SoundStub.CUE_LEVEL_CLEAR)
+	_haptic(balance.get_int("haptic_level_clear_ms"))
+
+
+## True while the win's `level_clear` still waits for `whale_chord` (tests).
+func level_clear_cue_pending() -> bool:
+	return _level_clear_cue_pending
+
+
+## The finished attempt for the win and fail overlays (7.5, 7.6), `{}` while
+## none has ended: `level_id`, `won`, `reason` (`FAIL_PILE`,
+## `FAIL_OUT_OF_DROPS` or ""), `stars` (the mask this attempt earned),
+## `stars_saved` (the union now saved), `new_stars` (bits saved for the first
+## time: these fill with a cue), `coins` (the "+N", 0 on a replay),
+## `coins_clear`, `coins_stars`, `coins_tier`, `tier_completed` (the tier
+## row), `tier`, `book_unlocks` (sizes, in order) and `book_coins`,
+## `goal_type`, `goal_value`, `goal_target`, `drops`, `drops_max`, and
+## `next_level_id` ("" after the last level).
+func level_result() -> Dictionary:
+	return _level_result.duplicate(true)
+
+
+func _make_level_result(won: bool, reason: String) -> Dictionary:
+	var runner: LevelRunner = level_runner
+	var next_index: int = runner.index + 1
+	return {
+		"level_id": runner.level_id,
+		"won": won,
+		"reason": reason,
+		"stars": runner.stars_earned,
+		"stars_saved": runner.store.stars_mask(runner.level_id),
+		"new_stars": runner.new_stars,
+		"coins": runner.coins_earned,
+		"coins_clear": runner.coins_clear,
+		"coins_stars": runner.coins_stars,
+		"coins_tier": runner.coins_tier,
+		"tier_completed": runner.tier_completed,
+		"tier": runner.tier,
+		"book_unlocks": book_unlocks.duplicate(),
+		"book_coins": book_coins,
+		"goal_type": runner.goal_type,
+		"goal_value": level_goal_value(),
+		"goal_target": runner.goal_value,
+		"drops": runner.drops,
+		"drops_max": runner.drops_max,
+		"next_level_id": levels().id_at(next_index) if next_index <= levels().level_count() else "",
+	}
+
+
+## The win overlay's star cue (7.5, 8.1, m3-audio-spec 4.2): the `order`-th
+## star filled in the animation (0, 1, 2) plays `coin` at 1.0, 1.25 or 1.5
+## with `haptic_star_ms`. A star shown filled without animation calls nothing.
+func play_star_cue(order: int) -> void:
+	sound.play_star(order)
+	_haptic(balance.get_int("haptic_star_ms"))
+
+
+## The win overlay's tier row slid in (8.1, M3-AC-61): `level_clear` at 1.15,
+## then `book_unlock` 0.25 s later (m3-audio-spec 4.4).
+func play_tier_clear_cue() -> void:
+	sound.play_tier_clear()
 
 
 ## A celebration pop; the piece may be gone already (Try again or Levels in
@@ -2072,7 +2154,6 @@ func _start_game_over(fade: bool = false) -> void:
 	_timer_ring.detach()
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
-	_hud.show_tilt_buttons(false)
 	sound.play(SoundStub.CUE_GAME_OVER)
 	var sink: float = balance.get_float("game_over_sink_time")
 	for piece: Piece in _all_pieces():
@@ -2085,6 +2166,10 @@ func _start_game_over(fade: bool = false) -> void:
 			_effects.sink_bubble(piece.position, piece.radius_px)
 	if in_level_mode():
 		level_assist_changed.emit(false)
+		# The fail is saved now (9.2) and logged once, here (11.1).
+		var reason: String = FAIL_OUT_OF_DROPS if fade else FAIL_PILE
+		_level_result = _make_level_result(false, reason)
+		_log_game(PlaytestLog.END_OUT_OF_DROPS if fade else PlaytestLog.END_LOSS)
 	var game_id: int = _game_id
 	await get_tree().create_timer(sink, false).timeout
 	if game_id != _game_id:
@@ -2099,13 +2184,48 @@ func _start_game_over(fade: bool = false) -> void:
 	GameEvents.game_over.emit(score.score, score.best, score.largest_size, score.is_new_best())
 
 
+## One log line for the game or level attempt that ended as `ended`. The
+## `variant` column is the effective variant (the endless game's, None in a
+## release build; a level's from its rules); `tilt_control` is `motion` when
+## Tilt is on, else `off` (m3 11.1).
 func _log_game(ended: String) -> void:
 	var largest: String = balance.creature_id(score.largest_size) if score.largest_size > 0 else "none"
-	var tilt_mode: String = _tilt_control if _tilt_enabled else "off"
+	var tilt_mode: String = SettingsStore.TILT_MOTION if _tilt_enabled else "off"
+	var variant: String = level_variant() if in_level_mode() else settings.effective_variant()
+	var values: Dictionary = m2_log_values()
+	# A level's `coins_earned` replaces the M2 one (11.1).
+	values.merge(m3_log_values(), true)
 	playtest_log.append_game(
-		Time.get_datetime_string_from_system(), settings.variant, tilt_mode, play_time,
+		Time.get_datetime_string_from_system(), variant, tilt_mode, play_time,
 		score.score, largest, merges, drops, auto_drops, tilt_seconds, whale_clears, ended,
-		m2_log_values())
+		values)
+
+
+## The 11.1 columns of the game or attempt so far, by `PlaytestLog.M3_COLUMNS`
+## name. In a level `coins_earned` is the 2.6 sum of the attempt (0 unless it
+## was won); an endless row has `mode` `endless` and empty level columns.
+func m3_log_values() -> Dictionary:
+	if not in_level_mode():
+		return {"mode": PlaytestLog.MODE_ENDLESS}
+	var row: Dictionary = level_runner.row
+	var rule_names: PackedStringArray = []
+	for rule: String in LevelBook.rules(row):
+		if LOG_RULES.has(rule):
+			rule_names.append(rule)
+	return {
+		"mode": PlaytestLog.MODE_LEVEL,
+		"level_id": level_runner.level_id,
+		"attempt_no": level_runner.attempt_no,
+		"stars": level_runner.stars_earned,
+		"drops_left": level_runner.drops_left(),
+		"warnings": warnings,
+		"gusts": current.gusts,
+		"shark_visits": shark.visits,
+		"shark_bites": shark.bites,
+		"shark_denied": shark.denied,
+		"rules": "+".join(rule_names),
+		"coins_earned": level_runner.coins_earned,
+	}
 
 
 ## The section 12 columns of the game so far, by `PlaytestLog.M2_COLUMNS` name.
