@@ -22,6 +22,9 @@ extends CanvasLayer
 signal menu_play_pressed
 signal menu_settings_pressed
 signal home_pressed
+## The menu's Ocean Book button (m2-design.md 8.1). Nothing opens yet: the Ocean
+## Book screen is Task M2-11, which connects to this signal.
+signal menu_book_pressed
 ## `show_menu()` finished: the cross-fade and the entry are over and the menu
 ## accepts input.
 signal menu_entered
@@ -42,9 +45,17 @@ const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 @onready var pause_screen: PauseScreen = %Pause
 @onready var game_over_screen: GameOverScreen = %GameOver
 @onready var settings_screen: SettingsScreen = %Settings
+@onready var shop_screen: ShopScreen = %Shop
+
+## Which screen opened the Shop (Back returns to it, m2-design.md 8.5).
+enum ShopOrigin { NONE, MENU, GAME_OVER }
 
 var _game: Node
 var _settings: SettingsStore
+var _economy: Economy
+var _shop_origin: ShopOrigin = ShopOrigin.NONE
+## Process frame of the last Back this node handled (one press, one step).
+var _last_back_frame: int = -1
 ## Settings was opened from the menu (Back returns there), not from Pause.
 var _settings_from_menu: bool = false
 ## From the start of the cross-fade to the end of the entry (section 10).
@@ -53,10 +64,20 @@ var _menu_locked: bool = false
 var _menu_tween: Tween = null
 
 
-## Optional: tests bind a store and a game stand-in before adding the node.
-func setup(settings: SettingsStore, game: Node) -> void:
+## Optional: tests bind a store and a game stand-in before adding the node, and
+## the economy (coins and inventory) the menu pill and the Shop show; by default
+## it is the one the game's power-ups use.
+func setup(settings: SettingsStore, game: Node, economy: Economy = null) -> void:
 	_settings = settings
 	_game = game
+	_economy = economy
+
+
+## The economy behind the coin pill and the Shop, opened on first use.
+func economy() -> Economy:
+	if _economy == null:
+		_economy = PowerUps.shared().economy
+	return _economy
 
 
 func _ready() -> void:
@@ -71,9 +92,14 @@ func _ready() -> void:
 	pause_screen.close()
 	game_over_screen.close()
 	settings_screen.close()
+	shop_screen.close()
 	menu_screen.close()
 	menu_screen.play_pressed.connect(_on_menu_play_pressed)
 	menu_screen.settings_pressed.connect(_on_menu_settings_pressed)
+	menu_screen.shop_pressed.connect(_on_menu_shop_pressed)
+	menu_screen.book_pressed.connect(_on_menu_book_pressed)
+	game_over_screen.shop_pressed.connect(open_shop_from_game_over)
+	shop_screen.back_pressed.connect(close_shop)
 	menu_screen.entry_finished.connect(_finish_menu_entry)
 	pause_screen.home_pressed.connect(func() -> void: home_pressed.emit())
 	game_over_screen.home_pressed.connect(func() -> void: home_pressed.emit())
@@ -103,6 +129,10 @@ func show_menu(best: int, fade: bool) -> void:
 	_close_overlays()
 	hud.release_tilt()
 	menu_screen.set_best_score(best)
+	# The balance: shown as it was on launch; on the return from a game (Home) the
+	# pill counts to the new balance when the entry starts (2.4).
+	if not fade:
+		menu_screen.set_coins(economy().coins())
 	_kill_menu_tween()
 	# The four entry elements are invisible until their turn; the ocean is there.
 	menu_screen.prepare_entry()
@@ -122,6 +152,7 @@ func _start_menu_entry() -> void:
 	hud.visible = false
 	menu_screen.open()
 	menu_screen.play_entry()
+	menu_screen.count_coins_to(economy().coins(), UiTokens.COIN_RETURN_COUNT_S)
 
 
 func _finish_menu_entry() -> void:
@@ -164,7 +195,8 @@ func menu_open() -> bool:
 ## True when the menu is up and its buttons and Back respond (section 10):
 ## not during the cross-fade or the entry, and not under Settings.
 func menu_accepts_input() -> bool:
-	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open()
+	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open() \
+			and not shop_screen.is_open()
 
 
 ## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
@@ -177,6 +209,9 @@ func _wire_ui_taps() -> void:
 	for node: Node in find_children("*", "BaseButton", true, false):
 		if hud.is_ancestor_of(node) and node != hud.pause_button():
 			continue
+		# A purchase has its own cue (`coin`), a refused tap is silent (9.1).
+		if node is BuyButton:
+			continue
 		(node as BaseButton).pressed.connect(audio.play_ui_tap)
 
 
@@ -188,6 +223,107 @@ func _on_menu_play_pressed() -> void:
 func _on_menu_settings_pressed() -> void:
 	if menu_accepts_input():
 		menu_settings_pressed.emit()
+
+
+func _on_menu_book_pressed() -> void:
+	if menu_accepts_input():
+		menu_book_pressed.emit()
+
+
+func _on_menu_shop_pressed() -> void:
+	if menu_accepts_input():
+		open_shop_from_menu()
+
+
+# --- Shop --------------------------------------------------------------------
+
+## The Shop over the menu (the menu's lock applies: not during the entry).
+func open_shop_from_menu() -> void:
+	_open_shop(ShopOrigin.MENU)
+
+
+## The Shop over Game Over. Game Over is hidden, not closed, while the Shop is up:
+## Back shows it again as it was, with its count-up not replayed, and a Back press
+## that the flow owner handles in the same frame finds no open Game Over.
+func open_shop_from_game_over() -> void:
+	if not game_over_screen.is_open():
+		return
+	_open_shop(ShopOrigin.GAME_OVER)
+	game_over_screen.visible = false
+
+
+func _open_shop(origin: ShopOrigin) -> void:
+	if shop_screen.is_open():
+		return
+	_shop_origin = origin
+	shop_screen.setup(economy())
+	shop_screen.open()
+
+
+## Back from the Shop (Back, the close button, Android Back) returns to the screen
+## that opened it. The balance on that screen follows what was bought.
+func close_shop() -> void:
+	if not shop_screen.is_open():
+		return
+	var origin: ShopOrigin = _shop_origin
+	_shop_origin = ShopOrigin.NONE
+	shop_screen.close()
+	match origin:
+		ShopOrigin.MENU:
+			menu_screen.set_coins(economy().coins())
+		ShopOrigin.GAME_OVER:
+			game_over_screen.visible = true
+			game_over_screen.set_total(economy().coins())
+
+
+func shop_open() -> bool:
+	return shop_screen.is_open()
+
+
+## Where the open Shop came from (`ShopOrigin`).
+func shop_origin() -> ShopOrigin:
+	return _shop_origin
+
+
+## Android Back (and Esc) while the Shop is up: closes it and returns true. The
+## flow owner (`main.gd`) ignores Back while the Shop is open, so this node takes it
+## itself, after the owner has had its turn in the same frame.
+func handle_back() -> bool:
+	if not shop_screen.is_open():
+		return false
+	close_shop()
+	return true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_take_back.call_deferred()
+
+
+## Esc on the desktop: UiRoot sees it before the flow owner and takes it when the
+## Shop is open (an owner that sees Esc first would find no Game Over to leave).
+func _input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo or OS.has_feature("android"):
+		return
+	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and shop_screen.is_open():
+		get_viewport().set_input_as_handled()
+		_take_back()
+
+
+func _take_back() -> void:
+	var frame: int = Engine.get_process_frames()
+	if frame == _last_back_frame:
+		return
+	if handle_back():
+		_last_back_frame = frame
+
+
+## Shows the coins of a finished game on Game Over (m2-design.md 8.6, 9.1): the
+## "+N" counts up, the new total shows under it. The wiring Task (M2-12) calls it
+## right after `game_over`, with the coins it just saved (`Economy.award_game`).
+func show_game_over_coins(earned: int, animate: bool = true) -> void:
+	game_over_screen.show_coins(earned, economy().coins(), animate)
 
 
 # --- Settings ----------------------------------------------------------------
@@ -236,6 +372,8 @@ func _close_overlays() -> void:
 	pause_screen.close()
 	settings_screen.close()
 	game_over_screen.close()
+	shop_screen.close()
+	_shop_origin = ShopOrigin.NONE
 	_sync_hud()
 
 
@@ -300,5 +438,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen]:
 		screen.set_insets(top, bottom)

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - M2 coin icon (SOU-136, style sheet section 20). 128x128, transparent, inside the 96x96 live area.
+     Colour glyph in the Pause-glyph language (assets/ui/art/pause_button.svg): flat fill, navy #2B2D42 outline 6,
+     round joins, one white highlight at the upper left. No number, no currency sign, no text.
+     Geometry (all in canvas units, centre (64,64)):
+       disc        circle r 43, fill GOLD #FFC531, outline 6 -> outer edge r 46 (live area r 48, 2 to spare)
+       rim groove  circle r 31, stroke GOLD_DARK #D98A0C 5 -> band 28.5..33.5; the raised rim band is 33.5..40 (6.5)
+       highlight   arc r 36.75 on the rim band, phi 200..240 deg (10 o'clock), white 60 %, width 4, round caps
+       relief      scallop shell in GOLD_DARK, hinge (64,80): fan r 30 from 145 to 35 deg, five lobes (arc r 6.2,
+                   chord 11.45, sagitta 3.8), sides to the hinge, hinge bar 20 x 9 rx 4.5; four ribs in GOLD 3 wide
+                   from r 9 to r 24 on 123/101/79/57 deg. Farthest shell point 26.4 from the centre (2.1 inside the
+                   groove's inner edge 28.5).
+     Why a shell, not a wave: the Wave power-up owns the wave-crest shape; a shell keeps the coin apart at 48 px
+     (candidate sheet art_src/review/SOU-136/candidates.svg).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-136. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="43" fill="#FFC531" stroke="#2B2D42" stroke-width="6"/>
+  <circle cx="64" cy="64" r="31" fill="none" stroke="#D98A0C" stroke-width="5"/>
+  <path d="M 29.47 51.43 A 36.75 36.75 0 0 1 45.62 32.17" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#D98A0C" stroke="#D98A0C" stroke-width="3" stroke-linejoin="round">
+    <path d="M 39.42 62.79
+             A 6.2 6.2 0 0 1 47.66 54.84
+             A 6.2 6.2 0 0 1 58.28 50.55
+             A 6.2 6.2 0 0 1 69.72 50.55
+             A 6.2 6.2 0 0 1 80.34 54.84
+             A 6.2 6.2 0 0 1 88.58 62.79
+             Q 82 74 70 80
+             L 58 80
+             Q 46 74 39.42 62.79 Z"/>
+    <rect x="54" y="78" width="20" height="9" rx="4.5"/>
+  </g>
+  <path d="M 59.10 72.45 L 50.93 59.87 M 62.28 71.17 L 59.42 56.44 M 65.72 71.17 L 68.58 56.44 M 68.90 72.45 L 77.07 59.87"
+        fill="none" stroke="#FFC531" stroke-width="3" stroke-linecap="round"/>
+</svg>
