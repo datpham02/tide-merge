@@ -55,6 +55,15 @@ signal current_warning(direction: int, strength: int, seconds: float)
 signal current_gust_started(direction: int, strength: int)
 signal current_gust_ended
 signal current_cancelled
+## The hungry shark (m3-design.md 5.2; SOU-164): a visit's warning starts on
+## `target` from `side` (-1 left wall, +1 right wall); the bite removed a
+## piece at `at`; the visit was denied (the target was gone); the visit ended
+## by itself or was cut (blue whale celebration, win, fail, Restart, leaving).
+signal shark_warning(target: Piece, side: int, seconds: float)
+signal shark_bit(at: Vector2)
+signal shark_denied(at: Vector2)
+signal shark_left
+signal shark_cancelled
 
 const FAIL_PILE: String = "pile"
 const FAIL_OUT_OF_DROPS: String = "out_of_drops"
@@ -73,6 +82,7 @@ const WAVE_BAND_FRACTION: float = 0.3
 const WAVE_FADE_S: float = 0.15
 const WAVE_SWEEP_VIEW_SCENE: PackedScene = preload("res://scenes/game/wave_sweep_view.tscn")
 const CURRENT_VIEW_SCENE: PackedScene = preload("res://scenes/game/current_view.tscn")
+const SHARK_VIEW_SCENE: PackedScene = preload("res://scenes/game/shark_view.tscn")
 ## The Buoy hop's arc (m2-design.md 9.1, cosmetic): the lifted piece's picture
 ## flies to the Next porthole, at the top right of the screen (fractions of the
 ## viewport width and of the HUD band height), over a curve that rises
@@ -216,6 +226,10 @@ var current: CurrentField
 var _current_pushing: bool = false
 ## The arrow band and the stream on screen (7.4, 8.1), driven by `current`.
 var current_view: CurrentView = null
+## The level's hungry shark (5.2), off in the endless game and in a level
+## without one, and its silhouette, marker and bite on screen.
+var shark: SharkEvent
+var shark_view: SharkView = null
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -246,6 +260,9 @@ func _ready() -> void:
 	current.current_gust_ended.connect(current_gust_ended.emit)
 	current.current_cancelled.connect(current_cancelled.emit)
 	_add_current_view()
+	shark = SharkEvent.new(balance)
+	shark.is_claimed = func(piece: Piece) -> bool: return merge_rules.is_consumed(piece.get_instance_id())
+	_add_shark_view()
 	wave = WaveMeter.shared()
 	wave.wave_requested.connect(request_wave)
 	power_ups = PowerUps.shared()
@@ -318,6 +335,8 @@ func _build_layout(viewport_size: Vector2) -> void:
 	_effects.setup(balance, layout)
 	if current_view != null:
 		current_view.setup(layout, balance)
+	if shark_view != null:
+		shark_view.setup(layout, balance)
 	for child: Node in _pool_body.get_children():
 		child.queue_free()
 	var width: float = layout.right_x - layout.left_x
@@ -427,6 +446,7 @@ func prepare_level(id: String) -> bool:
 	_tilt_enabled = LevelBook.has_tilt(row)
 	_tide_enabled = LevelBook.has_tide(row)
 	current.configure(row.get("current"))
+	shark.configure(row.get("shark"))
 	_reset_game(level_variant())
 	runner.start()
 	level_started.emit(id)
@@ -487,6 +507,7 @@ func _leave_level_mode() -> void:
 	_level_pile_lost = false
 	_cancel_events()
 	current.configure(null)
+	shark.configure(null)
 	events.clear()
 	tide.configure()
 	queue.clear_level_stream()
@@ -539,8 +560,11 @@ func _reset_game(variant: String) -> void:
 	_cancel_events()
 	current.reset()
 	current_view.clear()
+	shark.reset()
+	shark_view.clear()
 	events.clear()
 	current.schedule_on(events)
+	shark.schedule_on(events)
 	merges = 0
 	drops = 0
 	auto_drops = 0
@@ -664,6 +688,7 @@ func _enter_menu() -> void:
 	_world.position = Vector2.ZERO
 	_hud.show_tilt_buttons(false)
 	current_view.clear()
+	shark_view.clear()
 	_world.visible = false
 	if was_paused:
 		GameEvents.pause_state_changed.emit(false)
@@ -765,7 +790,7 @@ func _physics_process(delta: float) -> void:
 			if state != State.PLAYING:
 				return
 			# Events come after the goal and loss checks (5.4 frame order).
-			_update_current(delta)
+			_update_events(delta)
 		# The timer steps before the cooldown, so a piece that appears in this
 		# tick starts its timer at full and loses nothing in the same tick.
 		_update_drop_timer(delta)
@@ -1765,22 +1790,32 @@ func _step_level(delta: float) -> void:
 		_start_game_over(true)
 
 
-## The Ocean Current, one play tick of level time (m3-design.md 4 and 5.4),
-## after the goal and loss checks: the arrow's countdown and the gust
-## advance, the scheduler may start the next telegraph (never before the
-## opening pieces are dropped, never after the last drop), and the gust's
-## push is set on every free pool piece. Pause, the celebrations and the
-## sinks never reach this, so all of it freezes there.
-func _update_current(delta: float) -> void:
-	if not current.enabled:
+## The level's events, one play tick of level time (m3-design.md 4, 5.2 and
+## 5.4), after the taps, the power-ups, the goal and the loss checks: the
+## arrow's countdown and the gust advance, a shark visit advances (its bite
+## lands here, so a tap, a power-up or a loss of this frame comes first),
+## the scheduler may start the next telegraph (never before the opening
+## pieces are dropped, never after the last drop; a shark with no eligible
+## target retries after `shark_retry_s`), and the gust's push is set on
+## every free pool piece. Pause, the celebrations and the sinks never reach
+## this, so all of it freezes there.
+func _update_events(delta: float) -> void:
+	if not current.enabled and not shark.enabled:
 		return
-	current.step(delta)
+	if current.enabled:
+		current.step(delta)
+	if shark.enabled:
+		shark.step(delta)
 	var opening_done: bool = drops >= balance.get_int_array("opening_sequence").size()
 	var may_start: bool = opening_done and not level_runner.is_out_of_drops()
 	var started: Dictionary = events.step(level_time, may_start)
-	if started.get("kind", "") == CurrentField.KIND:
+	var kind: String = started.get("kind", "")
+	if kind == CurrentField.KIND:
 		current.start_warning(int(started["index"]))
-	_apply_current_push()
+	elif kind == SharkEvent.KIND and not shark.start_visit(_pool_pieces()):
+		events.retry_active(level_time, shark.retry_s)
+	if current.enabled:
+		_apply_current_push()
 
 
 ## The gust's sideways acceleration on every free pool piece (4.2), as a
@@ -1838,10 +1873,71 @@ func _cancel_events() -> void:
 	if was_on or current.enabled:
 		sound.stop(SoundStub.CUE_CURRENT_GUST)
 		sound.stop(SoundStub.CUE_CURRENT_WARN)
+	# A shark visit is cut with its view and a sounding `shark_warn`; a
+	# `shark_gulp` already started is not cut (m3-audio-spec 6).
+	if shark != null and shark.cancel():
+		sound.stop(SoundStub.CUE_SHARK_WARN)
 	events.cancel_active(level_time)
 	for piece: Piece in _pool_pieces():
 		piece.set_current_push(0.0)
 	_current_pushing = false
+
+
+## The hungry shark on screen and its sound (5.2, 7.4, 8.1, m3-audio-spec
+## 3.3, 3.4, 4.1): the view sits in the world above the pieces and the
+## effects (its marker on the target, nothing that catches a touch) and
+## follows the visit's signals; `shark_warn` plays when the warning starts,
+## `shark_gulp` and the bite haptic at the bite, `ui_tap` at 1.4 when denied.
+func _add_shark_view() -> void:
+	shark_view = SHARK_VIEW_SCENE.instantiate() as SharkView
+	shark_view.name = "SharkView"
+	_world.add_child(shark_view)
+	shark_view.reduce_motion = CurrentView.system_reduce_motion()
+	shark_view.target_source = shark.target
+	shark.shark_warning.connect(_on_shark_warning)
+	shark.shark_bit.connect(_on_shark_bit)
+	shark.shark_denied.connect(_on_shark_denied)
+	shark.shark_leaving.connect(shark_view.show_leave)
+	shark.shark_left.connect(_on_shark_left)
+	shark.shark_cancelled.connect(_on_shark_cancelled)
+
+
+func _on_shark_warning(target: Piece, side: int, seconds: float) -> void:
+	shark_view.show_warning(target, side, seconds)
+	sound.play(SoundStub.CUE_SHARK_WARN)
+	shark_warning.emit(target, side, seconds)
+
+
+## The bite (5.2 step 2): the piece pops like a bubble (its picture shrinks
+## away; the view adds the burp bubbles) and is removed, like a Pop: no
+## score, no merge, no combo step, no meter, no coins, no book count. Pieces
+## resting on it fall; the loss rule sees it gone next frame.
+func _on_shark_bit(target: Piece, at: Vector2) -> void:
+	shark_view.show_bite(at)
+	if is_instance_valid(target) and not target.is_queued_for_deletion():
+		target.retire()
+		_effects.shrink_ghost(target.visual, at, balance.get_float("merge_shrink_time"))
+		_remove_piece(target)
+	sound.play(SoundStub.CUE_SHARK_GULP)
+	_haptic(balance.get_int("haptic_bite_ms"))
+	shark_bit.emit(at)
+
+
+## Denied (5.2 step 4): nothing is removed; the shark shrugs; `ui_tap` at 1.4.
+func _on_shark_denied(at: Vector2) -> void:
+	shark_view.show_denied(at)
+	sound.play(SoundStub.CUE_UI_TAP, SoundStub.SHARK_DENIED_PITCH)
+	shark_denied.emit(at)
+
+
+func _on_shark_left() -> void:
+	shark_view.end_visit()
+	shark_left.emit()
+
+
+func _on_shark_cancelled() -> void:
+	shark_view.cancel()
+	shark_cancelled.emit()
 
 
 ## The win (7.5): the runner saved the stars, coins and unlock at this moment.
