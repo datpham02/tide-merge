@@ -577,6 +577,24 @@ func show_toast(content: Control, hold_s: float = UiTokens.TOAST_HOLD_S) -> bool
 	return true
 
 
+## The Ocean Book unlock toast (m2-design.md 4.4): the creature `creature_size`
+## (1..11), "NEW", its name and "+N" coins (`book_unlock_coins`), for `book_toast_s`
+## seconds in the toast slot. It never shows with the hint pill (the pill wins:
+## false is returned and nothing is shown, the caller may retry within its 8 s).
+## The sizes under `book_toast_min_size` unlock silently: the caller decides. The
+## wiring Task (M2-12) calls this; it only draws.
+func show_book_toast(creature_size: int) -> bool:
+	if _balance == null or creature_size < 1 or creature_size > _balance.max_size():
+		return false
+	if _hint_pill.visible:
+		return false
+	var rewards: PackedInt32Array = _balance.get_int_array("book_unlock_coins")
+	var coins: int = rewards[creature_size - 1] if creature_size <= rewards.size() else 0
+	var toast: BookToast = BookToast.new()
+	toast.setup(creature_size, _balance, _textures, coins)
+	return show_toast(toast, _balance.get_float("book_toast_s"))
+
+
 func clear_toast() -> void:
 	if _toast_tween != null:
 		_toast_tween.kill()

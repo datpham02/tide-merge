@@ -22,8 +22,8 @@ extends CanvasLayer
 signal menu_play_pressed
 signal menu_settings_pressed
 signal home_pressed
-## The menu's Ocean Book button (m2-design.md 8.1). Nothing opens yet: the Ocean
-## Book screen is Task M2-11, which connects to this signal.
+## The menu's Ocean Book button (m2-design.md 8.1), re-emitted while the menu
+## accepts input; `UiRoot` itself opens the Ocean Book (`open_book`).
 signal menu_book_pressed
 ## `show_menu()` finished: the cross-fade and the entry are over and the menu
 ## accepts input.
@@ -46,6 +46,7 @@ const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 @onready var game_over_screen: GameOverScreen = %GameOver
 @onready var settings_screen: SettingsScreen = %Settings
 @onready var shop_screen: ShopScreen = %Shop
+@onready var book_screen: OceanBookScreen = %OceanBook
 
 ## Which screen opened the Shop (Back returns to it, m2-design.md 8.5).
 enum ShopOrigin { NONE, MENU, GAME_OVER }
@@ -93,6 +94,7 @@ func _ready() -> void:
 	game_over_screen.close()
 	settings_screen.close()
 	shop_screen.close()
+	book_screen.close()
 	menu_screen.close()
 	menu_screen.play_pressed.connect(_on_menu_play_pressed)
 	menu_screen.settings_pressed.connect(_on_menu_settings_pressed)
@@ -100,6 +102,7 @@ func _ready() -> void:
 	menu_screen.book_pressed.connect(_on_menu_book_pressed)
 	game_over_screen.shop_pressed.connect(open_shop_from_game_over)
 	shop_screen.back_pressed.connect(close_shop)
+	book_screen.back_pressed.connect(close_book)
 	menu_screen.entry_finished.connect(_finish_menu_entry)
 	pause_screen.home_pressed.connect(func() -> void: home_pressed.emit())
 	game_over_screen.home_pressed.connect(func() -> void: home_pressed.emit())
@@ -129,6 +132,7 @@ func show_menu(best: int, fade: bool) -> void:
 	_close_overlays()
 	hud.release_tilt()
 	menu_screen.set_best_score(best)
+	_refresh_book_dot()
 	# The balance: shown as it was on launch; on the return from a game (Home) the
 	# pill counts to the new balance when the entry starts (2.4).
 	if not fade:
@@ -196,7 +200,7 @@ func menu_open() -> bool:
 ## not during the cross-fade or the entry, and not under Settings.
 func menu_accepts_input() -> bool:
 	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open() \
-			and not shop_screen.is_open()
+			and not shop_screen.is_open() and not book_screen.is_open()
 
 
 ## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
@@ -228,6 +232,7 @@ func _on_menu_settings_pressed() -> void:
 func _on_menu_book_pressed() -> void:
 	if menu_accepts_input():
 		menu_book_pressed.emit()
+		open_book()
 
 
 func _on_menu_shop_pressed() -> void:
@@ -285,14 +290,47 @@ func shop_origin() -> ShopOrigin:
 	return _shop_origin
 
 
-## Android Back (and Esc) while the Shop is up: closes it and returns true. The
-## flow owner (`main.gd`) ignores Back while the Shop is open, so this node takes it
-## itself, after the owner has had its turn in the same frame.
+## Android Back (and Esc) while the Shop or the Ocean Book is up: takes the press
+## (one step) and returns true. The flow owner (`main.gd`) ignores Back while one of
+## them is open (the menu does not accept input then), so this node takes it itself,
+## after the owner has had its turn in the same frame.
 func handle_back() -> bool:
+	if book_screen.is_open():
+		book_screen.step_back()
+		return true
 	if not shop_screen.is_open():
 		return false
 	close_shop()
 	return true
+
+
+# --- Ocean Book --------------------------------------------------------------
+
+## The Ocean Book over the menu (the menu's lock applies: not during the entry).
+## It shows the list; Back goes page to list, list to menu (m2-design.md 8.5).
+func open_book() -> void:
+	if book_screen.is_open():
+		return
+	book_screen.setup(economy())
+	book_screen.open()
+
+
+## Leaves the book (the list's Back): the entries opened are saved and the menu's
+## gold dot follows what is still unseen.
+func close_book() -> void:
+	if not book_screen.is_open():
+		return
+	book_screen.close()
+	_refresh_book_dot()
+
+
+func book_open() -> bool:
+	return book_screen.is_open()
+
+
+## The menu's gold "new" dot is lit while an unlocked entry has not been opened (4.4).
+func _refresh_book_dot() -> void:
+	menu_screen.set_book_new(economy().store.has_unseen())
 
 
 func _notification(what: int) -> void:
@@ -301,12 +339,13 @@ func _notification(what: int) -> void:
 
 
 ## Esc on the desktop: UiRoot sees it before the flow owner and takes it when the
-## Shop is open (an owner that sees Esc first would find no Game Over to leave).
+## Shop or the Ocean Book is open (an owner that sees Esc first would find no Game
+## Over to leave).
 func _input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo or OS.has_feature("android"):
 		return
-	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and shop_screen.is_open():
+	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and (shop_screen.is_open() or book_screen.is_open()):
 		get_viewport().set_input_as_handled()
 		_take_back()
 
@@ -374,6 +413,7 @@ func _close_overlays() -> void:
 	game_over_screen.close()
 	shop_screen.close()
 	_shop_origin = ShopOrigin.NONE
+	book_screen.close()
 	_sync_hud()
 
 
@@ -438,5 +478,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen]:
 		screen.set_insets(top, bottom)
