@@ -11,12 +11,44 @@ extends Node2D
 ## abandoned game pays its coins once through the power-ups' `Economy`, every
 ## creature entering the pool feeds the Ocean Book, a new entry queues its
 ## toast and `book_unlock`, and the log gets the M2 columns.
+## Level mode (m3-design.md sections 2, 3.1, 4.3; SOU-160): `prepare_level()`
+## starts an attempt of one level with its seed, mix, tide, tilt and drop
+## timer, drives its `LevelRunner` (goal, drop budget, end window, win and
+## fail, stars and coins) and the level clock, and emits the `level_*`
+## signals below for the level HUD and overlays. The endless game
+## (`prepare_game()`) is unchanged and puts back every endless value.
 
 ## MENU: no game exists (section 10, "Nothing runs on the menu"): no pieces,
 ## no timers, the world hidden. STARTING: a fresh game is built but the first
 ## waiting piece has not appeared yet (the 0.2 s menu-to-game transition);
-## touches are ignored, nothing is stepped.
-enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER }
+## touches are ignored, nothing is stepped. LEVEL_CLEAR: the level win
+## celebration (m3-design.md 7.5); input is locked and the level clock frozen.
+## A finished level attempt (won or failed) then waits in GAME_OVER.
+enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER, LEVEL_CLEAR }
+
+## Level mode signals (m3-design.md 7.4 to 7.6), for the level HUD and the
+## win and fail overlays (M3-09). None is emitted in the endless game.
+## An attempt of `level_id` started (also on Try again and Restart).
+signal level_started(level_id: String)
+## The drops chip (2.3): drops left, and whether the chip is amber.
+signal level_drops_changed(drops_left: int, warning: bool)
+## The end window of 2.3 after the last drop: seconds left of `total`.
+## Emitted when it starts and every play tick while it runs.
+signal level_end_window_changed(seconds_left: float, total: float)
+## The goal pill: Score gives the score, Make the largest creature made by a
+## merge or a Pearl, Survive the drops made; `target` is the goal's number.
+signal level_goal_progress(goal_type: String, value: int, target: int)
+## The win celebration ended: the stars mask of this attempt, the bits saved
+## for the first time, and the coins paid (saved at the start of the
+## celebration). The runner (`level_runner`) holds the rest of 2.6.
+signal level_won(level_id: String, stars: int, new_stars: int, coins: int)
+## The fail sink or fade ended; `reason` is FAIL_PILE or FAIL_OUT_OF_DROPS.
+signal level_failed(level_id: String, reason: String)
+## The free assist Pop of 2.5 is (still) available in this attempt.
+signal level_assist_changed(available: bool)
+
+const FAIL_PILE: String = "pile"
+const FAIL_OUT_OF_DROPS: String = "out_of_drops"
 
 ## Thickness of the invisible static pool shapes (pixels).
 const WALL_THICKNESS: float = 200.0
@@ -154,6 +186,19 @@ var _coins_awarded: bool = false
 ## Toasts not shown yet, oldest first: {"size": int, "wait": float seconds}.
 var _pending_toasts: Array[Dictionary] = []
 
+## Level mode (m3-design.md). The levels (loaded on first use; tests may set
+## their own), the running attempt (null in the endless game; kept after the
+## attempt ends so the overlays can read it, until the menu or the next game),
+## and the level clock of 4.3: play time since the attempt started, frozen
+## in Pause, the background, every celebration and every sink.
+var level_book: LevelBook = null
+var level_runner: LevelRunner = null
+var level_time: float = 0.0
+## The M1 loss rule fired in this tick; the runner decides (a win beats it).
+var _level_pile_lost: bool = false
+## The last goal progress sent, so `level_goal_progress` fires on change only.
+var _level_goal_sent: int = -1
+
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
 @onready var _pool_body: StaticBody2D = %PoolBody
@@ -186,7 +231,8 @@ func _ready() -> void:
 	power_ups.cancelled.connect(_on_power_up_cancelled)
 	power_ups.target_rejected.connect(_on_power_up_target_rejected)
 	power_ups.wave_now_requested.connect(start_wave_now)
-	score.score_changed.connect(func(current: int, best: int) -> void: GameEvents.score_changed.emit(current, best))
+	power_ups.used.connect(_on_power_up_used)
+	score.score_changed.connect(_on_score_changed)
 	get_tree().debug_collisions_hint = settings.debug_physics
 	_apply_layout()
 	get_viewport().size_changed.connect(_on_viewport_resized)
@@ -217,16 +263,19 @@ func _exit_tree() -> void:
 ## Neither pays coins: a game the system ends pays nothing (m2-design.md 2.3);
 ## the book counts so far are saved (10.2).
 func _notification(what: int) -> void:
+	# A level attempt never changes the endless best (m3-design.md 2.6) and is
+	# not logged here (the level log columns are M3-10).
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		if state == State.PLAYING or state == State.CELEBRATING:
 			_set_paused(true)
-		if score != null:
+		if score != null and not in_level_mode():
 			score.save_best()
 		_save_book_counts()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if state == State.PLAYING or state == State.CELEBRATING:
-			_log_game(PlaytestLog.END_QUIT)
-		score.save_best()
+		if not in_level_mode():
+			if state == State.PLAYING or state == State.CELEBRATING:
+				_log_game(PlaytestLog.END_QUIT)
+			score.save_best()
 		_save_book_counts()
 
 
@@ -294,9 +343,14 @@ func relayout(viewport_size: Vector2) -> void:
 # --- Game flow ---------------------------------------------------------------
 
 ## A full fresh game that starts at once (standalone scene, Restart, Play
-## again). Restart keeps the running mode's drop timer override.
+## again). Restart keeps the running mode's drop timer override. In level
+## mode it is a new attempt of the same level, with the same seed (2.5).
 func _start_game() -> void:
-	prepare_game(_drop_timer_overrides)
+	if in_level_mode():
+		if not prepare_level(level_runner.level_id):
+			return
+	else:
+		prepare_game(_drop_timer_overrides)
 	begin_play()
 
 
@@ -314,11 +368,111 @@ func _start_game() -> void:
 ## `drop_timer_s` not above `drop_timer_warn_s` and `auto_drop_resume_min_s`)
 ## is reported and the game runs with the data file's values.
 func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
-	var problem: String = drop_timer.set_overrides(drop_timer_overrides)
+	_leave_level_mode()
+	_apply_drop_timer_overrides(drop_timer_overrides)
+	_drop_timer_overrides = drop_timer.get_overrides()
+	_tilt_enabled = settings.tilt_enabled()
+	_tide_enabled = settings.tide_enabled()
+	_reset_game(settings.variant)
+
+
+## Builds an attempt of level `id` like `prepare_game()` builds a game (the
+## flow owner then calls `begin_play()`): the level's seeded queue with its
+## mix and gifts, its tide preset, Tilt on or off, its drop timer (or none),
+## then the runner's start write (attempt count, rule flags, the assist).
+## The Settings variant is ignored. Does not check that the level is open
+## (the flow owner does). False, with an error, for an unknown or rejected
+## level or with no economy; nothing changes then.
+func prepare_level(id: String) -> bool:
+	var bank: Economy = economy()
+	if bank == null:
+		push_error("Game: no economy, level %s cannot start" % id)
+		return false
+	var runner: LevelRunner = LevelRunner.new(levels(), id, bank.store, bank, balance)
+	if not runner.is_valid():
+		push_error("Game: level %s is unknown or rejected by the data checks" % id)
+		return false
+	_leave_level_mode()
+	level_runner = runner
+	var row: Dictionary = runner.row
+	tide.configure(level_book.tide_preset(row))
+	_apply_drop_timer_overrides(DropTimer.level_overrides(LevelBook.timer_s(row)))
+	_tilt_enabled = LevelBook.has_tilt(row)
+	_tide_enabled = LevelBook.has_tide(row)
+	_reset_game(level_variant())
+	runner.start()
+	level_started.emit(id)
+	_emit_level_drops()
+	_level_goal_sent = -1
+	_emit_level_goal()
+	level_assist_changed.emit(runner.assist_available())
+	return true
+
+
+## The levels, loaded from `data/levels.json` on first use.
+func levels() -> LevelBook:
+	if level_book == null:
+		level_book = LevelBook.load_default(balance)
+	return level_book
+
+
+## True while the game is a level attempt (also in its celebration, sink and
+## after it ended, until the menu or an endless game).
+func in_level_mode() -> bool:
+	return level_runner != null
+
+
+## True when a level attempt has ended (won or failed) and its result waits.
+func level_over() -> bool:
+	return in_level_mode() and state == State.GAME_OVER
+
+
+## The twist variant a level amounts to (Tilt, Tide, both or none), for
+## `game_started` and the screens; levels ignore the Settings variant (6.3).
+func level_variant() -> String:
+	if _tilt_enabled and _tide_enabled:
+		return SettingsStore.VARIANT_BOTH
+	if _tilt_enabled:
+		return SettingsStore.VARIANT_TILT
+	if _tide_enabled:
+		return SettingsStore.VARIANT_TIDE
+	return SettingsStore.VARIANT_NONE
+
+
+## Try again (fail overlay), Restart (Pause in a level): a new attempt of the
+## same level, at once, with the same seed. Does nothing outside level mode.
+func retry_level() -> void:
+	if in_level_mode():
+		restart()
+
+
+## Back to the endless values after a level (3.1, 2.9): the data file's tide,
+## the endless drop timer override, the unseeded queue with the data file's
+## weights, the saved best score. An attempt still running is abandoned with
+## no write (`LevelRunner.quit`).
+func _leave_level_mode() -> void:
+	if level_runner == null:
+		return
+	level_runner.quit()
+	level_runner = null
+	level_time = 0.0
+	_level_pile_lost = false
+	tide.configure()
+	queue.clear_level_stream()
+	_apply_drop_timer_overrides(_drop_timer_overrides)
+	score.load_best()
+
+
+func _apply_drop_timer_overrides(overrides: Dictionary) -> void:
+	var problem: String = drop_timer.set_overrides(overrides)
 	if not problem.is_empty():
 		push_error("Game: drop timer override rejected: %s" % problem)
 		drop_timer.set_overrides({})
-	_drop_timer_overrides = drop_timer.get_overrides()
+
+
+## The full reset shared by a game and a level attempt; `_tilt_enabled` and
+## `_tide_enabled` are already set, and `variant` goes to `game_started`.
+func _reset_game(variant: String) -> void:
 	_game_id += 1
 	get_tree().paused = false
 	sound.stop_game_effects()
@@ -332,11 +486,13 @@ func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
 	power_ups.new_game()
 	_sync_power_ups()
 	_world.visible = true
-	_tilt_enabled = settings.tilt_enabled()
-	_tide_enabled = settings.tide_enabled()
 	_tilt_control = _resolve_tilt_control()
-	queue.set_specials_enabled(balance.get_bool("specials_enabled"))
-	queue.reset()
+	if in_level_mode():
+		# The level's seed, mix, gifts and specials switch (2.7, 2.8).
+		level_runner.configure_queue(queue)
+	else:
+		queue.set_specials_enabled(balance.get_bool("specials_enabled"))
+		queue.reset()
 	specials_dropped.clear()
 	buoy_returns = 0
 	_reset_m2_results()
@@ -346,6 +502,8 @@ func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
 	score.start_game()
 	play_time = 0.0
 	tide_time = 0.0
+	level_time = 0.0
+	_level_pile_lost = false
 	merges = 0
 	drops = 0
 	auto_drops = 0
@@ -369,7 +527,7 @@ func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
 		_calibrate()
 	_hud.show_tilt_buttons(_tilt_enabled and _tilt_control == SettingsStore.TILT_BUTTONS)
 	_hud.show_recalibrate(_tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION)
-	GameEvents.game_started.emit(settings.variant, _tilt_control)
+	GameEvents.game_started.emit(variant, _tilt_control)
 	# The HUD shows the piece after the first waiting one from the first frame.
 	GameEvents.next_changed.emit(queue.after_next())
 
@@ -393,6 +551,12 @@ func begin_play() -> void:
 ## game is already starting.
 func restart() -> void:
 	if state == State.MENU or state == State.STARTING:
+		return
+	if in_level_mode():
+		# A level is restarted with its seed: a running attempt is abandoned
+		# with no write and no coins, a finished one keeps its result (2.5).
+		level_runner.quit()
+		_start_game()
 		return
 	if state == State.PLAYING or state == State.CELEBRATING:
 		# An abandoned game pays its coins of this moment (m2-design.md 2.3).
@@ -418,7 +582,11 @@ func restart() -> void:
 func abandon_game() -> void:
 	if state == State.MENU:
 		return
-	if state == State.PLAYING or state == State.CELEBRATING:
+	if in_level_mode():
+		# Leaving a level (Levels from Pause, or from an overlay): no coins, no
+		# best score, no write for a running attempt (2.5, 7.8).
+		level_runner.quit()
+	elif state == State.PLAYING or state == State.CELEBRATING:
 		# Home pays the coins of this moment, once (m2-design.md 2.3).
 		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
@@ -433,6 +601,7 @@ func abandon_game() -> void:
 ## hidden. Any sink or celebration still awaiting its timer sees a new game
 ## id and stops. Resumes the tree if it was paused and tells the screens.
 func _enter_menu() -> void:
+	_leave_level_mode()
 	_game_id += 1
 	var was_paused: bool = get_tree().paused
 	get_tree().paused = false
@@ -508,7 +677,17 @@ func _calibrate() -> void:
 ## The twist variant and the tilt control restart the running game (Pause >
 ## Settings). From the menu there is no game: nothing starts, the next Play
 ## uses the new value (section 10, "Settings from the menu").
+## In a level the variant has no effect (m3-design.md 6.3) and a new tilt
+## control applies at once, without a new attempt.
 func _on_setting_changed(key: String) -> void:
+	if in_level_mode() and key == SettingsStore.KEY_VARIANT:
+		return
+	if in_level_mode() and key == SettingsStore.KEY_TILT_CONTROL:
+		_tilt_control = _resolve_tilt_control()
+		var running: bool = state == State.PLAYING or state == State.CELEBRATING
+		_hud.show_tilt_buttons(running and _tilt_enabled and _tilt_control == SettingsStore.TILT_BUTTONS)
+		_hud.show_recalibrate(_tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION)
+		return
 	if key == SettingsStore.KEY_VARIANT or key == SettingsStore.KEY_TILT_CONTROL:
 		restart()
 	elif key == SettingsStore.KEY_DEBUG_PHYSICS:
@@ -520,6 +699,9 @@ func _on_setting_changed(key: String) -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.PLAYING:
 		play_time += delta
+		# The level clock runs in play only (4.3).
+		if in_level_mode():
+			level_time += delta
 		wave.step(delta)
 		_update_power_ups(delta)
 		_update_wave_sweep(delta)
@@ -535,6 +717,11 @@ func _physics_process(delta: float) -> void:
 		_update_loss(delta)
 		if state != State.PLAYING:
 			return
+		# A level: the goal, then the loss, then the end window (m3 2.2).
+		if in_level_mode():
+			_step_level(delta)
+			if state != State.PLAYING:
+				return
 		# The timer steps before the cooldown, so a piece that appears in this
 		# tick starts its timer at full and loses nothing in the same tick.
 		_update_drop_timer(delta)
@@ -616,6 +803,14 @@ func _update_cooldown(delta: float) -> void:
 		_cooldown -= delta
 		if _cooldown > 0.0:
 			return
+	# A level out of drops: no new waiting piece; the end of this cooldown
+	# starts the end window (m3 2.3).
+	if in_level_mode() and not level_runner.can_drop():
+		var was_running: bool = level_runner.end_window_running()
+		level_runner.cooldown_ended()
+		if not was_running and level_runner.end_window_running():
+			_emit_level_end_window()
+		return
 	_spawn_held()
 
 
@@ -654,8 +849,15 @@ func _update_loss(delta: float) -> void:
 		# the line's `pulsed` adds one every 0.5 s after it (audio spec 3.3).
 		if loss.warning_active:
 			sound.play(SoundStub.CUE_PULSE)
+			# ★ Calm water is lost once a warning starts (m3 2.4).
+			if in_level_mode():
+				level_runner.report_warning_started()
 	if lost:
-		_start_game_over()
+		if in_level_mode():
+			# The runner decides in `_step_level`: a goal met this frame wins.
+			_level_pile_lost = true
+		else:
+			_start_game_over()
 
 
 ## The loss rule never counts a lifted piece, the Buoy riding with it, or a
@@ -700,8 +902,9 @@ func _spawn_held() -> void:
 	_spawned += 1
 	var piece: Piece = _place_held(code)
 	piece.is_returned = queue.took_returned()
-	# The HUD previews the piece after the waiting one (section 4).
-	GameEvents.next_changed.emit(queue.next())
+	# The HUD previews the piece after the waiting one (section 4). In a level
+	# whose budget ends with this piece Next is an empty porthole (m3 2.3).
+	GameEvents.next_changed.emit(SpecialPieces.NONE if _level_last_piece(piece) else queue.next())
 	var past_opening: bool = _spawned > balance.get_int_array("opening_sequence").size()
 	_start_drop_timer(piece.size, past_opening)
 	if _drop_queued:
@@ -743,6 +946,8 @@ func _clamp_piece_x(x: float, piece: Piece) -> float:
 func _drop_held(x: float) -> void:
 	if _held == null or state != State.PLAYING:
 		return
+	if in_level_mode() and not level_runner.record_drop(_held.is_returned):
+		return
 	var piece: Piece = _held
 	_held = null
 	drop_timer.stop()
@@ -766,6 +971,9 @@ func _drop_held(x: float) -> void:
 	_cooldown = balance.get_float("drop_cooldown_max")
 	sound.play(SoundStub.CUE_DROP)
 	_haptic(balance.get_int("haptic_drop_ms"))
+	if in_level_mode():
+		_emit_level_drops()
+		_emit_level_goal()
 
 
 func _on_dropped_landed(_piece: Piece) -> void:
@@ -892,6 +1100,10 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	# The created creature enters the pool (a merge or a Pearl, 4.3), after its
 	# merge cue, so the unlock's toast and cue follow it.
 	_enter_pool(new_size)
+	# A creature made by a merge or a Pearl counts for a Make goal (m3 2.2).
+	if in_level_mode():
+		level_runner.report_created(new_size)
+		_emit_level_goal()
 	_haptic(balance.get_int("haptic_merge_ms"))
 	if new_size >= balance.get_int("big_merge_min_size"):
 		_shake(layout.px(balance.get_float("big_merge_shake")), balance.get_float("big_merge_shake_time"))
@@ -1470,9 +1682,158 @@ func _on_power_up_target_rejected(piece: Piece) -> void:
 	tween.tween_callback(target.set_shake.bind(0.0))
 
 
+# --- Level mode (m3-design.md sections 2 and 4.3) ----------------------------
+
+## Every score change goes to the screens; in a level it feeds a Score goal.
+func _on_score_changed(current: int, best: int) -> void:
+	GameEvents.score_changed.emit(current, best)
+	if in_level_mode():
+		level_runner.report_score(current)
+		_emit_level_goal()
+
+
+## A Pop, Shrink or Wave now from the inventory was used (the full meter's
+## free wave never comes here): ★ No power-ups is lost (2.4).
+func _on_power_up_used(_kind: String) -> void:
+	if in_level_mode() and state == State.PLAYING:
+		level_runner.report_power_up_used()
+
+
+## One play tick of the attempt, after taps, power-ups and the loss check:
+## the runner checks the goal, then the loss, then the end window (2.2), and
+## the first outcome starts the win celebration or the fail.
+func _step_level(delta: float) -> void:
+	var pile_lost: bool = _level_pile_lost
+	_level_pile_lost = false
+	var window_was_running: bool = level_runner.end_window_running()
+	var outcome: LevelRunner.Outcome = level_runner.step(delta, pile_lost)
+	if window_was_running:
+		_emit_level_end_window()
+	if outcome == LevelRunner.Outcome.WON:
+		_emit_level_goal()
+		_start_level_clear()
+	elif outcome == LevelRunner.Outcome.FAILED_PILE:
+		_start_game_over()
+	elif outcome == LevelRunner.Outcome.FAILED_OUT_OF_DROPS:
+		_start_game_over(true)
+
+
+## The win (7.5): the runner saved the stars, coins and unlock at this moment.
+## Input locks, the level clock freezes, and every piece pops smallest first
+## over `level_win_celebration_s`, like a short whale clear; then the attempt
+## waits in GAME_OVER and `level_won` fires for the overlay.
+func _start_level_clear() -> void:
+	state = State.LEVEL_CLEAR
+	_drop_queued = false
+	_pending_toasts.clear()
+	_sync_power_ups()
+	_end_sweep()
+	wave.set_frozen(true)
+	drop_timer.stop()
+	_timer_ring.detach()
+	loss.reset()
+	_limit_line.set_warning(false)
+	GameEvents.warning_changed.emit(false)
+	_set_lateral(0.0)
+	_pool_view.set_tilt(0.0)
+	_hud.show_tilt_buttons(false)
+	level_assist_changed.emit(false)
+	var pieces: Array[Piece] = _all_pieces()
+	_held = null
+	pieces.sort_custom(_smaller_then_lower)
+	var duration: float = balance.get_float("level_win_celebration_s")
+	var shrink: float = balance.get_float("merge_shrink_time")
+	for index: int in pieces.size():
+		var piece: Piece = pieces[index]
+		piece.retire()
+		piece.visual.set_shake(0.0)
+		var delay: float = duration * float(index) / float(maxi(pieces.size(), 1))
+		get_tree().create_timer(delay, false).timeout.connect(_pop_celebrated.bind(piece, shrink))
+	var game_id: int = _game_id
+	await get_tree().create_timer(duration, false).timeout
+	if game_id != _game_id or state != State.LEVEL_CLEAR:
+		return
+	_clear_pieces()
+	state = State.GAME_OVER
+	level_won.emit(level_runner.level_id, level_runner.stars_earned, level_runner.new_stars, level_runner.coins_earned)
+
+
+## A celebration pop; the piece may be gone already (Try again or Levels in
+## the celebration freed it), so it is taken as a Variant and checked first.
+func _pop_celebrated(piece: Variant, shrink: float) -> void:
+	if is_instance_valid(piece):
+		_pop_piece(piece as Piece, shrink)
+
+
+## True when `piece` (the new waiting piece) is the last one the budget lets
+## drop: Next then shows nothing. A piece a Buoy returned costs no drop.
+func _level_last_piece(piece: Piece) -> bool:
+	if not in_level_mode():
+		return false
+	return level_runner.drops_left() - (0 if piece.is_returned else 1) <= 0
+
+
+func _emit_level_drops() -> void:
+	level_drops_changed.emit(level_runner.drops_left(), level_runner.drops_warning())
+
+
+func _emit_level_end_window() -> void:
+	level_end_window_changed.emit(maxf(level_runner.end_window_left, 0.0), balance.get_float("level_end_window_s"))
+
+
+## The goal pill's number now (Score: the score, Make: the largest creature
+## made, Survive: the drops made), sent when it changed.
+func _emit_level_goal() -> void:
+	var value: int = level_goal_value()
+	if value == _level_goal_sent:
+		return
+	_level_goal_sent = value
+	level_goal_progress.emit(level_runner.goal_type, value, level_runner.goal_value)
+
+
+## The goal progress of the running attempt (0 outside level mode).
+func level_goal_value() -> int:
+	if not in_level_mode():
+		return 0
+	match level_runner.goal_type:
+		LevelBook.GOAL_SCORE:
+			return level_runner.score
+		LevelBook.GOAL_MAKE:
+			return level_runner.largest_made
+		LevelBook.GOAL_SURVIVE:
+			return level_runner.drops
+	return 0
+
+
+## True while the attempt has its unused free assist Pop (2.5) and the tray
+## works (in play, not paused).
+func assist_pop_available() -> bool:
+	return in_level_mode() and level_runner.assist_available() and power_ups.is_enabled()
+
+
+## The free assist Pop (2.5) on `piece`: the same effect as a Pop from the
+## inventory, but it spends no item; it counts as a power-up use for the
+## stars. The level HUD (M3-09/M3-10) arms it and calls this with the picked
+## piece. False (nothing happens) without an assist or on an invalid target.
+func use_assist_pop(piece: Piece) -> bool:
+	if not assist_pop_available() or piece == null or not is_instance_valid(piece):
+		return false
+	if not is_power_up_target(PowerUps.POP, piece):
+		return false
+	if not level_runner.use_assist_pop():
+		return false
+	_pop_piece_by_power_up(piece)
+	level_assist_changed.emit(false)
+	return true
+
+
 # --- Game over ---------------------------------------------------------------
 
-func _start_game_over() -> void:
+## The M1 loss: the sink, then Game Over. In a level the runner has already
+## saved the fail (m3 9.2) and this is the fail sink: "Pile too high" sinks
+## like M1, "Out of drops" (`fade`) fades the pieces over the same time; no
+## coin, no best score, no Game Over screen, `level_failed` at the end.
+func _start_game_over(fade: bool = false) -> void:
 	state = State.SINKING
 	# The coins are paid and saved at the start of the sink (m2-design.md 2.3,
 	# AC-2); a book toast still waiting is dropped, Game Over lists it (4.4).
@@ -1493,14 +1854,22 @@ func _start_game_over() -> void:
 	for piece: Piece in _all_pieces():
 		piece.retire()
 		piece.visual.set_shake(0.0)
-		piece.visual.play_shrink(sink)
-		_effects.sink_bubble(piece.position, piece.radius_px)
+		if fade:
+			piece.visual.play_fade(sink)
+		else:
+			piece.visual.play_shrink(sink)
+			_effects.sink_bubble(piece.position, piece.radius_px)
+	if in_level_mode():
+		level_assist_changed.emit(false)
 	var game_id: int = _game_id
 	await get_tree().create_timer(sink, false).timeout
 	if game_id != _game_id:
 		return
 	_clear_pieces()
 	state = State.GAME_OVER
+	if in_level_mode():
+		level_failed.emit(level_runner.level_id, FAIL_OUT_OF_DROPS if fade else FAIL_PILE)
+		return
 	score.save_best()
 	_log_game(PlaytestLog.END_LOSS)
 	GameEvents.game_over.emit(score.score, score.best, score.largest_size, score.is_new_best())
@@ -1557,7 +1926,8 @@ func _reset_m2_results() -> void:
 ## game: at the start of the sink, or at Restart / Home from a running game.
 ## The app closing or going to the background never calls this.
 func _award_coins() -> void:
-	if _coins_awarded:
+	# A level never pays the M2 formula (m3 2.6); its coins come from the runner.
+	if _coins_awarded or in_level_mode():
 		return
 	_coins_awarded = true
 	var bank: Economy = economy()
@@ -1708,6 +2078,9 @@ func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
 			_power_up_tap(_to_world(screen_position))
 		return
 	if not in_play_area(screen_position):
+		return
+	# A level out of drops: a tap drops nothing and is not kept (m3 2.3).
+	if in_level_mode() and not level_runner.can_drop():
 		return
 	if in_auto_drop_guard():
 		return

@@ -139,6 +139,43 @@ func _on_menu_entered() -> void:
 	_transitioning = false
 
 
+# --- Levels (m3-design.md 2, 7.3, 7.7, 7.8; SOU-160) ---------------------------
+
+## Starts an attempt of level `level_id` from the menu (the level start card's
+## Start, M3-08): the same 0.2 s cross-fade as Play, the first waiting piece
+## at its end. Only an open level starts (2.1). False when nothing started
+## (a transition runs, a game exists, the level is locked, unknown or rejected).
+func start_level(level_id: String) -> bool:
+	if _transitioning or not _game.on_menu():
+		return false
+	var bank: Economy = _game.economy()
+	if bank == null or not LevelRunner.is_level_open(_game.levels(), bank.store, level_id):
+		return false
+	if not _game.prepare_level(level_id):
+		return false
+	_transitioning = true
+	_ui.hide_menu_for_play()
+	return true
+
+
+## Try again (the fail overlay, or the win overlay for stars): a new attempt
+## of the same level at once, with the same seed (2.5). Restart in Pause does
+## the same through `GameEvents.request_restart`.
+func retry_level() -> void:
+	if _transitioning or not _game.in_level_mode():
+		return
+	_game.retry_level()
+
+
+## Levels (Pause in a level, or an overlay): the attempt is abandoned with no
+## write and no coins, the endless values come back, and the menu shows (the
+## level map of M3-08 takes the menu's place there).
+func leave_level() -> void:
+	if not _game.in_level_mode():
+		return
+	_on_home_pressed()
+
+
 ## True while a transition runs (for tests).
 func transitioning() -> bool:
 	return _transitioning
@@ -189,6 +226,9 @@ func _on_back() -> void:
 		GameEvents.request_resume()
 	elif _ui.game_over_screen.is_open():
 		_on_home_pressed()
+	elif _game.level_over():
+		# A finished level attempt (its overlay, M3-09): Back leaves (7.7).
+		leave_level()
 	elif _game.state == _game.State.PLAYING or _game.state == _game.State.CELEBRATING:
 		# An armed power-up or an open fan takes this press (m2-design 8.5).
 		if _ui.hud.handle_back():
