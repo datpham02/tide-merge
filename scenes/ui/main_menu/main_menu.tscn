@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="11_star"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_shop.svg" id="12_shop"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_book.svg" id="13_book"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/levels/menu_levels.svg" id="14_levels"]
 
 [sub_resource type="StyleBoxFlat" id="new_dot"]
 bg_color = Color(1, 0.772549, 0.192157, 1)
@@ -36,6 +37,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
+edge_top = 16
 edge_bottom = 56
 
 [node name="Backdrop" type="Control" parent="."]
@@ -69,7 +71,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 64
-theme_override_constants/margin_top = 32
+theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 64
 theme_override_constants/margin_bottom = 56
 
@@ -79,7 +81,7 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="LogoHolder" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(940, 526)
+custom_minimum_size = Vector2(808, 452)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -100,13 +102,13 @@ stretch_mode = 5
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 118.0
-offset_bottom = 350.0
+offset_top = 101.0
+offset_bottom = 301.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"TitleLabel"
-theme_override_constants/outline_size = 30
-theme_override_font_sizes/font_size = 190
+theme_override_constants/outline_size = 26
+theme_override_font_sizes/font_size = 163
 text = "SPLASH"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -115,20 +117,20 @@ vertical_alignment = 1
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 300.0
-offset_bottom = 540.0
+offset_top = 258.0
+offset_bottom = 464.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"TitleLabel"
 theme_override_colors/font_color = Color(1, 0.772549, 0.192157, 1)
-theme_override_constants/outline_size = 30
-theme_override_font_sizes/font_size = 210
+theme_override_constants/outline_size = 26
+theme_override_font_sizes/font_size = 181
 text = "MERGE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="RibbonGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 
@@ -152,7 +154,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="BestPanel" type="PanelContainer" parent="Safe/Layout/BestCenter"]
-custom_minimum_size = Vector2(440, 150)
+custom_minimum_size = Vector2(440, 126)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
@@ -161,9 +163,9 @@ theme_type_variation = &"HudPanel"
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_bottom = 10
 
 [node name="BestBox" type="VBoxContainer" parent="Safe/Layout/BestCenter/BestPanel/BestMargin"]
 layout_mode = 2
@@ -178,7 +180,7 @@ theme_override_constants/separation = 10
 alignment = 1
 
 [node name="BestIcon" type="TextureRect" parent="Safe/Layout/BestCenter/BestPanel/BestMargin/BestBox/BestRow"]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -197,7 +199,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
-theme_override_font_sizes/font_size = 84
+theme_override_font_sizes/font_size = 68
 text = "0"
 horizontal_alignment = 1
 
@@ -214,6 +216,75 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="LevelsButton" parent="Buttons" instance=ExtResource("8_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 1
+anchors_preset = 10
+anchor_top = 0.56
+anchor_right = 1.0
+anchor_bottom = 0.56
+offset_left = 64.0
+offset_top = -90.0
+offset_right = -64.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_constants/icon_max_width = 96
+text = "Levels"
+icon = ExtResource("14_levels")
+expand_icon = true
+
+[node name="StarTotal" type="HBoxContainer" parent="Buttons/LevelsButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -30.0
+offset_right = -36.0
+offset_bottom = 30.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="TotalStar" type="TextureRect" parent="Buttons/LevelsButton/StarTotal"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TotalLabel" type="Label" parent="Buttons/LevelsButton/StarTotal"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_font_sizes/font_size = 44
+text = "0 / 90"
+vertical_alignment = 1
+
+[node name="DailyDot" type="Panel" parent="Buttons/LevelsButton"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -52.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 48.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("new_dot")
 
 [node name="PlayButton" parent="Buttons" instance=ExtResource("7_primary")]
 unique_name_in_owner = true

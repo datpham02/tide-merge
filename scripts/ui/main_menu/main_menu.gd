@@ -11,6 +11,8 @@ signal settings_pressed
 ## The Shop and Ocean Book buttons of the row (m2-design.md 8.1).
 signal shop_pressed
 signal book_pressed
+## The Levels button above Play (m3-design.md 7.1).
+signal levels_pressed
 ## The last entry element (the button row) is in place; the menu may take input.
 signal entry_finished
 
@@ -27,6 +29,9 @@ signal entry_finished
 @onready var _life: MenuOceanLife = %Life
 @onready var _ribbon: Control = %Ribbon
 @onready var _chest_band: Control = %ChestBand
+@onready var _levels_button: Button = %LevelsButton
+@onready var _star_total: Label = %TotalLabel
+@onready var _daily_dot: Control = %DailyDot
 @onready var _layout: Control = $Safe/Layout
 
 ## The "Ocean Animals" ribbon is wider than the modal title banner.
@@ -38,11 +43,11 @@ const CREATURE_SCALE: float = 1.5
 const BOOK_LABEL_FULL: String = "Ocean Book"
 const BOOK_LABEL_SHORT: String = "Book"
 
-## The entry groups, in order: title (logo and ribbon), best score, Play, the row
-## of three buttons (m2-design.md 8.1: four steps, 0.43 s).
+## The entry groups, in order: title (logo and ribbon), best score, Levels, Play, the
+## row of three buttons (m3-design.md 7.1: five steps of 0.25 s, 0.06 s apart, 0.49 s).
 var _groups: Array[Array] = []
 ## Layout position and the rise currently added to it, per group (see `_apply_rise`).
-var _rise: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _rise: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _base: Dictionary = {}
 var _applied: Dictionary = {}
 var _entry_tween: Tween = null
@@ -55,13 +60,14 @@ func _ready() -> void:
 	# gap must live there (the scene sets 56 too; this keeps it tied to the token).
 	edge_bottom = UiTokens.MENU_BOTTOM_GAP
 	_ribbon.custom_minimum_size = RIBBON_SIZE
-	_groups = [[_logo_holder, _ribbon], [_best_center], [_play_button], [_row]]
+	_groups = [[_logo_holder, _ribbon], [_best_center], [_levels_button], [_play_button], [_row]]
+	_levels_button.pressed.connect(func() -> void: levels_pressed.emit())
 	_play_button.pressed.connect(func() -> void: play_pressed.emit())
 	_shop_button.pressed.connect(func() -> void: shop_pressed.emit())
 	_book_button.pressed.connect(func() -> void: book_pressed.emit())
 	_settings_button.pressed.connect(func() -> void: settings_pressed.emit())
-	# Focus order: Play, Shop, Book, Settings.
-	var order: Array[Button] = buttons()
+	# Focus order: Levels, Play, Shop, Book, Settings (7.1). Play stays the default focus.
+	var order: Array[Button] = focus_order()
 	for index: int in range(order.size()):
 		order[index].focus_next = order[(index + 1) % order.size()].get_path()
 		order[index].focus_previous = order[(index + order.size() - 1) % order.size()].get_path()
@@ -113,8 +119,15 @@ func play_entry() -> void:
 	prepare_entry()
 	var tween: Tween = create_tween()
 	_entry_tween = tween
-	tween.tween_method(_set_entry_time, 0.0, UiMotion.MENU_ENTRY_TOTAL_S, UiMotion.MENU_ENTRY_TOTAL_S)
+	var total: float = entry_total_s()
+	tween.tween_method(_set_entry_time, 0.0, total, total)
 	tween.tween_callback(_finish_entry)
+
+
+## Length of the entry: one 0.25 s element per group, each 0.06 s after the one before
+## (0.49 s with the Levels step; `UiMotion` still counts the four M2 groups).
+func entry_total_s() -> float:
+	return UiMotion.MENU_ELEMENT_S + UiMotion.MENU_STAGGER_S * float(_groups.size() - 1)
 
 
 ## True while the entry animation runs (not while it only waits for the cross-fade).
@@ -215,9 +228,36 @@ func book_button() -> Button:
 	return _book_button
 
 
-## The buttons in on-screen and focus order (Play, Shop, Book, Settings).
+## Play and the row (Shop, Book, Settings): the M2 buttons.
 func buttons() -> Array[Button]:
 	return [_play_button, _shop_button, _book_button, _settings_button]
+
+
+## Every button in on-screen and focus order (Levels, Play, Shop, Book, Settings).
+func focus_order() -> Array[Button]:
+	return [_levels_button, _play_button, _shop_button, _book_button, _settings_button]
+
+
+func levels_button() -> Button:
+	return _levels_button
+
+
+## The "n / 90" of the Levels button (7.1): the stars earned over the climb.
+func set_star_total(stars: int, stars_max: int) -> void:
+	_star_total.text = "%d / %d" % [stars, stars_max]
+
+
+func star_total_text() -> String:
+	return _star_total.text
+
+
+## The gold dot on the Levels button while today's daily challenge is unplayed (12.1).
+func set_daily_dot(visible_dot: bool) -> void:
+	_daily_dot.visible = visible_dot
+
+
+func daily_dot_visible() -> bool:
+	return _daily_dot.visible
 
 
 ## No-op. Board decision 2026-12-06: no coin balance on the menu. Kept only because
@@ -252,12 +292,14 @@ func _fit_book_label() -> void:
 
 ## Section 10: Play's centre sits at 70% of the height and Settings' centre 12% of
 ## the height lower (both are anchored in the scene; the tokens say the same). The
-## spacer at the end of the layout pushes the Best score up so that an empty band
-## (the M2 daily chest slot, nothing drawn) stays free above Play.
+## spacer at the end of the layout pushes the Best score up so that the band of the
+## Levels button (m3-design.md 7.1: centre at 56%, in the old chest slot) stays free
+## above Play; the Best score ends `LEVELS_BEST_GAP` above the Levels button.
 func _update_chest_band() -> void:
-	var play_top: float = _play_button.global_position.y - global_position.y
+	# From the anchor, not the node: the entry's rise moves the button for 0.49 s.
+	var levels_top: float = size.y * UiTokens.LEVELS_BUTTON_CENTER - _levels_button.size.y * 0.5
 	var layout_bottom: float = size.y - float(_safe.get_theme_constant("margin_bottom"))
-	var band_top: float = play_top - UiTokens.MENU_CHEST_GAP - UiTokens.MENU_CHEST_BAND
+	var band_top: float = levels_top - UiTokens.LEVELS_BEST_GAP
 	var wanted: float = maxf(0.0, layout_bottom - band_top)
 	# On a short screen the band gives way (it is empty), so the logo, ribbon and
 	# Best badge are never pushed over Play: the top block keeps at least what it needs.

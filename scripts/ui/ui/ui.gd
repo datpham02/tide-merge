@@ -25,6 +25,17 @@ signal home_pressed
 ## The menu's Ocean Book button (m2-design.md 8.1), re-emitted while the menu
 ## accepts input; `UiRoot` itself opens the Ocean Book (`open_book`).
 signal menu_book_pressed
+## The menu's Levels button (m3-design.md 7.1), re-emitted while the menu accepts input;
+## `UiRoot` itself opens the level map (`open_levels`).
+signal menu_levels_pressed
+## A node of the map was chosen (an open or cleared level): the start card opens.
+signal level_chosen(level_id: String)
+## Start on the start card. Starting the level is wired in M3-10; until then nothing
+## listens.
+signal level_start_pressed(level_id: String)
+## Pause in level mode: Levels (abandon the attempt and go to the map, m3-design.md 7.8).
+## The owner logs `quit`, pays nothing and calls `open_levels`.
+signal levels_pressed
 ## `show_menu()` finished: the cross-fade and the entry are over and the menu
 ## accepts input.
 signal menu_entered
@@ -47,6 +58,8 @@ const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 @onready var settings_screen: SettingsScreen = %Settings
 @onready var shop_screen: ShopScreen = %Shop
 @onready var book_screen: OceanBookScreen = %OceanBook
+@onready var level_map_screen: LevelMapScreen = %LevelMap
+@onready var level_start_screen: LevelStartCard = %LevelStart
 
 ## Which screen opened the Shop (Back returns to it, m2-design.md 8.5).
 enum ShopOrigin { NONE, MENU, GAME_OVER }
@@ -54,6 +67,8 @@ enum ShopOrigin { NONE, MENU, GAME_OVER }
 var _game: Node
 var _settings: SettingsStore
 var _economy: Economy
+## The levels of the map and the start card, loaded on first use.
+var _level_book: LevelBook
 var _shop_origin: ShopOrigin = ShopOrigin.NONE
 ## Process frame of the last Back this node handled (one press, one step).
 var _last_back_frame: int = -1
@@ -103,7 +118,15 @@ func _ready() -> void:
 	settings_screen.close()
 	shop_screen.close()
 	book_screen.close()
+	level_map_screen.close()
+	level_start_screen.close()
 	menu_screen.close()
+	menu_screen.levels_pressed.connect(_on_menu_levels_pressed)
+	level_map_screen.back_pressed.connect(close_levels)
+	level_map_screen.level_chosen.connect(_on_level_chosen)
+	level_start_screen.back_pressed.connect(close_level_card)
+	level_start_screen.start_pressed.connect(func(level_id: String) -> void: level_start_pressed.emit(level_id))
+	pause_screen.levels_pressed.connect(func() -> void: levels_pressed.emit())
 	menu_screen.play_pressed.connect(_on_menu_play_pressed)
 	menu_screen.settings_pressed.connect(_on_menu_settings_pressed)
 	menu_screen.shop_pressed.connect(_on_menu_shop_pressed)
@@ -142,6 +165,7 @@ func show_menu(best: int, fade: bool) -> void:
 	hud.release_tilt()
 	menu_screen.set_best_score(best)
 	_refresh_book_dot()
+	_refresh_star_total()
 	# The balance: shown as it was on launch; on the return from a game (Home) the
 	# pill counts to the new balance when the entry starts (2.4).
 	if not fade:
@@ -209,7 +233,7 @@ func menu_open() -> bool:
 ## not during the cross-fade or the entry, and not under Settings.
 func menu_accepts_input() -> bool:
 	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open() \
-			and not shop_screen.is_open() and not book_screen.is_open()
+			and not shop_screen.is_open() and not book_screen.is_open() and not level_map_screen.is_open()
 
 
 ## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
@@ -242,6 +266,12 @@ func _on_menu_book_pressed() -> void:
 	if menu_accepts_input():
 		menu_book_pressed.emit()
 		open_book()
+
+
+func _on_menu_levels_pressed() -> void:
+	if menu_accepts_input():
+		menu_levels_pressed.emit()
+		open_levels()
 
 
 func _on_menu_shop_pressed() -> void:
@@ -304,6 +334,13 @@ func shop_origin() -> ShopOrigin:
 ## them is open (the menu does not accept input then), so this node takes it itself,
 ## after the owner has had its turn in the same frame.
 func handle_back() -> bool:
+	# Levels (7.7): the start card returns to the map, the map to the menu.
+	if level_start_screen.is_open():
+		close_level_card()
+		return true
+	if level_map_screen.is_open():
+		close_levels()
+		return true
 	if book_screen.is_open():
 		book_screen.step_back()
 		return true
@@ -354,7 +391,8 @@ func _input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo or OS.has_feature("android"):
 		return
-	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and (shop_screen.is_open() or book_screen.is_open()):
+	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and (shop_screen.is_open() or book_screen.is_open() \
+			or level_map_screen.is_open()):
 		get_viewport().set_input_as_handled()
 		_take_back()
 
@@ -383,6 +421,79 @@ func show_game_over_book(sizes: Array[int], book_coins: int) -> void:
 ## while the hint pill shows, so the game keeps it waiting.
 func show_book_toast(creature_size: int) -> bool:
 	return hud.show_book_toast(creature_size)
+
+
+# --- Level map and start card -------------------------------------------------
+
+## The levels the map and the start card show (`data/levels.json`), loaded on first use.
+func level_book() -> LevelBook:
+	if _level_book == null:
+		_level_book = LevelBook.load_default()
+	return _level_book
+
+
+## Tests and the flow owner may bind a book before the first use.
+func set_level_book(book: LevelBook) -> void:
+	_level_book = book
+
+
+## The level map over the menu or the game (a screen like the Shop: no game, no clock;
+## the menu's lock applies, so not during the entry). Opens scrolled to the first
+## uncleared level.
+func open_levels() -> void:
+	if level_map_screen.is_open():
+		return
+	level_map_screen.setup(economy().store, level_book())
+	level_map_screen.open()
+
+
+## Back from the map (its Back button, Android Back): leaves the map for the screen
+## beneath it and refreshes the star total of the Levels button.
+func close_levels() -> void:
+	level_start_screen.close()
+	if not level_map_screen.is_open():
+		return
+	level_map_screen.close()
+	_refresh_star_total()
+
+
+func levels_open() -> bool:
+	return level_map_screen.is_open()
+
+
+## The start card of `level_id` over the map (7.3); nothing for a locked or unknown level.
+func open_level_card(level_id: String) -> void:
+	level_start_screen.setup(economy().store, level_book(), economy().balance)
+	level_start_screen.show_level(level_id)
+
+
+## Back from the start card returns to the map, as it was.
+func close_level_card() -> void:
+	level_start_screen.close()
+
+
+func level_card_open() -> bool:
+	return level_start_screen.is_open()
+
+
+func _on_level_chosen(level_id: String) -> void:
+	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
+	if audio != null:
+		audio.play_ui_tap()
+	open_level_card(level_id)
+	level_chosen.emit(level_id)
+
+
+## The Levels button's "n / 90" follows the saved stars.
+func _refresh_star_total() -> void:
+	var book: LevelBook = level_book()
+	menu_screen.set_star_total(economy().store.total_stars(), 3 * book.level_count())
+
+
+## Level mode for Pause (7.8): Levels instead of Home. The flow owner sets it when a level
+## starts and clears it when the endless game starts.
+func set_level_mode(on: bool) -> void:
+	pause_screen.set_level_mode(on)
 
 
 # --- Settings ----------------------------------------------------------------
@@ -434,6 +545,8 @@ func _close_overlays() -> void:
 	shop_screen.close()
 	_shop_origin = ShopOrigin.NONE
 	book_screen.close()
+	level_map_screen.close()
+	level_start_screen.close()
 	_sync_hud()
 
 
@@ -498,5 +611,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, level_map_screen, level_start_screen]:
 		screen.set_insets(top, bottom)
