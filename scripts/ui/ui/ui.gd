@@ -36,6 +36,13 @@ signal level_start_pressed(level_id: String)
 ## Pause in level mode: Levels (abandon the attempt and go to the map, m3-design.md 7.8).
 ## The owner logs `quit`, pays nothing and calls `open_levels`.
 signal levels_pressed
+## The win and fail overlays' buttons (m3-design.md 7.5, 7.6; SOU-166), re-emitted
+## for the flow owner. Their Levels button is `levels_pressed` above. Next level
+## (win only), Try again, Home, and Shop (fail only).
+signal level_next_pressed
+signal level_retry_pressed
+signal level_home_pressed
+signal level_shop_pressed
 ## `show_menu()` finished: the cross-fade and the entry are over and the menu
 ## accepts input.
 signal menu_entered
@@ -60,6 +67,8 @@ const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 @onready var book_screen: OceanBookScreen = %OceanBook
 @onready var level_map_screen: LevelMapScreen = %LevelMap
 @onready var level_start_screen: LevelStartCard = %LevelStart
+@onready var level_win_screen: LevelWinScreen = %LevelWin
+@onready var level_fail_screen: LevelFailScreen = %LevelFail
 
 ## Which screen opened the Shop (Back returns to it, m2-design.md 8.5).
 enum ShopOrigin { NONE, MENU, GAME_OVER }
@@ -120,8 +129,18 @@ func _ready() -> void:
 	book_screen.close()
 	level_map_screen.close()
 	level_start_screen.close()
+	level_win_screen.close()
+	level_fail_screen.close()
 	menu_screen.close()
 	menu_screen.levels_pressed.connect(_on_menu_levels_pressed)
+	level_win_screen.next_level.connect(func() -> void: level_next_pressed.emit())
+	level_win_screen.try_again.connect(func() -> void: level_retry_pressed.emit())
+	level_win_screen.levels.connect(func() -> void: levels_pressed.emit())
+	level_win_screen.home.connect(func() -> void: level_home_pressed.emit())
+	level_fail_screen.try_again.connect(func() -> void: level_retry_pressed.emit())
+	level_fail_screen.levels.connect(func() -> void: levels_pressed.emit())
+	level_fail_screen.home.connect(func() -> void: level_home_pressed.emit())
+	level_fail_screen.shop.connect(func() -> void: level_shop_pressed.emit())
 	level_map_screen.back_pressed.connect(close_levels)
 	level_map_screen.level_chosen.connect(_on_level_chosen)
 	level_start_screen.back_pressed.connect(close_level_card)
@@ -490,10 +509,17 @@ func _refresh_star_total() -> void:
 	menu_screen.set_star_total(economy().store.total_stars(), 3 * book.level_count())
 
 
-## Level mode for Pause (7.8): Levels instead of Home. The flow owner sets it when a level
-## starts and clears it when the endless game starts.
+## Level mode for Pause (7.8: Levels instead of Home) and the HUD (7.4: the goal pill and
+## the drops chip instead of the Best pill). The flow owner sets it when a level starts
+## and clears it when the endless game starts.
 func set_level_mode(on: bool) -> void:
 	pause_screen.set_level_mode(on)
+	hud.set_level_mode(on)
+
+
+## True while the level win or fail overlay is showing.
+func level_overlay_open() -> bool:
+	return level_win_screen.is_open() or level_fail_screen.is_open()
 
 
 # --- Settings ----------------------------------------------------------------
@@ -547,6 +573,11 @@ func _close_overlays() -> void:
 	book_screen.close()
 	level_map_screen.close()
 	level_start_screen.close()
+	# A win overlay left mid count-up stops its cues (nothing is paid here).
+	if level_win_screen.is_animating():
+		level_win_screen.skip()
+	level_win_screen.close()
+	level_fail_screen.close()
 	_sync_hud()
 
 
@@ -611,5 +642,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, level_map_screen, level_start_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, level_map_screen, level_start_screen, level_win_screen, level_fail_screen]:
 		screen.set_insets(top, bottom)
