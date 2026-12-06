@@ -13,6 +13,14 @@ Status: draft for `director` review, then Board approval. Task SOU-132 (2026-12-
 - M1 acceptance item 17 ("Tapping beside the pool or below the floor drops a piece"): narrowed. A touch that starts on a tray slot or on the hint pill drops nothing (8.2, AC-50). Every other tap beside the pool or below the floor still drops.
 - The M1 rewarded-ad placement map: **unchanged and still a stub** (section 1). One placement text changes: Revive in the M1 section 9 table sits "next to Play again"; it is now "its own row above Play again" (section 1). It is still a stub and draws nothing.
 
+**M3 overrides (M3, Board 2026-12-06, `docs/design/m3-design.md`, wording-only Task SOU-157).** Where `docs/design/m3-design.md` differs from this file, **it wins**. The places it changes:
+- **The drop timer (the bullet above).** An M3 level turns the timer on in **tiers 5 and 6** only (m3-design 3.4). The normal (endless) game and every endless game after M3 have no timer.
+- **Settings (section 10.3): the Twist variant selector.** Removed from release builds; kept in debug builds for the endless game only. The endless game is always the plain game (variant None) in a release build (m3-design 6.3). "Every feature works with every twist variant" below is therefore checked in debug builds.
+- **Main menu (section 8.1).** One button is added, **Levels**, in the band reserved for the daily chest; Play and the row do not move (m3-design 7.1).
+- **Game Over (section 8.6) and Pause.** In **level mode only**, Game Over becomes the level win and level fail overlays and Pause gets a **Levels** button in place of Home. Endless Game Over and Pause are unchanged (m3-design 7.8, 7.9).
+- **`progress.cfg` (section 10.1).** `version` becomes 2 and the file gets new sections; old files load unchanged (m3-design 9).
+- **Coins from levels.** The M2 rule "coins are earned only by playing" holds. Levels pay coins by their own rules (first clear, first star, first tier; m3-design 2.6), never for waiting and never for ads; the M2 formula of 2.1 is not used in levels.
+
 **Rules for this round (Board, 2026-12-05).**
 - **No ads and no in-app purchases.** Every ad placement of M1 section 9 (Revive, Extra moves, Free power-up, Double coins, Daily chest) stays a stub: no button, no empty slot, no "coming soon". The ad-service interface is not in this round.
 - **Coins are earned only by playing.** No coin pack, no timer that gives coins, no daily gift, no "watch for coins". The daily chest (including the free 30-coin version of M1 section 9) is **not** part of this round, because it is a coin source that is not play.

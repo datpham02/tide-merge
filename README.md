@@ -1,6 +1,6 @@
-# Tide Merge (working title)
+# Splash Merge: Ocean Animals
 
-A casual one-thumb drop-and-merge puzzle with sea creatures, made by the Soucean studio.
+A casual one-thumb drop-and-merge puzzle with sea creatures, made by the Soucean studio. "Splash Merge: Ocean Animals" is the store name (Board, 2026-12-03); "Tide Merge" is the internal project name used by the repository and the internal documents.
 
 - **Engine:** Godot 4.x
 - **Platform:** Android first

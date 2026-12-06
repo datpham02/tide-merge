@@ -21,14 +21,14 @@ Every feature must serve at least one pillar. A feature that conflicts with a pi
 
 1. **One thumb, instantly readable.** Every drop is a single tap: tap where the creature should fall, and it drops there. No drag, no aiming step. The whole state of the game is visible at a glance: the pile, the line, the next piece, the time left on the waiting piece, the score. No hidden rules, no menus during play, no second hand.
 2. **Merges feel like a splash.** The merge is the reward. Every merge has squash-and-stretch, a particle burst, a sound and a score pop. Bigger merges are bigger events; the blue whale clears the pool and is the loudest moment in the game.
-3. **The water moves, the player answers.** The pool is not static: the water itself (a breathing limit line, a pool the player can tilt, or whichever twist survives the M1 playtest) changes the situation, and the player plans around that change instead of only around gravity. The twist must create decisions, not randomness.
+3. **The water moves, the player answers.** The pool is not static: in the levels the water itself (a breathing limit line, a pool the player can tilt, an ocean current, a visiting shark) changes the situation, and the player plans around that change instead of only around gravity. The endless game is the plain game with no twist; the levels carry this pillar (M3, Board 2026-12-06). A twist must create decisions, not randomness: every level has a fixed piece order and every event runs on a fixed, telegraphed schedule.
 4. **Respect the session.** A game lasts two to five minutes and ends cleanly. The game never shows an ad the player did not ask for, never sells anything, and never punishes a player for not watching.
 
 ## What the game is not
 
 - Not a copy of any existing merge game. We use the genre (drop, physics, merge chain, limit line) and our own creatures, names, art, levels and look. No fruit, no watermelon, no borrowed names or mascots.
-- Not a meta-progression game in v1. No energy, no lives, no base building, no gacha. "My Aquarium" decoration (M3) is cosmetic and earned with coins from play.
-- Not a competitive or social game beyond a leaderboard (M3). No chat, no multiplayer.
+- Not a meta-progression game in v1. No energy, no lives, no base building, no gacha. "My Aquarium" decoration (after M3) is cosmetic and earned with coins from play.
+- Not a competitive or social game beyond a leaderboard (after M3). No chat, no multiplayer.
 - Not a two-handed or landscape game. If a feature needs two hands or a wide screen, it does not ship.
 - Not a game that interrupts. No interstitials, no ad on launch, no ad at game over, no timed pop-ups.
 - Not a game with text-heavy tutorials, lore or dialogue.
@@ -50,7 +50,7 @@ Every feature must serve at least one pillar. A feature that conflicts with a pi
 | --- | --- |
 | M1 first playable | Core drop and merge loop, both twist prototypes (tilt the pool, tide line) behind a toggle, ad interface as a no-op stub, playtest to pick the twist. See `docs/design/m1-design.md`. |
 | M2 | Coins, power-ups, revive, Ocean Book (creature collection), AdMob rewarded ads on the placement map in the M1 design. |
-| M3 | Level mode (goal-based levels with obstacles), daily challenge, "My Aquarium" decoration, Google Play Games leaderboard. |
+| M3 | Level mode: a challenge climb of 30 goal-based levels in six tiers. The twists built in M1 (tide, tilt, drop timer) become level rules, and two in-game events are added (the Ocean Current and the hungry shark with gift pieces). The endless game stays as the plain game. The daily challenge is the last M3 task and is cut first if the schedule slips. "My Aquarium" decoration and the Google Play Games leaderboard come after M3. See `docs/design/m3-design.md` (M3, Board 2026-12-06). |
 
 ## How we know it works
 

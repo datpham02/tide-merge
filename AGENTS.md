@@ -5,8 +5,10 @@ before changing anything. `CLAUDE.md` only points here.
 
 ## Product
 
-- **Tide Merge** (working title): a casual one-thumb drop-and-merge puzzle with
-  sea creatures. Concept approved by the Board on 2026-12-03 (Paperclip SOU-105).
+- **Splash Merge: Ocean Animals** (the store name, chosen by the Board on
+  2026-12-03; "Tide Merge" is the internal project name): a casual one-thumb
+  drop-and-merge puzzle with sea creatures. Concept approved by the Board on
+  2026-12-03 (Paperclip SOU-105).
 - **Android first.** Desktop runs are for development only. Every feature must
   work with one thumb on a phone held in portrait.
 - **Portrait only.** Base viewport is 1080×1920; the window stretches with
