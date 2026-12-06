@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3 uid="uid://b1tidecurview1"]
+
+[ext_resource type="Script" path="res://scripts/game/current_view.gd" id="1_view"]
+
+[node name="CurrentView" type="Control"]
+visible = false
+mouse_filter = 2
+script = ExtResource("1_view")
+
+[node name="Streaks" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+mouse_filter = 2
+
+[node name="Band" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 1
+mouse_filter = 2

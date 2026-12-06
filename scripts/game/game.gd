@@ -46,6 +46,15 @@ signal level_won(level_id: String, stars: int, new_stars: int, coins: int)
 signal level_failed(level_id: String, reason: String)
 ## The free assist Pop of 2.5 is (still) available in this attempt.
 signal level_assist_changed(available: bool)
+## The Ocean Current (m3-design.md section 4; SOU-163), for the arrow, the
+## stream and the cues (M3-12, M3-14): the arrow appears (`direction` +1
+## right, -1 left; `strength` 1 to 3; the gust starts in `seconds` of level
+## time), the gust starts and ends, or a pending arrow or an active gust is
+## cut (blue whale celebration, win, fail, Restart, leaving the level).
+signal current_warning(direction: int, strength: int, seconds: float)
+signal current_gust_started(direction: int, strength: int)
+signal current_gust_ended
+signal current_cancelled
 
 const FAIL_PILE: String = "pile"
 const FAIL_OUT_OF_DROPS: String = "out_of_drops"
@@ -63,6 +72,7 @@ const MOUSE_POINTER: int = -1
 const WAVE_BAND_FRACTION: float = 0.3
 const WAVE_FADE_S: float = 0.15
 const WAVE_SWEEP_VIEW_SCENE: PackedScene = preload("res://scenes/game/wave_sweep_view.tscn")
+const CURRENT_VIEW_SCENE: PackedScene = preload("res://scenes/game/current_view.tscn")
 ## The Buoy hop's arc (m2-design.md 9.1, cosmetic): the lifted piece's picture
 ## flies to the Next porthole, at the top right of the screen (fractions of the
 ## viewport width and of the HUD band height), over a curve that rises
@@ -198,6 +208,14 @@ var level_time: float = 0.0
 var _level_pile_lost: bool = false
 ## The last goal progress sent, so `level_goal_progress` fires on change only.
 var _level_goal_sent: int = -1
+## The level's events on the level clock (5.4) and its Ocean Current (4);
+## the current is off in the endless game and in a level without one.
+var events: EventScheduler
+var current: CurrentField
+## Some pool piece may still hold a current push (cleared once at gust end).
+var _current_pushing: bool = false
+## The arrow band and the stream on screen (7.4, 8.1), driven by `current`.
+var current_view: CurrentView = null
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -221,6 +239,13 @@ func _ready() -> void:
 	score = ScoreKeeper.new()
 	sound = SoundStub.new(settings)
 	drop_timer = DropTimer.new(balance)
+	events = EventScheduler.new(balance)
+	current = CurrentField.new(balance)
+	current.current_warning.connect(current_warning.emit)
+	current.current_gust_started.connect(current_gust_started.emit)
+	current.current_gust_ended.connect(current_gust_ended.emit)
+	current.current_cancelled.connect(current_cancelled.emit)
+	_add_current_view()
 	wave = WaveMeter.shared()
 	wave.wave_requested.connect(request_wave)
 	power_ups = PowerUps.shared()
@@ -291,6 +316,8 @@ func _build_layout(viewport_size: Vector2) -> void:
 	_limit_line.setup(layout, balance)
 	_timer_ring.setup(drop_timer, balance, layout)
 	_effects.setup(balance, layout)
+	if current_view != null:
+		current_view.setup(layout, balance)
 	for child: Node in _pool_body.get_children():
 		child.queue_free()
 	var width: float = layout.right_x - layout.left_x
@@ -399,6 +426,7 @@ func prepare_level(id: String) -> bool:
 	_apply_drop_timer_overrides(DropTimer.level_overrides(LevelBook.timer_s(row)))
 	_tilt_enabled = LevelBook.has_tilt(row)
 	_tide_enabled = LevelBook.has_tide(row)
+	current.configure(row.get("current"))
 	_reset_game(level_variant())
 	runner.start()
 	level_started.emit(id)
@@ -457,6 +485,9 @@ func _leave_level_mode() -> void:
 	level_runner = null
 	level_time = 0.0
 	_level_pile_lost = false
+	_cancel_events()
+	current.configure(null)
+	events.clear()
 	tide.configure()
 	queue.clear_level_stream()
 	_apply_drop_timer_overrides(_drop_timer_overrides)
@@ -504,6 +535,12 @@ func _reset_game(variant: String) -> void:
 	tide_time = 0.0
 	level_time = 0.0
 	_level_pile_lost = false
+	# A gust of the previous attempt is cut; the level's grid starts again.
+	_cancel_events()
+	current.reset()
+	current_view.clear()
+	events.clear()
+	current.schedule_on(events)
 	merges = 0
 	drops = 0
 	auto_drops = 0
@@ -626,6 +663,7 @@ func _enter_menu() -> void:
 	_pool_view.set_tilt(0.0)
 	_world.position = Vector2.ZERO
 	_hud.show_tilt_buttons(false)
+	current_view.clear()
 	_world.visible = false
 	if was_paused:
 		GameEvents.pause_state_changed.emit(false)
@@ -659,6 +697,10 @@ func _set_paused(paused: bool) -> void:
 	if get_tree().paused == paused:
 		return
 	get_tree().paused = paused
+	# A sounding gust stops at once and is not resumed (m3-audio-spec 3.2);
+	# the arrow and the gust freeze with the tree.
+	if paused and current.enabled:
+		sound.stop(SoundStub.CUE_CURRENT_GUST)
 	# Pause cancels an arm (3.5); the tray does nothing under the overlay.
 	_sync_power_ups(PowerUps.CancelReason.PAUSE)
 	if not paused and _tilt_enabled and _tilt_control == SettingsStore.TILT_MOTION and balance.get_bool("tilt_calibrate_on_start"):
@@ -722,6 +764,8 @@ func _physics_process(delta: float) -> void:
 			_step_level(delta)
 			if state != State.PLAYING:
 				return
+			# Events come after the goal and loss checks (5.4 frame order).
+			_update_current(delta)
 		# The timer steps before the cooldown, so a piece that appears in this
 		# tick starts its timer at full and loses nothing in the same tick.
 		_update_drop_timer(delta)
@@ -841,7 +885,8 @@ func _update_loss(delta: float) -> void:
 			any_counted = true
 			break
 	var was_warning: bool = loss.warning_active
-	var lost: bool = loss.step(delta, any_counted)
+	# A current gust and its settle grace freeze the timer (m3 4.2).
+	var lost: bool = loss.step(delta, any_counted, current.freezes_loss())
 	if loss.warning_active != was_warning:
 		_limit_line.set_warning(loss.warning_active)
 		GameEvents.warning_changed.emit(loss.warning_active)
@@ -1340,6 +1385,8 @@ func _start_whale_clear() -> void:
 	# not fill during the celebration (section 9).
 	_end_sweep()
 	wave.set_frozen(true)
+	# The celebration cancels an active gust and a pending arrow (m3 4.5).
+	_cancel_events()
 	# No power-up works in the celebration; an armed slot is cancelled (3.2).
 	_sync_power_ups()
 	var pieces: Array[Piece] = _pool_pieces()
@@ -1718,6 +1765,85 @@ func _step_level(delta: float) -> void:
 		_start_game_over(true)
 
 
+## The Ocean Current, one play tick of level time (m3-design.md 4 and 5.4),
+## after the goal and loss checks: the arrow's countdown and the gust
+## advance, the scheduler may start the next telegraph (never before the
+## opening pieces are dropped, never after the last drop), and the gust's
+## push is set on every free pool piece. Pause, the celebrations and the
+## sinks never reach this, so all of it freezes there.
+func _update_current(delta: float) -> void:
+	if not current.enabled:
+		return
+	current.step(delta)
+	var opening_done: bool = drops >= balance.get_int_array("opening_sequence").size()
+	var may_start: bool = opening_done and not level_runner.is_out_of_drops()
+	var started: Dictionary = events.step(level_time, may_start)
+	if started.get("kind", "") == CurrentField.KIND:
+		current.start_warning(int(started["index"]))
+	_apply_current_push()
+
+
+## The gust's sideways acceleration on every free pool piece (4.2), as a
+## per-piece force, so it never reaches the waiting piece, a falling piece, a
+## Jellyfish, a lifted piece or a piece in a merge. It adds to Tilt's lateral
+## gravity, which uses the same scale (`× gravity × gravity_scale`).
+func _apply_current_push() -> void:
+	var accel: float = current.acceleration_g() * _default_gravity * balance.get_float("gravity_scale")
+	var pushing: bool = not is_zero_approx(accel)
+	if not pushing and not _current_pushing:
+		return
+	for piece: Piece in _pool_pieces():
+		var pushed: bool = pushing and piece.current_pushes() and not merge_rules.is_consumed(piece.get_instance_id())
+		piece.set_current_push(accel if pushed else 0.0)
+	_current_pushing = pushing
+
+
+## The Current on screen and its sound (7.4, 8.1, m3-audio-spec 3.1 and 3.2):
+## the view sits in the world just above the water (its streaks under the
+## pieces, its band above them; the UI layer and the power-up fan are drawn
+## over it) and follows the field's signals; `current_warn` plays when the
+## arrow appears, `current_gust` and its haptic when the gust starts.
+func _add_current_view() -> void:
+	current_view = CURRENT_VIEW_SCENE.instantiate() as CurrentView
+	current_view.name = "CurrentView"
+	_world.add_child(current_view)
+	_world.move_child(current_view, _pool_view.get_index() + 1)
+	current_view.reduce_motion = CurrentView.system_reduce_motion()
+	current.current_warning.connect(_on_current_warning)
+	current.current_gust_started.connect(_on_current_gust_started)
+	current.current_gust_ended.connect(current_view.end_gust)
+	current.current_cancelled.connect(current_view.cancel)
+
+
+func _on_current_warning(direction: int, strength: int, seconds: float) -> void:
+	current_view.show_warning(direction, strength, seconds)
+	sound.play(SoundStub.CUE_CURRENT_WARN)
+
+
+func _on_current_gust_started(direction: int, strength: int) -> void:
+	current_view.show_gust(direction, strength)
+	sound.play(SoundStub.CUE_CURRENT_GUST)
+	_haptic(balance.get_int("haptic_gust_ms"))
+
+
+## Cuts a pending arrow or an active gust (`current_cancelled`) and frees the
+## scheduler; the schedule goes on after, on the level clock (5.4). Every
+## caller is a stop rule of `current_gust` (the whale, the goal, a fail,
+## Restart, leaving the level), and the whale also cuts a sounding
+## `current_warn` (m3-audio-spec 3.2 and 6), so both stop here at once.
+func _cancel_events() -> void:
+	if current == null:
+		return
+	var was_on: bool = current.cancel()
+	if was_on or current.enabled:
+		sound.stop(SoundStub.CUE_CURRENT_GUST)
+		sound.stop(SoundStub.CUE_CURRENT_WARN)
+	events.cancel_active(level_time)
+	for piece: Piece in _pool_pieces():
+		piece.set_current_push(0.0)
+	_current_pushing = false
+
+
 ## The win (7.5): the runner saved the stars, coins and unlock at this moment.
 ## Input locks, the level clock freezes, and every piece pops smallest first
 ## over `level_win_celebration_s`, like a short whale clear; then the attempt
@@ -1729,6 +1855,7 @@ func _start_level_clear() -> void:
 	_sync_power_ups()
 	_end_sweep()
 	wave.set_frozen(true)
+	_cancel_events()
 	drop_timer.stop()
 	_timer_ring.detach()
 	loss.reset()
@@ -1844,6 +1971,7 @@ func _start_game_over(fade: bool = false) -> void:
 	_drop_queued = false
 	_end_sweep()
 	wave.set_frozen(true)
+	_cancel_events()
 	drop_timer.stop()
 	_timer_ring.detach()
 	_set_lateral(0.0)

@@ -41,6 +41,12 @@ const CUES: Array[String] = [
 	CUE_GAME_OVER, CUE_DROP_SWAP, CUE_TIMER_TICK, CUE_UI_TAP,
 	CUE_COIN, CUE_WAVE_SWEEP, CUE_BOOK_UNLOCK,
 ]
+## M3 Ocean Current cues (m3-audio-spec 3.1, 3.2 and 6): ordinary game
+## effects on `SFX`, 1 voice each, not taken first, not ducking. Kept in their
+## own list until the M3 audio task folds the five M3 cues into CUES.
+const CUE_CURRENT_WARN: String = "current_warn"
+const CUE_CURRENT_GUST: String = "current_gust"
+const CURRENT_CUES: Array[String] = [CUE_CURRENT_WARN, CUE_CURRENT_GUST]
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const MUSIC_PATH: String = "res://assets/audio/music/main_theme.ogg"
@@ -61,6 +67,8 @@ const VOICE_LIMITS: Dictionary = {
 	CUE_COIN: 2,
 	CUE_WAVE_SWEEP: 1,
 	CUE_BOOK_UNLOCK: 1,
+	CUE_CURRENT_WARN: 1,
+	CUE_CURRENT_GUST: 1,
 }
 ## At most this many effect players exist, so at most this many play at once.
 const TOTAL_VOICES: int = 12
@@ -130,7 +138,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if _settings == null:
 		_settings = SettingsStore.shared()
-	for cue: String in CUES:
+	for cue: String in CUES + CURRENT_CUES:
 		if not _streams.has(cue):
 			_streams[cue] = _load_stream(SFX_DIR + cue + ".ogg")
 	if not _streams.has("music"):
@@ -228,6 +236,16 @@ func stop_game_effects() -> void:
 	for voice: Voice in _voices:
 		if voice.active and not UI_CUES.has(voice.cue):
 			_fade_out(voice, MENU_FADE_S)
+
+
+## Stops every voice of `cue` with a fade of `seconds` (default the 30 ms of
+## MENU_FADE_S). The stop rules of `current_gust` (m3-audio-spec 3.2: Pause,
+## Levels, the level fail, Restart, the whale celebration, the goal met) and
+## of a `current_warn` the whale cancels (section 6).
+func stop_cue(cue: String, seconds: float = MENU_FADE_S) -> void:
+	for voice: Voice in _voices:
+		if voice.active and voice.cue == cue:
+			_fade_out(voice, seconds)
 
 
 func _start(voice: Voice, cue: String, stream: AudioStream, pitch: float, size: int) -> void:

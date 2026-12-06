@@ -51,8 +51,10 @@ func counts(centre_height: float, speed: float, seconds_since_drop: float, line_
 
 
 ## Advances the timer. Returns true on the frame the game is lost.
-func step(delta: float, any_counted: bool) -> bool:
-	if game_over:
+## `frozen` (an Ocean Current gust and its settle grace, m3-design.md 4.2):
+## the timer neither advances nor resets, and the warning stays as it is.
+func step(delta: float, any_counted: bool, frozen: bool = false) -> bool:
+	if game_over or frozen:
 		return false
 	if any_counted:
 		timer += delta
