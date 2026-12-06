@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/ui/ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud/hud.tscn" id="2_hud"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/settings/settings.tscn" id="5_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu/main_menu.tscn" id="6_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop/shop.tscn" id="7_shop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ocean_book/ocean_book.tscn" id="8_book"]
 
 [node name="Ui" type="CanvasLayer"]
 process_mode = 3
@@ -29,4 +30,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="Shop" parent="." instance=ExtResource("7_shop")]
+unique_name_in_owner = true
+
+[node name="OceanBook" parent="." instance=ExtResource("8_book")]
 unique_name_in_owner = true

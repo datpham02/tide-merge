@@ -220,3 +220,38 @@ const OVER_TOTAL_ICON: int = 40
 const OVER_BOOK_ICON: int = 72
 const COIN_ICON_BOUNCE: float = 1.15
 const COIN_ICON_BOUNCE_S: float = 0.1
+
+# --- Ocean Book (M2-11, SOU-147; m2-design.md 4, 8.4; style sheet 20.5, 20.6) ----------------
+## List (8.4): a 3-column grid of 296 x 296 cards, 32 px apart (3 + 3 + 3 + 2).
+const BOOK_COLUMNS: int = 3
+const BOOK_CARD: int = 296
+const BOOK_GAP: int = 32
+## Radius of the bubble on a card (its diameter leaves room for the name under it).
+const BOOK_CARD_RADIUS_PX: float = 94.0
+const BOOK_CARD_NAME_FONT: int = 42
+const BOOK_CARD_NAME_FONT_MIN: int = 30
+## "New" seal and lock plate on a card; the lock sits on a light plate (the lock
+## glyph is navy, like the silhouette, so it never sits straight on it).
+const BOOK_SEAL: int = 64
+const BOOK_LOCK_PLATE: int = 68
+const BOOK_LOCK_ICON: int = 44
+## Page (8.4): the picture box (about 560 px) and the bubble radius inside it.
+const BOOK_PAGE_PICTURE: int = 560
+const BOOK_PAGE_RADIUS_PX: float = 250.0
+const BOOK_PAGE_ICON: int = 48
+## Arrows left and right: at least 136 px, as every thumb target of the screen.
+const BOOK_ARROW: int = 136
+## A horizontal drag of at least this many px (1080 base) changes the page.
+const BOOK_SWIPE_MIN_PX: float = 120.0
+## The fact is at most two lines: it starts at FONT_BODY and shrinks to FONT_CAPTION.
+const BOOK_FACT_MAX_LINES: int = 2
+## Toast (4.4): the slot is 370 x 106; the picture, the "NEW" line with the name, the "+N".
+const BOOK_TOAST_PAD: int = 10
+const BOOK_TOAST_PICTURE: int = 76
+const BOOK_TOAST_RADIUS_PX: float = 34.0
+const BOOK_TOAST_NAME_FONT: int = 40
+const BOOK_TOAST_NAME_FONT_MIN: int = 26
+const BOOK_TOAST_NEW_FONT: int = 30
+const BOOK_TOAST_COIN_ICON: int = 36
+const BOOK_TOAST_COIN_FONT: int = 32
+const BOOK_TOAST_COIN_W: int = 78

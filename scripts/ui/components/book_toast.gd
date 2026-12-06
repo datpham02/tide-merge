@@ -1,0 +1,145 @@
+class_name BookToast
+extends PanelContainer
+## The content of the in-game Ocean Book toast (m2-design.md 4.4, 8.2): the new
+## creature's small picture, the "NEW" seal and word with its name, and "+N" with
+## a coin icon. It fills the HUD's toast slot (370 x 106) and ignores touches;
+## `HudScreen.show_book_toast` hands it to the slot, which does the timing.
+
+const NEW_ICON: Texture2D = preload("res://assets/ui/icons/powerups/tag_new.svg")
+const COIN_ICON: Texture2D = preload("res://assets/ui/icons/m2/coin_small.svg")
+## The width of the slot; the name gets what the picture and the coins leave.
+const SLOT_WIDTH: float = 370.0
+
+var creature_size: int = 0
+
+var _picture: BookPicture = null
+var _new_label: Label = null
+var _name_label: Label = null
+var _coin_label: Label = null
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_stylebox_override("panel", _plate())
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Row"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	add_child(row)
+	_picture = BookPicture.new()
+	_picture.name = "Picture"
+	_picture.custom_minimum_size = Vector2.ONE * float(UiTokens.BOOK_TOAST_PICTURE)
+	_picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_picture)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.name = "Middle"
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	middle.add_theme_constant_override("separation", 0)
+	row.add_child(middle)
+	var new_row: HBoxContainer = HBoxContainer.new()
+	new_row.name = "NewRow"
+	new_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	new_row.add_theme_constant_override("separation", 6)
+	middle.add_child(new_row)
+	var seal: TextureRect = TextureRect.new()
+	seal.name = "Seal"
+	seal.texture = NEW_ICON
+	seal.custom_minimum_size = Vector2.ONE * 32.0
+	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	new_row.add_child(seal)
+	_new_label = _label("NewLabel", UiTokens.BOOK_TOAST_NEW_FONT, UiTokens.PURPLE_DARK, &"SectionLabel")
+	_new_label.text = "NEW"
+	new_row.add_child(_new_label)
+	_name_label = _label("NameLabel", UiTokens.BOOK_TOAST_NAME_FONT, UiTokens.NAVY, &"")
+	_name_label.clip_text = true
+	middle.add_child(_name_label)
+	var coins: VBoxContainer = VBoxContainer.new()
+	coins.name = "Coins"
+	coins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coins.custom_minimum_size = Vector2(float(UiTokens.BOOK_TOAST_COIN_W), 0.0)
+	coins.add_theme_constant_override("separation", 0)
+	row.add_child(coins)
+	var coin: TextureRect = TextureRect.new()
+	coin.name = "CoinIcon"
+	coin.texture = COIN_ICON
+	coin.custom_minimum_size = Vector2.ONE * float(UiTokens.BOOK_TOAST_COIN_ICON)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coins.add_child(coin)
+	_coin_label = _label("CoinLabel", UiTokens.BOOK_TOAST_COIN_FONT, UiTokens.NAVY, &"SectionLabel")
+	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	coins.add_child(_coin_label)
+
+
+func _plate() -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = UiTokens.CREAM
+	style.border_color = UiTokens.NAVY
+	style.set_border_width_all(UiTokens.BORDER_THIN)
+	style.set_corner_radius_all(UiTokens.RADIUS_S)
+	style.content_margin_left = float(UiTokens.BOOK_TOAST_PAD)
+	style.content_margin_right = float(UiTokens.BOOK_TOAST_PAD)
+	style.content_margin_top = float(UiTokens.BOOK_TOAST_PAD) - 4.0
+	style.content_margin_bottom = float(UiTokens.BOOK_TOAST_PAD) - 4.0
+	return style
+
+
+func _label(label_name: String, font_size: int, colour: Color, variation: StringName) -> Label:
+	var label: Label = Label.new()
+	label.name = label_name
+	if variation != &"":
+		label.theme_type_variation = variation
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", colour)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
+
+
+## In the tree the theme's font is known, so the name is fitted again with it.
+func _ready() -> void:
+	_fit_name()
+
+
+## Fills the toast: the creature `size`, its name and the unlock `coins`.
+func setup(number: int, balance: Balance, textures: CreatureTextures, coins: int) -> void:
+	creature_size = number
+	_picture.show_creature(number, balance, textures, UiTokens.BOOK_TOAST_RADIUS_PX, false)
+	_name_label.text = BookEntries.creature_name(number)
+	_coin_label.text = "+%d" % coins
+	_fit_name()
+
+
+## The name stays on one line in what the picture and the coins leave of the slot.
+func _fit_name() -> void:
+	var font: Font = _name_label.get_theme_font("font")
+	var room: float = SLOT_WIDTH - 2.0 * float(UiTokens.BOOK_TOAST_PAD) - float(UiTokens.BOOK_TOAST_PICTURE) \
+			- float(UiTokens.BOOK_TOAST_COIN_W) - 2.0 * 8.0 - 8.0
+	var fitted: int = UiTokens.BOOK_TOAST_NAME_FONT
+	while fitted > UiTokens.BOOK_TOAST_NAME_FONT_MIN and font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	_name_label.add_theme_font_size_override("font_size", fitted)
+
+
+func name_text() -> String:
+	return _name_label.text
+
+
+func new_text() -> String:
+	return _new_label.text
+
+
+func coins_text() -> String:
+	return _coin_label.text
+
+
+func picture() -> BookPicture:
+	return _picture
