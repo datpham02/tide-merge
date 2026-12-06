@@ -12,6 +12,10 @@ extends RefCounted
 ## another meaning in that column; old files are not read back, and a new
 ## file gets the new header.
 ##
+## M2 (m2-design.md section 12, SOU-151): the ten M2_COLUMNS come after the
+## M1 ones; `append_game` takes their values by column name. An older file
+## keeps its shorter lines and header (it is never rewritten).
+##
 ## Test isolation (SOU-144): under the headless test runner the player's real
 ## file is never written or read. A log whose path is DEFAULT_PATH then uses
 ## TEST_RUN_PATH instead (`resolved_path()`), so a test that forgets to give
@@ -29,6 +33,21 @@ const COLUMNS: PackedStringArray = [
 	"date_time", "variant", "tilt_control", "duration_s", "score",
 	"largest_creature", "merges", "drops", "auto_drops", "tilt_seconds",
 	"blue_whale_clears", "ended",
+	# M2 (section 12), after the M1 columns: the same names as M2_COLUMNS.
+	"coins_earned", "book_unlocks", "pops", "shrinks", "waves_meter",
+	"waves_bought", "specials_buoy", "specials_pearl", "specials_jellyfish",
+	"arms_cancelled",
+]
+## The M2 columns (section 12) in file order, each an integer of the game:
+## `coins_earned` is the 2.1 value paid for it (0 when nothing was paid: the
+## app closed), `book_unlocks` the entries it unlocked, `waves_meter` and
+## `waves_bought` the sweeps from the full meter and from Wave now,
+## `specials_*` the specials that entered the pool, `arms_cancelled` the arms
+## ended by a cancel tap, Back or the timeout.
+const M2_COLUMNS: PackedStringArray = [
+	"coins_earned", "book_unlocks", "pops", "shrinks", "waves_meter",
+	"waves_bought", "specials_buoy", "specials_pearl", "specials_jellyfish",
+	"arms_cancelled",
 ]
 
 ## Writes the test runner redirected away from a player file (for the proof test).
@@ -58,16 +77,20 @@ func resolved_path() -> String:
 
 
 ## Appends one game. `largest_creature` is the creature id (e.g. "shark").
+## `m2_values` maps names of M2_COLUMNS to their integers; a missing one is 0.
 func append_game(
 	date_time: String, variant: String, tilt_control: String, duration_s: float,
 	score: int, largest_creature: String, merges: int, drops: int, auto_drops: int,
-	tilt_seconds: float, blue_whale_clears: int, ended: String
+	tilt_seconds: float, blue_whale_clears: int, ended: String,
+	m2_values: Dictionary = {}
 ) -> Error:
 	var fields: PackedStringArray = [
 		date_time, variant, tilt_control, "%.1f" % duration_s, str(score),
 		largest_creature, str(merges), str(drops), str(auto_drops),
 		"%.1f" % tilt_seconds, str(blue_whale_clears), ended,
 	]
+	for column: String in M2_COLUMNS:
+		fields.append(str(int(m2_values.get(column, 0))))
 	return append_fields(fields)
 
 
