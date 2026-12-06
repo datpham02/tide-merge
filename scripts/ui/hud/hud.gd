@@ -90,21 +90,18 @@ const GOAL_SURVIVE: String = "survive"
 ## the icon (the pill is 270 px wide, and ends at x 446 like the Best pill).
 const GOAL_FONT_MAX: int = 54
 const GOAL_FONT_MIN: int = 30
-const GOAL_LABEL_ROOM: float = 170.0
+const GOAL_LABEL_ROOM: float = 100.0
 const GOAL_CREATURE_RADIUS: float = 40.0
 ## A Make creature not made yet: a dim silhouette; made: lit, with a check.
 const GOAL_DIM: Color = Color(0.25, 0.28, 0.4, 0.55)
-## The drops chip (7.4): at most 280 x 56 px, its bottom edge at most y 350 at
-## 1080 x 1920 (above the pool's wall top, y 360), 4 px under the score's peak.
-const CHIP_HEIGHT: float = 56.0
-const CHIP_MAX_WIDTH: float = 280.0
-const CHIP_GAP: float = 4.0
-const CHIP_BOTTOM_MAX: float = 350.0
+## The drops part is the right half of the goal pill (Board decision 2026-12-06:
+## no separate chip), after a thin divider: a blue drop icon and a big number.
 ## Amber and pulsing from 5 left (the game decides, `level_drops_changed`).
 const CHIP_PULSE_HZ: float = 2.0
 const CHIP_PULSE_GROW: float = 0.06
 const CHIP_AMBER: Color = UiTokens.GOLD
-const CHIP_FONT: int = 56
+const CHIP_FONT: int = 60
+const DROPS_HOLDER_MIN: float = 68.0
 
 var _level_mode: bool = false
 var _level_game: Object = null
@@ -247,7 +244,6 @@ func _place_score() -> void:
 	var half_height: float = 90.0
 	_score_label.offset_top = centre - half_height
 	_score_label.offset_bottom = centre + half_height
-	_place_drops_chip(centre_global + peak_height * 0.5)
 
 
 ## `creature_size` is the size of the next piece, or a special's negative
@@ -759,7 +755,6 @@ func set_level_mode(on: bool) -> void:
 	_level_mode = on
 	_best_panel.visible = not on
 	_goal_panel.visible = on
-	_drops_chip.visible = on
 	if not on:
 		_reset_level_state()
 	else:
@@ -883,6 +878,10 @@ func _refresh_drops() -> void:
 func _centre_drops_label() -> void:
 	var holder: Control = _drops_label.get_parent() as Control
 	var line: Vector2 = _drops_label.get_combined_minimum_size()
+	# A wide number (three digits) widens its part instead of spilling out of it.
+	var room: float = maxf(DROPS_HOLDER_MIN, line.x)
+	if not is_equal_approx(holder.custom_minimum_size.x, room):
+		holder.custom_minimum_size.x = room
 	_drops_label.size = Vector2(holder.size.x, line.y)
 	_drops_label.position = Vector2(0.0, (holder.size.y - line.y) * 0.5)
 
@@ -894,15 +893,6 @@ func _pulse_drops_chip(delta: float) -> void:
 	_chip_clock += delta
 	var pulse: float = 0.5 - 0.5 * cos(_chip_clock * TAU * CHIP_PULSE_HZ)
 	_drops_chip.scale = Vector2.ONE * (1.0 + CHIP_PULSE_GROW * pulse)
-
-
-## Puts the chip at the score's left edge, `CHIP_GAP` under the peak of the
-## score's bump (`peak_bottom` is a global y), and sizes it to its content.
-func _place_drops_chip(peak_bottom: float) -> void:
-	# The full size the design allows, so "drops left" reads at a glance.
-	_drops_chip.size = Vector2(CHIP_MAX_WIDTH, CHIP_HEIGHT)
-	_drops_chip.position = Vector2(0.0, peak_bottom + CHIP_GAP - _score_holder.global_position.y)
-	_drops_chip.pivot_offset = _drops_chip.size * 0.5
 
 
 ## The largest font (at most `max_size`, at least `min_size`) at which the label's
@@ -956,7 +946,7 @@ func goal_creature_size() -> int:
 
 
 func drops_chip_visible() -> bool:
-	return _drops_chip.visible
+	return _drops_chip.is_visible_in_tree()
 
 
 func drops_chip_rect() -> Rect2:

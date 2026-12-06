@@ -1,9 +1,9 @@
 extends TestCase
 ## The level HUD and the level win and fail overlays (m3-design.md 7.4 to 7.6,
-## 13 M3-AC-6, 48, 49, 50; SOU-162): in level mode the goal pill takes the Best
-## pill's place and the drops chip sits under the score (bottom edge at most
-## y 350 at 1080 x 1920, clear of Pause, the pill, the Next porthole, the timer
-## ring's x, the hint pill and the tray); the endless HUD is as it was; the win
+## 13 M3-AC-6, 48, 49, 50; SOU-162): in level mode one goal pill takes the Best
+## pill's place, with the goal on the left, a thin divider and the drops left on
+## the right (Board decision 2026-12-06: no separate chip); it clears Pause, the
+## Next porthole, the hint pill and the tray; the endless HUD is as it was; the win
 ## overlay fills the stars 0.3 s apart with the coin cue at 1.0, 1.25, 1.5, counts
 ## the coins up (grey "+0" on a replay), shows the tier row only on a tier clear;
 ## the fail overlay shows the cause and the goal progress; the buttons are in
@@ -119,9 +119,10 @@ func test_the_goal_pill_takes_the_best_pills_place_at_the_three_sizes() -> bool:
 		var best: Rect2 = hud.best_pill_rect()
 		await _score_level(hud, 410, 460, 12, false)
 		var pill: Rect2 = hud.goal_pill_rect()
-		assert_true(pill.position.is_equal_approx(best.position) and pill.size.is_equal_approx(best.size), "%s: the goal pill %s is exactly where the Best pill was %s" % [tag, pill, best])
-		assert_true(pill.end.x <= 446.5, "%s: the pill ends at x 446 (%.0f)" % [tag, pill.end.x])
-		assert_true(pill.size.x <= 270.5 and pill.size.y <= best.size.y + 0.5, "%s: the pill is not bigger than the Best pill" % tag)
+		assert_true(pill.position.is_equal_approx(best.position) and is_equal_approx(pill.size.y, best.size.y), "%s: the goal pill %s starts where the Best pill was %s, same height" % [tag, pill, best])
+		assert_true(pill.size.x >= best.size.x, "%s: the pill carries the drops too, so it is at least as wide" % tag)
+		assert_true(not pill.intersects(hud.hint_rect()) and not pill.intersects(hud.toast_rect()), "%s: the pill %s clears the hint pill %s and the toast slot %s" % [tag, pill, hud.hint_rect(), hud.toast_rect()])
+		assert_true(not pill.intersects(hud.tray().get_global_rect()), "%s: the pill clears the power-up button and its fan" % tag)
 		var pause: Rect2 = hud.pause_button().get_global_rect()
 		assert_true(not pill.intersects(pause), "%s: the pill clears Pause" % tag)
 		assert_true(not hud.best_pill_visible(), "%s: the Best pill is absent in a level" % tag)
@@ -160,7 +161,7 @@ func test_the_goal_pill_shows_each_goal() -> bool:
 	return true
 
 
-func test_the_drops_chip_sits_under_the_score_and_clears_everything_at_the_three_sizes() -> bool:
+func test_the_drops_part_is_in_the_goal_pill_and_clears_everything_at_the_three_sizes() -> bool:
 	var hud: HudScreen = await _hud()
 	var original: Vector2i = tree().root.size
 	for size: Vector2i in PHONE_SIZES:
@@ -170,36 +171,37 @@ func test_the_drops_chip_sits_under_the_score_and_clears_everything_at_the_three
 			await _score_level(hud, score, 460, 56, false)
 			await _frames(2)
 			var chip: Rect2 = hud.drops_chip_rect()
+			var pill: Rect2 = hud.goal_pill_rect()
 			var where: String = "%s, score %d" % [tag, score]
 			var pause: Rect2 = hud.pause_button().get_global_rect()
 			var peak: Rect2 = _score_peak_box(hud)
-			assert_true(hud.drops_chip_visible(), "%s: the chip shows" % where)
+			assert_true(hud.goal_pill_visible() and hud.drops_chip_visible(), "%s: the drops part shows in the pill" % where)
 			assert_eq(hud.drops_text(), "56", "%s: the number of drops left" % where)
-			assert_true(chip.size.is_equal_approx(Vector2(280.0, 56.0)), "%s: the full 280 x 56 (%s)" % [where, chip.size])
+			assert_true(pill.encloses(chip), "%s: the drops part is inside the one pill (%s in %s)" % [where, chip, pill])
+			var divider: Rect2 = _control(hud, "GoalDivider").get_global_rect()
+			assert_true(divider.end.x <= chip.position.x and pill.encloses(divider), "%s: a thin divider between the goal and the drops" % where)
+			assert_true(divider.size.x <= 6.0, "%s: the divider is thin (%.0f px)" % [where, divider.size.x])
 			var number: Rect2 = _control(hud, "DropsLabel").get_global_rect()
 			var digit_px: float = 0.75 * float(_control(hud, "DropsLabel").get_theme_font_size("font_size"))
-			assert_true(digit_px >= 0.35 * float(_control(hud, "ScoreLabel").get_theme_font_size("font_size")) and digit_px <= chip.size.y, "%s: a large number, close to the score's size (digits %.0f px)" % [where, digit_px])
+			assert_true(digit_px >= 0.4 * float(_control(hud, "ScoreLabel").get_theme_font_size("font_size")), "%s: a big bold number (digits %.0f px)" % [where, digit_px])
 			var ring: Rect2 = _control(hud, "DropsRing").get_global_rect()
-			assert_true(chip.encloses(ring) and ring.size.y >= 44.0, "%s: the drop icon ring scales with it and stays inside (%s)" % [where, ring])
+			assert_true(chip.encloses(ring) and ring.size.y >= 52.0, "%s: a clear drop icon inside the part (%s)" % [where, ring])
+			assert_true(ring.end.x <= number.position.x + 6.0, "%s: the icon is left of the number" % where)
 			var mid_y: float = number.position.y + number.size.y * 0.5
-			assert_true(absf(mid_y - (chip.position.y + chip.size.y * 0.5)) <= 3.0, "%s: the number is centred in the chip" % where)
-			assert_true(is_equal_approx(chip.position.x, pause.position.x), "%s: the same left edge as the score (Pause's left edge)" % where)
-			assert_true(chip.position.y >= peak.end.y, "%s: directly under the score's peak (%.0f under %.0f)" % [where, chip.position.y, peak.end.y])
-			assert_true(chip.position.y - peak.end.y <= 12.0, "%s: close under the score (%.0f px gap)" % [where, chip.position.y - peak.end.y])
-			assert_true(chip.end.y <= CHIP_BOTTOM_MAX, "%s: the bottom edge %.0f is at most y 350" % [where, chip.end.y])
-			assert_true(chip.end.x < TIMER_RING_LEFT_X, "%s: never over the drop timer ring (x from 419)" % where)
-			assert_true(not chip.intersects(peak), "%s: clears the score" % where)
-			assert_true(not chip.intersects(hud.goal_pill_rect()), "%s: clears the goal pill" % where)
-			assert_true(not chip.intersects(pause), "%s: clears Pause" % where)
-			assert_true(not chip.intersects(hud.hint_rect()), "%s: clears the hint pill" % where)
-			assert_true(not chip.intersects(hud.toast_rect()), "%s: clears the toast slot" % where)
-			assert_true(not chip.intersects(_control(hud, "NextHolder").get_global_rect()), "%s: clears the Next porthole" % where)
-			assert_true(not chip.intersects(hud.tray().get_global_rect()), "%s: clears the power-up button and its fan" % where)
-			assert_eq(_control(hud, "DropsChip").mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: the chip takes no touch" % where)
-	# Two digits of drops, at the widest.
+			assert_true(absf(mid_y - pill.get_center().y) <= pill.size.y * 0.25, "%s: the number sits mid-pill" % where)
+			assert_true(pill.end.y <= 160.0, "%s: the pill stays in the top bar (%s)" % [where, pill])
+			assert_true(not pill.intersects(peak), "%s: clears the score" % where)
+			assert_true(not pill.intersects(pause), "%s: clears Pause" % where)
+			assert_true(not pill.intersects(hud.hint_rect()), "%s: clears the hint pill" % where)
+			assert_true(not pill.intersects(hud.toast_rect()), "%s: clears the toast slot" % where)
+			assert_true(not pill.intersects(_control(hud, "NextHolder").get_global_rect()), "%s: clears the Next porthole" % where)
+			assert_true(not pill.intersects(hud.tray().get_global_rect()), "%s: clears the power-up button and its fan" % where)
+			assert_eq(_control(hud, "DropsChip").mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: the drops part takes no touch" % where)
+	# Three digits of drops, at the widest: the number stays inside its part.
 	hud.on_level_drops_changed(120, false)
 	await _frames(3)
-	assert_true(hud.drops_chip_rect().size.x <= 280.0, "120 drops: still at most 280 wide")
+	var wide: Rect2 = _control(hud, "DropsLabel").get_global_rect()
+	assert_true(hud.drops_chip_rect().grow(2.0).encloses(wide), "120 drops: the number %s stays inside the pill's drops part %s" % [wide, hud.drops_chip_rect()])
 	await _resize(original)
 	_free(hud)
 	return true
