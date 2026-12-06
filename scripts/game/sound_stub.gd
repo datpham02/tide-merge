@@ -28,6 +28,11 @@ const CUE_BOOK_UNLOCK: String = AudioDirector.CUE_BOOK_UNLOCK
 ## a gust starts.
 const CUE_CURRENT_WARN: String = AudioDirector.CUE_CURRENT_WARN
 const CUE_CURRENT_GUST: String = AudioDirector.CUE_CURRENT_GUST
+## M3 hungry shark (m3-audio-spec 3.3, 3.4, 4.1): the warning starts; the
+## bite. A denied visit plays `ui_tap` at SHARK_DENIED_PITCH instead.
+const CUE_SHARK_WARN: String = AudioDirector.CUE_SHARK_WARN
+const CUE_SHARK_GULP: String = AudioDirector.CUE_SHARK_GULP
+const SHARK_DENIED_PITCH: float = 1.4
 
 ## Merge pitch (spec section 4): semitones from the reference note of the
 ## `merge` file for the size created, index = size - 1. One step of the C

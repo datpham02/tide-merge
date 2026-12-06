@@ -1,7 +1,7 @@
 class_name EventScheduler
 extends RefCounted
 ## The level event scheduler (m3-design.md 5.4), shared by the Ocean Current
-## (section 4) and, later, the hungry shark (5.2). It runs on the level clock
+## (section 4) and the hungry shark (5.2; SOU-164). It runs on the level clock
 ## (4.3): the game steps it only in play, so Pause, the background, every
 ## celebration and every sink freeze it.
 ##
@@ -18,6 +18,10 @@ extends RefCounted
 ##   is not affected.
 ## - `cancel_active` ends the event in progress at once (the blue whale
 ##   celebration); the schedule goes on after, on the level clock.
+## - `retry_active` takes back a telegraph that did not happen (a shark with no
+##   eligible target, 5.2): no gap follows, and the same kind tries again
+##   `retry_s` later, with the same deferral limit. The kind's next grid slot
+##   replaces a pending retry (never doubled).
 
 ## A grid slot of an event: one dictionary per kind.
 const KEY_KIND: String = "kind"
@@ -25,6 +29,9 @@ const KEY_FIRST: String = "first"
 const KEY_INTERVAL: String = "interval"
 const KEY_LENGTH: String = "length"
 const KEY_NEXT: String = "next"
+## A pending retry's level time (INF: none) and the grid index it retries.
+const KEY_RETRY: String = "retry"
+const KEY_RETRY_INDEX: String = "retry_index"
 
 var gap_s: float = 1.0
 var defer_max_s: float = 6.0
@@ -53,7 +60,7 @@ func _init(balance: Balance = null) -> void:
 ## one every `interval_s`; each event lasts `length_s` from its telegraph's
 ## start to its end (warning plus the event itself).
 func add(kind: String, first_s: float, interval_s: float, length_s: float) -> void:
-	_entries.append({KEY_KIND: kind, KEY_FIRST: first_s, KEY_INTERVAL: maxf(interval_s, 0.001), KEY_LENGTH: length_s, KEY_NEXT: 0})
+	_entries.append({KEY_KIND: kind, KEY_FIRST: first_s, KEY_INTERVAL: maxf(interval_s, 0.001), KEY_LENGTH: length_s, KEY_NEXT: 0, KEY_RETRY: INF, KEY_RETRY_INDEX: -1})
 	skipped[kind] = 0
 
 
@@ -77,11 +84,12 @@ func is_busy() -> bool:
 	return not active_kind.is_empty()
 
 
-## The grid time of the next telegraph of `kind` (INF if unknown).
+## The level time of the next telegraph of `kind`: its grid time, or a
+## pending retry when earlier (INF if unknown).
 func next_due(kind: String) -> float:
 	for entry: Dictionary in _entries:
 		if entry[KEY_KIND] == kind:
-			return _due(entry)
+			return _pending(entry)
 	return INF
 
 
@@ -96,20 +104,29 @@ func step(now: float, may_start: bool = true) -> Dictionary:
 		while now > _due(entry) + defer_max_s + 0.000001:
 			entry[KEY_NEXT] = int(entry[KEY_NEXT]) + 1
 			skipped[entry[KEY_KIND]] = int(skipped[entry[KEY_KIND]]) + 1
+		if now > float(entry[KEY_RETRY]) + defer_max_s + 0.000001:
+			_drop_retry(entry)
+			skipped[entry[KEY_KIND]] = int(skipped[entry[KEY_KIND]]) + 1
 	if is_busy() or not may_start or now < _free_from:
 		return {}
 	var chosen: Dictionary = {}
 	for entry: Dictionary in _entries:
-		var due: float = _due(entry)
+		var due: float = _pending(entry)
 		if now < due:
 			continue
-		if chosen.is_empty() or due < _due(chosen):
+		if chosen.is_empty() or due < _pending(chosen):
 			chosen = entry
 	if chosen.is_empty():
 		return {}
-	var index: int = int(chosen[KEY_NEXT])
-	var due_at: float = _due(chosen)
-	chosen[KEY_NEXT] = index + 1
+	var index: int
+	var due_at: float = _pending(chosen)
+	if float(chosen[KEY_RETRY]) < _due(chosen):
+		# A retry of a slot that found nothing to do: the grid stays.
+		index = int(chosen[KEY_RETRY_INDEX])
+	else:
+		index = int(chosen[KEY_NEXT])
+		chosen[KEY_NEXT] = index + 1
+	_drop_retry(chosen)
 	active_kind = chosen[KEY_KIND]
 	active_index = index
 	active_until = now + float(chosen[KEY_LENGTH])
@@ -123,10 +140,34 @@ func cancel_active(now: float) -> void:
 		_end_active(now)
 
 
+## The telegraph just started did not happen (the hungry shark found no
+## eligible target, 5.2): the scheduler is free again at once, with no gap,
+## and the same kind tries again at `now + retry_s` (its grid index kept).
+func retry_active(now: float, retry_s: float) -> void:
+	if not is_busy():
+		return
+	for entry: Dictionary in _entries:
+		if entry[KEY_KIND] == active_kind:
+			entry[KEY_RETRY] = now + maxf(retry_s, 0.001)
+			entry[KEY_RETRY_INDEX] = active_index
+	active_kind = ""
+	active_index = -1
+
+
 func _end_active(at: float) -> void:
 	active_kind = ""
 	active_index = -1
 	_free_from = at + gap_s
+
+
+static func _drop_retry(entry: Dictionary) -> void:
+	entry[KEY_RETRY] = INF
+	entry[KEY_RETRY_INDEX] = -1
+
+
+## The earlier of the grid time and a pending retry.
+static func _pending(entry: Dictionary) -> float:
+	return minf(_due(entry), float(entry[KEY_RETRY]))
 
 
 static func _due(entry: Dictionary) -> float:

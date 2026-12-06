@@ -47,6 +47,11 @@ const CUES: Array[String] = [
 const CUE_CURRENT_WARN: String = "current_warn"
 const CUE_CURRENT_GUST: String = "current_gust"
 const CURRENT_CUES: Array[String] = [CUE_CURRENT_WARN, CUE_CURRENT_GUST]
+## M3 hungry shark cues (m3-audio-spec 3.3, 3.4 and 6), the same kind of
+## ordinary game effects: the warning starts; the bite.
+const CUE_SHARK_WARN: String = "shark_warn"
+const CUE_SHARK_GULP: String = "shark_gulp"
+const SHARK_CUES: Array[String] = [CUE_SHARK_WARN, CUE_SHARK_GULP]
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const MUSIC_PATH: String = "res://assets/audio/music/main_theme.ogg"
@@ -69,6 +74,8 @@ const VOICE_LIMITS: Dictionary = {
 	CUE_BOOK_UNLOCK: 1,
 	CUE_CURRENT_WARN: 1,
 	CUE_CURRENT_GUST: 1,
+	CUE_SHARK_WARN: 1,
+	CUE_SHARK_GULP: 1,
 }
 ## At most this many effect players exist, so at most this many play at once.
 const TOTAL_VOICES: int = 12
@@ -138,7 +145,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if _settings == null:
 		_settings = SettingsStore.shared()
-	for cue: String in CUES + CURRENT_CUES:
+	for cue: String in CUES + CURRENT_CUES + SHARK_CUES:
 		if not _streams.has(cue):
 			_streams[cue] = _load_stream(SFX_DIR + cue + ".ogg")
 	if not _streams.has("music"):
