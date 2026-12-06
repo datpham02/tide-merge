@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - gift sparkle for the ring around Next (SOU-156, m3-design 5.3 E3 and 14.1 item 12).
+     128 x 128 colour glyph: one four-point star gold light #FFE27A (GOLD_LIGHT) with a navy outline 6
+     (round joins round the tips), a white 80 % core, and a small companion star at the upper right.
+     The engine spawns 3-5 of them on the gift ring for 1.0 s, 24-48 px, with a scale-and-fade twinkle.
+       big star   tips (64, 16), (112, 64), (64, 112), (16, 64), concave sides through (70, 58) etc.
+       companion  tips 14 from (102, 26), same shape
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 64 16 C 67 48, 80 61, 112 64 C 80 67, 67 80, 64 112 C 61 80, 48 67, 16 64 C 48 61, 61 48, 64 16 Z" fill="#FFE27A"/>
+    <path d="M 102 12 C 103 22, 106 25, 116 26 C 106 27, 103 30, 102 40 C 101 30, 98 27, 88 26 C 98 25, 101 22, 102 12 Z" fill="#FFE27A"/>
+  </g>
+  <circle cx="64" cy="64" r="8" fill="#FFFFFF" fill-opacity="0.8"/>
+</svg>

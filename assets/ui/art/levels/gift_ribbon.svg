@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - gift ribbon for the free assist Pop in the power-up fan (SOU-156, m3-design 2.5 and
+     14.1 item 12). 128 x 128 colour glyph (style sheet 20.1): a bow, coral pink #FF7A8A (CORAL_PINK, the
+     Pop burst's colour, so it belongs to the Pop it marks), knot and inner loop shade #D9586A, navy outline
+     6, round joins, one white 70 % highlight on the left loop. The UI pins it to the top-right corner of
+     the slot at about 40-48 px.
+       loops   two closed teardrop loops from the knot out to x 18 and x 110, y 32..72
+       tails   two ribbon tails down to y 106 with rounded ends
+       knot    round-cornered rect 22 x 22 rx 8 at (64, 56)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 58 64 C 52 78, 46 92, 40 104 Q 48 100 56 104 C 60 92, 64 80, 66 66 Z" fill="#FF7A8A"/>
+    <path d="M 70 64 C 76 78, 82 92, 88 104 Q 80 100 72 104 C 68 92, 64 80, 62 66 Z" fill="#FF7A8A"/>
+    <path d="M 58 54 C 42 30, 14 34, 18 56 C 22 74, 44 72, 58 62 Z" fill="#FF7A8A"/>
+    <path d="M 70 54 C 86 30, 114 34, 110 56 C 106 74, 84 72, 70 62 Z" fill="#FF7A8A"/>
+    <rect x="53" y="45" width="22" height="22" rx="8" fill="#D9586A"/>
+  </g>
+  <path d="M 36 54 C 34 62, 42 64, 50 60" fill="none" stroke="#D9586A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 92 54 C 94 62, 86 64, 78 60" fill="none" stroke="#D9586A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 26 50 C 28 44, 34 41, 40 42" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round"/>
+</svg>

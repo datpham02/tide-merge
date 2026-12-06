@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - hungry shark visitor, bite pose (SOU-156, m3-design 5.2 and 14.1 item 1).
+     Canvas 512 x 512, pivot (256, 290) = the body centre. Display about 360 x 360 px (larger than the
+     size-9 Shark creature's 310 px collider). Front view: a round navy ball with a top fin, two side fins,
+     big friendly eyes and a big "O" mouth. No bubble, no teeth, no blood, no tongue tip out of the mouth.
+     Colours (navy family, never the Shark creature's grey #8E9AAF):
+       outline #2B2D42 (13.6 = the creatures' final weight), body #454A6B, shade #383C58 (lower-right crescent),
+       belly cream #FFF3D6, mouth inside #1E1F30, tongue coral #FF7A8A, blush #FF7E9D at 50 %,
+       eye white #FFFFFF, pupil #2B2D42, one white highlight at 55 % at the upper left.
+     Geometry:
+       body       circle (256, 290) r 176 (outer edge of the outline r 182.8 -> y 107..473, x 73..439)
+       top fin    behind the body, tip (266, 44) rounded by a short cubic; roots hidden 20+ inside the body
+       side fins  ellipses rx 66 ry 30 at (92, 392) rot 32 and (420, 392) rot -32, behind the body
+       eyes       white ellipses rx 32 ry 38 at (180, 244) and (332, 244), stroke 10.2; pupils r 17
+       belly      ellipse (256, 390) rx 132 ry 92 (top y 298, 11 below the eye outlines), clipped to the
+                  body (cream two-tone face)
+       mouth      layer "mouth_open": ellipse (256, 384) rx 58 ry 60 (outer edge with stroke y 317..451,
+                  8 inside the body outline's inner edge at y 459), dark inside, a coral tongue
+                  (ellipse (256, 430) rx 36 ry 18) clipped to the mouth;
+                  layer "mouth_closed" (the shrug of a denied visit): a small wavy line, stroke 10.2.
+       blush      ellipses rx 28 ry 16 at (148, 330) and (364, 330)
+     Layers (top-level groups, in draw order): fins_back, body, face, mouth_open, mouth_closed
+     (mouth_closed hidden in the source). Exports: _body (fins_back + body + face), _mouth_open,
+     _mouth_closed, all on this canvas so they overlay exactly.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="hs_body_clip"><circle cx="256" cy="290" r="176"/></clipPath>
+    <clipPath id="hs_mouth_clip"><ellipse cx="256" cy="384" rx="58" ry="60"/></clipPath>
+  </defs>
+  <g id="fins_back">
+    <path fill="#454A6B" stroke="#2B2D42" stroke-width="13.6" stroke-linejoin="round"
+      d="M 206 150 C 220 110, 240 70, 258 48 C 264 40, 276 42, 278 52 C 286 88, 296 120, 312 150 Z"/>
+    <ellipse cx="92" cy="392" rx="66" ry="30" transform="rotate(32 92 392)" fill="#383C58" stroke="#2B2D42" stroke-width="13.6"/>
+    <ellipse cx="420" cy="392" rx="66" ry="30" transform="rotate(-32 420 392)" fill="#383C58" stroke="#2B2D42" stroke-width="13.6"/>
+  </g>
+  <g id="body">
+    <circle cx="256" cy="290" r="176" fill="#454A6B"/>
+    <g clip-path="url(#hs_body_clip)">
+      <path d="M 432 220 C 440 360, 360 470, 220 474 L 470 474 L 470 220 Z" fill="#383C58"/>
+      <ellipse cx="256" cy="390" rx="132" ry="92" fill="#FFF3D6"/>
+    </g>
+    <circle cx="256" cy="290" r="176" fill="none" stroke="#2B2D42" stroke-width="13.6"/>
+    <path d="M 132 196 C 150 166, 180 146, 216 138" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <g id="face">
+    <ellipse cx="148" cy="330" rx="28" ry="16" fill="#FF7E9D" fill-opacity="0.5"/>
+    <ellipse cx="364" cy="330" rx="28" ry="16" fill="#FF7E9D" fill-opacity="0.5"/>
+    <ellipse cx="180" cy="244" rx="32" ry="38" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10.2"/>
+    <ellipse cx="332" cy="244" rx="32" ry="38" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10.2"/>
+    <circle cx="186" cy="252" r="17" fill="#2B2D42"/>
+    <circle cx="326" cy="252" r="17" fill="#2B2D42"/>
+    <circle cx="180" cy="245" r="6" fill="#FFFFFF"/>
+    <circle cx="320" cy="245" r="6" fill="#FFFFFF"/>
+  </g>
+  <g id="mouth_open">
+    <ellipse cx="256" cy="384" rx="58" ry="60" fill="#1E1F30"/>
+    <g clip-path="url(#hs_mouth_clip)">
+      <ellipse cx="256" cy="430" rx="36" ry="18" fill="#FF7A8A"/>
+    </g>
+    <ellipse cx="256" cy="384" rx="58" ry="60" fill="none" stroke="#2B2D42" stroke-width="13.6"/>
+  </g>
+  <g id="mouth_closed" style="display:none">
+    <path d="M 222 384 C 232 374, 244 374, 256 384 C 268 394, 280 394, 290 384" fill="none" stroke="#2B2D42" stroke-width="10.2" stroke-linecap="round"/>
+  </g>
+</svg>

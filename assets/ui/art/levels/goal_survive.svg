@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - goal icon: Survive (SOU-156, m3-design 7.3, 7.4 and 14.1 item 6). 128 x 128, one colour
+     #2B2D42 (style sheet section 11). A bubble stack: three bubble rings piled like pieces in the pool.
+       rings   r 18, stroke 8 (painted r 14..22): bottom (38, 90) and (90, 90), top (64, 48)
+       gaps    bottom pair 52 - 44 = 8 clear; top to each bottom ring 49.4 - 44 = 5.4 clear (rule: >= 5)
+       gloss   a short arc inside each ring at 10 o'clock, r 6, stroke 4 (painted to r 8: 6 clear of the
+               ring's inner edge r 14)
+     Extents x 16..112, y 26..112.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-linecap="round">
+    <circle cx="38" cy="90" r="18" stroke-width="8"/>
+    <circle cx="90" cy="90" r="18" stroke-width="8"/>
+    <circle cx="64" cy="48" r="18" stroke-width="8"/>
+    <path d="M 32 90 A 6 6 0 0 1 38 84" stroke-width="4"/>
+    <path d="M 84 90 A 6 6 0 0 1 90 84" stroke-width="4"/>
+    <path d="M 58 48 A 6 6 0 0 1 64 42" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-156 art-check pair (browser version of art_check_pair_1080.png), m3-design 14.1:
+     the hungry shark visitor next to the size-9 Shark creature, 1080 px wide, both at game scale on the
+     pool water. Left: the Shark creature as the engine draws it (bubble_back, base, bubble_front,
+     eyes_open; collider 310 px, sprite 512 x 0.775 = 396.8 px). Right: the glide silhouette (360 x 169,
+     navy 35 %) and the bite pose (360 x 360). Same layout as tools/render_review.gd. Author: game-artist. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="860" viewBox="0 0 1080 860">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/>
+      <stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="860" fill="url(#water)"/>
+  <image x="51.6" y="271.6" width="396.8" height="396.8" xlink:href="../../../assets/creatures/shark_bubble_back.png"/>
+  <image x="51.6" y="271.6" width="396.8" height="396.8" xlink:href="../../../assets/creatures/shark_base.png"/>
+  <image x="51.6" y="271.6" width="396.8" height="396.8" xlink:href="../../../assets/creatures/shark_bubble_front.png"/>
+  <image x="51.6" y="271.6" width="396.8" height="396.8" xlink:href="../../../assets/creatures/shark_eyes_open.png"/>
+  <image x="620" y="120" width="360" height="169" xlink:href="../shark/hungry_shark_glide.svg"/>
+  <image x="620" y="400" width="360" height="360" xlink:href="../shark/hungry_shark_bite.svg"/>
+</svg>

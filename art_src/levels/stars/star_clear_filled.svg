@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - star "Clear", filled (SOU-156, m3-design 2.4 and 14.1 item 7). 128 x 128 source;
+     exports at 48 and 96 px. The star is the existing UI star (assets/ui/art/star.svg, SOU-111): gold
+     #FFC531, navy #2B2D42 outline 9 round join, cream #FFF3D6 highlight stroke at the upper left.
+     Family: star_clear_* (plain), star_no_powerups_* and star_calm_water_* (the same star with a badge at
+     the lower right). Filled = earned; empty = navy 18 % slot with the same outline.
+     Provenance: original, hand-authored SVG text (star geometry reused from assets/ui/art/star.svg).
+     No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 64 12 L 79 46 L 116 49 L 88 73 L 96 110 L 64 91 L 32 110 L 40 73 L 12 49 L 49 46 Z" fill="#FFC531" stroke="#2B2D42" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M 64 34 L 71 50" stroke="#FFF3D6" stroke-width="7" stroke-linecap="round"/>
+</svg>

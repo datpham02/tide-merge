@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-156 review sheet (browser version of review_sheet.png): every item of m3-design 14.1
+     (1 to 12) at its display size. Open from the repository checkout; the art is placed with <image> from
+     ../ (sources) and ../../../assets/ (creature PNGs). Same layout as tools/render_review.gd. Labels are
+     review notes only, never game art. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="3060" viewBox="0 0 1600 3060" font-family="sans-serif" font-size="18" fill="#2B2D42">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EE0DB"/>
+      <stop offset="1" stop-color="#2E9FA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="3060" fill="#FBEFD5"/>
+
+  <!-- A: game layer on pool water (items 1-4) -->
+  <rect x="0" y="0" width="1600" height="440" fill="url(#water)"/>
+  <text x="20" y="24">1 hungry shark: glide (35 % navy, 360 x 169), bite (360), shrug (240), burp bubbles 64/29/13</text>
+  <image x="20" y="30" width="360" height="169" xlink:href="../shark/hungry_shark_glide.svg"/>
+  <image x="400" y="20" width="360" height="360" xlink:href="../shark/hungry_shark_bite.svg"/>
+  <image x="780" y="20" width="240" height="240" xlink:href="../../../assets/levels/hungry_shark_bite_body.svg"/>
+  <image x="780" y="20" width="240" height="240" xlink:href="../../../assets/levels/hungry_shark_bite_mouth_closed.svg"/>
+  <image x="20" y="240" width="64" height="64" xlink:href="../shark/hungry_shark_burp_bubble.svg"/>
+  <image x="100" y="260" width="29" height="29" xlink:href="../shark/hungry_shark_burp_bubble.svg"/>
+  <image x="140" y="270" width="13" height="13" xlink:href="../shark/hungry_shark_burp_bubble.svg"/>
+  <text x="1040" y="24">2 marker 256, and on a plankton / clownfish at game scale</text>
+  <image x="1040" y="30" width="256" height="256" xlink:href="../shark/hungry_shark_marker.svg"/>
+  <image x="1329.3" y="59.3" width="61.4" height="61.4" xlink:href="../../../assets/creatures/plankton_bubble_back.png"/>
+  <image x="1329.3" y="59.3" width="61.4" height="61.4" xlink:href="../../../assets/creatures/plankton_base.png"/>
+  <image x="1329.3" y="59.3" width="61.4" height="61.4" xlink:href="../../../assets/creatures/plankton_bubble_front.png"/>
+  <image x="1329.3" y="59.3" width="61.4" height="61.4" xlink:href="../../../assets/creatures/plankton_eyes_open.png"/>
+  <image x="1319.7" y="49.7" width="80.6" height="80.6" xlink:href="../shark/hungry_shark_marker.svg"/>
+  <image x="1290.9" y="220.9" width="138.2" height="138.2" xlink:href="../../../assets/creatures/clownfish_bubble_back.png"/>
+  <image x="1290.9" y="220.9" width="138.2" height="138.2" xlink:href="../../../assets/creatures/clownfish_base.png"/>
+  <image x="1290.9" y="220.9" width="138.2" height="138.2" xlink:href="../../../assets/creatures/clownfish_bubble_front.png"/>
+  <image x="1290.9" y="220.9" width="138.2" height="138.2" xlink:href="../../../assets/creatures/clownfish_eyes_open.png"/>
+  <image x="1284.3" y="214.3" width="151.7" height="151.7" xlink:href="../shark/hungry_shark_marker.svg"/>
+  <text x="560" y="244">3 current chevrons x1-x3 (step 96) and flipped; 4 streaks 96 / 58</text>
+  <image x="560" y="250" width="96" height="32" xlink:href="../current/current_streak.svg"/>
+  <image x="680" y="258" width="58" height="19" xlink:href="../current/current_streak.svg"/>
+  <image x="560" y="290" width="128" height="128" xlink:href="../current/current_chevron.svg"/>
+  <image x="656" y="290" width="128" height="128" xlink:href="../current/current_chevron.svg"/>
+  <image x="752" y="290" width="128" height="128" xlink:href="../current/current_chevron.svg"/>
+  <image x="900" y="290" width="128" height="128" transform="translate(1928 0) scale(-1 1)" xlink:href="../current/current_chevron.svg"/>
+
+  <!-- B: icons at 128 and 48 (items 5, 6, 11, 12) -->
+  <rect x="0" y="440" width="1600" height="260" fill="#FFF3D6"/>
+  <text x="20" y="462">5 rule: tide, current, tilt, timer, shark · 6 goal: score, survive, drops · 11 menu Levels · 12 gift ribbon, sparkle (128 and 48)</text>
+  <g>
+    <image x="20" y="470" width="128" height="128" xlink:href="../icons/rule_tide.svg"/>
+    <image x="162" y="470" width="128" height="128" xlink:href="../icons/rule_current.svg"/>
+    <image x="304" y="470" width="128" height="128" xlink:href="../icons/rule_tilt.svg"/>
+    <image x="446" y="470" width="128" height="128" xlink:href="../icons/rule_timer.svg"/>
+    <image x="588" y="470" width="128" height="128" xlink:href="../icons/rule_shark.svg"/>
+    <image x="730" y="470" width="128" height="128" xlink:href="../icons/goal_score.svg"/>
+    <image x="872" y="470" width="128" height="128" xlink:href="../icons/goal_survive.svg"/>
+    <image x="1014" y="470" width="128" height="128" xlink:href="../icons/goal_drops.svg"/>
+    <image x="1156" y="470" width="128" height="128" xlink:href="../icons/menu_levels.svg"/>
+    <image x="1298" y="470" width="128" height="128" xlink:href="../gift/gift_ribbon.svg"/>
+    <image x="1440" y="470" width="128" height="128" xlink:href="../gift/gift_sparkle.svg"/>
+    <image x="60" y="620" width="48" height="48" xlink:href="../icons/rule_tide.svg"/>
+    <image x="202" y="620" width="48" height="48" xlink:href="../icons/rule_current.svg"/>
+    <image x="344" y="620" width="48" height="48" xlink:href="../icons/rule_tilt.svg"/>
+    <image x="486" y="620" width="48" height="48" xlink:href="../icons/rule_timer.svg"/>
+    <image x="628" y="620" width="48" height="48" xlink:href="../icons/rule_shark.svg"/>
+    <image x="770" y="620" width="48" height="48" xlink:href="../icons/goal_score.svg"/>
+    <image x="912" y="620" width="48" height="48" xlink:href="../icons/goal_survive.svg"/>
+    <image x="1054" y="620" width="48" height="48" xlink:href="../icons/goal_drops.svg"/>
+    <image x="1196" y="620" width="48" height="48" xlink:href="../icons/menu_levels.svg"/>
+    <image x="1338" y="620" width="48" height="48" xlink:href="../gift/gift_ribbon.svg"/>
+    <image x="1480" y="620" width="48" height="48" xlink:href="../gift/gift_sparkle.svg"/>
+  </g>
+
+  <!-- C: stars 96 and 48 on cream, 96 on deep (item 7) -->
+  <rect x="0" y="700" width="800" height="220" fill="#FFF3D6"/>
+  <rect x="800" y="700" width="800" height="220" fill="#0E4FA6"/>
+  <text x="20" y="722">7 stars: clear, no power-ups, calm water; filled / empty; 96 and 48</text>
+  <g>
+    <image x="20" y="726" width="96" height="96" xlink:href="../stars/star_clear_filled.svg"/>
+    <image x="148" y="726" width="96" height="96" xlink:href="../stars/star_clear_empty.svg"/>
+    <image x="276" y="726" width="96" height="96" xlink:href="../stars/star_no_powerups_filled.svg"/>
+    <image x="404" y="726" width="96" height="96" xlink:href="../stars/star_no_powerups_empty.svg"/>
+    <image x="532" y="726" width="96" height="96" xlink:href="../stars/star_calm_water_filled.svg"/>
+    <image x="660" y="726" width="96" height="96" xlink:href="../stars/star_calm_water_empty.svg"/>
+    <image x="44" y="850" width="48" height="48" xlink:href="../stars/star_clear_filled.svg"/>
+    <image x="172" y="850" width="48" height="48" xlink:href="../stars/star_clear_empty.svg"/>
+    <image x="300" y="850" width="48" height="48" xlink:href="../stars/star_no_powerups_filled.svg"/>
+    <image x="428" y="850" width="48" height="48" xlink:href="../stars/star_no_powerups_empty.svg"/>
+    <image x="556" y="850" width="48" height="48" xlink:href="../stars/star_calm_water_filled.svg"/>
+    <image x="684" y="850" width="48" height="48" xlink:href="../stars/star_calm_water_empty.svg"/>
+    <image x="820" y="726" width="96" height="96" xlink:href="../stars/star_clear_filled.svg"/>
+    <image x="940" y="726" width="96" height="96" xlink:href="../stars/star_clear_empty.svg"/>
+    <image x="1060" y="726" width="96" height="96" xlink:href="../stars/star_no_powerups_filled.svg"/>
+    <image x="1180" y="726" width="96" height="96" xlink:href="../stars/star_no_powerups_empty.svg"/>
+    <image x="1300" y="726" width="96" height="96" xlink:href="../stars/star_calm_water_filled.svg"/>
+    <image x="1420" y="726" width="96" height="96" xlink:href="../stars/star_calm_water_empty.svg"/>
+  </g>
+
+  <!-- D: level nodes 136 (item 8) -->
+  <rect x="0" y="920" width="1600" height="300" fill="#FFF3D6"/>
+  <text x="20" y="942">8 level nodes 136: locked, open, cleared, open + finale ring (176); 48 px stars under a node</text>
+  <image x="40" y="960" width="136" height="136" xlink:href="../nodes/level_node_locked.svg"/>
+  <image x="240" y="960" width="136" height="136" xlink:href="../nodes/level_node_open.svg"/>
+  <image x="440" y="960" width="136" height="136" xlink:href="../nodes/level_node_cleared.svg"/>
+  <image x="440" y="1110" width="48" height="48" xlink:href="../stars/star_clear_filled.svg"/>
+  <image x="492" y="1110" width="48" height="48" xlink:href="../stars/star_no_powerups_filled.svg"/>
+  <image x="544" y="1110" width="48" height="48" xlink:href="../stars/star_calm_water_empty.svg"/>
+  <image x="660" y="960" width="136" height="136" xlink:href="../nodes/level_node_open.svg"/>
+  <image x="640" y="938" width="176" height="176" xlink:href="../nodes/level_node_finale_ring.svg"/>
+
+  <!-- E: tier headers 952 x 160 (item 9) -->
+  <rect x="0" y="1220" width="1600" height="1072" fill="#FFF3D6"/>
+  <text x="990" y="1320">9 tier headers 952 x 160</text>
+  <text x="990" y="1346">1 Shallows · 2 Sandbar · 3 Tide Pools</text>
+  <text x="990" y="1372">4 Open Water · 5 Kelp Reef · 6 The Deep</text>
+  <image x="20" y="1236" width="952" height="160" xlink:href="../tiers/tier_header_1_shallows.svg"/>
+  <image x="20" y="1412" width="952" height="160" xlink:href="../tiers/tier_header_2_sandbar.svg"/>
+  <image x="20" y="1588" width="952" height="160" xlink:href="../tiers/tier_header_3_tide_pools.svg"/>
+  <image x="20" y="1764" width="952" height="160" xlink:href="../tiers/tier_header_4_open_water.svg"/>
+  <image x="20" y="1940" width="952" height="160" xlink:href="../tiers/tier_header_5_kelp_reef.svg"/>
+  <image x="20" y="2116" width="952" height="160" xlink:href="../tiers/tier_header_6_the_deep.svg"/>
+
+  <!-- F: win ribbons over the star burst on the dim (item 10) -->
+  <rect x="0" y="2292" width="1600" height="520" fill="#1B2A4A"/>
+  <text x="20" y="2316" fill="#FFF3D6">10 ribbons "Level clear" (gold) and "Climb complete" (purple) over the star burst at 0.75; text is set by the UI</text>
+  <image x="160" y="2312" width="480" height="480" xlink:href="../result/star_burst.svg"/>
+  <image x="40" y="2452" width="720" height="200" xlink:href="../result/ribbon_level_clear.svg"/>
+  <image x="960" y="2312" width="480" height="480" xlink:href="../result/star_burst.svg"/>
+  <image x="840" y="2452" width="720" height="200" xlink:href="../result/ribbon_climb_complete.svg"/>
+
+  <!-- G: L1 candidates (not exported) -->
+  <rect x="0" y="2812" width="1600" height="248" fill="url(#water)"/>
+  <text x="20" y="2836">Candidates. Bite pose: A front view (chosen) / B side view (rejected). Marker colour on a shrimp: magenta #D03FF0 (chosen) / violet #8B5CF6 / lime #B8F23A (rejected)</text>
+  <image x="20" y="2846" width="200" height="200" xlink:href="../shark/hungry_shark_bite.svg"/>
+  <g transform="translate(240 2880) scale(0.62)">
+    <path fill="#454A6B" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round"
+      d="M 490 134 C 486 104, 420 80, 334 76 C 322 50, 296 28, 266 20 C 256 18, 252 26, 256 34 C 262 52, 256 70, 240 84 C 200 92, 150 106, 112 120 C 90 100, 64 66, 36 44 C 28 38, 18 44, 22 54 C 34 90, 40 118, 52 140 C 40 160, 30 180, 26 196 C 24 206, 34 210, 40 204 C 62 186, 88 166, 112 154 C 170 178, 230 190, 276 190 C 268 204, 258 216, 254 226 C 252 234, 260 236, 266 232 C 290 216, 310 196, 330 188 C 400 182, 488 166, 490 134 Z"/>
+    <ellipse cx="452" cy="146" rx="22" ry="26" fill="#1E1F30" stroke="#2B2D42" stroke-width="8"/>
+    <circle cx="420" cy="110" r="10" fill="#FFFFFF" stroke="#2B2D42" stroke-width="5"/>
+  </g>
+  <g>
+    <image x="640.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_bubble_back.png"/>
+    <image x="640.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_base.png"/>
+    <image x="640.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_bubble_front.png"/>
+    <image x="640.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_eyes_open.png"/>
+    <circle cx="681" cy="2941" r="42" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    <circle cx="681" cy="2941" r="42" fill="none" stroke="#D03FF0" stroke-width="5.4"/>
+    <image x="800.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_bubble_back.png"/>
+    <image x="800.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_base.png"/>
+    <image x="800.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_bubble_front.png"/>
+    <image x="800.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_eyes_open.png"/>
+    <circle cx="841" cy="2941" r="42" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    <circle cx="841" cy="2941" r="42" fill="none" stroke="#8B5CF6" stroke-width="5.4"/>
+    <image x="960.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_bubble_back.png"/>
+    <image x="960.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_base.png"/>
+    <image x="960.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_bubble_front.png"/>
+    <image x="960.0" y="2900.0" width="81.9" height="81.9" xlink:href="../../../assets/creatures/shrimp_eyes_open.png"/>
+    <circle cx="1001" cy="2941" r="42" fill="none" stroke="#2B2D42" stroke-width="10"/>
+    <circle cx="1001" cy="2941" r="42" fill="none" stroke="#B8F23A" stroke-width="5.4"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - hungry shark marker (SOU-156, m3-design 5.2, 5.4 and 14.1 item 2).
+     Canvas 256 x 256, centre (128, 128) = the target piece's centre. The engine scales it so the ring's
+     centre line (r 108) sits about 10 px outside the target's bubble: scale = (piece radius px + 10) / 108
+     (plankton 24 px -> 0.31, clownfish 54 px -> 0.59). It never catches a touch.
+     Ring: centre line r 108, navy #2B2D42 width 26 under hungry magenta #D03FF0 width 14 (a 6-unit navy
+       edge on each side). Outer edge r 121.
+     Fin badge (carries the meaning without colour): cream #FFF3D6 disc r 34 with a navy outline 6 at
+       (204.4, 51.6) = on the ring at 45 deg (upper right), and inside it the navy fin of rule_shark.svg
+       at scale 0.42. Badge outer edge: x 241.4, y 14.6 (inside the canvas).
+     Marker colour hungry magenta #D03FF0 (hue 289): not white (the armed power-up ring), not the limit
+       line red #FF5C5C, not the timer warning orange #FF7A00, not the timer gold #FFC531; 3.6 : 1 against
+       the navy edge; the targets (size 1-4) are green, salmon, red and orange, all far from it.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <g id="ring">
+    <circle cx="128" cy="128" r="108" fill="none" stroke="#2B2D42" stroke-width="26"/>
+    <circle cx="128" cy="128" r="108" fill="none" stroke="#D03FF0" stroke-width="14"/>
+  </g>
+  <g id="fin_badge">
+    <circle cx="204.4" cy="51.6" r="34" fill="#FFF3D6" stroke="#2B2D42" stroke-width="6"/>
+    <g transform="translate(204.4 51.6) scale(0.42) translate(-64 -54)">
+      <path fill="#2B2D42" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"
+        d="M 28 84 C 42 72, 56 48, 72 26 C 76 20, 84 21, 84 28 C 82 50, 88 70, 100 84 Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - menu icon: Levels (SOU-156, m3-design 7.1 and 14.1 item 11). 128 x 128, one colour
+     #2B2D42 (style sheet section 11). A small path with a flag, the climb's sign:
+       start   dot r 8 at (26, 104)
+       path    dotted: a winding cubic from (46, 100) up to (68, 74), stroke 10, dash "0 16", round caps
+               (round dots 10 across, 6 clear between them; the first dot is 7 clear of the start dot)
+       flag    pole x 84 from y 64 to 18, stroke 8; pennant (88, 18) -> (108, 28) -> (88, 38), filled,
+               stroke 6 round join (painted to x 111); pole foot dot r 6 at (84, 66)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="26" cy="104" r="8" fill="#2B2D42"/>
+  <path d="M 46 100 C 66 96, 50 80, 68 74" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 16"/>
+  <path d="M 84 64 V 18" fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 88 18 L 108 28 L 88 38 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="84" cy="66" r="6" fill="#2B2D42"/>
+</svg>
