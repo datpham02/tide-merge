@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://b1tidewavesw01"]
+
+[ext_resource type="Script" path="res://scripts/game/wave_sweep_view.gd" id="1_view"]
+
+[node name="WaveSweepView" type="Control"]
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("1_view")
