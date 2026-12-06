@@ -36,16 +36,13 @@ func test_toggles_and_choices_round_trip_through_the_store_file() -> bool:
 	(screen.get_node("%MusicToggle") as Button).button_pressed = false
 	(screen.get_node("%HapticsToggle") as Button).button_pressed = false
 	(screen.get_node("%DebugPhysicsToggle") as Button).button_pressed = true
-	(screen.get_node("%TiltControl") as SegmentedControl).button_for(SettingsStore.TILT_BUTTONS).button_pressed = true
 	(screen.get_node("%VariantControl") as SegmentedControl).button_for(SettingsStore.VARIANT_TIDE).button_pressed = true
 	assert_true(not store.sound and not store.music and not store.haptics, "toggles reach the store")
 	assert_true(store.debug_physics, "physics debug reaches the store")
-	assert_eq(store.tilt_control, SettingsStore.TILT_BUTTONS, "tilt control reaches the store")
 	assert_eq(store.variant, SettingsStore.VARIANT_TIDE, "variant reaches the store")
 	var reloaded: SettingsStore = SettingsStore.load_from(PATH)
 	assert_true(not reloaded.sound and not reloaded.music and not reloaded.haptics, "toggles are saved")
 	assert_true(reloaded.debug_physics, "physics debug is saved")
-	assert_eq(reloaded.tilt_control, SettingsStore.TILT_BUTTONS, "tilt control is saved")
 	assert_eq(reloaded.variant, SettingsStore.VARIANT_TIDE, "variant is saved")
 	_drop(screen)
 	return true
@@ -56,7 +53,6 @@ func test_a_new_screen_shows_the_saved_values() -> bool:
 	var store: SettingsStore = SettingsStore.load_from(PATH)
 	store.set_sound(false)
 	store.set_variant(SettingsStore.VARIANT_BOTH)
-	store.set_tilt_control(SettingsStore.TILT_BUTTONS)
 	store.set_debug_physics(true)
 	assert_eq(store.save(), OK, "save")
 	var screen: SettingsScreen = _make_screen(SettingsStore.load_from(PATH))
@@ -70,9 +66,8 @@ func test_a_new_screen_shows_the_saved_values() -> bool:
 	assert_eq(variants.selected_id, SettingsStore.VARIANT_BOTH, "variant Both selected")
 	assert_true(variants.button_for(SettingsStore.VARIANT_BOTH).button_pressed, "variant Both shows pressed")
 	assert_true(not variants.button_for(SettingsStore.VARIANT_NONE).button_pressed, "variant None cleared")
-	var tilt: SegmentedControl = screen.get_node("%TiltControl")
-	assert_eq(tilt.selected_id, SettingsStore.TILT_BUTTONS, "tilt Buttons selected")
-	assert_true(tilt.button_for(SettingsStore.TILT_BUTTONS).button_pressed, "tilt Buttons shows pressed")
+	# Board 2026-12-06: Tilt is motion only, Settings has no Tilt control.
+	assert_true(screen.get_node_or_null("%TiltControl") == null, "no Tilt control")
 	assert_true((screen.get_node("%DebugPhysicsToggle") as Button).button_pressed, "debug shows on")
 	_drop(screen)
 	return true
