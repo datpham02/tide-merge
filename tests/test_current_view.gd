@@ -212,10 +212,10 @@ func test_warning_chevrons_and_direction() -> bool:
 			var rects: Array[Rect2] = view.chevron_rects_local()
 			assert_eq(rects.size(), strength, "%d chevron rects" % strength)
 			for rect: Rect2 in rects:
-				assert_true(_near(rect.size.y, 160.0, 0.5), "a chevron is 160 px at 1920 (round 3; got %.1f)" % rect.size.y)
+				assert_true(_near(rect.size.y, 128.0, 0.5), "a chevron is 128 px at 1920, as in round 2 (got %.1f)" % rect.size.y)
 				assert_true(absf(rect.position.y) <= view.band_rect().size.y * 0.5 + 0.5, "inside the band's height")
 			if strength > 1:
-				assert_true(_near(rects[1].position.x - rects[0].position.x, 120.0, 0.5), "120 px apart")
+				assert_true(_near(rects[1].position.x - rects[0].position.x, 96.0, 0.5), "96 px apart")
 			view.clear()
 	_free_view(view)
 	return true
@@ -316,7 +316,6 @@ func test_streaks_in_the_gust() -> bool:
 ## the push; it fades with the arrow and is gone after.
 func test_wash_visible_and_moving() -> bool:
 	assert_true(CurrentView.BAND_TINT.a >= 0.24 - 0.001, "wash opacity about twice 0.12 (got %.2f)" % CurrentView.BAND_TINT.a)
-	assert_eq(CurrentView.CHEVRON_PASSES, 2, "the chevrons are drawn twice: about 96 % opaque")
 	var view: CurrentView = _view()
 	view.show_warning(1, 1, 2.0)
 	_advance(view, 0.75)

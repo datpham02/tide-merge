@@ -2,14 +2,14 @@ class_name CurrentView
 extends Control
 ## The Ocean Current on screen (m3-design.md 4.2, 7.4, 8.1; SOU-163 round 2).
 ## Purely cosmetic: it follows the `CurrentField` signals and never decides
-## anything. Round 3 (Board 2026-12-06) made it stronger: bigger, bolder
-## chevrons, a visible moving wash, twice the streaks, a surge at the gust
-## start; the push and the timings are unchanged. Two layers:
+## anything. Round 3 (Board 2026-12-06) made it stronger: a visible moving
+## wash, longer and faster streaks, a surge at the gust start; the chevrons,
+## the push and the timings are unchanged. Two layers:
 ##
 ## - The **arrow band** (`%Band`): a translucent band of moving water across
 ##   the pool width, y 380 to 550 at 1080 x 1920 (scaled with the pool
 ##   layout), with 1, 2 or 3 chevrons from `assets/levels/current_chevron.svg`
-##   (the strength), about 160 px tall, flipped for a push to the left. It fades in and pulses at
+##   (the strength), flipped for a push to the left. It fades in and pulses at
 ##   `current_arrow_pulse_hz` during the 2.0 s warning, is solid during the
 ##   gust, and fades out over FADE_S when the gust ends or is cancelled. It
 ##   sits above the pieces in the world, so the UI layer (the power-up fan)
@@ -35,14 +35,11 @@ const STREAK_TEXTURE: Texture2D = preload("res://assets/levels/current_streak.sv
 const BASE_VIEWPORT: Vector2 = Vector2(1080.0, 1920.0)
 const BAND_TOP_PX: float = 380.0
 const BAND_BOTTOM_PX: float = 550.0
-## One chevron is 160 px at the base layout (round 3; the band is 170 px, so
-## the margin shrinks, not the band); the next one sits 120 px further (the
-## SVG handoff's 96 px step at 128 scaled with it: they nest without touching).
-const CHEVRON_PX: float = 160.0
-const CHEVRON_STEP_PX: float = 120.0
-## The art is 80 % opaque; drawing it twice makes it about 96 % (bolder white
-## with the navy edge) without touching the source art.
-const CHEVRON_PASSES: int = 2
+## One chevron is 128 px at the base layout; the next one sits 96 px further
+## (the art handoff in the SVG: they nest without touching). Round 3 keeps the
+## arrow exactly as in round 2 (Board 2026-12-06).
+const CHEVRON_PX: float = 128.0
+const CHEVRON_STEP_PX: float = 96.0
 ## The wash behind the chevrons (round 3: twice the round 2 0.12), a light
 ## sea-white so the whole width reads as water.
 const BAND_TINT: Color = Color(0.86, 0.97, 1.0, 0.24)
@@ -333,9 +330,8 @@ func _draw_band() -> void:
 	var centre: Vector2 = band * 0.5
 	# Mirror the whole group about the band's centre for a push to the left.
 	_band.draw_set_transform(centre, 0.0, Vector2(float(_direction), 1.0))
-	for _pass: int in CHEVRON_PASSES:
-		for rect: Rect2 in chevron_rects_local():
-			_band.draw_texture_rect(CHEVRON_TEXTURE, rect, false, modulate_colour)
+	for rect: Rect2 in chevron_rects_local():
+		_band.draw_texture_rect(CHEVRON_TEXTURE, rect, false, modulate_colour)
 	_band.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
