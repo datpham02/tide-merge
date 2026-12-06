@@ -502,7 +502,8 @@ func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
 	# M2 (8.1): the coin pill enters with the best score and the three-button row enters
 	# as one element, so the four steps and the 0.43 s do not change.
 	var row: Control = menu.get_node("%Row") as Control
-	var elements: Array[CanvasItem] = [ribbon, best, play, row]
+	# M3 7.1: the Levels button is a fifth step between the best score and Play (0.49 s).
+	var elements: Array[CanvasItem] = [ribbon, best, menu.levels_button(), play, row]
 	assert_true(not ui.menu_accepts_input() and menu.is_entering(), "the entry is running")
 	# Replay it from a known frame so the times below start with the entry.
 	await _wait_menu_ready(main)
@@ -510,17 +511,17 @@ func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
 	assert_true(_effective_alpha(play) < 0.001 and _effective_alpha(settings) < 0.001, "Play and Settings are invisible before their turn")
 	assert_true(_effective_alpha(ribbon) < 0.001 and _effective_alpha(best) < 0.001, "so are the title and the best score")
 	# Sample the alpha of each element every tick and record when it starts and ends.
-	var started: Array[float] = [-1.0, -1.0, -1.0, -1.0]
-	var done: Array[float] = [-1.0, -1.0, -1.0, -1.0]
-	var settled_y: Array[float] = [0.0, 0.0, 0.0, 0.0]
-	var first_y: Array[float] = [NAN, NAN, NAN, NAN]
+	var started: Array[float] = [-1.0, -1.0, -1.0, -1.0, -1.0]
+	var done: Array[float] = [-1.0, -1.0, -1.0, -1.0, -1.0]
+	var settled_y: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+	var first_y: Array[float] = [NAN, NAN, NAN, NAN, NAN]
 	var entered_at: float = -1.0
 	var elapsed: float = 0.0
 	var step: float = 1.0 / float(Engine.physics_ticks_per_second)
 	var entered: Array[bool] = [false]
 	ui.menu_entered.connect(func() -> void: entered[0] = true)
 	for _tick: int in _ticks(0.8):
-		for index: int in range(4):
+		for index: int in range(5):
 			var alpha: float = _effective_alpha(elements[index])
 			if alpha > 0.001 and started[index] < 0.0:
 				started[index] = elapsed
@@ -531,19 +532,19 @@ func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
 			entered_at = elapsed
 		await step_physics(1)
 		elapsed += step
-	for index: int in range(4):
+	for index: int in range(5):
 		assert_true(started[index] >= 0.0 and done[index] >= 0.0, "element %d fades in and ends fully opaque" % index)
-	for index: int in range(3):
+	for index: int in range(4):
 		assert_true(started[index] <= started[index + 1] and done[index] <= done[index + 1], "element %d comes in before element %d" % [index, index + 1])
 		assert_true(started[index + 1] - started[index] <= 0.06 + 0.06, "the stagger is about 0.06 s (%.3f)" % [started[index + 1] - started[index]])
-	assert_true(started[3] - started[0] >= 0.06 * 2.0, "Settings starts well after the title (%.3f s)" % [started[3] - started[0]])
-	assert_true(done[3] - started[0] <= 0.43 + 0.1, "the whole entry takes about 0.43 s (%.3f s)" % [done[3] - started[0]])
-	assert_true(done[3] - started[0] >= 0.43 - 0.1, "and not much less (%.3f s)" % [done[3] - started[0]])
+	assert_true(started[4] - started[0] >= 0.06 * 2.0, "Settings starts well after the title (%.3f s)" % [started[4] - started[0]])
+	assert_true(done[4] - started[0] <= 0.49 + 0.1, "the whole entry takes about 0.49 s (%.3f s)" % [done[4] - started[0]])
+	assert_true(done[4] - started[0] >= 0.49 - 0.1, "and not much less (%.3f s)" % [done[4] - started[0]])
 	assert_true(not menu.is_entering(), "the entry is over")
 	assert_true(ui.menu_accepts_input(), "the lock ended with the entry")
 	assert_true(entered[0], "menu_entered was emitted")
-	assert_true(entered_at >= done[3] - 0.001 and entered_at <= done[3] + 0.1, "the lock ended when the last element was in place (%.3f vs %.3f)" % [entered_at, done[3]])
-	for index: int in range(4):
+	assert_true(entered_at >= done[4] - 0.001 and entered_at <= done[4] + 0.1, "the lock ended when the last element was in place (%.3f vs %.3f)" % [entered_at, done[4]])
+	for index: int in range(5):
 		var node: Control = elements[index] as Control
 		assert_true(absf(first_y[index] - node.position.y) >= 8.0 or index == 0, "element %d rose into place (%.1f to %.1f)" % [index, first_y[index], node.position.y])
 		assert_true(absf(_effective_alpha(node) - 1.0) < 0.001, "element %d is opaque and in place" % index)

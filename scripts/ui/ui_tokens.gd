@@ -255,3 +255,49 @@ const BOOK_TOAST_NEW_FONT: int = 30
 const BOOK_TOAST_COIN_ICON: int = 36
 const BOOK_TOAST_COIN_FONT: int = 32
 const BOOK_TOAST_COIN_W: int = 78
+
+# --- Levels (M3-08, SOU-161; m3-design.md 7.1 to 7.3, 7.8; style sheet 21) ----------------------
+## Menu Levels button (7.1): 952 px wide (the content width), 170 to 190 px tall, centre at
+## 56% of the height; at least 48 px above Play. The Best score block ends this far above it.
+const LEVELS_BUTTON_HEIGHT: int = 180
+const LEVELS_BUTTON_CENTER: float = 0.56
+const LEVELS_BUTTON_ICON: int = 96
+const LEVELS_BEST_GAP: int = 24
+const LEVELS_TOTAL_FONT: int = 44
+const LEVELS_TOTAL_STAR: int = 52
+## Map (7.2): the panel is the content width, 952 px; nodes are round 136 px buttons
+## 32 px apart; the star slots under a cleared node are 44 px (the 48 px art, scaled).
+const LEVEL_PANEL_WIDTH: int = 952
+const LEVEL_PANEL_GAP: int = 28
+const LEVEL_HEADER_HEIGHT: int = 160
+const LEVEL_NODE: int = 136
+const LEVEL_NODE_GAP: int = 32
+const LEVEL_NODE_FONT: int = 68
+const LEVEL_FINALE_RING: int = 176
+const LEVEL_FINALE_OFFSET: Vector2 = Vector2(-20.0, -22.0)
+const LEVEL_NODE_STAR: int = 44
+const LEVEL_NODE_STARS_TOP: int = 14
+const LEVEL_NAME_FONT: int = 60
+const LEVEL_RULE_PLATE: int = 56
+const LEVEL_RULE_ICON: int = 44
+const LEVEL_LOCKED_BAND: int = 96
+const LEVEL_BACK_HEIGHT: int = 140
+const LEVEL_MAP_HEADER_FONT: int = 84
+## A locked node shakes for this long (7.2), and a node that is next to play pulses.
+const LEVEL_SHAKE_S: float = 0.15
+const LEVEL_SHAKE_PX: float = 12.0
+const LEVEL_PULSE_PEAK: float = 1.07
+const LEVEL_PULSE_S: float = 0.9
+## The list opens with the first open level centred at this fraction of the list height (7.2).
+const LEVEL_SCROLL_FOCUS: float = 0.75
+## Start card (7.3): goal and drops cells, chips at least 96 px tall, star slots of 96 px.
+const LEVEL_CARD_GOAL_ICON: int = 112
+const LEVEL_CARD_GOAL_FONT: int = 96
+const LEVEL_CHIP_HEIGHT: int = 96
+const LEVEL_CHIP_ICON: int = 64
+const LEVEL_CHIP_FONT: int = 40
+const LEVEL_CARD_STAR: int = 96
+const LEVEL_CARD_STAR_CAPTION: int = 30
+const LEVEL_EXPLAINER_FONT: int = 42
+## Pause in level mode: the Levels button reuses the secondary row height.
+const LEVEL_PAUSE_ICON: int = 64
