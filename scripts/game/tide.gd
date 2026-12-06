@@ -15,13 +15,28 @@ var low: float
 var curve: String
 var start_phase: String
 
+var _balance: Balance
+
 
 func _init(balance: Balance) -> void:
-	period = maxf(0.001, balance.get_float("tide_period_s"))
-	high = balance.get_float("tide_high")
-	low = balance.get_float("tide_low")
-	curve = balance.get_string("tide_curve")
-	start_phase = balance.get_string("tide_start_phase")
+	_balance = balance
+	configure()
+
+
+## A level's tide preset (m3-design.md 3.1 and 3.3): `tide_low`, `tide_high`
+## and `tide_period_s` from the preset, starting at high tide; the curve stays
+## the data file's. An empty preset (the endless game) puts back every value
+## of `data/balance.json`. A key missing from the preset keeps the file's value.
+func configure(preset: Dictionary = {}) -> void:
+	period = maxf(0.001, _number(preset.get("tide_period_s"), _balance.get_float("tide_period_s")))
+	high = _number(preset.get("tide_high"), _balance.get_float("tide_high"))
+	low = _number(preset.get("tide_low"), _balance.get_float("tide_low"))
+	curve = _balance.get_string("tide_curve")
+	start_phase = PHASE_HIGH if not preset.is_empty() else _balance.get_string("tide_start_phase")
+
+
+static func _number(value: Variant, fallback: float) -> float:
+	return float(value) if value is float or value is int else fallback
 
 
 ## Fraction of the cycle elapsed, 0 at the start, wrapping at 1.

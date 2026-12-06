@@ -73,6 +73,15 @@ func get_overrides() -> Dictionary:
 	return _overrides.duplicate()
 
 
+## The override of a level (m3-design.md 3.1): `drop_timer_s` above 0 turns
+## the timer on with that many seconds; 0 or absent turns it off, whatever
+## the data file says, so a level without a timer never gets one.
+static func level_overrides(seconds: float) -> Dictionary:
+	if seconds > 0.0:
+		return {OVERRIDE_ENABLED: true, OVERRIDE_SECONDS: seconds}
+	return {OVERRIDE_ENABLED: false}
+
+
 static func check_overrides(overrides: Dictionary, balance: Balance) -> String:
 	for key: Variant in overrides:
 		if key != OVERRIDE_ENABLED and key != OVERRIDE_SECONDS:
