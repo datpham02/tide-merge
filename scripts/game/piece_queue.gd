@@ -12,6 +12,16 @@ extends RefCounted
 ## `special_first_piece` (the opening is never special), and never right
 ## behind another special, so the waiting piece and Next are never two
 ## specials. A piece a Buoy lifts comes back to the front (`push_returned`).
+##
+## **Level stream** (m3-design.md 2.7): `set_level_stream` gives the queue a
+## level's seed, spawn mix and gift pieces. Every `reset()` then restarts the
+## random stream from that seed, so each attempt gets the same pieces in the
+## same order, specials included. A gift replaces the draw of its piece
+## number and uses no random number; the piece just before a gift is never
+## rolled special, so Next and the waiting piece stay one special at most. A
+## piece a Buoy returns uses no draw, so it never shifts the order. The
+## endless game never calls it and stays unseeded (it draws from a randomized
+## stream that a reset does not restart).
 
 var _balance: Balance
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -31,6 +41,13 @@ var _returned_front: bool = false
 var _took_returned: bool = false
 ## Specials drawn since the last reset, by code (for tests and the log).
 var specials_drawn: Dictionary = {}
+## The creature weights of the endless game (the data file's `drop_weight`s).
+var _base_weights: PackedFloat32Array = []
+## Level stream (2.7): on, its seed, and its gifts by piece number (1 = the
+## first piece to enter the queue) to the special code.
+var _level_stream: bool = false
+var _level_seed: int = 0
+var _gifts: Dictionary = {}
 
 
 func _init(balance: Balance, seed_value: int = -1) -> void:
@@ -40,6 +57,7 @@ func _init(balance: Balance, seed_value: int = -1) -> void:
 	for size: int in balance.droppable_sizes():
 		_sizes.append(size)
 		_weights.append(balance.drop_weight(size))
+	_base_weights = _weights.duplicate()
 	if seed_value >= 0:
 		_rng.seed = seed_value
 	else:
@@ -57,8 +75,51 @@ func specials_enabled() -> bool:
 	return _specials_enabled
 
 
-## Starts a new game: the opening sequence first, then random draws.
+## Turns on the level stream of m3-design.md 2.7 for the next `reset()` and
+## every one after it: `seed_value` restarts the random stream at each reset,
+## `weights` (one per droppable size, in order; empty keeps the data file's
+## `drop_weight`s) replaces the creature weights, and `gifts` maps a piece
+## number to the special code that piece is instead of the draw. The caller
+## resets the queue after it.
+func set_level_stream(seed_value: int, weights: PackedFloat32Array = PackedFloat32Array(), gifts: Dictionary = {}) -> void:
+	_level_stream = true
+	_level_seed = seed_value
+	if weights.size() == _sizes.size():
+		_weights = weights.duplicate()
+	else:
+		if not weights.is_empty():
+			push_error("PieceQueue: %d mix weights for %d droppable sizes; the data file's weights are used" % [weights.size(), _sizes.size()])
+		_weights = _base_weights.duplicate()
+	_gifts = {}
+	for at: Variant in gifts.keys():
+		_gifts[int(at)] = int(gifts[at])
+
+
+## Back to the endless game's queue: the data file's weights, no gifts, and a
+## new random stream that a reset does not restart.
+func clear_level_stream() -> void:
+	_level_stream = false
+	_level_seed = 0
+	_gifts = {}
+	_weights = _base_weights.duplicate()
+	_rng.randomize()
+
+
+## True while the level stream of 2.7 is on.
+func is_level_stream() -> bool:
+	return _level_stream
+
+
+## The creature weights in use, one per droppable size.
+func weights() -> PackedFloat32Array:
+	return _weights
+
+
+## Starts a new game: the opening sequence first, then random draws. With the
+## level stream on, the random stream restarts from the level's seed.
 func reset() -> void:
+	if _level_stream:
+		_rng.seed = _level_seed
 	_drawn_count = 0
 	_queue.clear()
 	_last_taken = 0
@@ -119,11 +180,15 @@ func push_returned(size: int) -> void:
 
 
 ## One piece entering the queue: from the opening sequence while it lasts,
-## then the special roll (when on), then a weighted creature draw.
+## then a level gift at its piece number, then the special roll (when on),
+## then a weighted creature draw.
 func draw() -> int:
 	var code: int
 	if _drawn_count < _opening.size():
 		code = _opening[_drawn_count]
+	elif _gifts.has(_drawn_count + 1):
+		code = int(_gifts[_drawn_count + 1])
+		specials_drawn[code] = int(specials_drawn.get(code, 0)) + 1
 	else:
 		code = _roll_special()
 		if code == SpecialPieces.NONE:
@@ -143,6 +208,9 @@ func _roll_special() -> int:
 		return SpecialPieces.NONE
 	var ahead: int = _queue.back() if not _queue.is_empty() else _last_taken
 	if SpecialPieces.is_special(ahead):
+		return SpecialPieces.NONE
+	# A gift enters right after this piece: it stays a creature (2.7, 5.1).
+	if _gifts.has(_drawn_count + 2):
 		return SpecialPieces.NONE
 	var code: int = SpecialPieces.kind_for_roll(_rng.randf(), _balance)
 	if code != SpecialPieces.NONE:
