@@ -212,10 +212,10 @@ func test_warning_chevrons_and_direction() -> bool:
 			var rects: Array[Rect2] = view.chevron_rects_local()
 			assert_eq(rects.size(), strength, "%d chevron rects" % strength)
 			for rect: Rect2 in rects:
-				assert_true(_near(rect.size.y, CurrentView.CHEVRON_PX, 0.5), "a chevron is 128 px at 1920")
+				assert_true(_near(rect.size.y, 160.0, 0.5), "a chevron is 160 px at 1920 (round 3; got %.1f)" % rect.size.y)
 				assert_true(absf(rect.position.y) <= view.band_rect().size.y * 0.5 + 0.5, "inside the band's height")
 			if strength > 1:
-				assert_true(_near(rects[1].position.x - rects[0].position.x, CurrentView.CHEVRON_STEP_PX, 0.5), "96 px apart")
+				assert_true(_near(rects[1].position.x - rects[0].position.x, 120.0, 0.5), "120 px apart")
 			view.clear()
 	_free_view(view)
 	return true
@@ -307,6 +307,102 @@ func test_streaks_in_the_gust() -> bool:
 	view.end_gust()
 	_advance(view, CurrentView.STREAK_LIFE_S + 0.05)
 	assert_eq(view.streak_count(), 0, "the streaks die out after the gust")
+	_free_view(view)
+	return true
+
+
+## Round 3: the wash is clearly visible (twice round 2's 0.12) in the warning
+## and the gust, it does not pulse with the arrow, and its stripes move with
+## the push; it fades with the arrow and is gone after.
+func test_wash_visible_and_moving() -> bool:
+	assert_true(CurrentView.BAND_TINT.a >= 0.24 - 0.001, "wash opacity about twice 0.12 (got %.2f)" % CurrentView.BAND_TINT.a)
+	assert_eq(CurrentView.CHEVRON_PASSES, 2, "the chevrons are drawn twice: about 96 % opaque")
+	var view: CurrentView = _view()
+	view.show_warning(1, 1, 2.0)
+	_advance(view, 0.75)
+	assert_true(_near(view.wash_alpha(), 1.0, 0.001), "the wash is full in the warning, also at the pulse low (got %.3f)" % view.wash_alpha())
+	assert_true(view.arrow_alpha() < 0.6, "while the arrow is at its pulse low")
+	var offset: float = view._wash_offset
+	_advance(view, 0.1)
+	assert_true(not _near(view._wash_offset, offset, 0.001), "the wash moves")
+	view.show_gust(1, 1)
+	_advance(view, 1.0)
+	assert_true(_near(view.wash_alpha(), 1.0, 0.001), "the wash is full in the gust")
+	view.end_gust()
+	_advance(view, 0.15)
+	assert_true(view.wash_alpha() > 0.3 and view.wash_alpha() < 0.7, "it fades with the arrow (got %.3f)" % view.wash_alpha())
+	_advance(view, 0.2)
+	assert_eq(view.wash_alpha(), 0.0, "gone after")
+	view.reduce_motion = true
+	view.show_warning(1, 1, 2.0)
+	offset = view._wash_offset
+	_advance(view, 0.5)
+	assert_true(_near(view._wash_offset, offset, 0.0001), "a still wash with Reduce Motion")
+	_free_view(view)
+	return true
+
+
+## Round 3: a 0.2 s surge at the gust start: the band flashes (falling from 1
+## to 0) and half of `current_streak_max` streaks burst in at once; none with
+## Reduce Motion. The arrow itself stays solid.
+func test_surge_at_gust_start() -> bool:
+	var cap: int = Balance.load_default().get_int("current_streak_max")
+	var view: CurrentView = _view()
+	view.show_warning(1, 2, 2.0)
+	_advance(view, 2.0)
+	assert_eq(view.surge_level(), 0.0, "no surge in the warning")
+	view.show_gust(1, 2)
+	assert_true(_near(view.surge_level(), 1.0, 0.001), "the surge starts with the gust")
+	assert_eq(view.streak_count(), roundi(float(cap) * CurrentView.SURGE_BURST_SHARE), "half the streaks burst in at once")
+	_advance(view, 0.1)
+	assert_true(_near(view.surge_level(), 0.5, 0.06), "half way at 0.1 s (got %.3f)" % view.surge_level())
+	assert_true(view.arrow_alpha() > 0.999, "the arrow stays solid in the surge")
+	_advance(view, 0.11)
+	assert_eq(view.surge_level(), 0.0, "over after 0.2 s")
+	view.clear()
+	view.reduce_motion = true
+	view.show_gust(1, 2)
+	assert_eq(view.surge_level(), 0.0, "no surge with Reduce Motion")
+	assert_eq(view.streak_count(), 0, "no burst with Reduce Motion")
+	_free_view(view)
+	return true
+
+
+## Round 3: the streaks are longer (96-192 px at 1920, stretched along the
+## push), faster (80 units/s), and spread over the whole water height.
+func test_streaks_long_fast_and_spread() -> bool:
+	var balance: Balance = Balance.load_default()
+	var layout: PoolLayout = PoolLayout.new(balance, Vector2(1080.0, 1920.0))
+	assert_eq(CurrentView.STREAK_SPEED_UNITS, 80.0, "80 units/s")
+	assert_true(CurrentView.STREAK_MIN_PX >= 96.0 and CurrentView.STREAK_MAX_PX >= 192.0, "twice as long as round 2")
+	assert_true(CurrentView.STREAK_HEIGHT_PX * 3.0 < CurrentView.STREAK_MIN_PX, "stretched along the push")
+	var view: CurrentView = _view()
+	view.show_gust(1, 1)
+	_advance(view, 0.5)
+	var before: Array[Vector2] = view.streak_positions()
+	view.advance(0.1)
+	var after: Array[Vector2] = view.streak_positions()
+	var expected: float = 80.0 * layout.pixels_per_unit * 0.1
+	var checked: bool = false
+	for index: int in mini(before.size(), after.size()):
+		for point: Vector2 in after:
+			if _near(point.y, before[index].y, 0.0001):
+				assert_true(_near(point.x - before[index].x, expected, 0.5), "moves %.1f px in 0.1 s (got %.1f)" % [expected, point.x - before[index].x])
+				checked = true
+				break
+		if checked:
+			break
+	assert_true(checked, "a streak was followed")
+	var top: float = INF
+	var bottom: float = -INF
+	for _index: int in 300:
+		view.advance(STEP_S)
+		for point: Vector2 in view.streak_positions():
+			top = minf(top, point.y)
+			bottom = maxf(bottom, point.y)
+	var height: float = view.size.y
+	assert_true(top < height * 0.15 and bottom > height * 0.85, "over the whole water height (%.0f to %.0f of %.0f)" % [top, bottom, height])
+	assert_true(view.streak_alpha(0.5) <= CurrentView.STREAK_ALPHA and view.streak_alpha(0.0) == 0.0, "light: fades in from nothing")
 	_free_view(view)
 	return true
 

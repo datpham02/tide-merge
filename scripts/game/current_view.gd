@@ -2,22 +2,27 @@ class_name CurrentView
 extends Control
 ## The Ocean Current on screen (m3-design.md 4.2, 7.4, 8.1; SOU-163 round 2).
 ## Purely cosmetic: it follows the `CurrentField` signals and never decides
-## anything. Two layers:
+## anything. Round 3 (Board 2026-12-06) made it stronger: bigger, bolder
+## chevrons, a visible moving wash, twice the streaks, a surge at the gust
+## start; the push and the timings are unchanged. Two layers:
 ##
-## - The **arrow band** (`%Band`): a translucent band across the pool width,
-##   y 380 to 550 at 1080 x 1920 (scaled with the pool layout), with 1, 2 or 3
-##   chevrons from `assets/levels/current_chevron.svg` (the strength), flipped
-##   for a push to the left. It fades in and pulses at
+## - The **arrow band** (`%Band`): a translucent band of moving water across
+##   the pool width, y 380 to 550 at 1080 x 1920 (scaled with the pool
+##   layout), with 1, 2 or 3 chevrons from `assets/levels/current_chevron.svg`
+##   (the strength), about 160 px tall, flipped for a push to the left. It fades in and pulses at
 ##   `current_arrow_pulse_hz` during the 2.0 s warning, is solid during the
 ##   gust, and fades out over FADE_S when the gust ends or is cancelled. It
 ##   sits above the pieces in the world, so the UI layer (the power-up fan)
 ##   is drawn over it.
-## - The **streaks** (`%Streaks`): during the gust, light elongated bubbles
-##   from `assets/levels/current_streak.svg` drift the push direction across
-##   the water at 40 pool units/s (8.1), at most `current_streak_max` alive,
-##   under the pieces.
+## - The **streaks** (`%Streaks`): during the gust, long bubbles from
+##   `assets/levels/current_streak.svg`, stretched along the push, drift the
+##   push direction across the whole water height at STREAK_SPEED_UNITS, at
+##   most `current_streak_max` alive, under the pieces.
+## - The **surge**: the first SURGE_S of the gust the band flashes brighter
+##   and half the streaks burst in at once.
 ##
-## Reduce Motion: no streaks and no pulse; the arrow keeps a plain fade.
+## Reduce Motion: no streaks, no pulse, no surge and a still wash; the arrow
+## keeps a plain fade.
 ## Nothing here catches a touch (every Control ignores the mouse).
 ## Time runs in `_process`, so Pause (a paused tree) freezes it with the game.
 
@@ -30,27 +35,51 @@ const STREAK_TEXTURE: Texture2D = preload("res://assets/levels/current_streak.sv
 const BASE_VIEWPORT: Vector2 = Vector2(1080.0, 1920.0)
 const BAND_TOP_PX: float = 380.0
 const BAND_BOTTOM_PX: float = 550.0
-## One chevron is 128 px at the base layout; the next one sits 96 px further
-## (the art handoff in the SVG: they nest without touching).
-const CHEVRON_PX: float = 128.0
-const CHEVRON_STEP_PX: float = 96.0
-## A faint wash behind the chevrons, so the band reads as one strip.
-const BAND_TINT: Color = Color(1.0, 1.0, 1.0, 0.12)
+## One chevron is 160 px at the base layout (round 3; the band is 170 px, so
+## the margin shrinks, not the band); the next one sits 120 px further (the
+## SVG handoff's 96 px step at 128 scaled with it: they nest without touching).
+const CHEVRON_PX: float = 160.0
+const CHEVRON_STEP_PX: float = 120.0
+## The art is 80 % opaque; drawing it twice makes it about 96 % (bolder white
+## with the navy edge) without touching the source art.
+const CHEVRON_PASSES: int = 2
+## The wash behind the chevrons (round 3: twice the round 2 0.12), a light
+## sea-white so the whole width reads as water.
+const BAND_TINT: Color = Color(0.86, 0.97, 1.0, 0.24)
+## Brighter stripes in the wash that move with the push: width, spacing at the
+## base layout, peak alpha and speed in pool units/s.
+const WASH_STRIPE_PX: float = 90.0
+const WASH_STRIPE_STEP_PX: float = 240.0
+const WASH_STRIPE_ALPHA: float = 0.16
+const WASH_SPEED_UNITS: float = 60.0
+## Thin brighter lines at the band's top and bottom edges.
+const BAND_EDGE_PX: float = 4.0
+const BAND_EDGE_ALPHA: float = 0.4
+## The surge at the gust start: its length, the extra white over the band at
+## its start (falling to 0), and the share of `current_streak_max` that
+## bursts in at once.
+const SURGE_S: float = 0.2
+const SURGE_FLASH_ALPHA: float = 0.35
+const SURGE_BURST_SHARE: float = 0.5
 ## Fade in at the warning's start and fade out at the end (7.4: 0.3 s).
 const FADE_S: float = 0.3
 ## The pulse swings the arrow's alpha between this and 1.
 const PULSE_LOW: float = 0.45
-## Streaks: lifetime, length at the base layout (the SVG handoff: 48-96 px),
-## height = length / 3, peak alpha, and the water they cross (fractions of
-## the tank height from the wall top).
+## Streaks: lifetime, length at the base layout (round 3: twice the SVG
+## handoff's 48-96 px), a fixed height so they stretch along the push, peak
+## alpha with a quick fade in and a longer fade out (shares of the life), and
+## the water they cross (fractions of the tank height from the wall top).
 const STREAK_LIFE_S: float = 1.0
-const STREAK_MIN_PX: float = 48.0
-const STREAK_MAX_PX: float = 96.0
-const STREAK_ALPHA: float = 0.75
-const STREAK_TOP: float = 0.12
-const STREAK_BOTTOM: float = 0.96
-## Streak speed in pool units per second (8.1: 40 units/s).
-const STREAK_SPEED_UNITS: float = 40.0
+const STREAK_MIN_PX: float = 96.0
+const STREAK_MAX_PX: float = 192.0
+const STREAK_HEIGHT_PX: float = 26.0
+const STREAK_ALPHA: float = 0.7
+const STREAK_FADE_IN: float = 0.12
+const STREAK_FADE_OUT: float = 0.4
+const STREAK_TOP: float = 0.02
+const STREAK_BOTTOM: float = 0.98
+## Streak speed in pool units per second (round 3: twice 8.1's 40 units/s).
+const STREAK_SPEED_UNITS: float = 80.0
 
 var reduce_motion: bool = false:
 	set(value):
@@ -68,11 +97,14 @@ var _strength: int = 0
 var _time: float = 0.0
 var _alpha: float = 0.0
 var _fade_from: float = 0.0
+var _fade_from_wash: float = 0.0
 var _pulse_hz: float = 2.0
 var _streak_max: int = 30
 var _scale: float = 1.0
 var _pixels_per_unit: float = 1.0
 var _spawn_wait: float = 0.0
+## How far the wash stripes have moved, in pixels (wraps at the stripe step).
+var _wash_offset: float = 0.0
 ## Live streaks: {"position": Vector2 (local), "age": float, "length": float}.
 var _streaks: Array[Dictionary] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -140,6 +172,12 @@ func show_gust(direction: int, strength: int) -> void:
 	_phase = Phase.GUST
 	_time = 0.0
 	_spawn_wait = 0.0
+	if not reduce_motion:
+		# The surge: half the streaks burst in at once.
+		var burst: int = mini(roundi(float(_streak_max) * SURGE_BURST_SHARE), _streak_max)
+		while _streaks.size() < burst:
+			_streaks.append(_new_streak())
+		_streak_layer.queue_redraw()
 	_update_alpha()
 	_apply_phase_visibility()
 
@@ -172,6 +210,7 @@ func _start_fade() -> void:
 	if _phase == Phase.HIDDEN or _phase == Phase.FADING:
 		return
 	_fade_from = _alpha
+	_fade_from_wash = wash_alpha()
 	_phase = Phase.FADING
 	_time = 0.0
 	_update_alpha()
@@ -188,6 +227,9 @@ func advance(delta: float) -> void:
 	if _phase == Phase.HIDDEN and _streaks.is_empty():
 		return
 	_time += delta
+	if not reduce_motion and _scale > 0.0:
+		var wash_speed: float = WASH_SPEED_UNITS * _pixels_per_unit
+		_wash_offset = fposmod(_wash_offset + wash_speed * delta, WASH_STRIPE_STEP_PX * _scale)
 	if _phase == Phase.FADING and _time >= FADE_S:
 		_phase = Phase.HIDDEN
 		_time = 0.0
@@ -214,6 +256,28 @@ func _update_alpha() -> void:
 ## PULSE_LOW and back `current_arrow_pulse_hz` times a second.
 func pulse_at(t: float) -> float:
 	return lerpf(PULSE_LOW, 1.0, 0.5 + 0.5 * cos(TAU * _pulse_hz * t))
+
+
+## The surge now: 1 at the gust start down to 0 after SURGE_S (0 outside the
+## gust's start and with Reduce Motion).
+func surge_level() -> float:
+	if _phase != Phase.GUST or reduce_motion:
+		return 0.0
+	return clampf(1.0 - _time / SURGE_S, 0.0, 1.0)
+
+
+## The wash's opacity factor now, 0 to 1: it fades in and out with the arrow
+## but never pulses, so the water keeps moving through the warning.
+func wash_alpha() -> float:
+	match _phase:
+		Phase.WARNING:
+			return clampf(_time / FADE_S, 0.0, 1.0)
+		Phase.GUST:
+			return 1.0
+		Phase.FADING:
+			return _fade_from_wash * clampf(1.0 - _time / FADE_S, 0.0, 1.0)
+		_:
+			return 0.0
 
 
 func _apply_phase_visibility() -> void:
@@ -244,35 +308,77 @@ func _step_streaks(delta: float) -> void:
 
 func _new_streak() -> Dictionary:
 	var length: float = _rng.randf_range(STREAK_MIN_PX, STREAK_MAX_PX) * _scale
-	var y: float = _rng.randf_range(STREAK_TOP, STREAK_BOTTOM) * size.y
+	var y: float = _rng.randf_range(STREAK_TOP, STREAK_BOTTOM) * _streak_layer.size.y
 	return {"position": Vector2(_rng.randf_range(0.0, size.x), y), "age": 0.0, "length": length}
 
 
 # --- Drawing -----------------------------------------------------------------
 
 func _draw_band() -> void:
-	if _alpha <= 0.0:
+	var wash: float = wash_alpha()
+	if _alpha <= 0.0 and wash <= 0.0:
 		return
 	var band: Vector2 = _band.size
-	_band.draw_rect(Rect2(Vector2.ZERO, band), Color(BAND_TINT, BAND_TINT.a * _alpha))
+	# The wash fades with the arrow but does not pulse: the water stays.
+	_band.draw_rect(Rect2(Vector2.ZERO, band), Color(BAND_TINT, BAND_TINT.a * wash))
+	var edge: float = BAND_EDGE_PX * _scale
+	var edge_colour: Color = Color(BAND_TINT, BAND_EDGE_ALPHA * wash)
+	_band.draw_rect(Rect2(0.0, 0.0, band.x, edge), edge_colour)
+	_band.draw_rect(Rect2(0.0, band.y - edge, band.x, edge), edge_colour)
+	_draw_wash_stripes(band, wash)
+	var surge: float = surge_level()
+	if surge > 0.0:
+		_band.draw_rect(Rect2(Vector2.ZERO, band), Color(1.0, 1.0, 1.0, SURGE_FLASH_ALPHA * surge))
 	var modulate_colour: Color = Color(1.0, 1.0, 1.0, _alpha)
 	var centre: Vector2 = band * 0.5
 	# Mirror the whole group about the band's centre for a push to the left.
 	_band.draw_set_transform(centre, 0.0, Vector2(float(_direction), 1.0))
-	for rect: Rect2 in chevron_rects_local():
-		_band.draw_texture_rect(CHEVRON_TEXTURE, rect, false, modulate_colour)
+	for _pass: int in CHEVRON_PASSES:
+		for rect: Rect2 in chevron_rects_local():
+			_band.draw_texture_rect(CHEVRON_TEXTURE, rect, false, modulate_colour)
 	_band.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Soft brighter stripes across the band moving with the push: a bright core
+## with half-bright shoulders, repeated across the width.
+func _draw_wash_stripes(band: Vector2, wash: float) -> void:
+	var step: float = WASH_STRIPE_STEP_PX * _scale
+	var width: float = WASH_STRIPE_PX * _scale
+	if step <= 0.0 or wash <= 0.0:
+		return
+	var offset: float = _wash_offset if _direction > 0 else -_wash_offset
+	var x: float = fposmod(offset, step) - step
+	var core: Color = Color(1.0, 1.0, 1.0, WASH_STRIPE_ALPHA * wash)
+	var shoulder: Color = Color(1.0, 1.0, 1.0, WASH_STRIPE_ALPHA * 0.5 * wash)
+	while x < band.x:
+		var left: float = maxf(x, 0.0)
+		var right: float = minf(x + width, band.x)
+		if right > left:
+			_band.draw_rect(Rect2(left, 0.0, right - left, band.y), shoulder)
+		var core_left: float = maxf(x + width * 0.25, 0.0)
+		var core_right: float = minf(x + width * 0.75, band.x)
+		if core_right > core_left:
+			_band.draw_rect(Rect2(core_left, 0.0, core_right - core_left, band.y), core)
+		x += step
 
 
 func _draw_streaks() -> void:
 	for streak: Dictionary in _streaks:
-		var life: float = float(streak["age"]) / STREAK_LIFE_S
-		var alpha: float = STREAK_ALPHA * sin(PI * clampf(life, 0.0, 1.0))
+		var alpha: float = streak_alpha(float(streak["age"]))
 		var length: float = float(streak["length"])
-		var rect: Rect2 = Rect2(Vector2(-length * 0.5, -length / 6.0), Vector2(length, length / 3.0))
+		var height: float = STREAK_HEIGHT_PX * _scale
+		var rect: Rect2 = Rect2(Vector2(-length * 0.5, -height * 0.5), Vector2(length, height))
 		_streak_layer.draw_set_transform(streak["position"] as Vector2, 0.0, Vector2(float(_direction), 1.0))
 		_streak_layer.draw_texture_rect(STREAK_TEXTURE, rect, false, Color(1.0, 1.0, 1.0, alpha))
 	_streak_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A streak's opacity at `age` seconds: a quick fade in, a longer fade out.
+func streak_alpha(age: float) -> float:
+	var life: float = clampf(age / STREAK_LIFE_S, 0.0, 1.0)
+	var fade_in: float = clampf(life / STREAK_FADE_IN, 0.0, 1.0)
+	var fade_out: float = clampf((1.0 - life) / STREAK_FADE_OUT, 0.0, 1.0)
+	return STREAK_ALPHA * fade_in * fade_out
 
 
 ## The chevrons' rects around the band's centre, before the left flip: the
