@@ -90,7 +90,7 @@ const GOAL_SURVIVE: String = "survive"
 ## the icon (the pill is 270 px wide, and ends at x 446 like the Best pill).
 const GOAL_FONT_MAX: int = 54
 const GOAL_FONT_MIN: int = 30
-const GOAL_LABEL_ROOM: float = 100.0
+const GOAL_LABEL_ROOM: float = 88.0
 const GOAL_CREATURE_RADIUS: float = 40.0
 ## A Make creature not made yet: a dim silhouette; made: lit, with a check.
 const GOAL_DIM: Color = Color(0.25, 0.28, 0.4, 0.55)
@@ -100,8 +100,10 @@ const GOAL_DIM: Color = Color(0.25, 0.28, 0.4, 0.55)
 const CHIP_PULSE_HZ: float = 2.0
 const CHIP_PULSE_GROW: float = 0.06
 const CHIP_AMBER: Color = UiTokens.GOLD
-const CHIP_FONT: int = 60
-const DROPS_HOLDER_MIN: float = 68.0
+const CHIP_FONT: int = 56
+## The drops number is clamped to 3 digits and its holder is always as wide as
+## "000", so the pill never changes width and the divider never moves.
+const DROPS_MAX: int = 999
 
 var _level_mode: bool = false
 var _level_game: Object = null
@@ -656,7 +658,29 @@ func show_book_toast(creature_size: int) -> bool:
 	var coins: int = rewards[creature_size - 1] if creature_size <= rewards.size() else 0
 	var toast: BookToast = BookToast.new()
 	toast.setup(creature_size, _balance, _textures, coins)
-	return show_toast(toast, _balance.get_float("book_toast_s"))
+	var shown: bool = show_toast(toast, _balance.get_float("book_toast_s"))
+	if shown:
+		_fit_toast_name(toast)
+	return shown
+
+
+## The toast was drawn for a 370 px slot; the slot is what the pill, Pause and
+## Next leave (narrower in a level), so the name is fitted again to the real width
+## and never cut ("Clownfish", not "Clown").
+func _fit_toast_name(toast: BookToast) -> void:
+	var name_label: Label = toast.get_node_or_null("Row/Middle/NameLabel") as Label
+	if name_label == null:
+		return
+	var slot_w: float = _toast_slot.size.x
+	if slot_w < 1.0 or slot_w >= BookToast.SLOT_WIDTH:
+		return
+	var font: Font = name_label.get_theme_font("font")
+	var room: float = slot_w - 2.0 * float(UiTokens.BOOK_TOAST_PAD) - float(UiTokens.BOOK_TOAST_PICTURE) \
+			- float(UiTokens.BOOK_TOAST_COIN_W) - 2.0 * 8.0 - 8.0
+	var fitted: int = name_label.get_theme_font_size("font_size")
+	while fitted > 14 and font.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 1
+	name_label.add_theme_font_size_override("font_size", fitted)
 
 
 func clear_toast() -> void:
@@ -666,6 +690,11 @@ func clear_toast() -> void:
 	if _toast != null and is_instance_valid(_toast):
 		_toast.queue_free()
 	_toast = null
+
+
+## The toast on screen (null when none).
+func toast_slot_child() -> BookToast:
+	return _toast as BookToast
 
 
 func toast_showing() -> bool:
@@ -725,6 +754,7 @@ func _setup_level_elements() -> void:
 	_drops_chip.resized.connect(func() -> void: _drops_chip.pivot_offset = _drops_chip.size * 0.5)
 	(_drops_label.get_parent() as Control).resized.connect(_centre_drops_label)
 	_drops_ring.track_color = Color(UiTokens.NAVY, 0.0)
+	_centre_drops_label()
 
 
 ## Connects the game's level signals (SOU-160) to the pill and the chip. The
@@ -859,7 +889,7 @@ func _chip_amber() -> bool:
 func _refresh_drops() -> void:
 	if not is_node_ready():
 		return
-	_drops_label.text = str(_drops_left)
+	_drops_label.text = str(mini(_drops_left, DROPS_MAX))
 	_drops_label.add_theme_font_size_override("font_size", CHIP_FONT)
 	_centre_drops_label()
 	var ending: bool = _end_window_shown()
@@ -878,8 +908,10 @@ func _refresh_drops() -> void:
 func _centre_drops_label() -> void:
 	var holder: Control = _drops_label.get_parent() as Control
 	var line: Vector2 = _drops_label.get_combined_minimum_size()
-	# A wide number (three digits) widens its part instead of spilling out of it.
-	var room: float = maxf(DROPS_HOLDER_MIN, line.x)
+	# The part is always as wide as three digits, whatever the number.
+	var font: Font = _drops_label.get_theme_font("font")
+	var outline: float = float(_drops_label.get_theme_constant("outline_size"))
+	var room: float = ceilf(font.get_string_size("000", HORIZONTAL_ALIGNMENT_LEFT, -1.0, CHIP_FONT).x + outline * 2.0)
 	if not is_equal_approx(holder.custom_minimum_size.x, room):
 		holder.custom_minimum_size.x = room
 	_drops_label.size = Vector2(holder.size.x, line.y)

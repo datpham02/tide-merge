@@ -183,7 +183,7 @@ func test_the_drops_part_is_in_the_goal_pill_and_clears_everything_at_the_three_
 			assert_true(divider.size.x <= 6.0, "%s: the divider is thin (%.0f px)" % [where, divider.size.x])
 			var number: Rect2 = _control(hud, "DropsLabel").get_global_rect()
 			var digit_px: float = 0.75 * float(_control(hud, "DropsLabel").get_theme_font_size("font_size"))
-			assert_true(digit_px >= 0.4 * float(_control(hud, "ScoreLabel").get_theme_font_size("font_size")), "%s: a big bold number (digits %.0f px)" % [where, digit_px])
+			assert_true(digit_px >= 0.35 * float(_control(hud, "ScoreLabel").get_theme_font_size("font_size")), "%s: a big bold number (digits %.0f px)" % [where, digit_px])
 			var ring: Rect2 = _control(hud, "DropsRing").get_global_rect()
 			assert_true(chip.encloses(ring) and ring.size.y >= 52.0, "%s: a clear drop icon inside the part (%s)" % [where, ring])
 			assert_true(ring.end.x <= number.position.x + 6.0, "%s: the icon is left of the number" % where)
@@ -202,6 +202,62 @@ func test_the_drops_part_is_in_the_goal_pill_and_clears_everything_at_the_three_
 	await _frames(3)
 	var wide: Rect2 = _control(hud, "DropsLabel").get_global_rect()
 	assert_true(hud.drops_chip_rect().grow(2.0).encloses(wide), "120 drops: the number %s stays inside the pill's drops part %s" % [wide, hud.drops_chip_rect()])
+	await _resize(original)
+	_free(hud)
+	return true
+
+
+func test_the_pill_never_resizes_across_goals_and_numbers() -> bool:
+	var hud: HudScreen = await _hud()
+	var original: Vector2i = tree().root.size
+	for size: Vector2i in PHONE_SIZES:
+		await _resize(size)
+		var tag: String = "%dx%d" % [size.x, size.y]
+		hud.on_level_started("1-1")
+		await _frames(3)
+		var widths: Array[float] = []
+		var dividers: Array[float] = []
+		var drops_x: Array[float] = []
+		var goals: Array = [["score", 0, 460], ["score", 1680, 1680], ["make", 0, 4], ["make", 4, 4], ["survive", 6, 60], ["survive", 90, 90]]
+		for goal: Array in goals:
+			for drops: int in [0, 5, 9, 10, 56, 99, 120]:
+				hud.on_level_goal_progress(goal[0], goal[1], goal[2])
+				hud.on_level_drops_changed(drops, drops <= 5)
+				await _frames(2)
+				var pill: Rect2 = hud.goal_pill_rect()
+				var divider: Rect2 = _control(hud, "GoalDivider").get_global_rect()
+				widths.append(pill.size.x)
+				dividers.append(divider.position.x - pill.position.x)
+				# The unscaled size: the amber pulse scales the part for a moment.
+				drops_x.append(_control(hud, "DropsChip").size.x)
+				assert_true(pill.grow(4.0).encloses(hud.drops_chip_rect()), "%s %s drops %d: the drops part stays inside the pill" % [tag, goal, drops])
+		for index: int in widths.size():
+			assert_true(is_equal_approx(widths[index], widths[0]), "%s: pill width fixed (%.1f vs %.1f at case %d)" % [tag, widths[index], widths[0], index])
+			assert_true(is_equal_approx(dividers[index], dividers[0]), "%s: divider x fixed (%.1f vs %.1f at case %d)" % [tag, dividers[index], dividers[0], index])
+			assert_true(is_equal_approx(drops_x[index], drops_x[0]), "%s: drops part width fixed at case %d" % [tag, index])
+	await _resize(original)
+	_free(hud)
+	return true
+
+
+func test_the_book_toast_shows_the_full_name_beside_the_goal_pill() -> bool:
+	var hud: HudScreen = await _hud()
+	var original: Vector2i = tree().root.size
+	for size: Vector2i in PHONE_SIZES:
+		await _resize(size)
+		var tag: String = "%dx%d" % [size.x, size.y]
+		await _score_level(hud, 0, 460, 20, false)
+		for creature: int in range(1, 12):
+			assert_true(hud.show_book_toast(creature), "%s: toast %d shows" % [tag, creature])
+			await _frames(3)
+			var toast: BookToast = hud.toast_slot_child()
+			var label: Label = toast.get_node("Row/Middle/NameLabel") as Label
+			var font: Font = label.get_theme_font("font")
+			var drawn: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x
+			assert_true(drawn <= label.size.x + 0.5, "%s: '%s' (%.0f px) fits its label (%.0f px)" % [tag, label.text, drawn, label.size.x])
+			assert_true(not hud.goal_pill_rect().intersects(hud.toast_rect()), "%s: toast clears the pill" % tag)
+			hud.clear_toast()
+			await _frames(2)
 	await _resize(original)
 	_free(hud)
 	return true
