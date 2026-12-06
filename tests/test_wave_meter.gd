@@ -252,6 +252,31 @@ func test_the_sweep_removes_exactly_plankton_and_shrimp_left_to_right_for_2_each
 	return true
 
 
+func test_a_plankton_dropped_behind_the_front_stays_in_every_twist_variant() -> bool:
+	# 6.2: the front removes only the pieces it passes; "a plankton dropped in
+	# the first half of the sweep behind the front stays".
+	for variant: String in VARIANTS:
+		var game: Node2D = await _boot(variant)
+		await _wait_until(func() -> bool: return game._held != null)
+		assert_eq(game._held.size, 1, "%s: the waiting piece is the opening plankton" % variant)
+		_fill(game.wave)
+		game.wave.request_wave()
+		assert_true(game.is_sweeping(), "%s: the sweep starts" % variant)
+		# The front is past 40 % of the pool; drop at 15 %, behind it.
+		await step_physics(_ticks(SWEEP_S * 0.45))
+		assert_true(game.is_sweeping(), "%s: the sweep still runs" % variant)
+		var drops: int = game.drops
+		game.pointer_pressed(Vector2(game.layout.units_to_x(15.0), game.layout.drop_y))
+		game.pointer_released()
+		assert_eq(game.drops, drops + 1, "%s: a tap during the sweep drops" % variant)
+		await _wait_until(func() -> bool: return not game.is_sweeping())
+		await step_physics(2)
+		assert_eq(_pool_sizes(game), [1], "%s: the plankton dropped behind the front stays" % variant)
+		assert_eq(game.wave_pop_xs.size(), 0, "%s: the sweep removed nothing" % variant)
+		await _shut_down(game)
+	return true
+
+
 func test_the_meter_does_not_fill_during_the_celebration_and_no_wave_starts() -> bool:
 	var game: Node2D = await _boot(SettingsStore.VARIANT_NONE)
 	game.wave.record_merge()

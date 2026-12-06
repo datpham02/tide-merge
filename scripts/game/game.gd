@@ -130,6 +130,11 @@ var _sweep_time: float = 0.0
 ## removed pieces, for its one score pop with the total at the end (6.2, 9.1).
 var _sweep_points: int = 0
 var _sweep_pop_sum: Vector2 = Vector2.ZERO
+## Instance ids of the pool pieces ahead of the front on the last sweep tick,
+## and of every pool piece then: the front removes only pieces it passes, so
+## one dropped behind it stays (6.2).
+var _sweep_ahead: Dictionary = {}
+var _sweep_seen: Dictionary = {}
 var _sweep_view: WaveSweepView = null
 ## Shows the Ocean Book toast of a size: `func(size: int) -> bool`, false when
 ## it cannot show now (the hint pill wins, 4.4) so the toast waits. The flow
@@ -1221,6 +1226,8 @@ func _begin_sweep(bought: bool) -> void:
 	_sweep_time = 0.0
 	_sweep_points = 0
 	_sweep_pop_sum = Vector2.ZERO
+	_sweep_ahead.clear()
+	_sweep_seen.clear()
 	wave_sweeps += 1
 	if not bought:
 		waves_meter += 1
@@ -1248,14 +1255,29 @@ func _update_wave_sweep(delta: float) -> void:
 	if not _sweeping:
 		return
 	var duration: float = balance.get_float("wave_sweep_s")
+	var prev_front: float = _sweep_front_x()
 	_sweep_time = minf(_sweep_time + delta, duration)
 	var front: float = _sweep_front_x()
 	var clears: PackedInt32Array = balance.get_int_array("wave_clears_sizes")
 	var passed: Array[Piece] = []
+	var ahead_now: Dictionary = {}
 	for piece: Piece in _pool_pieces():
+		var id: int = piece.get_instance_id()
+		var x: float = piece.position.x
+		if x > front:
+			ahead_now[id] = true
+			continue
+		# The front passes a piece only if it was ahead of it: seen ahead on the
+		# last tick, or new since then (a drop or a merge) and ahead of where the
+		# front was. A piece that lands behind the front stays (6.2).
+		var was_ahead: bool = _sweep_ahead.has(id) or (not _sweep_seen.has(id) and x > prev_front)
 		# Never a special (size 0) or a piece a Buoy lifts (m2-design.md 6.2).
-		if clears.has(piece.size) and piece.is_free_creature() and piece.position.x <= front:
+		if was_ahead and clears.has(piece.size) and piece.is_free_creature():
 			passed.append(piece)
+	_sweep_seen.clear()
+	for piece: Piece in _pool_pieces():
+		_sweep_seen[piece.get_instance_id()] = true
+	_sweep_ahead = ahead_now
 	passed.sort_custom(func(x: Piece, y: Piece) -> bool: return x.position.x < y.position.x)
 	for piece: Piece in passed:
 		_wave_pop(piece)
