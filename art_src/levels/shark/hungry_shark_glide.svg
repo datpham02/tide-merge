@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - hungry shark visitor, glide silhouette (SOU-156, m3-design 5.2 and 14.1 item 1).
+     Canvas 512 x 240, side view facing right (nose at x 490). The engine flips it (scale.x = -1) for a
+     visit that enters from the right wall. Display: about 360 x 169 px in the band y 380-550 at 1920.
+     One flat shape, navy #2B2D42, the whole group at 35 % opacity (baked here, so the engine draws it as is).
+     No face, no eye, no mouth, no outline of another colour, no bubble.
+     Why it is not the size-9 Shark creature: the creature is a full oval (2.4 : 1 with the tail) in grey
+     #8E9AAF with a face, teeth and a bubble; the visitor is a long slim torpedo (about 4.5 : 1 body), flat
+     and translucent, with a swept-back fin and a long crescent tail.
+     Shape: one closed path, all segments cubic; nose, fin tip and tail tips are rounded by short cubics
+     (no cusp); pectoral fin swept back under the belly.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="240" viewBox="0 0 512 240">
+  <g id="glide" opacity="0.35">
+    <path fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"
+      d="M 490 134
+         C 486 104, 420 80, 334 76
+         C 322 50, 296 28, 266 20
+         C 256 18, 252 26, 256 34
+         C 262 52, 256 70, 240 84
+         C 200 92, 150 106, 112 120
+         C 90 100, 64 66, 36 44
+         C 28 38, 18 44, 22 54
+         C 34 90, 40 118, 52 140
+         C 40 160, 30 180, 26 196
+         C 24 206, 34 210, 40 204
+         C 62 186, 88 166, 112 154
+         C 170 178, 230 190, 276 190
+         C 268 204, 258 216, 254 226
+         C 252 234, 260 236, 266 232
+         C 290 216, 310 196, 330 188
+         C 400 182, 488 166, 490 134 Z"/>
+  </g>
+</svg>

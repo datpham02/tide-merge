@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - rule icon: Tilt (SOU-156, m3-design 7.2, 7.3 and 14.1 item 5). 128 x 128, one colour
+     #2B2D42 (style sheet section 11). A phone tilted 20 deg clockwise:
+       body     rect 44 x 76 rx 12 centred on (64, 62), stroke 10 (painted corners within x 15..113, y 13..111)
+       speaker  slot 14 long at the top, stroke 6; home dot r 5 at the bottom
+     No arrows: the M1 tilt_left / tilt_right buttons already use arrows, so the rule icon is the phone alone.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g transform="rotate(20 64 62)">
+    <rect x="42" y="24" width="44" height="76" rx="12" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M 57 36 H 71" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="64" cy="88" r="5" fill="#2B2D42"/>
+  </g>
+</svg>

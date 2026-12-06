@@ -756,3 +756,75 @@ Advice for `ui-designer` (M2-11): use a **shader that sets RGB to navy and keeps
 - The mono variants are optional for the UI; nothing requires them.
 
 **Review evidence** (`art_src/review/SOU-136/`, to be rendered by the Board; `game-artist` has no SVG rasteriser): `icons-sizes.svg` (all 13 icon files at 128 and 48 px on the panel colour and on deep water), `glass-plate.svg` (the three power-ups on the tray plates over deep water and over pieces, at full size and at 0.32), `mono-test.svg` (greyscale, solid silhouettes at 48 and 32 px, the one-colour files next to `settings` and `close`, a menu-row stand-in), `wave-sweep.svg` (the band tiled six times over the pool with pieces, over deep water with the seams marked, and the tile alone), `candidates.svg` (the L1 candidates and why the rejected ones fail), `README.md`.
+
+## 21. M3 level art (SOU-156, PROPOSED until `director` and the Board approve the render)
+
+Items 1 to 12 of `docs/design/m3-design.md` §14.1 (item 13, tier trophies, is not in M3). Sources: `art_src/levels/` (`shark/`, `current/`, `icons/`, `stars/`, `nodes/`, `tiers/`, `result/`, `gift/`); each file's header has its geometry and clearances. Exports: `assets/levels/` (game layer) and `assets/ui/art/levels/` (UI), SVG at the display size with Godot `.import` sidecars. Hand-authored SVG, no image model, no reference copied or traced (§13).
+
+### 21.1 Families (reused rules)
+
+| Family | Files | Rule |
+|---|---|---|
+| One-colour navy (§11, §20.1) | `rule_tide`, `rule_current`, `rule_tilt`, `rule_timer`, `rule_shark`, `goal_score`, `goal_survive`, `goal_drops`, `menu_levels` | 128 canvas, live area 96, `#2B2D42` only, strokes 8–14, round caps and joins, cut-outs by `mask`; gaps ≥ 5 at 128. Used on chips, tier panels, the goal pill and the menu button, always on a light plate |
+| Colour glyph (§20.1) | stars, `gift_ribbon`, `gift_sparkle`, level nodes, ribbons | flat token fills, navy outline 6 (stars 9, the UI star's weight), at most one white highlight at the upper left, no gradient, no text |
+| Water language (§2a, §7) | `hungry_shark_burp_bubble`, `current_streak`, `current_chevron` | white fills and rims at set opacities, no outline (chevron: white with a 6-unit navy edge, group at 80 %) |
+
+### 21.2 The hungry shark rule
+
+The visitor is the **"hungry shark"** in every text a person reads and in every file name (`hungry_shark_*`); the size-9 piece stays the **Shark** creature. It must never be mistaken for the creature:
+
+| | Shark creature (size 9) | Hungry shark (visitor) |
+|---|---|---|
+| Container | inside its bubble | **never in a bubble** |
+| Glide | — | a long slim torpedo (body ≈ 4.5 : 1), swept-back fin, long crescent tail; one flat shape, navy `#2B2D42` at **35 %**, **no face** |
+| Bite | — | **front view**, a round navy ball (`#454A6B`, shade `#383C58`) with a cream `#FFF3D6` belly, friendly eyes, blush and a big "O" mouth (inside `#1E1F30`, tongue `#FF7A8A`); **no teeth**, no blood, no remains |
+| Colour | grey `#8E9AAF` | navy family only, never the creature's grey |
+| Size on screen | collider 310 px | glide 360 × 169 px, bite 360 × 360 px (larger and plainer) |
+
+The design text §14.1 item 1 says "the existing shark's colours" for the bite while its lead and the Task say "never in the Shark creature's colours"; this section follows the Task (navy family). Layers of `hungry_shark_bite.svg`: `fins_back`, `body`, `face`, `mouth_open`, `mouth_closed` (hidden, the shrug of a denied visit); exported as `_body`, `_mouth_open`, `_mouth_closed` on one 512 canvas at 360 px so they overlay; pivot (256, 290) in the source. The glide faces right; the engine flips it for an entry from the right wall. Art check: `art_src/levels/review/art_check_pair.svg` (and `.png` when rendered).
+
+### 21.3 Marker colour
+
+**Hungry magenta `#D03FF0`** (hue 289°), a ring (centre line r 108 on a 256 canvas, magenta 14 between 6-unit navy edges) with a cream badge carrying the navy fin of `rule_shark` at the upper right. It is not white (the armed power-up ring), not the limit line red `#FF5C5C`, not the timer warning orange `#FF7A00` and not the timer gold `#FFC531`; 3.6 : 1 against the navy edge; far in hue from every target (sizes 1–4: green, salmon, red, orange) and from the water. Without colour the **fin badge** says "hungry shark". Rejected: violet `#8B5CF6` (next to the octopus `#9B5DE5` and the Shrink purple, low value on deep water), lime `#B8F23A` (melts into the plankton, the most common target). Engine scale = (piece radius px + 10) / 108.
+
+### 21.4 Sizes and exports
+
+| # (14.1) | Export | Size px |
+|---|---|---|
+| 1 | `assets/levels/hungry_shark_glide.svg` | 360 × 169 |
+| 1 | `assets/levels/hungry_shark_bite_body.svg`, `_mouth_open.svg`, `_mouth_closed.svg` | 360 × 360 |
+| 1 | `assets/levels/hungry_shark_burp_bubble.svg` | 64 (spawned at 12–28) |
+| 2 | `assets/levels/hungry_shark_marker.svg` | 256 (scaled per piece) |
+| 3 | `assets/levels/current_chevron.svg` (points right; tile ×1–3 at a 96 step; flip for left) | 128 |
+| 4 | `assets/levels/current_streak.svg` | 96 × 32 |
+| 5, 6, 11 | `assets/ui/art/levels/rule_*.svg`, `goal_*.svg`, `menu_levels.svg` | 128 |
+| 7 | `assets/ui/art/levels/star_{clear,no_powerups,calm_water}_{filled,empty}_{48,96}.svg` | 48 and 96 |
+| 8 | `assets/ui/art/levels/level_node_{locked,open,cleared}.svg`; `level_node_finale_ring.svg` (overlay, offset (−20, −22) from the node) | 136; ring 176 |
+| 9 | `assets/ui/art/levels/tier_header_{1_shallows … 6_the_deep}.svg` | 952 × 160 |
+| 10 | `assets/ui/art/levels/ribbon_level_clear.svg`, `ribbon_climb_complete.svg`, `star_burst.svg` | 720 × 200; 640 |
+| 12 | `assets/ui/art/levels/gift_ribbon.svg`, `gift_sparkle.svg` | 128 |
+
+Stars: the "Clear" star is the plain UI star; the two bonus stars add a cream badge at the lower right (a Pop bubble with a slash; a calm wave). Empty = navy 18 % with the same outline, badge glyph in navy. Nodes: navy lip under the disc, band gold (open), blue (cleared) or grey with the M2 lock (locked); the UI draws the number and the three 48 px stars under a cleared node. Tier headers: one plate (rx 40, navy 6), a tint, a wavy floor band, three bubbles and one prop at the right; the UI sets the name over x 40–640 (navy text on tiers 1–5, white with the navy text outline on tier 6). Ribbons and burst carry no text.
+
+### 21.5 Palette used (all from §7, §20.4 and `scripts/ui/ui_tokens.gd`, except the four new values marked new)
+
+| Use | Hex |
+|---|---|
+| Outline, one-colour icons, glide silhouette (35 %) | `#2B2D42` |
+| Hungry shark body / shade (new) | `#454A6B` / `#383C58` |
+| Hungry shark mouth inside (new) | `#1E1F30` |
+| Hungry shark belly, badges, empty-star badge, node faces | `#FFF3D6` (CREAM) |
+| Tongue, gift ribbon | `#FF7A8A` (CORAL_PINK); gift knot shade `#D9586A` (new) |
+| Blush | `#FF7E9D` at 50 % (the creature blush) |
+| Marker (new) | `#D03FF0` |
+| Stars, open node, studs, ribbon "Level clear" | `#FFC531` (GOLD), tails `#D98A0C` (GOLD_DARK), burst `#FFE27A` (GOLD_LIGHT) |
+| Climb complete ribbon, finale ring | `#7C4FD9` (PURPLE), tails `#5731AE` (PURPLE_DARK) |
+| Cleared node | `#7BCBF7` (BLUE_BUTTON), face `#D6F4FF` (SKY_LIGHT) |
+| Locked node | `#B9BDC9` (GREY_OFF), face `#D5D8E2` (BUY_GREY) |
+| Calm water wave | `#2AA6E0` (OCEAN_BLUE) |
+| Tier tints | `#8EDBFF` SKY, `#F3D690` SAND, `#6FE3EF` OCEAN_CYAN, `#2AA6E0` OCEAN_BLUE, `#2FA86B` SEAWEED, `#0E4FA6` DEEP_OCEAN; floors `#F3D690`, `#2AA6E0`, `#B9BDC9`, `#0E4FA6`, `#D9B26A` SAND_DARK, `#0A2E70` DEEP_OCEAN_DARK; props `#FF9A4D` STARFISH, `#4CCB5A` / `#2E9E3C` SOFT_GREEN(_DARK) |
+| Water-language whites | `#FFFFFF` at 20–95 % |
+
+### 21.6 Review evidence
+
+`art_src/levels/review/`: `review_sheet.svg` (every item at display size, on water, cream, deep and the dim; the L1 candidates in the last band), `art_check_pair.svg` (the hungry shark beside the size-9 Shark at 1080 px wide), `README.md`. The PNG versions (`review_sheet.png`, `art_check_pair_1080.png`) are produced by the task-local `art_src/levels/tools/render_review.gd` (Godot `Image.load_svg_from_string`, deterministic); running it needs Board approval for `game-artist` (refused by the permission layer in SOU-156). UNVERIFIED until rendered: how each glyph looks at 48 px, and the `mask` cut-outs in Godot (the import of every export ran without an error).

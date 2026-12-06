@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - tier panel header 5, Kelp Reef (SOU-156, m3-design 3.2, 7.2 and 14.1 item 9).
+     Construction: see tier_header_1_shallows.svg.
+     sky #2FA86B (SEAWEED), floor #D9B26A (SAND_DARK, the reef floor), prop three kelp fronds
+     #4CCB5A (SOFT_GREEN) with navy outline 6 rising from the floor, heights 88, 104 and 76, each a leaf
+     with a round tip (no cusp) and a darker midrib #2E9E3C (SOFT_GREEN_DARK).
+     Text colour: navy (4.5 : 1).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="160" viewBox="0 0 952 160">
+  <defs>
+    <clipPath id="t5_clip"><rect x="3" y="3" width="946" height="154" rx="40"/></clipPath>
+  </defs>
+  <g clip-path="url(#t5_clip)">
+    <rect x="0" y="0" width="952" height="160" fill="#2FA86B"/>
+    <g fill="#FFFFFF" fill-opacity="0.35">
+      <circle cx="660" cy="70" r="9"/>
+      <circle cx="694" cy="44" r="6"/>
+      <circle cx="724" cy="78" r="4"/>
+    </g>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 812 132 C 800 106, 826 84, 812 50 C 810 42, 820 38, 824 46 C 838 80, 816 104, 828 132 Z" fill="#4CCB5A" stroke="#2B2D42" stroke-width="6"/>
+      <path d="M 820 126 C 814 104, 828 84, 818 58" fill="none" stroke="#2E9E3C" stroke-width="4"/>
+      <path d="M 852 132 C 840 100, 870 76, 856 34 C 854 26, 864 22, 868 30 C 884 72, 858 100, 868 132 Z" fill="#4CCB5A" stroke="#2B2D42" stroke-width="6"/>
+      <path d="M 860 126 C 854 100, 872 76, 862 42" fill="none" stroke="#2E9E3C" stroke-width="4"/>
+      <path d="M 894 132 C 884 110, 906 92, 896 62 C 894 54, 904 50, 908 58 C 920 90, 900 110, 910 132 Z" fill="#4CCB5A" stroke="#2B2D42" stroke-width="6"/>
+      <path d="M 902 126 C 898 108, 910 92, 902 70" fill="none" stroke="#2E9E3C" stroke-width="4"/>
+    </g>
+    <path d="M 0 124 Q 60 110 120 124 T 240 124 T 360 124 T 480 124 T 600 124 T 720 124 T 840 124 T 960 124 V 170 H 0 Z" fill="#D9B26A" stroke="#2B2D42" stroke-width="4"/>
+  </g>
+  <rect x="3" y="3" width="946" height="154" rx="40" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

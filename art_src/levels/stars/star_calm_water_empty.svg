@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - star "Calm water", empty slot (SOU-156, m3-design 2.4 and 14.1 item 7). 128 x 128 source;
+     exports at 48 and 96 px. The empty star slot (navy 18 %, outline 9) plus the badge with the wave in
+     navy only (stroke 6), so the condition stays readable before it is earned.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 64 12 L 79 46 L 116 49 L 88 73 L 96 110 L 64 91 L 32 110 L 40 73 L 12 49 L 49 46 Z" fill="#2B2D42" fill-opacity="0.18" stroke="#2B2D42" stroke-width="9" stroke-linejoin="round"/>
+  <g id="badge">
+    <circle cx="95" cy="95" r="27" fill="#FFF3D6" stroke="#2B2D42" stroke-width="6"/>
+    <path d="M 80 97 Q 87.5 87 95 97 T 110 97" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Export of art_src/levels/shark/hungry_shark_bite.svg, layers fins_back + body + face, at 360 px
+     (SOU-156). Pivot (180, 204) = source (256, 290). Draw a mouth layer (_mouth_open or _mouth_closed)
+     on top at the same position. Edit the source, not this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="hs_body_clip"><circle cx="256" cy="290" r="176"/></clipPath>
+  </defs>
+  <path fill="#454A6B" stroke="#2B2D42" stroke-width="13.6" stroke-linejoin="round"
+    d="M 206 150 C 220 110, 240 70, 258 48 C 264 40, 276 42, 278 52 C 286 88, 296 120, 312 150 Z"/>
+  <ellipse cx="92" cy="392" rx="66" ry="30" transform="rotate(32 92 392)" fill="#383C58" stroke="#2B2D42" stroke-width="13.6"/>
+  <ellipse cx="420" cy="392" rx="66" ry="30" transform="rotate(-32 420 392)" fill="#383C58" stroke="#2B2D42" stroke-width="13.6"/>
+  <circle cx="256" cy="290" r="176" fill="#454A6B"/>
+  <g clip-path="url(#hs_body_clip)">
+    <path d="M 432 220 C 440 360, 360 470, 220 474 L 470 474 L 470 220 Z" fill="#383C58"/>
+    <ellipse cx="256" cy="390" rx="132" ry="92" fill="#FFF3D6"/>
+  </g>
+  <circle cx="256" cy="290" r="176" fill="none" stroke="#2B2D42" stroke-width="13.6"/>
+  <path d="M 132 196 C 150 166, 180 146, 216 138" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="148" cy="330" rx="28" ry="16" fill="#FF7E9D" fill-opacity="0.5"/>
+  <ellipse cx="364" cy="330" rx="28" ry="16" fill="#FF7E9D" fill-opacity="0.5"/>
+  <ellipse cx="180" cy="244" rx="32" ry="38" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10.2"/>
+  <ellipse cx="332" cy="244" rx="32" ry="38" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10.2"/>
+  <circle cx="186" cy="252" r="17" fill="#2B2D42"/>
+  <circle cx="326" cy="252" r="17" fill="#2B2D42"/>
+  <circle cx="180" cy="245" r="6" fill="#FFFFFF"/>
+  <circle cx="320" cy="245" r="6" fill="#FFFFFF"/>
+</svg>

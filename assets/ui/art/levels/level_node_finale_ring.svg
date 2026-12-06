@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - level node FINALE ring (SOU-156, m3-design 7.2 and 14.1 item 8). 176 x 176 overlay,
+     drawn centred on the 5th node of a tier (centre (88, 88) = the node disc's centre (68, 66) of the
+     136 node, i.e. the overlay is offset by (-20, -22) from the node's top-left). It is "a larger ring":
+     it sits outside the 136 node in any of its states.
+       ring    purple #7C4FD9 (PURPLE) band, centre line r 78, width 10, navy #2B2D42 edges 4 on each side
+               (navy stroke 18 under purple 10): painted r 69..87
+       studs   four gold #FFC531 studs r 8 with navy outline 4 at 12, 3, 6 and 9 o'clock, centred at r 74
+               on the band (painted r 64..84 along their axis, 4 inside the canvas edge), plus four small
+               gold dots r 4 at 45 deg on the band's centre line r 78
+     Check: the node's disc reaches r 63 from its centre and its navy lip reaches 68 straight down, so
+     the ring's inner edge (69) clears the node all round (6 units at the sides, 1 at the bottom of the
+     lip). The 6 o'clock stud overlaps the lip by design: it reads as the ring's clasp.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <circle cx="88" cy="88" r="78" fill="none" stroke="#2B2D42" stroke-width="18"/>
+  <circle cx="88" cy="88" r="78" fill="none" stroke="#7C4FD9" stroke-width="10"/>
+  <g fill="#FFC531" stroke="#2B2D42" stroke-width="4">
+    <circle cx="88" cy="14" r="8"/>
+    <circle cx="162" cy="88" r="8"/>
+    <circle cx="88" cy="162" r="8"/>
+    <circle cx="14" cy="88" r="8"/>
+  </g>
+  <g fill="#FFC531">
+    <circle cx="143.2" cy="32.8" r="4"/>
+    <circle cx="143.2" cy="143.2" r="4"/>
+    <circle cx="32.8" cy="143.2" r="4"/>
+    <circle cx="32.8" cy="32.8" r="4"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - rule icon: Current (SOU-156, m3-design 7.2, 7.3 and 14.1 item 5). 128 x 128, one colour
+     #2B2D42 (style sheet section 11). An arrow pushing right with two flow lines behind it:
+       arrow  shaft y 64 from x 22 to 96, head (74, 40) -> (100, 64) -> (74, 88), stroke 14
+       flow   y 34 and y 94, x 22..56, stroke 10 (12 clear of the arrow head's arms)
+     The same chevron as the in-game arrow (current_chevron.svg) gives the head.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 22 64 H 96 M 74 40 L 100 64 L 74 88" fill="none" stroke="#2B2D42" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 22 34 H 56 M 22 94 H 56" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+</svg>

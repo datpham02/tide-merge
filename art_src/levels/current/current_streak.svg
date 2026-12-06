@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - Ocean Current stream particle (SOU-156, m3-design 4 and 14.1 item 4).
+     Canvas 96 x 32: an elongated bubble lying along the flow (horizontal; the engine flips or rotates it
+     with the gust). Its own capsule rather than the round pool bubble stretched 3 : 1 (a stretched rim
+     gets uneven in width; not rendered, a guess), in the same language: white fill 25 %, white rim 70 % width 4, a gloss stroke and
+     dot at 95 % at the leading (right) end, no outline. Capsule x 4..92, y 4..28 (rx 12).
+     Engine size: 48-96 px long, alpha faded in and out by the particle system.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32">
+  <rect x="6" y="6" width="84" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.25"/>
+  <rect x="6" y="6" width="84" height="20" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="4"/>
+  <path d="M 52 12 H 76" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="83" cy="12.5" r="2" fill="#FFFFFF" fill-opacity="0.95"/>
+</svg>

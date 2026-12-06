@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - rule icon: hungry shark (SOU-156, m3-design 7.2, 7.3 and 14.1 item 5). 128 x 128, one
+     colour #2B2D42 (style sheet section 11). A fin above the water line (the same fin is in the marker's
+     badge, hungry_shark_marker.svg, so chip, panel and marker match):
+       fin    filled, stroke 8 round join: base (28, 84) - (100, 84), convex leading edge up to the round tip
+              at about (80, 24), concave trailing edge; painted y 18..88
+       water  four humps of 22, x 20..108, crests y 98, troughs y 108, stroke 10 (painted y 93..113);
+              clear gap to the fin base 5 units
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path fill="#2B2D42" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"
+    d="M 28 84 C 42 72, 56 48, 72 26 C 76 20, 84 21, 84 28 C 82 50, 88 70, 100 84 Z"/>
+  <path d="M 20 103 Q 31 93 42 103 T 64 103 T 86 103 T 108 103" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - Ocean Current arrow chevron (SOU-156, m3-design 4.2, 7.4 and 14.1 item 3).
+     Canvas 128 x 128, one chevron pointing RIGHT (the push direction). The engine tiles 1, 2 or 3 of them
+     side by side for strength 1-3 (step 96 units, so they nest without touching: the nearest
+     approach is this chevron's point (88, 64) to the next one's arm ends (136, 26) and (136, 102):
+     61.2 between centre lines, 27.2 units of clear water between the painted edges) and flips it (scale.x = -1) for a push to the left.
+     Shown in the band y 380-550 at 1920: at 128 px tall each chevron is 128 px.
+     Translucent white with a navy edge: the whole group at 80 % opacity (navy stroke 34 under white
+     stroke 22, so a 6-unit navy edge), round caps and joins. Points: (40, 26) -> (88, 64) -> (40, 102);
+     painted extents x 23..105, y 9..119.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g id="chevron" opacity="0.8">
+    <path d="M 40 26 L 88 64 L 40 102" fill="none" stroke="#2B2D42" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 40 26 L 88 64 L 40 102" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

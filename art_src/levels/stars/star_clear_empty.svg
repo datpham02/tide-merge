@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - star "Clear", empty slot (SOU-156, m3-design 2.4 and 14.1 item 7). 128 x 128 source;
+     exports at 48 and 96 px. The UI star's outline (navy #2B2D42, 9, round join) over a navy 18 % fill,
+     so the slot reads on the cream card and on the map panels; no highlight.
+     Provenance: original, hand-authored SVG text (star geometry reused from assets/ui/art/star.svg).
+     No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 64 12 L 79 46 L 116 49 L 88 73 L 96 110 L 64 91 L 32 110 L 40 73 L 12 49 L 49 46 Z" fill="#2B2D42" fill-opacity="0.18" stroke="#2B2D42" stroke-width="9" stroke-linejoin="round"/>
+</svg>

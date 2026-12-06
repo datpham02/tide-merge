@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M3 - win ribbon "Climb complete" (SOU-156, m3-design 7.5 and 14.1 item 10), shown only on
+     6-5. 720 x 200. Same shape as ribbon_level_clear.svg; band purple #7C4FD9 (PURPLE, the TitleBanner
+     purple), tails purple dark #5731AE (PURPLE_DARK), a white 45 % shine, and a gold #FFC531 stud r 10
+     with a navy outline 4 on each tail (the finale ring's studs, level_node_finale_ring.svg).
+     No text: the UI sets "Climb complete" on the band in white with its navy text outline.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-156. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200">
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 140 76 H 26 Q 16 76 22 84 L 50 118 Q 54 123 50 128 L 22 162 Q 16 170 26 170 H 140 Z" fill="#5731AE"/>
+    <path d="M 580 76 H 694 Q 704 76 698 84 L 670 118 Q 666 123 670 128 L 698 162 Q 704 170 694 170 H 580 Z" fill="#5731AE"/>
+    <path d="M 96 148 L 140 170 L 140 146 Z" fill="#2B2D42"/>
+    <path d="M 624 148 L 580 170 L 580 146 Z" fill="#2B2D42"/>
+    <path d="M 96 44 Q 360 14 624 44 V 148 Q 360 118 96 148 Z" fill="#7C4FD9"/>
+  </g>
+  <path d="M 124 58 Q 360 32 596 58" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#FFC531" stroke="#2B2D42" stroke-width="4">
+    <circle cx="86" cy="123" r="10"/>
+    <circle cx="634" cy="123" r="10"/>
+  </g>
+</svg>
