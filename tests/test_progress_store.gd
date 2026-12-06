@@ -214,3 +214,139 @@ func test_delete_files_removes_the_file_and_backup() -> bool:
 	assert_eq(store.source, ProgressStore.SOURCE_NEW, "source")
 	_clean()
 	return true
+
+
+# --- Version 2 (m3-design.md section 9, M3-AC-55, 56) ------------------------
+
+func test_a_version_1_file_loads_unchanged_and_gains_empty_level_data() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	_write(PATH, "\n".join([
+		"[meta]", "version=1", "starter_granted=true",
+		"[coins]", "balance=321", "lifetime=900",
+		"[powerups]", "pop=2", "shrink=1", "wave=3",
+		"[book]", "date_5=\"2026-12-04\"", "count_5=8", "seen_5=true",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.source, ProgressStore.SOURCE_FILE, "the M2 file loads")
+	assert_eq(store.coins, 321, "coins intact")
+	assert_eq(store.lifetime_coins, 900, "lifetime intact")
+	assert_eq([store.power_up_count("pop"), store.power_up_count("shrink"), store.power_up_count("wave")], [2, 1, 3], "power-ups intact")
+	assert_true(store.is_unlocked(5) and store.book_count(5) == 8 and store.is_seen(5), "book intact")
+	assert_eq(store.level_count(), 30, "30 levels")
+	assert_eq(store.level_ids().size(), 30, "one entry per level")
+	assert_eq(store.unlocked, 1, "only 1-1 open")
+	assert_eq(store.tiers_paid, 0, "no tier paid")
+	assert_eq(store.total_stars(), 0, "no star")
+	for level_id: String in store.level_ids():
+		assert_true(store.stars_mask(level_id) == 0 and store.attempts(level_id) == 0 and store.fails_in_a_row(level_id) == 0, "%s at its default" % level_id)
+	for rule: String in ProgressStore.RULES:
+		assert_true(not store.is_rule_seen(rule), "%s explainer not seen" % rule)
+	assert_eq(store.daily_last_cleared, "", "no daily")
+
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("meta", "version"), 2, "the next write is version 2")
+	assert_eq(config.get_value("coins", "balance"), 321, "coins written back")
+	assert_eq(config.get_section_keys("levels").size(), 3 * 30, "three keys per level")
+	assert_eq(config.get_value("levels", "c_1_1"), 0, "levels/c_1_1")
+	assert_eq(config.get_value("levels", "t_6_5"), 0, "levels/t_6_5")
+	assert_eq(config.get_value("levels", "f_3_2"), 0, "levels/f_3_2")
+	assert_eq(config.get_value("climb", "unlocked"), 1, "climb/unlocked")
+	assert_eq(config.get_value("climb", "tiers_paid"), 0, "climb/tiers_paid")
+	assert_eq(config.get_section_keys("rules_seen").size(), ProgressStore.RULES.size(), "six rule flags")
+	assert_eq(config.get_value("daily", "last_cleared"), "", "daily/last_cleared")
+	assert_true(not config.has_section("aquarium"), "aquarium is reserved, not written")
+	_clean()
+	return true
+
+
+func test_level_sections_round_trip() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	store.level_stars["3-2"] = ProgressStore.STAR_CLEAR | ProgressStore.STAR_CALM_WATER
+	store.level_attempts["3-2"] = 4
+	store.level_fails["3-3"] = 2
+	store.unlocked = 13
+	store.tiers_paid = 3
+	store.rules_seen[ProgressStore.RULE_TIDE] = true
+	store.daily_last_cleared = "2026-12-06"
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("levels", "c_3_2"), 5, "levels/c_3_2")
+	assert_eq(config.get_value("rules_seen", "tide"), true, "rules_seen/tide")
+	var reloaded: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(reloaded.stars_mask("3-2"), 5, "stars")
+	assert_true(reloaded.is_cleared("3-2") and not reloaded.is_cleared("3-3"), "cleared flags")
+	assert_eq(reloaded.attempts("3-2"), 4, "attempts")
+	assert_eq(reloaded.fails_in_a_row("3-3"), 2, "fails")
+	assert_eq(reloaded.unlocked, 13, "unlocked")
+	assert_true(reloaded.is_tier_paid(1) and reloaded.is_tier_paid(2) and not reloaded.is_tier_paid(3), "tiers paid")
+	assert_true(reloaded.is_rule_seen(ProgressStore.RULE_TIDE) and not reloaded.is_rule_seen(ProgressStore.RULE_SHARK), "rules seen")
+	assert_eq(reloaded.daily_last_cleared, "2026-12-06", "daily")
+	assert_eq(reloaded.total_stars(), 2, "2 stars in all")
+	_clean()
+	return true
+
+
+func test_level_values_out_of_range_are_clamped() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	_write(PATH, "\n".join([
+		"[meta]", "version=2",
+		"[levels]", "c_1_1=9", "c_1_2=-1", "t_1_1=123456", "f_1_1=-3", "c_1_3=\"seven\"",
+		"[climb]", "unlocked=99", "tiers_paid=500",
+		"[rules_seen]", "tide=\"yes\"", "shark=true",
+		"[daily]", "last_cleared=20261206",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.stars_mask("1-1"), ProgressStore.STARS_MASK_MAX, "mask clamped to 7")
+	assert_eq(store.stars_mask("1-2"), 0, "mask clamped to 0")
+	assert_eq(store.stars_mask("1-3"), 0, "a wrong type reads as 0")
+	assert_eq(store.attempts("1-1"), ProgressStore.COUNT_MAX, "attempts clamped to 9999")
+	assert_eq(store.fails_in_a_row("1-1"), 0, "fails clamped to 0")
+	assert_eq(store.unlocked, 30, "unlocked clamped to 30")
+	assert_eq(store.tiers_paid, 63, "tiers_paid clamped to six tiers")
+	assert_true(not store.is_rule_seen(ProgressStore.RULE_TIDE) and store.is_rule_seen(ProgressStore.RULE_SHARK), "rule flags")
+	assert_eq(store.daily_last_cleared, "", "a non-string date is empty")
+	_write(PATH, "[meta]\nversion=2\n[climb]\nunlocked=0\n")
+	assert_eq(ProgressStore.load_from(balance, PATH).unlocked, 1, "unlocked clamped to 1")
+	_clean()
+	return true
+
+
+func test_clear_level_progress_and_unlock_all() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	store.coins = 50
+	store.power_ups[ProgressStore.POWER_UP_POP] = 2
+	store.book_dates[0] = "2026-12-06"
+	store.level_stars["1-1"] = 7
+	store.level_attempts["1-1"] = 3
+	store.unlocked = 4
+	store.tiers_paid = 1
+	store.rules_seen[ProgressStore.RULE_GIFT] = true
+	store.daily_last_cleared = "2026-12-06"
+	store.clear_level_progress()
+	assert_eq(store.stars_mask("1-1"), 0, "stars cleared")
+	assert_eq(store.attempts("1-1"), 0, "attempts cleared")
+	assert_eq(store.unlocked, 1, "climb cleared")
+	assert_eq(store.tiers_paid, 0, "tiers cleared")
+	assert_true(not store.is_rule_seen(ProgressStore.RULE_GIFT), "rules_seen cleared")
+	assert_eq(store.daily_last_cleared, "", "daily cleared")
+	assert_eq(store.coins, 50, "coins kept")
+	assert_eq(store.power_up_count(ProgressStore.POWER_UP_POP), 2, "power-ups kept")
+	assert_true(store.is_unlocked(1), "book kept")
+	store.unlock_all_levels()
+	assert_eq(store.unlocked, 30, "every level open")
+	assert_eq(store.total_stars(), 0, "no star given")
+	assert_eq(store.coins, 50, "no coin given")
+	store.save()
+	store.delete_files()
+	assert_eq(store.unlocked, 1, "Reset progress clears the climb too")
+	_clean()
+	return true
