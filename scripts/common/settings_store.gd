@@ -5,10 +5,20 @@ extends RefCounted
 ## Reach the shared instance with `SettingsStore.shared()`; call `save()` after
 ## a change. The `changed` signal fires on every `set_*` call that changed a
 ## value so the running game can react (the variant restarts the game).
+##
+## Test isolation (SOU-145, like `PlaytestLog` and `ScoreKeeper` in SOU-144):
+## under the headless test runner the player's real file is never written or
+## read. A store whose path is SAVE_PATH then uses TEST_RUN_PATH instead
+## (`resolved_path()`), and the shared instance starts from the defaults
+## instead of loading a file, so no test depends on whatever settings a
+## previous run (or another checkout sharing `user://`) left behind. Tests
+## that need a file of their own pass their own path to `load_from()`.
 
 signal changed(key: String)
 
 const SAVE_PATH: String = "user://settings.cfg"
+## Stands in for SAVE_PATH while the test runner runs.
+const TEST_RUN_PATH: String = "user://test_run_default_settings.cfg"
 const SECTION: String = "settings"
 
 const VARIANT_NONE: String = "none"
@@ -29,6 +39,8 @@ const KEY_VARIANT: String = "variant"
 const KEY_DEBUG_PHYSICS: String = "debug_physics"
 
 static var _shared: SettingsStore = null
+## Saves the test runner redirected away from the player's file (for the proof test).
+static var redirected_saves: int = 0
 
 var sound: bool = true
 var music: bool = true
@@ -39,10 +51,14 @@ var debug_physics: bool = false
 var path: String = SAVE_PATH
 
 
-## The process-wide instance, loaded from disk on first use.
+## The process-wide instance, loaded from disk on first use (from the
+## defaults under the test runner).
 static func shared() -> SettingsStore:
 	if _shared == null:
-		_shared = SettingsStore.load_from(SAVE_PATH)
+		if PlaytestLog.is_test_run():
+			_shared = SettingsStore.new()
+		else:
+			_shared = SettingsStore.load_from(SAVE_PATH)
 	return _shared
 
 
@@ -50,7 +66,7 @@ static func load_from(file_path: String) -> SettingsStore:
 	var store: SettingsStore = SettingsStore.new()
 	store.path = file_path
 	var config: ConfigFile = ConfigFile.new()
-	if config.load(file_path) != OK:
+	if config.load(store.resolved_path()) != OK:
 		return store
 	store.sound = bool(config.get_value(SECTION, KEY_SOUND, store.sound))
 	store.music = bool(config.get_value(SECTION, KEY_MUSIC, store.music))
@@ -61,6 +77,13 @@ static func load_from(file_path: String) -> SettingsStore:
 	return store
 
 
+## The file actually used: `path`, except SAVE_PATH under the test runner.
+func resolved_path() -> String:
+	if path == SAVE_PATH and PlaytestLog.is_test_run():
+		return TEST_RUN_PATH
+	return path
+
+
 func save() -> Error:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value(SECTION, KEY_SOUND, sound)
@@ -69,9 +92,12 @@ func save() -> Error:
 	config.set_value(SECTION, KEY_TILT_CONTROL, tilt_control)
 	config.set_value(SECTION, KEY_VARIANT, variant)
 	config.set_value(SECTION, KEY_DEBUG_PHYSICS, debug_physics)
-	var err: Error = config.save(path)
+	var file_path: String = resolved_path()
+	if file_path != path:
+		redirected_saves += 1
+	var err: Error = config.save(file_path)
 	if err != OK:
-		push_error("SettingsStore: cannot save %s (%s)" % [path, error_string(err)])
+		push_error("SettingsStore: cannot save %s (%s)" % [file_path, error_string(err)])
 	return err
 
 
