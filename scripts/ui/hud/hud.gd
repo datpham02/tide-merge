@@ -420,6 +420,9 @@ func open_fan() -> void:
 		tray_slot.visible = _slot_wanted(tray_slot)
 	_power_button.set_open(true)
 	_tween_fan(1.0)
+	# One gentle pulse of the free Pop's slot once the fan is out (not with Reduce Motion).
+	if _assist_available and not _motion_reduced():
+		_assist_slot.pulse(UiTokens.FAN_OPEN_S)
 	_update_scrim()
 
 
@@ -557,6 +560,7 @@ func _on_counts_changed(pop: int, shrink: int, wave: int) -> void:
 ## free assist Pop, so the player sees that help is in the fan.
 func _refresh_owns() -> void:
 	_power_button.set_owns_any(_owned_total > 0 or _assist_available)
+	_power_button.set_gift_dot(_assist_available)
 
 
 func _on_slot_rejected(kind: String) -> void:

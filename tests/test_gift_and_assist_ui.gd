@@ -241,11 +241,20 @@ func test_assist_slot_arms_pops_and_leaves_inventory() -> bool:
 	assert_true(game.assist_pop_available(), "the game has the assist")
 	assert_true(hud.assist_available(), "the HUD knows")
 	assert_true(hud.power_button().dot_visible(), "the button shows its dot")
+	assert_true(hud.power_button().gift_dot_visible(), "the closed button shows the gift dot")
+	hud.reduce_motion = false
 	hud.open_fan()
 	await _frames(20)
 	var slot: PowerUpSlot = hud.slot(PowerUpSlot.ASSIST)
 	assert_true(hud.assist_slot_visible(), "the assist slot is in the fan")
 	assert_true(slot.ribbon_visible(), "marked with the gift ribbon")
+	assert_true(slot.glow_visible(), "with a gold outline and glow")
+	assert_true(slot.free_label_visible(), "and a FREE label")
+	assert_eq(slot.badge_text(), "FREE", "where the count sits")
+	assert_true(PowerUpSlot.RIBBON_SIDE >= 90.0, "the ribbon is large")
+	assert_true(not hud.slot(PowerUps.POP).free_label_visible(), "no FREE on a bought Pop")
+	assert_true(not hud.slot(PowerUps.POP).glow_visible(), "no glow on a bought Pop")
+	assert_eq(slot.pulse_count(), 1 if not CurrentView.system_reduce_motion() else 0, "one pulse when the fan opens")
 	assert_true(not slot.is_dimmed(), "never dimmed")
 	assert_eq(hud.slot(PowerUps.POP).badge_text(), "×2", "the bought Pops show their count")
 	assert_true(not hud.slot(PowerUps.POP).ribbon_visible(), "only the assist has a ribbon")
@@ -321,6 +330,34 @@ func test_assist_absent_disarms_and_ends_with_the_attempt() -> bool:
 	await _wait_until(func() -> bool: return game.state == game.State.GAME_OVER, 200)
 	assert_true(not hud.assist_available(), "gone at the end of the attempt")
 	assert_true(not game.assist_pop_available(), "the game agrees")
+	assert_true(not hud.power_button().gift_dot_visible(), "the gift dot goes with it")
+	await _shut_down(game, hud)
+	return true
+
+
+## Reduce Motion: the fan opens with no pulse; the gold outline, FREE label and
+## the button's gift dot stay. Without an assist there is no gift dot.
+func test_assist_no_pulse_with_reduce_motion() -> bool:
+	var economy: Economy = _economy("1-1", 3)
+	var booted: Array = await _boot(economy)
+	var game: Node2D = booted[0]
+	var hud: HudScreen = booted[1]
+	hud.reduce_motion = true
+	assert_true(await _start_level(game, "1-1"), "1-1 starts")
+	hud.open_fan()
+	await _frames(20)
+	var slot: PowerUpSlot = hud.slot(PowerUpSlot.ASSIST)
+	assert_eq(slot.pulse_count(), 0, "no pulse with Reduce Motion")
+	assert_true(slot.glow_visible() and slot.free_label_visible(), "outline and FREE stay")
+	assert_true(hud.power_button().gift_dot_visible(), "the gift dot stays")
+	await _shut_down(game, hud)
+
+	economy = _economy("1-1", 0)
+	booted = await _boot(economy)
+	game = booted[0]
+	hud = booted[1]
+	assert_true(await _start_level(game, "1-1"), "1-1 starts again")
+	assert_true(not hud.power_button().gift_dot_visible(), "no assist, no gift dot")
 	await _shut_down(game, hud)
 	return true
 

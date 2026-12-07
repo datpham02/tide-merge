@@ -13,11 +13,14 @@ const WOBBLE_EVERY_S: float = 3.0
 const WOBBLE_RAD: float = 0.07
 const FLASH_S: float = 0.18
 const DOT_RADIUS: float = 15.0
+const GIFT_DOT_RADIUS: float = 22.0
+const GIFT_RIBBON: Texture2D = preload("res://assets/ui/art/levels/gift_ribbon.svg")
 
 var _body: Control
 var _open: bool = false
 var _enabled: bool = true
 var _owns_any: bool = false
+var _gift_dot: bool = false
 var _meter_value: int = 0
 var _meter_max: int = 1
 var _glow: float = 0.0
@@ -86,6 +89,17 @@ func owns_any() -> bool:
 
 func dot_visible() -> bool:
 	return _owns_any
+
+
+## The free assist Pop is unused: a small gift dot (gold with the ribbon) shows at
+## the top left, so the player knows to open the fan.
+func set_gift_dot(on: bool) -> void:
+	_gift_dot = on
+	_apply_look()
+
+
+func gift_dot_visible() -> bool:
+	return _gift_dot
 
 
 ## The ring: `value` of `maximum`; a full meter glows gold and keeps the button lit.
@@ -211,6 +225,12 @@ func _draw_body() -> void:
 		var dot_centre: Vector2 = centre + Vector2(outer * 0.72, -outer * 0.72)
 		_body.draw_circle(dot_centre, DOT_RADIUS + 3.0, UiTokens.NAVY)
 		_body.draw_circle(dot_centre, DOT_RADIUS, UiTokens.GOLD)
+	if _gift_dot:
+		var gift_centre: Vector2 = centre + Vector2(-outer * 0.72, -outer * 0.72)
+		_body.draw_circle(gift_centre, GIFT_DOT_RADIUS + 4.0, UiTokens.NAVY)
+		_body.draw_circle(gift_centre, GIFT_DOT_RADIUS, UiTokens.GOLD_LIGHT)
+		var side: float = GIFT_DOT_RADIUS * 2.0 - 2.0
+		_body.draw_texture_rect(GIFT_RIBBON, Rect2(gift_centre - Vector2(side, side) * 0.5, Vector2(side, side)), false)
 
 
 ## A four-point gold sparkle with a navy outline: "power-ups".
