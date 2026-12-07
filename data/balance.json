@@ -241,5 +241,46 @@
 
   "daily": {
     "daily_clear_coins": 40
+  },
+
+  "_comment_m4": "M4 block (docs/design/m4-design.md section 9; the catalogue, prices and trophies are in data/aquarium.json). All M4 keys are in this block, in the groups aquarium, ads, leaderboard and haptics_m4; the loader flattens groups, so the group name is for the reader only. Lengths in percent of the tank (aquarium) or of the water height (lane, bob); times in seconds. Starting values: expected to change after the phone test.",
+
+  "aquarium": {
+    "aquarium_max_placed": 16,
+    "aquarium_resident_scale": 0.6,
+    "aquarium_swim_speed": 5,
+    "aquarium_swim_big_factor": 0.6,
+    "aquarium_lane_top": 12,
+    "aquarium_lane_bottom": 78,
+    "aquarium_bob_amplitude": 2,
+    "aquarium_bob_period_s": 4
+  },
+
+  "ads": {
+    "ads_per_day_max": 10,
+    "revive_per_game": 1,
+    "revive_per_day": 5,
+    "revive_extra_pieces": 5,
+    "revive_unsink_s": 0.4,
+    "revive_pop_stagger_s": 0.05,
+    "revive_resume_delay_s": 0.8,
+    "extra_drops_amount": 5,
+    "extra_drops_per_attempt": 1,
+    "extra_drops_per_day": 5,
+    "chest_coins": 40,
+    "chest_per_day": 1,
+    "ad_button_arm_delay_s": 0.8,
+    "ad_late_show_s": 3.0,
+    "ad_show_timeout_s": 8,
+    "ad_reload_backoff_s": [15, 30, 60]
+  },
+
+  "leaderboard": {
+    "lb_min_submit_score": 1,
+    "lb_submit_cooldown_s": 5
+  },
+
+  "haptics_m4": {
+    "haptic_revive_ms": 60
   }
 }
