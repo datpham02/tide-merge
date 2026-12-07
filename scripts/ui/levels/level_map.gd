@@ -12,9 +12,15 @@ extends UiScreen
 ##
 ## On opening the list scrolls so that the first uncleared level is centred in the
 ## lower half (`LEVEL_SCROLL_FOCUS` of the list height).
+##
+## Once the daily challenge is open (12.1, `Daily`), the **Today** card sits at the
+## top of the list (it scrolls away with it): the day's level and Play, or "Cleared
+## today" with the reward. Its Play emits `daily_play_pressed(id)`; the flow owner
+## starts the daily.
 
 signal level_chosen(level_id: String)
 signal back_pressed
+signal daily_play_pressed(level_id: String)
 
 const SECONDARY_BUTTON: PackedScene = preload("res://scenes/ui/components/secondary_button.tscn")
 const PANEL_SCENE: PackedScene = preload("res://scenes/ui/levels/tier_panel.tscn")
@@ -30,6 +36,7 @@ var _scroll: ScrollContainer = null
 var _content: VBoxContainer = null
 var _back: Button = null
 var _panels: Array[TierPanel] = []
+var _today: TodayCard = null
 var _nodes: Dictionary = {}
 var _settle_frames: int = 0
 
@@ -130,6 +137,7 @@ func refresh() -> void:
 		panel.queue_free()
 	_panels.clear()
 	_nodes.clear()
+	_refresh_today()
 	_star_label.text = "%d / %d" % [_store.total_stars(), _star_max()]
 	var unlocked_index: int = clampi(_store.unlocked, 1, maxi(_book.level_count(), 1))
 	var next_id: String = current_level_id()
@@ -151,6 +159,30 @@ func refresh() -> void:
 			node.pressed.connect(_on_node_pressed.bind(node))
 			_nodes[id] = node
 	_queue_scroll()
+
+
+## The Today card (7.2, 12.1): shown first in the list while the daily is open, for
+## the level of today's date; gone while it is closed.
+func _refresh_today() -> void:
+	if _today != null:
+		_content.remove_child(_today)
+		_today.queue_free()
+		_today = null
+	var date: String = Daily.today()
+	var id: String = Daily.level_for(_book, _store, date)
+	if id.is_empty():
+		return
+	_today = TodayCard.new()
+	_today.play_pressed.connect(func(level_id: String) -> void: daily_play_pressed.emit(level_id))
+	_content.add_child(_today)
+	_content.move_child(_today, 0)
+	var balance: Balance = Balance.load_default()
+	_today.show_daily(id, _book.level(id), Daily.is_cleared_on(_store, date), balance.get_int("daily_clear_coins"), balance)
+
+
+## The Today card, or null while the daily is closed.
+func today_card() -> TodayCard:
+	return _today
 
 
 ## Stars the climb can give: three per level.
