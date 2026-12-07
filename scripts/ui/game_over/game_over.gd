@@ -35,6 +35,23 @@ const COIN_PITCH_FROM: float = 1.0
 const COIN_PITCH_TO: float = 1.5
 ## A granted revive closes the screen over this long (m4 6.4 step 2).
 const REVIVE_CLOSE_S: float = 0.2
+## Compact layout (Board 2026-12-07): with the Revive row's place kept, the
+## tallest Game Over (new best, coin row, book row) does not fit a safe height
+## under COMPACT_BELOW_PX (1080 × 1920): the ribbon's stars went off the top.
+## Then the two captions hide, the creature picture, the coin number and the
+## inner gaps shrink. The panel grows upward from the bottom, so Play again,
+## Home, Shop and the Revive row keep their place; taller screens are unchanged.
+const COMPACT_BELOW_PX: float = 2200.0
+const BODY_PATH: String = "Safe/Layout/Panel/Card/Margin/Body"
+const BODY_SEPARATION: int = 10
+const BODY_SEPARATION_COMPACT: int = 4
+const CREATURE_BOX_PX: float = 148.0
+const CREATURE_BOX_COMPACT_PX: float = 104.0
+const CREATURE_RADIUS_COMPACT_PX: float = 50.0
+const COIN_FONT_PX: int = 104
+const COIN_FONT_COMPACT_PX: int = 80
+const COIN_ICON_PX: float = 84.0
+const COIN_ICON_COMPACT_PX: float = 68.0
 
 @onready var _score_label: ScoreDisplay = %FinalScoreLabel
 @onready var _best_label: Label = %BestLabel
@@ -66,6 +83,9 @@ var _total_target: int = 0
 var _steps_done: int = 0
 var _steps_total: int = 0
 var _close_tween: Tween = null
+var _inset_top: float = 0.0
+var _inset_bottom: float = 0.0
+var _compact: bool = false
 
 
 func _ready() -> void:
@@ -76,6 +96,8 @@ func _ready() -> void:
 	_revive_button.offer_settled.connect(_on_revive_offer_settled)
 	_revive_button.watch_started.connect(func(placement: String) -> void: Revive.note_tap(placement))
 	_revive_button.rewarded.connect(_on_revive_rewarded)
+	get_viewport().size_changed.connect(_update_compact)
+	_update_compact()
 	_play_again_button.pressed.connect(GameEvents.request_restart)
 	_home_button.pressed.connect(func() -> void: home_pressed.emit())
 	_shop_button.pressed.connect(func() -> void: shop_pressed.emit())
@@ -94,13 +116,14 @@ func show_result(score: int, best: int, largest_size: int, is_new_best: bool) ->
 	_book_row.visible = false
 	_best_label.text = "Best %s" % UiFormat.score(best)
 	_new_best_badge.visible = is_new_best
+	_update_compact()
 	var has_creature: bool = largest_size >= 1 and largest_size <= _balance.max_size()
 	_creature_box.visible = has_creature
 	if has_creature:
-		_creature_view.show_creature(largest_size, _balance, _textures, CREATURE_RADIUS_PX)
+		_creature_view.show_creature(largest_size, _balance, _textures, _creature_radius())
 		_creature_name.text = _balance.creature_name(largest_size)
 	else:
-		_creature_view.show_creature(0, _balance, _textures, CREATURE_RADIUS_PX)
+		_creature_view.show_creature(0, _balance, _textures, _creature_radius())
 	_kill_close_tween()
 	modulate.a = 1.0
 	open()
@@ -116,6 +139,44 @@ func close() -> void:
 	if _revive_button != null:
 		_revive_button.end()
 	super.close()
+
+
+# --- Compact layout (Board 2026-12-07) ------------------------------------------
+
+func set_insets(top: float, bottom: float) -> void:
+	super.set_insets(top, bottom)
+	_inset_top = top
+	_inset_bottom = bottom
+	_update_compact()
+
+
+## True while the compact layout is used (a safe height under COMPACT_BELOW_PX).
+func is_compact() -> bool:
+	return _compact
+
+
+func _creature_radius() -> float:
+	return CREATURE_RADIUS_COMPACT_PX if _compact else CREATURE_RADIUS_PX
+
+
+func _update_compact() -> void:
+	if not is_inside_tree():
+		return
+	var safe_height: float = get_viewport_rect().size.y - _inset_top - _inset_bottom
+	var compact: bool = safe_height < COMPACT_BELOW_PX
+	if compact == _compact and is_node_ready():
+		return
+	_compact = compact
+	var body: VBoxContainer = get_node(BODY_PATH) as VBoxContainer
+	body.add_theme_constant_override("separation", BODY_SEPARATION_COMPACT if compact else BODY_SEPARATION)
+	(get_node(BODY_PATH + "/ScoreCaption") as Control).visible = not compact
+	(get_node(BODY_PATH + "/CreatureBox/CreatureCaption") as Control).visible = not compact
+	_creature_view.custom_minimum_size.y = CREATURE_BOX_COMPACT_PX if compact else CREATURE_BOX_PX
+	_coin_label.add_theme_font_size_override("font_size", COIN_FONT_COMPACT_PX if compact else COIN_FONT_PX)
+	_coin_icon.custom_minimum_size = Vector2.ONE * (COIN_ICON_COMPACT_PX if compact else COIN_ICON_PX)
+	# A creature already shown takes the new picture size at once.
+	if _balance != null and _creature_view.shown_size > 0:
+		_creature_view.show_creature(_creature_view.shown_size, _balance, _textures, _creature_radius())
 
 
 # --- Revive row (m4 6.3, 6.4) -------------------------------------------------

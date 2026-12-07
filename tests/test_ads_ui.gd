@@ -292,6 +292,82 @@ func test_a_revive_watched_to_the_end_closes_game_over_and_hands_the_reward_to_t
 	return true
 
 
+# --- Board 2026-12-07 round 2: the whole panel, ribbon and stars, in the safe area ---------
+
+## How far the purple ribbon's three stars reach above the banner node at their
+## twinkle peak (`TitleBanner._draw_ribbon`: the middle star is centred at y 4,
+## radius 56 × 0.9 × 1.16, plus its 6 px outline).
+const RIBBON_STAR_REACH_PX: float = 61.0
+## Insets standing for a tall phone's notch and gesture bar (base px). A 16:9
+## screen (1080 × 1920) has none; 2400 and 2640 are checked with and without.
+const NOTCH_INSETS: Vector2 = Vector2(100.0, 50.0)
+
+
+static func _insets_for(size: Vector2i) -> Array[Vector2]:
+	if size.y <= 1920:
+		return [Vector2.ZERO] as Array[Vector2]
+	return [Vector2.ZERO, NOTCH_INSETS] as Array[Vector2]
+
+
+## The top of everything `screen`'s panel draws (its banner, the ribbon's stars
+## included), and the top of its safe area.
+static func _drawn_top_and_safe_top(screen: UiScreen) -> Vector2:
+	var banner: TitleBanner = screen.get_node("Safe/Layout/Panel/Banner") as TitleBanner
+	var reach: float = RIBBON_STAR_REACH_PX if banner.kind == TitleBanner.Kind.RIBBON else 0.0
+	var safe: MarginContainer = screen.get_node("%Safe") as MarginContainer
+	var safe_top: float = safe.get_global_rect().position.y + float(safe.get_theme_constant("margin_top"))
+	return Vector2(banner.get_global_rect().position.y - reach, safe_top)
+
+
+func test_game_over_and_the_fail_overlay_fit_in_the_safe_area_with_the_ad_row() -> bool:
+	var economy: Economy = _economy()
+	var _stub: AdServiceDebugStub = _ads(economy)
+	var host: FakeHost = _host()
+	var over: GameOverScreen = await _add(OVER_SCENE) as GameOverScreen
+	var fail: LevelFailScreen = await _add(FAIL_SCENE) as LevelFailScreen
+	var original: Vector2i = tree().root.size
+	var balance: Balance = Balance.load_default()
+	for size: Vector2i in PHONE_SIZES:
+		await _resize(size)
+		for insets: Vector2 in _insets_for(size):
+			var tag: String = "%dx%d, insets %d/%d" % [size.x, size.y, int(insets.x), int(insets.y)]
+			var screen: Rect2 = over.get_viewport().get_visible_rect()
+			var safe_bottom: float = screen.size.y - insets.y
+			# Game Over at its tallest: new best, a largest creature, the coin row, a
+			# full book row, the Revive row.
+			over.set_insets(insets.x, insets.y)
+			over.show_result(123456, 123456, balance.max_size(), true)
+			over.show_coins(167, 1407, false)
+			over.show_book_unlocks([3, 4, 5, 6, 7, 8, 9] as Array[int], 30)
+			await _settle()
+			assert_true(over.revive_button().is_drawn(), "%s: the Revive row is shown" % tag)
+			var tops: Vector2 = _drawn_top_and_safe_top(over)
+			assert_true(tops.x >= tops.y - 0.5, "%s: Game Over's ribbon and stars are inside the safe area (top %.0f, safe top %.0f)" % [tag, tops.x, tops.y])
+			for button: Button in [over.revive_button(), over.play_again_button(), over.home_button(), over.shop_button()]:
+				var rect: Rect2 = button.get_global_rect()
+				assert_true(rect.size.y >= 136.0 - 0.5, "%s: %s is at least 136 px tall" % [tag, button.text])
+				assert_true(rect.position.y >= screen.size.y * 0.5 and rect.end.y <= safe_bottom, "%s: %s is in the lower half, above the safe bottom" % [tag, button.text])
+			over.close()
+			# The fail overlay, with each of its two rows.
+			fail.set_insets(insets.x, insets.y)
+			for reason: String in ["pile", "out_of_drops"]:
+				fail.show_fail(reason, "score", 410, 460)
+				fail.show_book_unlocks([3, 4, 5, 6, 7, 8, 9] as Array[int], 30)
+				await _settle()
+				var row_tag: String = "%s, fail %s" % [tag, reason]
+				assert_true(fail.ad_button().is_drawn(), "%s: the row is shown" % row_tag)
+				var fail_tops: Vector2 = _drawn_top_and_safe_top(fail)
+				assert_true(fail_tops.x >= fail_tops.y - 0.5, "%s: the fail overlay's banner is inside the safe area (top %.0f, safe top %.0f)" % [row_tag, fail_tops.x, fail_tops.y])
+				for button: Button in [fail.ad_button()] + fail.buttons():
+					var rect: Rect2 = button.get_global_rect()
+					assert_true(rect.size.y >= 136.0 - 0.5, "%s: %s is at least 136 px tall" % [row_tag, button.text])
+					assert_true(rect.position.y >= screen.size.y * 0.5 and rect.end.y <= safe_bottom, "%s: %s is in the lower half, above the safe bottom" % [row_tag, button.text])
+				fail.close()
+	await _resize(original)
+	_clean_up([over, fail, host])
+	return true
+
+
 # --- AC-36, AC-39: the level fail overlay's rows -----------------------------------------
 
 func test_the_fail_overlay_shows_the_row_of_its_cause_and_keeps_its_four_buttons() -> bool:
