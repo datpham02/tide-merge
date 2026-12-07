@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - leaderboard button (SOU-175, m4-design 5.4, 13.1 item 10): the 136 px round button with
+     the cup icon, ready to drop in if the UI does not build it from IconButton. 136 x 136.
+       shadow  circle (68, 72) r 61, navy 35 %, masked out under the plate
+       plate   circle (68, 66) r 61, CREAM #FFF3D6 (the theme's button fill), navy 6
+       icon    the paths of `leaderboard_cup.svg`, copied (no `use`), at scale 0.72 about the plate centre:
+               matrix(0.72 0 0 0.72 21.92 19.92) (128 -> 92 px, the icon's 96 live area -> 69 px)
+     No Google or Play Games mark (13.1).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 136 136">
+  <defs>
+    <mask id="lb_button_shadow" maskUnits="userSpaceOnUse" x="0" y="0" width="136" height="136">
+      <rect width="136" height="136" fill="#FFFFFF"/>
+      <circle cx="68" cy="66" r="61" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle mask="url(#lb_button_shadow)" cx="68" cy="72" r="61" fill="#2B2D42" fill-opacity="0.35"/>
+  <circle cx="68" cy="66" r="61" fill="#FFF3D6" stroke="#2B2D42" stroke-width="6"/>
+  <g transform="matrix(0.72 0 0 0.72 21.92 19.92)">
+    <g fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round">
+      <path d="M 46 32 C 34 32, 34 48, 48 50"/>
+      <path d="M 82 32 C 94 32, 94 48, 80 50"/>
+    </g>
+    <g fill="#2B2D42">
+      <path d="M 46 26 H 82 V 38 C 82 52, 74 60, 64 60 C 54 60, 46 52, 46 38 Z" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="60" y="58" width="8" height="8"/>
+      <rect x="52" y="64" width="24" height="4" rx="2"/>
+      <rect x="18" y="84" width="28" height="24" rx="4"/>
+      <rect x="51" y="73" width="26" height="35" rx="4"/>
+      <rect x="82" y="92" width="28" height="16" rx="4"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 4: Kelp (SOU-175, m4-design 2.4 #4). Kind floor, width 12 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     Two tall fronds with leaf blades, the tallest plant of the set (seagrass is short and grassy, kelp is
+     tall with leaves). Merged-shape build (style sheet 4): every stem and leaf first in navy (stems stroke
+     34, leaves filled with a navy 16 stroke), then the fills (stems 18, leaves without stroke): one outer
+     outline per frond, no internal lines.
+       back frond   weeds #1F7F86, stem M 270 471 C 288 430, 300 400, 292 350 S 304 270, 314 236
+       front frond  SEAWEED #2FA86B, stem M 244 471 C 228 420, 270 380, 252 324 S 230 236, 254 172
+       leaves       rotated ellipses 20 x 10 to 32 x 13 along each stem, alternating sides
+     Highlight: one white 45 % line on the front stem. Painted x 184..344 (160 units = 12.7 %), y 151..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
+      <ellipse cx="308" cy="412" rx="28" ry="12" transform="rotate(35 308 412)"/>
+      <ellipse cx="272" cy="360" rx="26" ry="11" transform="rotate(-35 272 360)"/>
+      <ellipse cx="312" cy="300" rx="26" ry="11" transform="rotate(40 312 300)"/>
+      <ellipse cx="320" cy="232" rx="20" ry="10" transform="rotate(-60 320 232)"/>
+    </g>
+    <path d="M 270 471 C 288 430, 300 400, 292 350 S 304 270, 314 236" fill="none" stroke="#2B2D42" stroke-width="34"/>
+    <g fill="#1F7F86">
+      <ellipse cx="308" cy="412" rx="28" ry="12" transform="rotate(35 308 412)"/>
+      <ellipse cx="272" cy="360" rx="26" ry="11" transform="rotate(-35 272 360)"/>
+      <ellipse cx="312" cy="300" rx="26" ry="11" transform="rotate(40 312 300)"/>
+      <ellipse cx="320" cy="232" rx="20" ry="10" transform="rotate(-60 320 232)"/>
+    </g>
+    <path d="M 270 471 C 288 430, 300 400, 292 350 S 304 270, 314 236" fill="none" stroke="#1F7F86" stroke-width="18"/>
+    <g fill="#2B2D42" stroke="#2B2D42" stroke-width="16">
+      <ellipse cx="220" cy="420" rx="32" ry="13" transform="rotate(-35 220 420)"/>
+      <ellipse cx="280" cy="372" rx="30" ry="12" transform="rotate(35 280 372)"/>
+      <ellipse cx="224" cy="300" rx="30" ry="12" transform="rotate(-40 224 300)"/>
+      <ellipse cx="270" cy="236" rx="26" ry="11" transform="rotate(40 270 236)"/>
+      <ellipse cx="254" cy="172" rx="22" ry="11" transform="rotate(-80 254 172)"/>
+    </g>
+    <path d="M 244 471 C 228 420, 270 380, 252 324 S 230 236, 254 176" fill="none" stroke="#2B2D42" stroke-width="34"/>
+    <g fill="#2FA86B">
+      <ellipse cx="220" cy="420" rx="32" ry="13" transform="rotate(-35 220 420)"/>
+      <ellipse cx="280" cy="372" rx="30" ry="12" transform="rotate(35 280 372)"/>
+      <ellipse cx="224" cy="300" rx="30" ry="12" transform="rotate(-40 224 300)"/>
+      <ellipse cx="270" cy="236" rx="26" ry="11" transform="rotate(40 270 236)"/>
+      <ellipse cx="254" cy="172" rx="22" ry="11" transform="rotate(-80 254 172)"/>
+    </g>
+    <path d="M 244 471 C 228 420, 270 380, 252 324 S 230 236, 254 176" fill="none" stroke="#2FA86B" stroke-width="18"/>
+    <path d="M 238 440 C 236 410, 258 384, 250 352" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4"/>
+  </g>
+</svg>

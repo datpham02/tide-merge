@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - tank frame (SOU-175, m4-design 4.1, 13.1 item 4). 952 x 1130, drawn OVER the backdrop,
+     the residents and the decor (the glass is in front of everything). Transparent inside.
+     A rounded glass panel in the existing glass-rim language (style sheet 7: rim #EAF6F8 + navy outline):
+       rim      rounded rect x 3..949, y 3..1127, rx 48: navy 6 at the outer edge, glass rim #EAF6F8 band 12
+                inside it (y 6..18 from the edge), navy 3 at 60 % on the rim's inner edge
+       glow     a soft inner glow along all four sides, white 30 % -> 0 over 44 px (linear gradients,
+                clipped to the inner rounded rect)
+       gloss    one white 55 % pill at the upper left (x 70..290, y 30..40) and a white 35 % dot after it,
+                one white 30 % pill down the left side (x 30..40, y 90..300)
+       sand lip the sand band's edge (13.1) is painted in each backdrop (the wavy crest from y ~970); the frame
+                adds one white 20 % line along the glass bottom at y 1104, where the glass meets the sand
+     9-patch: margins 64 on every side. The gloss pills lie inside the top-left corner patch and the side
+     patch; the top and bottom edges stretch only horizontally (the tank width is fixed at 952), the side
+     edges only vertically (a taller screen gives the tank more height, m4-design 4).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
+  <defs>
+    <clipPath id="tf_inner"><rect x="18" y="18" width="916" height="1094" rx="34"/></clipPath>
+    <linearGradient id="tf_top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tf_bottom" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tf_left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tf_right" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tf_inner)">
+    <rect x="18" y="18" width="916" height="44" fill="url(#tf_top)"/>
+    <rect x="18" y="1068" width="916" height="44" fill="url(#tf_bottom)"/>
+    <rect x="18" y="18" width="44" height="1094" fill="url(#tf_left)"/>
+    <rect x="890" y="18" width="44" height="1094" fill="url(#tf_right)"/>
+    <path d="M 40 1104 H 912" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <rect x="12" y="12" width="928" height="1106" rx="42" fill="none" stroke="#EAF6F8" stroke-width="12"/>
+  <rect x="18" y="18" width="916" height="1094" rx="34" fill="none" stroke="#2B2D42" stroke-opacity="0.6" stroke-width="3"/>
+  <rect x="3" y="3" width="946" height="1124" rx="48" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <g stroke="#FFFFFF" stroke-linecap="round">
+    <path d="M 75 35 H 285" stroke-opacity="0.55" stroke-width="10"/>
+    <path d="M 310 35 H 312" stroke-opacity="0.35" stroke-width="10"/>
+    <path d="M 35 95 V 295" stroke-opacity="0.3" stroke-width="10"/>
+  </g>
+</svg>

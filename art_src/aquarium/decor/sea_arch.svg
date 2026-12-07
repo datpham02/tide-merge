@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 14: Sea arch (SOU-175, m4-design 2.4 #14). Kind floor, width 34 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     A warm stone arch that small residents can be seen through: one path traced round both legs and the
+     opening (no line across the opening's foot).
+       stone   x 44..468, top y 216, opening x 176..336 up to y 350, SAND_DARK #D9B26A / shade #AE8E55
+               (base shifted up 12, clipped), two strata bands #AE8E55 width 10, four shade pits, navy 8
+       tuft    a seagrass tuft on the top left (the seagrass build: navy 26 under SOFT_GREEN 12), and one
+               small STARFISH #FF9A4D star on the right shoulder (navy 6, round join)
+       shine   white 45 % arc on the upper left of the arch
+     Painted x 40..472 (432 units = 34.2 %), y 168..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="sa_clip"><path d="M 48 484 C 40 400, 70 300, 150 252 C 210 214, 302 214, 362 252 C 442 300, 472 400, 464 484 L 336 484 C 336 404, 300 350, 256 350 C 212 350, 176 404, 176 484 Z"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="#2B2D42" stroke-width="26">
+      <path d="M 112 268 C 108 240, 96 222, 100 196"/>
+      <path d="M 128 262 C 132 236, 146 218, 140 186"/>
+    </g>
+    <g fill="none" stroke="#4CCB5A" stroke-width="12">
+      <path d="M 112 268 C 108 240, 96 222, 100 196"/>
+      <path d="M 128 262 C 132 236, 146 218, 140 186"/>
+    </g>
+    <path d="M 48 484 C 40 400, 70 300, 150 252 C 210 214, 302 214, 362 252 C 442 300, 472 400, 464 484 L 336 484 C 336 404, 300 350, 256 350 C 212 350, 176 404, 176 484 Z" fill="#AE8E55"/>
+    <g clip-path="url(#sa_clip)">
+      <path transform="translate(0 -12)" d="M 48 484 C 40 400, 70 300, 150 252 C 210 214, 302 214, 362 252 C 442 300, 472 400, 464 484 L 336 484 C 336 404, 300 350, 256 350 C 212 350, 176 404, 176 484 Z" fill="#D9B26A"/>
+      <g fill="none" stroke="#AE8E55" stroke-width="10">
+        <path d="M 40 360 C 120 340, 170 330, 220 320"/>
+        <path d="M 300 318 C 360 330, 420 350, 480 370"/>
+        <path d="M 40 430 C 80 420, 120 420, 160 430"/>
+        <path d="M 352 434 C 392 422, 432 422, 472 430"/>
+      </g>
+      <g fill="#AE8E55">
+        <ellipse cx="110" cy="400" rx="12" ry="8"/>
+        <ellipse cx="396" cy="396" rx="10" ry="7"/>
+        <ellipse cx="270" cy="270" rx="9" ry="6"/>
+        <ellipse cx="420" cy="460" rx="8" ry="5"/>
+      </g>
+      <path d="M 92 330 C 110 290, 140 264, 178 246" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="8"/>
+    </g>
+    <path d="M 48 484 C 40 400, 70 300, 150 252 C 210 214, 302 214, 362 252 C 442 300, 472 400, 464 484 L 336 484 C 336 404, 300 350, 256 350 C 212 350, 176 404, 176 484 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <path d="M 376 230 L 383.2 245.6 L 400.3 247.6 L 387.6 259.3 L 391 276.2 L 376 267.7 L 361 276.2 L 364.4 259.3 L 351.7 247.6 L 368.8 245.6 Z" fill="#FF9A4D" stroke="#2B2D42" stroke-width="6"/>
+  </g>
+</svg>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 15: Coral castle (SOU-175, m4-design 2.4 #15). Kind floor, width 38 %:
+     the widest item and the reference of the decor scale (style sheet 22.2: its painted width is 480 of
+     the 512 canvas). Base line y 488, pivot (256, 488).
+     A small castle grown from coral: two side towers, a crenellated keep and a tall centre tower, each
+     tower with a round onion roof and a gold ball. Parts back to front, each with its own navy 8 outline:
+       side towers   bodies x 32..128 and 384..480 from y 250, roofs x 20..140 and 372..492 from y 150
+       keep          x 120..392 from y 319 (eight round merlons r 17)
+       centre tower  x 200..312 from y 200, roof x 188..324 from y 88, ball (256, 80) r 12
+       walls         CORAL_PINK #FF7A8A, shade #D9586A band on the right side of every wall (light from the
+                     upper left), coral pores (shade dots)
+       roofs         CORAL_PURPLE #A66BE0, shade #8556B3 on the right half, white 45 % arc on the left
+       openings      door arch x 226..286, windows (arched): DEEP_OCEAN_DARK #0A2E70, navy 6
+       balls         GOLD #FFC531, navy 6
+     Painted x 16..496 (480 units = 38.0 %), y 64..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="cc_lt"><path d="M 32 484 V 266 Q 32 250 48 250 H 112 Q 128 250 128 266 V 484 Z"/></clipPath>
+    <clipPath id="cc_rt"><path d="M 384 484 V 266 Q 384 250 400 250 H 464 Q 480 250 480 266 V 484 Z"/></clipPath>
+    <clipPath id="cc_keep"><path d="M 120 484 V 336 A 17 17 0 0 1 154 336 A 17 17 0 0 1 188 336 A 17 17 0 0 1 222 336 A 17 17 0 0 1 256 336 A 17 17 0 0 1 290 336 A 17 17 0 0 1 324 336 A 17 17 0 0 1 358 336 A 17 17 0 0 1 392 336 V 484 Z"/></clipPath>
+    <clipPath id="cc_ct"><path d="M 200 340 V 216 Q 200 200 216 200 H 296 Q 312 200 312 216 V 340 Z"/></clipPath>
+    <clipPath id="cc_lr"><path d="M 20 258 C 20 214, 62 190, 80 150 C 98 190, 140 214, 140 258 Q 140 266 132 266 H 28 Q 20 266 20 258 Z"/></clipPath>
+    <clipPath id="cc_rr"><path d="M 372 258 C 372 214, 414 190, 432 150 C 450 190, 492 214, 492 258 Q 492 266 484 266 H 380 Q 372 266 372 258 Z"/></clipPath>
+    <clipPath id="cc_cr"><path d="M 188 208 C 188 160, 236 136, 256 88 C 276 136, 324 160, 324 208 Q 324 216 316 216 H 196 Q 188 216 188 208 Z"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <!-- side towers -->
+    <g fill="#FF7A8A">
+      <path d="M 32 484 V 266 Q 32 250 48 250 H 112 Q 128 250 128 266 V 484 Z"/>
+      <path d="M 384 484 V 266 Q 384 250 400 250 H 464 Q 480 250 480 266 V 484 Z"/>
+    </g>
+    <g fill="#D9586A">
+      <rect x="106" y="240" width="30" height="250" clip-path="url(#cc_lt)"/>
+      <rect x="458" y="240" width="30" height="250" clip-path="url(#cc_rt)"/>
+      <circle cx="58" cy="420" r="5"/><circle cx="74" cy="450" r="4"/><circle cx="54" cy="300" r="4"/>
+      <circle cx="410" cy="430" r="5"/><circle cx="428" cy="456" r="4"/><circle cx="412" cy="296" r="4"/>
+    </g>
+    <g fill="#0A2E70" stroke="#2B2D42" stroke-width="6">
+      <path d="M 66 362 V 334 A 14 14 0 0 1 94 334 V 362 Z"/>
+      <path d="M 418 362 V 334 A 14 14 0 0 1 446 334 V 362 Z"/>
+    </g>
+    <g fill="none" stroke="#2B2D42" stroke-width="8">
+      <path d="M 32 484 V 266 Q 32 250 48 250 H 112 Q 128 250 128 266 V 484 Z"/>
+      <path d="M 384 484 V 266 Q 384 250 400 250 H 464 Q 480 250 480 266 V 484 Z"/>
+    </g>
+    <g fill="#A66BE0">
+      <path d="M 20 258 C 20 214, 62 190, 80 150 C 98 190, 140 214, 140 258 Q 140 266 132 266 H 28 Q 20 266 20 258 Z"/>
+      <path d="M 372 258 C 372 214, 414 190, 432 150 C 450 190, 492 214, 492 258 Q 492 266 484 266 H 380 Q 372 266 372 258 Z"/>
+    </g>
+    <g fill="#8556B3">
+      <rect x="84" y="140" width="70" height="130" clip-path="url(#cc_lr)"/>
+      <rect x="436" y="140" width="70" height="130" clip-path="url(#cc_rr)"/>
+    </g>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6">
+      <path d="M 36 240 C 40 222, 54 210, 66 196"/>
+      <path d="M 388 240 C 392 222, 406 210, 418 196"/>
+    </g>
+    <g fill="none" stroke="#2B2D42" stroke-width="8">
+      <path d="M 20 258 C 20 214, 62 190, 80 150 C 98 190, 140 214, 140 258 Q 140 266 132 266 H 28 Q 20 266 20 258 Z"/>
+      <path d="M 372 258 C 372 214, 414 190, 432 150 C 450 190, 492 214, 492 258 Q 492 266 484 266 H 380 Q 372 266 372 258 Z"/>
+    </g>
+    <g fill="#FFC531" stroke="#2B2D42" stroke-width="6">
+      <circle cx="80" cy="144" r="10"/>
+      <circle cx="432" cy="144" r="10"/>
+    </g>
+    <!-- centre tower (behind the keep) -->
+    <path d="M 200 340 V 216 Q 200 200 216 200 H 296 Q 312 200 312 216 V 340 Z" fill="#FF7A8A"/>
+    <rect x="286" y="190" width="30" height="160" fill="#D9586A" clip-path="url(#cc_ct)"/>
+    <circle cx="222" cy="300" r="4" fill="#D9586A"/>
+    <path d="M 240 290 V 256 A 16 16 0 0 1 272 256 V 290 Z" fill="#0A2E70" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M 200 340 V 216 Q 200 200 216 200 H 296 Q 312 200 312 216 V 340 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <path d="M 188 208 C 188 160, 236 136, 256 88 C 276 136, 324 160, 324 208 Q 324 216 316 216 H 196 Q 188 216 188 208 Z" fill="#A66BE0"/>
+    <rect x="262" y="80" width="70" height="140" fill="#8556B3" clip-path="url(#cc_cr)"/>
+    <path d="M 204 190 C 208 172, 222 158, 236 146" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6"/>
+    <path d="M 188 208 C 188 160, 236 136, 256 88 C 276 136, 324 160, 324 208 Q 324 216 316 216 H 196 Q 188 216 188 208 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <circle cx="256" cy="80" r="12" fill="#FFC531" stroke="#2B2D42" stroke-width="6"/>
+    <!-- keep -->
+    <path d="M 120 484 V 336 A 17 17 0 0 1 154 336 A 17 17 0 0 1 188 336 A 17 17 0 0 1 222 336 A 17 17 0 0 1 256 336 A 17 17 0 0 1 290 336 A 17 17 0 0 1 324 336 A 17 17 0 0 1 358 336 A 17 17 0 0 1 392 336 V 484 Z" fill="#FF7A8A"/>
+    <g clip-path="url(#cc_keep)" fill="#D9586A">
+      <rect x="366" y="310" width="30" height="180"/>
+      <rect x="110" y="470" width="300" height="20"/>
+      <circle cx="150" cy="450" r="5"/><circle cx="170" cy="370" r="4"/><circle cx="320" cy="452" r="5"/>
+      <circle cx="304" cy="368" r="4"/><circle cx="214" cy="458" r="3.5"/>
+    </g>
+    <g fill="#0A2E70" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+      <path d="M 156 420 V 396 A 13 13 0 0 1 182 396 V 420 Z"/>
+      <path d="M 330 420 V 396 A 13 13 0 0 1 356 396 V 420 Z"/>
+      <path d="M 226 484 V 430 A 30 30 0 0 1 286 430 V 484 Z"/>
+    </g>
+    <path d="M 120 484 V 336 A 17 17 0 0 1 154 336 A 17 17 0 0 1 188 336 A 17 17 0 0 1 222 336 A 17 17 0 0 1 256 336 A 17 17 0 0 1 290 336 A 17 17 0 0 1 324 336 A 17 17 0 0 1 358 336 A 17 17 0 0 1 392 336 V 484 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

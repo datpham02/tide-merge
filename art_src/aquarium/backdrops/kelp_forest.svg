@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - backdrop B3: Kelp Forest (SOU-175, m4-design 2.4, 13.1 item 2). 952 x 1130, the shared
+     backdrop rule (style sheet 22.3; see `blue_lagoon.svg`): rounded clip rx 48, sand from y 983, quiet, no
+     outline.
+       water   green-teal: #B4EBC9 (top) -> #6CC6A4 (45 %) -> #2C8E86 (bottom)
+       light   three soft rays white 12 %
+       far     a far row of five tall kelp silhouettes #1F7F86 at 18 % (stem 18 wide, leaf ellipses), a nearer
+               row of three at the sides #1F7F86 at 30 %; the centre of the tank (x 300..650) is kept clear
+               so the residents' lanes and the items read
+       sand    SAND #F3D690 with a SAND_DARK 45 % ripple band and three ripple lines (50 %, width 5)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
+  <defs>
+    <clipPath id="kf_tank"><rect x="0" y="0" width="952" height="1130" rx="48"/></clipPath>
+    <linearGradient id="kf_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B4EBC9"/>
+      <stop offset="0.45" stop-color="#6CC6A4"/>
+      <stop offset="1" stop-color="#2C8E86"/>
+    </linearGradient>
+    <linearGradient id="kf_ray" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#kf_tank)">
+    <rect width="952" height="1130" fill="url(#kf_water)"/>
+    <path d="M 160 0 H 280 L 420 880 H 320 Z" fill="url(#kf_ray)"/>
+    <path d="M 480 0 H 570 L 640 800 H 570 Z" fill="url(#kf_ray)"/>
+    <path d="M 720 0 H 810 L 850 720 H 790 Z" fill="url(#kf_ray)"/>
+    <g fill="none" stroke="#1F7F86" stroke-opacity="0.18" stroke-width="18" stroke-linecap="round">
+      <path d="M 90 1000 C 70 800, 120 600, 90 300"/>
+      <path d="M 250 1000 C 270 820, 230 640, 260 420"/>
+      <path d="M 690 1000 C 670 840, 720 660, 700 440"/>
+      <path d="M 860 1000 C 880 800, 840 620, 870 260"/>
+    </g>
+    <g fill="#1F7F86" fill-opacity="0.18">
+      <ellipse cx="66" cy="520" rx="34" ry="12" transform="rotate(-40 66 520)"/>
+      <ellipse cx="116" cy="420" rx="34" ry="12" transform="rotate(40 116 420)"/>
+      <ellipse cx="226" cy="600" rx="32" ry="12" transform="rotate(-40 226 600)"/>
+      <ellipse cx="724" cy="560" rx="32" ry="12" transform="rotate(40 724 560)"/>
+      <ellipse cx="840" cy="460" rx="34" ry="12" transform="rotate(-40 840 460)"/>
+      <ellipse cx="896" cy="360" rx="32" ry="12" transform="rotate(40 896 360)"/>
+    </g>
+    <g fill="none" stroke="#1F7F86" stroke-opacity="0.3" stroke-width="22" stroke-linecap="round">
+      <path d="M 30 1000 C 10 860, 60 740, 30 600"/>
+      <path d="M 930 1000 C 950 880, 900 760, 930 620"/>
+    </g>
+    <g fill="#1F7F86" fill-opacity="0.3">
+      <ellipse cx="58" cy="760" rx="36" ry="13" transform="rotate(40 58 760)"/>
+      <ellipse cx="900" cy="820" rx="36" ry="13" transform="rotate(-40 900 820)"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.22">
+      <circle cx="400" cy="300" r="7"/>
+      <circle cx="600" cy="480" r="5"/>
+      <circle cx="160" cy="200" r="6"/>
+    </g>
+    <path d="M 0 982 C 80 970, 160 972, 240 982 C 320 992, 400 972, 480 974 C 560 976, 620 990, 700 986 C 780 982, 860 968, 952 978 V 1130 H 0 Z" fill="#F3D690"/>
+    <path d="M 0 1062 C 120 1048, 240 1054, 360 1064 C 480 1074, 600 1052, 720 1058 C 820 1062, 900 1070, 952 1064 V 1130 H 0 Z" fill="#D9B26A" fill-opacity="0.45"/>
+    <g fill="none" stroke="#D9B26A" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round">
+      <path d="M 110 1020 Q 150 1010 190 1020"/>
+      <path d="M 440 1030 Q 490 1018 540 1030"/>
+      <path d="M 750 1016 Q 790 1006 830 1016"/>
+    </g>
+  </g>
+</svg>

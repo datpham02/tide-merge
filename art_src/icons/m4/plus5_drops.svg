@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - "+5 drops" icon (SOU-175, m4-design 6.6, 13.1 item 9). 128 x 128, colour glyph (style
+     sheet 20.1). The drop of `goal_drops.svg` (M3) in colour, with a gold plus badge. No number: the UI sets
+     "+5" next to it (translatable, as style sheet 11 does for `new_best`).
+       drop   M 56 14 C 68 34, 84 52, 84 72 A 28 28 0 0 1 28 72 C 28 52, 44 34, 56 14 Z, OCEAN_BLUE #2AA6E0 with a
+              #2288B8 lower crescent, navy 6; white 70 % shine arc at the lower left
+       badge  circle (88, 88) r 20, GOLD #FFC531, navy 6, in front of the drop; plus M 88 78 V 98 M 78 88 H 98,
+              navy 7, round caps
+     Painted x 25..111, y 10..111.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="plus5_drop"><path d="M 56 14 C 68 34, 84 52, 84 72 A 28 28 0 0 1 28 72 C 28 52, 44 34, 56 14 Z"/></clipPath>
+  </defs>
+  <path d="M 56 14 C 68 34, 84 52, 84 72 A 28 28 0 0 1 28 72 C 28 52, 44 34, 56 14 Z" fill="#2288B8"/>
+  <g clip-path="url(#plus5_drop)">
+    <path transform="translate(0 -7)" d="M 56 14 C 68 34, 84 52, 84 72 A 28 28 0 0 1 28 72 C 28 52, 44 34, 56 14 Z" fill="#2AA6E0"/>
+    <path d="M 38 74 A 18 18 0 0 0 50 90" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M 56 14 C 68 34, 84 52, 84 72 A 28 28 0 0 1 28 72 C 28 52, 44 34, 56 14 Z" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="88" cy="88" r="20" fill="#FFC531" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 88 78 V 98 M 78 88 H 98" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linecap="round"/>
+</svg>

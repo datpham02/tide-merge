@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 2: Seagrass (SOU-175, m4-design 2.4 #2). Kind floor, width 10 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     Three stroke-built blades (style sheet 4, merged shapes): navy 30 under the fill 14 (8 of outline per
+     side), round caps, so the clump has one outer outline. Back blade in the shade #2E9E3C, the two front
+     blades in SOFT_GREEN #4CCB5A, one white 45 % highlight line on the tall blade.
+       left   M 240 473 C 236 430, 202 404, 206 350
+       centre M 256 473 C 258 420, 282 382, 268 318   (tallest)
+       right  M 272 473 C 280 440, 308 420, 308 380   (back blade)
+     Painted x 191..323 (132 units = 10.5 %), y 303..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <g id="body" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#2B2D42" stroke-width="30">
+      <path d="M 272 473 C 280 440, 308 420, 308 380"/>
+      <path d="M 240 473 C 236 430, 202 404, 206 350"/>
+      <path d="M 256 473 C 258 420, 282 382, 268 318"/>
+    </g>
+    <path d="M 272 473 C 280 440, 308 420, 308 380" stroke="#2E9E3C" stroke-width="14"/>
+    <path d="M 240 473 C 236 430, 202 404, 206 350" stroke="#4CCB5A" stroke-width="14"/>
+    <path d="M 256 473 C 258 420, 282 382, 268 318" stroke="#4CCB5A" stroke-width="14"/>
+    <path d="M 258 440 C 262 410, 276 384, 270 352" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4"/>
+  </g>
+</svg>

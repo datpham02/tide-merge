@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - card part: "in tank" dot (SOU-175, m4-design 4.1, 4.3, 13.1 item 7). 48 x 48, colour glyph
+     (style sheet 20.1). A small water-cyan dot on a card while one copy of the item is placed (the "dot
+     language" of the menu's gold dots, in the water colour so it never reads as "new").
+       dot    circle (24, 24) r 15, OCEAN_CYAN #6FE3EF, navy 5
+       shine  white 90 % dot r 4 at (19, 19)
+     Painted x 6.5..41.5.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="15" fill="#6FE3EF" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="19" cy="19" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

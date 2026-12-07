@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium tab icon: Shells and rocks (SOU-175, m4-design 4.1, 13.1 item 5). 128 x 128, one
+     colour #2B2D42 (style sheet 11, 20.1, 22.5). A spiral shell and a pebble:
+       shell   circle (58, 62) r 30, filled, stroke 6; the spiral cut out by a mask (stroke 6):
+               M 62 60 A 6 6 0 1 1 52 64 A 14 14 0 1 1 76 54 A 21 21 0 1 1 38 74 (ends 6 inside the edge)
+       lip     ellipse (34, 88) 12 x 9, filled, stroke 6
+       pebble  ellipse (98, 98) 14 x 10, filled, stroke 6; 8 clear of the shell
+     Painted x 19..115, y 29..111. Not the coin's scallop (style sheet 20.3): a round spiral, no ribs.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="tab_shells_cut" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <path d="M 62 60 A 6 6 0 1 1 52 64 A 14 14 0 1 1 76 54 A 21 21 0 1 1 38 74" fill="none" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <ellipse cx="34" cy="88" rx="12" ry="9"/>
+    <circle cx="58" cy="62" r="30" mask="url(#tab_shells_cut)"/>
+    <ellipse cx="98" cy="98" rx="14" ry="10"/>
+  </g>
+</svg>

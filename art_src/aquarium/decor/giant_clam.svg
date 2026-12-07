@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 12: Giant clam (SOU-175, m4-design 2.4 #12). Kind floor, width 22 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     An open clam, back valve up, a blue mantle and one small pearl between the valves. No face.
+       back valve   scalloped fan x 132..380, top y 292, CREAM #FFF3D6 / shade CREAM_SHADE #F1DDB0, ribs
+                    #D9B26A 70 % width 6 (bands, clipped), navy 8
+       mantle       lens x 130..382 at y 386..414, OCEAN_BLUE #2AA6E0, SKY_LIGHT #D6F4FF dots, navy 6
+       pearl        circle (256, 390) r 16, nacre #F4DDEC (style sheet 19.7) with a #D9C3E5 crescent and a
+                    white spot, navy 6. Small and resting in the clam, so it does not read as the Pearl piece
+       front valve  wide bowl x 121..391, scalloped rim at y 400..418, bottom y 484, cream / shade, ribs
+     Painted x 117..395 (278 units = 22.0 %), y 288..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="gc_back"><path d="M 132 404 C 126 372, 136 346, 156 330 Q 170 306 196 310 Q 214 290 240 300 Q 256 286 272 300 Q 298 290 316 310 Q 342 306 356 330 C 376 346, 386 372, 380 404 Z"/></clipPath>
+    <clipPath id="gc_front"><path d="M 121 404 C 124 450, 180 484, 256 484 C 332 484, 388 450, 391 404 C 376 414, 366 400, 350 410 C 336 418, 324 402, 304 412 C 290 418, 274 404, 256 412 C 238 404, 222 418, 208 412 C 188 402, 176 418, 162 410 C 146 400, 136 414, 121 404 Z"/></clipPath>
+    <clipPath id="gc_pearl"><circle cx="256" cy="390" r="16"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 132 404 C 126 372, 136 346, 156 330 Q 170 306 196 310 Q 214 290 240 300 Q 256 286 272 300 Q 298 290 316 310 Q 342 306 356 330 C 376 346, 386 372, 380 404 Z" fill="#F1DDB0"/>
+    <g clip-path="url(#gc_back)">
+      <path transform="translate(0 -10)" d="M 132 404 C 126 372, 136 346, 156 330 Q 170 306 196 310 Q 214 290 240 300 Q 256 286 272 300 Q 298 290 316 310 Q 342 306 356 330 C 376 346, 386 372, 380 404 Z" fill="#FFF3D6"/>
+      <g fill="none" stroke="#D9B26A" stroke-opacity="0.7" stroke-width="6">
+        <path d="M 256 404 L 256 300"/>
+        <path d="M 248 404 L 214 304"/>
+        <path d="M 264 404 L 298 304"/>
+        <path d="M 240 404 L 172 320"/>
+        <path d="M 272 404 L 340 320"/>
+        <path d="M 236 404 L 144 360"/>
+        <path d="M 276 404 L 368 360"/>
+      </g>
+    </g>
+    <path d="M 132 404 C 126 372, 136 346, 156 330 Q 170 306 196 310 Q 214 290 240 300 Q 256 286 272 300 Q 298 290 316 310 Q 342 306 356 330 C 376 346, 386 372, 380 404 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <path d="M 130 404 C 160 384, 200 390, 256 386 C 312 390, 352 384, 382 404 C 352 414, 312 412, 256 414 C 200 412, 160 414, 130 404 Z" fill="#2AA6E0" stroke="#2B2D42" stroke-width="6"/>
+    <g fill="#D6F4FF">
+      <circle cx="176" cy="400" r="4"/>
+      <circle cx="206" cy="396" r="3"/>
+      <circle cx="306" cy="396" r="3"/>
+      <circle cx="336" cy="400" r="4"/>
+    </g>
+    <circle cx="256" cy="390" r="16" fill="#D9C3E5"/>
+    <circle cx="253" cy="386" r="16" fill="#F4DDEC" clip-path="url(#gc_pearl)"/>
+    <circle cx="250" cy="384" r="4.5" fill="#FFFFFF"/>
+    <circle cx="256" cy="390" r="16" fill="none" stroke="#2B2D42" stroke-width="6"/>
+    <path d="M 121 404 C 124 450, 180 484, 256 484 C 332 484, 388 450, 391 404 C 376 414, 366 400, 350 410 C 336 418, 324 402, 304 412 C 290 418, 274 404, 256 412 C 238 404, 222 418, 208 412 C 188 402, 176 418, 162 410 C 146 400, 136 414, 121 404 Z" fill="#F1DDB0"/>
+    <g clip-path="url(#gc_front)">
+      <path transform="translate(0 -10)" d="M 121 404 C 124 450, 180 484, 256 484 C 332 484, 388 450, 391 404 C 376 414, 366 400, 350 410 C 336 418, 324 402, 304 412 C 290 418, 274 404, 256 412 C 238 404, 222 418, 208 412 C 188 402, 176 418, 162 410 C 146 400, 136 414, 121 404 Z" fill="#FFF3D6"/>
+      <g fill="none" stroke="#D9B26A" stroke-opacity="0.7" stroke-width="6">
+        <path d="M 256 420 L 256 484"/>
+        <path d="M 208 420 L 222 484"/>
+        <path d="M 304 420 L 290 484"/>
+        <path d="M 162 418 L 186 476"/>
+        <path d="M 350 418 L 326 476"/>
+      </g>
+      <path d="M 150 424 C 160 444, 176 456, 196 464" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="6"/>
+    </g>
+    <path d="M 121 404 C 124 450, 180 484, 256 484 C 332 484, 388 450, 391 404 C 376 414, 366 400, 350 410 C 336 418, 324 402, 304 412 C 290 418, 274 404, 256 412 C 238 404, 222 418, 208 412 C 188 402, 176 418, 162 410 C 146 400, 136 414, 121 404 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

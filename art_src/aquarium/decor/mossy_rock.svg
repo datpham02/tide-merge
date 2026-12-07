@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 9: Mossy rock (SOU-175, m4-design 2.4 #9). Kind floor, width 20 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     A wide boulder with a soft moss cap that drips down the sides.
+       rock    x 132..382, y 340..484, slate #8E9AAF, shade #717B8C (base shifted up 12, clipped), navy 8;
+               three shade pits
+       moss    SOFT_GREEN #4CCB5A with a shade #2E9E3C rim (the moss shifted up 6 over the shade), clipped
+               to the rock, its lower drip edge drawn with an inner line navy 5 (style sheet 4: inner lines
+               half weight); the rock outline is drawn over everything last, so no line crosses it
+       shine   white 50 % on the moss at the upper left
+     Painted x 128..386 (258 units = 20.4 %), y 336..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="mr_clip"><path d="M 136 484 C 128 432, 148 384, 196 362 C 236 344, 296 338, 338 356 C 376 374, 390 432, 382 484 Z"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 136 484 C 128 432, 148 384, 196 362 C 236 344, 296 338, 338 356 C 376 374, 390 432, 382 484 Z" fill="#717B8C"/>
+    <g clip-path="url(#mr_clip)">
+      <path transform="translate(0 -12)" d="M 136 484 C 128 432, 148 384, 196 362 C 236 344, 296 338, 338 356 C 376 374, 390 432, 382 484 Z" fill="#8E9AAF"/>
+      <g fill="#717B8C">
+        <ellipse cx="200" cy="440" rx="12" ry="8"/>
+        <ellipse cx="318" cy="452" rx="10" ry="7"/>
+        <ellipse cx="262" cy="462" rx="7" ry="5"/>
+      </g>
+      <path d="M 120 330 H 400 V 392 C 392 404, 380 400, 372 410 C 364 420, 352 414, 346 404 C 338 392, 326 398, 318 406 C 308 416, 296 410, 292 400 C 286 388, 272 392, 264 400 C 254 410, 240 406, 236 396 C 230 384, 216 386, 208 396 C 200 406, 186 404, 182 394 C 176 382, 160 390, 152 400 C 146 408, 132 404, 120 398 Z" fill="#2E9E3C"/>
+      <path transform="translate(0 -6)" d="M 120 330 H 400 V 392 C 392 404, 380 400, 372 410 C 364 420, 352 414, 346 404 C 338 392, 326 398, 318 406 C 308 416, 296 410, 292 400 C 286 388, 272 392, 264 400 C 254 410, 240 406, 236 396 C 230 384, 216 386, 208 396 C 200 406, 186 404, 182 394 C 176 382, 160 390, 152 400 C 146 408, 132 404, 120 398 Z" fill="#4CCB5A"/>
+      <path d="M 120 398 C 132 404, 146 408, 152 400 C 160 390, 176 382, 182 394 C 186 404, 200 406, 208 396 C 216 386, 230 384, 236 396 C 240 406, 254 410, 264 400 C 272 392, 286 388, 292 400 C 296 410, 308 416, 318 406 C 326 398, 338 392, 346 404 C 352 414, 364 420, 372 410 C 380 400, 392 404, 400 392" fill="none" stroke="#2B2D42" stroke-width="5"/>
+      <path d="M 186 372 C 206 360, 232 354, 256 352" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="6"/>
+    </g>
+    <path d="M 136 484 C 128 432, 148 384, 196 362 C 236 344, 296 338, 338 356 C 376 374, 390 432, 382 484 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

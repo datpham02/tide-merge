@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium tab icon: Trophies (SOU-175, m4-design 4.1, 13.1 item 5). 128 x 128, one colour
+     #2B2D42 (style sheet 11, 20.1, 22.5). A star on a stem on a plinth: the trophy rule of the tank (every
+     trophy stands on a plinth, style sheet 22.4). Deliberately NOT a cup: the cup belongs to the
+     leaderboard button (`leaderboard_cup.svg`), so the two never mix.
+       star    centre (64, 52), radius 30 / 14, one arm up, filled, stroke 6 round join
+       stem    x 58..70, y 64..92, filled
+       plinth  M 40 92 H 88 L 94 106 H 34 Z, filled, stroke 6 round join
+     Painted x 31..97, y 19..109.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 64 22 L 72.23 40.67 L 92.53 42.73 L 77.31 56.33 L 81.63 76.27 L 64 66 L 46.37 76.27 L 50.69 56.33 L 35.47 42.73 L 55.77 40.67 Z"/>
+    <rect x="58" y="64" width="12" height="28"/>
+    <path d="M 40 92 H 88 L 94 106 H 34 Z"/>
+  </g>
+</svg>
