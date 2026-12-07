@@ -365,6 +365,17 @@ layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 text = "NEXT"
 
+[node name="GiftRing" type="Control" parent="Safe/Layout/TopBar/NextHolder"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="Fill" type="Control" parent="Safe/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -493,6 +504,12 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 kind = "wave"
+
+[node name="AssistSlot" parent="Safe/Layout/TopBar/NextHolder/Tray" instance=ExtResource("10_slot")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+kind = "assist"
 
 [node name="PowerButton" parent="Safe/Layout/TopBar/NextHolder/Tray" instance=ExtResource("11_button")]
 unique_name_in_owner = true

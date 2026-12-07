@@ -11,7 +11,14 @@ extends Button
 signal tapped(kind: String)
 
 const PLATE_CORNER: float = 44.0
+## The ribbon variant (m3-design.md 2.5, 14.1 item 12): the free assist Pop. It
+## is not a `PowerUps` kind; it has the Pop icon, the gift ribbon where the
+## count badge sits, never dims and shows no count.
+const ASSIST: String = "assist"
+const RIBBON_PATH: String = "res://assets/ui/art/levels/gift_ribbon.svg"
+const RIBBON_SIDE: float = 48.0
 const ICON_PATHS: Dictionary = {
+	ASSIST: "res://assets/ui/icons/powerups/powerup_pop.svg",
 	PowerUps.POP: "res://assets/ui/icons/powerups/powerup_pop.svg",
 	PowerUps.SHRINK: "res://assets/ui/icons/powerups/powerup_shrink.svg",
 	PowerUps.WAVE: "res://assets/ui/icons/powerups/powerup_wave.svg",
@@ -24,6 +31,7 @@ const SHAKE_WAVES: float = 3.0
 var _body: Control
 var _icon: TextureRect
 var _badge: Label
+var _ribbon: TextureRect
 var _count: int = 0
 var _armed: bool = false
 var _enabled: bool = true
@@ -84,6 +92,16 @@ func _build_body() -> void:
 	pill.content_margin_bottom = 0.0
 	_badge.add_theme_stylebox_override("normal", pill)
 	_body.add_child(_badge)
+	_ribbon = TextureRect.new()
+	_ribbon.name = "Ribbon"
+	_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_ribbon.texture = load(RIBBON_PATH) as Texture2D
+	_ribbon.size = Vector2(RIBBON_SIDE, RIBBON_SIDE)
+	_ribbon.visible = is_ribbon()
+	_badge.visible = not is_ribbon()
+	_body.add_child(_ribbon)
 	_set_badge_text()
 
 
@@ -132,7 +150,17 @@ func slot_alpha() -> float:
 
 
 func is_dimmed() -> bool:
-	return _count <= 0
+	return _count <= 0 and not is_ribbon()
+
+
+## The free assist Pop's slot: ribbon instead of a count, never dimmed.
+func is_ribbon() -> bool:
+	return kind == ASSIST
+
+
+## True while the gift ribbon shows on the slot.
+func ribbon_visible() -> bool:
+	return _ribbon != null and _ribbon.visible
 
 
 ## Nothing to use: a shake of 0.15 s, no sound.
@@ -166,6 +194,8 @@ func _place_badge() -> void:
 	badge_size.x = maxf(badge_size.x, 60.0)
 	_badge.size = badge_size
 	_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
+	if _ribbon != null:
+		_ribbon.position = Vector2(size.x - RIBBON_SIDE - 2.0, 2.0)
 
 
 func _on_resized() -> void:
@@ -182,7 +212,7 @@ func _on_resized() -> void:
 func _apply_look() -> void:
 	if _body == null:
 		return
-	var alpha: float = UiTokens.SLOT_DIM_ALPHA if _count <= 0 else 1.0
+	var alpha: float = UiTokens.SLOT_DIM_ALPHA if is_dimmed() else 1.0
 	var tint: Color = Color.WHITE
 	if not _enabled:
 		tint = UiTokens.SLOT_GREY

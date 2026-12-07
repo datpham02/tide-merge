@@ -65,6 +65,8 @@ const HINT_WAVE: String = "Tap again for wave"
 @onready var _hint_label: Label = %HintLabel
 @onready var _toast_slot: Control = %ToastSlot
 @onready var _target_rings: Control = %TargetRings
+@onready var _assist_slot: PowerUpSlot = %AssistSlot
+@onready var _gift_ring: Control = %GiftRing
 @onready var _power_button: PowerUpButton = %PowerButton
 @onready var _fan_scrim: Control = %FanScrim
 @onready var _goal_panel: Control = %GoalPanel
@@ -103,6 +105,23 @@ const CHIP_FONT: int = 56
 ## "000", so the pill never changes width and the divider never moves.
 const DROPS_MAX: int = 999
 
+## Gift ring (m3-design.md 8.1): a gold ring round the Next porthole and 4
+## sparkles twinkling on it for `gift_ring_s`. Reduce Motion: the plain ring only.
+const GIFT_SPARKLE: Texture2D = preload("res://assets/ui/art/levels/gift_sparkle.svg")
+const GIFT_RING_GAP: float = 8.0
+const GIFT_RING_WIDTH: float = 8.0
+const GIFT_SPARKLE_COUNT: int = 4
+const GIFT_SPARKLE_MAX: float = 48.0
+const GIFT_SPARKLE_MIN: float = 24.0
+## The assist Pop's slot in the fan: left of Pop, in the same row.
+const ASSIST_FAN_OFFSET: Vector2 = Vector2(-345.0, 0.0)
+
+var _gift_left: float = 0.0
+var _gift_total: float = 0.0
+## The free assist Pop is there in this attempt, and armed.
+var _assist_available: bool = false
+var _assist_armed: bool = false
+var _owned_total: int = 0
 var _level_mode: bool = false
 var _level_game: Object = null
 var _goal_type: String = ""
@@ -154,6 +173,7 @@ func _ready() -> void:
 	GameEvents.next_changed.connect(on_next_changed)
 	_next_view.resized.connect(_centre_next_special)
 	_target_rings.draw.connect(_draw_target_rings)
+	_gift_ring.draw.connect(_draw_gift_ring)
 	_wave = WaveMeter.shared()
 	_wave.changed.connect(on_wave_changed)
 	on_wave_changed(_wave.value, _wave.maximum, _wave.is_ready())
@@ -246,6 +266,7 @@ func _place_score() -> void:
 ## piece, with its own art, so it is telegraphed before it waits).
 func on_next_changed(creature_size: int) -> void:
 	_clear_next_special()
+	_end_gift_ring()
 	if _balance != null and SpecialPieces.is_special(creature_size):
 		_next_view.show_creature(0, _balance, _textures, PREVIEW_MAX_RADIUS)
 		_show_next_special(creature_size)
@@ -328,17 +349,30 @@ func _unbind_power_ups() -> void:
 
 
 func _slots() -> Array[PowerUpSlot]:
-	return [_pop_slot, _shrink_slot, _wave_slot]
+	return [_pop_slot, _shrink_slot, _wave_slot, _assist_slot]
 
 
-## The slot of `kind` (`PowerUps.POP`, `SHRINK` or `WAVE`).
+## The slot of `kind` (`PowerUps.POP`, `SHRINK`, `WAVE` or `PowerUpSlot.ASSIST`).
 func slot(kind: String) -> PowerUpSlot:
 	match kind:
 		PowerUps.POP:
 			return _pop_slot
 		PowerUps.SHRINK:
 			return _shrink_slot
+		PowerUpSlot.ASSIST:
+			return _assist_slot
 	return _wave_slot
+
+
+## A slot is fanned out when the fan is open; the assist slot only while the
+## free Pop is there.
+func _slot_wanted(tray_slot: PowerUpSlot) -> bool:
+	return _assist_available or not tray_slot.is_ribbon()
+
+
+## The slot's place at full fan: the three of `UiTokens.FAN_OFFSETS`, then the assist.
+func _fan_offset(index: int) -> Vector2:
+	return UiTokens.FAN_OFFSETS[index] if index < UiTokens.FAN_OFFSETS.size() else ASSIST_FAN_OFFSET
 
 
 ## The tray (the button and its fan).
@@ -356,6 +390,11 @@ func fan_open() -> bool:
 
 
 func _on_slot_tapped(kind: String) -> void:
+	if kind == PowerUpSlot.ASSIST:
+		# The free Pop is the game's: it arms there and spends no item.
+		if _level_game != null and is_instance_valid(_level_game):
+			_level_game.call("tap_assist_slot")
+		return
 	_power_ups.tap_slot(kind)
 
 
@@ -378,7 +417,7 @@ func open_fan() -> void:
 		return
 	_fan_open = true
 	for tray_slot: PowerUpSlot in _slots():
-		tray_slot.visible = true
+		tray_slot.visible = _slot_wanted(tray_slot)
 	_power_button.set_open(true)
 	_tween_fan(1.0)
 	_update_scrim()
@@ -440,7 +479,7 @@ func _set_fan(progress: float) -> void:
 	var centre: Vector2 = Vector2(UiTokens.POWER_BUTTON, UiTokens.POWER_BUTTON) * 0.5
 	var slots: Array[PowerUpSlot] = _slots()
 	for index: int in slots.size():
-		var offset: Vector2 = UiTokens.FAN_OFFSETS[index] * progress
+		var offset: Vector2 = _fan_offset(index) * progress
 		var tray_slot: PowerUpSlot = slots[index]
 		tray_slot.size = Vector2(UiTokens.SLOT_SIZE, UiTokens.SLOT_SIZE)
 		tray_slot.pivot_offset = tray_slot.size * 0.5
@@ -473,6 +512,8 @@ func _sync_state() -> void:
 	if _power_ups == null:
 		return
 	var kind: String = _power_ups.armed_kind
+	if kind == PowerUps.NONE and _assist_armed:
+		kind = PowerUpSlot.ASSIST
 	if kind != _shown_armed:
 		_shown_armed = kind
 		for tray_slot: PowerUpSlot in _slots():
@@ -508,7 +549,14 @@ func _on_counts_changed(pop: int, shrink: int, wave: int) -> void:
 	_pop_slot.set_count(pop)
 	_shrink_slot.set_count(shrink)
 	_wave_slot.set_count(wave)
-	_power_button.set_owns_any(pop + shrink + wave > 0)
+	_owned_total = pop + shrink + wave
+	_refresh_owns()
+
+
+## The button's dot (and its full brightness) shows for an owned item and for the
+## free assist Pop, so the player sees that help is in the fan.
+func _refresh_owns() -> void:
+	_power_button.set_owns_any(_owned_total > 0 or _assist_available)
 
 
 func _on_slot_rejected(kind: String) -> void:
@@ -521,6 +569,7 @@ func _on_availability_changed(enabled: bool, wave_enabled: bool) -> void:
 	_pop_slot.set_slot_enabled(enabled)
 	_shrink_slot.set_slot_enabled(enabled)
 	_wave_slot.set_slot_enabled(enabled and wave_enabled)
+	_assist_slot.set_slot_enabled(enabled)
 	_power_button.set_button_enabled(enabled)
 	if _fan_open and (not enabled or not wave_enabled):
 		close_fan()
@@ -546,9 +595,13 @@ func _process(delta: float) -> void:
 	_sync_state()
 	if _level_mode:
 		_pulse_drops_chip(delta)
+	if _assist_armed and _level_game != null and is_instance_valid(_level_game):
+		var pops: Array[Piece] = _level_game.call("power_up_targets", PowerUps.POP)
+		_set_targets(pops)
 	if not _targets.is_empty():
 		_ring_clock += delta
 		_target_rings.queue_redraw()
+	_step_gift_ring(delta)
 
 
 
@@ -759,7 +812,12 @@ func bind_game(game: Object) -> void:
 		_level_game.disconnect("level_goal_progress", on_level_goal_progress)
 		_level_game.disconnect("level_won", on_level_won)
 		_level_game.disconnect("level_failed", on_level_failed)
+		_level_game.disconnect("gift_in_next", on_gift_in_next)
+		_level_game.disconnect("level_assist_changed", on_level_assist_changed)
+		_level_game.disconnect("assist_armed_changed", on_assist_armed_changed)
 	_level_game = game
+	on_level_assist_changed(false)
+	on_assist_armed_changed(false)
 	if game == null:
 		return
 	game.connect("level_started", on_level_started)
@@ -768,6 +826,9 @@ func bind_game(game: Object) -> void:
 	game.connect("level_goal_progress", on_level_goal_progress)
 	game.connect("level_won", on_level_won)
 	game.connect("level_failed", on_level_failed)
+	game.connect("gift_in_next", on_gift_in_next)
+	game.connect("level_assist_changed", on_level_assist_changed)
+	game.connect("assist_armed_changed", on_assist_armed_changed)
 
 
 ## Level mode on: the goal pill replaces the Best pill and the drops chip shows
@@ -926,6 +987,115 @@ func _fit_font(label: Label, room: float, max_size: int, min_size: int) -> void:
 	while fitted > min_size and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
 		fitted -= 2
 	label.add_theme_font_size_override("font_size", fitted)
+
+
+# --- Gift ring round Next and the assist slot (m3-design.md 2.5, 8.1) -------------------
+
+## A gift piece just became Next: the ring (and the sparkles) show for `gift_ring_s`.
+func on_gift_in_next(_special: int) -> void:
+	_gift_total = _balance.get_float("gift_ring_s") if _balance != null else 1.0
+	_gift_left = _gift_total
+	_gift_ring.visible = true
+	_gift_ring.queue_redraw()
+
+
+func _end_gift_ring() -> void:
+	_gift_left = 0.0
+	if _gift_ring != null:
+		_gift_ring.visible = false
+
+
+func _step_gift_ring(delta: float) -> void:
+	if _gift_left <= 0.0:
+		return
+	_gift_left -= delta
+	if _gift_left <= 0.0:
+		_end_gift_ring()
+	else:
+		_gift_ring.queue_redraw()
+
+
+## True while the gift ring shows round Next.
+func gift_ring_visible() -> bool:
+	return _gift_left > 0.0 and _gift_ring.visible
+
+
+## Seconds the gift ring still has to show.
+func gift_ring_left() -> float:
+	return maxf(_gift_left, 0.0)
+
+
+## True while sparkles twinkle on the ring (not with Reduce Motion).
+func gift_sparkles_visible() -> bool:
+	return gift_ring_visible() and not _motion_reduced()
+
+
+func gift_ring_rect() -> Rect2:
+	return _gift_ring.get_global_rect()
+
+
+func _motion_reduced() -> bool:
+	return reduce_motion or CurrentView.system_reduce_motion()
+
+
+## A gold ring with a navy edge on both sides (it shows on light and dark water),
+## round the porthole. It pulses gently and four sparkles twinkle on it, each at
+## its own phase; Reduce Motion: the plain ring, no pulse and no sparkles.
+func _draw_gift_ring() -> void:
+	if _gift_left <= 0.0:
+		return
+	var centre: Vector2 = _gift_ring.size * 0.5
+	var radius: float = _gift_ring.size.x * 0.5 + GIFT_RING_GAP
+	var progress: float = 1.0 - _gift_left / maxf(_gift_total, 0.001)
+	var reduced: bool = _motion_reduced()
+	var pulse: float = 0.0 if reduced else 0.5 - 0.5 * cos(progress * TAU * 2.0)
+	var fade: float = 1.0 if reduced else clampf(_gift_left / 0.2, 0.0, 1.0)
+	var gold: Color = UiTokens.GOLD
+	gold.a = (0.8 + 0.2 * pulse) * fade
+	var navy: Color = UiTokens.NAVY
+	navy.a = fade
+	var width: float = GIFT_RING_WIDTH + 3.0 * pulse
+	_gift_ring.draw_arc(centre, radius, 0.0, TAU, 64, navy, width + 6.0, true)
+	_gift_ring.draw_arc(centre, radius, 0.0, TAU, 64, gold, width, true)
+	if reduced:
+		return
+	for index: int in GIFT_SPARKLE_COUNT:
+		var phase: float = fposmod(progress * 1.5 + float(index) / float(GIFT_SPARKLE_COUNT), 1.0)
+		var twinkle: float = sin(phase * PI)
+		var angle: float = -PI * 0.75 + float(index) * TAU / float(GIFT_SPARKLE_COUNT)
+		var side: float = lerpf(GIFT_SPARKLE_MIN, GIFT_SPARKLE_MAX, twinkle)
+		var at: Vector2 = centre + Vector2(cos(angle), sin(angle)) * radius
+		_gift_ring.draw_texture_rect(GIFT_SPARKLE, Rect2(at - Vector2(side, side) * 0.5, Vector2(side, side)), false, Color(1.0, 1.0, 1.0, twinkle * fade))
+
+
+## The free assist Pop is there (or gone) in this attempt: its slot shows in the
+## fan, and the button keeps its dot.
+func on_level_assist_changed(available: bool) -> void:
+	_assist_available = available
+	if not is_node_ready():
+		return
+	_refresh_owns()
+	if _fan_open:
+		_assist_slot.visible = available
+		_set_fan(_fan_progress)
+
+
+## The assist Pop was armed (or disarmed) in the game; the slot lifts like a Pop.
+func on_assist_armed_changed(armed: bool) -> void:
+	_assist_armed = armed
+	if not armed:
+		_set_targets([])
+	if is_node_ready():
+		_sync_state()
+
+
+## True while the assist slot is in the open fan.
+func assist_slot_visible() -> bool:
+	return _assist_slot.visible
+
+
+func assist_available() -> bool:
+	return _assist_available
 
 
 # Read-outs for the tests and the wiring Task.
