@@ -635,7 +635,8 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 	for button: Button in ui.menu_screen.buttons():
 		if button.is_visible_in_tree():
 			visible_buttons += 1
-	assert_eq(visible_buttons, 4, "the menu has exactly four buttons: Play and the row Shop, Ocean Book, Settings (M2 8.1)")
+	# SOU-179 (m4 3.2): this line (638 before the edit) said four buttons, Play and a row of three.
+	assert_eq(visible_buttons, 5, "the menu has exactly five buttons: Play and the row Shop, Book, Aquarium, Settings (M4 3.2)")
 	var chest: Control = ui.menu_screen.get_node("%ChestBand") as Control
 	for child: Node in chest.get_children():
 		assert_true(not (child is CanvasItem and (child as CanvasItem).visible), "the reserved chest band draws nothing")

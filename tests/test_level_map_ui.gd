@@ -142,7 +142,8 @@ func test_the_levels_button_shows_the_star_total_the_focus_order_and_the_entry_t
 		names.append(button.text)
 	assert_eq(names[0], "Levels", "Levels first")
 	assert_eq(names[1], "Play", "then Play")
-	assert_true(names[2] == "Shop" and (names[3] == "Ocean Book" or names[3] == "Book") and names[4] == "Settings", "then Shop, Book, Settings")
+	# SOU-179 (m4 3.2): this line (145 before the edit) ended with Shop, Book, Settings.
+	assert_true(names[2] == "Shop" and (names[3] == "Ocean Book" or names[3] == "Book") and (names[4] == "Aquarium" or names[4] == "Tank") and names[5] == "Settings", "then Shop, Book, Aquarium, Settings")
 	var order: Array[Button] = menu.focus_order()
 	for index: int in range(order.size()):
 		assert_eq(order[index].get_node(order[index].focus_next), order[(index + 1) % order.size()], "focus goes %d -> next" % index)

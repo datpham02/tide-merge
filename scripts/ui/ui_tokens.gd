@@ -301,3 +301,49 @@ const LEVEL_CARD_STAR_CAPTION: int = 30
 const LEVEL_EXPLAINER_FONT: int = 42
 ## Pause in level mode: the Levels button reuses the secondary row height.
 const LEVEL_PAUSE_ICON: int = 64
+
+# --- My Aquarium (M4-A3, SOU-179; m4-design.md 2.6, 3.2, 4, 11.1; style sheet 22) ---------------
+## Menu row of four (3.2): 4 x 220 + 3 x 24 = 952 px, 140 px tall.
+const MENU_ROW4_BUTTON: Vector2 = Vector2(220.0, 140.0)
+const MENU_ROW4_GAP: int = 24
+## Tabs (4.1): six round chips, at least the touch minimum.
+const AQUA_TAB: int = 136
+const AQUA_TAB_GAP: int = 20
+const AQUA_TAB_ICON: int = 80
+## Card strip (4.1): 232 x 280 cards, 24 px apart; the picture box inside a card.
+const AQUA_CARD: Vector2 = Vector2(232.0, 280.0)
+const AQUA_CARD_GAP: int = 24
+const AQUA_CARD_PICTURE: int = 168
+const AQUA_CARD_NAME_FONT: int = 34
+const AQUA_CARD_NAME_FONT_MIN: int = 24
+const AQUA_CARD_PRICE_FONT: int = 44
+const AQUA_CARD_COUNT_FONT: int = 30
+const AQUA_CARD_BADGE: int = 48
+## The water disc under a water item's picture on its card (style sheet 22.2).
+const AQUA_WATER_DISC: Color = Color("#7EE0DB")
+## Bottom bar (4.1): Back, or Put away and Done.
+const AQUA_BAR_HEIGHT: int = 140
+## The tank: every decor PNG is drawn at tank width x 0.4053 (style sheet 22.2); the
+## backdrop art is 952 x 1130 with a 147 px sand band at its foot (22.3).
+const AQUA_DECOR_SCALE: float = 0.4053
+const AQUA_BACKDROP_SIZE: Vector2 = Vector2(952.0, 1130.0)
+const AQUA_SAND_PX: float = 147.0
+const AQUA_RADIUS: int = 48
+## Feel (11.1): the held item rides 60 px above the finger at 1.08 times, the slide
+## to a tapped spot, the pop-in, the put-away shrink, the backdrop cross-fade.
+const AQUA_DRAG_LIFT: float = 60.0
+const AQUA_DRAG_SCALE: float = 1.08
+const AQUA_DRAG_START_PX: float = 14.0
+const AQUA_SLIDE_S: float = 0.2
+const AQUA_POP_S: float = 0.25
+const AQUA_POP_PEAK: float = 1.15
+const AQUA_PUT_AWAY_S: float = 0.15
+const AQUA_BACKDROP_FADE_S: float = 0.3
+const AQUA_BUBBLES_PLACE: int = 6
+const AQUA_BUBBLES_TAP: int = 4
+## The message toast's text (one line, at most 24 characters, 4.4).
+const AQUA_TOAST_FONT: int = 52
+const AQUA_TOAST_MAX_CHARS: int = 24
+## The strip starts to scroll only after the finger moved this far (px), so a tap's
+## jitter never cancels a card's press.
+const AQUA_SWIPE_DEADZONE: int = 40

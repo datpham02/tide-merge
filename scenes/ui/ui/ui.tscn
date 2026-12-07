@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/ui/ui.gd" id="1_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud/hud.tscn" id="2_hud"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/levels/level_start_card.tscn" id="10_card"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_result/level_win.tscn" id="11_win"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_result/level_fail.tscn" id="12_fail"]
+[ext_resource type="PackedScene" path="res://scenes/ui/aquarium/aquarium.tscn" id="13_aquarium"]
 
 [node name="Ui" type="CanvasLayer"]
 process_mode = 3
@@ -43,6 +44,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="OceanBook" parent="." instance=ExtResource("8_book")]
+unique_name_in_owner = true
+
+[node name="Aquarium" parent="." instance=ExtResource("13_aquarium")]
 unique_name_in_owner = true
 
 [node name="LevelMap" parent="." instance=ExtResource("9_map")]
