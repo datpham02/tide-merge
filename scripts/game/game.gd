@@ -24,7 +24,9 @@ extends Node2D
 ## touches are ignored, nothing is stepped. LEVEL_CLEAR: the level win
 ## celebration (m3-design.md 7.5); input is locked and the level clock frozen.
 ## A finished level attempt (won or failed) then waits in GAME_OVER.
-enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER, LEVEL_CLEAR }
+## REVIVING: a granted Revive or +5 drops brings the pool back (m4-design.md
+## 6.4 to 6.6); input is locked and nothing is stepped until play resumes.
+enum State { MENU, STARTING, PLAYING, CELEBRATING, SINKING, GAME_OVER, LEVEL_CLEAR, REVIVING }
 
 ## Level mode signals (m3-design.md 7.4 to 7.6), for the level HUD and the
 ## win and fail overlays (M3-09). None is emitted in the endless game.
@@ -246,6 +248,38 @@ var _level_result: Dictionary = {}
 ## The ids that M3 log rows list in `rules` (11.1): the rules of 3.1, not a gift.
 const LOG_RULES: Array[String] = [ProgressStore.RULE_TIDE, ProgressStore.RULE_CURRENT, ProgressStore.RULE_TILT, ProgressStore.RULE_TIMER, ProgressStore.RULE_SHARK]
 
+## M4 Revive and +5 drops (m4-design.md 6.4 to 6.6, 10; SOU-180).
+## The end screen closes over this long before the pieces float back (6.4 step 2).
+const REVIVE_SCREEN_CLOSE_S: float = 0.2
+## Under Reduce Motion the float-back is a plain fade of this long (11.1).
+const REVIVE_REDUCED_FADE_S: float = 0.2
+## +5 drops: the overlay fades out and the pool fades back in over this long (6.6).
+const EXTRA_DROPS_FADE_S: float = 0.3
+## The `ui_tap` pitch of a granted +5 drops (m4 audio spec 4.1).
+const EXTRA_DROPS_CUE_PITCH: float = 1.4
+
+## Revives and +5 drops taken in this game or attempt (the log's `revives`,
+## `extra_drops`; 6.2 caps of 1 per game / attempt).
+var revives: int = 0
+var extra_drops_used: int = 0
+## Watch buttons drawn on this game's end screens, taps on them that started an
+## ad, and rewards granted (the log's `ad_offers`, `ad_taps`, `ad_rewards`).
+var ad_offers: int = 0
+var ad_taps: int = 0
+var ad_rewards: int = 0
+## Coins of the M2 formula already paid for this endless game (a revived game
+## pays only the difference at its final end, 6.4).
+var coins_paid: int = 0
+## How the game or attempt ended now (`FAIL_PILE`, `FAIL_OUT_OF_DROPS`, "").
+var _end_cause: String = ""
+## The end screen may draw a Revive or +5 drops row: the log line waits and
+## the pool is kept (hidden) for the reward.
+var _end_offer_open: bool = false
+## The `ended` value of the log line held back by the log rule of 6.4 ("" none).
+var _log_pending: String = ""
+## Each piece's physics at the loss, by instance id, to bring it back as it was.
+var _retired_state: Dictionary = {}
+
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
 @onready var _pool_body: StaticBody2D = %PoolBody
@@ -301,6 +335,8 @@ func _ready() -> void:
 	GameEvents.resume_requested.connect(func() -> void: _set_paused(false))
 	GameEvents.restart_requested.connect(restart)
 	GameEvents.recalibrate_requested.connect(_calibrate)
+	# The end screens hand a granted Revive or +5 drops to this game (6.4).
+	Revive.host = self
 	if autostart:
 		_start_game()
 	else:
@@ -308,6 +344,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Revive.host == self:
+		Revive.host = null
 	_set_lateral(0.0)
 	if power_ups != null:
 		power_ups.set_enabled(false)
@@ -329,7 +367,7 @@ func _notification(what: int) -> void:
 			score.save_best()
 		_save_book_counts()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if state == State.PLAYING or state == State.CELEBRATING:
+		if _is_running():
 			_log_game(PlaytestLog.END_QUIT)
 		if not in_level_mode():
 			score.save_best()
@@ -566,6 +604,7 @@ func _reset_game(variant: String) -> void:
 	specials_dropped.clear()
 	buoy_returns = 0
 	_reset_m2_results()
+	_reset_m4_results()
 	merge_rules.clear()
 	loss.reset()
 	tilt.reset()
@@ -631,17 +670,20 @@ func begin_play() -> void:
 func restart() -> void:
 	if state == State.MENU or state == State.STARTING:
 		return
+	# Play again / Try again leave the end screen: a held log line is written (6.4).
+	if state == State.GAME_OVER or state == State.SINKING:
+		_flush_end_log()
 	if in_level_mode():
 		# A level is restarted with its seed: a running attempt is abandoned
 		# with no write and no coins, a finished one keeps its result (2.5).
 		# The abandoned one is logged `quit` (7.8, 11.1); a finished one was
-		# logged when it ended.
-		if state == State.PLAYING or state == State.CELEBRATING:
+		# logged when it ended. A revive on its way counts as running.
+		if _is_running():
 			_log_game(PlaytestLog.END_QUIT)
 		level_runner.quit()
 		_start_game()
 		return
-	if state == State.PLAYING or state == State.CELEBRATING:
+	if _is_running():
 		# An abandoned game pays its coins of this moment (m2-design.md 2.3).
 		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
@@ -665,14 +707,17 @@ func restart() -> void:
 func abandon_game() -> void:
 	if state == State.MENU:
 		return
+	# Home, Levels or Back leave the end screen: a held log line is written (6.4).
+	if state == State.GAME_OVER or state == State.SINKING:
+		_flush_end_log()
 	if in_level_mode():
 		# Leaving a level (Levels from Pause, or from an overlay): no coins, no
 		# best score, no write for a running attempt (2.5, 7.8); a running one
 		# is logged `quit` (11.1), a finished one was logged when it ended.
-		if state == State.PLAYING or state == State.CELEBRATING:
+		if _is_running():
 			_log_game(PlaytestLog.END_QUIT)
 		level_runner.quit()
-	elif state == State.PLAYING or state == State.CELEBRATING:
+	elif _is_running():
 		# Home pays the coins of this moment, once (m2-design.md 2.3).
 		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
@@ -735,7 +780,9 @@ func best_score() -> int:
 ## whole tree stops). A tap kept during the cooldown is thrown away; fingers
 ## down at that moment are forgotten, because their lifts are never seen.
 func _set_paused(paused: bool) -> void:
-	if state == State.GAME_OVER or state == State.MENU or state == State.STARTING:
+	# The short revive sequence (m4 6.4: about 1.4 s, input locked) is not paused:
+	# its end screen is still fading out, so Pause would have no screen.
+	if state == State.GAME_OVER or state == State.MENU or state == State.STARTING or state == State.REVIVING:
 		return
 	_drop_queued = false
 	_counted_fingers.clear()
@@ -2236,6 +2283,10 @@ func _assist_tap(point: Vector2) -> void:
 ## coin, no best score, no Game Over screen, `level_failed` at the end.
 func _start_game_over(fade: bool = false) -> void:
 	state = State.SINKING
+	_end_cause = FAIL_OUT_OF_DROPS if fade else FAIL_PILE
+	_end_offer_open = false
+	# Each piece's physics as it is now, so a revive brings it back (m4 6.4).
+	_capture_pool()
 	# The coins are paid and saved at the start of the sink (m2-design.md 2.3,
 	# AC-2); a book toast still waiting is dropped, Game Over lists it (4.4).
 	_award_coins()
@@ -2262,22 +2313,327 @@ func _start_game_over(fade: bool = false) -> void:
 			_effects.sink_bubble(piece.position, piece.radius_px)
 	if in_level_mode():
 		_set_assist_available(false)
-		# The fail is saved now (9.2) and logged once, here (11.1).
+		# The fail is saved now (9.2) and logged once, here (11.1), unless the
+		# overlay may draw a Revive or +5 drops row: then the line waits (m4 6.4).
 		var reason: String = FAIL_OUT_OF_DROPS if fade else FAIL_PILE
 		_level_result = _make_level_result(false, reason)
-		_log_game(PlaytestLog.END_OUT_OF_DROPS if fade else PlaytestLog.END_LOSS)
+		_end_offer_open = _row_possible()
+		_hold_or_log(PlaytestLog.END_OUT_OF_DROPS if fade else PlaytestLog.END_LOSS)
 	var game_id: int = _game_id
 	await get_tree().create_timer(sink, false).timeout
 	if game_id != _game_id:
 		return
-	_clear_pieces()
+	if not in_level_mode():
+		_end_offer_open = _row_possible()
+	# With a row possible the pool is kept, hidden and still, for the reward.
+	if not _end_offer_open:
+		_clear_pieces()
 	state = State.GAME_OVER
 	if in_level_mode():
 		level_failed.emit(level_runner.level_id, FAIL_OUT_OF_DROPS if fade else FAIL_PILE)
 		return
 	score.save_best()
-	_log_game(PlaytestLog.END_LOSS)
+	_hold_or_log(PlaytestLog.END_LOSS)
 	GameEvents.game_over.emit(score.score, score.best, score.largest_size, score.is_new_best())
+
+
+## The log rule of m4 6.4: with a row possible on the end screen the line waits
+## for the player to leave it (or for the final end after a reward); else it is
+## written now, as before.
+func _hold_or_log(ended: String) -> void:
+	if _end_offer_open:
+		_log_pending = ended
+	else:
+		_log_game(ended)
+
+
+## Writes the log line held by the log rule (the end screen was left, or its
+## row was not drawn after all). Nothing when none is held.
+func _flush_end_log() -> void:
+	_end_offer_open = false
+	if _log_pending.is_empty():
+		return
+	var ended: String = _log_pending
+	_log_pending = ""
+	_log_game(ended)
+
+
+## True while the log line of the game waits for the end screen (tests).
+func log_line_pending() -> bool:
+	return not _log_pending.is_empty()
+
+
+## A game or attempt still in progress, for Restart, Home and the app closing:
+## play, the blue whale celebration, or a revive on its way.
+func _is_running() -> bool:
+	return state == State.PLAYING or state == State.CELEBRATING or state == State.REVIVING
+
+
+# --- Revive and +5 drops (m4-design.md 6.4 to 6.6; SOU-180) ------------------
+
+## The placement the end screen of this game may offer: Revive after the pile
+## (the endless loss rule, a level's "Pile too high"), +5 drops after "Out of drops".
+func _end_placement() -> String:
+	return AdService.PLACEMENT_EXTRA_DROPS if _end_cause == FAIL_OUT_OF_DROPS else AdService.PLACEMENT_REVIVE
+
+
+## The `AdOffers` context of `placement` from how the game ended and what it
+## already took (6.2: once per game or attempt). A Survive level never offers
+## +5 drops (it cannot fail out of drops).
+func _ad_context_base(placement: String) -> Dictionary:
+	var eligible: bool = false
+	var used: int = 0
+	if placement == AdService.PLACEMENT_REVIVE:
+		eligible = _end_cause == FAIL_PILE
+		used = revives
+	elif placement == AdService.PLACEMENT_EXTRA_DROPS:
+		eligible = _end_cause == FAIL_OUT_OF_DROPS and in_level_mode() \
+				and level_runner.goal_type != LevelBook.GOAL_SURVIVE
+		used = extra_drops_used
+	return {AdOffers.CONTEXT_ELIGIBLE: eligible, AdOffers.CONTEXT_USED: used}
+
+
+## What the end screen's Watch button asks (`Revive.context`): the context of
+## `placement`, eligible only while this end screen is up and still may offer
+## it (the log line still waits). A row is never drawn once the line is written.
+func ad_context(placement: String) -> Dictionary:
+	var context: Dictionary = _ad_context_base(placement)
+	context[AdOffers.CONTEXT_ELIGIBLE] = bool(context[AdOffers.CONTEXT_ELIGIBLE]) \
+			and state == State.GAME_OVER and _end_offer_open
+	return context
+
+
+## True when the end screen may draw its row: the caps and the context allow it
+## and an ad is loaded, or is loading and may still arrive (the late show, 6.3).
+func _row_possible() -> bool:
+	var placement: String = _end_placement()
+	var offers: AdOffers = AdOffers.shared()
+	if not offers.caps_allow(placement, _ad_context_base(placement)):
+		return false
+	var service: AdService = offers.ad_service()
+	return service.is_ad_available(placement) or service.is_loading(placement)
+
+
+## The end screen drew a Watch button (counted for the log, section 10).
+func note_ad_offer(placement: String) -> void:
+	if placement != AdService.PLACEMENT_CHEST and state == State.GAME_OVER:
+		ad_offers += 1
+
+
+## A tap on the end screen's Watch button started an ad.
+func note_ad_tap(placement: String) -> void:
+	if placement != AdService.PLACEMENT_CHEST and state == State.GAME_OVER:
+		ad_taps += 1
+
+
+## The end screen knows whether its row is drawn; none drawn: the held line is
+## written now and no row can appear any more.
+func end_offer_settled(drawn: bool) -> void:
+	if not drawn and state == State.GAME_OVER:
+		_flush_end_log()
+
+
+## A granted Revive or +5 drops from the end screen (`Revive.grant`). The line
+## that waited is not written now: it is written at the final end (6.4). False
+## (nothing happens) when this game's end screen does not offer `placement`.
+func grant_ad_reward(placement: String) -> bool:
+	if state != State.GAME_OVER or not _end_offer_open or placement != _end_placement():
+		return false
+	if not bool(_ad_context_base(placement)[AdOffers.CONTEXT_ELIGIBLE]):
+		return false
+	if placement == AdService.PLACEMENT_REVIVE:
+		if in_level_mode() and not level_runner.revive():
+			return false
+		revives += 1
+	else:
+		if not level_runner.add_extra_drops(balance.get_int("extra_drops_amount")):
+			return false
+		extra_drops_used += 1
+	ad_rewards += 1
+	_log_pending = ""
+	_end_offer_open = false
+	sound.stop(SoundStub.CUE_GAME_OVER)
+	state = State.REVIVING
+	if placement == AdService.PLACEMENT_REVIVE:
+		_start_revive()
+	else:
+		_start_extra_drops()
+	return true
+
+
+## The physics of every piece at the loss, by instance id.
+func _capture_pool() -> void:
+	_retired_state.clear()
+	for piece: Piece in _all_pieces():
+		_retired_state[piece.get_instance_id()] = {
+			"freeze": piece.freeze,
+			"freeze_mode": piece.freeze_mode,
+			"layer": piece.collision_layer,
+			"mask": piece.collision_mask,
+		}
+
+
+## A kept piece takes its physics of the loss back (at rest).
+func _restore_physics(piece: Piece) -> void:
+	var saved: Dictionary = _retired_state.get(piece.get_instance_id(), {})
+	piece.freeze_mode = saved.get("freeze_mode", RigidBody2D.FREEZE_MODE_KINEMATIC)
+	piece.collision_layer = int(saved.get("layer", Piece.LAYER_POOL))
+	piece.collision_mask = int(saved.get("mask", Piece.LAYER_POOL))
+	piece.contact_monitor = true
+	piece.linear_velocity = Vector2.ZERO
+	piece.angular_velocity = 0.0
+	piece.freeze = bool(saved.get("freeze", false))
+
+
+## 6.4 steps 2 to 4: the screen closes (REVIVE_SCREEN_CLOSE_S), the pieces float
+## back (`revive_unsink_s`; Reduce Motion: a REVIVE_REDUCED_FADE_S fade), then
+## the pieces to remove pop `revive_pop_stagger_s` apart and play resumes
+## `revive_resume_delay_s` after the first pop.
+func _start_revive() -> void:
+	var game_id: int = _game_id
+	var tween: Tween = create_tween()
+	tween.tween_interval(REVIVE_SCREEN_CLOSE_S)
+	tween.tween_callback(_revive_unsink.bind(game_id))
+
+
+func _revive_unsink(game_id: int) -> void:
+	if game_id != _game_id or state != State.REVIVING:
+		return
+	var reduce: bool = CurrentView.system_reduce_motion()
+	var seconds: float = REVIVE_REDUCED_FADE_S if reduce else balance.get_float("revive_unsink_s")
+	for piece: Piece in _all_pieces():
+		_bring_back(piece, seconds, reduce)
+	var tween: Tween = create_tween()
+	tween.tween_interval(seconds)
+	tween.tween_callback(_revive_pops.bind(game_id))
+
+
+## A kept piece's picture comes back over `seconds`: it grows back from the sink
+## (or, with `fade`, fades in at full size).
+func _bring_back(piece: Piece, seconds: float, fade: bool) -> void:
+	var visual: PieceVisual = piece.visual
+	if fade:
+		visual.scale = Vector2.ONE
+		visual.modulate.a = 0.0
+	var tween: Tween = visual.create_tween().set_parallel(true)
+	tween.tween_property(visual, "scale", Vector2.ONE, seconds)
+	tween.tween_property(visual, "modulate:a", 1.0, seconds)
+
+
+## Step 3: the pieces over the line (the line where it is now) and the
+## `revive_extra_pieces` smallest others pop one by one; the rest of the pool
+## gets its physics back. Pieces still to pop hold their place until their turn.
+func _revive_pops(game_id: int) -> void:
+	if game_id != _game_id or state != State.REVIVING:
+		return
+	var pool: Array[Piece] = _pool_pieces()
+	var targets: Array[Piece] = Revive.pieces_to_remove(pool, layout, line_height, balance.get_int("revive_extra_pieces"))
+	for piece: Piece in pool:
+		if targets.has(piece):
+			piece.freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
+			piece.freeze = true
+			piece.collision_layer = Piece.LAYER_POOL
+			piece.collision_mask = Piece.LAYER_POOL
+		else:
+			_restore_physics(piece)
+	if targets.is_empty():
+		_revive_feedback()
+	else:
+		var stagger: float = balance.get_float("revive_pop_stagger_s")
+		var pops: Tween = create_tween()
+		for index: int in targets.size():
+			if index > 0:
+				pops.tween_interval(stagger)
+			pops.tween_callback(_revive_pop.bind(targets[index], index == 0))
+	var resume: Tween = create_tween()
+	resume.tween_interval(balance.get_float("revive_resume_delay_s"))
+	resume.tween_callback(_revive_resume.bind(game_id))
+
+
+## One pop of a revive: the Pop effect (shrink, bubble ring); no score, no
+## coins, no book count, no merge. The first plays the feedback.
+func _revive_pop(piece: Variant, first: bool) -> void:
+	if first:
+		_revive_feedback()
+	if not is_instance_valid(piece) or not (piece is Piece):
+		return
+	var target: Piece = piece as Piece
+	if target.is_queued_for_deletion():
+		return
+	target.retire()
+	_effects.merge_burst(target.position, target.radius_px)
+	_effects.shrink_ghost(target.visual, target.position, balance.get_float("merge_shrink_time"))
+	_remove_piece(target)
+
+
+## At the first pop: `revive` and `drop_swap` once, and `haptic_revive_ms`.
+func _revive_feedback() -> void:
+	sound.play(SoundStub.CUE_REVIVE)
+	sound.play(SoundStub.CUE_DROP_SWAP)
+	_haptic(balance.get_int("haptic_revive_ms"))
+
+
+## Step 4: play resumes. The loss timer is 0, the cooldown is reset (the waiting
+## piece is back, or the next one appears), the wave meter, the held power-ups,
+## Next and the best score are as they were. A level goes on as 6.5 says: its
+## events restart after `event_gap_s`, the end window (if it was running) is
+## full again (`LevelRunner.revive`).
+func _revive_resume(game_id: int) -> void:
+	if game_id != _game_id or state != State.REVIVING:
+		return
+	_resume_after_reward()
+
+
+## 6.6: the pool fades back in while the overlay fades out, then play goes on
+## with the bigger budget; the next waiting piece is the next of the stream.
+func _start_extra_drops() -> void:
+	sound.play(SoundStub.CUE_UI_TAP, EXTRA_DROPS_CUE_PITCH)
+	for piece: Piece in _all_pieces():
+		_bring_back(piece, EXTRA_DROPS_FADE_S, false)
+	var game_id: int = _game_id
+	var tween: Tween = create_tween()
+	tween.tween_interval(EXTRA_DROPS_FADE_S)
+	tween.tween_callback(_extra_drops_resume.bind(game_id))
+
+
+func _extra_drops_resume(game_id: int) -> void:
+	if game_id != _game_id or state != State.REVIVING:
+		return
+	for piece: Piece in _pool_pieces():
+		_restore_physics(piece)
+	_resume_after_reward()
+
+
+func _resume_after_reward() -> void:
+	_end_cause = ""
+	_retired_state.clear()
+	# The final end of this game pays again, only its difference (6.4).
+	_coins_awarded = false
+	loss.reset()
+	_limit_line.set_warning(false)
+	GameEvents.warning_changed.emit(false)
+	merge_rules.clear()
+	_drop_queued = false
+	state = State.PLAYING
+	wave.set_frozen(false)
+	if in_level_mode():
+		_cancel_events()
+		_set_assist_available(level_runner.assist_available())
+		_emit_level_drops()
+		_emit_level_goal()
+		if level_runner.end_window_running():
+			_emit_level_end_window()
+	if _held != null and is_instance_valid(_held) and not _held.is_queued_for_deletion():
+		_held.hold()
+		_held.visual.scale = Vector2.ONE
+		_held.visual.modulate.a = 1.0
+		_start_drop_timer(_held.size, _spawned > balance.get_int_array("opening_sequence").size())
+		GameEvents.next_changed.emit(queue.next())
+	else:
+		_held = null
+		_cooldown = 0.0
+	_sync_power_ups()
+	power_ups.refresh_counts()
 
 
 ## One log line for the game or level attempt that ended as `ended`. The
@@ -2291,6 +2647,7 @@ func _log_game(ended: String) -> void:
 	var values: Dictionary = m2_log_values()
 	# A level's `coins_earned` replaces the M2 one (11.1).
 	values.merge(m3_log_values(), true)
+	values.merge(m4_log_values(), true)
 	playtest_log.append_game(
 		Time.get_datetime_string_from_system(), variant, tilt_mode, play_time,
 		score.score, largest, merges, drops, auto_drops, tilt_seconds, whale_clears, ended,
@@ -2324,10 +2681,25 @@ func m3_log_values() -> Dictionary:
 	}
 
 
+## The m4 section 10 columns of the game or attempt so far, by
+## `PlaytestLog.M4_COLUMNS` name; `extra_drops` only on a level line.
+func m4_log_values() -> Dictionary:
+	var values: Dictionary = {
+		"revives": revives,
+		"ad_offers": ad_offers,
+		"ad_taps": ad_taps,
+		"ad_rewards": ad_rewards,
+	}
+	if in_level_mode():
+		values["extra_drops"] = extra_drops_used
+	return values
+
+
 ## The section 12 columns of the game so far, by `PlaytestLog.M2_COLUMNS` name.
+## `coins_earned` is everything this game paid (a revived game: both ends).
 func m2_log_values() -> Dictionary:
 	return {
-		"coins_earned": coins_earned,
+		"coins_earned": coins_paid,
 		"book_unlocks": book_unlocks.size(),
 		"pops": power_ups.pops,
 		"shrinks": power_ups.shrinks,
@@ -2353,6 +2725,19 @@ func economy() -> Economy:
 	return power_ups.economy if power_ups != null else null
 
 
+func _reset_m4_results() -> void:
+	revives = 0
+	extra_drops_used = 0
+	ad_offers = 0
+	ad_taps = 0
+	ad_rewards = 0
+	coins_paid = 0
+	_end_cause = ""
+	_end_offer_open = false
+	_log_pending = ""
+	_retired_state.clear()
+
+
 func _reset_m2_results() -> void:
 	coins_earned = 0
 	book_unlocks.clear()
@@ -2364,7 +2749,9 @@ func _reset_m2_results() -> void:
 
 ## Pays the game's coins (2.1) and saves them with the book counts, once per
 ## game: at the start of the sink, or at Restart / Home from a running game.
-## The app closing or going to the background never calls this.
+## The app closing or going to the background never calls this. A revived
+## game (m4 6.4) pays again at its final end, only the difference from what it
+## already paid; `coins_earned` is what this end paid (the Game Over "+N").
 func _award_coins() -> void:
 	# A level never pays the M2 formula (m3 2.6); its coins come from the runner.
 	if _coins_awarded or in_level_mode():
@@ -2373,7 +2760,8 @@ func _award_coins() -> void:
 	var bank: Economy = economy()
 	if bank == null:
 		return
-	coins_earned = bank.award_game(score.score, score.largest_size, whale_clears)
+	coins_earned = bank.award_game_rest(score.score, score.largest_size, whale_clears, coins_paid)
+	coins_paid += coins_earned
 
 
 ## The book counts are saved at the end of a game; this saves them when the

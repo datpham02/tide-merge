@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_over/game_over.gd" id="1_over"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/coin.svg" id="13_coin"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/coin_small.svg" id="14_coin_small"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_shop.svg" id="15_shop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/watch_button.tscn" id="16_watch"]
 
 [node name="GameOver" type="Control"]
 visible = false
@@ -62,10 +63,10 @@ banner_kind = 1
 
 [node name="Margin" parent="Safe/Layout/Panel/Card" index="0"]
 theme_override_constants/margin_top = 104
-theme_override_constants/margin_bottom = 36
+theme_override_constants/margin_bottom = 28
 
 [node name="Body" parent="Safe/Layout/Panel/Card/Margin" index="0"]
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="ScoreCaption" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body"]
 layout_mode = 2
@@ -168,7 +169,7 @@ horizontal_alignment = 1
 
 [node name="CreatureView" parent="Safe/Layout/Panel/Card/Margin/Body/CreatureBox" instance=ExtResource("6_preview")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
 plate = true
 
@@ -271,14 +272,29 @@ theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.847059, 0.541176, 0.047059, 1)
 text = "+0"
 
-[node name="PlayGap" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="ActionColumn" type="VBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
 layout_mode = 2
 theme_override_constants/separation = 16
+
+[node name="AdSlot" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ReviveButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn/AdSlot" instance=ExtResource("16_watch")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AdGap" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="PlayAgainButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn" instance=ExtResource("4_primary")]
 unique_name_in_owner = true

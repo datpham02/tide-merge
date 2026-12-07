@@ -71,6 +71,11 @@ var assist_active: bool = false
 var assist_used: bool = false
 ## The rules whose explainer is shown for the first time on this start card.
 var new_rules: Array[String] = []
+## `f_<id>` went up for this attempt (once per attempt, m4-design.md 6.5).
+var fail_counted: bool = false
+## Rewarded-ad help taken in this attempt (m4 6.5, 6.6).
+var revives: int = 0
+var extra_drops_taken: int = 0
 
 ## Filled at a win (2.4, 2.6, 9.2).
 ## Stars mask earned by this attempt, and the bits saved for the first time.
@@ -325,14 +330,48 @@ func _win() -> void:
 	store.save()
 
 
-## The fail write of 9.2: `f_<id>` + 1, at the start of the sink.
+## The fail write of 9.2: `f_<id>` + 1, at the start of the sink. Once per
+## attempt: a revived attempt that fails again adds nothing (m4 6.5).
 func _fail(kind: Outcome) -> void:
 	outcome = kind
-	if is_daily():
+	if is_daily() or fail_counted:
 		# No penalty in a daily (12.1): nothing is written.
 		return
+	fail_counted = true
 	store.level_fails[level_id] = mini(store.fails_in_a_row(level_id) + 1, ProgressStore.COUNT_MAX)
 	store.save()
+
+
+## A granted Revive after "Pile too high" (m4 6.5): the attempt goes on with
+## its goal progress, score, drops and seed stream as they were; the end
+## window, if it was running, starts again at its full length. Decision D10:
+## a revived attempt earns neither ★ No power-ups nor ★ Calm water. Nothing is
+## written (no coins for a revive). False unless the attempt failed by the pile.
+func revive() -> bool:
+	if outcome != Outcome.FAILED_PILE:
+		return false
+	outcome = Outcome.PLAYING
+	revives += 1
+	power_up_used = true
+	warning_started = true
+	if end_window_left >= 0.0:
+		end_window_left = balance.get_float("level_end_window_s")
+	return true
+
+
+## A granted +5 drops after "Out of drops" (m4 6.6): the budget grows by
+## `amount` for this attempt and the end window waits for the new last drop.
+## It counts as help for ★ No power-ups only. False unless the attempt failed
+## out of drops (a Survive level never does).
+func add_extra_drops(amount: int) -> bool:
+	if outcome != Outcome.FAILED_OUT_OF_DROPS or amount <= 0:
+		return false
+	outcome = Outcome.PLAYING
+	extra_drops_taken += 1
+	drops_max += amount
+	end_window_left = -1.0
+	power_up_used = true
+	return true
 
 
 ## The daily clear (12.1): `daily_clear_coins` and `[daily] last_cleared` the

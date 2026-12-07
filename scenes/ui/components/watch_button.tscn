@@ -1,0 +1,60 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/watch_button.gd" id="1_watch"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/m4/watch_button_plate.png" id="2_plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/m4/ad_watch.png" id="3_ad"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/m4/revive.png" id="4_revive"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_plate"]
+texture = ExtResource("2_plate")
+texture_margin_left = 56.0
+texture_margin_top = 40.0
+texture_margin_right = 56.0
+texture_margin_bottom = 40.0
+content_margin_left = 40.0
+content_margin_top = 8.0
+content_margin_right = 120.0
+content_margin_bottom = 8.0
+
+[node name="WatchButton" type="Button"]
+visible = false
+custom_minimum_size = Vector2(0, 136)
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_colors/font_hover_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_colors/font_pressed_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_colors/font_focus_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_colors/font_disabled_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_colors/icon_normal_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_colors/icon_disabled_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_constants/h_separation = 20
+theme_override_constants/icon_max_width = 80
+theme_override_font_sizes/font_size = 56
+theme_override_styles/normal = SubResource("StyleBoxTexture_plate")
+theme_override_styles/hover = SubResource("StyleBoxTexture_plate")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_plate")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_plate")
+theme_override_styles/focus = SubResource("StyleBoxTexture_plate")
+text = "Watch: Revive"
+icon = ExtResource("3_ad")
+alignment = 1
+script = ExtResource("1_watch")
+
+[node name="RewardIcon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -112.0
+offset_top = -44.0
+offset_right = -24.0
+offset_bottom = 44.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_revive")
+expand_mode = 1
+stretch_mode = 5

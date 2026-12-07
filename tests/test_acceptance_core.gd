@@ -619,7 +619,7 @@ func test_drop_timer_warning_colour_is_not_the_limit_line_red() -> bool:
 func test_playtest_log_has_the_auto_drops_column_after_drops_and_an_auto_drop_is_a_drop() -> bool:
 	# Items 31 and 41, section 8 (revision 6): 12 columns, `auto_drops` right
 	# after `drops` (where `drop_timer_swaps` was), an auto-drop counts in both.
-	assert_eq(PlaytestLog.COLUMNS.size(), 33, "the log has 33 columns (m3-design.md 11.1 layout)")
+	assert_eq(PlaytestLog.COLUMNS.size(), 38, "the log has 38 columns (m4-design.md 10 layout)")
 	var drops_at: int = PlaytestLog.COLUMNS.find("drops")
 	assert_true(drops_at >= 0, "there is a drops column")
 	assert_eq(PlaytestLog.COLUMNS.find("auto_drops"), drops_at + 1, "auto_drops is right after drops")

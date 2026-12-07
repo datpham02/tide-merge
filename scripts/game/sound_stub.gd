@@ -41,6 +41,12 @@ const CUE_LEVEL_CLEAR: String = AudioDirector.CUE_LEVEL_CLEAR
 const STAR_PITCHES: Array[float] = [1.0, 1.25, 1.5]
 const TIER_CLEAR_PITCH: float = 1.15
 const TIER_BOOK_DELAY_S: float = 0.25
+## M4 (docs/audio/m4-audio-spec.md 3): the first pop of a granted revive plays
+## `revive` (with `drop_swap` once); a decor item placed in the aquarium plays
+## `decor_place` (1.0, or DECOR_DROP_PITCH at the end of a drag).
+const CUE_REVIVE: String = AudioDirector.CUE_REVIVE
+const CUE_DECOR_PLACE: String = AudioDirector.CUE_DECOR_PLACE
+const DECOR_DROP_PITCH: float = 0.9
 
 ## Merge pitch (spec section 4): semitones from the reference note of the
 ## `merge` file for the size created, index = size - 1. One step of the C

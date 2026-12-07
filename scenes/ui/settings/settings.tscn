@@ -180,6 +180,40 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Reset"
 
+[node name="PrivacyCard" type="PanelContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SoftCard"
+
+[node name="Margin" type="MarginContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/PrivacyCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="Box" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/PrivacyCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PrivacyHeader" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/PrivacyCard/Margin/Box" instance=ExtResource("8_header")]
+layout_mode = 2
+text = "Privacy"
+icon = ExtResource("17_code")
+
+[node name="PrivacyPolicyButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/PrivacyCard/Margin/Box" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Privacy policy"
+
+[node name="PrivacyOptionsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/PrivacyCard/Margin/Box" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Privacy options"
+
 [node name="DevCard" type="PanelContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = &"DevCard"
@@ -333,6 +367,26 @@ custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Clear"
+
+[node name="AdModeHeading" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CaptionLabel"
+text = "Test ad mode: On = available, Off = unavailable, Early = closed early, Error."
+autowrap_mode = 3
+
+[node name="AdModeControl" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("7_segmented")]
+unique_name_in_owner = true
+layout_mode = 2
+option_ids = PackedStringArray("available", "unavailable", "closed_early", "error")
+option_labels = PackedStringArray("On", "Off", "Early", "Error")
+
+[node name="ResetAdCountersButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Reset ad counters"
 
 [node name="StatusLabel" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 unique_name_in_owner = true

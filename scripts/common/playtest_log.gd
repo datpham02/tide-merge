@@ -22,6 +22,11 @@ extends RefCounted
 ## `clear` and `out_of_drops` for levels; `variant` is the effective variant;
 ## `coins_earned` is the 2.6 sum of a level attempt.
 ##
+## M4 (m4-design.md 10, SOU-180): the five M4_COLUMNS come after the 33. A game
+## or attempt still gets exactly one line, never rewritten; with a Revive or
+## +5 drops row on its end screen the game writes it when the player leaves
+## that screen, or at the final end of a revived game (the log rule of 6.4).
+##
 ## Test isolation (SOU-144): under the headless test runner the player's real
 ## file is never written or read. A log whose path is DEFAULT_PATH then uses
 ## TEST_RUN_PATH instead (`resolved_path()`), so a test that forgets to give
@@ -54,6 +59,8 @@ const COLUMNS: PackedStringArray = [
 	# M3 (m3-design.md 11.1), after the 22: the same names as M3_COLUMNS.
 	"mode", "level_id", "attempt_no", "stars", "drops_left", "warnings",
 	"gusts", "shark_visits", "shark_bites", "shark_denied", "rules",
+	# M4 (m4-design.md 10), after the 33: the same names as M4_COLUMNS.
+	"revives", "extra_drops", "ad_offers", "ad_taps", "ad_rewards",
 ]
 ## The M2 columns (section 12) in file order, each an integer of the game:
 ## `coins_earned` is the 2.1 value paid for it (0 when nothing was paid: the
@@ -75,6 +82,14 @@ const M2_COLUMNS: PackedStringArray = [
 const M3_COLUMNS: PackedStringArray = [
 	"mode", "level_id", "attempt_no", "stars", "drops_left", "warnings",
 	"gusts", "shark_visits", "shark_bites", "shark_denied", "rules",
+]
+## The M4 columns (m4-design.md 10) in file order, integers of the game or
+## attempt: `revives` (0 or 1), `extra_drops` (0 or 1, level lines only; empty
+## on an endless line), `ad_offers` (Watch buttons drawn on its end screens),
+## `ad_taps` (taps on them that started an ad), `ad_rewards` (rewards granted).
+## A column with no value is written empty.
+const M4_COLUMNS: PackedStringArray = [
+	"revives", "extra_drops", "ad_offers", "ad_taps", "ad_rewards",
 ]
 
 ## Writes the test runner redirected away from a player file (for the proof test).
@@ -126,6 +141,8 @@ func append_game(
 		fields.append(str(int(values.get(column, 0))))
 	for column: String in M3_COLUMNS:
 		fields.append(str(values[column]) if values.has(column) else "")
+	for column: String in M4_COLUMNS:
+		fields.append(str(int(values[column])) if values.has(column) else "")
 	return append_fields(fields)
 
 

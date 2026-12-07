@@ -20,6 +20,13 @@ extends UiScreen
 ## endless game is then always None). Two more developer buttons in debug
 ## builds: "Unlock all levels" and "Clear level progress" (with its own
 ## confirm); both save the progress at once.
+##
+## M4 (m4-design.md 6.9, 6.11, 8.1, AC-44; SOU-180): a Privacy card with
+## "Privacy policy" (only while `data/ad_config.json` has a URL; opens the system
+## browser) and "Privacy options" (only while the consent SDK asks for it;
+## reopens the consent form); the card is hidden when both are. Two developer
+## controls, debug builds with the debug ad stub only: the test "Ad mode" and
+## "Reset ad counters" (`[ads]`, saved at once).
 
 signal back_pressed
 signal reset_best_requested
@@ -62,13 +69,28 @@ var debug_build: bool = OS.is_debug_build()
 @onready var _level_confirm_box: Control = %LevelConfirmBox
 @onready var _level_cancel: Button = %LevelCancelButton
 @onready var _level_confirm: Button = %LevelConfirmButton
+@onready var _privacy_card: Control = %PrivacyCard
+@onready var _privacy_policy: Button = %PrivacyPolicyButton
+@onready var _privacy_options: Button = %PrivacyOptionsButton
+@onready var _ad_mode_heading: Control = %AdModeHeading
+@onready var _ad_mode: SegmentedControl = %AdModeControl
+@onready var _reset_ads_button: Button = %ResetAdCountersButton
 
 var _store: SettingsStore
 var _loading: bool = false
 var _economy: Economy = null
+## Null: `AdService.shared()` (tests give their own).
+var ad_service_override: AdService = null
+## The privacy policy page; tests set it before `open()` ("" hides the button).
+var privacy_url: String = AdService.privacy_policy_url()
 
 
 func _ready() -> void:
+	_privacy_policy.pressed.connect(_on_privacy_policy_pressed)
+	_privacy_options.pressed.connect(_on_privacy_options_pressed)
+	_ad_mode.selection_changed.connect(_on_ad_mode_changed)
+	_reset_ads_button.pressed.connect(_on_reset_ads_pressed)
+	_refresh_ad_rows()
 	_variant_control.selection_changed.connect(func(id: String) -> void: _change(func() -> void: _store.set_variant(id)))
 	# The variant selector is a developer control (6.3): a release build hides it.
 	_variant_heading.visible = debug_build
@@ -114,6 +136,7 @@ func refresh() -> void:
 	_haptics.set_value(_store.haptics)
 	_debug_toggle.set_value(_store.debug_physics)
 	_variant_control.select(_store.variant)
+	_refresh_ad_rows()
 	_loading = false
 
 
@@ -297,6 +320,91 @@ func _on_clear_levels_confirmed() -> void:
 	store.save()
 	levels_changed.emit()
 	_set_status("Level progress cleared.")
+
+
+# --- Privacy and the test ads (m4 6.8, 6.9, 8.1) -------------------------------
+
+func ad_service() -> AdService:
+	return ad_service_override if ad_service_override != null else AdService.shared()
+
+
+## The debug stub behind the test ads, or null (a release build, or no stub).
+func _stub() -> AdServiceDebugStub:
+	return ad_service() as AdServiceDebugStub if debug_build else null
+
+
+## Privacy policy: only with a URL; Privacy options: only when the consent SDK
+## asks for it; the card only with one of them. The ad mode and the counter
+## reset: debug builds with the debug stub only.
+func _refresh_ad_rows() -> void:
+	if _privacy_card == null:
+		return
+	_privacy_policy.visible = not privacy_url.is_empty()
+	_privacy_options.visible = ad_service().privacy_options_required()
+	_privacy_card.visible = _privacy_policy.visible or _privacy_options.visible
+	var stub: AdServiceDebugStub = _stub()
+	_ad_mode_heading.visible = stub != null
+	_ad_mode.visible = stub != null
+	_reset_ads_button.visible = debug_build
+	if stub != null:
+		var was_loading: bool = _loading
+		_loading = true
+		_ad_mode.select(stub.mode_id())
+		_loading = was_loading
+
+
+func privacy_policy_button() -> Button:
+	return _privacy_policy
+
+
+func privacy_options_button() -> Button:
+	return _privacy_options
+
+
+func privacy_card_visible() -> bool:
+	return _privacy_card.visible
+
+
+func ad_mode_control() -> SegmentedControl:
+	return _ad_mode
+
+
+func reset_ad_counters_button() -> Button:
+	return _reset_ads_button
+
+
+func dev_ads_visible() -> bool:
+	return _ad_mode.visible
+
+
+func _on_privacy_policy_pressed() -> void:
+	if not privacy_url.is_empty():
+		OS.shell_open(privacy_url)
+
+
+func _on_privacy_options_pressed() -> void:
+	ad_service().show_privacy_options()
+
+
+func _on_ad_mode_changed(id: String) -> void:
+	if _loading:
+		return
+	var stub: AdServiceDebugStub = _stub()
+	if stub == null:
+		return
+	stub.set_mode_id(id)
+	_set_status("Ad mode: %s." % AdServiceDebugStub.MODE_LABELS[AdServiceDebugStub.MODE_IDS.find(id)])
+
+
+## "Reset ad counters" (8.1): the `[ads]` day counters, saved at once.
+func _on_reset_ads_pressed() -> void:
+	if not debug_build:
+		return
+	var store: ProgressStore = economy().store
+	store.reset_ad_counters()
+	store.save()
+	progress_changed.emit()
+	_set_status("Ad counters reset.")
 
 
 ## The status line takes no room until it has text.
