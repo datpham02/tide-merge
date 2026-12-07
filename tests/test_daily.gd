@@ -449,8 +449,10 @@ func test_dot_follows_the_date() -> bool:
 
 
 ## The Today card and the dot are on screen and inside their limits at 1080 x
-## 1920, 2400 and 2640: the card 952 wide at the top of the list, its Play
-## inside it; the dot inside the Levels button. Hidden while closed.
+## 1920, 2400 and 2640: the card 952 wide, pinned under the header (it stays put
+## while the tier list scrolls, and the list starts under it), its Play inside it;
+## the dot inside the Levels button. Hidden while closed, the list then starting
+## under the header.
 func test_card_and_dot_layout_on_phone_sizes() -> bool:
 	Daily.date_override = DAY
 	var original: Vector2i = tree().root.size
@@ -469,21 +471,36 @@ func test_card_and_dot_layout_on_phone_sizes() -> bool:
 		assert_true(levels.encloses(dot.get_global_rect()), "%s: the dot %s is on the Levels button %s" % [tag, dot.get_global_rect(), levels])
 		assert_true(screen.encloses(levels), "%s: the Levels button is on screen" % tag)
 		ui.menu_screen.levels_button().pressed.emit()
-		await _frames(4)
-		ui.level_map_screen.scroll().scroll_vertical = 0
-		await _frames(3)
-		var card: TodayCard = ui.level_map_screen.today_card()
+		# Past the open animation and the scroll settle: the list as the player first sees it.
+		var map_screen: LevelMapScreen = ui.level_map_screen
+		var safe: Control = map_screen.get_node("%Safe") as Control
+		await _wait_until(func() -> bool: return safe.scale.is_equal_approx(Vector2.ONE))
+		await _frames(8)
+		var card: TodayCard = map_screen.today_card()
 		assert_true(card != null and card.is_visible_in_tree(), "%s: the Today card shows" % tag)
 		if card == null:
 			break
 		var rect: Rect2 = card.get_global_rect()
-		var list: Rect2 = ui.level_map_screen.scroll().get_global_rect()
-		# Its own size: the map may still be scaling in from its open animation.
+		var scroller: ScrollContainer = map_screen.scroll()
+		var list: Rect2 = scroller.get_global_rect()
+		var head: Rect2 = map_screen.header().get_global_rect()
+		# Pinned (Board 2026-12-07): outside the scrolling list, under the header, and the
+		# list starts under it.
+		assert_true(not scroller.is_ancestor_of(card), "%s: the card is not in the scrolling list" % tag)
+		assert_true(rect.position.y >= head.end.y and rect.position.y - head.end.y <= float(UiTokens.SPACE_3) + 1.0, "%s: the card %s is right under the header %s" % [tag, rect, head])
+		assert_true(list.position.y >= rect.end.y and list.position.y - rect.end.y <= float(UiTokens.SPACE_3) + 1.0, "%s: the list %s starts right under the card %s" % [tag, list, rect])
+		# Scrolled to the bottom (tier 1) and to the top: the card stays where it is.
+		var bar: VScrollBar = scroller.get_v_scroll_bar()
+		assert_true(bar.max_value - bar.page > 1.0, "%s: the tier list does scroll" % tag)
+		for target: int in [int(bar.max_value), 0]:
+			scroller.scroll_vertical = target
+			await _frames(2)
+			assert_true(card.get_global_rect().is_equal_approx(rect), "%s: scrolled to %d, the card stays at %s" % [tag, scroller.scroll_vertical, card.get_global_rect()])
+			assert_true(card.is_visible_in_tree(), "%s: scrolled to %d, the card still shows" % [tag, scroller.scroll_vertical])
 		var tiers: Array[TierPanel] = ui.level_map_screen.panels()
 		assert_true(is_equal_approx(card.size.x, float(UiTokens.LEVEL_PANEL_WIDTH)), "%s: 952 wide (%s)" % [tag, card.size.x])
 		assert_true(is_equal_approx(card.size.x, tiers[0].size.x), "%s: as wide as a tier panel" % tag)
 		assert_true(card.size.y >= float(TodayCard.HEIGHT) and card.size.y <= float(TodayCard.HEIGHT) + 30.0, "%s: about 150 tall (%s)" % [tag, card.size.y])
-		assert_true(list.encloses(rect), "%s: the card %s is in the list %s, at its top" % [tag, rect, list])
 		assert_true(screen.encloses(rect), "%s: on screen" % tag)
 		var play: Rect2 = card.play_button().get_global_rect()
 		assert_true(rect.encloses(play) and card.play_button().size.y >= 96.0, "%s: Play %s is inside the card, a thumb target" % [tag, play])
@@ -499,8 +516,13 @@ func test_card_and_dot_layout_on_phone_sizes() -> bool:
 	tree().root.add_child(map)
 	map.setup(closed, LevelBook.load_default())
 	map.open()
+	var map_safe: Control = map.get_node("%Safe") as Control
+	await _wait_until(func() -> bool: return map_safe.scale.is_equal_approx(Vector2.ONE))
 	await _frames(2)
 	assert_true(map.today_card() == null, "no Today card before 3-2 is cleared")
+	var header_end: float = map.header().get_global_rect().end.y
+	var list_top: float = map.scroll().get_global_rect().position.y
+	assert_true(list_top >= header_end and list_top - header_end <= float(UiTokens.SPACE_3) + 1.0, "no card: the list %s starts right under the header %s" % [list_top, header_end])
 	tree().root.remove_child(map)
 	map.free()
 	_reset_daily()

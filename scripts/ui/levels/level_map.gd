@@ -13,9 +13,10 @@ extends UiScreen
 ## On opening the list scrolls so that the first uncleared level is centred in the
 ## lower half (`LEVEL_SCROLL_FOCUS` of the list height).
 ##
-## Once the daily challenge is open (12.1, `Daily`), the **Today** card sits at the
-## top of the list (it scrolls away with it): the day's level and Play, or "Cleared
-## today" with the reward. Its Play emits `daily_play_pressed(id)`; the flow owner
+## Once the daily challenge is open (12.1, `Daily`), the **Today** card is pinned under
+## the header (Board 2026-12-07): it stays fixed at the top of the screen while the tier
+## list scrolls below it, and the list starts under it (under the header while the card
+## is not shown). It holds the day's level and Play, or "Cleared today" with the reward. Its Play emits `daily_play_pressed(id)`; the flow owner
 ## starts the daily.
 
 signal level_chosen(level_id: String)
@@ -30,6 +31,8 @@ const SCROLL_SETTLE_FRAMES: int = 6
 var _store: ProgressStore = null
 var _book: LevelBook = null
 
+var _layout: VBoxContainer = null
+var _header: HBoxContainer = null
 var _title: Label = null
 var _star_label: Label = null
 var _scroll: ScrollContainer = null
@@ -69,8 +72,10 @@ func open() -> void:
 
 func _build() -> void:
 	var layout: VBoxContainer = %Layout as VBoxContainer
+	_layout = layout
 	layout.add_theme_constant_override("separation", UiTokens.SPACE_3)
 	var header: HBoxContainer = HBoxContainer.new()
+	_header = header
 	header.name = "Header"
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_theme_constant_override("separation", UiTokens.SPACE_3)
@@ -161,11 +166,11 @@ func refresh() -> void:
 	_queue_scroll()
 
 
-## The Today card (7.2, 12.1): shown first in the list while the daily is open, for
-## the level of today's date; gone while it is closed.
+## The Today card (7.2, 12.1): pinned between the header and the list while the daily
+## is open, for the level of today's date; gone while it is closed.
 func _refresh_today() -> void:
 	if _today != null:
-		_content.remove_child(_today)
+		_layout.remove_child(_today)
 		_today.queue_free()
 		_today = null
 	var date: String = Daily.today()
@@ -174,8 +179,9 @@ func _refresh_today() -> void:
 		return
 	_today = TodayCard.new()
 	_today.play_pressed.connect(func(level_id: String) -> void: daily_play_pressed.emit(level_id))
-	_content.add_child(_today)
-	_content.move_child(_today, 0)
+	_today.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_layout.add_child(_today)
+	_layout.move_child(_today, _header.get_index() + 1)
 	var balance: Balance = Balance.load_default()
 	_today.show_daily(id, _book.level(id), Daily.is_cleared_on(_store, date), balance.get_int("daily_clear_coins"), balance)
 
@@ -250,6 +256,10 @@ func scroll_to_current() -> void:
 
 func scroll() -> ScrollContainer:
 	return _scroll
+
+
+func header() -> Control:
+	return _header
 
 
 func back_button() -> Button:
