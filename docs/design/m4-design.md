@@ -8,7 +8,7 @@ Status: draft for `director` review, then Board approval. Task SOU-173 (2026-12-
 - `docs/design/m1-design.md` section 9, "Rewarded-ad placement map": replaced by section 6 here. Revive is kept; Extra moves / Skip tokens, the Free power-up and Double coins are **cut** (6.2); the Daily chest is kept with new numbers (6.7); a new placement, **+5 drops**, is added (6.6). The global cap `ads_per_day_max` = 10 and the "no button when no ad" rule are kept.
 - `docs/design/m2-design.md`: section 1 ("Not in: ads of any kind") and AC-51 ("no ad button ... anywhere in the build") are replaced by the ad rules here; the main menu row (8.1, AC-48) goes from three buttons to four (3.2); Game Over (8.6) gets its Revive row as 6.4 says.
 - `docs/design/m3-design.md` 12.2 (My Aquarium), 12.3 (Leaderboard) and 12.4 (ad hooks): replaced by sections 2, 5 and 6. The reserved `[aquarium]` section and the ids `trophy_1` to `trophy_6` are used as 2.5 says. The level fail overlay (7.6) gets the two ad rows of 6.5 and 6.6.
-- `docs/vision.md`: the roadmap gets an M4 row (wording task M4-03). The pillars do not change (section 1).
+- `docs/vision.md`: the roadmap gets an M4 row (wording task M4-03). **The pillars do not change, but one line outside them does, if D13 is approved:** Target player says "Age range: all ages" and D13 declares 13 and older (6.9, with the store-review risk named there). M4-03 edits that line only on that approval.
 - `AGENTS.md` product rule 2 says the ad interface is "added in M2, with AdMob". It was not built in M2. It is built in M4 (tasks M4-B1 and M4-B2). The wording of that line is a Board edit (decision D20); this Task does not touch the file.
 
 **Rules for this round (Board decisions already taken, kept).**
@@ -20,7 +20,7 @@ Status: draft for `director` review, then Board approval. Task SOU-173 (2026-12-
 - **Leaderboard only**: no chat, no friends list, no multiplayer.
 - **`AGENTS.md` product rule 3:** no ad SDK, plugin or Android export change is added without a Task that names it and **Board approval**. Section 14 names them; section 15 lists the approvals.
 
-**Pillar check.**
+**Pillar check.** The four pillars are unchanged. One line of `docs/vision.md` outside the pillars, the Target player age range, would change if decision D13 (13 and older) is approved (see the overrides above and 6.9).
 1. *One thumb, instantly readable.* The aquarium is one screen with a card strip at the thumb and a tank you tap or drag in. Ad buttons say "Watch" and the reward. Pillar 1 holds.
 2. *Merges feel like a splash.* Not touched in play. Placing a decor item and a revive have their own pop and sound (4.1, 6.4).
 3. *The water moves, the player answers.* Not touched. The aquarium has no effect on any game rule (AC-20).
@@ -110,7 +110,7 @@ That is **15 decor items** and **3 paid backdrops** (18 purchasable). The maxima
 | `trophy_5` | Tier 5, Kelp Reef | Kelp crown |
 | `trophy_6` | Tier 6, The Deep | Deep lantern (the largest) |
 
-**What the catalogue costs.** Decor with its maxima: Pebbles 75, Seagrass 90, Starfish 105, Kelp 120, Spiral shell 120, Bubble stream 150, Fan coral 60, Brain coral 80, Mossy rock 90, Anchor 120, Glow jelly 120, Giant clam 150, Treasure chest 220, Sea arch 300, Coral castle 450 = **2,250**. Backdrops 150 + 150 + 250 = **550**. Whole catalogue **2,800 coins**. Section 7 checks it against the coin income. Data check (AC-21): the sum of price × max over the file equals this number, so a price change is seen in the test, not hidden.
+**What the catalogue costs.** Decor with its maxima: Pebbles 75, Seagrass 90, Starfish 105, Kelp 120, Spiral shell 120, Bubble stream 150, Fan coral 60, Brain coral 80, Mossy rock 90, Anchor 120, Glow jelly 120, Giant clam 150, Treasure chest 220, Sea arch 300, Coral castle 450 = **2,250**. Backdrops 150 + 150 + 250 = **550**. Whole catalogue **2,800 coins**. Section 7 checks it against the coin income. Data check (AC-7): the sum of price × max over the file equals this number, so a price change is seen in the test, not hidden.
 
 ### 2.5 Trophies
 
@@ -173,7 +173,7 @@ All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designe
 4. **Card strip** (about y 1430 to 1710): one row of cards, each about 232 × 280 px with 24 px gaps, scrolling sideways by a swipe (the swipe is the only scroll; there is no arrow). A card shows the item picture, its name (one line), and **the price or a state**: the coin icon and price; "owned n / max" as a small count (`2/3`); a check when `max` is reached; the item's "in tank" dot when one is placed. A **locked trophy** card shows the silhouette, a lock and the tier name ("Tier 3"), so the player sees what earns it. Cards sit in the lower half, in thumb reach.
 5. **Bottom bar** (about y 1730 to 1866, 136 px tall): normally **Back** (secondary, wide). When an item is selected the bar shows **Put away** (secondary, left) and **Done** (primary, right) instead; Android Back and Done both deselect first.
 
-The tank may overlap nothing of the strip. When a floor item sits at the tank's bottom edge, its lowest part is the sand band, so it never hides a card. Every control that the player uses repeatedly (cards, tabs, Done, Put away, Back) is in the lower 30% of the screen; the tank is where a tap or a drag lands.
+The tank may overlap nothing of the strip. When a floor item sits at the tank's bottom edge, its lowest part is the sand band, so it never hides a card. The cards, Done, Put away and Back are in the lower 30% of the screen (y 1344 and below at 1920); the tabs sit just above that line (about 69% to 74% of the height, still in the lower third); the tank is where a tap or a drag lands.
 
 ### 4.2 Selection
 
@@ -234,7 +234,7 @@ A submission only happens when the player has opted in (5.3) and the value is **
 - **Reset best score** lowers the local best and **never lowers the board**: later scores are submitted only when above `submitted_best`.
 - A submission is asynchronous and never blocks a screen. A second submission within `lb_submit_cooldown_s` = 5 of the last one waits for the cooldown (a Game Over followed at once by a level win does not hammer the service).
 - **Failed, offline or signed out.** Nothing is queued in a list: the unsubmitted state is simply "local value above `submitted_*`". It is retried when the app starts (after sign-in is ready), when the menu opens, and at the next score event. No timer, no retry loop, no error message. On a success the callback writes `submitted_*` (one save).
-- **Debug builds never submit** (the stub of 5.6), so test scores can never reach the real board. This is an acceptance item (AC-69).
+- **Debug builds never submit** (the stub of 5.6), so test scores can never reach the real board. This is an acceptance item (AC-55).
 
 ### 5.3 Sign-in: optional, never blocking, and only on a tap
 
@@ -247,7 +247,7 @@ A submission only happens when the player has opted in (5.3) and the value is **
 
 ### 5.4 What the player sees
 
-- **The leaderboard button** on the main menu: a round **136 px** button with a cup icon, **to the right of the best score**, vertically centred on it, at the content margin (x 884 to 1020 at 1080 wide). The best score stays centred under the logo and the widest full number (9 digits, `UiFormat.score`) must not meet the button: `ui-designer` checks it (AC-63). It is hidden when the build has no Play Games (desktop, debug builds with the stub show it, see 5.6) or the switch is off. It enters with the best score (one element), so the entry step count and the locks do not change.
+- **The leaderboard button** on the main menu: a round **136 px** button with a cup icon, **to the right of the best score**, vertically centred on it, at the content margin (x 884 to 1020 at 1080 wide). The best score stays centred under the logo and the widest full number (9 digits, `UiFormat.score`) must not meet the button: `ui-designer` checks it (AC-48). It is shown only when `LeaderboardService.is_available()` is true (5.6): a release Android build with the Play Games plugin, or a **debug** build with the stub. It is hidden in every other build (a desktop release build has `LeaderboardServiceNone`) and when the switch is off. It enters with the best score (one element), so the entry step count and the locks do not change.
 - **Tap, signed in:** the **system leaderboard window** of Google Play Games opens (it lists both boards). Our game draws no ranking screen, so no art and no layout for one. The window is the platform's: its Back returns to the menu.
 - **Tap, not signed in (or never opted in):** the sign-in of 5.3. On success the system window opens.
 - **Tap, offline:** the message toast "No connection" and nothing else. (Sign-in and the window need the network.)
@@ -274,7 +274,11 @@ func submit(board: String, value: int) -> void     # board is "best" or "stars"
 func show_leaderboards() -> void       # opens the system window
 ```
 
-- Two implementations: **`LeaderboardServiceStub`** (desktop and **debug** builds: `is_available()` true so the button can be tested; it never touches a network; the developer section can set it to Signed in, Signed out, Offline or Error; it records submissions in memory for tests) and **`LeaderboardServicePlayGames`** (release Android builds with the plugin; added by M4-C3 after Board approval). A release build never uses the stub's "signed in" fake.
+- Three implementations, chosen by a factory exactly as `AdService` is (6.1):
+  - **`LeaderboardServiceStub`**: **debug builds only** (desktop, and Android without the plugin). `is_available()` is true so the button can be tested; it never touches a network; the developer section can set it to Signed in, Signed out, Offline or Error; it records submissions in memory for tests.
+  - **`LeaderboardServicePlayGames`**: release Android builds with the plugin (added by M4-C3 after Board approval).
+  - **`LeaderboardServiceNone`**: every other build, that is, **any non-debug build without the plugin** (a desktop release build, an Android release build whose plugin is missing). `is_available()` is always false, every other call does nothing, no signal is ever emitted.
+  A release build never contains or uses the stub's "signed in" fake (the same rule as AC-26 for ads).
 - The board ids and the app id are in `data/play_games_config.json` (public identifiers, not secrets; values come from the Board's Play Console step P5, section 15).
 - A listener (`scripts/common/leaderboard_sync.gd`) subscribes to `GameEvents` (best score saved, level won) so **no change to `game.gd` is needed**.
 
@@ -306,7 +310,7 @@ func show_leaderboards() -> void       # opens the system window
 **Cut, with reasons (decision D8).**
 - **Extra moves / Skip tokens.** A Skip swaps the waiting piece for the next one. M2 (3.1) cut it as a free re-roll the Board had refused in M1 (open question 20: waiting must never make the game easier), and it works against the drop budget of M3. In levels, the +5 drops is the honest "extra moves".
 - **Free power-up.** A second way to get power-ups for no coins weakens the Shop (M2 section 2.6 prices them against income) and doubles the ad entry points. The chest and the revive cover the player who wants help.
-- **Double coins.** It multiplies the main coin source: a typical game pays 38, so doubling it five times a day adds 190 coins, which is more than the 116 coins a casual player earns in a whole day of play (7.3). It makes ads the best coin source, which is "ads as a coin farm", and it is the one placement that sits at the end of every game, against the vision's "no ad at game over". If the Board wants it back, the alternative is in 7.4 (a daily cap of bonus coins).
+- **Double coins.** It multiplies the main coin source: a typical game pays 38, so doubling it five times a day adds 190 coins, which is more than the 116 coins a casual player earns in a whole day of play (7.3). It makes ads the best coin source, which is "ads as a coin farm". If the Board wants it back, the alternative is in 7.4 (a daily cap of bonus coins).
 
 ### 6.3 The look of an ad button, and keeping a stray tap away
 
@@ -329,9 +333,9 @@ func show_leaderboards() -> void       # opens the system window
 6. **A killed app during the ad** loses the game as any killed game (M1: no saved game) and uses no cap.
 
 **Coins, score and the best score after a revive (so nothing is paid twice).**
-- At the first Game Over the coins of the game were added (M2 2.3), the best score saved, and the game logged. If the game is revived, the game **continues as one game**: its final Game Over pays the formula of M2 2.1 on the **final** score and the final largest creature **minus the coins already paid for this game**, never below 0. The Game Over screen then counts up **that difference** ("+8"), which is what the balance really rose by, with the new total under it. The first Game Over's count-up is not shown again.
+- At the first Game Over the coins of the game were added (M2 2.3) and the best score saved. **The game is not logged yet when a Revive row is drawn** (the log rule below). If the game is revived, the game **continues as one game**: its final Game Over pays the formula of M2 2.1 on the **final** score and the final largest creature **minus the coins already paid for this game**, never below 0. The Game Over screen then counts up **that difference** ("+8"), which is what the balance really rose by, with the new total under it. The first Game Over's count-up is not shown again.
 - The best score is the larger of the two moments, as always. The leaderboard submission is made at the **final** end (5.2).
-- The playtest log has one line for the game with `revives` = 1 (10).
+- **The log rule (one rule, used in 5.2, 6.5, 6.6, 10, AC-35 and AC-60).** A game or attempt gets **exactly one** playtest log line, written once and never rewritten. If **no** Revive row (or, in a level, no Revive or +5 drops row) is drawn on the end screen, the line is written at that end, as before. If such a row **is** drawn, the line is written **when the player leaves the end screen** (Play again, Home, Back, Try again, Map). If the player instead takes the reward and play resumes, nothing is written at that moment: the same rule applies again at the game's **final** end, and that one line has `revives` = 1 (and `extra_drops` = 1 for a +5 drops). A game with a Revive row where the player does nothing and the app is killed has **no line** (accepted: the log is a test aid, and the best score and coins are saved at the first Game Over as always). Going to the background does **not** write the line (the player may come back and tap the row); only the leaderboard submission of 5.2 is made on going to the background, because it only ever rises.
 
 **Limits (the numbers).** `revive_per_game` = 1, `revive_per_day` = 5 (endless and levels together), `revive_extra_pieces` = 5, `revive_unsink_s` = 0.4, `revive_pop_stagger_s` = 0.05, `revive_resume_delay_s` = 0.8, `haptic_revive_ms` = 60.
 
@@ -345,6 +349,7 @@ func show_leaderboards() -> void       # opens the system window
 - **Stars (decision D10).** A revived attempt cannot earn **★ No power-ups** (a revive is help, like the free assist Pop of M3 2.5, which already counts). **★ Calm water** is not earned either (the warning started before the fail). The ★ Clear is earned if the level is won. Neither star condition's text on the start card changes; the overlay shows the unearned slots as it already does.
 - **The fail counter** (`f_<id>`, M3 9.2, for the assist) goes up **once per attempt**, at the first fail as M3 says. A revived attempt that fails again adds nothing. A revived attempt that wins clears it (M3 rule).
 - If the Revive ad is closed early or fails: the fail overlay is unchanged.
+- **Log.** The attempt is logged by the one rule of 6.4: when the fail overlay draws a Revive or +5 drops row, its line is written when the player leaves the overlay (Try again, Map), or at the final end of the revived attempt.
 
 ### 6.6 +5 drops on "Out of drops"
 
@@ -397,6 +402,8 @@ func show_privacy_options() -> void
 - **Consent flow.** At every app start, before the first ad request, the adapter asks the UMP SDK for the consent information. **If and only if UMP says a form is required** (players in the EEA, the UK and other regions where the law requires it, and US states with their own rules, as configured by the Board in AdMob), the UMP form is shown **once, before the menu appears**, and its result is stored by the SDK. Elsewhere nothing is shown. No ad is requested until consent for ads can be obtained (`canRequestAds`). A player who refuses still plays the whole game; the ad buttons are simply not drawn (6.10). This is the one place the game shows a dialog that is not a response to a tap, and the law, not the design, requires it (decision D12). The alternative, showing the form only when the player first taps a Watch button, is impossible because no ad could then be loaded in advance and so no button would ever be drawn for those players.
 - **Privacy options.** When UMP reports that a privacy options entry is required, Settings shows a **Privacy options** button that reopens the form (so the player can change the choice). Otherwise the button is not drawn.
 - **Child-directed and age settings (decision D13).** Recommended: the Play Console target audience is **13 and older (teens and adults)**, not children. Then: `tag_for_child_directed_treatment` = unspecified/false; `tag_for_under_age_of_consent` = false; **`max_ad_content_rating` = G** (the strictest rating that still fills, the right setting for a game with cute sea creatures); no personalised-ads override beyond what UMP and the player choose. The game must also send no personal data of its own (it has none: no account, no analytics SDK).
+  **This changes the vision.** `docs/vision.md` (Target player) says "Age range: all ages". A 13+ declaration is narrower than that line, so D13 is also a decision to edit it (task M4-03 changes that line to "13 and older; the content is cute sea creatures with no violence, text or chat", only if D13 is approved). If the Board does not approve D13, the line stays and the release becomes the child-directed one below.
+  **The risk that stays.** Declaring 13+ does not by itself settle how Google Play judges the app. Play can still decide that cute sea-creature art is **"appealing to children"** whatever audience is declared, and then asks for the Families-policy checks (a child-directed ad configuration, certified ad SDKs, the Families questionnaire, possible rejection of the listing or an update). The designer cannot rule this out. It is a store review outcome, only known at the first submission (P9). The plan is: declare 13+, and if Play pushes back, go to the Board with the reviewer's message before any change of art or audience.
   If the Board wants children under 13 in the target audience, the Families policy applies: the app is treated as child-directed, only **Google-certified ad SDKs** with child-directed treatment may be used, personalised ads are off, and Play Games sign-in and the other features must be re-checked against that policy. The designer expects the revenue to fall and the review to be stricter. That is a different release with its own Task and is not designed here.
 - **Where the settings live.** `data/ad_config.json` (the three unit ids, the test unit ids, `max_ad_content_rating`, the two tags). The AdMob app id goes where the plugin needs it (the Android manifest, by M4-B2); it is a public identifier, not a secret.
 
@@ -554,6 +561,8 @@ New keys in `data/balance.json` (groups `aquarium`, `ads`, `leaderboard`, plus o
 
 ## 10. Playtest log additions
 
+**When a line is written (one rule, defined in 6.4):** exactly one line per game or attempt, never rewritten. With no Revive or +5 drops row on the end screen it is written at the end. With such a row it is written when the player leaves the end screen, or, if a reward was taken, at the final end of the revived game. Backgrounding writes nothing.
+
 Append these columns **after the existing ones** (older files simply have fewer): `revives` (revives used in the game, 0 or 1; for a level line 0 or 1), `extra_drops` (0 or 1, level lines only), `ad_offers` (times an ad button was drawn in the run of this game or attempt), `ad_taps` (taps on an ad button), `ad_rewards` (rewards granted). The aquarium and the leaderboard are on the menu, not in a game, so they add no columns and no lines. Nothing else is logged, and there is no analytics SDK. The Board reads `ad_offers` against `ad_taps` after the phone test to learn whether the buttons are seen and chosen.
 
 ---
@@ -649,7 +658,7 @@ Numbered M4-AC-n. "Dev" means the developer section of Settings (Own all decor, 
 - AC-32. Endless Game Over by the loss rule, ad loaded, caps free: the row "Watch: Revive" is above Play again with at least 48 px between them; Play again, Home and Shop keep their places with or without it. It is not offered when the cap of 1 per game or 5 per day is reached.
 - AC-33. A granted revive: the Game Over screen closes, the pieces float back in 0.4 s, then every piece whose top is over the line (the tide's line at that moment) and the 5 smallest remaining creatures pop 0.05 s apart (fewer if fewer remain; specials only if over the line), with no score, no coins, no book count and no combo; `revive` plays at the first pop and the 60 ms haptic fires; 0.8 s after the first pop play resumes with the loss timer at 0, the cooldown reset, the wave meter, Next, held power-ups and the best score unchanged.
 - AC-34. Coins: a game ended at score 1,200, largest 7 (38 coins), revived, and ended again at score 1,600, largest 7 (48 coins), pays 38 at the first end and **10** at the second (the Game Over screen counts "+10"); the balance rose by 48 in all. A revived game that ends with the same score pays 0 the second time. The second Game Over has a Revive row only if the caps allow (1 per game: not again).
-- AC-35. The playtest log has one line for the revived game with `revives` = 1; the best score and the leaderboard submission are made from the final end.
+- AC-35. A revived game has **exactly one** playtest log line, written at its final end, with `revives` = 1; no line is written at the first Game Over when a Revive row was drawn (the rule of 6.4). A game whose Revive row is drawn and left (Play again, Home) has one line with `revives` = 0, written when it was left. The best score is saved at the first Game Over; the leaderboard submission is made from the final end (5.2).
 - AC-36. Level fail "Pile too high": a "Watch: Revive" row above Try again (once per attempt, 5 a day shared with endless). A granted revive continues the level: goal progress, score, drops used and left, the seed stream are unchanged, active events are cancelled and restart after `event_gap_s`, the end window (if running) restarts at 3.0 s. No coins are paid for the revive; a later win pays only the first-time rewards.
 - AC-37. A level won after a revive earns ★ Clear but neither ★ No power-ups nor ★ Calm water; `f_<id>` went up once at the first fail, not again at a second fail, and is cleared by the win. A revived attempt that fails again shows no second Revive row.
 - AC-38. The revive's ad closed early leaves the Game Over (or fail) screen as it was, with the button and no cap used.
@@ -670,7 +679,7 @@ Numbered M4-AC-n. "Dev" means the developer section of Settings (Own all decor, 
 
 **Leaderboard**
 - AC-47. With no sign-in the game plays fully; no screen, Game Over, level or menu shows a prompt, badge, number or error about the leaderboard; the plugin is not initialised before the first tap while `opted_in` is false (the stub records that `start()` was not called).
-- AC-48. The leaderboard button is a 136 px round button right of the best score on the menu, hidden when the build has no Play Games or the Settings switch is off; with a 9-digit best score the number does not meet it; the menu entry steps and locks are unchanged.
+- AC-48. The leaderboard button is a 136 px round button right of the best score on the menu, shown only when `LeaderboardService.is_available()` is true (release with Play Games, or a debug build with the stub), so it is hidden in a desktop release build and when the Settings switch is off; with a 9-digit best score the number does not meet it; the menu entry steps and locks are unchanged.
 - AC-49. Tap, not signed in: the sign-in is started; on success `opted_in` is saved, the best score (if above 0) and the star total (if above 0) are submitted and the system window opens; on a decline or failure the toast "Not signed in" shows and nothing is saved.
 - AC-50. Tap, signed in: the system window opens. Tap, offline: the toast "No connection".
 - AC-51. Submissions (opted in only): the best score at Game Over (at once when no Revive row is drawn, otherwise when the player leaves the screen; after a revive, only at the final end), an abandoned game, and the app going to the background; the star total at a level win write when it rose. Only a value above `submitted_*` and at least 1 is sent. A merge or a drop sends nothing. A level score, a daily challenge and the aquarium send nothing.
@@ -682,9 +691,9 @@ Numbered M4-AC-n. "Dev" means the developer section of Settings (Own all decor, 
 
 **Build, export and no gameplay leakage**
 - AC-57. After M4-X1: the release preset adds only the permissions and plugin entries the Board approved (INTERNET, ACCESS_NETWORK_STATE and the advertising ID permission, plus what the two plugins require); `docs/build/android.md` lists the new expected permissions and replaces the M1 "no INTERNET, no ads/gms entry" check with the new expected list; the debug APK builds and starts in portrait.
-- AC-58. The smoke check and the headless tests pass with the plugins absent (desktop): every call goes through the interfaces, and a missing plugin gives `AdServiceNone` and a hidden leaderboard button (with the stub only in debug).
+- AC-58. The smoke check and the headless tests pass with the plugins absent (desktop): every call goes through the interfaces, and a missing plugin gives `AdServiceNone` and `LeaderboardServiceNone` (so no ad button and a hidden leaderboard button) in a non-debug build, and the debug stubs (`AdServiceDebugStub`, `LeaderboardServiceStub`) only in a debug build; a test builds the factory result for each of the three cases (release with plugin, release without, debug without) and checks `is_available()`.
 - AC-59. The endless game and the levels play exactly as in M3 when no ad is loaded and no one is signed in: the M3 acceptance checks still pass.
-- AC-60. The playtest log lines have the five new columns of section 10 after the old ones; old lines are not rewritten.
+- AC-60. The playtest log lines have the five new columns of section 10 after the old ones; no line is ever rewritten. Per game or attempt there is exactly one line, written by the rule of 6.4 and section 10: at the end when no Revive or +5 drops row was drawn, when the end screen is left when one was drawn and not taken, and at the final end after a revive or +5 drops (a level attempt that is revived and then fails again with a row drawn follows the same rule). A test covers the four cases (no row; row left; revive taken then final end; +5 drops taken then win) and checks the line count is 1 each time.
 
 ---
 
@@ -739,7 +748,7 @@ In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** t
 | --- | --- | --- | --- | --- |
 | M4-01 | This design | `game-designer` | none | `docs/design/m4-design.md` |
 | M4-02 | Add the keys of section 9 to `data/balance.json` and write `data/aquarium.json` (the 15 items, 4 backdrops, 6 trophies) and the data-check list (AC-7) as a specification | `game-designer` | M4-01 approved | `data/balance.json`, `data/aquarium.json` (new) |
-| M4-03 | Wording-only update: `docs/vision.md` (M4 row), `docs/design/m1-design.md` (section 9 placement map), `m2-design.md` (the overrides at the top, AC-48 and AC-51), `m3-design.md` (12.2 to 12.4, 7.6) | `game-designer` | M4-01 approved. **Parallel** with M4-02 | `docs/vision.md`, `docs/design/m1-design.md`, `m2-design.md`, `m3-design.md` |
+| M4-03 | Wording-only update: `docs/vision.md` (M4 row, and the Target player line "Age range: all ages" changed to "13 and older" **only if D13 is approved**), `docs/design/m1-design.md` (section 9 placement map), `m2-design.md` (the overrides at the top, AC-48 and AC-51), `m3-design.md` (12.2 to 12.4, 7.6) | `game-designer` | M4-01 approved. **Parallel** with M4-02 | `docs/vision.md`, `docs/design/m1-design.md`, `m2-design.md`, `m3-design.md` |
 | M4-04 | M4 audio spec: the two cues, the fallback, the reuse rules | `game-designer` | M4-01 approved. **Parallel**. **Time-critical** (D17) | `docs/audio/m4-audio-spec.md` (new) |
 | M4-05 | **Progress store v3 for all three features** (section 8): `[aquarium]`, `[ads]`, `[leaderboard]`, the clamps, the migration, the API the three tracks call, tests. Pure script, no scene | `gameplay-programmer` | M4-02 | `scripts/common/progress_store.gd`, `tests/test_progress_store.gd` |
 | **Track A: My Aquarium** | | | | |
@@ -754,7 +763,7 @@ In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** t
 | M4-B4 | **Ad screens:** the Watch button component, the Game Over and fail overlay rows, the Shop chest strip and the menu dot, the Settings rows (Privacy), the test ad panel | `ui-designer` | M4-B3, M4-B0, M4-A3 (shared `ui.tscn`, tokens, menu) | `scenes/ui/components/watch_button.tscn` (new), `scenes/ui/game_over/*`, `scenes/ui/level_result/*`, `scenes/ui/shop/*`, `scenes/ui/main_menu/*`, `scenes/ui/settings/*`, `scripts/ui/*`, `scripts/ui/ui_tokens.gd`, `scenes/ui/ui/ui.tscn` |
 | **Track C: leaderboard** | | | | |
 | M4-C1 | Art of 13.1 item 10 (the cup icon) | `game-artist` | M4-01 approved. **Parallel** (may be done with M4-B0 as one Task) | `art_src/icons/**`, `assets/ui/art/**` |
-| M4-C2 | **Leaderboard core, no SDK:** the `LeaderboardService` interface, the stub, the sync listener on `GameEvents`, the submission rules of 5.2, tests (AC-47, AC-51 to AC-55) | `gameplay-programmer` | M4-05. **Parallel** with M4-B1 and M4-A2 (no shared file) | `scripts/common/leaderboard_service.gd` (new), `scripts/common/leaderboard_sync.gd` (new), `tests/test_leaderboard.gd` (new) |
+| M4-C2 | **Leaderboard core, no SDK:** the `LeaderboardService` interface and its factory (5.6), `LeaderboardServiceStub` (debug only), `LeaderboardServiceNone` (never available), the sync listener on `GameEvents`, the submission rules of 5.2, tests (AC-47, AC-51 to AC-55, AC-58) | `gameplay-programmer` | M4-05. **Parallel** with M4-B1 and M4-A2 (no shared file) | `scripts/common/leaderboard_service.gd` (new), `scripts/common/leaderboard_service_stub.gd` (new), `scripts/common/leaderboard_service_none.gd` (new), `scripts/common/leaderboard_sync.gd` (new), `tests/test_leaderboard.gd` (new) |
 | M4-C3 | **Play Games adapter.** Names the Play Games plugin (for example `godot-sdk-integrations/godot-play-game-services`, to be confirmed for Godot 4.6.3), needs **Board approval and prerequisites P3, P4, P5 and X1**, and reports whether it signs in before the first tap (AC-56) | `gameplay-programmer` | M4-C2, M4-X1, Board approval | `scripts/common/leaderboard_service_play_games.gd` (new), `addons/<play games plugin>/**`, `data/play_games_config.json` (new) |
 | M4-C4 | **Leaderboard UI:** the menu button, the Settings switch, the toasts | `ui-designer` | M4-C2, M4-C1, M4-B4 (shared menu, settings, `ui.tscn`) | `scenes/ui/main_menu/*`, `scenes/ui/settings/*`, `scripts/ui/*`, `scenes/ui/ui/ui.tscn` |
 | **Shared** | | | | |
@@ -788,7 +797,7 @@ Each has a proposal written into this file; change it and only the cited place c
 | D10 | **An ad help counts like the assist: a revived or +5-drops attempt cannot earn ★ No power-ups (6.5, 6.6)** | Approve; the alternative is to let the stars ignore the ad | M4-B3 |
 | D11 | **Caps and the clock (6.1):** 10 a day overall, caps reset by the device date, a changed clock accepted | Approve | M4-B1 |
 | D12 | **The consent form shown once before the menu where UMP requires it (6.9)** | Approve; it is the law's popup, not an ad | M4-B2 |
-| D13 | **The audience: 13 and older, not child-directed, `max_ad_content_rating` G (6.9).** The alternative (children under 13) is a different release | Approve the 13+ audience | M4-B2, store listing |
+| D13 | **The audience: 13 and older, not child-directed, `max_ad_content_rating` G (6.9).** **It changes `docs/vision.md`**, whose Target player line says "Age range: all ages"; approving D13 also approves that edit (M4-03). **Risk:** Google Play may still judge the cute sea-creature art as "appealing to children" whatever is declared and then require the Families-policy checks (6.9). The alternative (children under 13) is a different release | Approve the 13+ audience and the vision edit, knowing the store-review risk | M4-B2, M4-03, store listing |
 | D14 | **Leaderboard: lazy start, sign-in only after a tap on the menu button, two boards (5.1, 5.3)** | Approve; M4-C3 reports whether the plugin can stay silent, and the Board decides again only if it cannot | M4-C2, M4-C3 |
 | D15 | **Android export change (M4-X1):** the Gradle custom build template, a release preset, INTERNET, ACCESS_NETWORK_STATE and advertising ID permissions. Today the preset has `permissions/internet` off and M1's APK check expects none | Approve; it is the one change both SDKs need and the first Android change since M1 | M4-X1 |
 | D16 | **The two plugins (AdMob and Play Games), named in M4-B2 and M4-C3,** each approved by name after the Task confirms Godot 4.6.3 support and the licence. The designer did not verify either online (the web search was not available) | Approve per Task, after the Task's report | M4-B2, M4-C3 |
