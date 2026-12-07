@@ -27,6 +27,8 @@ var _transitioning: bool = false
 ## Process frame of the last Back handled: one press is one step, even when
 ## the same press arrives both as the OS notification and as a key event.
 var _last_back_frame: int = -1
+## The shown win completed a tier: its cue plays when the count-up ends.
+var _tier_cue_pending: bool = false
 
 @onready var _game: Node2D = $Game
 @onready var _ui: UiRoot = $Ui
@@ -152,6 +154,75 @@ func _wire_levels() -> void:
 	_ui.level_start_pressed.connect(func(level_id: String) -> void: start_level(level_id))
 	_ui.levels_pressed.connect(func() -> void: leave_level())
 	_ui.settings_screen.levels_changed.connect(_refresh_star_total)
+	_wire_level_overlays()
+
+
+# --- Level HUD and overlays (m3-design.md 7.4 to 7.7; SOU-166) ---------------------
+
+## The level HUD follows the game's level signals (the goal pill, the drops
+## chip); `UiRoot.set_level_mode` switches it with Pause. The win overlay opens
+## on `level_won` (fired when the 1.0 s celebration ends), the fail overlay on
+## `level_failed` (after the sink or the fade); their buttons call the flow
+## functions above. Back on either overlay is `_on_back`'s finished-attempt step.
+func _wire_level_overlays() -> void:
+	_ui.hud.bind_game(_game)
+	_game.level_won.connect(_on_level_won)
+	_game.level_failed.connect(_on_level_failed)
+	_ui.level_next_pressed.connect(func() -> void: next_level())
+	_ui.level_retry_pressed.connect(func() -> void: retry_level())
+	_ui.level_home_pressed.connect(func() -> void: home_from_level())
+	_ui.level_shop_pressed.connect(func() -> void: shop_from_fail())
+	_ui.level_win_screen.star_filled.connect(_on_star_filled)
+	_ui.level_win_screen.coin_countup_finished.connect(_on_win_countup_finished)
+
+
+## The win overlay (7.5): the stars (earlier ones filled at once, new ones one
+## by one), the coins of the clear and the new stars counting up to the saved
+## balance, the tier row when this clear completed a tier, the book row.
+func _on_level_won(_level_id: String, _stars: int, _new_stars: int, _coins: int) -> void:
+	var result: Dictionary = _game.level_result()
+	var tier_done: bool = bool(result.get("tier_completed", false))
+	var tier_coins: int = int(result.get("coins_tier", 0)) if tier_done else 0
+	_tier_cue_pending = tier_coins > 0
+	_ui.level_win_screen.show_win(str(result.get("level_id", "")), int(result.get("stars", 0)),
+			int(result.get("new_stars", 0)), int(result.get("coins", 0)), tier_coins,
+			int(result.get("stars_saved", -1)), _ui.economy().coins())
+	_ui.level_win_screen.show_book_unlocks(_sizes(result.get("book_unlocks", [])), int(result.get("book_coins", 0)))
+
+
+## The fail overlay (7.6): the cause and the goal progress; no coin row.
+func _on_level_failed(_level_id: String, reason: String) -> void:
+	var result: Dictionary = _game.level_result()
+	_ui.level_fail_screen.show_fail(reason, str(result.get("goal_type", "")),
+			int(result.get("goal_value", 0)), int(result.get("goal_target", 0)))
+	_ui.level_fail_screen.show_book_unlocks(_sizes(result.get("book_unlocks", [])), int(result.get("book_coins", 0)))
+
+
+## The overlay plays the star's `coin` cue itself; the 20 ms haptic is added
+## here (8.1, 8.3), under the Haptics switch like every game haptic.
+func _on_star_filled(_slot: int, _pitch: float) -> void:
+	var ms: int = _game.balance.get_int("haptic_star_ms")
+	if _game.settings.haptics and ms > 0:
+		Input.vibrate_handheld(ms)
+
+
+## The tier row's cue (8.1: `level_clear` at 1.15, then `book_unlock`) once the
+## stars and coins have finished, and only while the won attempt still waits:
+## an overlay closed early (Try again, Levels, Home, Back) plays nothing.
+func _on_win_countup_finished() -> void:
+	if not _tier_cue_pending:
+		return
+	_tier_cue_pending = false
+	if _game.level_over() and _ui.level_win_screen.is_open():
+		_game.play_tier_clear_cue()
+
+
+static func _sizes(list: Variant) -> Array[int]:
+	var sizes: Array[int] = []
+	if list is Array:
+		for size: Variant in list:
+			sizes.append(int(size))
+	return sizes
 
 
 ## Starts an attempt of level `level_id` from the menu (the level start card's
