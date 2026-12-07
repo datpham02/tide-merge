@@ -163,7 +163,11 @@ func test_menu_buttons_are_the_four_in_focus_order_and_nothing_else() -> bool:
 		if (node as BaseButton).is_visible_in_tree():
 			visible_buttons += 1
 	# M3 7.1: the Levels button is the sixth button and comes first in the focus order.
-	assert_eq(visible_buttons, 6, "no other button on the menu than Levels and the five: no daily chest, no ad, no Continue")
+	# SOU-181 (m4 5.4): the round leaderboard button joins them while the service is
+	# available and the switch is on (a debug run has the stub). Before the edit this
+	# line was: assert_eq(visible_buttons, 6, "no other button on the menu than Levels
+	# and the five: no daily chest, no ad, no Continue")
+	assert_eq(visible_buttons, 7, "no other button on the menu than Levels, the five and the leaderboard: no daily chest, no ad, no Continue")
 	var buttons: Array[Button] = menu.focus_order()
 	assert_eq(buttons[0].text, "Levels", "Levels first in the focus order")
 	for index: int in range(buttons.size()):

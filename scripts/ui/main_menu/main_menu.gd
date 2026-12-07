@@ -15,6 +15,8 @@ signal book_pressed
 signal aquarium_pressed
 ## The Levels button above Play (m3-design.md 7.1).
 signal levels_pressed
+## The round leaderboard button right of the best score (m4-design.md 5.4).
+signal leaderboard_pressed
 ## The last entry element (the button row) is in place; the menu may take input.
 signal entry_finished
 
@@ -50,6 +52,21 @@ const BOOK_LABEL_SHORT: String = "Book"
 const AQUARIUM_LABEL_FULL: String = "Aquarium"
 const AQUARIUM_LABEL_SHORT: String = "Tank"
 
+## The leaderboard button's art: the round cream plate with the navy cup (SOU-175).
+const LEADERBOARD_ART: String = "res://assets/ui/art/m4/leaderboard_button.png"
+## The best score's font may shrink to this size so a 9-digit best never meets
+## the leaderboard button (AC-48).
+const BEST_FONT_MIN: int = 28
+
+## The round leaderboard button (m4-design.md 5.4). Built here, not in the scene: it
+## is a child of the menu itself, not of the layout, placed each frame right of the
+## best score and faded with it, so the entry keeps its five steps and its locks.
+var _leaderboard_button: Button = null
+## Full-screen, touch-ignoring layer the message toast plays on (4.4).
+var _toast_layer: Control = null
+var _last_message: String = ""
+var _best_font_default: int = 0
+
 ## The entry groups, in order: title (logo and ribbon), best score, Levels, Play, the
 ## row of three buttons (m3-design.md 7.1: five steps of 0.25 s, 0.06 s apart, 0.49 s).
 var _groups: Array[Array] = []
@@ -84,6 +101,8 @@ func _ready() -> void:
 	_aquarium_button.resized.connect(_fit_aquarium_label)
 	_fit_book_label()
 	_fit_aquarium_label()
+	_build_leaderboard_button()
+	_build_toast_layer()
 	# Play breathes while idle and holds still while it is pressed.
 	_play_button.button_down.connect(_stop_breathing)
 	_play_button.button_up.connect(_resume_breathing, CONNECT_DEFERRED)
@@ -99,6 +118,7 @@ func _process(_delta: float) -> void:
 	_update_chest_band()
 	_place_life()
 	_apply_rise()
+	_place_leaderboard_button()
 
 
 ## Shows the menu with no pop (the entry animates the content instead).
@@ -217,10 +237,121 @@ func _resume_breathing() -> void:
 ## Shows the best score in the Best badge (the same look as the HUD's).
 func set_best_score(best: int) -> void:
 	_best_label.text = UiFormat.score(best)
+	_fit_best_label()
 
 
 func best_text() -> String:
 	return _best_label.text
+
+
+# --- Leaderboard button and message toast (m4-design.md 4.4, 5.4; SOU-181) ---------
+
+func _build_leaderboard_button() -> void:
+	var button: Button = Button.new()
+	button.name = "LeaderboardButton"
+	var side: float = float(UiTokens.MENU_LEADERBOARD_BUTTON)
+	button.custom_minimum_size = Vector2(side, side)
+	button.size = Vector2(side, side)
+	button.icon = load(LEADERBOARD_ART) as Texture2D
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	for style: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	# Not in the focus chain: the focus order stays Levels, Play, Shop, Book,
+	# Aquarium, Settings (m4 3.2), as no focus test asks for the button.
+	button.focus_mode = Control.FOCUS_NONE
+	button.visible = false
+	button.pressed.connect(func() -> void: leaderboard_pressed.emit())
+	add_child(button)
+	_leaderboard_button = button
+	_best_center.resized.connect(_fit_best_label)
+	resized.connect(_fit_best_label)
+
+
+func _build_toast_layer() -> void:
+	var layer: Control = Control.new()
+	layer.name = "ToastLayer"
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_toast_layer = layer
+
+
+func leaderboard_button() -> Button:
+	return _leaderboard_button
+
+
+## Shown only when the service is available and the Settings switch is on (5.4).
+func set_leaderboard_visible(on: bool) -> void:
+	_leaderboard_button.visible = on
+	_place_leaderboard_button()
+
+
+func leaderboard_visible() -> bool:
+	return _leaderboard_button.visible
+
+
+## The button's rectangle in the menu: 136 px, its right edge MENU_LEADERBOARD_RIGHT
+## from the right edge, vertically centred on the best score badge. The badge is
+## read where it is now, so the button rises and fades with it in the entry.
+func leaderboard_rect() -> Rect2:
+	var side: float = float(UiTokens.MENU_LEADERBOARD_BUTTON)
+	var panel: Control = _best_panel()
+	var centre_y: float = panel.global_position.y - global_position.y + panel.size.y * 0.5
+	return Rect2(Vector2(_width() - float(UiTokens.MENU_LEADERBOARD_RIGHT) - side, centre_y - side * 0.5), Vector2(side, side))
+
+
+## The best score badge's rectangle in the menu.
+func best_badge_rect() -> Rect2:
+	var panel: Control = _best_panel()
+	return Rect2(panel.global_position - global_position, panel.size)
+
+
+func _place_leaderboard_button() -> void:
+	if _leaderboard_button == null:
+		return
+	var rect: Rect2 = leaderboard_rect()
+	_leaderboard_button.position = rect.position
+	_leaderboard_button.size = rect.size
+	_leaderboard_button.modulate.a = _best_center.modulate.a
+
+
+## The one-line message toast ("Not signed in", "No connection") over the menu.
+func show_message(text: String) -> void:
+	_last_message = text
+	var toast: MessageToast = MessageToast.new()
+	toast.setup(text)
+	toast.play(_toast_layer)
+
+
+## The text of the last message toast ("" when none was shown).
+func last_message() -> String:
+	return _last_message
+
+
+func _best_panel() -> Control:
+	return _best_center.get_child(0) as Control
+
+
+func _width() -> float:
+	return size.x if size.x > 1.0 else get_viewport_rect().size.x
+
+
+## The best score stays centred under the logo; the widest number (9 digits) must
+## not meet the leaderboard button (AC-48): the font shrinks only when the badge
+## would come closer than MENU_LEADERBOARD_GAP to it.
+func _fit_best_label() -> void:
+	if _leaderboard_button == null:
+		return
+	if _best_font_default == 0:
+		_best_font_default = _best_label.get_theme_font_size("font_size")
+	var room: float = 2.0 * (leaderboard_rect().position.x - float(UiTokens.MENU_LEADERBOARD_GAP) - _width() * 0.5)
+	var fitted: int = _best_font_default
+	_best_label.add_theme_font_size_override("font_size", fitted)
+	while fitted > BEST_FONT_MIN and _best_panel().get_combined_minimum_size().x > room:
+		fitted -= 2
+		_best_label.add_theme_font_size_override("font_size", fitted)
 
 
 func play_button() -> Button:

@@ -91,6 +91,9 @@ var _settings_from_menu: bool = false
 var _menu_locked: bool = false
 ## The running menu transition, if any (a new one replaces it).
 var _menu_tween: Tween = null
+## The leaderboard rules (m4-design.md 5; SOU-181): made in `_ready`, a child of
+## this node. Tests may give their service through `LeaderboardService.set_shared`.
+var leaderboard: LeaderboardSync = null
 
 
 ## Optional: tests bind a store and a game stand-in before adding the node, and
@@ -174,6 +177,7 @@ func _ready() -> void:
 	settings_screen.progress_changed.connect(_refresh_book_dot)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
+	_setup_leaderboard()
 
 
 # --- Main menu ---------------------------------------------------------------
@@ -193,6 +197,9 @@ func show_menu(best: int, fade: bool) -> void:
 	_refresh_book_dot()
 	_refresh_aquarium_dot()
 	_refresh_star_total()
+	# The menu opening is a leaderboard retry (5.2); the button follows the switch.
+	_refresh_leaderboard_button()
+	leaderboard.on_menu_opened(best)
 	# The balance: shown as it was on launch; on the return from a game (Home) the
 	# pill counts to the new balance when the entry starts (2.4).
 	if not fade:
@@ -261,7 +268,7 @@ func menu_open() -> bool:
 func menu_accepts_input() -> bool:
 	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open() \
 			and not shop_screen.is_open() and not book_screen.is_open() and not level_map_screen.is_open() \
-			and not aquarium_screen.is_open()
+			and not aquarium_screen.is_open() and not leaderboard_window_open()
 
 
 ## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
@@ -447,6 +454,46 @@ func aquarium_open() -> bool:
 ## The gold dot on the Aquarium button while an earned trophy was never seen (2.5).
 func _refresh_aquarium_dot() -> void:
 	menu_screen.set_aquarium_new(Aquarium.new(economy()).has_unseen_trophy())
+
+
+# --- Leaderboard (m4-design.md 5; SOU-181) ---------------------------------------
+
+## The sync listens to the game's events; the app start starts the service only
+## when the switch is on and the player opted in (no prompt at launch, AC-47).
+func _setup_leaderboard() -> void:
+	leaderboard = LeaderboardSync.new()
+	leaderboard.name = "LeaderboardSync"
+	leaderboard.setup(_settings, func() -> ProgressStore: return economy().store)
+	add_child(leaderboard)
+	leaderboard.message_requested.connect(menu_screen.show_message)
+	menu_screen.leaderboard_pressed.connect(_on_menu_leaderboard_pressed)
+	_settings.changed.connect(_on_setting_changed)
+	_refresh_leaderboard_button()
+	leaderboard.begin()
+
+
+## The button only while the service is available and the switch is on (5.4).
+func _refresh_leaderboard_button() -> void:
+	if leaderboard != null:
+		menu_screen.set_leaderboard_visible(leaderboard.button_visible())
+
+
+## The boards window (the debug stub's test panel) is up: the menu takes no input,
+## so Back closes the window and does not leave the app.
+func leaderboard_window_open() -> bool:
+	return leaderboard != null and leaderboard.service().is_window_open()
+
+
+func _on_menu_leaderboard_pressed() -> void:
+	if menu_accepts_input():
+		leaderboard.tap()
+
+
+func _on_setting_changed(key: String) -> void:
+	if key != SettingsStore.KEY_LEADERBOARD:
+		return
+	_refresh_leaderboard_button()
+	leaderboard.on_switch_changed()
 
 
 func _notification(what: int) -> void:
