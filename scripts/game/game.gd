@@ -277,6 +277,9 @@ var _end_cause: String = ""
 var _end_offer_open: bool = false
 ## The `ended` value of the log line held back by the log rule of 6.4 ("" none).
 var _log_pending: String = ""
+## The best saved at a Game Over with a row possible waits to be announced to
+## the leaderboard (`GameEvents.best_saved`) until the screen is left (m4 5.2).
+var _best_submit_pending: bool = false
 ## Each piece's physics at the loss, by instance id, to bring it back as it was.
 var _retired_state: Dictionary = {}
 
@@ -365,6 +368,10 @@ func _notification(what: int) -> void:
 			_set_paused(true)
 		if score != null and not in_level_mode():
 			score.save_best()
+			# The leaderboard submits at the background too (m4 5.2), but a game
+			# rescued by a revive submits at its final end only (AC-51).
+			if not (revives > 0 and _is_running()):
+				_best_saved()
 		_save_book_counts()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if _is_running():
@@ -688,9 +695,11 @@ func restart() -> void:
 		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
 		score.save_best()
+		_best_saved()
 	elif state == State.SINKING:
 		# The loss is certain (and already paid); the sink is just cut short.
 		score.save_best()
+		_best_saved()
 		_log_game(PlaytestLog.END_LOSS)
 	_start_game()
 
@@ -722,8 +731,10 @@ func abandon_game() -> void:
 		_award_coins()
 		_log_game(PlaytestLog.END_QUIT)
 		score.save_best()
+		_best_saved()
 	elif state == State.SINKING:
 		score.save_best()
+		_best_saved()
 		_log_game(PlaytestLog.END_LOSS)
 	_enter_menu()
 
@@ -2054,6 +2065,8 @@ func _start_level_clear() -> void:
 	_clear_pieces()
 	state = State.GAME_OVER
 	level_won.emit(level_runner.level_id, level_runner.stars_earned, level_runner.new_stars, level_runner.coins_earned)
+	# The leaderboard's star total (m4 5.2): it submits only when stars were earned.
+	GameEvents.level_won.emit(level_runner.level_id, level_runner.stars_earned, level_runner.new_stars)
 
 
 ## Plays the waiting `level_clear` (pitch 1.0) with `haptic_level_clear_ms`
@@ -2333,6 +2346,12 @@ func _start_game_over(fade: bool = false) -> void:
 		level_failed.emit(level_runner.level_id, FAIL_OUT_OF_DROPS if fade else FAIL_PILE)
 		return
 	score.save_best()
+	# The leaderboard (m4 5.2, AC-51): at once with no row possible; with one the
+	# submission waits for the player to leave Game Over (or the final end).
+	if _end_offer_open:
+		_best_submit_pending = true
+	else:
+		_best_saved()
 	_hold_or_log(PlaytestLog.END_LOSS)
 	GameEvents.game_over.emit(score.score, score.best, score.largest_size, score.is_new_best())
 
@@ -2351,6 +2370,9 @@ func _hold_or_log(ended: String) -> void:
 ## row was not drawn after all). Nothing when none is held.
 func _flush_end_log() -> void:
 	_end_offer_open = false
+	# The best score saved at this Game Over goes to the leaderboard now (5.2).
+	if _best_submit_pending:
+		_best_saved()
 	if _log_pending.is_empty():
 		return
 	var ended: String = _log_pending
@@ -2365,6 +2387,13 @@ func log_line_pending() -> bool:
 
 ## A game or attempt still in progress, for Restart, Home and the app closing:
 ## play, the blue whale celebration, or a revive on its way.
+## Tells the leaderboard the endless best was saved at one of its moments
+## (`GameEvents.best_saved`, m4 5.2). No play rule depends on it.
+func _best_saved() -> void:
+	_best_submit_pending = false
+	GameEvents.best_saved.emit(score.best)
+
+
 func _is_running() -> bool:
 	return state == State.PLAYING or state == State.CELEBRATING or state == State.REVIVING
 
@@ -2452,6 +2481,8 @@ func grant_ad_reward(placement: String) -> bool:
 	ad_rewards += 1
 	_log_pending = ""
 	_end_offer_open = false
+	# A rescued game submits its best at its final end only (m4 5.2, AC-51).
+	_best_submit_pending = false
 	sound.stop(SoundStub.CUE_GAME_OVER)
 	state = State.REVIVING
 	if placement == AdService.PLACEMENT_REVIVE:
@@ -2735,6 +2766,7 @@ func _reset_m4_results() -> void:
 	_end_cause = ""
 	_end_offer_open = false
 	_log_pending = ""
+	_best_submit_pending = false
 	_retired_state.clear()
 
 

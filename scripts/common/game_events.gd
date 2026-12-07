@@ -25,6 +25,15 @@ extends Node
 ##       A new game began (also after restart); carries the settings used.
 ##   pause_state_changed(paused: bool)
 ##       The game actually paused or resumed (after a request or a system event).
+##   best_saved(best: int)
+##       The endless best score was saved at a moment the leaderboard submits
+##       (m4-design.md 5.2, AC-51): at Game Over at once when no Revive row is
+##       drawn, else when the player leaves Game Over; after a revive only at the
+##       final end; an abandoned game; the app going to the background.
+##   level_won(level_id: String, stars: int, new_stars: int)
+##       A level win was written (m3 9.2); `stars` and `new_stars` are the
+##       stars masks of the attempt and the newly earned ones (0 for a replay
+##       that earns nothing and for the daily challenge).
 ##
 ## Request methods (screens call these):
 ##   request_pause(), request_resume(), request_restart(), request_recalibrate()
@@ -38,6 +47,8 @@ signal warning_changed(active: bool)
 
 signal game_started(variant: String, tilt_control: String)
 signal pause_state_changed(paused: bool)
+signal best_saved(best: int)
+signal level_won(level_id: String, stars: int, new_stars: int)
 
 signal pause_requested
 signal resume_requested
