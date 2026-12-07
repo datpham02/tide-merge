@@ -180,6 +180,11 @@ func test_every_button_is_big_enough_and_no_ad_ui_exists() -> bool:
 		assert_true(minimum.y >= MIN_BUTTON_PX, "%s is at least 48 dp tall (%s)" % [button.name, minimum.y])
 		if button.text == "":
 			assert_true(minimum.x >= MIN_BUTTON_PX, "icon button %s is at least 48 dp wide (%s)" % [button.name, minimum.x])
+		# M4 (m4-design.md 6.2 replaces M2 AC-51): the only ad buttons are the
+		# Watch buttons, hidden until an offer is possible (the stub starts Unavailable).
+		if button is WatchButton:
+			assert_true(not button.visible, "%s is hidden with no ad" % button.name)
+			continue
 		var lowered: String = button.text.to_lower()
 		assert_true(not lowered.contains("watch") and not lowered.begins_with("ad ") and lowered != "ad",
 			"%s is not an ad button" % button.name)
