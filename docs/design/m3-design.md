@@ -2,6 +2,16 @@
 
 Status: draft for `director` review, then Board approval. Task SOU-153 (2026-12-06). Follows the Board request of 2026-12-06, `docs/vision.md`, `docs/design/m1-design.md` and `docs/design/m2-design.md`. Owner: `game-designer`.
 
+**Wording update (2026-12-07, Task SOU-169): the Board decisions taken while M3 was built.** Wording only. Every rule below was decided and built before this update; this file now records it, and each changed place carries "(Board 2026-12-06)". No other rule or number changes. The eight decisions and the places they touch:
+1. **No tilt buttons.** Tilt is phone motion only; the Settings choice "Tilt control: Motion / Buttons" is removed. The Board accepted that players who cannot tilt find tiers 5 and 6 harder. Rules list above (one thumb), sections 3.1, 4.6, 6.1, 6.3, 7.4, 7.8, 7.9, 17 (decision 13, question 2); criteria AC-20, AC-21, AC-54, AC-62.
+2. **Level HUD.** The drops count is merged into the goal pill (one fixed width for every goal type and number); there is no separate drops chip. Sections 2.3, 7.4, 8.1, 14.2, 16 (M3-09); criteria AC-6, AC-18, AC-48.
+3. **Home on both overlays.** Win: Next level, Try again, Levels, Home. Fail: Try again, Levels, Home, Shop. Sections 7.5 to 7.8, 14.2; criteria AC-49, AC-50, AC-51, AC-52.
+4. **The Ocean Book toast** appears at the centre of the screen and floats up about 200 px while it fades (about 1.2 s); Reduce Motion is a plain fade. Sections 2.6, 7.4, 8.1; M2 4.4, 9.1 and their criteria (`docs/design/m2-design.md`).
+5. **Ocean Current visuals.** The arrow band as built, plus a moving water band, streaks and a short surge at the gust start; force and timings unchanged. Sections 4.2, 7.4, 8.1; criteria AC-34, AC-34b (new), AC-48.
+6. **Hungry shark and gifts as built.** Sections 2.7 (gift order), 5.2 (the denied visit); criterion AC-38. The rest of 5.2 and 5.3 already matches the build.
+7. **Wave meter (M2).** Recorded in M2 6.2: a sweep does not lock input, one total score pop, a piece dropped behind the front stays. `wave_sweep_time_s` is `wave_sweep_s`. Nothing in this file changes.
+8. **Main menu.** No coin balance (M2 8.1) and **Levels above Play** (already 7.1).
+
 **What this file is.** The one design reference for the M3 core the Board asked for on 2026-12-06: a **challenge climb** (levels grouped in tiers), the **difficulty curve** that carries it, and the **in-game events** (the Ocean Current and the Food chain, the two mechanics never built). The twist mechanics already built (Tide, Tilt, the drop timer) become **level rules**. The rest of the M3 row of the vision (daily challenge, "My Aquarium", leaderboard) has short sections (12) that say how each connects to levels and whether it ships in M3. The programmer, UI, art and audio Tasks are written from it (section 16). Every number is a **starting value** and is expected to change after the playtest, like the M1 and M2 numbers. Numbers marked "estimate" come from the score and mass arithmetic of section 2.3 and from the M2 design's typical game; **no M1 or M2 playtest data was in the read set of this Task**, so nothing here is a measurement.
 
 **What it overrides.** Where this file differs from M1 or M2 it wins for the items below; a wording-only Task brings those files in line (section 16, task M3-03).
@@ -18,7 +28,7 @@ Status: draft for `director` review, then Board approval. Task SOU-153 (2026-12-
 - **No energy, no lives, no gacha** (`docs/vision.md`). A failed level costs nothing and is retried at once.
 - **Coins are earned only by playing** (M2). Levels pay coins for clearing and for stars, never for waiting, never for ads.
 - **No ads, no ad-service code, no real-money purchase** in this round (`AGENTS.md` product rules 1 to 3). Two places where a later rewarded ad could attach are listed as an open question (12.4) and **nothing is drawn for them**.
-- **One thumb.** Every control is one tap or one hold; nothing needs a second hand. Tilt in Buttons mode is used between drops with the same thumb (4.6 note).
+- **One thumb.** Every control is one tap or one hold; nothing needs a second hand. Tilt is the phone's own motion, with no button (4.6 note; Board 2026-12-06).
 - **No copied references.** Every rule, level and name below is original; nothing is taken from another game's levels, art or look.
 - **No violence** (vision, target player). The Food chain is a cartoon gulp of a bubble (5.2), with no bite marks, no remains and no death.
 
@@ -70,7 +80,7 @@ Win order inside a frame: taps and power-ups, then the goal check, then the loss
 ### 2.3 Drop budget and the end of a level
 
 - **Every level has `drops_max`.** A drop is a tap drop or an auto-drop (M1 section 4). A piece that a Buoy returns to the queue is not a new drop; the budget counts pieces dropped.
-- The HUD **drops chip** shows `drops_max − drops`. At `drops_warn_at` = 5 or fewer it turns to the amber of the HUD (not the red of the limit line) and pulses once a second.
+- The **drops count** in the goal pill (7.4; Board 2026-12-06: no separate drops chip) shows `drops_max − drops`. At `drops_warn_at` = 5 or fewer the drops part turns to the amber of the HUD (not the red of the limit line) and pulses (a gentle grow at 2 Hz, so it does not rely on colour alone).
 - **Out of drops.** When the last drop is made, no new waiting piece appears and Next shows an empty porthole. After the cooldown that follows that last drop ends (its first contact or `drop_cooldown_max` = 0.6 s) an **end window** of `level_end_window_s` = 3.0 s runs. In the window the game goes on as usual (merges, power-ups, the loss rule, the tide). A tap drops nothing and is not kept.
   - Goal met during the window: **win** (Score and Make win at once; Survive wins when the window ends).
   - The window ends with the goal unmet: **fail, "Out of drops"** (Survive cannot fail this way: it wins).
@@ -112,14 +122,14 @@ Coins from levels are **first-time rewards only** (decision 5). They are paid on
 
 - **Replays pay nothing.** A failed attempt pays nothing. The M2 formula (score, creature bonus, whale clears; M2 2.1) is **not** used in level mode. So there is no coin farm: the only repeatable coin source stays the endless game, whose rate is unchanged.
 - **Sizing.** The whole climb pays 5 × (15+20+25+30+40+50) = 900 for clears, 10 × (5+5+8+8+10+12) = 480 for stars, 305 for tiers: **1,685 coins**, about 44 typical endless games (estimate: 38 coins a game, M2 2.2). All nine power-ups at the cap cost 585 (M2 3.4), so the climb funds the shop several times over without making endless pointless. A clear takes 0.5 to 4 minutes and pays 15 to 50 coins, in line with the endless rate of about 11 coins a minute.
-- **Ocean Book** unlocks work in levels as in endless (the same rule, the same toast, M2 4.3): a creature that enters the pool for the first time unlocks its entry and pays its coins.
+- **Ocean Book** unlocks work in levels as in endless (the same rule, the same toast, M2 4.3): a creature that enters the pool for the first time unlocks its entry and pays its coins. The toast is the one of M2 4.4 (Board 2026-12-06): at the centre of the screen, floating up about 200 px while it fades, about 1.2 s; with Reduce Motion a plain fade. It is not in the top bar, so it does not meet the goal pill (7.4).
 - The best score (menu and HUD "Best") is the endless best. Level attempts never change it.
 
 ### 2.7 One seed per level: the same pieces every attempt
 
 - Each level carries an integer `seed`. A level's pieces come from one random stream started with that seed: the n-th piece to enter the queue is always the same, specials included (the roll of M2 5.1 and the weighted draw of M1 section 4 use this stream). The opening is still 1, 1, 2. A piece a Buoy returns to the queue does not use the stream.
 - **Why (pillar 3).** The level is a puzzle with a known order, so a loss teaches something. The physics is not deterministic (taps and timing differ), only the order of the pieces is. The endless game is **not seeded** (it stays random, as today).
-- **Gift pieces.** A level may list `gifts`: at the n-th piece to enter the queue, the piece is the stated special (Pearl or Buoy) instead of the draw (5.3). It shows in Next like any piece.
+- **Gift pieces.** A level may list `gifts`: at the n-th piece to enter the queue, the piece is the stated special (Pearl or Buoy) instead of the draw (5.3). It shows in Next like any piece. As built (Board 2026-12-06): a gift uses no random number, so it never shifts the order of the other pieces; the piece just before a gift is never rolled special, so Next and the waiting piece are never two specials (the M2 5.1 rule holds).
 
 ### 2.8 Specials, power-ups and the wave meter in levels
 
@@ -143,7 +153,7 @@ A level's **rules** are data. A rule is a condition of the whole level; an **eve
 | Rule | State today | In a level |
 | --- | --- | --- |
 | **Tide** (M1 section 7) | Built | `tide`: a preset of 3.3 (low, high, period). The line follows it; start phase high. |
-| **Tilt** (M1 section 6) | Built | `tilt` true: the tilt controls are on (Motion, or the two buttons in Buttons mode, per the player's Setting). False: no tilt buttons, no sampling. |
+| **Tilt** (M1 section 6) | Built | `tilt` true: tilting by the phone's motion is on (Board 2026-12-06: there are no tilt buttons and no Setting for them). False: no sampling. |
 | **Drop timer** (M1 section 4) | Built behind the flag | `drop_timer_s` > 0 turns it on with that many seconds (the override of M1 4.1). 0 or absent: off. |
 | **Ocean Current** (new) | New | `current`: strength, interval, first time, pattern (section 4). |
 | **Hungry shark** (new, the Food chain event) | New | `shark`: interval and first time (section 5). |
@@ -257,6 +267,7 @@ At set intervals a **current** pushes the whole pool to the left or to the right
 | Loss rule | **The loss timer does not advance** while a gust is active and for `current_settle_grace_s` = 1.5 s after it ends (it is frozen, **not reset**). A pile pushed against a wall stands higher than a spread one; the grace gives the player the moment to answer. No other loss rule changes: a piece the gust is moving is faster than `settle_speed` and is not counted anyway. |
 | With Tilt | The two forces **add**. A full tilt against strength 3 leaves 0.07 g, so the player can always win against the current; with the tilt the same way it doubles. |
 | With the Tide | Independent. The line moves, the pool moves. |
+| On screen (Board 2026-12-06) | The arrow band as in 7.4, **plus** a visible **moving water band** (a light sea-white wash over the band's whole width, with brighter stripes that drift the push direction), **bubble streaks** that cross the water in the push direction during the gust, and a **short surge** at the gust start (the band flashes brighter for about 0.2 s and half of the streaks burst in at once). It is cosmetic: the force (`current_strength_g`) and every timing of this table are **unchanged**. Details and limits in 7.4 and 8.1. |
 
 ### 4.3 The level clock
 
@@ -282,9 +293,9 @@ Current, shark and gift timing run on the **level clock**: play time since the l
 | **Specials** | Pearl and unclipped Buoy are pushed; Jellyfish is not; a lifted piece is not. |
 | **Coins, book, score** | Nothing: a gust gives and takes nothing. |
 
-### 4.6 Note: Tilt with one thumb
+### 4.6 Note: Tilt is phone motion only (Board 2026-12-06)
 
-Tilt in Buttons mode is two buttons at the bottom corners; the player taps to drop, then presses and holds a button for a moment, then taps again. This is **sequential and one thumb**; holding a button while tapping (two thumbs) is allowed (M1 open question 17) and never required. QA clears each level of tiers 5 and 6 once in Buttons mode with one thumb (AC-62).
+There are **no tilt buttons** and no "Tilt control: Motion / Buttons" choice. In a Tilt level the player tilts the phone, with the same hand that holds it, between and during drops; every tap is one thumb. The Board accepted the cost: **a player who cannot tilt (a phone with no accelerometer, or a player who cannot tilt it) finds the levels of tiers 5 and 6 harder**, because they lose the answer to the Current (3.5 check 5 only guarantees that a full tilt overpowers a gust; without a tilt the pile is moved by the gust alone). Nothing is added for them: no tilt button, no easier level, no skip. QA clears each level of tiers 5 and 6 once by tilting the phone (AC-62).
 
 ---
 
@@ -313,7 +324,7 @@ A visit has four steps.
 1. **Warning, 3.0 s** (`shark_warn_s`). At the start the game picks the **target** (5.2 target rule) and shows: a dark shark **silhouette** gliding in over the pool from the entry wall, a **marker** (a ring and a small fin icon) on the target, and the cue `shark_warn`. The silhouette follows the target's x for the 3.0 s. The marker follows the piece if it moves.
 2. **Bite** (`shark_bite_s` = 0.35 s). At 3.0 s the shark surges to the target; the piece is **gulped**: its bubble pops with a small burp of 8 bubbles, the cue `shark_gulp` plays, and the haptic `haptic_bite_ms` = 40 ms fires. The piece is removed. It gives **no score, no coins, no combo step, no meter, no book count** (like Pop, M2 3.2).
 3. **Leave** (`shark_leave_s` = 0.6 s). The shark swims out through the far wall. Nothing locks: input, physics, the timer and the loss rule run all through the visit.
-4. **Denied.** If the target is gone before the bite (it merged, was popped, swept, or grew past the size limit) the shark still arrives, finds nothing, shrugs and leaves (0.6 s) with `ui_tap` at pitch 1.4, and the visit counts as **denied**. No penalty and no bonus.
+4. **Denied.** If the target is gone before the bite (it merged, was popped, swept, or grew past the size limit) the shark still arrives, finds nothing, shrugs and leaves (0.6 s) with `ui_tap` at pitch 1.4, and the visit counts as **denied**. No penalty and no bonus. As built (Board 2026-12-06): the arrival takes the same 0.35 s as a bite (the round pose with its mouth **closed**, a small tilt to each side, no burp bubbles), then the 0.6 s leave of step 3; the cue plays at the arrival. The visit holds the scheduler for the same 3.0 + 0.35 + 0.6 s whether it bit or was denied (5.4).
 
 **Target rule (deterministic, visible).** The entry wall alternates left, right, left, ... (the first visit from the left). Among the pieces in the pool that are eligible, the target is the one whose **centre is nearest to the entry wall** (ties: the lower piece, then the lower id). Eligible: a creature of size 1 to `shark_target_max_size` = 4 that is in the pool, **has made first contact** (not falling), is not lifted, is not in its merge shrink and is not being removed. **Immune, never targeted:** every special (Pearl, Buoy, Jellyfish), the waiting piece, the Next piece, any creature of size 5 or more (the puffer and everything larger: too big to swallow, and the whale is the player's goal), a falling piece. **No eligible piece:** no visit starts; the schedule retries after `shark_retry_s` = 6.0 s.
 
@@ -354,7 +365,7 @@ E3 is the Board's "bonus moment": a scripted rescue the player sees coming. E4 a
 | | Power-ups | Specials | Wave sweep and meter | Blue whale celebration | Loss rule | Coins and book |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Tide** | Work. Same-frame rule of M2 3.5. | Buoy float 132 stays above the high tide (check 8). | Unchanged. | Line paused (M1). | Uses the current line. | Unchanged. |
-| **Tilt** | Work; a held tilt button does not stop arming (M2 3.3). | Jellyfish not pushed; lifted piece rises straight. | Unchanged. | Unchanged. | Unchanged. | Unchanged. |
+| **Tilt** | Work (M2 3.3). There is no tilt button to hold (Board 2026-12-06). | Jellyfish not pushed; lifted piece rises straight. | Unchanged. | Unchanged. | Unchanged. | Unchanged. |
 | **Drop timer** | Keeps running while armed (M2 3.3). | No ring for a waiting special (M1 4). | A sweep does not stop it. | Frozen, resume gives at least 1.0 s. | Frame order of M1 4. | Auto-drop unlocks like a tap drop. |
 | **Current** | Work. | Pearl and unclipped Buoy pushed. | Unchanged. | Cancels an active gust. | Timer frozen during and 1.5 s after (4.2). | None. |
 | **Shark** | A marked piece is a valid Pop or Shrink target. Pop on it denies the shark. | Immune. | A sweep that removes the target denies it; a bite adds nothing to the meter. | Cancels a visit. | Events come after the loss check. | A bite gives nothing. |
@@ -369,7 +380,7 @@ A level may combine any rules up to its tier's hazard cap (3.5). The combination
 
 - **Release builds:** the "Twist variant: None / Tilt / Tide / Both" selector is **removed** from Settings. The endless game is **always variant None**, whatever an old `settings.cfg` holds (the saved value is ignored in a release build, not deleted). Levels ignore it and use their own rules.
 - **Debug builds:** the selector stays in the developer section and still sets the variant of the **endless** game only, so QA and the designer can run the old four-variant comparison. The developer section gets two more buttons: **Unlock all levels** and **Clear level progress** (with confirm), next to **Reset progress** and **Grant 500 coins**.
-- **Tilt control: Motion / Buttons stays for players**: it is the way a player chooses how to tilt in the levels that use Tilt. It is meaningful only in those levels; Settings says nothing more.
+- **No "Tilt control: Motion / Buttons"** (Board 2026-12-06): the choice is removed from Settings in every build. Tilt is phone motion only (4.6). An old `settings.cfg` that holds a tilt control value is ignored and the value is dropped at the next save. Recalibrate tilt stays in Pause in a Tilt level (7.8).
 - Why remove it: the Board decided the twists are level rules (2026-12-06), and a switch that makes every game harder would be the "mode switch" the Board refused.
 
 ---
@@ -414,12 +425,13 @@ M2 8.2 stays, with these changes in level mode only:
 
 | Element | Place | Notes |
 | --- | --- | --- |
-| **Goal pill** | **Replaces the Best pill**: the same place (next to Pause, ends at x 446 at 1920). | Score: the target number and a thin progress bar under it (score / target). Make: the creature's small picture, dim until made, then lit with a check. Survive: a bubble-stack icon with a ring that fills with drops / N. |
-| **Drops chip** | Directly **under the score**, same left edge, at most 280 × 56 px, its bottom edge at most y 350 at 1920 (above the pool's wall top at y 360), and never over the drop timer ring (x from 419). | A drop icon and the number left. Amber and pulsing from 5 left (2.3). After the last drop it shows 0 with a ring that drains over the 3.0 s end window. |
-| **Current arrow** | A band across the pool width, **y 380 to 550 at 1920** (between the lowest edge of the waiting puffer, y 375, and the highest limit line, y 560), centred on the pool. Translucent, never catches a touch. | Chevrons point the push; 1 to 3 of them. Pulses at 2 Hz during the 2.0 s warning; solid during the gust; fades 0.3 s. The power-up fan may be drawn over it. |
+| **Goal pill, with the drops count** (Board 2026-12-06) | **Replaces the Best pill**: the same place (next to Pause, ends at x 446 at 1920), **one fixed width for every goal type and every number** (about 270 px at 1920; the pill never grows or shrinks). Left of a thin **divider**: the goal. Right of it: the drops. | **Goal (left).** Score: a target-flag icon and the target number, with a thin progress bar under it (score / target). Make: the creature's small picture, dim until made, then lit with a check. Survive: a bubble-stack icon, "n/N", and a ring that fills with drops / N. The goal's number shrinks its font to fit its room and never changes the pill's width. **Drops (right).** A drop icon (blue) and a big number, `drops_max − drops` (2.3), in a holder always as wide as three digits ("000", the number is capped at 999), so the divider never moves. Amber and pulsing from 5 left (2.3). After the last drop it shows 0, stays amber, and a ring around the drops part drains over the 3.0 s end window. |
+| **Drops chip** | **Removed** (Board 2026-12-06): there is no separate drops chip under the score. | The score keeps its place under Pause and the pill, with nothing between them. |
+| **Current arrow, water band and streaks** (Board 2026-12-06) | A band across the pool width, **y 380 to 550 at 1920** (between the lowest edge of the waiting puffer, y 375, and the highest limit line, y 560), centred on the pool. Translucent, never catches a touch. The **streaks** cross the whole water height under the pieces. | The **arrow**: chevrons point the push, 1 to 3 of them (one chevron 128 px, the next 96 px further, as built; the Board kept this size). Pulses at 2 Hz during the 2.0 s warning; solid during the gust; fades 0.3 s. The **water band**: a light sea-white wash over the band's whole width with brighter stripes that drift the push direction (about 60 units/s); it fades in with the warning but does not pulse, so the water keeps moving; it fades with the arrow. The **streaks**: long bubbles, 96 to 192 px at 1920, drifting the push direction at about 80 units/s during the gust (8.1). The **surge**: for about 0.2 s at the gust start the band flashes brighter and half of the streaks burst in at once. Force and timings are unchanged (4.2). The power-up fan may be drawn over the band. Reduce Motion: no streaks, no pulse, no surge and no drift (a still wash); the arrow shows with a plain fade. |
 | **Shark silhouette and marker** | The silhouette glides in the same band; the marker (ring and fin icon) is on the target piece. | The marker never catches a touch; a Pop tap on the marked piece works as on any piece. |
-| **Tilt buttons** | Bottom corners, only in a Tilt level and Buttons mode. | As M1. |
-| **Everything else** | Unchanged: Pause, score, Next, the power-up button and fan, the hint pill and toast, the drop timer ring (only in a Timer level), the tide indicator (only in a Tide level), the limit line. | |
+| **Tilt buttons** | **None** (Board 2026-12-06). | Tilt is phone motion only (4.6). The bottom corners stay empty, as in the endless game. |
+| **Ocean Book toast** (Board 2026-12-06) | At the **centre of the screen**, not in the top bar (M2 4.4, 8.2). | It floats up about 200 px at 1920 while it fades out, about 1.2 s; with Reduce Motion a plain fade. It catches no touch and never shows with the hint pill. |
+| **Everything else** | Unchanged: Pause, score, Next, the power-up button and fan, the hint pill, the drop timer ring (only in a Timer level), the tide indicator (only in a Tide level), the limit line. | |
 
 The Best pill is **absent** in level mode (the endless best does not apply). The score stays (Score goals need it).
 
@@ -429,14 +441,14 @@ When the goal is met: input locks, the **win celebration** runs `level_win_celeb
 - A ribbon "Level clear" (tier 6 level 5: "Climb complete").
 - The three **star slots**: earned stars fill one after another, 0.3 s apart, each with `coin` at pitch 1.0, 1.25, 1.5. Stars earned before are shown filled without animation.
 - A **coin row** like M2 8.6: icon, "+N" counting up (the M2 count-up rules) for the clear and the new stars; a **tier row** ("Tier clear +40") only when a tier was just completed; an **Ocean Book row** when the attempt unlocked entries. A replay shows "+0" in grey with no count-up.
-- Buttons, one column: **Next level** (primary; opens the next level's start card; absent on 6-5), **Try again** (secondary: replay for stars), **Levels** (secondary, back to the map). Each secondary at least 136 px tall, in the lower half.
+- Buttons, one column, top to bottom (Board 2026-12-06: Home added): **Next level** (primary; opens the next level's start card; absent on 6-5), **Try again** (secondary: replay for stars), **Levels** (secondary, back to the map), **Home** (secondary, last: goes to the main menu). Each secondary at least 136 px tall, in the lower half. Home leaves the finished attempt exactly as **Levels** does (the level is already won and saved, 9.2; no coins, no extra log line) and shows the menu, not the map.
 
 ### 7.6 Level fail overlay
 
 On fail, the M1 sink (0.4 s of the pieces sinking) for **Pile too high**, a 0.4 s fade for **Out of drops**, then a panel:
 - A ribbon "Not this time" and one cause line: "The pile got too high." or "Out of drops."
 - The goal progress: "Score 410 / 460", "Octopus: not yet", "Drops 60 / 60". An **Ocean Book row** if entries unlocked (their coins were paid at unlock).
-- Buttons, one column: **Try again** (primary, the gold button, same place and size as Play again), **Levels** (secondary), **Shop** (secondary, last; the moment of "I can afford one now", M2 3.6).
+- Buttons, one column, top to bottom (Board 2026-12-06: Home added): **Try again** (primary, the gold button, same place and size as Play again), **Levels** (secondary), **Home** (secondary: goes to the main menu), **Shop** (secondary, last; the moment of "I can afford one now", M2 3.6). Each secondary at least 136 px tall, in the lower half. Home leaves the finished attempt exactly as **Levels** does (no coins, no extra log line, `f_<id>` unchanged by the leaving) and shows the menu, not the map.
 
 No coins row (nothing is paid for a fail).
 
@@ -450,17 +462,18 @@ No coins row (nothing is paid for a fail).
 | Pause, level mode | Resumes |
 | Level win overlay | Goes to the map (starts nothing) |
 | Level fail overlay | Goes to the map |
+| **Home** on the win or fail overlay (Board 2026-12-06) | Goes to the main menu, with no map in between |
 | Shop from the fail overlay | Returns to the fail overlay (the panel is not replayed) |
 
-During the win celebration and the fail sink Back is ignored (as the M1 Game Over sink). The menu input lock of M1 applies to the new Levels button.
+During the win celebration and the fail sink Back is ignored (as the M1 Game Over sink). The menu input lock of M1 applies to the new Levels button, and also after Home from an overlay (the same 0.69 s as after Home, 7.1).
 
 ### 7.8 Pause in level mode
 
-**Resume** (primary), **Restart** (restarts the level, same seed, logged `quit`), **Settings**, **Recalibrate tilt** (only in a Tilt level, Motion mode), **Levels** (last, secondary; abandons the attempt, logged `quit`, no coins, goes to the map). There is **no Home** in level mode (the map's Back reaches the menu). The level clock, the tide, the timer, the events and the physics are frozen.
+**Resume** (primary), **Restart** (restarts the level, same seed, logged `quit`), **Settings**, **Recalibrate tilt** (only in a Tilt level; there is no Motion / Buttons mode, Board 2026-12-06), **Levels** (last, secondary; abandons the attempt, logged `quit`, no coins, goes to the map). There is **no Home** in the Pause of level mode (the map's Back reaches the menu; Home is on the two overlays only, 7.5, 7.6, Board 2026-12-06). The level clock, the tide, the timer, the events and the physics are frozen.
 
 ### 7.9 Settings
 
-Release: Sound, Music, Haptics, Tilt control, Reset best score (unchanged by M3). Debug: the developer section of 6.3. "Reset best score" touches only the endless best score (it never touches level progress, coins, power-ups or the book).
+Release: Sound, Music, Haptics, Reset best score (Board 2026-12-06: no Tilt control, 6.3). Debug: the developer section of 6.3. "Reset best score" touches only the endless best score (it never touches level progress, coins, power-ups or the book).
 
 ---
 
@@ -471,12 +484,13 @@ Release: Sound, Music, Haptics, Tilt control, Reset best score (unchanged by M3)
 | Event | Feedback | Tunables |
 | --- | --- | --- |
 | **Gust warning** | The arrow fades in and pulses at `current_arrow_pulse_hz` = 2; cue `current_warn`; no haptic. | `current_warn_s` |
-| **Gust** | Cue `current_gust` for the 2.0 s; bubble streaks cross the pool in the push direction (at most 30 particles alive, at 40 units/s); the water surface scrolls with it; every piece's eyes look the push direction (as Tilt); haptic `haptic_gust_ms` = 30 ms at the start. | `current_duration_s`, `haptic_gust_ms` |
+| **Gust** | Cue `current_gust` for the 2.0 s; haptic `haptic_gust_ms` = 30 ms at the start. On screen (Board 2026-12-06): the **surge** at the start (the band flashes brighter for about 0.2 s and half of the streaks burst in at once); the **moving water band** (4.2, 7.4); **bubble streaks** cross the whole water in the push direction (at most `current_streak_max` = 30 alive, each 1.0 s, 96 to 192 px long, at **80 units/s**: twice the earlier 40 units/s and twice the earlier length, made stronger at the Board's request); the water surface scrolls with it; every piece's eyes look the push direction (as Tilt). Reduce Motion: no surge, no streaks, no drift. | `current_duration_s`, `haptic_gust_ms`, `current_streak_max` |
 | **Shark warning** | The silhouette glides in, the marker pulses at `shark_ring_pulse_hz` = 2; cue `shark_warn`; no haptic. | `shark_warn_s` |
 | **Bite** | The shark surges (0.35 s), the target pops with 8 bubbles, cue `shark_gulp`, haptic `haptic_bite_ms` = 40 ms; a short burp bubble rises from the shark's mouth. | `shark_bite_s`, `shark_gulp_particles` |
 | **Denied** | The shark shrugs and leaves in 0.6 s; cue `ui_tap` at pitch 1.4; no haptic. | `shark_leave_s` |
 | **Gift piece** | In Next: a sparkle and a ring around the porthole for 1.0 s; cue `ui_tap` at pitch 1.4; no haptic. | `gift_ring_s` = 1.0 |
-| **Drops low** | The chip pulses amber once a second from 5 left. No sound. | `drops_warn_at` |
+| **Drops low** | The drops part of the goal pill (7.4) turns amber and pulses (a gentle grow at 2 Hz) from 5 left. No sound. | `drops_warn_at` |
+| **Book unlock** (Board 2026-12-06) | The toast appears at the centre of the screen and floats up about 200 px while it fades, about 1.2 s; cue `book_unlock` (M2 9.1). Reduce Motion: a plain fade. | none new |
 | **Goal met** | The win celebration (1.0 s) and cue `level_clear` at its start; haptic `haptic_level_clear_ms` = 120 ms. | `level_win_celebration_s` |
 | **Star** | Each star fills with a pop (scale 1.2 and back, 0.15 s) and `coin` at pitch 1.0, 1.25, 1.5; haptic `haptic_star_ms` = 20 ms each. | |
 | **Tier clear** | The tier row slides in; `level_clear` at pitch 1.15 with `book_unlock` 0.25 s later. | |
@@ -690,7 +704,7 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 - M3-AC-3. **Score:** `1-2` is won when the HUD score first reaches 100, wave points and the whale bonus included.
 - M3-AC-4. **Survive:** `4-4` is won when the 60th drop has been made and 3.0 s after its cooldown ended the pile is legal; a loss inside that window fails the level.
 - M3-AC-5. **Out of drops:** after the last drop no new waiting piece appears, Next is empty, a tap drops nothing and is not kept; for 3.0 s after the last cooldown merges, power-ups and the loss rule run; a goal met in the window wins; with the goal unmet the level fails with "Out of drops".
-- M3-AC-6. The drops chip shows `drops_max − drops`, counts auto-drops, does not count a piece a Buoy returns, turns amber and pulses from 5 left, and after the last drop shows 0 with a draining ring.
+- M3-AC-6. The drops count in the goal pill (right of the divider, Board 2026-12-06) shows `drops_max − drops`, counts auto-drops, does not count a piece a Buoy returns, turns amber and pulses from 5 left, and after the last drop shows 0, stays amber, and a ring around it drains over the 3.0 s end window. No separate drops chip exists anywhere.
 - M3-AC-7. A pile above the line for 2.0 s fails the level ("Pile too high") with the M1 sink; the M1 loss rule is unchanged.
 - M3-AC-8. A win and a loss in the same frame is a win.
 - M3-AC-9. **Seed:** two attempts of `3-2` give the same first 30 pieces (sizes and specials) in the same order, after the opening 1, 1, 2; a Buoy return does not shift the order; the endless game's order differs between games.
@@ -706,12 +720,12 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 - M3-AC-17. A level attempt never changes the endless best score; Restart and Levels from Pause log `quit` and pay nothing.
 
 **The endless game**
-- M3-AC-18. **Play** starts the M2 endless game: no goal pill, drops chip, level rule, seed or timer (release data), the Best pill, the M2 coin formula and the M2 Game Over. Its log row has `mode` = `endless`.
+- M3-AC-18. **Play** starts the M2 endless game: no goal pill (and so no drops count), level rule, seed or timer (release data), the Best pill, the M2 coin formula and the M2 Game Over. Its log row has `mode` = `endless`.
 - M3-AC-19. In a release build the endless game is variant None whatever `settings.cfg` holds; in a debug build the selector changes the endless variant; in a level the selector has no effect.
 
 **Rules and the curve**
-- M3-AC-20. Each level has exactly the rules of its row in 3.4: tier 1 has no hazard; `3-1` has the gentle tide (107 to 123 over 60 s, starting at high tide) and no tilt buttons; tier 5 and 6 levels have Tilt; `5-4` has a timer of 8.0 s.
-- M3-AC-21. **Tilt:** in a Tilt level with Buttons mode the two buttons show and work; in a level without Tilt no tilt button shows and no tilt is sampled even if Settings holds Buttons; **Recalibrate tilt** is in Pause only in a Tilt level in Motion mode.
+- M3-AC-20. Each level has exactly the rules of its row in 3.4: tier 1 has no hazard; `3-1` has the gentle tide (107 to 123 over 60 s, starting at high tide) and no Tilt (no tilt sampling); tier 5 and 6 levels have Tilt (by phone motion, there is no tilt button anywhere); `5-4` has a timer of 8.0 s.
+- M3-AC-21. **Tilt (Board 2026-12-06):** in a Tilt level the phone's roll applies the lateral force (the M1 numbers) and nothing else does: **no tilt button, key or on-screen control exists in any level, in the endless game or in Settings**; in a level without Tilt no tilt is sampled; an old `settings.cfg` that holds a tilt control value changes nothing; **Recalibrate tilt** is in Pause only in a Tilt level.
 - M3-AC-22. **Timer:** in a Timer level the ring appears on the fourth waiting piece with the level's `drop_timer_s` and the M1 rules of 4 (auto-drop at the centre, warning, freezes, resume minimum); the start card shows the Timer chip with the seconds; the next endless game has no timer.
 - M3-AC-23. **Tide in a level** reads `tide_low`, `tide_high` and `tide_period_s` from the level; the line never leaves 100 to 130; a Buoy's float height 132 is above it.
 - M3-AC-24. The hazard counts of 3.4 respect `tier_hazard_cap`; the test fails on a tier-1 level with a shark.
@@ -726,13 +740,14 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 - M3-AC-31. The blue whale celebration cancels an active gust and a pending arrow; the schedule continues afterwards.
 - M3-AC-32. With Tilt at full against strength 3 the pile moves with a net 0.07 g; with the tilt the same way the force adds; the strengths never exceed 0.35 g.
 - M3-AC-33. Pop, Shrink and Wave now work during a gust; an armed slot stays armed; the wave sweep is not changed by the gust.
-- M3-AC-34. With Reduce Motion on, the arrow and chevrons show and the stream particles are off; with Sound off the arrow and chevrons still show; at most 30 stream particles live and the game holds 60 fps with 80 pieces during a gust.
+- M3-AC-34. With Reduce Motion on, the arrow and chevrons show (a plain fade, no pulse) and the stream particles, the surge and the drift of the water band are off (the wash stays, still); with Sound off the arrow, chevrons and water band still show; at most 30 stream particles live and the game holds 60 fps with 80 pieces during a gust.
+- M3-AC-34b. **Current on screen (Board 2026-12-06).** During the 2.0 s warning the arrow band shows its chevrons (1 to 3, pointing the push) pulsing at 2 Hz and the water band fades in without pulsing; at the gust start the band flashes brighter for about 0.2 s and about half of the 30 streaks appear at once; during the gust the streaks, 96 to 192 px long at 1920, drift the push direction across the whole water height under the pieces, and the water band's stripes drift the same way; the band, wash, streaks and surge together catch no touch. The force (0.10, 0.18, 0.28 g) and the timings (2.0 s warning, 2.0 s gust, 0.3 s ramps and fade) are the same as before this change (AC-26, AC-30).
 
 **Hungry shark and events**
 - M3-AC-35. The warning lasts 3.0 s: the silhouette enters from the entry wall (left on the first visit, then alternating), the marker (a ring with a fin icon, not white, not the limit line's red) is on the target, `shark_warn` plays; the silhouette and marker follow a moving target.
 - M3-AC-36. **Target:** with a plankton at x 20, a crab at x 60 and a puffer at x 10, a visit from the left marks the plankton (nearest to the left wall among sizes 1 to 4), never the puffer; a visit from the right marks the crab. A special, the waiting piece, Next, a size 5 or larger piece and a piece still falling are never marked.
 - M3-AC-37. At 3.0 s the marked piece is removed with a burp of 8 bubbles, `shark_gulp` and a 40 ms haptic; **no score, no coins, no combo step, no meter change and no book count** result; nothing else is touched.
-- M3-AC-38. **Denied:** merging, popping or sweeping the target (or growing it past size 4) before the bite makes the shark arrive, find nothing and leave in 0.6 s with `ui_tap` at pitch 1.4; nothing is removed; `shark_denied` rises.
+- M3-AC-38. **Denied:** merging, popping or sweeping the target (or growing it past size 4) before the bite makes the shark arrive (mouth closed, 0.35 s), find nothing and leave in 0.6 s, with `ui_tap` at pitch 1.4 at the arrival (Board 2026-12-06: as built); nothing is removed; `shark_denied` rises.
 - M3-AC-39. With no eligible piece no visit starts and the schedule retries after 6.0 s.
 - M3-AC-40. A visit never locks input; a tap or a power-up in the frame of the bite wins over it; a loss in that frame ends the game before the bite; a bite never causes a loss in its own frame.
 - M3-AC-41. **One telegraph at a time:** with a gust and a visit due together the later one is delayed until the first has ended plus 1.0 s, at most 6.0 s, otherwise skipped; no frame shows both an arrow and a marker; no telegraph starts before the opening pieces are dropped.
@@ -744,15 +759,15 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 - M3-AC-45. **Menu:** the Levels button (952 px wide, 170 to 190 px tall) has its centre at about 56% of the height, Play is unchanged at 70% (at least 200 px tall), the row at 82%, the gap between Levels and Play is at least 48 px, nothing sits under the gesture bar or the notch at 1080 × 1920, 2400 and 2640; focus order is Levels, Play, Shop, Book, Settings; the button shows "★ n / 90"; the entry total is 0.49 s and the lock after Home 0.69 s.
 - M3-AC-46. **Map:** tier panels with name, rule icons and five 136 px nodes in two rows; tier 1 at the bottom; locked, open (first uncleared pulses), cleared (stars) and finale states; the list opens scrolled to the first uncleared level; a locked node shakes and does nothing; the header shows the star total; Back returns to the menu.
 - M3-AC-47. **Start card:** shows tier and level, the goal, the drops, one chip per rule (a Timer chip with the seconds), the three star slots with their icons, Start and Back; the one-line explainer shows once per rule per install (cleared by Reset progress); Start starts the level after a 0.2 s fade and a touch during it drops nothing.
-- M3-AC-48. **Level HUD:** the Goal pill replaces the Best pill in the same place; the drops chip is under the score, bottom edge at most y 350 at 1080 × 1920, clear of the timer ring, the power-up button and fan, the hint pill and Pause; the arrow band is inside y 380 to 550, full pool width, above the highest line and below the waiting puffer, and catches no touch.
-- M3-AC-49. **Win overlay:** the celebration lasts 1.0 s; stars fill 0.3 s apart with `coin` at pitch 1.0, 1.25, 1.5; the coin count-up follows M2 AC-5; a replay shows "+0"; a tier row appears only on a tier completion; buttons top to bottom Next level, Try again, Levels; Next level opens the next start card and is absent on `6-5`.
-- M3-AC-50. **Fail overlay:** ribbon, one cause line ("The pile got too high." or "Out of drops."), the goal progress, no coin row, buttons top to bottom Try again (primary, as Play again), Levels, Shop; Shop returns to the overlay.
-- M3-AC-51. **Pause in a level** shows Resume, Restart, Settings, Recalibrate tilt (conditional) and Levels, with no Home; Levels abandons the attempt, logs `quit`, pays nothing; the level clock, tide, timer, events and physics are frozen.
-- M3-AC-52. **Android Back** follows 7.7: map to menu, start card to map, game opens Pause, Pause resumes, win and fail overlays go to the map, ignored during the win celebration and the fail sink.
+- M3-AC-48. **Level HUD (Board 2026-12-06):** the goal pill replaces the Best pill in the same place (ends at x 446 at 1080 × 1920) with the goal on the left, a thin divider, and the drop icon and the drops number on the right; **the pill has one fixed width** (the same pixel width for Score, Make and Survive, and for every goal number and every drops number from 0 to 999: the divider never moves); **there is no separate drops chip**, and nothing sits between the score and the pill; the pill is clear of the timer ring, the power-up button and fan, the hint pill and Pause; the arrow band is inside y 380 to 550, full pool width, above the highest line and below the waiting puffer, and catches no touch; the water band, the streaks and the surge catch no touch either.
+- M3-AC-49. **Win overlay:** the celebration lasts 1.0 s; stars fill 0.3 s apart with `coin` at pitch 1.0, 1.25, 1.5; the coin count-up follows M2 AC-5; a replay shows "+0"; a tier row appears only on a tier completion; buttons top to bottom **Next level, Try again, Levels, Home** (Board 2026-12-06); Next level opens the next start card and is absent on `6-5` (the other three stay); Home goes to the main menu with no map in between and pays and logs nothing more.
+- M3-AC-50. **Fail overlay:** ribbon, one cause line ("The pile got too high." or "Out of drops."), the goal progress, no coin row, buttons top to bottom **Try again** (primary, as Play again), **Levels, Home, Shop** (Board 2026-12-06); Home goes to the main menu with no map in between; Shop returns to the overlay.
+- M3-AC-51. **Pause in a level** shows Resume, Restart, Settings, Recalibrate tilt (conditional) and Levels, with no Home (Home is on the two overlays only, AC-49, AC-50); Levels abandons the attempt, logs `quit`, pays nothing; the level clock, tide, timer, events and physics are frozen.
+- M3-AC-52. **Android Back** follows 7.7: map to menu, start card to map, game opens Pause, Pause resumes, win and fail overlays go to the map (Home on either overlay goes to the menu, Board 2026-12-06), ignored during the win celebration and the fail sink.
 - M3-AC-53. No ad, ad button, ad placeholder or ad SDK call exists in any level screen (M2 AC-51 extends to M3).
 
 **Settings and save**
-- M3-AC-54. In a release build Settings has no Twist variant selector and keeps Tilt control; a debug build has the selector (endless only), **Unlock all levels** and **Clear level progress** with confirm; "Reset best score" changes no level, coin, power-up or book value.
+- M3-AC-54. In a release build Settings has no Twist variant selector and no Tilt control (Board 2026-12-06: Sound, Music, Haptics and Reset best score only); a debug build has the selector (endless only), **Unlock all levels** and **Clear level progress** with confirm; "Reset best score" changes no level, coin, power-up or book value.
 - M3-AC-55. A version 1 `progress.cfg` loads with coins, power-ups and book intact and level sections at their defaults, and the next write is version 2; a corrupt or empty file loads the `.bak` or the first-launch state without a crash or an on-screen error; out-of-range values are clamped.
 - M3-AC-56. Level progress, the explainer flags and the daily date survive an app restart; "Reset progress" clears them.
 
@@ -766,7 +781,7 @@ Numbered M3-AC-n. "Dev" means the developer section. Values are read from the da
 **Twists with the M2 features**
 - M3-AC-60. In a level with each of Tide, Tilt, Current, Timer and shark: a Pop, a Shrink, a Wave now and a book unlock each work as in M2; a Buoy's lift and hop work; a Jellyfish static; the wave meter works; none of M2's acceptance criteria 1 to 56 changes in the endless game.
 - M3-AC-61. The tier clear shows `level_clear` at pitch 1.15 then `book_unlock` 0.25 s later.
-- M3-AC-62. Each level of tiers 5 and 6 can be completed once in Buttons mode with one thumb (a manual QA run, noted in the report).
+- M3-AC-62. Each level of tiers 5 and 6 can be completed once by tilting the phone (motion only, one thumb for the taps; a manual QA run on a phone, noted in the report). There is no run with tilt buttons: they do not exist (Board 2026-12-06). The Board accepted that a player who cannot tilt finds these tiers harder (4.6); QA does not test for them.
 
 **Daily challenge (if built)**
 - M3-AC-63. The Today card shows only after `3-2` is cleared; the day's level is chosen by the local date from the `daily` ids whose level index is at most `unlocked` (never an unreached level, and never an empty list: with `3-2` just cleared, `unlocked` is at least 13 and `3-2` is the only eligible id, so every date offers `3-2`; at `unlocked` = 30 all 12 ids are eligible); its seed is the date; the first clear of the day adds 40 coins once; a second clear the same day adds 0; the next date offers a level again; a daily log line has `mode` = `daily`.
@@ -802,14 +817,14 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `
 | 1 | **Level map screen** | Tier panels, nodes, scroll to the current level, header with star total, Today card (hidden until built), Back. `scenes/ui/levels/` (new). |
 | 2 | **Level node and tier panel components** | Four node states; panel with rule icons. |
 | 3 | **Level start card** | Goal row, rules row with chips, stars row, one-line explainer, Start, Back. |
-| 4 | **Goal pill and drops chip** | The two HUD elements of 7.4, inside `hud.tscn`. |
+| 4 | **Goal pill (with the drops count)** | One HUD element of 7.4, inside `hud.tscn` (Board 2026-12-06: the separate drops chip is removed). |
 | 5 | **Current arrow overlay and shark marker** | Drawn in the game layer, no touch capture. |
-| 6 | **Level win and fail overlays** | Stars, coin and tier rows, the three-button columns. |
+| 6 | **Level win and fail overlays** | Stars, coin and tier rows, the button columns (win: four buttons; fail: four buttons; Home on both, Board 2026-12-06). |
 | 7 | **Pause variant for level mode** | The button set of 7.8. |
 | 8 | **Menu Levels button** | 7.1, the star total and the daily dot. |
 | 9 | **Settings** | The variant selector hidden in release; the two new developer buttons. |
 
-**Existing components to reuse:** `PrimaryButton` (Start, Next level, Try again), `SecondaryButton` (the Levels button, Back, Try again on a win, Levels, Shop), `ModalPanel` (the start card, the overlays), `SectionHeader` (the map header), `CreaturePreview` (the Make goal and the book rows), `ScoreDisplay` (the star total and the drops number), `CoinPill` and the count-up of M2 9.1 (the coin rows), `PowerUpSlot` (the assist Pop), the `HudPanel` and Best pill language (the goal pill and chip), `UiMotion` for press scale and entry, the tokens in `scripts/ui/ui_tokens.gd`.
+**Existing components to reuse:** `PrimaryButton` (Start, Next level, Try again), `SecondaryButton` (the Levels button, Back, Try again on a win, Levels, Shop), `ModalPanel` (the start card, the overlays), `SectionHeader` (the map header), `CreaturePreview` (the Make goal and the book rows), `ScoreDisplay` (the star total; the drops number sits in the goal pill), `CoinPill` and the count-up of M2 9.1 (the coin rows), `PowerUpSlot` (the assist Pop), the `HudPanel` and Best pill language (the goal pill), `UiMotion` for press scale and entry, the tokens in `scripts/ui/ui_tokens.gd`.
 
 ---
 
@@ -833,7 +848,7 @@ In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** t
 | M3-06 | Level core, no scene: the levels loader and data checks (3.5), the seeded queue, the goal tracker, the stars and the rewards (2.6), the drop budget and the end window (2.3), the save v2 (9) | `gameplay-programmer` | M3-02 | `scripts/common/level_book.gd` (new), `scripts/common/progress_store.gd`, `scripts/game/level_runner.gd` (new), `scripts/game/piece_queue.gd`, `tests/test_levels.gd`, `tests/test_progress_store.gd` |
 | M3-07 | Level mode in the game: start a level, goal and budget wiring, win and fail flow, the per-level overrides (tide, tilt, timer, mix), the level clock, the endless game untouched, the assist | `gameplay-programmer` | M3-06 | `scripts/game/game.gd`, `scripts/main/main.gd`, `scripts/game/tide.gd`, `scripts/game/drop_timer.gd`, `tests/test_level_mode.gd` |
 | M3-08 | **Stage A UI:** menu Levels button, level map, node and panel components, start card, the Pause variant | `ui-designer` | M3-06, M3-05 | `scenes/ui/levels/*` (new), `scenes/ui/main_menu/*`, `scenes/ui/pause/*`, `scripts/ui/levels/*`, `scripts/ui/ui_tokens.gd`, `scenes/ui/ui/ui.tscn` |
-| M3-09 | Level HUD (goal pill, drops chip) and the win and fail overlays | `ui-designer` | M3-07, M3-08 (shared `ui.tscn` and tokens) | `scenes/ui/hud/hud.tscn`, `scenes/ui/level_result/*` (new), `scripts/ui/hud/*`, `scripts/ui/level_result/*` |
+| M3-09 | Level HUD (goal pill with the drops count; the separate chip was dropped, Board 2026-12-06) and the win and fail overlays | `ui-designer` | M3-07, M3-08 (shared `ui.tscn` and tokens) | `scenes/ui/hud/hud.tscn`, `scenes/ui/level_result/*` (new), `scripts/ui/hud/*`, `scripts/ui/level_result/*` |
 | M3-10 | Wire it together, stage A: coins and stars at the win, the log columns of 11.1, the Settings change of 6.3 and the debug buttons, the rule explainers, the audio cue names | `gameplay-programmer` | M3-07, M3-09 | `scripts/game/game.gd`, `scripts/common/playtest_log.gd`, `scripts/ui/settings/*`, `scripts/common/settings_store.gd`, `scripts/game/sound_stub.gd`, `tests/*` |
 | M3-11 | **Stage B:** the Ocean Current: field, schedule, arrow overlay hook, loss grace, tilt sum | `gameplay-programmer` | M3-10 | `scripts/game/current_field.gd` (new), `scripts/game/event_scheduler.gd` (new), `scripts/game/piece.gd`, `scripts/game/loss_tracker.gd`, `scripts/game/game.gd`, `tests/test_current.gd` |
 | M3-12 | Arrow overlay, stream particles and the shark marker components | `ui-designer` | M3-11, M3-05 | `scenes/ui/hud/*`, `scripts/ui/hud/*`, `scripts/game/effects.gd` |
@@ -862,7 +877,7 @@ Why this order: the **level core (M3-06)** has no scene and runs beside the art 
 10. **The Current never pushes a falling piece, and the loss timer is frozen during a gust and 1.5 s after (4.2).** Recommended: yes; it keeps "a tap lands where it is tapped" and "never kills a game unfairly".
 11. **Drop timer in tiers 5 and 6, 8.0 s down to 5.0 s, floor 5.0 (3.3).** The M1 playtest range allows 4 to 8 s; 4.5 or lower only after the playtest.
 12. **Menu (7.1): Levels as a wide secondary button at 56%, in the band that M2 reserved for the chest; Play stays the primary button at 70%.** Alternative: make Levels the primary button. Recommended: Play stays primary (the endless game must stay).
-13. **The Settings variant switch (6.3): removed from release builds, kept in debug builds for the endless game; Tilt control stays.**
+13. **The Settings variant switch (6.3): removed from release builds, kept in debug builds for the endless game. "Tilt control: Motion / Buttons" is removed in every build (Board 2026-12-06, 4.6).**
 14. **Director: pillar 3 reading.** The endless game becomes the plain game (variant None), so "the water moves, the player answers" is carried by the levels. `docs/vision.md` pillar 3 and the M3 roadmap row need a wording update (task M3-03). If the Board wants the endless game to keep a twist, the Settings change of 6.3 and AC-19 change.
 15. **Daily challenge: ship in M3 as the last task (12.1), cut first if the schedule slips.** Recommended: yes; it is small once levels exist.
 16. **My Aquarium: after M3 (12.2).** M3 reserves the save section and the six trophy ids.
@@ -872,7 +887,7 @@ Why this order: the **level core (M3-06)** has no scene and runs beside the art 
 
 **Open questions**
 1. **A blue-whale-clear goal.** Not shipped: 253 drops of mass at least (2.3). Revisit only if the Board accepts a 9 minute level, or after a rule that makes mass cheaper.
-2. **Tilt as a tier-5 tool.** The M1 playtest result for Tilt ("In control" mean, tilt seconds per minute) was not in the read set. If Tilt failed there, tier 5 keeps the Current and the timer and drops the Tilt rule, and Tilt stays out of tier 6; the level table changes only in the `tilt` column.
+2. **Tilt as a tier-5 tool.** (Board 2026-12-06: Tilt is phone motion only and a player who cannot tilt accepts harder tiers 5 and 6, 4.6.) The M1 playtest result for Tilt ("In control" mean, tilt seconds per minute) was not in the read set. If Tilt failed there, tier 5 keeps the Current and the timer and drops the Tilt rule, and Tilt stays out of tier 6; the level table changes only in the `tilt` column.
 3. **Telegraph colours.** The marker and arrow colours are for `game-artist` and `ui-designer` within the three exclusions of 5.4.
 4. **Spawn mix and score goals** are set from estimates (2.96 score per mass unit). The first playtest sets them (11.2).
 5. **Level time** assumes 2.1 s a drop (the M2 typical game). A faster or slower playtest shifts every level's length; `drops_max` follows.
