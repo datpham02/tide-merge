@@ -1,16 +1,20 @@
-# Android debug build (SOU-112)
+# Android builds (SOU-112, SOU-177)
 
-How to build, install and check the Android debug APK of Tide Merge M1.
+How to build, install and check the Android debug APK of Tide Merge, and how
+to build the release bundle (M4-X1, Board decision D15, 2026-12-07).
 The store name is "Splash Merge: Ocean Animals"; the repository, the Godot
-project and the launcher label of this debug build stay "Tide Merge".
+project and the launcher label of the build stay "Tide Merge".
 
-## Status (2026-12-04)
+## Status (2026-12-07)
 
 | Item | State |
 | --- | --- |
 | Renderer | `mobile` in `project.godot` (Board decision 2026-12-04) |
 | Texture compression | `rendering/textures/vram_compression/import_etc2_astc=true` in `project.godot` (Board decision 2026-12-04). Android needs ETC2/ASTC; with it off the Android export refuses to run (see "Troubleshooting") |
-| Export preset `Android` | in `export_presets.cfg`: debug, ARM64 only, portrait (from the project orientation), package `com.soucean.tidemerge`, permission VIBRATE only |
+| Export preset `Android` (debug) | in `export_presets.cfg` (`preset.0`): debug, no Gradle build, ARM64 only, portrait (from the project orientation), package `com.soucean.tidemerge`, permissions VIBRATE, INTERNET, ACCESS_NETWORK_STATE (since SOU-177) |
+| Export preset `Android Release` | in `export_presets.cfg` (`preset.1`, since SOU-177): Gradle build, Android App Bundle (`.aab`), ARM64 only, portrait, package `com.soucean.tidemerge`, permissions VIBRATE, INTERNET, ACCESS_NETWORK_STATE and `com.google.android.gms.permission.AD_ID`; release keystore fields empty in git (see "Release build") |
+| Gradle build template | `android/` is git-ignored and installed per machine from the 4.6.3 export templates (see "Release build"). Not installed by SOU-177: the Board runs the install command |
+| Release bundle | `UNVERIFIED`: needs the build template, a Gradle build and the Board's keystore; not built by SOU-177 |
 | App icon | adaptive whale icon from the SVG copies in `assets/app_icon/` (see "App icon") |
 | APK | builds with the command below; the first build is recorded in the SOU-112 hand-off |
 | Device performance | `UNVERIFIED`: no device or emulator reachable from the agent sandbox; the Board measures on its phone (see "Performance check") |
@@ -69,14 +73,96 @@ Signed
   emulator image therefore cannot run this APK; a physical ARM64 phone can.
 - `package/unique_name="com.soucean.tidemerge"`, `version/code=1`,
   `version/name="0.1.0"`, `package/signed=true` (debug keystore).
-- `permissions/vibrate=true` and nothing else. `permissions/internet` is
-  explicitly `false`; Godot adds no permission of its own to a command-line
-  debug export. No ad SDK, plugin or Google Play services (product rules 2 and 3
-  in `AGENTS.md`).
+- `permissions/vibrate=true`, `permissions/internet=true` and
+  `permissions/access_network_state=true`, nothing else. INTERNET and
+  ACCESS_NETWORK_STATE are on since SOU-177 (D15) for the ad and Play Games
+  SDK tasks (M4-B2, M4-C3); the debug stubs do not use the network. The debug
+  preset does not request the advertising ID. Godot adds no permission of its
+  own to a command-line debug export. No ad SDK, plugin or Google Play
+  services yet (product rules 2 and 3 in `AGENTS.md`).
+- `gradle_build/use_gradle_build=false`: the debug APK is built from the
+  prebuilt `android_debug.apk` template and does not need `android/`.
 - Orientation is not a preset option: Godot takes it from
   `display/window/handheld/orientation=1` (portrait) in `project.godot`.
 - `command_line/extra_args="--print-fps"` so the debug build logs its frame
-  rate once per second (see "Performance check"). Remove it for a release preset.
+  rate once per second (see "Performance check"). The release preset has it
+  empty.
+
+## Release build (M4-X1, D15 and P6)
+
+The `Android Release` preset (`preset.1`) builds a signed Android App Bundle
+for Google Play with Godot's Gradle build. It is not runnable (one-click
+deploy and "Remote Debug" keep using the debug preset).
+
+### What the release preset contains
+
+- Same filters, icons, package `com.soucean.tidemerge`, `version/code=1`,
+  `version/name="0.1.0"`, ARM64 only and portrait as the debug preset.
+- `gradle_build/use_gradle_build=true`, `gradle_build/export_format=1` (AAB),
+  default min/target SDK, `export_path="build/tide-merge-release.aab"`.
+- Permissions: `permissions/vibrate`, `permissions/internet`,
+  `permissions/access_network_state`, and
+  `permissions/custom_permissions=PackedStringArray("com.google.android.gms.permission.AD_ID")`
+  (the advertising ID; Godot has no checkbox for it). VIBRATE was already in
+  the M1 build (haptics); the other three are the ones D15 approved. The two
+  SDK tasks (M4-B2 AdMob, M4-C3 Play Games) may add only what their plugins
+  require, with Board approval (AC-57).
+- `command_line/extra_args=""` (no `--print-fps`).
+- `keystore/release`, `keystore/release_user`, `keystore/release_password`
+  (and the debug ones) are **empty placeholders**. The file carries a comment
+  saying so above `[preset.1]`; the Godot editor drops `;` comments when it
+  rewrites the file, so this section is the reference.
+
+### Gradle build template (once per machine)
+
+`android/` is listed in `.gitignore` and is not committed: Godot unpacks it
+from `android_source.zip` of the installed 4.6.3 export templates, so every
+machine with the same templates gets the same tree. Install it from the
+repository root with one of:
+
+```
+godot --headless --path . --install-android-build-template
+```
+
+or in the editor: **Project > Install Android Build Template...**. This
+writes `android/build/` and `android/.build_version` from the local export
+templates. It downloads nothing itself, but the **first Gradle build**
+(the release export) downloads Gradle and the Android Gradle plugin
+dependencies from the internet and may install missing Android SDK packages
+(platform and build-tools versions the template asks for). Re-install the
+template after every Godot upgrade (the export refuses a template whose
+`.build_version` does not match the editor).
+
+### Release keystore (P6, kept by the Board)
+
+The release keystore and its passwords never enter the repository (`*.keystore`
+and `*.jks` are git-ignored; do not commit them under any other name). Keep the
+file outside the repository, for example under `%USERPROFILE%\.android\`.
+Give Godot its location in one of two ways, on the Board's machine only:
+
+1. Environment variables, read by the export at build time (preferred for the
+   command line; nothing is written to disk):
+   `GODOT_ANDROID_KEYSTORE_RELEASE_PATH` (full path to the file),
+   `GODOT_ANDROID_KEYSTORE_RELEASE_USER` (key alias),
+   `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`.
+2. The editor: **Project > Export > Android Release > Keystore > Release**,
+   **Release User**, **Release Password**. Godot 4 stores these sensitive
+   fields in `.godot/export_credentials.cfg` (git-ignored), not in
+   `export_presets.cfg`. Before committing a preset change, check that
+   `git diff export_presets.cfg` shows the three `keystore/release*` lines
+   still empty.
+
+### Build the release bundle
+
+```
+godot --headless --path . --import
+mkdir -p build
+godot --headless --path . --export-release "Android Release" build/tide-merge-release.aab
+```
+
+Upload the `.aab` to Play with Play App Signing (P6); the upload key is the
+Board's keystore. Its SHA-1 (for Play Games, P4) comes from
+`keytool -list -v -keystore <file> -alias <alias>`, run by the Board.
 
 ## App icon
 
@@ -134,12 +220,34 @@ aapt dump permissions build/tide-merge-debug.apk
 aapt dump badging build/tide-merge-debug.apk
 ```
 
-Expected: exactly one `uses-permission: name='android.permission.VIBRATE'`,
-no `INTERNET`, `package: name='com.soucean.tidemerge'`, one native library
-folder `lib/arm64-v8a/`, and no entry whose name contains `ads`, `admob`,
-`gms` or `firebase`.
+Expected permissions (AC-57; replaces the M1 check "only VIBRATE, no
+INTERNET, no ads/gms entry" since SOU-177):
 
-First build on record (commit `d41e26b`, 2026-12-04, checked by the Board with
+| Permission | Debug APK (`Android`) | Release AAB (`Android Release`) |
+| --- | --- | --- |
+| `android.permission.VIBRATE` | yes | yes |
+| `android.permission.INTERNET` | yes | yes |
+| `android.permission.ACCESS_NETWORK_STATE` | yes | yes |
+| `com.google.android.gms.permission.AD_ID` | no | yes |
+| anything else | no | only what the AdMob (M4-B2) and Play Games (M4-C3) plugins require, once the Board approved those tasks; each such task adds its lines to this table |
+
+Also expected: `package: name='com.soucean.tidemerge'`, one native library
+folder `lib/arm64-v8a/`. Until M4-B2 and M4-C3 land, no entry whose name
+contains `ads`, `admob`, `gms` or `firebase` (the AD_ID permission string is
+in the release manifest only and is not an entry). For the release bundle use
+`bundletool dump manifest --bundle build/tide-merge-release.aab` instead of
+`aapt`.
+
+SOU-177 debug build (2026-12-07, branch `SOU-177-tide-merge-m4-x1-android-export`,
+checked from the Godot export log because `aapt2` needs Board approval in
+the agent sandbox): 31,877,271 bytes, SHA256
+`77ede192a30ad2391556e44a35fb890b36c4bcc838944026f4e458e46c79b409`; the log
+prints `Adding permission android.permission.ACCESS_NETWORK_STATE`,
+`... INTERNET` and `... VIBRATE` and no other; the only `lib/` entries are
+`lib/arm64-v8a/libc++_shared.so` and `lib/arm64-v8a/libgodot_android.so`; no
+entry names `ads`, `admob`, `gms` or `firebase`; `Signed`, `[ DONE ] export`.
+
+First M1 build on record (commit `d41e26b`, 2026-12-04, checked by the Board with
 `aapt2 dump permissions`, `aapt2 dump badging` and `apksigner verify`):
 29,330,943 bytes, SHA256
 `9e4d119761bf48b98c3768263fb33fa8caff3793dccc9364bd9679da8bd95722`; the only
@@ -204,14 +312,17 @@ Project > Export > "Android" and read the red lines at the bottom of the dialog.
 
 ## Known limits
 
-- Debug build, debug keystore, debug-only preset. No release keystore, no AAB,
-  no Play upload.
+- The release preset exists (SOU-177) but no release bundle has been built
+  from the repository yet: it needs the Gradle build template, the first
+  Gradle download and the Board's keystore. No Play upload yet.
 - ARM64 only: no x86/x86_64 emulator images; add `architectures/x86_64` in a
   separate task if emulator runs are ever needed.
 - The launcher label is the project name "Tide Merge", not the store name.
   Setting `package/name` is a one-line preset change once the Board confirms
   the label it wants on the playtest phones.
-- No ad SDK, no internet permission (M1 has no network feature).
+- No ad SDK and no Play Games plugin yet. INTERNET and ACCESS_NETWORK_STATE
+  are requested since SOU-177 but nothing in the game uses the network until
+  M4-B2 and M4-C3.
 - No monochrome adaptive icon (`launcher_icons/adaptive_monochrome_432x432`
   is empty), so Android 13+ themed icons use the exporter's fallback and
   `aapt2` warns about `themed_icon.xml`. Non-blocking. A follow-up needs a
