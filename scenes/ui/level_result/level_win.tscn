@@ -228,6 +228,30 @@ theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.847059, 0.541176, 0.047059, 1)
 text = "+40"
 
+[node name="TrophyRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TrophyPicture" type="TextureRect" parent="Safe/Layout/Panel/Card/Margin/Body/TrophyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TrophyCaption" type="Label" parent="Safe/Layout/Panel/Card/Margin/Body/TrophyRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+text = "Trophy"
+
 [node name="BookRow" type="HBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
 unique_name_in_owner = true
 visible = false

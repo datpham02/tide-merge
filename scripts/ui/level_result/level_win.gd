@@ -85,6 +85,9 @@ const COIN_PITCH_TO: float = 1.5
 @onready var _total_label: Label = %TotalLabel
 @onready var _tier_row: Control = %TierRow
 @onready var _tier_coins: Label = %TierCoins
+@onready var _trophy_row: Control = %TrophyRow
+@onready var _trophy_picture: TextureRect = %TrophyPicture
+@onready var _trophy_caption: Label = %TrophyCaption
 @onready var _book_row: BookRowView = %BookRow
 @onready var _next_button: Button = %NextButton
 @onready var _try_again_button: Button = %TryAgainButton
@@ -127,6 +130,7 @@ func _ready() -> void:
 	(get_node("Safe/Layout/Panel/Card") as Control).gui_input.connect(_on_panel_input)
 	_coin_box.visible = false
 	_tier_row.visible = false
+	_trophy_row.visible = false
 	_book_row.visible = false
 
 
@@ -185,6 +189,7 @@ func show_win(level_id: String, stars: int, new_stars: int, coins: int, tier_coi
 	var tier: int = clampi(tier_coins, 0, maxi(coins, 0))
 	_tier_row.visible = tier > 0
 	_tier_coins.text = "+%s" % UiFormat.score(tier)
+	_show_trophy(level_id, tier > 0)
 	_total_target = total
 	_total_row.visible = total >= 0
 	_start_coins(maxi(coins - tier, 0), animating)
@@ -216,6 +221,7 @@ func show_daily_win(_level_id: String, coins: int, total: int = -1, animate: boo
 	for slot: int in range(3):
 		_set_star(slot, false)
 	_tier_row.visible = false
+	_trophy_row.visible = false
 	_total_target = total
 	_total_row.visible = total >= 0
 	_start_coins(maxi(coins, 0), animating)
@@ -225,6 +231,25 @@ func show_daily_win(_level_id: String, coins: int, total: int = -1, animate: boo
 		_run_sequence()
 	else:
 		_finish_coin_countup()
+
+
+## The Trophy row (m4-design.md 2.5), shown with the tier row of the clear that just
+## finished a tier: the trophy's small picture and the word "Trophy". The tier is the
+## first number of `level_id` ("3-5"). It plays no cue of its own: the win's existing
+## `level_clear` and `book_unlock` cover it.
+func _show_trophy(level_id: String, tier_completed: bool) -> void:
+	_trophy_row.visible = false
+	if not tier_completed:
+		return
+	var trophy: Dictionary = Aquarium.trophy_for_tier(int(level_id.get_slice("-", 0)))
+	if trophy.is_empty():
+		return
+	var texture: Texture2D = load(String(trophy.get("art", ""))) as Texture2D if ResourceLoader.exists(String(trophy.get("art", ""))) else null
+	if texture == null:
+		return
+	_trophy_picture.texture = DecorArt.cropped(texture)
+	_trophy_caption.text = "Trophy"
+	_trophy_row.visible = true
 
 
 func _build_daily_word() -> void:
@@ -492,6 +517,19 @@ func tier_row_visible() -> bool:
 
 func tier_text() -> String:
 	return _tier_coins.text
+
+
+## True when the Trophy row shows (a tier was just completed, m4-design.md 2.5).
+func trophy_row_visible() -> bool:
+	return _trophy_row.visible
+
+
+func trophy_text() -> String:
+	return _trophy_caption.text if _trophy_row.visible else ""
+
+
+func trophy_picture() -> TextureRect:
+	return _trophy_picture
 
 
 func book_row() -> BookRowView:

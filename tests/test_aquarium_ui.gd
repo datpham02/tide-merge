@@ -1,0 +1,594 @@
+extends TestCase
+## M4-A3 (SOU-179, m4-design.md 3, 4, 11.1; AC-1 to AC-4, AC-8 to AC-18, AC-22, AC-23):
+## the Aquarium button and its dot, the screen at 1080 x 1920, 2400 and 2640, the
+## cards and their states, the tank's one-finger rules, the message toast, the sounds
+## (checked with the `SoundStub` cue counter) and the win overlay's Trophy row.
+## `UiRoot` runs on its own with a temporary progress file.
+
+const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
+const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+
+var SETTINGS_PATH: String = unique_user_path("test_aquarium_ui_settings.cfg")
+var PROGRESS_PATH: String = unique_user_path("test_aquarium_ui_progress.cfg")
+
+var _ui: UiRoot = null
+var _economy: Economy = null
+var _settings: SettingsStore = null
+var _original_size: Vector2i = Vector2i.ZERO
+
+
+## These sample the entry or a tween over process frames (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_the_menu_button_opens_the_aquarium_after_the_entry_and_back_returns",
+		"test_the_coin_pill_counts_down_and_the_toast_floats_up",
+	]
+
+
+func _remove_files() -> void:
+	for path: String in [SETTINGS_PATH, PROGRESS_PATH, PROGRESS_PATH + ".bak", PROGRESS_PATH + ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _start(coins: int) -> UiRoot:
+	_remove_files()
+	var balance: Balance = Balance.load_default()
+	_economy = Economy.new(ProgressStore.load_from(balance, PROGRESS_PATH), balance)
+	_economy.grant_start_inventory()
+	_economy.store.coins = coins
+	_economy.store.save()
+	_settings = SettingsStore.load_from(SETTINGS_PATH)
+	_ui = (load(UI_SCENE) as PackedScene).instantiate() as UiRoot
+	_ui.setup(_settings, null, _economy)
+	_original_size = tree().root.size
+	tree().root.add_child(_ui)
+	await tree().process_frame
+	return _ui
+
+
+func _stop() -> bool:
+	tree().root.size = _original_size
+	if _ui != null:
+		tree().root.remove_child(_ui)
+		_ui.free()
+		_ui = null
+	_remove_files()
+	return true
+
+
+func _resize(size: Vector2i) -> void:
+	tree().root.size = size
+	await step_physics(24)
+	await tree().process_frame
+	await tree().process_frame
+
+
+## Opens the aquarium straight over a hidden menu (no entry to wait for).
+func _open() -> AquariumScreen:
+	_ui.open_aquarium()
+	await step_physics(24)
+	await tree().process_frame
+	return _ui.aquarium_screen
+
+
+func _card(item_id: String, tab: int) -> DecorCard:
+	var screen: AquariumScreen = _ui.aquarium_screen
+	screen.select_tab(tab)
+	return screen.card_for(item_id)
+
+
+func _press(card: DecorCard) -> void:
+	card.pressed.emit()
+
+
+func _saved() -> ProgressStore:
+	return ProgressStore.load_from(Balance.load_default(), PROGRESS_PATH)
+
+
+func _centre_of(tank: AquariumTank, index: int) -> Vector2:
+	var node: Control = tank.item_node(index)
+	return node.position - Vector2(0.0, tank.canvas_scale() * 60.0)
+
+
+# --- AC-1, AC-2: the menu button and the way back -----------------------------------------
+
+func test_the_menu_button_opens_the_aquarium_after_the_entry_and_back_returns() -> bool:
+	await _start(0)
+	_ui.show_menu(0, false)
+	await step_physics(2)
+	assert_true(not _ui.menu_accepts_input(), "the entry is running")
+	_ui.menu_screen.aquarium_button().pressed.emit()
+	assert_true(not _ui.aquarium_open(), "a press during the entry is lost, not queued")
+	for _frame: int in range(80):
+		if _ui.menu_accepts_input():
+			break
+		await step_physics(1)
+	await tree().process_frame
+	var seen: Array[int] = [0]
+	_ui.menu_aquarium_pressed.connect(func() -> void: seen[0] += 1)
+	_ui.menu_screen.aquarium_button().pressed.emit()
+	assert_eq(seen[0], 1, "the button is re-emitted once the menu accepts input")
+	assert_true(_ui.aquarium_open(), "the aquarium opens over the menu")
+	assert_true(not _ui.menu_accepts_input(), "the menu ignores input under it")
+	assert_true(not _ui.hud.visible or not _ui.hud.is_visible_in_tree(), "no game is on screen")
+	assert_true(not _ui.overlay_open(), "it is not an overlay of a game (Pause, Settings, Game Over)")
+	# Android Back with an item selected deselects first, the next leaves (4.5).
+	_economy.store.coins = 200
+	var tank: AquariumTank = _ui.aquarium_screen.tank()
+	_press(_card("fan_coral", 1))
+	assert_true(tank.selected_index() >= 0, "the bought item is selected")
+	assert_true(_ui.handle_back(), "Back is taken")
+	assert_true(tank.selected_index() < 0 and _ui.aquarium_open(), "the first Back deselects")
+	assert_true(_ui.handle_back(), "Back is taken again")
+	assert_true(not _ui.aquarium_open(), "the next Back leaves")
+	assert_true(_ui.menu_open(), "the menu is still there")
+	await tree().process_frame
+	return _stop()
+
+
+func test_the_aquarium_button_has_a_gold_dot_while_an_earned_trophy_is_unseen() -> bool:
+	await _start(0)
+	_ui.show_menu(0, false)
+	await step_physics(2)
+	var menu: MainMenuScreen = _ui.menu_screen
+	assert_true(not menu.aquarium_new_visible(), "no dot on a new install")
+	_economy.store.tiers_paid = 1
+	_ui.show_menu(0, false)
+	await step_physics(2)
+	assert_true(menu.aquarium_new_visible(), "a trophy was earned and not seen: the dot is lit")
+	_ui.open_aquarium()
+	await step_physics(2)
+	assert_true(not menu.aquarium_new_visible(), "the dot clears after that open")
+	assert_eq(_ui.aquarium_screen.tank().aquarium.placed_count("trophy_1"), 1, "the trophy is on the sand")
+	assert_eq(_ui.aquarium_screen.sound().count("decor_place"), 0, "the auto-placement plays no cue (audio spec 3.1)")
+	_ui.close_aquarium()
+	assert_true(not menu.aquarium_new_visible(), "still clear after leaving")
+	return _stop()
+
+
+# --- AC-3: the screen at the three sizes ------------------------------------------------------
+
+func test_the_screen_fits_the_three_sizes_with_the_cards_and_the_bar_in_the_lower_part() -> bool:
+	await _start(300)
+	await _open()
+	var screen: AquariumScreen = _ui.aquarium_screen
+	for size: Vector2i in SIZES:
+		await _resize(size)
+		var tag: String = "%dx%d" % [size.x, size.y]
+		var height: float = float(size.y)
+		var tank: Rect2 = screen.tank().get_global_rect()
+		var tabs: Rect2 = screen.tabs_row().get_global_rect()
+		var strip: Rect2 = screen.strip().get_global_rect()
+		var bar: Rect2 = screen.back_button().get_global_rect()
+		var pill: Rect2 = screen.coin_pill().get_global_rect()
+		assert_true(absf(tank.size.x - 952.0) <= 2.0 and absf(tank.position.x - 64.0) <= 2.0, "%s: the tank is the 952 px content width (%s)" % [tag, tank])
+		assert_true(tank.size.y >= 560.0, "%s: the tank is tall enough (%.0f)" % [tag, tank.size.y])
+		assert_true(tank.end.y <= tabs.position.y and tabs.end.y <= strip.position.y and strip.end.y <= bar.position.y, "%s: tank, tabs, strip, bar from top to bottom with no overlap" % tag)
+		assert_true(pill.end.y <= tank.position.y, "%s: the coin pill is above the tank" % tag)
+		assert_eq(screen.tab_buttons().size(), 6, "%s: six tabs" % tag)
+		for button: Button in screen.tab_buttons():
+			var rect: Rect2 = button.get_global_rect()
+			assert_true(rect.size.x >= 96.0 and rect.size.y >= 96.0, "%s: a tab is at least 96 px (%s)" % [tag, rect.size])
+			assert_true(rect.size.x >= 132.0, "%s: and 48 dp (%.0f px)" % [tag, rect.size.x])
+			assert_true(Rect2(Vector2.ZERO, Vector2(1080.0, height)).encloses(rect), "%s: a tab is on screen" % tag)
+		assert_true(bar.size.y >= 136.0 - 0.5, "%s: Back is at least 136 px tall (%.0f)" % [tag, bar.size.y])
+		assert_true(strip.position.y >= height * 0.70 - 1.0, "%s: the cards are in the lower 30%% (%.0f of %.0f)" % [tag, strip.position.y, height])
+		assert_true(bar.position.y >= height * 0.70, "%s: the bottom bar is in the lower 30%%" % tag)
+		assert_true(height - bar.end.y >= 32.0 - 0.5, "%s: the bar keeps clear of the bottom edge" % tag)
+		for card: DecorCard in screen.cards():
+			var rect: Rect2 = card.get_global_rect()
+			assert_true(absf(rect.size.x - 232.0) <= 1.0 and absf(rect.size.y - 280.0) <= 1.0, "%s: a card is 232 x 280 (%s)" % [tag, rect.size])
+	await _resize(Vector2i(1080, 1920))
+	return _stop()
+
+
+func test_the_bar_shows_back_or_put_away_and_done_and_the_extra_height_goes_to_the_tank() -> bool:
+	await _start(300)
+	await _open()
+	var screen: AquariumScreen = _ui.aquarium_screen
+	assert_true(screen.back_button().visible and not screen.put_away_button().visible and not screen.done_button().visible, "nothing selected: Back only")
+	_press(_card("fan_coral", 1))
+	assert_true(not screen.back_button().visible and screen.put_away_button().visible and screen.done_button().visible, "an item selected: Put away and Done")
+	await step_physics(4)
+	await tree().process_frame
+	var put_away: Rect2 = screen.put_away_button().get_global_rect()
+	var done: Rect2 = screen.done_button().get_global_rect()
+	assert_true(put_away.end.x <= done.position.x, "Put away on the left, Done on the right")
+	assert_true(put_away.size.y >= 136.0 - 0.5 and done.size.y >= 136.0 - 0.5, "both at least 136 px tall")
+	screen.done_button().pressed.emit()
+	assert_true(screen.tank().selected_index() < 0, "Done deselects")
+	assert_true(screen.back_button().visible and not screen.done_button().visible, "and the bar is Back again")
+	await _resize(Vector2i(1080, 1920))
+	var tall: float = screen.tank().get_global_rect().size.y
+	await _resize(Vector2i(1080, 2640))
+	assert_true(screen.tank().get_global_rect().size.y > tall + 500.0, "on a taller screen the extra height goes to the tank")
+	await _resize(Vector2i(1080, 1920))
+	return _stop()
+
+
+# --- AC-8 to AC-11, AC-22, AC-23: cards ----------------------------------------------------------
+
+func test_one_tap_on_a_card_buys_places_selects_and_plays_the_cues() -> bool:
+	await _start(100)
+	var screen: AquariumScreen = await _open()
+	assert_eq(screen.current_tab(), 0, "the first tab is Plants")
+	var card: DecorCard = screen.card_for("seagrass")
+	assert_true(card != null, "the Seagrass card is on the Plants tab")
+	assert_eq(card.state, Aquarium.CardState.BUYABLE, "buyable")
+	assert_eq(card.bottom_text(), "30", "the price")
+	assert_eq(card.count_text(), "0/3", "owned 0/3")
+	_press(card)
+	assert_eq(_economy.coins(), 70, "balance 70")
+	assert_eq(card.count_text(), "1/3", "owned 1/3")
+	var tank: AquariumTank = screen.tank()
+	assert_true(tank.selected_index() >= 0, "the new copy is selected")
+	assert_true(tank.outline_visible(tank.selected_index()), "with the gold outline")
+	assert_true(card.dot_visible(), "the in-tank dot shows")
+	var saved: ProgressStore = _saved()
+	assert_eq(saved.coins, 70, "the file shows the new balance before the next frame")
+	assert_eq(saved.owned_count("seagrass"), 1, "own_seagrass=1")
+	assert_eq(saved.placed_count_of("seagrass"), 1, "and the placement")
+	var sound: SoundStub = screen.sound()
+	assert_eq(sound.count("decor_place"), 1, "decor_place plays once on a buy")
+	assert_eq(sound.count("coin"), 1, "and coin once")
+	assert_eq(sound.last_cue, "coin", "coin after decor_place")
+	assert_true(is_equal_approx(sound.last_pitch, 1.25), "coin at pitch 1.25")
+	assert_true(not screen.find_children("*", "ConfirmationDialog", true, false).size() > 0, "no confirm")
+	return _stop()
+
+
+func test_the_coin_pill_counts_down_and_the_toast_floats_up() -> bool:
+	await _start(100)
+	var screen: AquariumScreen = await _open()
+	assert_eq(screen.coin_pill().balance_value(), 100, "the pill shows the balance")
+	_press(_card("seagrass", 0))
+	assert_eq(screen.coin_pill().balance_value(), 70, "it counts to the new balance")
+	assert_true(screen.coin_pill().is_counting(), "over 0.3 s")
+	await step_physics(40)
+	assert_eq(screen.coin_pill().text(), "70", "and shows it")
+	screen.show_message("Tank is full")
+	await tree().process_frame
+	var toasts: Array[Node] = screen.find_children("*", "MessageToast", true, false)
+	assert_eq(toasts.size(), 1, "one toast")
+	var toast: MessageToast = toasts[0] as MessageToast
+	assert_eq(toast.message(), "Tank is full", "the message")
+	assert_true(toast.mouse_filter == Control.MOUSE_FILTER_IGNORE, "it ignores touches")
+	var start_y: float = toast.position.y
+	await step_physics(50)
+	if is_instance_valid(toast):
+		assert_true(toast.position.y < start_y or toast.modulate.a < 1.0, "it floats up and fades")
+	screen.show_message("This message is far too long to show")
+	await tree().process_frame
+	var long: MessageToast = screen.find_children("*", "MessageToast", true, false).back() as MessageToast
+	assert_true(long.message().length() <= 24, "at most 24 characters (%d)" % long.message().length())
+	return _stop()
+
+
+func test_a_card_that_cannot_be_afforded_is_greyed_shakes_and_changes_nothing() -> bool:
+	await _start(29)
+	var screen: AquariumScreen = await _open()
+	var card: DecorCard = screen.card_for("seagrass")
+	assert_eq(card.state, Aquarium.CardState.CANT_AFFORD, "can't afford")
+	assert_true(card.is_greyed(), "greyed")
+	assert_eq(card.price_colour(), UiTokens.COIN_SHORT, "price in the short colour")
+	_press(card)
+	assert_true(card.is_shaking(), "the card shakes")
+	assert_eq(_economy.coins(), 29, "nothing spent")
+	assert_eq(screen.rules().placement_count(), 0, "nothing placed")
+	assert_eq(screen.sound().count("decor_place"), 0, "and no cue")
+	_economy.store.coins = 500
+	for _copy: int in range(3):
+		_press(screen.card_for("seagrass"))
+	var full: DecorCard = screen.card_for("seagrass")
+	assert_true(full.check_visible(), "three of three: a check")
+	var coins: int = _economy.coins()
+	_press(full)
+	assert_eq(_economy.coins(), coins, "a tap does nothing")
+	return _stop()
+
+
+func test_a_copy_in_storage_shows_the_place_badge_and_is_placed_free() -> bool:
+	await _start(500)
+	var screen: AquariumScreen = await _open()
+	_press(screen.card_for("seagrass"))
+	screen.put_away_button().pressed.emit()
+	var card: DecorCard = screen.card_for("seagrass")
+	assert_true(card.place_badge_visible() and card.bottom_text() == "Place", "the place badge shows in place of the price")
+	var coins: int = _economy.coins()
+	var before: int = screen.sound().count("decor_place")
+	_press(card)
+	assert_eq(_economy.coins(), coins, "free")
+	assert_eq(screen.sound().count("decor_place"), before + 1, "decor_place plays")
+	assert_true(is_equal_approx(screen.sound().last_pitch, 1.0), "at pitch 1.0")
+	assert_true(screen.tank().selected_index() >= 0, "and the copy is selected")
+	return _stop()
+
+
+func test_a_full_tank_shakes_shows_the_toast_and_spends_nothing_but_a_backdrop_is_still_bought() -> bool:
+	await _start(99999)
+	var screen: AquariumScreen = await _open()
+	_economy.store.tiers_paid = 63
+	screen.rules().place_new_trophies()
+	var placed: int = 0
+	for item_id: String in ["pebbles", "seagrass", "starfish", "kelp", "spiral_shell", "bubble_stream"]:
+		for _copy: int in range(3):
+			if placed < 16 and int(screen.rules().tap_card(item_id)["tap"]) == Aquarium.Tap.BOUGHT_AND_PLACED:
+				placed += 1
+	screen.tank().refresh()
+	assert_eq(screen.rules().placed_decor_count(), 16, "16 placed")
+	var card: DecorCard = _card("fan_coral", 1)
+	var coins: int = _economy.coins()
+	_press(card)
+	assert_true(screen.tank().is_shaking(), "the tank shakes")
+	await tree().process_frame
+	var toasts: Array[Node] = screen.find_children("*", "MessageToast", true, false)
+	assert_true(not toasts.is_empty() and (toasts.back() as MessageToast).message() == "Tank is full", "the toast says Tank is full")
+	assert_eq(_economy.coins(), coins, "nothing spent")
+	var backdrop: DecorCard = _card("sunset_reef", 4)
+	_press(backdrop)
+	assert_eq(screen.rules().active_backdrop(), "sunset_reef", "a backdrop is still bought and made active")
+	return _stop()
+
+
+# --- AC-12, AC-13, AC-15: the tank -------------------------------------------------------------------
+
+func test_a_drag_lifts_the_item_moves_it_and_saves_at_the_drop() -> bool:
+	await _start(500)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	_press(_card("glow_jelly", 3))
+	var index: int = tank.selected_index()
+	tank.deselect()
+	var start: Vector2 = tank.item_node(index).position
+	tank.touch_down(start)
+	assert_eq(tank.selected_index(), index, "touch-down selects")
+	assert_true(not tank.is_dragging(), "a touch alone is no drag")
+	var wish: Vector2 = Vector2(300.0, 400.0)
+	tank.touch_move(wish)
+	assert_true(tank.is_dragging(), "the finger moved: a drag")
+	var held: Control = tank.item_node(index)
+	assert_true(is_equal_approx(held.scale.x, 1.08), "held at 1.08 times")
+	assert_true(absf(held.position.y - (wish.y - 60.0)) <= 2.0, "a water item is drawn 60 px above the touch (%.1f)" % held.position.y)
+	# A second finger is ignored while one holds the item (it is never emulated as a mouse
+	# button; a stray second touch-down changes nothing).
+	tank.touch_down(Vector2(10.0, 10.0))
+	assert_true(tank.is_dragging() and tank.selected_index() == index, "a second finger changes nothing")
+	var before: int = screen.sound().count("decor_place")
+	tank.touch_up(wish)
+	assert_true(not tank.is_dragging(), "the drop ends the drag")
+	assert_eq(screen.sound().count("decor_place"), before + 1, "decor_place plays at the drop")
+	assert_true(is_equal_approx(screen.sound().last_pitch, 0.9), "at pitch 0.9")
+	var saved: Dictionary = {}
+	for placement: Dictionary in _saved().placements():
+		if placement["id"] == "glow_jelly":
+			saved = placement
+	var expected: Vector2 = tank.to_thousandths(Vector2(300.0, 340.0))
+	assert_true(absf(float(saved["x"]) - expected.x) <= 2.0 and absf(float(saved["y"]) - expected.y) <= 2.0, "the place is saved at the drop (%s vs %s)" % [saved, expected])
+	return _stop()
+
+
+func test_a_floor_item_keeps_its_y_on_the_sand_and_stays_inside_the_tank() -> bool:
+	await _start(500)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	_press(_card("mossy_rock", 2))
+	var index: int = tank.selected_index()
+	var node: Control = tank.item_node(index)
+	var sand_y: float = node.position.y
+	tank.touch_down(node.position - Vector2(0.0, 20.0))
+	tank.touch_move(Vector2(-300.0, 100.0))
+	assert_true(is_equal_approx(tank.item_node(index).position.y, sand_y - 60.0), "the picture rides 60 px above the sand while held")
+	tank.touch_up(Vector2(-300.0, 100.0))
+	var placement: Dictionary = screen.rules().placement_at(index)
+	assert_eq(int(placement["y"]), Aquarium.FLOOR_Y, "y stays on the sand")
+	assert_eq(int(placement["x"]), 100, "x is clamped so the 20 %% wide rock stays inside")
+	assert_true(is_equal_approx(tank.item_node(index).position.y, sand_y), "and it is back on the sand")
+	return _stop()
+
+
+func test_a_tap_on_empty_water_slides_the_selected_item_and_does_nothing_with_none_selected() -> bool:
+	await _start(500)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	_press(_card("fan_coral", 1))
+	var index: int = tank.selected_index()
+	var before: Dictionary = screen.rules().placement_at(index)
+	var target: Vector2 = Vector2(tank.size.x * 0.85, tank.size.y * 0.3)
+	tank.touch_down(target)
+	tank.touch_up(target)
+	var after: Dictionary = screen.rules().placement_at(index)
+	assert_true(int(after["x"]) > int(before["x"]) or int(before["x"]) >= 840, "the item slides to the tapped x")
+	assert_true(absf(float(after["x"]) - 850.0) <= 2.0, "at x 85 %% (%s)" % after)
+	assert_eq(int(after["y"]), Aquarium.FLOOR_Y, "and stays on the sand")
+	var moved_to: Dictionary = _saved().placements()[0]
+	assert_eq(int(moved_to["x"]), int(after["x"]), "saved")
+	assert_eq(screen.sound().count("decor_place"), 1, "the slide is silent (only the buy played)")
+	await step_physics(24)
+	tank.deselect()
+	var x_now: int = int(screen.rules().placement_at(index)["x"])
+	tank.touch_down(Vector2(tank.size.x * 0.1, tank.size.y * 0.3))
+	tank.touch_up(Vector2(tank.size.x * 0.1, tank.size.y * 0.3))
+	assert_eq(int(screen.rules().placement_at(index)["x"]), x_now, "with nothing selected a tap on empty water does nothing")
+	assert_eq(tank.selected_index(), -1, "and selects nothing")
+	return _stop()
+
+
+func test_overlapping_items_select_the_one_drawn_in_front() -> bool:
+	await _start(1000)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	_press(_card("fan_coral", 1))
+	var first: int = tank.selected_index()
+	_press(_card("brain_coral", 1))
+	var second: int = tank.selected_index()
+	screen.rules().move(first, 500, 0)
+	screen.rules().move(second, 500, 0)
+	tank.refresh()
+	tank.deselect()
+	var point: Vector2 = tank.item_node(second).position - Vector2(0.0, tank.canvas_scale() * 60.0)
+	assert_eq(tank.item_at(point), second, "a touch on the overlap picks the one drawn in front (placed last)")
+	assert_eq(screen.rules().placement_count(), 2, "both stay")
+	return _stop()
+
+
+func test_put_away_shrinks_the_item_keeps_it_owned_and_plays_drop_swap_at_1_1() -> bool:
+	await _start(300)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	_press(_card("fan_coral", 1))
+	var coins: int = _economy.coins()
+	screen.put_away_button().pressed.emit()
+	assert_eq(screen.rules().placed_count("fan_coral"), 0, "out of the tank")
+	assert_eq(screen.rules().owned("fan_coral"), 1, "still owned")
+	assert_eq(_economy.coins(), coins, "nothing refunded or spent")
+	assert_eq(screen.sound().count("drop_swap"), 1, "drop_swap plays once")
+	assert_true(is_equal_approx(screen.sound().last_pitch, 1.1), "at pitch 1.1")
+	assert_eq(tank.selected_index(), -1, "nothing is selected")
+	assert_true(screen.back_button().visible, "the bar is Back again")
+	assert_true(screen.card_for("fan_coral").place_badge_visible(), "the card offers to place it again")
+	return _stop()
+
+
+# --- AC-14: backdrops ---------------------------------------------------------------------------------
+
+func test_a_backdrop_tap_crossfades_in_0_3_s_and_plays_ui_tap() -> bool:
+	await _start(300)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	var lagoon: DecorCard = _card("blue_lagoon", 4)
+	assert_true(lagoon.has_gold_ring(), "the active backdrop has the gold ring")
+	var reef: DecorCard = screen.card_for("sunset_reef")
+	assert_eq(reef.bottom_text(), "150", "Sunset Reef costs 150")
+	_press(reef)
+	assert_eq(_economy.coins(), 150, "bought")
+	assert_eq(screen.rules().active_backdrop(), "sunset_reef", "and active")
+	assert_true(tank.is_fading(), "a 0.3 s cross-fade")
+	assert_eq(screen.sound().count("ui_tap"), 1, "ui_tap")
+	assert_eq(screen.sound().count("decor_place"), 0, "a backdrop is not a placed item: no decor_place")
+	await step_physics(40)
+	assert_true(not tank.is_fading(), "the fade is over")
+	_press(screen.card_for("blue_lagoon"))
+	assert_eq(screen.rules().active_backdrop(), "blue_lagoon", "an owned one is active at once")
+	assert_true(screen.card_for("blue_lagoon").has_gold_ring() and not screen.card_for("sunset_reef").has_gold_ring(), "exactly one ring")
+	return _stop()
+
+
+# --- AC-16 to AC-18: trophies ------------------------------------------------------------------------
+
+func test_a_locked_trophy_card_shows_the_silhouette_a_lock_and_the_tier_and_shakes() -> bool:
+	await _start(0)
+	var screen: AquariumScreen = await _open()
+	var card: DecorCard = _card("trophy_3", 5)
+	assert_true(card.silhouette_shown(), "a navy silhouette")
+	assert_true(card.lock_visible(), "a lock")
+	assert_eq(card.name_text(), "Tier 3", "the tier name")
+	assert_eq(card.bottom_text(), "Tide Pools", "and what it is called")
+	_press(card)
+	assert_true(card.is_shaking(), "a tap shakes it")
+	assert_eq(screen.rules().placement_count(), 0, "and changes nothing")
+	assert_eq(screen.card_for("trophy_1").state, Aquarium.CardState.LOCKED_TROPHY, "all six are locked on a new install")
+	assert_eq(screen.cards().size(), 6, "six trophy cards")
+	return _stop()
+
+
+func test_an_earned_trophy_is_on_the_sand_on_the_first_open_and_can_be_put_away_and_placed() -> bool:
+	await _start(0)
+	_economy.store.tiers_paid = 0b000110
+	var screen: AquariumScreen = await _open()
+	assert_eq(screen.rules().placed_count("trophy_2"), 1, "trophy 2 is placed")
+	assert_eq(screen.rules().placed_count("trophy_3"), 1, "trophy 3 is placed")
+	assert_eq(screen.rules().placed_decor_count(), 0, "they do not count toward the 16")
+	var card: DecorCard = _card("trophy_2", 5)
+	assert_true(card.dot_visible() and not card.lock_visible(), "an owned trophy shows the placed dot, no lock")
+	_press(card)
+	assert_eq(screen.rules().placed_count("trophy_2"), 0, "a tap takes it away")
+	assert_eq(screen.sound().count("drop_swap"), 1, "with the put-away cue")
+	_press(screen.card_for("trophy_2"))
+	assert_eq(screen.rules().placed_count("trophy_2"), 1, "and places it again, free")
+	assert_eq(_economy.coins(), 0, "free")
+	assert_eq(screen.sound().count("decor_place"), 1, "with decor_place")
+	return _stop()
+
+
+# --- AC-5, AC-6: residents --------------------------------------------------------------------------------
+
+func test_each_unlocked_book_entry_is_one_resident_drawn_behind_the_decor_and_a_tap_squashes_it() -> bool:
+	await _start(0)
+	var screen: AquariumScreen = await _open()
+	assert_true(screen.tank().resident_sizes().is_empty(), "a new install shows no resident")
+	_ui.close_aquarium()
+	_economy.unlock_book_entry(2)
+	_economy.unlock_book_entry(6)
+	_economy.unlock_book_entry(11)
+	await _open()
+	var tank: AquariumTank = screen.tank()
+	assert_eq(tank.resident_sizes(), [11, 6, 2], "one per unlocked entry, larger sizes first (behind)")
+	var visual: PieceVisual = tank.resident_node(6)
+	assert_true(visual != null, "the size 6 resident is drawn")
+	assert_true(tank.get_node("Residents").get_index() < tank.get_node("Items").get_index(), "the residents are behind the decor")
+	# The pool radius at 0.6: the blue whale is about a third of the tank wide.
+	var whale_width: float = tank.resident_radius(11) * 2.0 / tank.size.x
+	assert_true(whale_width > 0.25 and whale_width < 0.45, "the blue whale is about a third of the tank (%.2f)" % whale_width)
+	var point: Vector2 = visual.position
+	var taps: int = screen.sound().count("ui_tap")
+	tank.touch_down(point)
+	tank.touch_up(point)
+	assert_eq(screen.sound().count("ui_tap"), taps + 1, "ui_tap plays")
+	assert_true(is_equal_approx(screen.sound().last_pitch, 1.0 + 6.0 * 0.04), "at 1.0 + size x 0.04")
+	assert_eq(tank.selected_index(), -1, "a resident tap selects nothing")
+	assert_true(not tank.find_children("*", "BubbleBurst", true, false).is_empty(), "with bubbles")
+	_ui.close_aquarium()
+	return _stop()
+
+
+func test_residents_swim_the_same_way_twice_and_stand_still_under_reduce_motion() -> bool:
+	await _start(0)
+	_economy.unlock_book_entry(4)
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	var visual: PieceVisual = tank.resident_node(4)
+	var lane: float = float(screen.rules().resident_layout(4)["lane"])
+	assert_true(absf(visual.position.y / tank.sand_top() - lane) <= 0.03, "size 4 swims on its lane (%.3f)" % (visual.position.y / tank.sand_top()))
+	tank.reduce_motion = true
+	tank._time = 0.0
+	tank._process(0.5)
+	var first: Vector2 = visual.position
+	tank._process(3.0)
+	assert_eq(visual.position, first, "Reduce Motion: it stands still")
+	tank.reduce_motion = false
+	return _stop()
+
+
+# --- AC-16: the win overlay ------------------------------------------------------------------------------
+
+func test_the_win_overlay_shows_the_trophy_row_only_when_a_tier_was_just_completed() -> bool:
+	await _start(0)
+	var win: LevelWinScreen = _ui.level_win_screen
+	win.show_win("2-5", 7, 7, 60, 40, 7, 100, false)
+	assert_true(win.tier_row_visible(), "the tier row shows")
+	assert_true(win.trophy_row_visible(), "the Trophy row shows with it")
+	assert_eq(win.trophy_text(), "Trophy", "the word Trophy")
+	assert_true(win.trophy_picture().texture != null, "and the trophy's small picture")
+	win.show_win("2-4", 7, 0, 20, 0, 7, 100, false)
+	assert_true(not win.trophy_row_visible() and not win.tier_row_visible(), "a clear that completes no tier shows none")
+	win.show_win("2-5", 7, 0, 0, 0, 7, 100, false)
+	assert_true(not win.trophy_row_visible(), "a replay of the tier's last level shows none")
+	win.show_daily_win("daily", 40, 100, false)
+	assert_true(not win.trophy_row_visible(), "the daily win shows none")
+	win.close()
+	return _stop()
+
+
+# --- AC-23: sound off -------------------------------------------------------------------------------------
+
+func test_sound_off_silences_every_cue_of_the_aquarium() -> bool:
+	await _start(500)
+	_settings.sound = false
+	var screen: AquariumScreen = await _open()
+	_press(screen.card_for("seagrass"))
+	screen.put_away_button().pressed.emit()
+	assert_eq(screen.sound().count("decor_place"), 0, "decor_place does not play")
+	assert_eq(screen.sound().count("coin"), 0, "nor coin")
+	assert_eq(screen.sound().count("drop_swap"), 0, "nor drop_swap")
+	_settings.sound = true
+	return _stop()
