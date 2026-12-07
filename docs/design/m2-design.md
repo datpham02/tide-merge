@@ -21,6 +21,12 @@ Status: draft for `director` review, then Board approval. Task SOU-132 (2026-12-
 - **`progress.cfg` (section 10.1).** `version` becomes 2 and the file gets new sections; old files load unchanged (m3-design 9).
 - **Coins from levels.** The M2 rule "coins are earned only by playing" holds. Levels pay coins by their own rules (first clear, first star, first tier; m3-design 2.6), never for waiting and never for ads; the M2 formula of 2.1 is not used in levels.
 
+**Wording brought in line with the Board decisions taken while M3 was built (Board 2026-12-06, wording-only Task SOU-169).** The build already follows them; no rule or number beyond them changes. Where an older line below still describes the old behaviour, **this list wins**:
+- **No tilt buttons (Board 2026-12-06).** Tilt is phone motion only; there is no "Buttons mode" and no tilt finger (m3-design 4.6, 6.3). Changed: 3.1 (the tray note), 3.3 item 7, 7.2 (Tilt row), 8.2 (the two rows that name the tilt buttons), AC-15 and AC-49.
+- **The Ocean Book toast (Board 2026-12-06).** It is no longer in the top-centre slot. It appears at the **centre of the screen** and floats up about 200 px while fading, about 1.2 s in all, in the endless game and in levels; with Reduce Motion it is a plain fade in the centre. The hint pill keeps the top-centre slot. Changed: 4.4, 8.2 (the pill and toast row), 9.1, 11 (`book_toast_s`), AC-25 and AC-49.
+- **The wave sweep (Board 2026-12-06, SOU-154).** 6.2 already says it: the sweep does not lock input, it shows one score pop with the total at the end, and a piece dropped behind the front stays. Marked there. The tunable `wave_sweep_time_s` is renamed **`wave_sweep_s`** to match `data/balance.json` and the code (QA report `docs/qa/m2-acceptance.md`, observation O1); the value 0.8 is unchanged.
+- **Main menu (8.1, AC-48).** No coin balance on the menu (Board 2026-12-06, already recorded). The **Levels** button sits above Play (m3-design 7.1; AC-48 reads "Levels, Play, row" since M3).
+
 **Rules for this round (Board, 2026-12-05).**
 - **No ads and no in-app purchases.** Every ad placement of M1 section 9 (Revive, Extra moves, Free power-up, Double coins, Daily chest) stays a stub: no button, no empty slot, no "coming soon". The ad-service interface is not in this round.
 - **Coins are earned only by playing.** No coin pack, no timer that gives coins, no daily gift, no "watch for coins". The daily chest (including the free 30-coin version of M1 section 9) is **not** part of this round, because it is a coin source that is not play.
@@ -132,7 +138,7 @@ Reading it: a typical player buys about one power-up every 2 to 3 games (7 to 10
 - **Cut: Swap the waiting piece with Next / Skip token.** It is a free re-roll, which the Board refused in M1 (open question 20: waiting must never make the game easier), and it devalues the drop timer. It also belongs to the "Extra moves" ad placement, which is out of this round.
 - **Cut: freeze the drop timer, calm the tide, steady the tilt.** Each helps only one twist variant, and the first one removes the pressure the Board wants. Power-ups must work in every variant.
 - **Cut: Revive.** It is an ad placement (stub).
-- **No fourth power-up.** Three slots fit the tray between the tilt buttons (8.2) at the touch minimum. A fourth would need a second row or smaller slots.
+- **No fourth power-up.** Three slots fit the fan (8.2; the tilt buttons the old tray sat between are removed, Board 2026-12-06) at the touch minimum. A fourth would need a second row or smaller slots.
 
 ### 3.2 Effects and exact rules
 
@@ -167,7 +173,7 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 4. A tap on a piece that is **not** a valid target (a plankton for Shrink, a whale) shakes that piece for 0.15 s, keeps the slot armed and spends nothing.
 5. Tapping the other slot while armed moves the armed state to it.
 6. Target picking: the touch point selects the valid piece whose bubble contains it; if none, the valid piece whose bubble edge is nearest within `powerup_target_slop_units` = 2 units (20 px); bubbles do not overlap, so the choice is unique except at a tie, where the smaller piece wins. A piece whose centre lies under a tray slot cannot be picked by touch (the slot takes the touch); the bottom 11 units of the pool are the least needed.
-7. **One finger (M1 section 4).** Only a counted finger arms or picks; a second counted finger is ignored. A tilt finger (Buttons mode) is not counted, so a held tilt button does not stop a power-up.
+7. **One finger (M1 section 4).** Only one finger arms or picks; a second finger is ignored. There are no tilt buttons and so no tilt finger (Board 2026-12-06): every finger counts.
 8. **Arming is not a drop.** It does not start the cooldown, does not count as a drop, and a tap kept during the cooldown (M1 section 4) is **discarded** when a slot is armed. **When the drop timer is on (M3 levels; it is off in M2, M1 section 4),** it keeps running while armed: arming is not a free pause, or the timer would be useless (a player could stand in the armed state for ever). If the timer runs out while a slot is armed, the waiting piece is auto-dropped at the pool centre as usual (M1 section 4, revision 6); the slot stays armed, its 8 s timeout is not changed, and the auto-drop's cooldown starts normally. In M2 there is no timer, so there is nothing to keep running.
 
 **Wave slot.** The Wave slot has the meter ring (6.4). One slot, two sources:
@@ -242,7 +248,7 @@ The count is the number of times a piece of that size entered the pool or was cr
 
 ### 4.4 Feedback during a game
 
-- A **toast** in the top-centre slot (8.2): the creature's small picture, "NEW" and its name, plus "+N" with a coin icon, 1.6 s, never blocks touches. It appears from size `book_toast_min_size` = 3 up; sizes 1 and 2 unlock silently (they would fire in the first seconds of the first game and make the first game read as a tutorial) and are listed on Game Over.
+- A **toast** (Board 2026-12-06: no longer in the top bar): the creature's small picture, "NEW" and its name, plus "+N" with a coin icon. It appears at the **centre of the screen** (8.2) and floats up about 200 px while it fades out, about 1.2 s in all (9.1), in the endless game and in levels; with Reduce Motion it is a plain fade in the centre, with no rise. It never blocks touches. It appears from size `book_toast_min_size` = 3 up; sizes 1 and 2 unlock silently (they would fire in the first seconds of the first game and make the first game read as a tutorial) and are listed on Game Over.
 - Cue `book_unlock` (9.2) starts 0.25 s after the merge's own sound, so the merge is heard first. For size 11 the toast and the cue wait until the whale celebration has ended (the chord is the sound of the moment).
 - If the armed hint pill is showing, the toast waits (up to the 8 s timeout) and is discarded if the game ends first. It is never lost: Game Over lists all unlocks of the game.
 - The **menu Book button** shows a gold dot while any unlocked entry has not been opened.
@@ -341,7 +347,7 @@ They give no coins and no score by themselves, have no book page, are not affect
 
 ## 6. Wave meter (M2 reference)
 
-**All M1 numbers are kept except one**: `combo_window_s` = 1.5, `wave_meter_max` = **40** (M1: 20; changed by the Board on 2026-12-05, see 6.1), `wave_clears_sizes` = [1, 2], `wave_score_per_piece` = 2, sweep 0.8 s (`wave_sweep_time_s`). Two clarifications are added (6.2 and 6.3) and one risk is reported (6.5).
+**All M1 numbers are kept except one**: `combo_window_s` = 1.5, `wave_meter_max` = **40** (M1: 20; changed by the Board on 2026-12-05, see 6.1), `wave_clears_sizes` = [1, 2], `wave_score_per_piece` = 2, sweep 0.8 s (`wave_sweep_s`; named `wave_sweep_time_s` before SOU-169). Two clarifications are added (6.2 and 6.3) and one risk is reported (6.5).
 
 ### 6.1 The meter
 
@@ -355,10 +361,12 @@ They give no coins and no score by themselves, have no book page, are not affect
 
 ### 6.2 The sweep
 
-- A tap on the Wave slot (3.3) starts a sweep from the left wall to the right wall over `wave_sweep_time_s` = 0.8 s.
-- A piece is removed **when the front passes its x**, if it is then a creature of size 1 or 2 in the pool (so a piece that merged into size 3 in the meantime is safe, and a plankton dropped in the first half of the sweep behind the front stays). Removal is the Pop effect (0.08 s shrink, bubble ring) without a score pop per piece; the points (2 each) show as one score pop at the end with the total. Pieces are not lifted pieces, specials, or the waiting piece.
+(Board 2026-12-06, SOU-154: the three rules marked below are the built behaviour, and the QA defects D1 (input lock) and D2 (one pop per piece) of `docs/qa/m2-acceptance.md` are closed by them.)
+
+- A tap on the Wave slot (3.3) starts a sweep from the left wall to the right wall over `wave_sweep_s` = 0.8 s.
+- A piece is removed **when the front passes its x**, if it is then a creature of size 1 or 2 in the pool (so a piece that merged into size 3 in the meantime is safe). **A piece dropped behind the front stays** (Board 2026-12-06): a plankton dropped in the first half of the sweep lands behind the front, which only removes the pieces it passes, so it is never removed. Removal is the Pop effect (0.08 s shrink, bubble ring) without a score pop per piece; **the points (2 each) show as one score pop at the end with the total** (Board 2026-12-06), not one pop per piece. Pieces are not lifted pieces, specials, or the waiting piece.
 - **Nothing to sweep** (no piece of size 1 or 2 when the tap happens): nothing is spent and the meter stays full (3.3).
-- The sweep does not lock input. Drops, the drop timer, the cooldown and the other power-ups keep working. The Wave slot is greyed for the 0.8 s.
+- **The sweep does not lock input** (Board 2026-12-06). Drops, the drop timer, the cooldown and the other power-ups keep working. The Wave slot is greyed for the 0.8 s.
 - The sweep resets the meter only when the meter's own wave was used (not a Wave now).
 - Sweep score counts toward the score, the best score and the coins like any score. It adds nothing to the meter or the combo.
 
@@ -400,7 +408,7 @@ The meter may fill too fast. A typical game has about 70 merges; if most come in
 | Variant | Effect on the M2 features |
 | --- | --- |
 | **None** | Static line at 115. All features as written. |
-| **Tilt** | The lateral force acts on every free piece, a Pearl and a Buoy included. A lifted piece rises straight (not affected). A Jellyfish is static and is not pushed. Power-up targeting and a held tilt button work together (the tilt finger is not counted). The Wave sweep is not affected by the tilt. Tray slots and the tilt buttons do not overlap (8.2). |
+| **Tilt** | The lateral force acts on every free piece, a Pearl and a Buoy included. A lifted piece rises straight (not affected). A Jellyfish is static and is not pushed. Tilt is phone motion only (Board 2026-12-06): there is no tilt button, so nothing can be held while a slot is armed. The Wave sweep is not affected by the tilt. |
 | **Tide** | The line moves between 100 and 130. A Buoy's float height (132) is above it. A power-up used in the same frame as a low-tide loss follows 3.5. Nothing changes the tide. |
 | **Both** | The sum of the two; no extra rule. |
 
@@ -417,10 +425,11 @@ Top to bottom:
 1. Title / logo (unchanged).
 2. Best score (unchanged).
 3. The reserved chest band (unchanged, still empty: the daily chest is out of this round, section 1).
+3b. **Levels** (added by M3, Board 2026-12-06; m3-design 7.1): a wide secondary button **above Play**, in the band of item 3, centre at about 56% of the height. Play and the row do not move.
 4. **Play** (unchanged: primary, full width, 220 px, centre at 70% of the height).
 5. **One row of three secondary buttons, centre at 82% of the height (where Settings is)**: **Shop**, **Ocean Book** ("Book" if the label does not fit), **Settings**, each about 296 × 140 px (952 content width, 32 px gaps), icon above a short label. Each is at least 136 px tall, below the middle of the screen, in thumb reach. The Book button carries the gold "new" dot (4.4). Play and the row do not move when the chest is added later.
 
-Focus order: Play, Shop, Book, Settings. Play is the default focus.
+Focus order: Play, Shop, Book, Settings. Play is the default focus. (M3: Levels comes first in the focus order and Play is still the default focus, m3-design 7.1.)
 
 **Entry animation** (M1 section 11): the three-button row enters as one element, so the four steps (title, best score, Play, row) and the total of 0.43 s do not change, and neither do the input-lock times (Home 0.63 s, launch 0.43 s).
 
@@ -432,12 +441,12 @@ Everything of M1 stays. New, with the places named so they cannot collide:
 
 | Element | Place and limits at 1080 × 1920 | Why it does not collide |
 | --- | --- | --- |
-| **Power-up button** (Board decision 2026-12-05: fan button replaces the three-slot tray; power-up button under the Next porthole; exception to the lower-half rule because the area above the limit line is always empty) | Closed, in normal play: **one round button of 132 px** (the touch minimum) **directly under the Next porthole, centred on it** (x 886 to 1018, y 236 to 368 at 1080 × 1920: 12 px under the NEXT tag), a glass plate like the tilt buttons (plate opacity at most 70%) with a gold sparkle. This is the place the temporary wave bar and Wave button of M2-02 used to take. A small gold dot shows when the player owns any power-up; the button dims to 40% when they own none and the meter is not full. | The pool's pile is never up here: a piece above the limit line loses, and the line is at y 710 at 1920 (y 560 at the highest tide), so the button, which ends at y 368, never hides the pile. It clears the Next porthole and tag, the hint pill (ends x 832), the Best pill, Pause, the score (ends x 412) and the drop timer ring (ends x 661). It may overlap the pool's top-right corner (the wall top is at y 360 at 1920), above the line. The tilt buttons are at the bottom. |
+| **Power-up button** (Board decision 2026-12-05: fan button replaces the three-slot tray; power-up button under the Next porthole; exception to the lower-half rule because the area above the limit line is always empty) | Closed, in normal play: **one round button of 132 px** (the touch minimum) **directly under the Next porthole, centred on it** (x 886 to 1018, y 236 to 368 at 1080 × 1920: 12 px under the NEXT tag), a glass plate (plate opacity at most 70%) with a gold sparkle. This is the place the temporary wave bar and Wave button of M2-02 used to take. A small gold dot shows when the player owns any power-up; the button dims to 40% when they own none and the meter is not full. | The pool's pile is never up here: a piece above the limit line loses, and the line is at y 710 at 1920 (y 560 at the highest tide), so the button, which ends at y 368, never hides the pile. It clears the Next porthole and tag, the hint pill (ends x 832), the Best pill, Pause, the score (ends x 412) and the drop timer ring (ends x 661). It may overlap the pool's top-right corner (the wall top is at y 360 at 1920), above the line. The bottom of the screen has no control (the tilt buttons are removed, Board 2026-12-06). |
 | **Fan** | A tap on the button fans **three slots of 132 px** out **downward and to the left** of it in 0.15 s, into the water above the limit line: **Pop** level with the button on its left, **Shrink** down-left, **Wave** straight below (slot centres 205 px left; 150 px left and 140 px down; 185 px down, from the button's centre). Each slot is a glass plate with its icon opaque, a count badge `×n` at the top right and `×0` dims it to 40%. A tap on a slot is `PowerUps.tap_slot` (3.3). While the fan is open and nothing is armed, a tap anywhere else (outside the slots) **closes the fan and drops nothing**. The fan closes after a use, a cancel, the arm timeout, Android Back (a Back closes an open fan first, or cancels an arm; one press is one step, the next opens Pause), Pause, the celebration, Game Over, Home, and when the free wave starts. It stays open while a slot is armed. | The slots span x 681 to 1018 and y 236 to 553 at 1080 × 1920 (the same at 2400 and 2640, the HUD is at the top): never off screen, never over Pause, Best, the score, Next, the hint pill or the timer ring, and above y 560, the highest the limit line reaches. The pieces under the fan cannot be touched for a power-up while it is open. |
 | **Wave meter** | A ring of 12 px inside the edge of the power-up button, filling clockwise from the top in 20 steps. Full = gold glow, pulsing 2 times a second, and the button stays lit. | One place for the meter and its control (6.4). |
 | **Armed state** | The armed slot lifts 12 px with a gold outline (only the armed slot, never another, never when nothing is armed); valid targets pulse a white ring; the hint pill appears **only while something is armed** (it is hidden at the start of a game and after a cancel, a use, a new game or Home). A tap on the button while armed cancels the arm. | Visible on its own without colour: the lift and the pulse. |
-| **Hint pill and the NEW toast** | The top-centre slot: x 462 to 832 (370 px) and y 24 to 130 (106 px tall), between the Best pill (ends x 446) and the Next porthole (starts x 848). The pill says "Tap a piece" or "Tap again for wave"; the toast shows a creature, "NEW", the name and "+N". They never show together (the pill wins, 4.4). They ignore touches. | The score is at the top left under Pause and Best (x 24 to 412, y 144 down); the drop timer ring's top for a clownfish is about y 139 and its x range is 419 to 661, so the slot's lower edge is held at y 130, 9 px above it. |
-| **Drop timer ring, Next, Pause, Best, Score, tilt buttons** | Unchanged | The new elements are placed around them, not over them. |
+| **Hint pill** and the **NEW toast** | The **hint pill** keeps the top-centre slot: x 462 to 832 (370 px) and y 24 to 130 (106 px tall), between the Best pill (ends x 446) and the Next porthole (starts x 848); it says "Tap a piece" or "Tap again for wave". The **toast** (Board 2026-12-06) is no longer in that slot: it is drawn at the **centre of the screen** (the same 370 × 106 px plate: a creature, "NEW", the name and "+N"), starts there and floats up about 200 px (at 1920) while it fades out (9.1). They never show together (the pill wins, 4.4). They ignore touches. | The score is at the top left under Pause and Best (x 24 to 412, y 144 down); the drop timer ring's top for a clownfish is about y 139 and its x range is 419 to 661, so the slot's lower edge is held at y 130, 9 px above it. |
+| **Drop timer ring, Next, Pause, Best, Score** | Unchanged (the tilt buttons are removed, Board 2026-12-06) | The new elements are placed around them, not over them. |
 
 Touches: the power-up button, the open fan's slots and the open fan's scrim are controls; the hint pill and toast ignore touches. A touch that starts on the button or a slot never drops a piece (M1 section 4: every control). With the fan shut, a tap beside the button (the rest of the top area follows the HUD band rule, M1 section 4) behaves as before; below the floor, the bottom of the screen is free of any power-up control and a tap there drops. **No new HUD element ignores the "Pause hides it" rule:** in Pause the tray is under the overlay, dimmed, and the fan is closed.
 
@@ -488,10 +497,10 @@ M1 content stays (final score, best with "New best", largest creature, Play agai
 | **Arm a slot** | The slot lifts 12 px over 0.1 s, valid targets start their ring pulse, cue `ui_tap`. | `powerup_arm_timeout_s` |
 | **Pop** | The piece shrinks to 0 over 0.08 s with the 12-bubble ring; cue `drop_swap`; haptic `haptic_powerup_ms` = 30; no score pop, no shake. | |
 | **Shrink** | The piece scales to the smaller size over 0.25 s with the 6-bubble ring; cue `drop_swap` at pitch 0.8 (lower = smaller); haptic 30 ms. | |
-| **Wave sweep** | A translucent white band with a foam edge crosses the pool left to right in 0.8 s; each removed piece pops as the front passes; one score pop with the total at the end; cue `wave_sweep`; haptic `haptic_wave_ms` = 60. | `wave_sweep_time_s`, `haptic_wave_ms` |
+| **Wave sweep** | A translucent white band with a foam edge crosses the pool left to right in 0.8 s; each removed piece pops as the front passes; one score pop with the total at the end; input is never locked (6.2); cue `wave_sweep`; haptic `haptic_wave_ms` = 60. | `wave_sweep_s`, `haptic_wave_ms` |
 | **Wave meter full** | The ring flashes white once and starts the gold pulse; cue `ui_tap` once at pitch 1.4 (a soft "ready"). | |
 | **Nothing to use** (`×0`, nothing to sweep, invalid target) | The slot or the piece shakes for 0.15 s. No sound, no haptic. | |
-| **Book unlock** | The toast slides in (24 px rise, 0.25 s, held 1.6 s, fades 0.2 s); cue `book_unlock`. The menu Book dot is lit. | `book_toast_s` = 1.6 |
+| **Book unlock** | The toast (Board 2026-12-06) appears at the **centre of the screen**: it fades in over 0.15 s, holds 0.35 s, then floats up about 200 px (at 1920) while fading out over 0.7 s, about 1.2 s in all; cue `book_unlock` starts with it. The same in the endless game and in levels. Reduce Motion: no rise, a plain fade in the centre (the same 1.2 s). The menu Book dot is lit. | `book_toast_s` = 1.6 (now only the spacing of two queued toasts, with 0.45 s; 11) |
 | **Buoy lifts a piece** | The Buoy's ring clips with a small squash; the piece rises with the Buoy beside it; at the top the Buoy pops (small ring) and the piece arcs to the Next porthole in 0.3 s; cue `drop_swap`; haptic `haptic_swap_ms`. | `buoy_rise_speed` |
 | **Pearl merges** | The normal merge feedback (shrink, pop, ring, `merge` at the new size's pitch). | |
 | **Jellyfish** | Sticks with one wobble (scale 1.0 to 1.15 and back, 0.2 s); pulses in the last 2 s; dissolves in 0.3 s with a ring. No cue. | `jellyfish_warn_s` |
@@ -583,7 +592,7 @@ Added by task M2-02 (the designer; the Write set of this Task is the design file
 | `wave` | `wave_meter_max` | 40 | M1 number 20, **raised by the Board on 2026-12-05**: with 20 the meter filled after about 24 drops (SOU-133 recording), so free waves came too often (6.1, 6.5). |
 | `wave` | `wave_clears_sizes` | [1, 2] | M1 number, unchanged. |
 | `wave` | `wave_score_per_piece` | 2 | M1 number, unchanged. |
-| `wave` | `wave_sweep_time_s` | 0.8 | M1 number, unchanged (was in the prose). |
+| `wave` | `wave_sweep_s` | 0.8 | M1 number, unchanged (was in the prose). Named `wave_sweep_time_s` here until SOU-169; the data file and the code always used `wave_sweep_s` (QA observation O1). |
 | `specials` | `specials_enabled` | true | 5.1. |
 | `specials` | `special_first_piece` | 4 | The first 3 pieces are never special. |
 | `specials` | `buoy_chance` / `pearl_chance` / `jellyfish_chance` | 0.04 / 0.02 / 0.03 | M1 numbers (as fractions). |
@@ -593,7 +602,7 @@ Added by task M2-02 (the designer; the Write set of this Task is the design file
 | `specials` | `jellyfish_lifetime_s` | 12 | M1 number. |
 | `specials` | `jellyfish_warn_s` | 2 | 5.4 (new). |
 | `feel` | `coin_countup_min_s` / `_max_s` / `_per_coin_s` / `_steps` | 0.4 / 1.2 / 0.02 / 8 | 9.1. |
-| `feel` | `book_toast_s` | 1.6 | 9.1. |
+| `feel` | `book_toast_s` | 1.6 | 9.1. Since Board 2026-12-06 the toast lasts about 1.2 s (centre of the screen, floats up); this key now only spaces two queued toasts (1.6 s plus 0.45 s). A cleanup of the key is a later Task. |
 | `haptics` | `haptic_powerup_ms` / `haptic_wave_ms` | 30 / 60 | Between the swap (25) and the merge (40), and below the whale (120). |
 
 **Keys that M1 section 9 names and that are no longer used:** `buoy_gravity_scale` (-0.3) and `buoy_lifetime_s` (8) were never in the data file, so nothing is deleted.
@@ -627,7 +636,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-12. Tapping the armed slot again, tapping empty water, pressing Android Back, opening Pause, or waiting 8 s each cancels the arm and spends nothing. A tap on empty water that cancels drops no piece; the next tap drops normally.
 - AC-13. A tap on the power-up button or on a slot never drops a piece. With the fan open and nothing armed, a tap outside the slots closes the fan and drops nothing; with the fan shut, a tap at the bottom of the screen and in the pool still drops (no power-up control is down there; the button is at the top right). The fan closes after a use, a cancel, the arm timeout, Pause, Game Over and Home; Android Back closes an open fan (or cancels an arm) first, and the next Back opens Pause. At the start of a game and after any cancel, use, new game or Home, no hint pill shows and no slot looks armed. A tap kept during the cooldown is discarded when a slot is armed.
 - AC-14. With the drop timer on (`drop_timer_enabled` = true: the QA flag or an M3 level; M1 AC 48), while armed the drop timer keeps running and auto-drops the waiting piece at 5.0 s as usual; the slot stays armed. With the shipped data (timer off) a slot armed for its full 8 s timeout shows no ring and causes no auto-drop. A power-up use does not start the cooldown, does not change Next and does not reset the drop timer (when on).
-- AC-15. A second counted finger does not arm or pick; with a tilt button held (Buttons mode) a slot can still be armed and a piece picked.
+- AC-15. A second finger does not arm or pick. (The case "with a tilt button held a slot can still be armed" is removed, Board 2026-12-06: there is no tilt button.)
 - AC-16. A power-up used in the frame the loss timer would reach 2.0 s prevents the loss if it removes the last settled piece over the line; a Pop of the only over-the-line piece resets the loss timer to 0. A shrunk piece over the line still counts (no new exempt time).
 - AC-17. No power-up works, nothing is spent and nothing is queued in Pause, Settings, the menu, the Shop, the Book, the blue whale celebration, the Game Over sink and Game Over. An armed slot is cancelled at the start of the celebration.
 - AC-18. Wave slot, meter full: one tap sweeps free, the meter resets, owned Wave count unchanged. Meter not full, Wave ×1: the first tap arms, a second tap on the slot sweeps, Wave goes to ×0, the meter is unchanged. Meter not full, Wave ×0: the slot shakes, nothing happens.
@@ -641,7 +650,7 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 
 **Ocean Book**
 - AC-24. The menu Book button opens the list of 11 cards in chain order with "n / 11". A new install shows 0 / 11 and 11 locked silhouettes.
-- AC-25. The first plankton drop unlocks entry 1 and the first shrimp unlocks entry 2, silently (no toast), +2 and +3 coins, saved at once. A first creation of size 3 or higher shows the toast (picture, "NEW", name, "+N") for 1.6 s and plays `book_unlock` 0.25 s after the merge cue.
+- AC-25. The first plankton drop unlocks entry 1 and the first shrimp unlocks entry 2, silently (no toast), +2 and +3 coins, saved at once. A first creation of size 3 or higher shows the toast (picture, "NEW", name, "+N") at the centre of the screen, floating up about 200 px while it fades, about 1.2 s in all (Board 2026-12-06; with Reduce Motion a plain fade with no rise), and plays `book_unlock` 0.25 s after the merge cue. The same holds in a level.
 - AC-26. An entry unlocks the first time a piece of that size is dropped or created by a merge or a Pearl; **not** when it is only the waiting or Next piece, or a Shrink result. A second creation adds no coins.
 - AC-27. A locked page shows the silhouette, "???", "Size n of 11", the hint "Merge two <Name>s." (or "Keep merging!") and the reward; an unlocked page shows the art, the name, the fact of 4.5, "First reached: <date>" and "Made n times".
 - AC-28. The page arrows and a horizontal swipe change page; Android Back closes the page, then the list.
@@ -670,8 +679,8 @@ Numbered M2-n. "Dev" means using the developer section (Grant 500 coins, Reset p
 - AC-45. "Reset best score" with confirm sets the best score to 0 and changes **nothing** in coins, power-up counts or book. The developer "Reset progress" (with confirm) deletes the progress; "Grant 500 coins" adds 500.
 - AC-46. A missing, corrupt or empty `progress.cfg` loads the `.bak` or the first-launch state without a crash or an on-screen error, and out-of-range values are clamped.
 - AC-47. The playtest log lines have the 10 new columns of section 12 (the last is `arms_cancelled`) after the old ones, and an old log's lines are not rewritten.
-- AC-48. **Menu (replaces M1 item 36).** The menu shows, in this order: the title, the best score (no coin balance, Board decision 2026-12-06: no coin balance on the menu), Play and the row **Shop, Ocean Book, Settings**; no daily chest, ad button, Continue button or placeholder. Play's centre is at about 70% of the height (unchanged, at least two thirds of the width and 200 px tall), the row's centre is at about 82%, each button is at least 136 px tall, nothing is under the gesture bar or the notch at 1080 × 1920, 2400 and 2640. The entry total is 0.43 s and Home still locks the menu for 0.63 s.
-- AC-49. **Game screen.** At 1080 × 1920, 2400 and 2640 the closed power-up button (132 px, under the Next porthole, above the limit line) and the open fan (three slots at least 132 px, on screen, above the limit line) do not overlap Next and its tag, the hint pill, the score, the Best pill, Pause, the drop timer ring or the tilt buttons; the top-centre pill and toast stay inside x 462 to 832 and y 24 to 130; the Pause overlay covers the tray.
+- AC-48. **Menu (replaces M1 item 36).** The menu shows, in this order: the title, the best score (no coin balance, Board decision 2026-12-06: no coin balance on the menu), **Levels** (added by M3, above Play: m3-design 7.1 and M3-AC-45), Play and the row **Shop, Ocean Book, Settings**; no daily chest, ad button, Continue button or placeholder. Play's centre is at about 70% of the height (unchanged, at least two thirds of the width and 200 px tall), the row's centre is at about 82%, each button is at least 136 px tall, nothing is under the gesture bar or the notch at 1080 × 1920, 2400 and 2640. The entry total is 0.43 s and Home still locks the menu for 0.63 s.
+- AC-49. **Game screen.** At 1080 × 1920, 2400 and 2640 the closed power-up button (132 px, under the Next porthole, above the limit line) and the open fan (three slots at least 132 px, on screen, above the limit line) do not overlap Next and its tag, the hint pill, the score, the Best pill, Pause or the drop timer ring; the top-centre hint pill stays inside x 462 to 832 and y 24 to 130; the Ocean Book toast is at the centre of the screen (its plate centred on the screen at the start, then floating up about 200 px at 1920) and catches no touch; there is no tilt button (Board 2026-12-06); the Pause overlay covers the tray.
 - AC-50. A tap on the power-up button, on a slot or on the hint pill drops nothing; with the fan shut, a tap on the water or below the floor drops a piece.
 - AC-51. No ad, ad button, ad SDK call, real-money price or purchase of coins exists anywhere in the build; the revive, double-coins and daily-chest placements are not drawn.
 
@@ -712,8 +721,8 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `
 | # | Item | Notes |
 | --- | --- | --- |
 | 1 | **Power-up slot** (new component, `scenes/ui/components/power_up_slot.tscn`) | The glass plate, icon, count badge, armed lift, dim, shake, and the meter ring (used by the Wave slot only). |
-| 2 | **Tray** | Three slots in the place of 8.2, in `hud.tscn`, as a child of the bottom layer that holds the tilt buttons or beside it, so the Pause overlay covers it. |
-| 3 | **Hint pill and toast** | One top-centre component for both, 8.2. |
+| 2 | **Tray** | Three slots in the place of 8.2, in `hud.tscn`, as a child of the bottom layer (the tilt buttons it once shared are removed, Board 2026-12-06), so the Pause overlay covers it. |
+| 3 | **Hint pill and toast** | The hint pill is a top-centre component (8.2). The toast is a separate plate at the centre of the screen that floats up while it fades (Board 2026-12-06; 8.2, 9.1). |
 | 4 | **Coin pill** (new) | Used in the Shop (and Game Over); not on the menu (Board decision 2026-12-06: no coin balance on the menu). |
 | 5 | **Menu row** | The three-button row; the Book dot. |
 | 6 | **Shop screen** | Three cards and the Buy button states of 3.6. |
