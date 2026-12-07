@@ -11,11 +11,19 @@ extends TestCase
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_FRAMES: int = 400
-const LOG_PATH: String = "user://test_tap_to_drop_log.csv"
-const BEST_PATH: String = "user://test_tap_to_drop_best.cfg"
 ## Short timer for the ring check: 1.0 s with a 0.4 s warning.
 const SHORT_TIMER_S: float = 1.0
 const SHORT_WARN_S: float = 0.4
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_tap_to_drop_log.csv")
+var BEST_PATH: String = unique_user_path("test_tap_to_drop_best.cfg")
+
+
+## The ring is checked against the shaking picture over process frames (see
+## TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return ["test_ring_follows_the_waiting_piece_without_interpolation"]
 
 
 func _boot_game() -> Node2D:
@@ -59,7 +67,7 @@ func _shut_down(node: Node) -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _cooldown_ticks(game: Node2D) -> int:

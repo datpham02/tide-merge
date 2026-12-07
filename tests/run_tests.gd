@@ -21,19 +21,61 @@ const BASE_SCRIPT: String = "test_case.gd"
 ## instead of hanging it.
 const WATCHDOG_SECONDS: float = 600.0
 
+## Simulation speed-up (SOU-168). Headless, the engine runs physics ticks in
+## step with the wall clock, so a test that waits 10 s of game time used to
+## take 10 s. The runner raises the tick rate and the time scale by the same
+## factor: one tick still advances physics, `_physics_process` and timers by
+## exactly 1 / 60 s (TestCase.physics_hz()), so every tick simulates what it
+## did before, only SPEED_UP times as many ticks run per wall-clock second.
+## Headless, the engine cannot draw, so it sleeps
+## `OS.low_processor_usage_mode_sleep_usec` (6.9 ms by default) after every
+## frame; that sleep is divided by the same factor, so about as many process
+## frames (tween, timer and `_process` steps) run per tick as at the real
+## speed, instead of several ticks piling up in one frame. The per-frame tick
+## limit stays at Godot's default of 8: after a slow frame (a scene load) no
+## more ticks run back to back than at the real speed, and the engine shortens
+## the process step to the ticks it ran (measured: 5.0 s of ticks, 4.985 s of
+## process time), so physics, timers and tweens stay in step; a slow frame
+## only slows the simulation down. Tests convert seconds with
+## TestCase.physics_hz(), never with Engine.physics_ticks_per_second. A test
+## listed in its file's TestCase.real_time_tests() runs at speed 1.
+const SPEED_UP: int = 8
+## Godot's default limit of physics ticks run in one frame, at every speed.
+const MAX_PHYSICS_STEPS: int = 8
+## The engine's own sleep after each headless frame, read at start.
+var _base_frame_sleep_usec: int = 0
+
 var _passed: int = 0
 var _failed: int = 0
-var _elapsed: float = 0.0
+## Wall-clock start of the run (msec), for the watchdog. Not the frame delta:
+## that is scaled by Engine.time_scale.
+var _started_msec: int = 0
 var _finished: bool = false
+## Wall-clock milliseconds per file and per test: [name, ms] pairs.
+var _file_times: Array = []
+var _test_times: Array = []
+## How many of the slowest tests the end-of-run report lists.
+const SLOWEST_TESTS_SHOWN: int = 15
 
 
 func _initialize() -> void:
+	_started_msec = Time.get_ticks_msec()
+	_base_frame_sleep_usec = OS.low_processor_usage_mode_sleep_usec
 	_run_all()
 
 
-func _process(delta: float) -> bool:
-	_elapsed += delta
-	if not _finished and _elapsed > WATCHDOG_SECONDS:
+## Runs the simulation `factor` times as fast as the wall clock; 1 is the
+## game's own speed. Each physics tick simulates 1 / physics_hz() s either way.
+func set_speed(factor: int) -> void:
+	Engine.physics_ticks_per_second = TestCase.physics_hz() * factor
+	Engine.max_physics_steps_per_frame = MAX_PHYSICS_STEPS
+	Engine.time_scale = float(factor)
+	OS.low_processor_usage_mode_sleep_usec = _base_frame_sleep_usec / factor
+
+
+func _process(_delta: float) -> bool:
+	var elapsed: float = float(Time.get_ticks_msec() - _started_msec) / 1000.0
+	if not _finished and elapsed > WATCHDOG_SECONDS:
 		_finished = true
 		push_error("FAIL: the run exceeded %d s; a test awaits something that never comes" % int(WATCHDOG_SECONDS))
 		print("Results: %d passed, %d failed (watchdog)" % [_passed, _failed + 1])
@@ -50,10 +92,28 @@ func _run_all() -> void:
 		_failed += 1
 		push_error("FAIL: no %s*%s file found in %s" % [TEST_PREFIX, TEST_SUFFIX, TEST_DIR])
 	for script_path: String in scripts:
+		var file_started: int = Time.get_ticks_msec()
 		await _run_script(script_path)
+		_file_times.append([script_path.get_file(), Time.get_ticks_msec() - file_started])
 	_finished = true
+	_print_timings()
 	print("Results: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+## Prints the wall-clock time per file (in run order) and the slowest tests.
+func _print_timings() -> void:
+	var total_ms: int = 0
+	print("Time per file (s):")
+	for entry: Array in _file_times:
+		total_ms += entry[1]
+		print("  %7.2f  %s" % [entry[1] / 1000.0, entry[0]])
+	print("  %7.2f  total" % (total_ms / 1000.0))
+	var slowest: Array = _test_times.duplicate()
+	slowest.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+	print("Slowest %d tests (s):" % SLOWEST_TESTS_SHOWN)
+	for entry: Array in slowest.slice(0, SLOWEST_TESTS_SHOWN):
+		print("  %7.2f  %s" % [entry[1] / 1000.0, entry[0]])
 
 
 ## Every test file in TEST_DIR, as `res://` paths sorted by file name.
@@ -85,6 +145,7 @@ func _run_script(script_path: String) -> void:
 		print("FAIL %s" % script_path.get_file())
 		return
 	var tests_found: int = 0
+	var real_time: Array[String] = test_case.real_time_tests()
 	for method: Dictionary in test_script.get_script_method_list():
 		var method_name: String = method["name"]
 		if not method_name.begins_with(TEST_PREFIX):
@@ -93,7 +154,10 @@ func _run_script(script_path: String) -> void:
 		var label: String = "%s.%s" % [script_path.get_file(), method_name]
 		# A test that hits a runtime error aborts and returns null, not true.
 		# `await` is a no-op for a plain return value and waits for a coroutine.
+		set_speed(1 if real_time.has(method_name) else SPEED_UP)
+		var test_started: int = Time.get_ticks_msec()
 		var finished: Variant = await test_case.call(method_name)
+		_test_times.append([label, Time.get_ticks_msec() - test_started])
 		if finished != true:
 			test_case.failures += 1
 			push_error("FAIL %s: did not finish (runtime error?)" % label)
@@ -104,6 +168,13 @@ func _run_script(script_path: String) -> void:
 			_passed += 1
 			print("PASS %s" % label)
 		test_case.failures = 0
+	# A misspelled or renamed entry would silently run that test sped up.
+	var method_names: Array = test_script.get_script_method_list().map(func(m: Dictionary) -> String: return m["name"])
+	for name: String in real_time:
+		if not name.begins_with(TEST_PREFIX) or not method_names.has(name):
+			_failed += 1
+			push_error("FAIL %s: real_time_tests() names %s, which is not a test in the file" % [script_path, name])
+			print("FAIL %s.real_time_tests" % script_path.get_file())
 	if tests_found == 0:
 		_failed += 1
 		push_error("FAIL %s: no %s methods" % [script_path, TEST_PREFIX])

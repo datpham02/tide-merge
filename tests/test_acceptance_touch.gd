@@ -9,9 +9,23 @@ extends TestCase
 ## the best score go to test files. Every wait is a bounded number of ticks.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
-const LOG_PATH: String = "user://test_acceptance_touch_log.csv"
-const BEST_PATH: String = "user://test_acceptance_touch_best.cfg"
 const MAX_FRAMES: int = 500
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_acceptance_touch_log.csv")
+var BEST_PATH: String = unique_user_path("test_acceptance_touch_best.cfg")
+
+
+## Real touches through the menu entry, the cooldown and layout settling are
+## sampled over process frames (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_a_real_tap_drops_at_the_touch_x_clamped_and_straight_down",
+		"test_a_real_tap_in_the_cooldown_is_kept_and_the_latest_x_wins",
+		"test_menu_play_settings_pause_and_home_by_real_touch",
+		"test_menu_entry_staggers_the_four_elements_and_play_breathes",
+		"test_menu_layout_at_the_three_phone_sizes",
+	]
 
 
 # --- Helpers -----------------------------------------------------------------
@@ -22,7 +36,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _wait_until(condition: Callable) -> int:
@@ -484,7 +498,7 @@ func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
 	var first_y: Array[float] = [NAN, NAN, NAN, NAN, NAN]
 	var entered_at: float = -1.0
 	var elapsed: float = 0.0
-	var step: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var step: float = 1.0 / float(physics_hz())
 	var entered: Array[bool] = [false]
 	ui.menu_entered.connect(func() -> void: entered[0] = true)
 	for _tick: int in _ticks(0.8):

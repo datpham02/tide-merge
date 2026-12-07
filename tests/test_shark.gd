@@ -23,7 +23,7 @@ var _real_economy: Economy = null
 # --- Helpers -----------------------------------------------------------------
 
 func _tick() -> float:
-	return 1.0 / float(Engine.physics_ticks_per_second)
+	return 1.0 / float(physics_hz())
 
 
 func _remove_files() -> void:

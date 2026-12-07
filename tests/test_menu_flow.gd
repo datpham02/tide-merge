@@ -31,6 +31,15 @@ var _settings_path: String = "user://test_menu_flow_settings_%d.cfg" % OS.get_pr
 var _signals: Array[String] = []
 
 
+## Both check input during the menu entry and the transition, sampled over
+## process frames (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_play_through_a_real_touch_starts_one_fresh_game_after_the_transition",
+		"test_back_does_one_step_on_every_screen",
+	]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:
@@ -39,7 +48,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _wait_until(condition: Callable) -> int:

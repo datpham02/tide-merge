@@ -6,9 +6,11 @@ extends TestCase
 ## (never the player's `user://progress.cfg`).
 
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
-const SETTINGS_PATH: String = "user://test_ocean_book_settings.cfg"
-const PROGRESS_PATH: String = "user://test_ocean_book_progress.cfg"
 const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var SETTINGS_PATH: String = unique_user_path("test_ocean_book_settings.cfg")
+var PROGRESS_PATH: String = unique_user_path("test_ocean_book_progress.cfg")
 
 const FACTS: Array[String] = [
 	"Plankton are tiny drifters, and the ocean's food starts with them.",
@@ -31,6 +33,18 @@ const NAMES: Array[String] = [
 var _ui: UiRoot = null
 var _economy: Economy = null
 var _original_size: Vector2i = Vector2i.ZERO
+
+
+## The menu entry, the book's pop (the arrow's global size includes its scale)
+## and the toast's rise and fade are sampled over process frames or short
+## timers (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_the_menu_book_button_opens_a_list_of_eleven_locked_cards_on_a_new_install",
+		"test_the_book_button_is_lost_during_the_menu_entry",
+		"test_the_toast_rises_holds_fades_and_is_freed",
+		"test_the_arrows_go_to_the_neighbour_locked_pages_included_and_stop_at_the_ends",
+	]
 
 
 func _remove_files() -> void:

@@ -4,7 +4,8 @@ extends TestCase
 ## developer section requests the log export.
 
 const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings.tscn"
-const PATH: String = "user://test_ui_settings_screen.cfg"
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var PATH: String = unique_user_path("test_ui_settings_screen.cfg")
 
 var _resets: int = 0
 var _exports: int = 0

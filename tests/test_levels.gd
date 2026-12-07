@@ -5,8 +5,10 @@ extends TestCase
 ## of 2.5, the first-time coins of 2.6 and the save writes of 9.2. Covers the
 ## scene-free parts of M3-AC-1 to 17, 20, 24 and 43. Uses its own save file.
 
-const PATH: String = "user://test_levels_progress.cfg"
 const SEED_RUNS: int = 30
+
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var PATH: String = unique_user_path("test_levels_progress.cfg")
 
 
 func _clean() -> void:

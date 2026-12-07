@@ -11,8 +11,9 @@ extends TestCase
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const VIEW_SCENE: String = "res://scenes/game/wave_sweep_view.tscn"
-const LOG_PATH: String = "user://test_wave_sweep_view_log.csv"
-const BEST_PATH: String = "user://test_wave_sweep_view_best.cfg"
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_wave_sweep_view_log.csv")
+var BEST_PATH: String = unique_user_path("test_wave_sweep_view_best.cfg")
 const MAX_FRAMES: int = 400
 
 ## Board specification (SOU-149 sections 2 and 8).
@@ -35,6 +36,11 @@ const EPSILON: float = 0.01
 const ROW: Array[Vector2] = [Vector2(1, 4.6), Vector2(3, 22), Vector2(2, 45), Vector2(5, 70), Vector2(1, 95.4)]
 
 
+## The fade-out is sampled over process frames (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return ["test_the_block_fades_out_and_leaves_nothing_behind"]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:
@@ -43,7 +49,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _boot() -> Node2D:
@@ -239,7 +245,7 @@ func test_the_block_expands_for_0_24_s_then_translates_to_the_right_wall_in_step
 		previous_front = shown.y
 		await step_physics(1)
 	assert_eq(mismatches, [] as Array[String], "the block follows the Board's timeline and the detection front every step")
-	var tick: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var tick: float = 1.0 / float(physics_hz())
 	assert_true(absf(reached_full_at - EXPAND_S) <= tick + EPSILON, "full width (30 %%) at 0.24 s (%.4f)" % reached_full_at)
 	var final_band: Vector2 = view.band()
 	assert_true(absf(final_band.y - width) < EPSILON, "the front ends on the inner right wall")

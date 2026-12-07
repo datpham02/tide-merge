@@ -9,8 +9,9 @@ extends TestCase
 ## Every rectangle comes from the real nodes of the live main scene.
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
-const LOG_PATH: String = "user://test_hud_ring_log.csv"
-const BEST_PATH: String = "user://test_hud_ring_best.cfg"
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_hud_ring_log.csv")
+var BEST_PATH: String = unique_user_path("test_hud_ring_best.cfg")
 const MAX_FRAMES: int = 500
 const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
 ## 1, 4, 5, 6, 7 and 8 digits, then the widest-looking short forms (888,8K; 88 888).
@@ -19,6 +20,12 @@ const SCORES: Array[int] = [5, 1234, 12345, 123456, 1234567, 12345678, 888888, 8
 const BESTS: Array[int] = [0, 581, 99999, 888888, 999999, 12345678]
 ## Height of a digit in Fredoka bold, as a fraction of the font size (generous).
 const DIGIT_HEIGHT_EM: float = 0.75
+
+
+## The score's bump peak is sampled over process frames (see
+## TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return ["test_the_corner_score_keeps_a_fixed_font_and_clears_everything_at_the_three_phone_sizes"]
 
 
 func _remove_files() -> void:

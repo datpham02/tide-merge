@@ -94,7 +94,7 @@ func test_segmented_control_selects_one_and_signals() -> bool:
 
 
 func test_segmented_control_round_trips_through_the_settings_store() -> bool:
-	var path: String = "user://test_ui_components_store.cfg"
+	var path: String = unique_user_path("test_ui_components_store.cfg")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var store: SettingsStore = SettingsStore.load_from(path)
 	# The variant is the store's remaining choice (Board 2026-12-06: no tilt control).

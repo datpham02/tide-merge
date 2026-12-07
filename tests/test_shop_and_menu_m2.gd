@@ -5,13 +5,24 @@ extends TestCase
 ## a temporary progress file, so nothing touches the player's `user://progress.cfg`.
 
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
-const SETTINGS_PATH: String = "user://test_shop_m2_settings.cfg"
-const PROGRESS_PATH: String = "user://test_shop_m2_progress.cfg"
 const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var SETTINGS_PATH: String = unique_user_path("test_shop_m2_settings.cfg")
+var PROGRESS_PATH: String = unique_user_path("test_shop_m2_progress.cfg")
 
 var _ui: UiRoot = null
 var _economy: Economy = null
 var _original_size: Vector2i = Vector2i.ZERO
+
+
+## Both sample the menu entry over process frames (see
+## TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_the_menu_lock_applies_to_the_shop_and_book_buttons",
+		"test_the_entry_is_still_four_steps_of_0_43_s_with_the_best_score_in_step_two",
+	]
 
 
 func _remove_files() -> void:

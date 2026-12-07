@@ -3,7 +3,8 @@ extends TestCase
 ## save with a backup, safe defaults for a missing, empty or corrupt file,
 ## clamping, unknown keys kept (AC-46). Uses its own file, never the real one.
 
-const PATH: String = "user://test_progress.cfg"
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var PATH: String = unique_user_path("test_progress.cfg")
 
 
 func _clean() -> void:

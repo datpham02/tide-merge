@@ -8,8 +8,6 @@ extends TestCase
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
-const LOG_PATH: String = "user://test_specials_log.csv"
-const BEST_PATH: String = "user://test_specials_best.cfg"
 const SEED: int = 20261205
 const MAX_FRAMES: int = 400
 const VARIANTS: Array[String] = [
@@ -17,11 +15,15 @@ const VARIANTS: Array[String] = [
 	SettingsStore.VARIANT_TIDE, SettingsStore.VARIANT_BOTH,
 ]
 
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_specials_log.csv")
+var BEST_PATH: String = unique_user_path("test_specials_best.cfg")
+
 
 # --- Helpers -----------------------------------------------------------------
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _boot_game(variant: String = SettingsStore.VARIANT_NONE) -> Node2D:
@@ -312,7 +314,7 @@ func test_buoy_clips_onto_a_crab_rises_and_hops_to_the_queue() -> bool:
 	game.sound.reset_counts()
 	var h0: float = crab.centre_height(layout)
 	await step_physics(30)
-	var speed: float = (crab.centre_height(layout) - h0) / (30.0 / float(Engine.physics_ticks_per_second))
+	var speed: float = (crab.centre_height(layout) - h0) / (30.0 / float(physics_hz()))
 	var rise: float = game.balance.get_float("buoy_rise_speed")
 	assert_true(absf(speed - rise) <= 1.0, "it rises at %.1f units/s (buoy_rise_speed %.0f)" % [speed, rise])
 	var straight: bool = true

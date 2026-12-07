@@ -131,7 +131,7 @@ func test_tap_during_cooldown_drops_when_the_piece_appears() -> bool:
 	assert_eq(game._held, null, "the cooldown is running: nothing waits")
 	_drop_at(game, target_x)
 	assert_true(game._drop_queued, "the tap during the cooldown is kept")
-	var cooldown_ticks: int = int(ceil(game.balance.get_float("drop_cooldown_max") * Engine.physics_ticks_per_second)) + 2
+	var cooldown_ticks: int = int(ceil(game.balance.get_float("drop_cooldown_max") * physics_hz())) + 2
 	await step_physics(cooldown_ticks)
 	var dropped: Array[Piece] = game._pool_pieces()
 	assert_eq(dropped.size(), 2, "both taps produced a dropped piece")
