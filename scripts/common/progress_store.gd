@@ -14,6 +14,18 @@ extends RefCounted
 ## loads unchanged with these at their first-launch values; the next save
 ## writes version 2.
 ##
+## Layout version 3 (m4-design.md section 8) adds the three M4 sections:
+## `[aquarium]` (owned decor copies, paid backdrops, the active backdrop, the
+## placements `p_n`, the trophies auto-placed once, the last tab), `[ads]`
+## (the rewarded-ad counters of one local day, and the lifetime total) and
+## `[leaderboard]` (the opt-in and the last accepted submissions). Trophies are
+## not stored as owned: trophy n is owned while bit n - 1 of `tiers_paid` is
+## set (2.5). The item ids and maxima come from `data/aquarium.json`. This
+## class only stores and validates; buying, placing, ad offers and submissions
+## are the rules of `Aquarium`, `AdOffers` and the leaderboard sync. A version
+## 1 or 2 file loads unchanged with empty M4 sections; the next save writes
+## version 3.
+##
 ## Loading never fails: a missing or unreadable file, or one without
 ## `[meta] version`, falls back to `progress.cfg.bak`, then to the first-launch
 ## state (`source == SOURCE_NEW`). Values outside their range are clamped.
@@ -26,8 +38,9 @@ extends RefCounted
 const SAVE_PATH: String = "user://progress.cfg"
 const TMP_SUFFIX: String = ".tmp"
 const BAK_SUFFIX: String = ".bak"
-## Layout version written by this build (m2 section 10.1, m3 section 9.1).
-const VERSION: int = 2
+## Layout version written by this build (m2 section 10.1, m3 section 9.1,
+## m4 section 8.1).
+const VERSION: int = 3
 
 const SECTION_META: String = "meta"
 const SECTION_COINS: String = "coins"
@@ -51,6 +64,43 @@ const KEY_FAILS_PREFIX: String = "f_"
 const KEY_UNLOCKED: String = "unlocked"
 const KEY_TIERS_PAID: String = "tiers_paid"
 const KEY_LAST_CLEARED: String = "last_cleared"
+
+## Version 3 (m4 section 8.1).
+const SECTION_AQUARIUM: String = "aquarium"
+const SECTION_ADS: String = "ads"
+const SECTION_LEADERBOARD: String = "leaderboard"
+const KEY_BACKDROP: String = "backdrop"
+const KEY_OWN_PREFIX: String = "own_"
+const KEY_BACKDROP_PREFIX: String = "backdrop_"
+const KEY_PLACED_COUNT: String = "placed_count"
+const KEY_PLACEMENT_PREFIX: String = "p_"
+const KEY_TROPHY_SEEN: String = "trophy_seen"
+const KEY_TAB: String = "tab"
+const KEY_DAY: String = "day"
+const KEY_TOTAL: String = "total"
+const KEY_OPTED_IN: String = "opted_in"
+const KEY_SUBMITTED_PREFIX: String = "submitted_"
+
+## The catalogue the `[aquarium]` keys are checked against (m4 section 9).
+const CATALOGUE_PATH: String = "res://data/aquarium.json"
+const KIND_FLOOR: String = "floor"
+const KIND_WATER: String = "water"
+const KIND_BACKDROP: String = "backdrop"
+## Placement coordinates are thousandths of the tank width and height (8.1).
+const POSITION_MAX: int = 1000
+
+## Rewarded-ad placements with a daily counter in `[ads]` (m4 6.2, 8.1).
+const AD_REVIVE: String = "revive"
+const AD_EXTRA_DROPS: String = "extra_drops"
+const AD_CHEST: String = "chest"
+const AD_PLACEMENTS: Array[String] = [AD_REVIVE, AD_EXTRA_DROPS, AD_CHEST]
+
+## Leaderboard boards (m4 5.1, 5.6); each has a `submitted_<board>` key.
+const BOARD_BEST: String = "best"
+const BOARD_STARS: String = "stars"
+const BOARDS: Array[String] = [BOARD_BEST, BOARD_STARS]
+## Upper bound of the submitted values and the lifetime ad count (8.1).
+const INT32_MAX: int = 2147483647
 
 ## Bits of a level's stars mask (m3 section 2.4, 9.1).
 const STAR_CLEAR: int = 1
@@ -105,6 +155,20 @@ var tiers_paid: int = 0
 var rules_seen: Dictionary = {}
 ## ISO local date of the last cleared daily challenge, "" when none.
 var daily_last_cleared: String = ""
+## Id of the active backdrop; always an owned one (the default when unsure).
+var aquarium_backdrop: String = ""
+## Bit mask of the trophies auto-placed once (bit n - 1 = trophy_n, 2.5).
+var trophy_seen: int = 0
+## Index of the last open tab of the aquarium (not required, 8.1).
+var aquarium_tab: int = 0
+## Local date ("YYYY-MM-DD") the `[ads]` day counters belong to, "" when none.
+var ads_day: String = ""
+## Rewarded ads granted on `ads_day`, all placements together.
+var ads_total: int = 0
+## Rewarded ads ever granted (statistics only).
+var ads_lifetime: int = 0
+## True once the player has signed in to the leaderboard (m4 5.3).
+var leaderboard_opted_in: bool = false
 var path: String = SAVE_PATH
 ## SOURCE_NEW, SOURCE_FILE or SOURCE_BACKUP.
 var source: String = SOURCE_NEW
@@ -114,12 +178,36 @@ var _max_held: int = 0
 var _sizes: int = 0
 var _tiers: int = 0
 var _per_tier: int = 0
+var _max_placed: int = 0
+## Daily cap per ad placement id, and the global one (m4 section 9).
+var _ad_caps: Dictionary = {}
+var _ads_per_day_max: int = 0
+## The catalogue of `data/aquarium.json`: decor id -> max_owned (kinds floor
+## and water, no trophy), decor id -> kind, the paid backdrops in file order,
+## the default backdrop, trophy id -> tier, and the number of tabs.
+var _decor_max: Dictionary = {}
+var _decor_kind: Dictionary = {}
+var _decor_ids: Array[String] = []
+var _paid_backdrops: Array[String] = []
+var _default_backdrop: String = ""
+var _trophy_tier: Dictionary = {}
+var _trophy_ids: Array[String] = []
+var _tab_count: int = 0
+## Owned copies per decor id, owned flag per paid backdrop id.
+var _owned: Dictionary = {}
+var _backdrops_owned: Dictionary = {}
+## The placements in draw order: {"id": String, "x": int, "y": int}.
+var _placements: Array[Dictionary] = []
+## Granted count on `ads_day` per placement of `AD_PLACEMENTS`.
+var _ad_counts: Dictionary = {}
+## Last accepted value per board of `BOARDS`.
+var _submitted: Dictionary = {}
 ## The last loaded file, so unknown sections and keys survive a save.
 var _config: ConfigFile = ConfigFile.new()
 var _version: int = VERSION
 
 
-func _init(balance: Balance = null, file_path: String = SAVE_PATH) -> void:
+func _init(balance: Balance = null, file_path: String = SAVE_PATH, catalogue_path: String = CATALOGUE_PATH) -> void:
 	path = file_path
 	if balance == null:
 		balance = Balance.load_default()
@@ -128,12 +216,20 @@ func _init(balance: Balance = null, file_path: String = SAVE_PATH) -> void:
 	_sizes = balance.max_size()
 	_tiers = maxi(balance.get_int("level_tiers"), 0)
 	_per_tier = maxi(balance.get_int("levels_per_tier"), 0)
+	_max_placed = maxi(balance.get_int("aquarium_max_placed"), 0)
+	_ads_per_day_max = maxi(balance.get_int("ads_per_day_max"), 0)
+	_ad_caps = {
+		AD_REVIVE: maxi(balance.get_int("revive_per_day"), 0),
+		AD_EXTRA_DROPS: maxi(balance.get_int("extra_drops_per_day"), 0),
+		AD_CHEST: maxi(balance.get_int("chest_per_day"), 0),
+	}
+	_load_catalogue(catalogue_path)
 	_reset_values()
 
 
 ## Loads `file_path` (or its backup), or returns the first-launch state.
-static func load_from(balance: Balance, file_path: String = SAVE_PATH) -> ProgressStore:
-	var store: ProgressStore = ProgressStore.new(balance, file_path)
+static func load_from(balance: Balance, file_path: String = SAVE_PATH, catalogue_path: String = CATALOGUE_PATH) -> ProgressStore:
+	var store: ProgressStore = ProgressStore.new(balance, file_path, catalogue_path)
 	if store._read(file_path):
 		store.source = SOURCE_FILE
 	elif store._read(file_path + BAK_SUFFIX):
@@ -248,15 +344,279 @@ func is_rule_seen(rule: String) -> bool:
 
 ## The developer "Clear level progress" (m3 9.3): `[levels]`, `[climb]`,
 ## `[daily]` and `[rules_seen]` back to the first-launch state in memory.
-## Coins, power-ups and the book are kept. The caller saves.
+## Coins, power-ups, the book and the rest of the aquarium are kept; the
+## trophies go with `tiers_paid` (m4 2.5), so their placements are dropped.
+## The caller saves.
 func clear_level_progress() -> void:
 	_reset_level_values()
+	_drop_unowned_trophy_placements()
 
 
 ## The developer "Unlock all levels" (m3 9.3): every level open, nothing else
 ## (no stars, no coins). The caller saves.
 func unlock_all_levels() -> void:
 	unlocked = maxi(level_count(), 1)
+
+
+# --- [aquarium] (m4 sections 2.2 to 2.6, 8.1) --------------------------------
+
+## The purchasable decor ids (kinds floor and water) in catalogue order.
+func decor_ids() -> Array[String]:
+	return _decor_ids.duplicate()
+
+
+## The paid backdrop ids in catalogue order (the default is not one).
+func paid_backdrop_ids() -> Array[String]:
+	return _paid_backdrops.duplicate()
+
+
+## The backdrop owned and active on a new install (Blue Lagoon).
+func default_backdrop() -> String:
+	return _default_backdrop
+
+
+## The trophy ids in catalogue order (trophy_1 to trophy_6).
+func trophy_ids() -> Array[String]:
+	return _trophy_ids.duplicate()
+
+
+func is_decor(item_id: String) -> bool:
+	return _decor_max.has(item_id)
+
+
+func is_trophy(item_id: String) -> bool:
+	return _trophy_tier.has(item_id)
+
+
+func is_backdrop(item_id: String) -> bool:
+	return item_id == _default_backdrop or _paid_backdrops.has(item_id)
+
+
+## "floor" or "water" for a decor item or a trophy (trophies stand on the
+## sand), "" for anything else.
+func item_kind(item_id: String) -> String:
+	if is_trophy(item_id):
+		return KIND_FLOOR
+	return String(_decor_kind.get(item_id, ""))
+
+
+## The most copies of a decor item that can be owned, 0 for an unknown id.
+func max_owned(item_id: String) -> int:
+	return int(_decor_max.get(item_id, 0))
+
+
+## Owned copies of a decor item, placed or in storage.
+func owned_count(item_id: String) -> int:
+	return int(_owned.get(item_id, 0))
+
+
+## Sets the owned copies of a decor item, clamped to 0 to its max. Placements
+## beyond the new count are removed (last placed first). False for an id that
+## is not purchasable decor.
+func set_owned_count(item_id: String, count: int) -> bool:
+	if not is_decor(item_id):
+		return false
+	_owned[item_id] = clampi(count, 0, max_owned(item_id))
+	while placed_count_of(item_id) > owned_count(item_id):
+		for index: int in range(_placements.size() - 1, -1, -1):
+			if _placements[index]["id"] == item_id:
+				_placements.remove_at(index)
+				break
+	return true
+
+
+## The tier (1 to 6) a trophy id belongs to, 0 for anything else.
+func trophy_tier(item_id: String) -> int:
+	return int(_trophy_tier.get(item_id, 0))
+
+
+## A trophy is owned if and only if its tier's bit of `tiers_paid` is set (2.5).
+func is_trophy_owned(item_id: String) -> bool:
+	return is_trophy(item_id) and is_tier_paid(trophy_tier(item_id))
+
+
+## The default backdrop is always owned; a paid one once bought.
+func is_backdrop_owned(item_id: String) -> bool:
+	if item_id == _default_backdrop and not item_id.is_empty():
+		return true
+	return bool(_backdrops_owned.get(item_id, false))
+
+
+## Marks a paid backdrop owned or not. Losing the active one makes the default
+## active. False for an id that is not a paid backdrop.
+func set_backdrop_owned(item_id: String, owned: bool) -> bool:
+	if not _paid_backdrops.has(item_id):
+		return false
+	_backdrops_owned[item_id] = owned
+	if not is_backdrop_owned(aquarium_backdrop):
+		aquarium_backdrop = _default_backdrop
+	return true
+
+
+## Makes an owned backdrop the active one; false (nothing changed) otherwise.
+func set_active_backdrop(item_id: String) -> bool:
+	if not is_backdrop(item_id) or not is_backdrop_owned(item_id):
+		return false
+	aquarium_backdrop = item_id
+	return true
+
+
+## A copy of the placements in draw order, each {"id", "x", "y"} with x and y
+## in thousandths of the tank (y means nothing for a floor item).
+func placements() -> Array[Dictionary]:
+	var copy: Array[Dictionary] = []
+	for placement: Dictionary in _placements:
+		copy.append(placement.duplicate())
+	return copy
+
+
+func placement_count() -> int:
+	return _placements.size()
+
+
+## Placed copies of one id.
+func placed_count_of(item_id: String) -> int:
+	var total: int = 0
+	for placement: Dictionary in _placements:
+		if placement["id"] == item_id:
+			total += 1
+	return total
+
+
+## Placed purchased items (trophies are not counted, 2.2).
+func placed_decor_count() -> int:
+	var total: int = 0
+	for placement: Dictionary in _placements:
+		if is_decor(String(placement["id"])):
+			total += 1
+	return total
+
+
+## The most purchased items placed at once (`aquarium_max_placed`).
+func max_placed() -> int:
+	return _max_placed
+
+
+## True when one more copy of `item_id` may be placed by the save's rules: a
+## decor id with a copy in storage while fewer than `max_placed` decor items
+## are placed, or an owned trophy that is not placed yet.
+func can_place(item_id: String) -> bool:
+	if is_decor(item_id):
+		return placed_count_of(item_id) < owned_count(item_id) and placed_decor_count() < _max_placed
+	if is_trophy(item_id):
+		return is_trophy_owned(item_id) and placed_count_of(item_id) == 0
+	return false
+
+
+## Adds a placement at the end of the draw order, position clamped inside the
+## tank. Returns its index, or -1 (nothing changed) when `can_place` is false.
+func add_placement(item_id: String, x: int, y: int) -> int:
+	if not can_place(item_id):
+		return -1
+	_placements.append({"id": item_id, "x": clampi(x, 0, POSITION_MAX), "y": clampi(y, 0, POSITION_MAX)})
+	return _placements.size() - 1
+
+
+## Moves a placement, position clamped inside the tank; false for a bad index.
+func move_placement(index: int, x: int, y: int) -> bool:
+	if index < 0 or index >= _placements.size():
+		return false
+	_placements[index]["x"] = clampi(x, 0, POSITION_MAX)
+	_placements[index]["y"] = clampi(y, 0, POSITION_MAX)
+	return true
+
+
+## Removes a placement (put away); the item stays owned. False for a bad index.
+func remove_placement(index: int) -> bool:
+	if index < 0 or index >= _placements.size():
+		return false
+	_placements.remove_at(index)
+	return true
+
+
+func is_trophy_seen(tier: int) -> bool:
+	return tier >= 1 and (trophy_seen & (1 << (tier - 1))) != 0
+
+
+func set_trophy_seen(tier: int) -> void:
+	if tier >= 1 and tier <= _tiers:
+		trophy_seen |= 1 << (tier - 1)
+
+
+# --- [ads] (m4 sections 6.1, 6.2, 8.1) ---------------------------------------
+
+## The daily cap of a placement (`revive_per_day`, `extra_drops_per_day`,
+## `chest_per_day`), 0 for an unknown one.
+func ad_cap(placement: String) -> int:
+	return int(_ad_caps.get(placement, 0))
+
+
+## The global daily cap (`ads_per_day_max`).
+func ads_cap() -> int:
+	return _ads_per_day_max
+
+
+## Starts a new ad day when `today` differs from `ads_day`, in either
+## direction (6.1 rule 7): the day counters go to 0. True when it reset them.
+func roll_ads_day(today: String) -> bool:
+	if ads_day == today:
+		return false
+	ads_day = today
+	ads_total = 0
+	for placement: String in AD_PLACEMENTS:
+		_ad_counts[placement] = 0
+	return true
+
+
+## Rewards of one placement granted on `today` (0 when the saved day differs).
+func ads_granted_on(placement: String, today: String) -> int:
+	if ads_day != today:
+		return 0
+	return int(_ad_counts.get(placement, 0))
+
+
+## Rewards of all placements granted on `today` (0 when the saved day differs).
+func ads_total_on(today: String) -> int:
+	return ads_total if ads_day == today else 0
+
+
+## Counts one granted reward of `placement` on `today` (6.1 rule 4): rolls the
+## day, then raises the placement count, the day total (each capped) and the
+## lifetime count. False (nothing changed) for an unknown placement. Whether
+## an ad may be offered is `AdOffers`'s rule, not checked here.
+func record_ad_reward(placement: String, today: String) -> bool:
+	if not AD_PLACEMENTS.has(placement):
+		return false
+	roll_ads_day(today)
+	_ad_counts[placement] = mini(int(_ad_counts[placement]) + 1, ad_cap(placement))
+	ads_total = mini(ads_total + 1, _ads_per_day_max)
+	ads_lifetime = mini(ads_lifetime + 1, INT32_MAX)
+	return true
+
+
+## The developer "Reset ad counters" (8.1): the day counters back to 0 and no
+## day. The lifetime count is kept. The caller saves.
+func reset_ad_counters() -> void:
+	ads_day = ""
+	ads_total = 0
+	for placement: String in AD_PLACEMENTS:
+		_ad_counts[placement] = 0
+
+
+# --- [leaderboard] (m4 sections 5.2, 5.3, 8.1) -------------------------------
+
+## The last value the service accepted for `board` ("best" or "stars").
+func submitted_value(board: String) -> int:
+	return int(_submitted.get(board, 0))
+
+
+## Records the value the service accepted for `board`, clamped to 0 to
+## 2,147,483,647. False (nothing changed) for an unknown board.
+func set_submitted_value(board: String, value: int) -> bool:
+	if not BOARDS.has(board):
+		return false
+	_submitted[board] = clampi(value, 0, INT32_MAX)
+	return true
 
 
 ## Writes the progress atomically (tmp file, backup, rename).
@@ -283,6 +643,7 @@ func save() -> Error:
 	for rule: String in RULES:
 		config.set_value(SECTION_RULES_SEEN, rule, is_rule_seen(rule))
 	config.set_value(SECTION_DAILY, KEY_LAST_CLEARED, daily_last_cleared)
+	_write_m4_sections(config)
 	var tmp_path: String = path + TMP_SUFFIX
 	var err: Error = config.save(tmp_path)
 	if err != OK:
@@ -303,9 +664,39 @@ func save() -> Error:
 	return err
 
 
+## The three version 3 sections (m4 8.1). Old `p_n` keys past the current
+## placements are removed; other unknown keys of these sections are kept.
+func _write_m4_sections(config: ConfigFile) -> void:
+	config.set_value(SECTION_AQUARIUM, KEY_BACKDROP, aquarium_backdrop if is_backdrop_owned(aquarium_backdrop) else _default_backdrop)
+	for item_id: String in _decor_ids:
+		config.set_value(SECTION_AQUARIUM, KEY_OWN_PREFIX + item_id, clampi(owned_count(item_id), 0, max_owned(item_id)))
+	for item_id: String in _paid_backdrops:
+		config.set_value(SECTION_AQUARIUM, KEY_BACKDROP_PREFIX + item_id, is_backdrop_owned(item_id))
+	if config.has_section(SECTION_AQUARIUM):
+		for key: String in config.get_section_keys(SECTION_AQUARIUM):
+			if _placement_number(key) > 0:
+				config.erase_section_key(SECTION_AQUARIUM, key)
+	config.set_value(SECTION_AQUARIUM, KEY_PLACED_COUNT, _placements.size())
+	for index: int in _placements.size():
+		var placement: Dictionary = _placements[index]
+		config.set_value(SECTION_AQUARIUM, KEY_PLACEMENT_PREFIX + str(index + 1),
+				"%s,%d,%d" % [placement["id"], placement["x"], placement["y"]])
+	config.set_value(SECTION_AQUARIUM, KEY_TROPHY_SEEN, clampi(trophy_seen, 0, _tiers_mask_max()))
+	config.set_value(SECTION_AQUARIUM, KEY_TAB, clampi(aquarium_tab, 0, maxi(_tab_count - 1, 0)))
+	config.set_value(SECTION_ADS, KEY_DAY, ads_day)
+	config.set_value(SECTION_ADS, KEY_TOTAL, clampi(ads_total, 0, _ads_per_day_max))
+	for placement_id: String in AD_PLACEMENTS:
+		config.set_value(SECTION_ADS, placement_id, clampi(int(_ad_counts.get(placement_id, 0)), 0, ad_cap(placement_id)))
+	config.set_value(SECTION_ADS, KEY_LIFETIME, clampi(ads_lifetime, 0, INT32_MAX))
+	config.set_value(SECTION_LEADERBOARD, KEY_OPTED_IN, leaderboard_opted_in)
+	for board: String in BOARDS:
+		config.set_value(SECTION_LEADERBOARD, KEY_SUBMITTED_PREFIX + board, submitted_value(board))
+
+
 ## Deletes the file, its backup and any temporary file, and returns this
 ## store to the first-launch state in memory (the developer "Reset progress",
-## section 10.3). Nothing is written.
+## section 10.3; with it the aquarium, the ad counters and the leaderboard
+## opt-in, m4 8.1). Nothing is written.
 func delete_files() -> void:
 	for file_path: String in [path, path + BAK_SUFFIX, path + TMP_SUFFIX]:
 		if FileAccess.file_exists(file_path):
@@ -334,6 +725,30 @@ func _reset_values() -> void:
 		book_counts[index] = 0
 		book_seen[index] = false
 	_reset_level_values()
+	_reset_m4_values()
+
+
+func _reset_m4_values() -> void:
+	aquarium_backdrop = _default_backdrop
+	_owned = {}
+	for item_id: String in _decor_ids:
+		_owned[item_id] = 0
+	_backdrops_owned = {}
+	for item_id: String in _paid_backdrops:
+		_backdrops_owned[item_id] = false
+	_placements = []
+	trophy_seen = 0
+	aquarium_tab = 0
+	ads_day = ""
+	ads_total = 0
+	ads_lifetime = 0
+	_ad_counts = {}
+	for placement: String in AD_PLACEMENTS:
+		_ad_counts[placement] = 0
+	leaderboard_opted_in = false
+	_submitted = {}
+	for board: String in BOARDS:
+		_submitted[board] = 0
 
 
 func _reset_level_values() -> void:
@@ -397,7 +812,116 @@ func _read(file_path: String) -> bool:
 		rules_seen[rule] = _to_bool(config.get_value(SECTION_RULES_SEEN, rule, false), false)
 	var date: Variant = config.get_value(SECTION_DAILY, KEY_LAST_CLEARED, "")
 	daily_last_cleared = date if date is String else ""
+	# Version 3 sections (m4 8.1). A version 1 or 2 file has none of them, so
+	# the aquarium is empty with the default backdrop, no ad counted, not
+	# opted in. Read after `[climb]`: trophy ownership comes from `tiers_paid`.
+	_reset_m4_values()
+	_read_aquarium(config)
+	var day: Variant = config.get_value(SECTION_ADS, KEY_DAY, "")
+	ads_day = day if day is String else ""
+	ads_total = clampi(_to_int(config.get_value(SECTION_ADS, KEY_TOTAL, 0), 0), 0, _ads_per_day_max)
+	for placement: String in AD_PLACEMENTS:
+		_ad_counts[placement] = clampi(_to_int(config.get_value(SECTION_ADS, placement, 0), 0), 0, ad_cap(placement))
+	ads_lifetime = clampi(_to_int(config.get_value(SECTION_ADS, KEY_LIFETIME, 0), 0), 0, INT32_MAX)
+	leaderboard_opted_in = _to_bool(config.get_value(SECTION_LEADERBOARD, KEY_OPTED_IN, false), false)
+	for board: String in BOARDS:
+		_submitted[board] = clampi(_to_int(config.get_value(SECTION_LEADERBOARD, KEY_SUBMITTED_PREFIX + board, 0), 0), 0, INT32_MAX)
 	return true
+
+
+## `[aquarium]` with the clamps of m4 8.1: counts to 0 to the item's max, an
+## active backdrop that is not owned falls back to the default, and a `p_n`
+## with an unknown id, an id with no copy left to place (or a trophy not
+## owned, or placed twice), a backdrop id or a bad format is dropped silently;
+## positions are clamped inside the tank and more than `aquarium_max_placed`
+## purchased items keep the first ones.
+func _read_aquarium(config: ConfigFile) -> void:
+	for item_id: String in _decor_ids:
+		_owned[item_id] = clampi(_to_int(config.get_value(SECTION_AQUARIUM, KEY_OWN_PREFIX + item_id, 0), 0), 0, max_owned(item_id))
+	for item_id: String in _paid_backdrops:
+		_backdrops_owned[item_id] = _to_bool(config.get_value(SECTION_AQUARIUM, KEY_BACKDROP_PREFIX + item_id, false), false)
+	var backdrop: Variant = config.get_value(SECTION_AQUARIUM, KEY_BACKDROP, _default_backdrop)
+	aquarium_backdrop = _default_backdrop
+	if backdrop is String and is_backdrop(backdrop) and is_backdrop_owned(backdrop):
+		aquarium_backdrop = backdrop
+	var count: int = clampi(_to_int(config.get_value(SECTION_AQUARIUM, KEY_PLACED_COUNT, 0), 0), 0, _max_placed + _trophy_ids.size())
+	for number: int in range(1, count + 1):
+		var placement: Dictionary = _parse_placement(config.get_value(SECTION_AQUARIUM, KEY_PLACEMENT_PREFIX + str(number), ""))
+		if not placement.is_empty():
+			add_placement(String(placement["id"]), int(placement["x"]), int(placement["y"]))
+	trophy_seen = clampi(_to_int(config.get_value(SECTION_AQUARIUM, KEY_TROPHY_SEEN, 0), 0), 0, _tiers_mask_max())
+	aquarium_tab = clampi(_to_int(config.get_value(SECTION_AQUARIUM, KEY_TAB, 0), 0), 0, maxi(_tab_count - 1, 0))
+
+
+## "<id>,<x>,<y>" with integer x and y, as {"id", "x", "y"}; {} when the value
+## is not in that format.
+static func _parse_placement(value: Variant) -> Dictionary:
+	if not value is String:
+		return {}
+	var parts: PackedStringArray = String(value).split(",")
+	if parts.size() != 3:
+		return {}
+	var item_id: String = parts[0].strip_edges()
+	var x: String = parts[1].strip_edges()
+	var y: String = parts[2].strip_edges()
+	if item_id.is_empty() or not x.is_valid_int() or not y.is_valid_int():
+		return {}
+	return {"id": item_id, "x": x.to_int(), "y": y.to_int()}
+
+
+## n for a key "p_<n>" with n >= 1, else 0.
+static func _placement_number(key: String) -> int:
+	if not key.begins_with(KEY_PLACEMENT_PREFIX):
+		return 0
+	var number: String = key.substr(KEY_PLACEMENT_PREFIX.length())
+	return number.to_int() if number.is_valid_int() and number.to_int() >= 1 else 0
+
+
+func _drop_unowned_trophy_placements() -> void:
+	for index: int in range(_placements.size() - 1, -1, -1):
+		var item_id: String = String(_placements[index]["id"])
+		if is_trophy(item_id) and not is_trophy_owned(item_id):
+			_placements.remove_at(index)
+
+
+## Reads the ids, kinds and maxima of `data/aquarium.json` (m4 section 9). A
+## missing or unreadable file leaves an empty catalogue (no decor, no backdrop).
+func _load_catalogue(catalogue_path: String) -> void:
+	if not FileAccess.file_exists(catalogue_path):
+		push_error("ProgressStore: no aquarium catalogue at %s" % catalogue_path)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(catalogue_path))
+	if not parsed is Dictionary:
+		push_error("ProgressStore: cannot read the aquarium catalogue %s" % catalogue_path)
+		return
+	var root: Dictionary = parsed
+	var groups: Variant = root.get("groups", [])
+	_tab_count = groups.size() if groups is Array else 0
+	var items: Variant = root.get("items", [])
+	if not items is Array:
+		return
+	for entry: Variant in items:
+		if not entry is Dictionary:
+			continue
+		var item: Dictionary = entry
+		var item_id: Variant = item.get("id", "")
+		if not item_id is String or String(item_id).is_empty():
+			continue
+		var kind: String = str(item.get("kind", ""))
+		if bool(item.get("trophy", false)):
+			var tier: int = _to_int(item.get("tier", 0), 0)
+			if tier >= 1 and tier <= _tiers:
+				_trophy_tier[item_id] = tier
+				_trophy_ids.append(item_id)
+		elif kind == KIND_BACKDROP:
+			if bool(item.get("default", false)):
+				_default_backdrop = item_id
+			else:
+				_paid_backdrops.append(item_id)
+		elif kind == KIND_FLOOR or kind == KIND_WATER:
+			_decor_ids.append(item_id)
+			_decor_max[item_id] = maxi(_to_int(item.get("max_owned", 0), 0), 0)
+			_decor_kind[item_id] = kind
 
 
 func _has_size(size: int) -> bool:
