@@ -20,6 +20,13 @@ extends RefCounted
 ##    the end window freezes with the game.
 ## `quit()` abandons the attempt (Restart or Levels from Pause): no write.
 ##
+## A **daily** attempt (m3-design.md 12.1, `Daily`) is a runner made while a
+## daily session of its level runs (`daily_date` is that session's date): the
+## queue uses the date seed; a win pays the daily reward once a day and nothing
+## else (no stars, no level coins, no unlock); a fail writes nothing (no
+## penalty, no assist); the start touches only the rule flags. `mode()` is the
+## log's `mode` column.
+##
 ## Every number comes from `data/levels.json` (through `LevelBook`) and
 ## `data/balance.json` (group `levels`).
 
@@ -77,6 +84,12 @@ var coins_earned: int = 0
 ## This clear completed its tier for the first time (the tier row).
 var tier_completed: bool = false
 
+## The daily (12.1): the ISO date of the daily session this attempt belongs
+## to, "" for a normal level attempt; the reward this win paid (0 on a replay
+## of the day).
+var daily_date: String = ""
+var coins_daily: int = 0
+
 
 func _init(levels: LevelBook, id: String, progress: ProgressStore, coins: Economy = null, tunables: Balance = null) -> void:
 	book = levels
@@ -90,6 +103,23 @@ func _init(levels: LevelBook, id: String, progress: ProgressStore, coins: Econom
 	goal_type = LevelBook.goal_type(row)
 	goal_value = LevelBook.goal_value(row)
 	drops_max = int(row.get("drops_max", 0))
+	if Daily.is_active_for(id):
+		daily_date = Daily.session_date()
+
+
+## True for an attempt of the daily challenge (12.1).
+func is_daily() -> bool:
+	return not daily_date.is_empty()
+
+
+## The log's `mode` column (11.1): `daily` or `level`.
+func mode() -> String:
+	return PlaytestLog.MODE_DAILY if is_daily() else PlaytestLog.MODE_LEVEL
+
+
+## The queue's seed: the level's own, or the date (YYYYMMDD) for a daily.
+func queue_seed() -> int:
+	return Daily.seed_for(daily_date) if is_daily() else int(row.get("seed", 0))
 
 
 ## True when the level exists and passed the data checks.
@@ -110,10 +140,15 @@ func start() -> void:
 	if started or not is_valid():
 		return
 	started = true
-	var after_fails: int = balance.get_int("level_assist_after_fails")
-	assist_active = after_fails > 0 and store.fails_in_a_row(level_id) >= after_fails
-	store.level_attempts[level_id] = mini(store.attempts(level_id) + 1, ProgressStore.COUNT_MAX)
-	attempt_no = store.attempts(level_id)
+	if is_daily():
+		# A daily keeps the level's counts and fail streak as they are.
+		assist_active = false
+		attempt_no = Daily.note_attempt()
+	else:
+		var after_fails: int = balance.get_int("level_assist_after_fails")
+		assist_active = after_fails > 0 and store.fails_in_a_row(level_id) >= after_fails
+		store.level_attempts[level_id] = mini(store.attempts(level_id) + 1, ProgressStore.COUNT_MAX)
+		attempt_no = store.attempts(level_id)
 	new_rules = []
 	for rule: String in LevelBook.rules(row):
 		if not store.is_rule_seen(rule):
@@ -126,7 +161,7 @@ func start() -> void:
 ## gifts and the specials switch, then resets it to the opening.
 func configure_queue(queue: PieceQueue) -> void:
 	queue.set_specials_enabled(bool(row.get("specials", true)) and balance.get_bool("specials_enabled"))
-	queue.set_level_stream(int(row.get("seed", 0)), book.mix_weights(str(row.get("mix", ""))), LevelBook.queue_gifts(row))
+	queue.set_level_stream(queue_seed(), book.mix_weights(str(row.get("mix", ""))), LevelBook.queue_gifts(row))
 	queue.reset()
 
 
@@ -268,6 +303,9 @@ func stars_now() -> int:
 ## `tiers_paid` and every coin of 2.6 for bits that were 0, in one save.
 func _win() -> void:
 	outcome = Outcome.WON
+	if is_daily():
+		_win_daily()
+		return
 	stars_earned = stars_now()
 	var before: int = store.stars_mask(level_id)
 	new_stars = stars_earned & ~before
@@ -290,7 +328,21 @@ func _win() -> void:
 ## The fail write of 9.2: `f_<id>` + 1, at the start of the sink.
 func _fail(kind: Outcome) -> void:
 	outcome = kind
+	if is_daily():
+		# No penalty in a daily (12.1): nothing is written.
+		return
 	store.level_fails[level_id] = mini(store.fails_in_a_row(level_id) + 1, ProgressStore.COUNT_MAX)
+	store.save()
+
+
+## The daily clear (12.1): `daily_clear_coins` and `[daily] last_cleared` the
+## first time on its date, nothing on a replay; no stars, no level coins, no
+## unlock. One save, at the start of the celebration like a level clear.
+func _win_daily() -> void:
+	stars_earned = 0
+	new_stars = 0
+	coins_daily = Daily.pay_clear(store, economy, balance, daily_date)
+	coins_earned = coins_daily
 	store.save()
 
 

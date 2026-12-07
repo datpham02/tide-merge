@@ -106,13 +106,17 @@ func resolved_path() -> String:
 ## Appends one game or level attempt. `largest_creature` is the creature id
 ## (e.g. "shark"). `values` maps names of M2_COLUMNS to their integers (a
 ## missing one is 0) and names of M3_COLUMNS to their values (a missing one
-## is empty).
+## is empty). A `level` line of the level whose daily session runs (`Daily`,
+## m3 12.1) is written with `mode` = `daily`.
 func append_game(
 	date_time: String, variant: String, tilt_control: String, duration_s: float,
 	score: int, largest_creature: String, merges: int, drops: int, auto_drops: int,
 	tilt_seconds: float, blue_whale_clears: int, ended: String,
 	values: Dictionary = {}
 ) -> Error:
+	if str(values.get("mode", "")) == MODE_LEVEL and Daily.is_active_for(str(values.get("level_id", ""))):
+		values = values.duplicate()
+		values["mode"] = MODE_DAILY
 	var fields: PackedStringArray = [
 		date_time, variant, tilt_control, "%.1f" % duration_s, str(score),
 		largest_creature, str(merges), str(drops), str(auto_drops),

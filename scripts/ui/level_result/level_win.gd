@@ -12,6 +12,11 @@ extends UiScreen
 ## game's `level_won` and connects the signals. The coins, the stars and the
 ## open next level are already saved when this opens. Android Back goes to the
 ## map (7.7): `handle_back()` emits `levels`.
+##
+## A daily win (m3-design.md 12.1, `show_daily_win`) shows the ribbon "Daily
+## clear", no star slots, the daily reward row "Daily +40" counting up with the
+## `coin` cue ("+0" in grey and silent on a replay of the day), and no Next
+## level.
 
 ## Open the next level's start card.
 signal next_level
@@ -60,6 +65,10 @@ const RIBBON_FONT_MAX: int = 72
 const RIBBON_FONT_MIN: int = 44
 const TITLE_CLEAR: String = "Level clear"
 const TITLE_CLIMB: String = "Climb complete"
+const TITLE_DAILY: String = "Daily clear"
+## The word before the daily reward ("Daily +40").
+const DAILY_WORD: String = "Daily"
+const DAILY_WORD_FONT: int = 72
 ## "+0" on a replay: a dark grey that keeps 4.5:1 on the cream card.
 const REPLAY_GREY: Color = Color("#6B6D80")
 const COIN_CUE: String = "coin"
@@ -82,6 +91,7 @@ const COIN_PITCH_TO: float = 1.5
 @onready var _levels_button: Button = %LevelsButton
 @onready var _home_button: Button = %HomeButton
 @onready var _dim: Control = $Dim
+@onready var _divider: Control = get_node("Safe/Layout/Panel/Card/Margin/Body/Divider") as Control
 
 var _balance: Balance
 var _textures: CreatureTextures
@@ -98,12 +108,16 @@ var _steps_total: int = 0
 var _is_climb_complete: bool = false
 ## The coin count-up is waiting for the stars to finish.
 var _coin_pending: bool = false
+## The shown win is a daily (12.1); its "Daily" word in the coin row.
+var _is_daily: bool = false
+var _daily_label: Label = null
 
 
 func _ready() -> void:
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
 	_build_star_slots()
+	_build_daily_word()
 	_next_button.pressed.connect(func() -> void: next_level.emit())
 	_try_again_button.pressed.connect(func() -> void: try_again.emit())
 	_levels_button.pressed.connect(func() -> void: levels.emit())
@@ -150,6 +164,7 @@ func _build_star_slots() -> void:
 ## hides the line). `animate` false (Reduce Motion, tests) shows the end state.
 func show_win(level_id: String, stars: int, new_stars: int, coins: int, tier_coins: int = 0, saved_stars: int = -1, total: int = -1, animate: bool = true) -> void:
 	_stop_animation()
+	_set_daily_look(false)
 	var levels_book: LevelBook = LevelBook.load_default(_balance)
 	_is_climb_complete = levels_book.level_index(level_id) >= levels_book.level_count()
 	_ribbon_art.texture = RIBBON_CLIMB if _is_climb_complete else RIBBON_CLEAR
@@ -182,6 +197,59 @@ func show_win(level_id: String, stars: int, new_stars: int, coins: int, tier_coi
 		for slot: int in range(3):
 			_set_star(slot, (earned & STAR_BITS[slot]) != 0)
 		_finish_coin_countup()
+
+
+## Fills the overlay for a daily win (12.1) and opens it: "Daily clear", the
+## reward row "Daily +N" (`coins` is the daily reward this clear paid, 0 on a
+## replay of the day: "+0" in grey, no count-up, no cue), the balance `total`
+## (-1 hides it), and Try again, Levels, Home (no Next level, no stars).
+func show_daily_win(_level_id: String, coins: int, total: int = -1, animate: bool = true) -> void:
+	_stop_animation()
+	_set_daily_look(true)
+	_is_climb_complete = false
+	_ribbon_art.texture = RIBBON_CLEAR
+	_ribbon_label.text = TITLE_DAILY
+	_fit_ribbon_font()
+	_next_button.visible = false
+	var animating: bool = animate and is_inside_tree()
+	_pending_stars = []
+	for slot: int in range(3):
+		_set_star(slot, false)
+	_tier_row.visible = false
+	_total_target = total
+	_total_row.visible = total >= 0
+	_start_coins(maxi(coins, 0), animating)
+	_book_row.show_unlocks([] as Array[int], 0, _balance, _textures)
+	open()
+	if animating and _coin_pending:
+		_run_sequence()
+	else:
+		_finish_coin_countup()
+
+
+func _build_daily_word() -> void:
+	_daily_label = Label.new()
+	_daily_label.name = "DailyWord"
+	_daily_label.text = DAILY_WORD
+	_daily_label.theme_type_variation = &"SectionLabel"
+	_daily_label.add_theme_font_size_override("font_size", DAILY_WORD_FONT)
+	_daily_label.add_theme_color_override("font_color", UiTokens.NAVY)
+	_daily_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_daily_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_daily_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_daily_label.visible = false
+	var row: Node = _coin_icon.get_parent()
+	row.add_child(_daily_label)
+	row.move_child(_daily_label, 0)
+
+
+## The daily win has no star slots (and no divider under them) and the
+## "Daily" word before its reward; a level win has the stars and no word.
+func _set_daily_look(daily: bool) -> void:
+	_is_daily = daily
+	_stars_row.visible = not daily
+	_divider.visible = not daily
+	_daily_label.visible = daily
 
 
 ## The entries this attempt unlocked and the coins paid at the unlock.
@@ -367,6 +435,25 @@ func ribbon_text() -> String:
 
 func climb_complete() -> bool:
 	return _is_climb_complete
+
+
+## True while the shown win is a daily (12.1).
+func is_daily() -> bool:
+	return _is_daily
+
+
+## True when the daily reward row ("Daily +N") shows.
+func daily_row_visible() -> bool:
+	return _is_daily and _coin_box.visible and _daily_label.visible
+
+
+## The daily reward row as read: "Daily +40" ("" on a level win).
+func daily_text() -> String:
+	return "%s %s" % [_daily_label.text, _coin_label.text] if daily_row_visible() else ""
+
+
+func stars_row_visible() -> bool:
+	return _stars_row.visible
 
 
 ## Which star slots are filled now: bit 1 Clear, 2 No power-ups, 4 Calm water.
