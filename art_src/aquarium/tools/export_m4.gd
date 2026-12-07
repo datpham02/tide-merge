@@ -16,6 +16,7 @@ extends SceneTree
 ##   assets/ui/art/m4/*.png            tab, menu, card-part, ad, revive, +5 drops, chest and cup icons
 ##   art_src/aquarium/review/review_sheet.png     every item (style sheet 22.8)
 ##   art_src/aquarium/review/mock_tank_1080.png   the tank at 1080 px wide: Blue Lagoon, 5 items, 3 residents
+##   art_src/aquarium/review/mock_tank_deep_blue_1080.png   the same tank on Deep Blue (round 1)
 ## Exit code 1 on any error.
 
 const SRC: String = "res://art_src/aquarium/"
@@ -65,7 +66,8 @@ func _initialize() -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	_export_all()
 	_review_sheet()
-	_mock_tank()
+	_mock_tank("blue_lagoon", "mock_tank_1080.png")
+	_mock_tank("deep_blue", "mock_tank_deep_blue_1080.png")
 	print("export_m4: %d PNG written, %d error(s)" % [_written, _errors])
 	quit(1 if _errors > 0 else 0)
 
@@ -139,6 +141,10 @@ func _review_sheet() -> void:
 		canvas.fill_rect(Rect2i(cx, row_y, 232, 280), NAVY)
 		canvas.fill_rect(Rect2i(cx + 6, row_y + 6, 220, 268), CARD)
 		var pic: Image
+		# Water items (white bubbles, a glow) get a water disc behind them on the card, so they read on the
+		# cream card (round 1, director fix 2; the UI needs the same, see review/README.md).
+		if i < cards.size() and WATER_DECOR.has(cards[i].trim_prefix("decor/")):
+			_disc(canvas, Vector2i(cx + 116, row_y + 110), 96, WATER_TOP, WATER_BOTTOM)
 		if i < cards.size():
 			pic = _fit(_text(SRC + cards[i] + ".svg"), 180)
 		else:
@@ -220,12 +226,12 @@ func _review_sheet() -> void:
 # ----------------------------------------------------------------------------------------- mock tank
 
 ## The aquarium screen's tank at 1080 x 1920 base (m4-design 4.1): tank x 64..1016, y 170..1300, cropped to
-## 1080 x 1400. Blue Lagoon, 5 items, 3 residents at aquarium_resident_scale 0.6 on their lanes (2.3).
-func _mock_tank() -> void:
+## 1080 x 1400. The given backdrop, 5 items, 3 residents at aquarium_resident_scale 0.6 on their lanes (2.3).
+func _mock_tank(backdrop: String, out_name: String) -> void:
 	var canvas: Image = Image.create(1080, 1400, false, Image.FORMAT_RGBA8)
 	canvas.fill(SCREEN)
 	var origin: Vector2i = Vector2i(64, 170)
-	_put(canvas, _svg_file(SRC + "backdrops/blue_lagoon.svg", 1.0), origin)
+	_put(canvas, _svg_file(SRC + "backdrops/" + backdrop + ".svg", 1.0), origin)
 	# Water decor glow first (behind everything but the backdrop).
 	var jelly_text: String = _text(SRC + "decor/glow_jelly.svg")
 	_place(canvas, _svg(_hide(jelly_text, ["lamp"]), UNIT_PX), origin, Vector2(800.0, 260.0), WATER_PIVOT)
@@ -244,7 +250,7 @@ func _mock_tank() -> void:
 		_place(canvas, _svg_file(SRC + str(item[0]) + ".svg", UNIT_PX), origin, Vector2(float(item[1]), floor_y), FLOOR_PIVOT)
 	_place(canvas, _svg_file(SRC + "trophies/trophy_4.svg", UNIT_PX), origin, Vector2(690.0, floor_y + 30.0), FLOOR_PIVOT)
 	_put(canvas, _svg_file(SRC + "frame/tank_frame.svg", 1.0), origin)
-	_save(canvas, OUT_REVIEW + "mock_tank_1080.png")
+	_save(canvas, OUT_REVIEW + out_name)
 
 
 ## Draws a 512-canvas decor image so that its pivot lands on `at` (tank coordinates).
@@ -348,6 +354,15 @@ func _gradient(canvas: Image, rect: Rect2i, top: Color, bottom: Color) -> void:
 	for row: int in rect.size.y:
 		var t: float = float(row) / float(max(1, rect.size.y - 1))
 		canvas.fill_rect(Rect2i(rect.position.x, rect.position.y + row, rect.size.x, 1), top.lerp(bottom, t))
+
+
+## A filled disc with a vertical gradient (top to bottom), row by row, no anti-aliasing at the edge beyond
+## whole pixels; deterministic. Used as the water disc behind water items on a card.
+func _disc(canvas: Image, centre: Vector2i, r: int, top: Color, bottom: Color) -> void:
+	for dy: int in range(-r, r + 1):
+		var half: int = int(floor(sqrt(float(r * r - dy * dy))))
+		var t: float = float(dy + r) / float(2 * r)
+		canvas.fill_rect(Rect2i(centre.x - half, centre.y + dy, 2 * half + 1, 1), top.lerp(bottom, t))
 
 
 func _put(canvas: Image, img: Image, at: Vector2i) -> void:

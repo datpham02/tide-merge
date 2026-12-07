@@ -26,7 +26,21 @@ Spec: `docs/art/style-sheet.md` section 22. Design: `docs/design/m4-design.md` s
 | `review_sheet.png` | A: all 15 decor items and the 6 trophies at tank scale on sand under lagoon water (glow on); B: every item and trophy on a 232 x 280 card, plus two locked trophy cards (navy tint); C: the four backdrops with the frame at 0.35; D: the one-colour icons at 128 and 48 on cream, the colour glyphs on cream and on deep blue, the in-tank dot; E: the Watch button stretched to 600 x 136 with the ad icon and the Revive / chest glyphs on deep and on cream, the 136 px leaderboard button, the menu Aquarium icon on a 220 x 140 plate; F: the L1 candidates (chosen A beside rejected B) at 128 and 48 |
 | `mock_tank_1080.png` | the tank at the 1080 x 1920 base (x 64..1016, y 170..1300, cropped to 1080 x 1400): Blue Lagoon, the frame, 5 items (kelp, coral castle, starfish, brain coral on the sand, the glow jelly lamp in the water with its glow) plus the ship's wheel trophy, and 3 residents from `assets/creatures/` (clownfish s4, turtle s6, dolphin s8) at 0.6 of pool size on their lanes and start x of m4-design 2.3 |
 
-**Not yet made.** The permission layer refused `godot --headless --path . --script res://art_src/aquarium/tools/export_m4.gd` for `game-artist` (as `render_review.gd` in SOU-156). The Board runs it, then `godot --headless --path . --import` (writes the `.import` sidecars of the new PNGs). The script is deterministic and writes only into `assets/aquarium/`, `assets/ui/art/m4/` and this folder.
+| `mock_tank_deep_blue_1080.png` | (round 1, needs the Board's re-render) the same tank on Deep Blue |
+| `deep_blue_check_c15c9a0.png` | (round 1 evidence, before the fix) the Deep Blue backdrop export of c15c9a0 with the floor items and the wheel trophy composed at tank scale with `art-ops.py resize` / `compose` (952 x 1130 tank coordinates; kelp placed at x 0 instead of -83, so its left half differs from the mock). Shows the old dark ridge swallowing the navy outlines under y ~985 |
+
+The permission layer refuses `godot --headless --path . --script res://art_src/aquarium/tools/export_m4.gd` for `game-artist` (as `render_review.gd` in SOU-156). The Board runs it, then `godot --headless --path . --import` (writes the `.import` sidecars of the new PNGs). The script is deterministic and writes only into `assets/aquarium/`, `assets/ui/art/m4/` and this folder. First render: Board, 2026-12-07 (48 PNG, 0 errors), committed in c15c9a0.
+
+## Round 1 (director review of c15c9a0)
+
+| # | Issue | Change |
+|---|---|---|
+| 1 | The glow jelly lamp reads as a fourth resident: nothing says "lamp" | `decor/glow_jelly.svg`: a brass cap (GOLD, GOLD_DARK underside, navy 8) on the bell crown with a neck and a hanging ring above it. Face, cyan bell, 14 % width (the cap is narrower than the bell, so the painted width stays 168 units) and glow unchanged. Painted top moves from y 156 to y 103 |
+| 2 | The bubble stream is unreadable on the cream card: white bubbles with no outline | Review sheet only: water items (`bubble_stream`, `glow_jelly`) get a water disc (r 96, `#A6EDE6` to `#4DB7BC`) behind them on the card. The bubbles' water language is unchanged. **Need for the M4 UI Task (aquarium card, M4-A3):** on a decor card, draw a 192 px water disc (vertical gradient `#A6EDE6` top to `#4DB7BC` bottom, no outline) centred behind the picture when the item's kind is `water` (bubble stream, glow jelly lamp); floor items keep the plain card |
+| 3 | Deep Blue was not checked with items | Composite check (`deep_blue_check_c15c9a0.png`): castle, starfish, coral and trophy keep their silhouettes by their light fills, but the navy outlines vanish in the dark far ridge (`#0A2E70` 30 %, about `#0C4190`, 1.5 : 1) and the dark kelp strand merges with it. `backdrops/deep_blue.svg`: the ridge is now a light haze `#7CC8F0` 35 % (about `#3479C0`, 3.0 : 1 against navy, computed); the outline is not thinned. `export_m4.gd` now also writes `mock_tank_deep_blue_1080.png` |
+| 4 | Watch plate looks flat grey on navy | Checked, not changed: the Watch rows sit on the cream `ModalPanel` card (`scenes/ui/game_over/game_over.tscn`, level fail overlay), where the plate reads as glass with its gold edge (review sheet band E, lower row). The deep band in the sheet is a stress test, not a real panel; the M4 UI Task must not put the plate on navy without a new check |
+
+Fixes 1 and 3 change SVG sources and fix 2 and 3 change `export_m4.gd`, so the PNG exports of `glow_jelly`, `deep_blue`, the review sheet and both mock tanks need the Board's re-render (the two commands above). Until then those PNGs on the branch are the c15c9a0 render.
 
 ## Candidates and why (L1)
 
@@ -43,4 +57,5 @@ Spec: `docs/art/style-sheet.md` section 22. Design: `docs/design/m4-design.md` s
 - Every file is hand-written SVG text, `#2B2D42` outline, round caps and joins, token colours (style sheet 22.7); no `filter`, `pattern`, `image`, `use`, text or font. Masks only in the one-colour icons and in two plate shadows.
 - Widths against m4-design 2.4 are measured from the geometry (each file's header; table in style sheet 22.2): all within 1 percentage point of the design.
 - No Google or Play Games mark anywhere; the leaderboard icon is our own cup.
-- UNVERIFIED (needs the render): that ThorVG parses every file without a warning, the look at card size and in the mock tank, the Deep Blue readability (style sheet 22.3), and the mask cut-outs at 48 px.
+- Seen in the c15c9a0 render: every file rendered (48 PNG, 0 errors reported by the Board); the one-colour icons' cut-outs read at 48 px (review sheet band D, small row).
+- UNVERIFIED (needs the round 1 re-render): the lamp cap in the mock tank, the water disc on the cards, the Deep Blue mock tank with the lighter haze band. ThorVG warnings: the Board's run reported 0 errors; warnings were not reported.

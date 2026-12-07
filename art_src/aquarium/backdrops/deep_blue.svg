@@ -7,7 +7,11 @@
                outline (computed), so on this backdrop the silhouettes read by their light fills and the
                residents' white bubble rims, not by the outline: UNVERIFIED until the mock is rendered
        light   two faint rays white 9 %; a few drifting specks white 30 % r 2..3 (marine snow)
-       far     a low ridge #0A2E70 at 30 %
+       far     a low haze band #7CC8F0 at 35 % behind the floor items, about #3479C0 over the bottom water,
+               3.0 : 1 against the navy outline (computed). Round 1 (director fix 3): was a dark ridge
+               #0A2E70 at 30 % (about #0C4190, 1.5 : 1); in the composite check
+               (review/deep_blue_check_c15c9a0.png) the floor outlines vanished into it and the dark
+               kelp strand merged with it, so the band is now lighter than the water above it
        sand    cool sand #D8C9A0 with a #A9A07E 45 % ripple band and three ripple lines (50 %, width 5)
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
@@ -33,7 +37,7 @@
       <circle cx="560" cy="520" r="2"/><circle cx="720" cy="330" r="3"/><circle cx="880" cy="610" r="2.5"/>
       <circle cx="140" cy="700" r="2.5"/><circle cx="650" cy="790" r="2"/><circle cx="820" cy="180" r="2"/>
     </g>
-    <path d="M 0 930 C 100 900, 220 910, 330 930 C 440 950, 540 900, 650 906 C 760 912, 860 930, 952 916 V 1000 H 0 Z" fill="#0A2E70" fill-opacity="0.3"/>
+    <path d="M 0 930 C 100 900, 220 910, 330 930 C 440 950, 540 900, 650 906 C 760 912, 860 930, 952 916 V 1000 H 0 Z" fill="#7CC8F0" fill-opacity="0.35"/>
     <path d="M 0 984 C 70 974, 140 970, 220 980 C 300 990, 380 970, 460 972 C 540 974, 600 990, 680 986 C 760 982, 840 968, 952 978 V 1130 H 0 Z" fill="#D8C9A0"/>
     <path d="M 0 1062 C 120 1050, 260 1056, 380 1064 C 500 1072, 620 1052, 740 1058 C 840 1062, 910 1068, 952 1062 V 1130 H 0 Z" fill="#A9A07E" fill-opacity="0.45"/>
     <g fill="none" stroke="#A9A07E" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round">
