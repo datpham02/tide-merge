@@ -8,9 +8,6 @@ extends TestCase
 ## playtest log go to test files.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
-const PROGRESS_PATH: String = "user://test_power_ups_progress.cfg"
-const LOG_PATH: String = "user://test_power_ups_log.csv"
-const BEST_PATH: String = "user://test_power_ups_best.cfg"
 const MAX_FRAMES: int = 400
 const VARIANTS: Array[String] = [
 	SettingsStore.VARIANT_NONE, SettingsStore.VARIANT_TILT,
@@ -19,6 +16,11 @@ const VARIANTS: Array[String] = [
 const POP: String = PowerUps.POP
 const SHRINK: String = PowerUps.SHRINK
 const WAVE: String = PowerUps.WAVE
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var PROGRESS_PATH: String = unique_user_path("test_power_ups_progress.cfg")
+var LOG_PATH: String = unique_user_path("test_power_ups_log.csv")
+var BEST_PATH: String = unique_user_path("test_power_ups_best.cfg")
 
 ## The shared instance's own economy, put back after each game test.
 var _real_economy: Economy = null
@@ -34,7 +36,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _wait_until(condition: Callable, limit: int = MAX_FRAMES) -> int:
@@ -465,7 +467,7 @@ func test_a_pop_in_the_last_frame_of_the_loss_timer_wins() -> bool:
 	await step_physics(2)
 	assert_true(game.loss.timer > 0.0, "the stuck Jellyfish over the line runs the loss timer")
 	var grace: float = game.balance.get_float("loss_grace_seconds")
-	game.loss.timer = grace - 0.5 / float(Engine.physics_ticks_per_second)
+	game.loss.timer = grace - 0.5 / float(physics_hz())
 	game.power_ups.tap_slot(POP)
 	_tap(game, jelly.position)
 	assert_true(_gone(jelly), "popped before the loss check")

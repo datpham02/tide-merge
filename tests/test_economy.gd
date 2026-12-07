@@ -7,12 +7,14 @@ extends TestCase
 ## `data/balance.json` where the design states a rule, and are the design's
 ## own figures where it states a worked example.
 
-const PATH: String = "user://test_economy_progress.cfg"
-const BALANCE_COPY: String = "user://test_economy_balance.json"
-const BEST_PATH: String = "user://test_economy_best.cfg"
 const POP: String = ProgressStore.POWER_UP_POP
 const SHRINK: String = ProgressStore.POWER_UP_SHRINK
 const WAVE: String = ProgressStore.POWER_UP_WAVE
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var PATH: String = unique_user_path("test_economy_progress.cfg")
+var BALANCE_COPY: String = unique_user_path("test_economy_balance.json")
+var BEST_PATH: String = unique_user_path("test_economy_best.cfg")
 
 
 func _clean() -> void:

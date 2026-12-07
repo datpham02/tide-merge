@@ -12,9 +12,6 @@ extends TestCase
 ## best score and the power-up save go to test files.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
-const LOG_PATH: String = "user://test_auto_drop_log.csv"
-const BEST_PATH: String = "user://test_auto_drop_best.cfg"
-const PROGRESS_PATH: String = "user://test_auto_drop_progress.cfg"
 const MAX_FRAMES: int = 600
 const TIMER_ON: Dictionary = {"drop_timer_enabled": true}
 ## Short timer: 1.0 s with a 0.4 s warning.
@@ -24,6 +21,11 @@ const VARIANTS: Array[String] = [
 	SettingsStore.VARIANT_NONE, SettingsStore.VARIANT_TILT,
 	SettingsStore.VARIANT_TIDE, SettingsStore.VARIANT_BOTH,
 ]
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_auto_drop_log.csv")
+var BEST_PATH: String = unique_user_path("test_auto_drop_best.cfg")
+var PROGRESS_PATH: String = unique_user_path("test_auto_drop_progress.cfg")
 
 var _real_economy: Economy = null
 
@@ -36,7 +38,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _wait_until(condition: Callable) -> int:
@@ -202,7 +204,7 @@ func test_a_tap_in_the_frame_of_expiry_wins_over_the_auto_drop() -> bool:
 	_shorten_timer(game)
 	await _past_opening(game, 1, 1)
 	var piece: Piece = game._held
-	var tick: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var tick: float = 1.0 / float(physics_hz())
 	await _wait_until(func() -> bool: return game.drop_timer.remaining <= tick * 1.01)
 	assert_true(game.drop_timer.remaining > 0.0, "the timer reaches zero in the next tick")
 	_tap(game, game.layout.units_to_x(20.0))
@@ -225,14 +227,18 @@ func test_a_loss_in_the_frame_of_expiry_ends_the_game_with_no_auto_drop() -> boo
 	var over: Piece = game._create_pool_piece(3, Vector2(game.layout.units_to_x(20.0), game.layout.height_to_y(game.line_height + 5.0)), Vector2.ZERO)
 	over.freeze = true
 	await _wait_until(func() -> bool: return game.loss.timer > 0.0)
-	var tick: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var tick: float = 1.0 / float(physics_hz())
 	game.loss.timer = game.balance.get_float("loss_grace_seconds") - tick * 0.5
 	game.drop_timer.remaining = tick * 0.5
 	await step_physics(1)
 	assert_eq(game.state, game.State.SINKING, "the loss ended the game")
 	assert_eq(game.auto_drops, 0, "no auto-drop after the loss in that frame")
 	assert_eq(game.drops, drops_before, "drops does not include it")
-	await step_physics(_ticks(game.balance.get_float("game_over_sink_time")) + 4)
+	# The game is logged when the sink ends. The sink runs on a process-time
+	# timer, not on physics ticks, so wait for its end (GAME_OVER), bounded,
+	# instead of a fixed tick count that a loaded machine could outrun (SOU-168).
+	await _wait_until(func() -> bool: return game.state == game.State.GAME_OVER)
+	assert_eq(game.state, game.State.GAME_OVER, "the sink ended")
 	var lines: PackedStringArray = game.playtest_log.read_lines()
 	if lines.size() == 2:
 		var fields: PackedStringArray = lines[1].split(",")

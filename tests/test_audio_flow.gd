@@ -18,6 +18,16 @@ var _sound_was: bool = true
 var _music_was: bool = true
 
 
+## The duck ends when the chord's real stream finishes; the pulses are counted
+## at the physics tick of the loss, against cues played in process steps (see
+## TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_the_blue_whale_plays_merge_11_and_whale_chord_once_and_ducks_the_music",
+		"test_a_pile_over_the_line_plays_pulse_every_half_second_then_game_over_once",
+	]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 func _audio() -> AudioDirector:
@@ -30,7 +40,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _wait_until(condition: Callable, max_frames: int = MAX_FRAMES) -> int:

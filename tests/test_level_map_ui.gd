@@ -7,13 +7,24 @@ extends TestCase
 ## not here.
 
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
-const SETTINGS_PATH: String = "user://test_level_map_settings.cfg"
-const PROGRESS_PATH: String = "user://test_level_map_progress.cfg"
 const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var SETTINGS_PATH: String = unique_user_path("test_level_map_settings.cfg")
+var PROGRESS_PATH: String = unique_user_path("test_level_map_progress.cfg")
 
 var _ui: UiRoot = null
 var _economy: Economy = null
 var _original_size: Vector2i = Vector2i.ZERO
+
+
+## The menu entry and the node shake are sampled over process frames (see
+## TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return [
+		"test_the_levels_button_shows_the_star_total_the_focus_order_and_the_entry_time",
+		"test_a_locked_node_shakes_and_does_nothing_and_an_open_or_cleared_node_is_chosen",
+	]
 
 
 func _remove_files() -> void:

@@ -45,6 +45,12 @@ const SPEC_PITCH: Dictionary = {
 }
 
 
+## The duck's release is timed against real audio playback (see
+## TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return ["test_music_ducks_6_db_under_the_whale_chord_and_game_over_and_comes_back_in_0_4_s"]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 ## Silent mono 16-bit stream of `seconds`.
@@ -66,7 +72,7 @@ static func _wav(seconds: float) -> AudioStreamWAV:
 func _director(seconds: float = 5.0, overrides: Dictionary = {}) -> AudioDirector:
 	await tree().process_frame
 	var store: SettingsStore = SettingsStore.new()
-	store.path = "user://test_audio_settings.cfg"
+	store.path = unique_user_path("test_audio_settings.cfg")
 	var streams: Dictionary = {"music": _wav(10.0)}
 	for cue: String in AudioDirector.CUES:
 		streams[cue] = _wav(seconds)

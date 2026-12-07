@@ -4,7 +4,8 @@ extends TestCase
 ## the column held `drop_timer_swaps` before), and the test-run guard that
 ## keeps the player's real file out of every test (SOU-144).
 
-const LOG_PATH: String = "user://test_playtest_log.csv"
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_playtest_log.csv")
 
 
 func _remove() -> void:

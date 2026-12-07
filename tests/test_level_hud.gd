@@ -393,8 +393,9 @@ func test_the_win_overlay_on_a_replay_tier_clear_and_the_last_level() -> bool:
 func test_the_stars_fill_0_3_s_apart_with_the_coin_cue_then_the_coins_count_up() -> bool:
 	var win: LevelWinScreen = await _win()
 	var fills: Array = []
-	var start: int = Time.get_ticks_msec()
-	win.star_filled.connect(func(slot: int, pitch: float) -> void: fills.append([slot, pitch, float(Time.get_ticks_msec() - start) / 1000.0]))
+	# Game seconds, not wall-clock ones: the runner speeds the simulation up.
+	var start: float = game_seconds()
+	win.star_filled.connect(func(slot: int, pitch: float) -> void: fills.append([slot, pitch, game_seconds() - start]))
 	var finished: Array[bool] = [false]
 	win.coin_countup_finished.connect(func() -> void: finished[0] = true)
 	# The Clear star was earned before; the other two are new.

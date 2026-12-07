@@ -8,8 +8,9 @@ extends TestCase
 ## slot's ring) is checked in `test_power_up_tray.gd`.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
-const LOG_PATH: String = "user://test_wave_meter_log.csv"
-const BEST_PATH: String = "user://test_wave_meter_best.cfg"
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var LOG_PATH: String = unique_user_path("test_wave_meter_log.csv")
+var BEST_PATH: String = unique_user_path("test_wave_meter_best.cfg")
 const MAX_FRAMES: int = 400
 const VARIANTS: Array[String] = [SettingsStore.VARIANT_NONE, SettingsStore.VARIANT_TILT, SettingsStore.VARIANT_TIDE, SettingsStore.VARIANT_BOTH]
 
@@ -32,7 +33,7 @@ func _remove_files() -> void:
 
 
 func _ticks(seconds: float) -> int:
-	return int(ceil(seconds * Engine.physics_ticks_per_second))
+	return int(ceil(seconds * physics_hz()))
 
 
 func _wait_until(condition: Callable) -> int:

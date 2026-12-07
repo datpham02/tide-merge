@@ -69,7 +69,7 @@ func test_creature_table() -> bool:
 
 func test_a_changed_value_changes_behaviour() -> bool:
 	# Acceptance 13: the same code with another file gives another result.
-	var path: String = "user://test_balance_override.json"
+	var path: String = unique_user_path("test_balance_override.json")
 	var text: String = FileAccess.get_file_as_string(Balance.DEFAULT_PATH)
 	text = text.replace('"limit_line_height": 115', '"limit_line_height": 90')
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)

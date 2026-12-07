@@ -2,7 +2,8 @@ extends TestCase
 ## The settings store (section 10): values persist in a cfg file and the
 ## variant drives the twists.
 
-const PATH: String = "user://test_settings.cfg"
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var PATH: String = unique_user_path("test_settings.cfg")
 
 
 func test_defaults_and_round_trip() -> bool:

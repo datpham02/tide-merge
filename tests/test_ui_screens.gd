@@ -5,9 +5,10 @@ extends TestCase
 
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
-const SETTINGS_PATH: String = "user://test_ui_screens_settings.cfg"
 ## 48 dp on a phone up to 2.75 px per dp at the 1080 px base width.
 const MIN_BUTTON_PX: float = 132.0
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var SETTINGS_PATH: String = unique_user_path("test_ui_screens_settings.cfg")
 
 var _requests: Array[String] = []
 

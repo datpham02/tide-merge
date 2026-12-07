@@ -20,6 +20,12 @@ var _best_path: String = "user://test_shark_view_best_%d.cfg" % OS.get_process_i
 var _real_economy: Economy = null
 
 
+## The warning, the visit, the denied visit and the Pause freeze are sampled
+## over process frames (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return ["test_visit_on_screen", "test_denied_on_screen", "test_pause_freezes_the_view"]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 func _near(actual: float, expected: float, slack: float) -> bool:

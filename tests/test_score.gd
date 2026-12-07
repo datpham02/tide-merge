@@ -1,7 +1,8 @@
 extends TestCase
 ## Score values (section 3 table, acceptance 2 and 5).
 
-const SCORE_PATH: String = "user://test_best_score.cfg"
+## Per-run test file (SOU-168): every checkout shares one `user://` folder.
+var SCORE_PATH: String = unique_user_path("test_best_score.cfg")
 
 
 func test_score_table_is_triangular() -> bool:

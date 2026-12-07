@@ -145,7 +145,7 @@ func _controls(node: Node) -> Array[Control]:
 func _director(seconds: float = 3.0) -> AudioDirector:
 	await tree().process_frame
 	var store: SettingsStore = SettingsStore.new()
-	store.path = "user://test_current_view_settings.cfg"
+	store.path = unique_user_path("test_current_view_settings.cfg")
 	var streams: Dictionary = {"music": _silent(4.0)}
 	for cue: String in AudioDirector.CUES + AudioDirector.CURRENT_CUES:
 		streams[cue] = _silent(seconds)

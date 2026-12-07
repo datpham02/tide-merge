@@ -10,9 +10,10 @@ extends TestCase
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const HUD_SCENE: String = "res://scenes/ui/hud/hud.tscn"
-const PROGRESS_PATH: String = "user://test_power_up_tray_progress.cfg"
-const LOG_PATH: String = "user://test_power_up_tray_log.csv"
-const BEST_PATH: String = "user://test_power_up_tray_best.cfg"
+## Per-run test files (SOU-168): every checkout shares one `user://` folder.
+var PROGRESS_PATH: String = unique_user_path("test_power_up_tray_progress.cfg")
+var LOG_PATH: String = unique_user_path("test_power_up_tray_log.csv")
+var BEST_PATH: String = unique_user_path("test_power_up_tray_best.cfg")
 const MAX_FRAMES: int = 500
 const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
 const POP: String = PowerUps.POP
@@ -26,6 +27,11 @@ const LIFT: float = 12.0
 const METER_MAX: int = 40
 
 var _real_economy: Economy = null
+
+
+## The 0.15 s shake is sampled on the wall clock (see TestCase.real_time_tests).
+func real_time_tests() -> Array[String]:
+	return ["test_a_slot_with_nothing_to_use_shakes_for_015_s_and_does_not_arm"]
 
 
 # --- Helpers -----------------------------------------------------------------

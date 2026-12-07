@@ -267,7 +267,7 @@ func test_win_overlay_try_again() -> bool:
 	ui.level_win_screen.try_again_button().pressed.emit()
 	assert_eq(game.state, game.State.PLAYING, "Try again plays at once")
 	assert_true(game.in_level_mode() and not ui.level_win_screen.is_open(), "the same level, no overlay")
-	await step_physics(int(Engine.physics_ticks_per_second))
+	await step_physics(int(physics_hz()))
 	assert_true(not ui.level_win_screen.is_animating(), "the overlay's count-up stopped with it")
 	# A replay pays "+0" in grey.
 	await _win(main)
