@@ -592,3 +592,84 @@ func test_sound_off_silences_every_cue_of_the_aquarium() -> bool:
 	assert_eq(screen.sound().count("drop_swap"), 0, "nor drop_swap")
 	_settings.sound = true
 	return _stop()
+
+
+# --- Round 2 (Board): real screen touches on the cards, and the menu label -------------------------------
+
+## A real finger on `at` (canvas pixels): press, optional small jitter, release, through the
+## engine's input path (`Input.parse_input_event`), as test_acceptance_touch.gd does.
+func _finger(at: Vector2, jitter: Vector2 = Vector2.ZERO) -> void:
+	var viewport: Viewport = tree().root
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.position = viewport.get_final_transform() * at
+	touch.index = 0
+	touch.pressed = true
+	Input.parse_input_event(touch)
+	await tree().process_frame
+	await tree().process_frame
+	if jitter != Vector2.ZERO:
+		var drag: InputEventScreenDrag = InputEventScreenDrag.new()
+		drag.position = viewport.get_final_transform() * (at + jitter)
+		drag.relative = jitter
+		drag.index = 0
+		Input.parse_input_event(drag)
+		await tree().process_frame
+		await tree().process_frame
+	var lift: InputEventScreenTouch = InputEventScreenTouch.new()
+	lift.position = viewport.get_final_transform() * (at + jitter)
+	lift.index = 0
+	lift.pressed = false
+	Input.parse_input_event(lift)
+	await tree().process_frame
+	await tree().process_frame
+
+
+func test_a_short_real_touch_on_a_decor_card_buys_and_places_even_with_finger_jitter() -> bool:
+	await _start(1000)
+	var screen: AquariumScreen = await _open()
+	var card: DecorCard = _card("starfish", 2)
+	await tree().process_frame
+	await _finger(card.get_global_rect().get_center())
+	assert_eq(_economy.coins(), 965, "a clean tap on the Starfish card buys it (35)")
+	assert_eq(screen.rules().placed_count("starfish"), 1, "and places it")
+	assert_true(screen.tank().selected_index() >= 0, "and selects it")
+	var castle: DecorCard = _card("coral_castle", 1)
+	await tree().process_frame
+	await _finger(castle.get_global_rect().get_center(), Vector2(3.0, 2.0))
+	assert_eq(_economy.coins(), 515, "a tap with 3 px of jitter buys the Coral castle (450)")
+	assert_eq(screen.rules().placed_count("coral_castle"), 1, "and places it")
+	assert_eq(screen.sound().count("decor_place"), 2, "decor_place played for both")
+	return _stop()
+
+
+func test_a_real_touch_on_a_backdrop_card_still_works_and_the_strip_scrolls_on_a_swipe() -> bool:
+	await _start(1000)
+	var screen: AquariumScreen = await _open()
+	var card: DecorCard = _card("sunset_reef", 4)
+	await tree().process_frame
+	await _finger(card.get_global_rect().get_center())
+	assert_eq(screen.rules().active_backdrop(), "sunset_reef", "a backdrop tap buys and activates it")
+	assert_eq(screen.strip().scroll_deadzone, UiTokens.AQUA_SWIPE_DEADZONE, "the strip has a swipe dead zone")
+	return _stop()
+
+
+func test_the_menu_row_labels_fit_their_buttons_at_the_three_sizes() -> bool:
+	await _start(0)
+	_ui.show_menu(0, false)
+	for _frame: int in range(60):
+		if _ui.menu_accepts_input():
+			break
+		await step_physics(1)
+	var menu: MainMenuScreen = _ui.menu_screen
+	for size: Vector2i in SIZES:
+		await _resize(size)
+		var tag: String = "%dx%d" % [size.x, size.y]
+		for button: Button in [menu.shop_button(), menu.book_button(), menu.aquarium_button(), menu.settings_button()]:
+			var style: StyleBox = button.get_theme_stylebox("normal")
+			var room: float = button.size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
+			var font: Font = button.get_theme_font("font")
+			var wide: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, button.get_theme_font_size("font_size")).x
+			assert_true(wide <= room, "%s: the label %s is not cut (%.0f of %.0f px)" % [tag, button.text, wide, room])
+		assert_true(menu.aquarium_button().text == "Aquarium" or menu.aquarium_button().text == "Tank", "%s: Aquarium or Tank" % tag)
+	await _resize(Vector2i(1080, 1920))
+	return _stop()

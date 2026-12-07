@@ -319,9 +319,30 @@ func _fit_book_label() -> void:
 func _fit_aquarium_label() -> void:
 	var font: Font = _aquarium_button.get_theme_font("font")
 	var font_size: int = _aquarium_button.get_theme_font_size("font_size")
-	var room: float = _aquarium_button.size.x - 24.0
+	# The button's own content margins (and a little air) are not label room: the
+	# first build measured against the whole width and clipped "Aquariu".
+	var room: float = _label_room(_aquarium_button)
 	var wide: float = font.get_string_size(AQUARIUM_LABEL_FULL, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	_aquarium_button.text = AQUARIUM_LABEL_FULL if wide <= room else AQUARIUM_LABEL_SHORT
+	_fit_font(_settings_button)
+	_fit_font(_shop_button)
+
+
+## Width the label of `button` really has: its size less the theme's content margins.
+func _label_room(button: Button) -> float:
+	var style: StyleBox = button.get_theme_stylebox("normal")
+	var margins: float = style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT) if style != null else 48.0
+	return button.size.x - margins - 16.0
+
+
+## A label that cannot be shortened (Settings, Shop) shrinks until it fits its button.
+func _fit_font(button: Button) -> void:
+	var font: Font = button.get_theme_font("font")
+	var fitted: int = UiTokens.MENU_ROW_FONT - 2
+	var room: float = _label_room(button)
+	while fitted > 26 and font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	button.add_theme_font_size_override("font_size", fitted)
 
 
 ## Section 10: Play's centre sits at 70% of the height and Settings' centre 12% of

@@ -64,6 +64,10 @@ func _ready() -> void:
 	_put_away_button.set_meta("silent_tap", true)
 	_strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	# A finger always moves a pixel or two during a tap. With a dead zone of 0 the strip
+	# took that jitter for the start of a swipe and cancelled the card's press (a short
+	# tap on a decor card did nothing on a phone). A swipe still starts past 40 px.
+	_strip.scroll_deadzone = UiTokens.AQUA_SWIPE_DEADZONE
 	_tank.selection_changed.connect(_on_selection_changed)
 	_tank.item_dropped.connect(_on_item_dropped)
 	_tank.resident_tapped.connect(_on_resident_tapped)

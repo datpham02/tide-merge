@@ -344,3 +344,6 @@ const AQUA_BUBBLES_TAP: int = 4
 ## The message toast's text (one line, at most 24 characters, 4.4).
 const AQUA_TOAST_FONT: int = 52
 const AQUA_TOAST_MAX_CHARS: int = 24
+## The strip starts to scroll only after the finger moved this far (px), so a tap's
+## jitter never cancels a card's press.
+const AQUA_SWIPE_DEADZONE: int = 40
