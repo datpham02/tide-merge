@@ -2,6 +2,10 @@
 
 Status: draft for Director review. Follows the Board decisions of 2026-12-03 (SOU-105) and `docs/vision.md`.
 
+**Revision 9 (2026-12-07, SOU-176): wording brought in line with the M4 design (M4, Board 2026-12-07).** Wording only; no rule, number or file value changes here beyond what `docs/design/m4-design.md` decided. The Board approved that file on 2026-12-07 (all decisions D1 to D20 as recommended); where it differs from this one, **it wins**. Only the places below change.
+- **Section 9, rewarded-ad placement map:** replaced by m4-design section 6 and marked in place. Revive is kept (endless Game Over, and now also the level fail "Pile too high"; 1 per game, 5 a day shared); **Extra moves / Skip tokens, the Free power-up and Double coins are cut** (m4-design 6.2, decision D8); the Daily chest is kept with new numbers and a new place, the Shop (40 coins, once a day, no free version; m4-design 6.7, decisions D7 and D19); **+5 drops** is a new placement (m4-design 6.6). `ads_per_day_max` = 10 and "no button when no ad" are kept. The ad interface is built in M4, not M2 (m4-design 6.8).
+- **Wherever an older revision or section below still says** "the daily chest on the main menu", "a free 30-coin chest" or "Skip tokens" as a reward, **this revision wins**: the chest is a strip in the Shop, with no free version, and the Skip token is not a reward. Open questions 7 and 8 are closed by it.
+
 **Revision 8 (2026-12-07, SOU-169): wording brought in line with the Board decisions taken while M3 was built.** Wording only; no rule, number or file value changes here (the build already follows them). Only the decision below touches this file.
 - **No tilt buttons (Board 2026-12-06).** Tilt is phone motion only. The two on-screen tilt buttons and the Settings choice "Tilt control: Motion / Buttons" are removed; the Board accepted that a player who cannot tilt finds tiers 5 and 6 harder (m3-design 4.6). Changed: section 2 (the HUD line), section 4 ("Play area", "One finger"), section 6 ("Button fallback"), section 8 (build and logging), section 10 (menu, Game, Settings), acceptance items 7, 17, 18 and 43, and open question 17 (void). Wherever an older revision above or a section below still says "tilt button", "Buttons mode" or "Tilt control", **this revision wins**. The playtest log keeps its `tilt_control` column; it always reads `motion`. Recalibrate in Pause stays.
 
@@ -281,23 +285,24 @@ A combo meter that, when full, clears the smallest pieces.
 - Tapping it sweeps a wave across the pool from left to right over 0.8 s, removing every plankton and shrimp (`wave_clears_sizes` = [1, 2]) for `wave_score_per_piece` = 2 each, then resets the meter.
 - The meter does not fill during the blue whale celebration.
 
-### Rewarded-ad placement map (M2)
+### Rewarded-ad placement map (M4, Board 2026-12-07: replaces the M2 map; the full rules are in m4-design section 6)
 
-Rules that apply to every placement:
+Rules that apply to every placement (kept; tightened in m4-design 6.1, M4, Board 2026-12-07):
 - An ad plays only after the player taps a button labelled with the ad icon, the word "Watch" and the reward. Nothing plays on its own, at game over or anywhere else.
 - Declining (not tapping, or closing the dialog) costs nothing and does not block play.
 - If no ad is available, the button is hidden. The game never shows a button that leads to nothing.
-- Caps are per game and per calendar day on the device. When a cap is reached the button is hidden.
-- A global cap: `ads_per_day_max` = 10 rewarded ads per day across all placements.
-- In M1 the ad service is a stub whose "is ad available" answer is always false, so no button appears.
+- Caps are per game (per attempt in a level) and per calendar day on the device, and are used when the reward is granted. When a cap is reached the button is hidden.
+- A global cap: `ads_per_day_max` = 10 rewarded ads per day across all placements. (The per-placement day caps below add up to 11, so on a very busy day the global cap decides: m4-design 6.1.)
+- The ad interface (`AdService`) was **not** built in M1 or M2; the M1 stub's "is ad available" answer is always false, so no button appeared. It is built in M4 (m4-design 6.8; M4, Board 2026-12-07).
 
 | Reward | Where the button appears | When it is offered | Cap per game | Cap per day | Reward detail |
 | --- | --- | --- | --- | --- | --- |
-| Revive | Game Over screen, its own row above "Play again" (revision 5; m2-design section 1) | Immediately at game over, as a button, no countdown and no auto-play | 1 | 5 | Removes every piece over the line plus the `revive_extra_pieces` = 5 smallest remaining pieces, then resumes the same game with the loss timer reset. |
-| Extra moves | Game HUD, on the "Skip" slot when it is empty | Any time during play after the first skip token is used | 2 | 6 | Grants `extra_moves_tokens` = 3 Skip tokens. A Skip swaps the held piece for the next in the queue. Interpretation of "extra moves" is open question 7. |
-| Free power-up | Pause screen and Game HUD power-up tray (when a slot is empty) | Any time during play | 1 | 3 | One random power-up from the M2 set (e.g. "Pop one piece", "Shrink one piece", "Wave now"). |
-| Double coins | Game Over screen, under the coin total | After the coin total has finished counting up | 1 | 5 | Doubles the coins earned in that game. The base coins are awarded whether or not the player watches. |
-| Daily chest | Main menu (the menu exists in M1, revision 4; M2 adds the chest to the reserved slot between the best score and Play, section 10) | Once per day, button visible while unclaimed | n/a | 1 | A fixed coin amount `daily_chest_coins` = 100 plus one random power-up. The chest is also openable without an ad for a smaller `daily_chest_free_coins` = 30 (open question 8). |
+| Revive (kept; M4, Board 2026-12-07) | Endless Game Over: its own row above "Play again" (revision 5; m2-design section 1). Level fail overlay, cause "Pile too high": its own row above "Try again" (m4-design 6.5) | At the end screen, as a button after a 0.8 s arm delay, no countdown and no auto-play | 1 (per attempt in a level) | 5, shared by endless and levels | Removes every piece over the line plus the `revive_extra_pieces` = 5 smallest remaining pieces, then resumes the same game with the loss timer reset (m4-design 6.4). |
+| +5 drops (new; M4, Board 2026-12-07) | Level fail overlay, cause "Out of drops": its own row above "Try again" | At the end screen, after the arm delay | 1 per attempt | 5 | Raises `drops_max` by `extra_drops_amount` = 5 for that attempt and resumes the level (m4-design 6.6). |
+| Daily chest (kept, changed; M4, Board 2026-12-07) | A strip at the top of the **Shop**, not the main menu (m4-design 6.7); a gold dot on the menu's Shop button while the strip is drawn | Once per day, strip drawn while unclaimed, an ad is loaded and the global cap is not reached | n/a | 1 | A fixed `chest_coins` = 40 coins. No power-up, no randomness, and **no free version**: the 100 coins, the random power-up and the `daily_chest_free_coins` = 30 version of the M1 plan are not built (decisions D7 and D19). |
+| Extra moves / Skip tokens | | | | | **Cut** (M4, Board 2026-12-07, decision D8). The in-level "extra moves" are the +5 drops. Open question 7 is closed. |
+| Free power-up | | | | | **Cut** (M4, Board 2026-12-07, decision D8). |
+| Double coins | | | | | **Cut** (M4, Board 2026-12-07, decision D8). The alternative the Board did not pick is m4-design 7.4. |
 
 ## 10. Screens (M1)
 
@@ -534,8 +539,8 @@ Deviations from the Board text are listed here, not changed silently.
 4. **Bad-luck protection.** None in M1. Consider "no size appears four times in a row" if testers complain about streaks.
 5. **Tilt stamina.** The Board text says tilt slides the pieces; it does not limit it. The design ships tilt unlimited with a stamina option off. If playtest shows shaking the phone to solve everything, turn stamina on.
 6. **Tilt and the held piece.** The held piece ignores tilt. Alternative: tilt also drifts the aim. Not proposed.
-7. **"Extra moves" meaning.** In a drop game there are no moves to run out of. This design interprets the reward as Skip tokens (swap the held piece for the next). The alternative is "undo last drop". Board to confirm.
-8. **Daily chest without an ad.** The design proposes the chest can also be opened for a smaller free amount so that no reward is ad-only. Board to confirm, since the Board text lists the daily chest only as a rewarded placement.
+7. **"Extra moves" meaning.** In a drop game there are no moves to run out of. This design interprets the reward as Skip tokens (swap the held piece for the next). The alternative is "undo last drop". Board to confirm. **Closed (M4, Board 2026-12-07):** the Extra moves / Skip tokens placement is cut (section 9; m4-design 6.2, decision D8).
+8. **Daily chest without an ad.** The design proposes the chest can also be opened for a smaller free amount so that no reward is ad-only. Board to confirm, since the Board text lists the daily chest only as a rewarded placement. **Closed (M4, Board 2026-12-07):** the chest has no free version, and it is in the Shop (section 9; m4-design 6.7, decision D19).
 9. **Menu banner.** Left out per the Board. Nothing in this design depends on it.
 10. **Combo counting for the wave meter.** Any merge fills the meter slowly, combos fill it fast. Alternative: combos only. Decide after M2 prototype.
 11. **Loss grace during low tide.** The 2.0 s grace is the same at all tide heights. If low tide feels unfair, add `tide_low_grace_bonus_s` = 1.0.

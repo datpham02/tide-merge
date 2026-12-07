@@ -12,6 +12,13 @@ Status: draft for `director` review, then Board approval. Task SOU-153 (2026-12-
 7. **Wave meter (M2).** Recorded in M2 6.2: a sweep does not lock input, one total score pop, a piece dropped behind the front stays. `wave_sweep_time_s` is `wave_sweep_s`. Nothing in this file changes.
 8. **Main menu.** No coin balance (M2 8.1) and **Levels above Play** (already 7.1).
 
+**M4 overrides (M4, Board 2026-12-07, `docs/design/m4-design.md`, wording-only Task SOU-176).** The Board approved the M4 design on 2026-12-07 (all decisions D1 to D20 as recommended). Where `docs/design/m4-design.md` differs from this file, **it wins**. The places it changes, each marked "(M4, Board 2026-12-07)" where it stands:
+- **12.2 My Aquarium, 12.3 Leaderboard, 12.4 Rewarded ads and revive:** replaced by m4-design sections 2, 5 and 6. The reserved `[aquarium]` section and the ids `trophy_1` to `trophy_6` are used as m4-design 2.5 and 8.1 say; a tier trophy is owned if and only if its `tiers_paid` bit is set (m4-design 2.5).
+- **7.6 Level fail overlay:** gets the two ad rows of m4-design 6.5 and 6.6: **Revive** (cause "Pile too high") and **+5 drops** (cause "Out of drops"), each its own row above Try again, drawn only when an ad is loaded and the caps allow it.
+- **7.5 Level win overlay:** the clear that finishes a tier also shows a **Trophy row** next to the tier row (m4-design 2.5); the cues are the existing ones.
+- **The "no ads" rule of this round (Rules, Section 1 "Not in"):** ends with M4. M3 as built still draws nothing for ads.
+- **Decisions 16 to 18 (section 17):** all three are decided by the M4 design.
+
 **What this file is.** The one design reference for the M3 core the Board asked for on 2026-12-06: a **challenge climb** (levels grouped in tiers), the **difficulty curve** that carries it, and the **in-game events** (the Ocean Current and the Food chain, the two mechanics never built). The twist mechanics already built (Tide, Tilt, the drop timer) become **level rules**. The rest of the M3 row of the vision (daily challenge, "My Aquarium", leaderboard) has short sections (12) that say how each connects to levels and whether it ships in M3. The programmer, UI, art and audio Tasks are written from it (section 16). Every number is a **starting value** and is expected to change after the playtest, like the M1 and M2 numbers. Numbers marked "estimate" come from the score and mass arithmetic of section 2.3 and from the M2 design's typical game; **no M1 or M2 playtest data was in the read set of this Task**, so nothing here is a measurement.
 
 **What it overrides.** Where this file differs from M1 or M2 it wins for the items below; a wording-only Task brings those files in line (section 16, task M3-03).
@@ -27,7 +34,7 @@ Status: draft for `director` review, then Board approval. Task SOU-153 (2026-12-
 - **Difficulty comes from the levels, not from a mode switch.** No relaxed mode, no selectable Hard mode. The normal (endless) game has no drop timer (M1 revision 6) and **stays in the game**.
 - **No energy, no lives, no gacha** (`docs/vision.md`). A failed level costs nothing and is retried at once.
 - **Coins are earned only by playing** (M2). Levels pay coins for clearing and for stars, never for waiting, never for ads.
-- **No ads, no ad-service code, no real-money purchase** in this round (`AGENTS.md` product rules 1 to 3). Two places where a later rewarded ad could attach are listed as an open question (12.4) and **nothing is drawn for them**.
+- **No ads, no ad-service code, no real-money purchase** in this round (`AGENTS.md` product rules 1 to 3). Two places where a later rewarded ad could attach are listed as an open question (12.4) and **nothing is drawn for them**. **(M3 only. M4, Board 2026-12-07: ads are built in M4, m4-design 6.)**
 - **One thumb.** Every control is one tap or one hold; nothing needs a second hand. Tilt is the phone's own motion, with no button (4.6 note; Board 2026-12-06).
 - **No copied references.** Every rule, level and name below is original; nothing is taken from another game's levels, art or look.
 - **No violence** (vision, target player). The Food chain is a cartoon gulp of a bubble (5.2), with no bite marks, no remains and no death.
@@ -44,7 +51,7 @@ Status: draft for `director` review, then Board approval. Task SOU-153 (2026-12-
 
 In: levels, tiers, goals, stars, rewards and progress (2), the difficulty curve and the 30 levels (3), the Ocean Current (4), the Food chain and the events (5), how it fits together and the Settings change (6), screens (7), feel and sound (8), save data (9), tunables (10), playtest log additions and the level playtest (11), short sections for the daily challenge, My Aquarium, the leaderboard and the ad hooks (12).
 
-Not in: ads of any kind, the ad-service interface, Revive, extra drops, a rewarded double-coins, real-money purchases, a level editor, a story, a blue-whale-clear goal (2.2), new power-ups, new creatures, new special pieces, music.
+Not in (M3 only; ads, Revive, extra drops, the Aquarium and the leaderboard are built in M4, Board 2026-12-07, and a rewarded double-coins is cut there, m4-design 6.2): ads of any kind, the ad-service interface, Revive, extra drops, a rewarded double-coins, real-money purchases, a level editor, a story, a blue-whale-clear goal (2.2), new power-ups, new creatures, new special pieces, music.
 
 **Recommended build order** (so the producer can cut by stage; the tasks are in section 16):
 - **Stage A, the climb (tiers 1 to 3):** goals, drop budgets, stars, rewards, map, start card, level HUD, win and fail, Tide rule. No new mechanic: Tide and the timer code already exist. Playable end to end.
@@ -440,7 +447,7 @@ The Best pill is **absent** in level mode (the endless best does not apply). The
 When the goal is met: input locks, the **win celebration** runs `level_win_celebration_s` = 1.0 s (every piece pops from smallest to largest with the merge pop effect, like a short whale clear), then a `ModalPanel` over the dimmed pool:
 - A ribbon "Level clear" (tier 6 level 5: "Climb complete").
 - The three **star slots**: earned stars fill one after another, 0.3 s apart, each with `coin` at pitch 1.0, 1.25, 1.5. Stars earned before are shown filled without animation.
-- A **coin row** like M2 8.6: icon, "+N" counting up (the M2 count-up rules) for the clear and the new stars; a **tier row** ("Tier clear +40") only when a tier was just completed; an **Ocean Book row** when the attempt unlocked entries. A replay shows "+0" in grey with no count-up.
+- A **coin row** like M2 8.6: icon, "+N" counting up (the M2 count-up rules) for the clear and the new stars; a **tier row** ("Tier clear +40") only when a tier was just completed; an **Ocean Book row** when the attempt unlocked entries. A replay shows "+0" in grey with no count-up. **(M4, Board 2026-12-07: the clear that finishes a tier also shows a Trophy row next to the tier row, the trophy's small picture and the word "Trophy"; it plays the existing cues, no new cue; m4-design 2.5.)**
 - Buttons, one column, top to bottom (Board 2026-12-06: Home added): **Next level** (primary; opens the next level's start card; absent on 6-5), **Try again** (secondary: replay for stars), **Levels** (secondary, back to the map), **Home** (secondary, last: goes to the main menu). Each secondary at least 136 px tall, in the lower half. Home leaves the finished attempt exactly as **Levels** does (the level is already won and saved, 9.2; no coins, no extra log line) and shows the menu, not the map.
 
 ### 7.6 Level fail overlay
@@ -451,6 +458,12 @@ On fail, the M1 sink (0.4 s of the pieces sinking) for **Pile too high**, a 0.4 
 - Buttons, one column, top to bottom (Board 2026-12-06: Home added): **Try again** (primary, the gold button, same place and size as Play again), **Levels** (secondary), **Home** (secondary: goes to the main menu), **Shop** (secondary, last; the moment of "I can afford one now", M2 3.6). Each secondary at least 136 px tall, in the lower half. Home leaves the finished attempt exactly as **Levels** does (no coins, no extra log line, `f_<id>` unchanged by the leaving) and shows the menu, not the map.
 
 No coins row (nothing is paid for a fail).
+
+**Ad rows (M4, Board 2026-12-07; m4-design 6.5, 6.6 and 6.3).** Two rows may be drawn **above Try again**, each at most one per attempt and only when an ad is loaded and the caps of m4-design 6.1 allow it; otherwise nothing is drawn and the space stays empty:
+- Cause **"Pile too high":** **Watch: Revive** (5 a day, shared with the endless game). A granted revive closes the overlay and the level continues (m4-design 6.5).
+- Cause **"Out of drops":** **Watch: +5 drops** (5 a day). A granted reward fades the overlay out and the level continues with 5 more drops (m4-design 6.6). A Survive level cannot fail this way, so it never shows it.
+- Each ad row is a glass button in a gold outline, never larger than a secondary button (at least 136 px tall), dimmed and not tappable for 0.8 s after the overlay is fully shown, with **at least 48 px** between it and Try again. **Try again, Levels, Home and Shop keep their places** whether or not an ad row is drawn. Closing the ad early or an error leaves the overlay unchanged.
+- The attempt's one log line is written when the player leaves the overlay (Try again, Levels, Home), or at the final end of a revived attempt (m4-design 6.4, section 10). "Home leaves the finished attempt exactly as Levels does ... no extra log line" above holds: no second line is ever written.
 
 ### 7.7 Where each screen returns (Android Back)
 
@@ -552,7 +565,7 @@ gift=false
 [daily]
 last_cleared=""    ; ISO local date of the last cleared daily challenge
 
-[aquarium]         ; reserved, not written in M3 (12.2)
+[aquarium]         ; reserved, not written in M3 (12.2); written from M4 (M4, Board 2026-12-07; m4-design 8.1)
 ```
 
 ### 9.2 Writes
@@ -674,23 +687,28 @@ These four are short on purpose. Each says how it connects to levels and whether
 - **Known limit.** The date is the device date; changing the clock gives another reward. Accepted: 40 coins is small and the player must clear a level for each.
 - **Save:** `[daily] last_cleared` (9.1). **Log:** `mode` = `daily`.
 
-### 12.2 My Aquarium: recommendation, after M3 (decision 16)
+### 12.2 My Aquarium: built in M4 (M4, Board 2026-12-07; was "after M3", decision 16)
 
-- **What** (from `docs/vision.md`: cosmetic only, earned with coins from play). A tank screen where the player places decor items bought with coins: plants and coral, shells and rocks, backdrops. No effect on play, no real money, nothing random.
-- **Connection to levels.** Clearing a **tier** gives one free decor item, the **tier trophy** (six in all), so the climb has a visible reward beyond coins. Stars give nothing. The coins from levels (2.6) are the money the aquarium shop spends, next to the power-up shop.
-- **Why after M3.** It needs at least 12 new art items, a new screen with placement (one thumb, drag a decor item), a second coin sink, and a save layout; none of it is needed to test the climb, and the climb is the Board's priority.
-- **What M3 does for it.** It reserves the `[aquarium]` section (9.1) and the six trophy ids (`trophy_1` to `trophy_6`), so no migration is needed later; M3 grants nothing and shows nothing for it.
+Replaced by `docs/design/m4-design.md` section 2 (the tank), 3 (the menu entry), 4 (the screen) and 8 (save data). What connects it to levels:
+- **Cosmetic only**, bought with coins from play: 15 decor items and 3 paid backdrops, 2,800 coins in all, with fixed prices and nothing random. No effect on play, no real money (m4-design 2.1, 2.4, AC-20).
+- **The tier trophies.** Clearing all five levels of a tier for the first time grants that tier's trophy (`trophy_1` to `trophy_6`), **free**, in the same write that sets the tier's bit in `[climb] tiers_paid` (9.2). A trophy is owned if and only if its tier's bit is set, so players who cleared tiers before M4 get them the first time the aquarium opens. Stars give nothing. The win overlay of a tier clear shows a Trophy row (7.5; m4-design 2.5). (This replaces the M3 text "clearing a tier gives one free decor item".)
+- **The coins from levels** (2.6) are the money the aquarium spends, next to the power-up shop.
+- **The `[aquarium]` section** reserved in 9.1 and the six trophy ids are used as m4-design 2.5 and 8.1 say (`progress.cfg` version 3).
 
-### 12.3 Leaderboard (Google Play Games): recommendation, after M3 (decision 17)
+### 12.3 Leaderboard (Google Play Games): built in M4 (M4, Board 2026-12-07; was "after M3", decision 17)
 
-- **What it ranks.** Two boards: the **endless best score** (the only score that is comparable) and **total stars** (0 to 90). A level score is not ranked.
-- **Connection to levels.** Total stars is the climb's own number, shown on the menu Levels button (7.1).
-- **Why not in M3.** It needs the Play Games plugin, an Android export preset and a signed build in the Play Console; `AGENTS.md` product rule 3 requires a Task that names the plugin and **Board approval** before any of them is added. It also needs the store listing, which is not done. It is blocked on those, not on the design.
-- **Rules.** Sign-in is optional; the game works fully without it; nothing is shown to a player who declines; no chat, no friends list.
+Replaced by `docs/design/m4-design.md` section 5.
+- **What it ranks.** Two boards: the **endless best score** (the only score that is comparable) and **total stars** (0 to 90, the "★ n / 90" of 7.1). A level score, the daily challenge and the Aquarium are not ranked.
+- **Sign-in is optional and never asked for.** The game plays fully without it; the only way into sign-in is the player's tap on the leaderboard button on the menu (lazy start, decision D14); nothing is shown to a player who declines; no chat, no friends list, no ranking screen of our own (the system window of Google Play Games is used).
+- **What it needs.** The Play Games plugin, an Android export preset and a signed build in the Play Console. `AGENTS.md` product rule 3 still applies: the Tasks M4-C3 and M4-X1 name them and need **Board approval** (m4-design 14 and 15).
 
-### 12.4 Rewarded ads and revive: still undecided, hooks only (decision 18)
+### 12.4 Rewarded ads and revive: built in M4 (M4, Board 2026-12-07; was "undecided, hooks only", decision 18)
 
-Out of scope. Where a level needs a hook, so that a later decision costs little: (1) **Revive on a pile fail**: the same effect as M1 section 9 (remove the pieces over the line plus the 5 smallest), once per attempt, from the fail overlay's own row above Try again. (2) **Extra drops on out-of-drops**: +5 drops, once per attempt, from the same row. The M1 caps and the rules "button hidden when no ad, never shown by itself" apply. **Nothing is drawn, no placeholder, no ad code** until the Board decides and the ad-service interface exists (`AGENTS.md` rules 1 to 3).
+Replaced by `docs/design/m4-design.md` section 6. The two hooks of M3 are now placements on the level fail overlay (7.6):
+- **Revive** on the cause "Pile too high": the effect of m4-design 6.4 (remove the pieces over the line plus the 5 smallest, resume with the loss timer reset), once per attempt, 5 a day shared with the endless game, from the overlay's own row above Try again (6.5). The level continues with its goal progress, score, drops and seed stream unchanged; active events are cancelled and restart after `event_gap_s`.
+- **+5 drops** on the cause "Out of drops": `extra_drops_amount` = 5 for that attempt, once per attempt, 5 a day, from its own row above Try again (6.6).
+- A revived or +5-drops attempt cannot earn **★ No power-ups** (decision D10); a revive also loses ★ Calm water; the first clear after a revive pays the first-time rewards only, nothing more (m4-design 6.5).
+- The rules of m4-design 6.1 apply to both: a button only after the player taps it, hidden when no ad is loaded, never shown by itself, an arm delay of 0.8 s, caps used when the reward is granted. All ad calls go through `AdService`, built in M4 (`AGENTS.md` rules 1 to 3).
 
 ---
 
@@ -880,9 +898,9 @@ Why this order: the **level core (M3-06)** has no scene and runs beside the art 
 13. **The Settings variant switch (6.3): removed from release builds, kept in debug builds for the endless game. "Tilt control: Motion / Buttons" is removed in every build (Board 2026-12-06, 4.6).**
 14. **Director: pillar 3 reading.** The endless game becomes the plain game (variant None), so "the water moves, the player answers" is carried by the levels. `docs/vision.md` pillar 3 and the M3 roadmap row need a wording update (task M3-03). If the Board wants the endless game to keep a twist, the Settings change of 6.3 and AC-19 change.
 15. **Daily challenge: ship in M3 as the last task (12.1), cut first if the schedule slips.** Recommended: yes; it is small once levels exist.
-16. **My Aquarium: after M3 (12.2).** M3 reserves the save section and the six trophy ids.
-17. **Leaderboard: after M3 (12.3)**, blocked on the Play Games plugin and an Android export preset, both needing Board approval (`AGENTS.md` rule 3).
-18. **Rewarded ads and revive (12.4): undecided.** Two level hooks are listed (revive on a pile fail, +5 drops on out of drops); nothing is drawn.
+16. **My Aquarium: after M3 (12.2).** M3 reserves the save section and the six trophy ids. **(M4, Board 2026-12-07: decided and built in M4, m4-design 2.)**
+17. **Leaderboard: after M3 (12.3)**, blocked on the Play Games plugin and an Android export preset, both needing Board approval (`AGENTS.md` rule 3). **(M4, Board 2026-12-07: decided in M4, m4-design 5 and decision D14; the plugin and the export change still need Board approval by name, D15 and D16.)**
+18. **Rewarded ads and revive (12.4): undecided.** Two level hooks are listed (revive on a pile fail, +5 drops on out of drops); nothing is drawn. **(M4, Board 2026-12-07: decided in M4, m4-design 6; both hooks become placements, decisions D7 to D11.)**
 19. **Audio generation (8.2).** The ElevenLabs plan named in the M2 design ends 2026-12-09. The five M3 prompts are in 8.2; the Board is asked to pass them before then, or to name another source.
 
 **Open questions**

@@ -13,7 +13,7 @@ Drop sea creatures into a pool, merge two of a kind into the next size, and keep
 - Already knows the genre: drop-and-merge physics puzzles and number-merge games. Needs no tutorial beyond one screen.
 - Wants a "one more try" loop driven by a visible high score, not by a meta grind.
 - Tolerates ads only when they are a choice with a clear reward. Will uninstall a game that interrupts play with ads.
-- Age range: all ages. The content is cute sea creatures with no violence, text or chat.
+- Age range: **13 and older, not child-directed** (M4, Board 2026-12-07, decision D13 of `docs/design/m4-design.md`; this line said "all ages" before). The content is cute sea creatures with no violence, text or chat. The store audience and the ad settings follow it (`docs/design/m4-design.md` 6.9, with the store-review risk named there).
 
 ## Pillars
 
@@ -27,8 +27,8 @@ Every feature must serve at least one pillar. A feature that conflicts with a pi
 ## What the game is not
 
 - Not a copy of any existing merge game. We use the genre (drop, physics, merge chain, limit line) and our own creatures, names, art, levels and look. No fruit, no watermelon, no borrowed names or mascots.
-- Not a meta-progression game in v1. No energy, no lives, no base building, no gacha. "My Aquarium" decoration (after M3) is cosmetic and earned with coins from play.
-- Not a competitive or social game beyond a leaderboard (after M3). No chat, no multiplayer.
+- Not a meta-progression game in v1. No energy, no lives, no base building, no gacha. "My Aquarium" decoration (M4, Board 2026-12-07) is cosmetic and bought with coins earned from play; nothing in it is random.
+- Not a competitive or social game beyond a leaderboard (M4, Board 2026-12-07). No chat, no multiplayer.
 - Not a two-handed or landscape game. If a feature needs two hands or a wide screen, it does not ship.
 - Not a game that interrupts. No interstitials, no ad on launch, no ad at game over, no timed pop-ups.
 - Not a game with text-heavy tutorials, lore or dialogue.
@@ -49,12 +49,13 @@ Every feature must serve at least one pillar. A feature that conflicts with a pi
 | Milestone | Content |
 | --- | --- |
 | M1 first playable | Core drop and merge loop, both twist prototypes (tilt the pool, tide line) behind a toggle, ad interface as a no-op stub, playtest to pick the twist. See `docs/design/m1-design.md`. |
-| M2 | Coins, power-ups, revive, Ocean Book (creature collection), AdMob rewarded ads on the placement map in the M1 design. |
-| M3 | Level mode: a challenge climb of 30 goal-based levels in six tiers. The twists built in M1 (tide, tilt, drop timer) become level rules, and two in-game events are added (the Ocean Current and the hungry shark with gift pieces). The endless game stays as the plain game. The daily challenge is the last M3 task and is cut first if the schedule slips. "My Aquarium" decoration and the Google Play Games leaderboard come after M3. See `docs/design/m3-design.md` (M3, Board 2026-12-06). |
+| M2 | Coins, power-ups, Ocean Book (creature collection), special pieces and the wave meter. Revive and the AdMob rewarded ads were planned here but **were not built in M2**; they ship in M4 on the placement map of `docs/design/m4-design.md` 6.2 (M4, Board 2026-12-07). |
+| M3 | Level mode: a challenge climb of 30 goal-based levels in six tiers. The twists built in M1 (tide, tilt, drop timer) become level rules, and two in-game events are added (the Ocean Current and the hungry shark with gift pieces). The endless game stays as the plain game. The daily challenge is the last M3 task and is cut first if the schedule slips. "My Aquarium" decoration and the Google Play Games leaderboard are built in M4 (next row). See `docs/design/m3-design.md` (M3, Board 2026-12-06). |
+| M4 | **My Aquarium**: a tank where the player places cosmetic decor bought with coins (15 decor items and 3 backdrops, 2,800 coins in all), the six tier trophies earned in the climb, and the Ocean Book creatures swimming as free residents; it changes no game rule. **Rewarded ads through AdMob**, always behind a "Watch" button the player taps: Revive (endless Game Over and the level fail "Pile too high"), +5 drops (level fail "Out of drops") and a daily chest of 40 coins in the Shop; Extra moves / Skip tokens, the free power-up and Double coins are cut. **Google Play Games leaderboard** (best score and total stars): sign-in only after the player taps the leaderboard button. The audience is **13 and older, not child-directed** (see Target player). The three features are built before the phone test. The pillars do not change. See `docs/design/m4-design.md` (M4, Board 2026-12-07, decisions D1 to D20 as recommended). |
 
 ## How we know it works
 
 - A new player understands the goal within the first game without reading anything (QA: first-time play observation, 5 of 5 testers merge a piece on purpose in their first game).
 - Median game length in M1 playtest is between 2 and 5 minutes.
 - Playtesters pick "would play again" in a majority for the kept twist variant.
-- No tester reports an ad they did not ask for (M2 onward).
+- No tester reports an ad they did not ask for (from M4, when the rewarded ads ship; M4, Board 2026-12-07).
