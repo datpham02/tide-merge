@@ -11,7 +11,21 @@ extends Button
 signal tapped(kind: String)
 
 const PLATE_CORNER: float = 44.0
+## The ribbon variant (m3-design.md 2.5, 14.1 item 12): the free assist Pop. It
+## is not a `PowerUps` kind; it has the Pop icon, the gift ribbon where the
+## count badge sits, never dims and shows no count.
+const ASSIST: String = "assist"
+const RIBBON_PATH: String = "res://assets/ui/art/levels/gift_ribbon.svg"
+## The ribbon is tied across the top of the slot: its bow above the top edge, its
+## tails on the plate; the FREE label sits where the count badge does, over it.
+const RIBBON_SIDE: float = 96.0
+const RIBBON_POS: Vector2 = Vector2(0.0, -60.0)
+const FREE_TEXT: String = "FREE"
+const GLOW_SIZE: int = 20
+const PULSE_SCALE: float = 1.14
+const PULSE_S: float = 0.5
 const ICON_PATHS: Dictionary = {
+	ASSIST: "res://assets/ui/icons/powerups/powerup_pop.svg",
 	PowerUps.POP: "res://assets/ui/icons/powerups/powerup_pop.svg",
 	PowerUps.SHRINK: "res://assets/ui/icons/powerups/powerup_shrink.svg",
 	PowerUps.WAVE: "res://assets/ui/icons/powerups/powerup_wave.svg",
@@ -24,6 +38,7 @@ const SHAKE_WAVES: float = 3.0
 var _body: Control
 var _icon: TextureRect
 var _badge: Label
+var _ribbon: TextureRect
 var _count: int = 0
 var _armed: bool = false
 var _enabled: bool = true
@@ -31,6 +46,8 @@ var _lift: float = 0.0
 var _shake_t: float = -1.0
 var _lift_tween: Tween = null
 var _shake_tween: Tween = null
+var _pulse_tween: Tween = null
+var _pulses: int = 0
 var _plate: StyleBoxFlat = StyleBoxFlat.new()
 
 
@@ -71,19 +88,31 @@ func _build_body() -> void:
 	_badge = Label.new()
 	_badge.name = "Badge"
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_badge.add_theme_font_size_override("font_size", UiTokens.FONT_CAPTION - 4)
-	_badge.add_theme_color_override("font_color", UiTokens.WHITE)
+	_badge.add_theme_font_size_override("font_size", UiTokens.FONT_CAPTION - (10 if is_ribbon() else 4))
+	_badge.add_theme_color_override("font_color", UiTokens.NAVY if is_ribbon() else UiTokens.WHITE)
 	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var pill: StyleBoxFlat = StyleBoxFlat.new()
-	pill.bg_color = UiTokens.NAVY
+	pill.bg_color = UiTokens.GOLD if is_ribbon() else UiTokens.NAVY
 	pill.set_corner_radius_all(UiTokens.RADIUS_PILL)
-	pill.content_margin_left = 12.0
-	pill.content_margin_right = 12.0
+	pill.content_margin_left = 10.0
+	pill.content_margin_right = 10.0
 	pill.content_margin_top = 0.0
 	pill.content_margin_bottom = 0.0
 	_badge.add_theme_stylebox_override("normal", pill)
 	_body.add_child(_badge)
+	_ribbon = TextureRect.new()
+	_ribbon.name = "Ribbon"
+	_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_ribbon.texture = load(RIBBON_PATH) as Texture2D
+	_ribbon.size = Vector2(RIBBON_SIDE, RIBBON_SIDE)
+	_ribbon.position = RIBBON_POS
+	_ribbon.visible = is_ribbon()
+	_body.add_child(_ribbon)
+	# The FREE label (assist) or the count (others) is drawn over the ribbon's tails.
+	_body.move_child(_badge, -1)
 	_set_badge_text()
 
 
@@ -132,7 +161,17 @@ func slot_alpha() -> float:
 
 
 func is_dimmed() -> bool:
-	return _count <= 0
+	return _count <= 0 and not is_ribbon()
+
+
+## The free assist Pop's slot: ribbon instead of a count, never dimmed.
+func is_ribbon() -> bool:
+	return kind == ASSIST
+
+
+## True while the gift ribbon shows on the slot.
+func ribbon_visible() -> bool:
+	return _ribbon != null and _ribbon.visible
 
 
 ## Nothing to use: a shake of 0.15 s, no sound.
@@ -153,10 +192,38 @@ func badge_text() -> String:
 	return _badge.text
 
 
+## True while the gold FREE label shows where the count badge sits.
+func free_label_visible() -> bool:
+	return is_ribbon() and _badge.visible and _badge.text == FREE_TEXT
+
+
+## True while the gold outline and glow frame the slot (the assist slot, always).
+func glow_visible() -> bool:
+	return is_ribbon() and visible
+
+
+## One gentle pulse of the slot after `delay` s (the fan is still opening). The
+## HUD does not call it with Reduce Motion.
+func pulse(delay: float = 0.0) -> void:
+	_pulses += 1
+	if _pulse_tween != null:
+		_pulse_tween.kill()
+	_body.scale = Vector2.ONE
+	_pulse_tween = create_tween()
+	_pulse_tween.tween_interval(delay)
+	_pulse_tween.tween_property(_body, "scale", Vector2.ONE * PULSE_SCALE, PULSE_S * 0.5).set_trans(Tween.TRANS_SINE)
+	_pulse_tween.tween_property(_body, "scale", Vector2.ONE, PULSE_S * 0.5).set_trans(Tween.TRANS_SINE)
+
+
+## How many pulses were started, for tests.
+func pulse_count() -> int:
+	return _pulses
+
+
 # --- Drawing -----------------------------------------------------------------------
 
 func _set_badge_text() -> void:
-	_badge.text = "×%d" % _count
+	_badge.text = FREE_TEXT if is_ribbon() else "×%d" % _count
 	_place_badge()
 
 
@@ -182,7 +249,7 @@ func _on_resized() -> void:
 func _apply_look() -> void:
 	if _body == null:
 		return
-	var alpha: float = UiTokens.SLOT_DIM_ALPHA if _count <= 0 else 1.0
+	var alpha: float = UiTokens.SLOT_DIM_ALPHA if is_dimmed() else 1.0
 	var tint: Color = Color.WHITE
 	if not _enabled:
 		tint = UiTokens.SLOT_GREY
@@ -215,6 +282,11 @@ func _draw_body() -> void:
 	_plate.bg_color = plate_colour
 	var border: Color = UiTokens.GOLD if _armed else UiTokens.NAVY
 	border.a = 1.0 if _armed else UiTokens.SLOT_PLATE_ALPHA
+	if is_ribbon():
+		# The assist slot is always outlined in the gift ring's gold, with a glow.
+		border = UiTokens.GOLD
+		_plate.shadow_color = Color(UiTokens.GOLD_LIGHT.r, UiTokens.GOLD_LIGHT.g, UiTokens.GOLD_LIGHT.b, 0.75)
+		_plate.shadow_size = GLOW_SIZE
 	_plate.border_color = border
-	_plate.set_border_width_all(UiTokens.BORDER + (2 if _armed else 0))
+	_plate.set_border_width_all(UiTokens.BORDER + (4 if is_ribbon() else (2 if _armed else 0)))
 	_body.draw_style_box(_plate, rect)

@@ -46,6 +46,12 @@ signal level_won(level_id: String, stars: int, new_stars: int, coins: int)
 signal level_failed(level_id: String, reason: String)
 ## The free assist Pop of 2.5 is (still) available in this attempt.
 signal level_assist_changed(available: bool)
+## The assist Pop was armed or disarmed by a tap on its slot (it is not a
+## `PowerUps` arm: nothing is owned or spent).
+signal assist_armed_changed(armed: bool)
+## A level's gift piece (Pearl or Buoy, `special` is its code) just became the
+## Next piece (m3-design.md 8.1): the HUD draws the ring and sparkle.
+signal gift_in_next(special: int)
 ## The Ocean Current (m3-design.md section 4; SOU-163), for the arrow, the
 ## stream and the cues (M3-12, M3-14): the arrow appears (`direction` +1
 ## right, -1 left; `strength` 1 to 3; the gust starts in `seconds` of level
@@ -463,7 +469,7 @@ func prepare_level(id: String) -> bool:
 	_emit_level_drops()
 	_level_goal_sent = -1
 	_emit_level_goal()
-	level_assist_changed.emit(runner.assist_available())
+	_set_assist_available(runner.assist_available())
 	return true
 
 
@@ -981,6 +987,8 @@ func _spawn_held() -> void:
 	# The HUD previews the piece after the waiting one (section 4). In a level
 	# whose budget ends with this piece Next is an empty porthole (m3 2.3).
 	GameEvents.next_changed.emit(SpecialPieces.NONE if _level_last_piece(piece) else queue.next())
+	if not _level_last_piece(piece):
+		_announce_gift_in_next()
 	var past_opening: bool = _spawned > balance.get_int_array("opening_sequence").size()
 	_start_drop_timer(piece.size, past_opening)
 	if _drop_queued:
@@ -1652,12 +1660,18 @@ func _end_sweep() -> void:
 ## Turning it off cancels an arm for `reason` (nothing is spent).
 func _sync_power_ups(reason: PowerUps.CancelReason = PowerUps.CancelReason.BLOCKED) -> void:
 	power_ups.set_enabled(state == State.PLAYING and not get_tree().paused, reason)
+	if not power_ups.is_enabled():
+		_set_assist_armed(false)
 
 
 ## In play: the arm timeout runs in play time, and the valid targets are
 ## reported for their pulse while Pop or Shrink is armed.
 func _update_power_ups(delta: float) -> void:
 	power_ups.step(delta)
+	if _assist_armed:
+		_assist_armed_time += delta
+		if not assist_pop_available() or _assist_armed_time >= balance.get_float("powerup_arm_timeout_s"):
+			_set_assist_armed(false)
 	if power_ups.is_targeting():
 		power_ups.set_valid_targets(power_up_targets(power_ups.armed_kind))
 
@@ -1733,6 +1747,7 @@ func _shrink_piece_by_power_up(piece: Piece) -> void:
 ## Arming is not a drop: a tap kept during the cooldown is discarded (3.3
 ## item 8). Cue `ui_tap`.
 func _on_power_up_armed(_kind: String) -> void:
+	_set_assist_armed(false)
 	_drop_queued = false
 	sound.play(SoundStub.CUE_UI_TAP)
 
@@ -1969,7 +1984,7 @@ func _start_level_clear() -> void:
 	GameEvents.warning_changed.emit(false)
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
-	level_assist_changed.emit(false)
+	_set_assist_available(false)
 	_level_result = _make_level_result(true, "")
 	_log_game(PlaytestLog.END_CLEAR)
 	_level_clear_cue_pending = true
@@ -2128,8 +2143,89 @@ func use_assist_pop(piece: Piece) -> bool:
 	if not level_runner.use_assist_pop():
 		return false
 	_pop_piece_by_power_up(piece)
-	level_assist_changed.emit(false)
+	_set_assist_available(false)
 	return true
+
+
+# --- Gift ring and assist slot (m3-design.md 2.5, 8.1) ------------------------
+
+## `ui_tap` pitch of a gift piece arriving in Next (8.1).
+const GIFT_CUE_PITCH: float = 1.4
+
+## The assist Pop is armed (waiting for a tap on a piece), and for how long.
+var _assist_armed: bool = false
+var _assist_armed_time: float = 0.0
+
+
+## After a piece is taken, Next shows piece number `_spawned + 1`. When the
+## level lists a gift at that number the gift just became Next: the ring cue
+## plays and `gift_in_next` fires. No haptic. A returned piece in front means
+## Next is not that gift yet.
+func _announce_gift_in_next() -> void:
+	if not in_level_mode() or queue.has_returned():
+		return
+	var code: int = queue.next()
+	if not SpecialPieces.is_special(code):
+		return
+	if int(LevelBook.queue_gifts(level_runner.row).get(_spawned + 1, SpecialPieces.NONE)) != code:
+		return
+	sound.play(SoundStub.CUE_UI_TAP, GIFT_CUE_PITCH)
+	gift_in_next.emit(code)
+
+
+## True while the assist Pop is armed.
+func assist_armed() -> bool:
+	return _assist_armed
+
+
+## A tap on the assist slot in the fan: arms the free Pop (an arm of another
+## slot moves here), or disarms it. Nothing is owned, bought or spent.
+func tap_assist_slot() -> void:
+	if not assist_pop_available():
+		return
+	if _assist_armed:
+		_set_assist_armed(false)
+		sound.play(SoundStub.CUE_UI_TAP)
+		return
+	power_ups.cancel(PowerUps.CancelReason.MOVED)
+	_drop_queued = false
+	_set_assist_armed(true)
+	sound.play(SoundStub.CUE_UI_TAP)
+
+
+func _set_assist_armed(on: bool) -> void:
+	_assist_armed_time = 0.0
+	if on == _assist_armed:
+		return
+	_assist_armed = on
+	assist_armed_changed.emit(on)
+
+
+## Announces whether the free Pop is there; gone means no arm either.
+func _set_assist_available(available: bool) -> void:
+	if not available:
+		_set_assist_armed(false)
+	level_assist_changed.emit(available)
+
+
+## A counted tap in the play area while the assist Pop is armed (like
+## `_power_up_tap` for a Pop): a valid piece under the finger, else the nearest
+## within the slop, is popped; another piece shakes and the arm stays; empty
+## water disarms. Nothing drops in any case.
+func _assist_tap(point: Vector2) -> void:
+	var targets: Array[Piece] = power_up_targets(PowerUps.POP)
+	var picked: Piece = PowerUps.pick_target(targets, point, 0.0)
+	if picked == null:
+		var under: Piece = PowerUps.pick_target(_all_pieces(), point, 0.0)
+		if under != null:
+			power_ups.reject_target(under)
+			return
+		picked = PowerUps.pick_target(targets, point, layout.px(balance.get_float("powerup_target_slop_units")))
+	if picked == null:
+		_set_assist_armed(false)
+		sound.play(SoundStub.CUE_UI_TAP)
+		return
+	use_assist_pop(picked)
 
 
 # --- Game over ---------------------------------------------------------------
@@ -2165,7 +2261,7 @@ func _start_game_over(fade: bool = false) -> void:
 			piece.visual.play_shrink(sink)
 			_effects.sink_bubble(piece.position, piece.radius_px)
 	if in_level_mode():
-		level_assist_changed.emit(false)
+		_set_assist_available(false)
 		# The fail is saved now (9.2) and logged once, here (11.1).
 		var reason: String = FAIL_OUT_OF_DROPS if fade else FAIL_PILE
 		_level_result = _make_level_result(false, reason)
@@ -2416,6 +2512,10 @@ func pointer_pressed(screen_position: Vector2, pointer_id: int = 0) -> void:
 	if not first:
 		return
 	if state != State.PLAYING:
+		return
+	if _assist_armed:
+		if in_play_area(screen_position):
+			_assist_tap(_to_world(screen_position))
 		return
 	if power_ups.is_armed():
 		if in_play_area(screen_position):
