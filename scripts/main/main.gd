@@ -65,6 +65,7 @@ func _ready() -> void:
 	# Launch: the menu, no cross-fade, the entry from the first frame.
 	_transitioning = true
 	_ui.show_menu(_game.best_score(), false)
+	refresh_daily_dot()
 
 
 ## The real UI replaces the placeholder HUD, so the placeholder is hidden here,
@@ -117,6 +118,7 @@ func _on_play_pressed() -> void:
 	if _transitioning or not _game.on_menu():
 		return
 	_transitioning = true
+	Daily.end()
 	_ui.set_level_mode(false)
 	_game.prepare_game()
 	_ui.hide_menu_for_play()
@@ -137,6 +139,7 @@ func _on_home_pressed() -> void:
 	_transitioning = true
 	_game.abandon_game()
 	_ui.show_menu(_game.best_score(), true)
+	refresh_daily_dot()
 
 
 func _on_menu_entered() -> void:
@@ -154,6 +157,9 @@ func _wire_levels() -> void:
 	_ui.level_start_pressed.connect(func(level_id: String) -> void: start_level(level_id))
 	_ui.levels_pressed.connect(func() -> void: leave_level())
 	_ui.settings_screen.levels_changed.connect(_refresh_star_total)
+	_ui.settings_screen.levels_changed.connect(refresh_daily_dot)
+	_ui.settings_screen.progress_changed.connect(refresh_daily_dot)
+	_ui.level_map_screen.daily_play_pressed.connect(func(_level_id: String) -> void: start_daily())
 	_wire_level_overlays()
 
 
@@ -181,6 +187,12 @@ func _wire_level_overlays() -> void:
 ## balance, the tier row when this clear completed a tier, the book row.
 func _on_level_won(_level_id: String, _stars: int, _new_stars: int, _coins: int) -> void:
 	var result: Dictionary = _game.level_result()
+	if _game.level_runner != null and _game.level_runner.is_daily():
+		# The daily win (12.1): the daily reward row instead of stars and level coins.
+		_tier_cue_pending = false
+		_ui.level_win_screen.show_daily_win(str(result.get("level_id", "")), int(result.get("coins", 0)), _ui.economy().coins())
+		_ui.level_win_screen.show_book_unlocks(_sizes(result.get("book_unlocks", [])), int(result.get("book_coins", 0)))
+		return
 	var tier_done: bool = bool(result.get("tier_completed", false))
 	var tier_coins: int = int(result.get("coins_tier", 0)) if tier_done else 0
 	_tier_cue_pending = tier_coins > 0
@@ -232,6 +244,33 @@ static func _sizes(list: Variant) -> Array[int]:
 func start_level(level_id: String) -> bool:
 	if _transitioning or not _game.on_menu():
 		return false
+	# A level from its start card is never the daily, even the day's level.
+	Daily.end()
+	return _start_level_attempt(level_id)
+
+
+## The daily challenge (m3-design.md 12.1) from the Today card's Play: today's
+## level with the date seed, in a daily session (`Daily`) that Try again and
+## Restart keep and leaving the level ends. False when nothing started (a
+## transition runs, a game exists, or the daily is not open).
+func start_daily() -> bool:
+	if _transitioning or not _game.on_menu():
+		return false
+	var bank: Economy = _game.economy()
+	if bank == null:
+		return false
+	var date: String = Daily.today()
+	var level_id: String = Daily.level_for(_game.levels(), bank.store, date)
+	if level_id.is_empty():
+		return false
+	Daily.begin(level_id, date)
+	if not _start_level_attempt(level_id):
+		Daily.end()
+		return false
+	return true
+
+
+func _start_level_attempt(level_id: String) -> bool:
 	var bank: Economy = _game.economy()
 	if bank == null or not LevelRunner.is_level_open(_game.levels(), bank.store, level_id):
 		return false
@@ -274,7 +313,7 @@ func leave_level() -> bool:
 func next_level() -> bool:
 	var result: Dictionary = _game.level_result() if _game.level_over() else {}
 	var next_id: String = str(result.get("next_level_id", ""))
-	if not bool(result.get("won", false)) or next_id.is_empty():
+	if not bool(result.get("won", false)) or next_id.is_empty() or Daily.is_active():
 		return false
 	if not leave_level():
 		return false
@@ -304,8 +343,20 @@ func shop_from_fail() -> bool:
 func _leave_level_to_menu() -> bool:
 	if _transitioning or not _game.in_level_mode() or _game.on_menu():
 		return false
+	# The daily session ends after the abandon, so a running attempt's quit
+	# line is still logged as `daily`.
 	_on_home_pressed()
+	Daily.end()
 	return true
+
+
+## The gold dot on the menu Levels button (7.1, 12.1): lit while the daily is
+## open and today's is not cleared.
+func refresh_daily_dot() -> void:
+	var bank: Economy = _game.economy()
+	if bank == null:
+		return
+	_ui.menu_screen.set_daily_dot(Daily.dot_visible(_game.levels(), bank.store, Daily.today()))
 
 
 ## The menu's Levels button follows the saved stars after a developer button.
