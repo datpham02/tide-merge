@@ -58,6 +58,20 @@ const SHARK_CUES: Array[String] = [CUE_SHARK_WARN, CUE_SHARK_GULP]
 ## `whale_chord` sounds.
 const CUE_LEVEL_CLEAR: String = "level_clear"
 const LEVEL_CUES: Array[String] = [CUE_LEVEL_CLEAR]
+## M4 cues (docs/audio/m4-audio-spec.md 3, 6): `decor_place` (2 voices, a UI cue
+## of the aquarium, taken first, not cut by going to the menu) and `revive`
+## (1 voice, an ordinary game effect). Kept in their own list like the M3 cues.
+## With a file missing, the fallback of spec 3.3 plays: `decor_place` as
+## `drop_swap` at 1.1, `revive` as `wave_sweep` at 0.9, the call site's pitch
+## multiplied in, with the voices and rules of the cue it stands for.
+const CUE_DECOR_PLACE: String = "decor_place"
+const CUE_REVIVE: String = "revive"
+const M4_CUES: Array[String] = [CUE_DECOR_PLACE, CUE_REVIVE]
+const M4_UI_CUES: Array[String] = [CUE_DECOR_PLACE]
+const FALLBACKS: Dictionary = {
+	CUE_DECOR_PLACE: [CUE_DROP_SWAP, 1.1],
+	CUE_REVIVE: [CUE_WAVE_SWEEP, 0.9],
+}
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const MUSIC_PATH: String = "res://assets/audio/music/main_theme.ogg"
@@ -83,11 +97,13 @@ const VOICE_LIMITS: Dictionary = {
 	CUE_SHARK_WARN: 1,
 	CUE_SHARK_GULP: 1,
 	CUE_LEVEL_CLEAR: 1,
+	CUE_DECOR_PLACE: 2,
+	CUE_REVIVE: 1,
 }
 ## At most this many effect players exist, so at most this many play at once.
 const TOTAL_VOICES: int = 12
 ## Taken first when every player is busy (spec section 6, "Total").
-const TAKEN_FIRST: Array[String] = [CUE_DROP, CUE_MERGE, CUE_UI_TAP, CUE_TIMER_TICK, CUE_COIN]
+const TAKEN_FIRST: Array[String] = [CUE_DROP, CUE_MERGE, CUE_UI_TAP, CUE_TIMER_TICK, CUE_COIN, CUE_DECOR_PLACE]
 ## Never stopped to make room for another cue.
 const NEVER_TAKEN: Array[String] = [CUE_WHALE, CUE_GAME_OVER]
 ## The cues the music ducks under.
@@ -139,6 +155,10 @@ var _merge_frame: String = ""
 var _merge_sizes: Array[int] = []
 ## A `book_unlock` asked while `whale_chord` sounds, held until it stops.
 var _book_unlock_waiting: bool = false
+## A rewarded ad is on screen: both buses are held muted (m4 audio spec 6.1).
+var _ad_mute: bool = false
+## M4 cues playing their fallback file (spec 3.3): cue -> pitch factor.
+var _fallback_pitch: Dictionary = {}
 
 
 ## Optional: tests bind a store and their own streams before adding the node.
@@ -155,6 +175,16 @@ func _ready() -> void:
 	for cue: String in CUES + CURRENT_CUES + SHARK_CUES + LEVEL_CUES:
 		if not _streams.has(cue):
 			_streams[cue] = _load_stream(SFX_DIR + cue + ".ogg")
+	for cue: String in M4_CUES:
+		if _streams.has(cue):
+			continue
+		var path: String = SFX_DIR + cue + ".ogg"
+		if ResourceLoader.exists(path):
+			_streams[cue] = load(path) as AudioStream
+		else:
+			var fallback: Array = FALLBACKS[cue]
+			_streams[cue] = _streams.get(str(fallback[0]))
+			_fallback_pitch[cue] = float(fallback[1])
 	if not _streams.has("music"):
 		_streams["music"] = _load_stream(MUSIC_PATH)
 	for index: int in TOTAL_VOICES:
@@ -232,7 +262,7 @@ func play_cue(cue: String, pitch: float = 1.0, size: int = 0) -> bool:
 	var voice: Voice = _free_voice()
 	if voice == null:
 		return false
-	_start(voice, cue, stream, pitch, size)
+	_start(voice, cue, stream, pitch * float(_fallback_pitch.get(cue, 1.0)), size)
 	if cue == CUE_MERGE:
 		_merge_sizes.append(size)
 	return true
@@ -248,7 +278,7 @@ func play_ui_tap() -> void:
 func stop_game_effects() -> void:
 	_book_unlock_waiting = false
 	for voice: Voice in _voices:
-		if voice.active and not UI_CUES.has(voice.cue):
+		if voice.active and not UI_CUES.has(voice.cue) and not M4_UI_CUES.has(voice.cue):
 			_fade_out(voice, MENU_FADE_S)
 
 
@@ -388,7 +418,7 @@ static func _oldest(voices: Array[Voice]) -> Voice:
 # --- Music -------------------------------------------------------------------
 
 func _apply_music() -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MUSIC), not _settings.music)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MUSIC), not _settings.music or _ad_mute)
 	if _settings.music:
 		if not _music.playing and _music.stream != null:
 			_music.play()
@@ -419,8 +449,27 @@ func _update_duck() -> void:
 
 # --- Settings ----------------------------------------------------------------
 
+## The rewarded-ad hold (m4-design.md 6.8, m4 audio spec 6.1): from the Watch
+## tap until the ad closes or fails, `Music` and `SFX` are muted on top of the
+## two switches; a cue still sounding keeps playing unheard and the music runs
+## on (no restart). Released, each bus is audible if and only if its switch is on.
+func set_ad_mute(on: bool) -> void:
+	_ad_mute = on
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), not _settings.sound or _ad_mute)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MUSIC), not _settings.music or _ad_mute)
+
+
+func ad_muted() -> bool:
+	return _ad_mute
+
+
+## True when `cue` plays its fallback file (spec 3.3, AC-23).
+func uses_fallback(cue: String) -> bool:
+	return _fallback_pitch.has(cue)
+
+
 func _apply_sound() -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), not _settings.sound)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_SFX), not _settings.sound or _ad_mute)
 	if not _settings.sound:
 		_book_unlock_waiting = false
 		for voice: Voice in _voices:
