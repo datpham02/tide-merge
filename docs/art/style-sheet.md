@@ -867,7 +867,7 @@ Measured widths (canvas units → % of the tank; design 2.4 in brackets): pebble
 | Deep Blue | `#3FB0E4` → `#1E78C8` → `#0E4FA6` (stops at `DEEP_OCEAN`) | two rays white 9 %, marine-snow specks white 30 %, a light haze band `#7CC8F0` 35 % behind the floor items (round 1; was a dark ridge `#0A2E70` 30 %) | cool `#D8C9A0`, ripples `#A9A07E` |
 | Kelp Forest | `#B4EBC9` → `#6CC6A4` → `#2C8E86` | far kelp `#1F7F86` 18 %, two near stems at the walls 30 %; the middle (x 300–650) kept clear | `SAND`, ripples `SAND_DARK` |
 
-Known risk: on Deep Blue the darkest water is 1.7 : 1 against the navy outline, so items there read by their light fills and the residents by their white bubble rims. Round 1: a composite check showed the floor outlines vanishing in the old dark ridge, so the band behind the floor items is now a light haze (about `#3479C0`, 3.0 : 1, computed); the outline is never thinned. `mock_tank_deep_blue_1080.png` checks it (UNVERIFIED until the Board re-renders).
+Known risk: on Deep Blue the darkest water is 1.7 : 1 against the navy outline, so items there read by their light fills and the residents by their white bubble rims. Round 1: a composite check showed the floor outlines vanishing in the old dark ridge, so the band behind the floor items is now a light haze (about `#3479C0`, 3.0 : 1, computed); the outline is never thinned. `mock_tank_deep_blue_1080.png` checks it: in the round 1 render every floor item and the trophy keep their outline against the band.
 
 ### 22.4 Trophies
 
