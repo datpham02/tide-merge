@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium tab icon: Backdrops (SOU-175, m4-design 4.1, 13.1 item 5). 128 x 128, one colour
+     #2B2D42 (style sheet 11, 20.1, 22.5). A framed picture of water:
+       frame   rounded rect x 18..110, y 28..100, rx 14, stroke 10 (inner edge x 23..105, y 33..95)
+       sun     circle (86, 50) r 8, filled (9 clear of the frame)
+       water   M 30 80 Q 47 68 64 80 T 98 80 V 88 H 30 Z, filled, stroke 4 round join (5 clear of the frame)
+     Painted x 13..115, y 23..105.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="18" y="28" width="92" height="72" rx="14" fill="none" stroke="#2B2D42" stroke-width="10"/>
+  <circle cx="86" cy="50" r="8" fill="#2B2D42"/>
+  <path d="M 30 80 Q 47 68 64 80 T 98 80 V 88 H 30 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+</svg>

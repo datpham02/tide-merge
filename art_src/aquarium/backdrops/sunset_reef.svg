@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - backdrop B1: Sunset Reef (SOU-175, m4-design 2.4, 13.1 item 2). 952 x 1130, the shared
+     backdrop rule (style sheet 22.3; see `blue_lagoon.svg`): rounded clip rx 48, sand from y 983, quiet, no
+     outline.
+       water   warm evening water: #FFD9B0 (top) -> #F6A99A (45 %) -> #9F7FC4 (bottom). The warmest value is at
+               the top, away from the sand, so floor items keep their contrast
+       light   one broad low sun glow, radial white 22 % -> 0 at (720, 120) r 360; two soft rays white 10 %
+       far     two coral silhouettes (round fans and branches) #7E5BB0 at 28 %, a low ridge #7E5BB0 at 25 %
+       bubbles four small bubbles, white 22 %
+       sand    #F6DDA8 (SAND warmed) with a #E2B47A 45 % ripple band and three ripple lines (50 %, width 5)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
+  <defs>
+    <clipPath id="sr_tank"><rect x="0" y="0" width="952" height="1130" rx="48"/></clipPath>
+    <linearGradient id="sr_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD9B0"/>
+      <stop offset="0.45" stop-color="#F6A99A"/>
+      <stop offset="1" stop-color="#9F7FC4"/>
+    </linearGradient>
+    <radialGradient id="sr_sun" cx="720" cy="120" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sr_ray" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#sr_tank)">
+    <rect width="952" height="1130" fill="url(#sr_water)"/>
+    <rect width="952" height="1130" fill="url(#sr_sun)"/>
+    <path d="M 600 0 H 720 L 520 860 H 430 Z" fill="url(#sr_ray)"/>
+    <path d="M 780 0 H 860 L 760 780 H 700 Z" fill="url(#sr_ray)"/>
+    <path d="M 0 950 C 100 920, 200 930, 300 946 C 420 966, 520 920, 640 930 C 760 940, 860 920, 952 940 V 1000 H 0 Z" fill="#7E5BB0" fill-opacity="0.25"/>
+    <g fill="#7E5BB0" fill-opacity="0.28">
+      <path d="M 120 990 C 70 970, 50 900, 80 860 C 100 836, 120 850, 130 830 C 140 850, 160 836, 180 860 C 210 900, 190 970, 140 990 Z"/>
+      <path d="M 820 990 V 920 C 820 900, 800 896, 790 880 C 784 868, 800 860, 806 872 C 812 884, 822 884, 826 870 V 840 C 826 826, 846 826, 846 840 V 880 C 850 892, 860 890, 864 878 C 870 864, 886 870, 880 884 C 872 902, 852 904, 852 924 V 990 Z"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.22">
+      <circle cx="80" cy="380" r="9"/>
+      <circle cx="98" cy="334" r="5"/>
+      <circle cx="880" cy="520" r="8"/>
+      <circle cx="420" cy="620" r="6"/>
+    </g>
+    <path d="M 0 982 C 80 972, 140 968, 220 978 C 300 988, 360 974, 440 970 C 520 966, 600 988, 680 986 C 760 984, 820 970, 900 974 C 920 975, 940 978, 952 980 V 1130 H 0 Z" fill="#F6DDA8"/>
+    <path d="M 0 1064 C 140 1050, 260 1058, 380 1066 C 500 1074, 620 1052, 740 1058 C 840 1062, 910 1070, 952 1064 V 1130 H 0 Z" fill="#E2B47A" fill-opacity="0.45"/>
+    <g fill="none" stroke="#E2B47A" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round">
+      <path d="M 120 1022 Q 160 1012 200 1022"/>
+      <path d="M 470 1032 Q 520 1020 570 1032"/>
+      <path d="M 740 1018 Q 780 1008 820 1018"/>
+    </g>
+  </g>
+</svg>

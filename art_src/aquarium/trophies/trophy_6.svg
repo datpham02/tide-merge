@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - trophy 6, The Deep: Deep lantern (SOU-175, m4-design 2.5, 13.1 item 3: the largest).
+     Kind floor. Decor canvas (style sheet 22.2): 512, base line y 488, pivot (256, 488).
+     The whole trophy (lantern and the shared plinth of `trophy_1.svg`) is drawn at scale 1.2 about the pivot
+     (transform matrix(1.2 0 0 1.2 -51.2 -97.6)); line weights scale with it (8 -> 9.6).
+       ring    circle (256, 220) r 15, navy 26 under GOLD 10
+       cap     M 222 264 L 232 240 H 280 L 290 264 Z, GOLD #FFC531, GOLD_DARK band, navy 8
+       glass   x 220..292, y 262..388 rx 14, OCEAN_CYAN #6FE3EF with a SKY_LIGHT #D6F4FF pane on the left,
+               two GOLD bars at x 232 and 280 (navy 14 under GOLD 6), an orb (256, 324) r 18 GOLD_LIGHT
+               #FFE27A with a white 90 % core (the light of the deep), navy 8
+       base    M 212 388 H 300 L 292 414 H 220 Z, GOLD with a GOLD_DARK foot x 232..280 to the plinth
+     Painted (scaled) x 166..346 (180 units = 14.3 %), y 133..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="t6_plinth"><path d="M 196 440 H 316 Q 322 440 324 446 L 331 478 Q 332 484 326 484 H 186 Q 180 484 181 478 L 188 446 Q 190 440 196 440 Z"/></clipPath>
+    <clipPath id="t6_glass"><rect x="220" y="262" width="72" height="126" rx="14"/></clipPath>
+    <clipPath id="t6_cap"><path d="M 222 264 L 232 240 H 280 L 290 264 Z"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1.2 0 0 1.2 -51.2 -97.6)">
+    <circle cx="256" cy="220" r="15" fill="none" stroke="#2B2D42" stroke-width="26"/>
+    <circle cx="256" cy="220" r="15" fill="none" stroke="#FFC531" stroke-width="10"/>
+    <rect x="232" y="412" width="48" height="30" rx="4" fill="#D98A0C" stroke="#2B2D42" stroke-width="8"/>
+    <rect x="220" y="262" width="72" height="126" rx="14" fill="#6FE3EF"/>
+    <g clip-path="url(#t6_glass)">
+      <rect x="220" y="262" width="12" height="126" fill="#D6F4FF"/>
+      <circle cx="256" cy="324" r="30" fill="#FFE27A" fill-opacity="0.45"/>
+      <circle cx="256" cy="324" r="18" fill="#FFE27A"/>
+      <circle cx="256" cy="324" r="8" fill="#FFFFFF" fill-opacity="0.9"/>
+    </g>
+    <g fill="none">
+      <path d="M 232 268 V 382 M 280 268 V 382" stroke="#2B2D42" stroke-width="14"/>
+      <path d="M 232 268 V 382 M 280 268 V 382" stroke="#FFC531" stroke-width="6"/>
+    </g>
+    <rect x="220" y="262" width="72" height="126" rx="14" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <path d="M 222 264 L 232 240 H 280 L 290 264 Z" fill="#FFC531"/>
+    <rect x="216" y="254" width="80" height="12" fill="#D98A0C" clip-path="url(#t6_cap)"/>
+    <path d="M 222 264 L 232 240 H 280 L 290 264 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <path d="M 212 388 H 300 L 292 414 H 220 Z" fill="#FFC531" stroke="#2B2D42" stroke-width="8"/>
+    <path d="M 228 396 H 248" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5"/>
+    <g id="plinth">
+      <path d="M 196 440 H 316 Q 322 440 324 446 L 331 478 Q 332 484 326 484 H 186 Q 180 484 181 478 L 188 446 Q 190 440 196 440 Z" fill="#FFC531"/>
+      <g clip-path="url(#t6_plinth)">
+        <rect x="170" y="440" width="172" height="7" fill="#FFE27A"/>
+        <rect x="170" y="468" width="172" height="20" fill="#D98A0C"/>
+      </g>
+      <ellipse cx="256" cy="456" rx="22" ry="6" fill="#FFF3D6" stroke="#2B2D42" stroke-width="4"/>
+      <path d="M 196 440 H 316 Q 322 440 324 446 L 331 478 Q 332 484 326 484 H 186 Q 180 484 181 478 L 188 446 Q 190 440 196 440 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 5: Spiral shell (SOU-175, m4-design 2.4 #5). Kind floor, width 9 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     A round snail shell lying on the sand, opening to the lower left:
+       lip     ellipse (216, 466) 22 x 16, cream #FFF3D6 with a pink inside #FF8A73 (drawn behind)
+       whorl   circle (262, 438) r 46, peach #FFBFB2, lower shade #FF8A73 (base shifted up 8, clipped)
+       spiral  one soft shade band (style sheet 4: grooves are shade bands, not black lines), #E8705C
+               width 8, round caps, from the centre outward; 8 units clear of the outline at the end
+       shine   white 60 % arc at the upper left
+     Painted x 190..312 (122 units = 9.7 %), y 388..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="ss_clip"><circle cx="262" cy="438" r="46"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="216" cy="466" rx="22" ry="16" fill="#FFF3D6" stroke="#2B2D42" stroke-width="8"/>
+    <ellipse cx="212" cy="468" rx="11" ry="8" fill="#FF8A73"/>
+    <circle cx="262" cy="438" r="46" fill="#FF8A73"/>
+    <circle cx="260" cy="430" r="46" fill="#FFBFB2" clip-path="url(#ss_clip)"/>
+    <path d="M 266 436 A 7 7 0 1 1 256 442 A 16 16 0 1 1 284 426 A 27 27 0 1 1 236 452" fill="none" stroke="#E8705C" stroke-width="8"/>
+    <path d="M 234 418 A 36 36 0 0 1 252 404" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="6"/>
+    <circle cx="262" cy="438" r="46" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

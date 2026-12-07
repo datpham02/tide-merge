@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - L1 candidate B for the leaderboard icon (SOU-175), REJECTED. A plain cup on a foot, one
+     colour #2B2D42, 128. Why rejected: it is the shape of the M1 `assets/ui/art/trophy.svg` and of the
+     aquarium trophies, so "my trophies" and "the ranking" would share one sign; the podium of candidate A
+     (`leaderboard_cup.svg`, chosen) says "ranking" without any platform mark.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round">
+    <path d="M 38 30 C 18 30, 18 62, 42 64"/>
+    <path d="M 90 30 C 110 30, 110 62, 86 64"/>
+  </g>
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 38 22 H 90 V 50 C 90 74, 76 82, 64 82 C 52 82, 38 74, 38 50 Z"/>
+    <rect x="58" y="82" width="12" height="16"/>
+    <rect x="40" y="98" width="48" height="10" rx="4"/>
+  </g>
+</svg>

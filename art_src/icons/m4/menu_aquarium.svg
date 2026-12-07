@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - menu icon: Aquarium (SOU-175, m4-design 3.2, 13.1 item 6). 128 x 128, one colour #2B2D42
+     (style sheet 11, 20.1, 22.5); the third button of the menu row, beside `menu_shop`, `menu_book` and
+     `settings`. A small tank with a fish:
+       tank    rounded rect x 16..112, y 30..106, rx 16, stroke 10 (inner edge x 21..107, y 35..101)
+       water   M 26 54 Q 39 46 52 54 T 78 54 T 102 54 V 88 Q 102 96 94 96 H 34 Q 26 96 26 88 Z, filled (5 clear
+               of the tank's inner edge; the wave crest leaves an air gap under the lid)
+       fish    cut out of the water by a mask: body ellipse (58, 74) 15 x 10, tail M 70 74 L 84 64 L 84 84 Z
+               (stroke 4 round join), facing left; its eye a navy dot r 3 at (52, 72) kept inside the cut-out
+       bubble  one ring r 5 at (40, 60) cut out (stroke 3), above the fish
+     Painted x 11..117, y 25..111.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="menu_aquarium_fish" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <ellipse cx="58" cy="74" rx="15" ry="10" fill="#000000"/>
+      <path d="M 70 74 L 84 64 L 84 84 Z" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="52" cy="72" r="3" fill="#FFFFFF"/>
+      <circle cx="40" cy="60" r="4" fill="none" stroke="#000000" stroke-width="3"/>
+    </mask>
+  </defs>
+  <rect x="16" y="30" width="96" height="76" rx="16" fill="none" stroke="#2B2D42" stroke-width="10"/>
+  <path mask="url(#menu_aquarium_fish)" d="M 26 54 Q 39 46 52 54 T 78 54 T 102 54 V 88 Q 102 96 94 96 H 34 Q 26 96 26 88 Z" fill="#2B2D42"/>
+</svg>

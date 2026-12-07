@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 1: Pebbles (SOU-175, m4-design 2.4 #1, 13.1 item 1). Kind floor, width 8 %.
+     Decor canvas (style sheet 22.2): 512 x 512, one scale for every decor item (480 units = 38 % of the tank
+     width), floor base line y 488 (lowest painted edge), pivot (256, 488). Outline navy 8, round joins.
+     Three stones, each two tones (base, then the base shifted up 7 over the shade = a shade crescent below):
+       back   ellipse (274, 452) 28 x 20, sand #F1DDB0 / #D9B26A
+       big    ellipse (238, 462) 34 x 22, grey #B9BDC9 / #9AA0B4, white 60 % highlight at the upper left
+       front  ellipse (283, 472) 20 x 12, slate #8E9AAF / #717B8C
+     Painted x 200..307 (107 units; the tank is 1263 units wide, so 8.5 %), y 428..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="pb_a"><ellipse cx="274" cy="452" rx="28" ry="20"/></clipPath>
+    <clipPath id="pb_b"><ellipse cx="238" cy="462" rx="34" ry="22"/></clipPath>
+    <clipPath id="pb_c"><ellipse cx="283" cy="472" rx="20" ry="12"/></clipPath>
+  </defs>
+  <g id="body">
+    <ellipse cx="274" cy="452" rx="28" ry="20" fill="#D9B26A"/>
+    <ellipse cx="272" cy="445" rx="28" ry="20" fill="#F1DDB0" clip-path="url(#pb_a)"/>
+    <ellipse cx="274" cy="452" rx="28" ry="20" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <ellipse cx="238" cy="462" rx="34" ry="22" fill="#9AA0B4"/>
+    <ellipse cx="236" cy="455" rx="34" ry="22" fill="#B9BDC9" clip-path="url(#pb_b)"/>
+    <ellipse cx="224" cy="452" rx="10" ry="5" fill="#FFFFFF" fill-opacity="0.6" transform="rotate(-15 224 452)"/>
+    <ellipse cx="238" cy="462" rx="34" ry="22" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <ellipse cx="283" cy="472" rx="20" ry="12" fill="#717B8C"/>
+    <ellipse cx="282" cy="467" rx="20" ry="12" fill="#8E9AAF" clip-path="url(#pb_c)"/>
+    <ellipse cx="283" cy="472" rx="20" ry="12" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

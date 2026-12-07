@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - leaderboard icon (SOU-175, m4-design 5.4, 13.1 item 10). 128 x 128, one colour #2B2D42
+     (style sheet 11, 20.1, 22.5). Our own cup on a small three-step podium. No Google or Play Games logo,
+     mark, controller or colour (13.1: the platform's window carries its own branding).
+       cup     bowl M 46 26 H 82 V 38 C 82 52, 74 60, 64 60 C 54 60, 46 52, 46 38 Z, filled, stroke 6 round join;
+               handles M 46 32 C 34 32, 34 48, 48 50 and its mirror, stroke 8; stem x 60..68, y 58..66;
+               foot x 52..76, y 64..68 rx 2
+       podium  three blocks, 5 apart: left x 18..46 from y 84, centre x 51..77 from y 73 (5 under the foot),
+               right x 82..110 from y 92; all down to y 108, rx 4, filled
+     Painted x 18..110, y 23..108. Not the Trophies tab (a star on a plinth) and not the M1 `trophy.svg`
+     (a gold cup with no podium): the podium says "ranking".
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round">
+    <path d="M 46 32 C 34 32, 34 48, 48 50"/>
+    <path d="M 82 32 C 94 32, 94 48, 80 50"/>
+  </g>
+  <g fill="#2B2D42">
+    <path d="M 46 26 H 82 V 38 C 82 52, 74 60, 64 60 C 54 60, 46 52, 46 38 Z" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="60" y="58" width="8" height="8"/>
+    <rect x="52" y="64" width="24" height="4" rx="2"/>
+    <rect x="18" y="84" width="28" height="24" rx="4"/>
+    <rect x="51" y="73" width="26" height="35" rx="4"/>
+    <rect x="82" y="92" width="28" height="16" rx="4"/>
+  </g>
+</svg>

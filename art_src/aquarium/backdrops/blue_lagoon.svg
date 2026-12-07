@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - backdrop B0: Blue Lagoon, the free default (SOU-175, m4-design 2.2, 2.4, 13.1 item 2).
+     Shared backdrop rule (style sheet 22.3): 952 x 1130 at 1:1 (the tank x 64..1016 at 1080 x 1920), clipped
+     to the tank's rounded rect (rx 48) so the frame's corners close over it; the sand band is painted in the
+     bottom 13 % (from y 983; crest humps reach up to y 970). QUIET: no navy outline anywhere, value steps
+     small, nothing with the contrast of an item or a resident; distant shapes are flat tints at 20..40 %.
+       water   vertical gradient #A6EDE6 (top) -> #7EE0DB (40 %) -> #4DB7BC (bottom): the pool water family
+               (style sheet 7), lighter at the top
+       light   three soft rays from the surface, white 0 % -> 12 % -> 0 %
+       surface two wavy shimmer lines, white 25 %, width 6
+       far     a low reef ridge #2E9FA8 at 30 % (y 880..990) and two seagrass clumps #2E9FA8 at 25 %
+       bubbles five small bubbles, white 20 %
+       sand    SAND #F3D690 with a soft wavy crest, a SAND_DARK #D9B26A 45 % ripple band and three ripple
+               lines (SAND_DARK 50 %, width 5); no outline
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
+  <defs>
+    <clipPath id="bl_tank"><rect x="0" y="0" width="952" height="1130" rx="48"/></clipPath>
+    <linearGradient id="bl_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A6EDE6"/>
+      <stop offset="0.4" stop-color="#7EE0DB"/>
+      <stop offset="1" stop-color="#4DB7BC"/>
+    </linearGradient>
+    <linearGradient id="bl_ray" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#bl_tank)">
+    <rect width="952" height="1130" fill="url(#bl_water)"/>
+    <path d="M 120 0 H 260 L 420 900 H 300 Z" fill="url(#bl_ray)"/>
+    <path d="M 440 0 H 540 L 640 820 H 560 Z" fill="url(#bl_ray)"/>
+    <path d="M 700 0 H 800 L 860 760 H 800 Z" fill="url(#bl_ray)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round">
+      <path d="M 60 44 Q 110 30 160 44 T 260 44 T 360 44"/>
+      <path d="M 560 70 Q 610 56 660 70 T 760 70 T 860 70"/>
+    </g>
+    <path d="M 0 940 C 80 900, 160 880, 240 900 C 320 920, 380 870, 470 880 C 560 890, 620 930, 700 910 C 790 888, 870 900, 952 930 V 1000 H 0 Z" fill="#2E9FA8" fill-opacity="0.3"/>
+    <g fill="none" stroke="#2E9FA8" stroke-opacity="0.25" stroke-width="16" stroke-linecap="round">
+      <path d="M 150 990 C 146 950, 160 920, 150 880"/>
+      <path d="M 172 990 C 178 960, 196 940, 192 900"/>
+      <path d="M 790 990 C 786 950, 800 930, 796 890"/>
+      <path d="M 812 990 C 820 966, 834 950, 832 916"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.2">
+      <circle cx="90" cy="300" r="10"/>
+      <circle cx="110" cy="250" r="6"/>
+      <circle cx="870" cy="420" r="9"/>
+      <circle cx="850" cy="370" r="5"/>
+      <circle cx="480" cy="560" r="6"/>
+    </g>
+    <path d="M 0 985 C 60 970, 120 970, 180 980 C 260 994, 320 972, 400 974 C 480 976, 540 992, 620 986 C 700 980, 760 968, 840 974 C 890 978, 920 984, 952 980 V 1130 H 0 Z" fill="#F3D690"/>
+    <path d="M 0 1060 C 120 1046, 240 1052, 360 1062 C 480 1072, 600 1050, 720 1056 C 820 1060, 900 1068, 952 1062 V 1130 H 0 Z" fill="#D9B26A" fill-opacity="0.45"/>
+    <g fill="none" stroke="#D9B26A" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round">
+      <path d="M 90 1020 Q 130 1010 170 1020"/>
+      <path d="M 430 1030 Q 480 1018 530 1030"/>
+      <path d="M 760 1016 Q 800 1006 840 1016"/>
+    </g>
+  </g>
+</svg>

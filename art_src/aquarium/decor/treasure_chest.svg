@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 13: Treasure chest (SOU-175, m4-design 2.4 #13, 13.1: open, no pirate).
+     Kind floor, width 20 %. Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line
+     y 488, pivot (256, 488). No skull, no crossbones, no flag, no face.
+       lid        open, leaning back: inside face x 150..362, y 300..382 (rx 18), WOOD_DARK #8B531F inside,
+                  WOOD #B9753A rim band, GOLD #FFC531 corner straps, navy 8
+       treasure   a mound of coins above the rim: coins are ellipses 17 x 9, GOLD with GOLD_DARK #D98A0C
+                  edge band, navy 5; one pearl (#F4DDEC, navy 5) and one CORAL_PINK #FF7A8A gem
+       body       x 150..362, y 380..484 rx 14, WOOD #B9753A with plank bands WOOD_DARK and a lower shade,
+                  two GOLD straps x 172..196 and 316..340, a GOLD lock plate with a navy keyhole, navy 8
+       spill      two coins lying on the sand at the front left (x 118..160)
+     Painted x 114..366 (252 units = 20.0 %), y 296..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="tc_body"><rect x="150" y="380" width="212" height="104" rx="14"/></clipPath>
+    <clipPath id="tc_lid"><rect x="150" y="300" width="212" height="82" rx="18"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="150" y="300" width="212" height="82" rx="18" fill="#B9753A"/>
+    <g clip-path="url(#tc_lid)">
+      <rect x="166" y="316" width="180" height="70" rx="10" fill="#8B531F"/>
+      <rect x="166" y="296" width="24" height="90" fill="#FFC531"/>
+      <rect x="322" y="296" width="24" height="90" fill="#FFC531"/>
+    </g>
+    <rect x="166" y="316" width="180" height="70" rx="10" fill="none" stroke="#2B2D42" stroke-width="5"/>
+    <rect x="150" y="300" width="212" height="82" rx="18" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <g stroke="#2B2D42" stroke-width="5">
+      <path d="M 166 384 C 176 360, 200 350, 226 354 C 244 340, 270 340, 288 352 C 312 348, 336 360, 346 384 Z" fill="#D98A0C"/>
+      <ellipse cx="204" cy="360" rx="17" ry="9" fill="#FFC531"/>
+      <ellipse cx="236" cy="350" rx="17" ry="9" fill="#FFC531"/>
+      <ellipse cx="300" cy="356" rx="17" ry="9" fill="#FFC531"/>
+      <ellipse cx="320" cy="370" rx="17" ry="9" fill="#FFC531"/>
+      <circle cx="270" cy="344" r="12" fill="#F4DDEC"/>
+      <path d="M 186 376 L 196 364 L 210 364 L 216 376 L 201 388 Z" fill="#FF7A8A"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.8">
+      <circle cx="266" cy="340" r="3.5"/>
+      <circle cx="197" cy="370" r="2.5"/>
+    </g>
+    <rect x="150" y="380" width="212" height="104" rx="14" fill="#8B531F"/>
+    <g clip-path="url(#tc_body)">
+      <rect x="150" y="380" width="212" height="94" rx="14" fill="#B9753A"/>
+      <g fill="none" stroke="#8B531F" stroke-width="8">
+        <path d="M 150 414 H 362"/>
+        <path d="M 150 446 H 362"/>
+      </g>
+      <rect x="172" y="376" width="24" height="112" fill="#D98A0C"/>
+      <rect x="172" y="376" width="20" height="112" fill="#FFC531"/>
+      <rect x="316" y="376" width="24" height="112" fill="#D98A0C"/>
+      <rect x="316" y="376" width="20" height="112" fill="#FFC531"/>
+      <path d="M 156 392 H 166" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="5"/>
+    </g>
+    <g fill="none" stroke="#2B2D42" stroke-width="5">
+      <path d="M 172 380 V 484 M 196 380 V 484 M 316 380 V 484 M 340 380 V 484"/>
+    </g>
+    <rect x="236" y="400" width="40" height="44" rx="10" fill="#FFC531" stroke="#2B2D42" stroke-width="6"/>
+    <path d="M 256 414 V 428" stroke="#2B2D42" stroke-width="8"/>
+    <rect x="150" y="380" width="212" height="104" rx="14" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <g stroke="#2B2D42" stroke-width="5">
+      <ellipse cx="132" cy="478" rx="15" ry="6" fill="#FFC531"/>
+      <ellipse cx="146" cy="468" rx="12" ry="5" fill="#FFC531" transform="rotate(-20 146 468)"/>
+    </g>
+  </g>
+</svg>

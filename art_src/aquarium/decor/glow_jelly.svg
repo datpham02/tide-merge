@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 11: Glow jelly lamp (SOU-175, m4-design 2.4 #11, 13.1 item 1). Kind water
+     (placed at any x and y), width 14 %. Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the
+     tank; a water item's pivot is the canvas centre (256, 256).
+     The only decor with a face (13.1). A lamp, not a creature and not the Jellyfish special piece (style
+     sheet 19.6: pink, frilled, sleeping, four long curled tentacles): this one is OCEAN_CYAN, awake and
+     smiling, with a glowing bulb in its bell and four short strings that end in light beads.
+     Layers (exported apart, style sheet 22.6):
+       glow   radial gradient circle (256, 240) r 170, GOLD_LIGHT #FFE27A 55 % at the centre to 0 at the
+              edge, no outline. Drawn behind the lamp; the engine pulses its alpha (13.1)
+       lamp   strings  four curves from the hem to y 330..346, navy 16 under SKY_LIGHT #D6F4FF 6, each
+                       with a bead r 9, GOLD_LIGHT, navy 6
+              bell     dome x 176..336, top y 160, scalloped hem (5 lobes) at y 262..274, OCEAN_CYAN
+                       #6FE3EF, shade #59B6BF (base shifted up 10, clipped), navy 8
+              bulb     circle (256, 196) r 22, GOLD_LIGHT with a white 90 % core r 9, no outline (it is
+                       seen through the bell); 11 clear of the eyes
+              face     eyes: navy pupils r 9 at (230, 238) and (282, 238), white catch-lights r 3.5; smile
+                       q 12 10 24 0 (navy 5); blush #FF7E9D 50 %
+              shine    white 55 % arc at the upper left of the bell
+     Painted (lamp) x 172..340 (168 units = 13.3 %), y 156..357.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="gj_glow" cx="256" cy="240" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE27A" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#FFE27A" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFE27A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="gj_bell"><path d="M 176 262 C 176 200, 210 160, 256 160 C 302 160, 336 200, 336 262 C 330 274, 316 274, 304 268 C 292 276, 278 276, 268 268 C 260 276, 252 276, 244 268 C 234 276, 220 276, 208 268 C 196 274, 182 274, 176 262 Z"/></clipPath>
+  </defs>
+  <g id="glow">
+    <circle cx="256" cy="240" r="170" fill="url(#gj_glow)"/>
+  </g>
+  <g id="lamp" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="#2B2D42" stroke-width="16">
+      <path d="M 208 272 C 200 296, 214 312, 204 336"/>
+      <path d="M 240 276 C 236 300, 248 318, 240 344"/>
+      <path d="M 272 276 C 276 300, 264 318, 272 344"/>
+      <path d="M 304 272 C 312 296, 298 312, 308 336"/>
+    </g>
+    <g fill="none" stroke="#D6F4FF" stroke-width="6">
+      <path d="M 208 272 C 200 296, 214 312, 204 336"/>
+      <path d="M 240 276 C 236 300, 248 318, 240 344"/>
+      <path d="M 272 276 C 276 300, 264 318, 272 344"/>
+      <path d="M 304 272 C 312 296, 298 312, 308 336"/>
+    </g>
+    <g fill="#FFE27A" stroke="#2B2D42" stroke-width="6">
+      <circle cx="204" cy="338" r="9"/>
+      <circle cx="240" cy="346" r="9"/>
+      <circle cx="272" cy="346" r="9"/>
+      <circle cx="308" cy="338" r="9"/>
+    </g>
+    <path d="M 176 262 C 176 200, 210 160, 256 160 C 302 160, 336 200, 336 262 C 330 274, 316 274, 304 268 C 292 276, 278 276, 268 268 C 260 276, 252 276, 244 268 C 234 276, 220 276, 208 268 C 196 274, 182 274, 176 262 Z" fill="#59B6BF"/>
+    <g clip-path="url(#gj_bell)">
+      <path transform="translate(0 -10)" d="M 176 262 C 176 200, 210 160, 256 160 C 302 160, 336 200, 336 262 C 330 274, 316 274, 304 268 C 292 276, 278 276, 268 268 C 260 276, 252 276, 244 268 C 234 276, 220 276, 208 268 C 196 274, 182 274, 176 262 Z" fill="#6FE3EF"/>
+      <circle cx="256" cy="196" r="22" fill="#FFE27A"/>
+      <circle cx="256" cy="196" r="9" fill="#FFFFFF" fill-opacity="0.9"/>
+    </g>
+    <path d="M 196 222 C 198 200, 210 184, 226 176" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="6"/>
+    <g fill="#FF7E9D" fill-opacity="0.5">
+      <ellipse cx="214" cy="252" rx="10" ry="5"/>
+      <ellipse cx="298" cy="252" rx="10" ry="5"/>
+    </g>
+    <circle cx="230" cy="238" r="9" fill="#2B2D42"/>
+    <circle cx="282" cy="238" r="9" fill="#2B2D42"/>
+    <circle cx="227" cy="235" r="3.5" fill="#FFFFFF"/>
+    <circle cx="279" cy="235" r="3.5" fill="#FFFFFF"/>
+    <path d="M 244 252 q 12 10 24 0" fill="none" stroke="#2B2D42" stroke-width="5"/>
+    <path d="M 176 262 C 176 200, 210 160, 256 160 C 302 160, 336 200, 336 262 C 330 274, 316 274, 304 268 C 292 276, 278 276, 268 268 C 260 276, 252 276, 244 268 C 234 276, 220 276, 208 268 C 196 274, 182 274, 176 262 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

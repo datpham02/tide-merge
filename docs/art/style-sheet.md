@@ -828,3 +828,97 @@ Stars: the "Clear" star is the plain UI star; the two bonus stars add a cream ba
 ### 21.6 Review evidence
 
 `art_src/levels/review/`: `review_sheet.svg` (every item at display size, on water, cream, deep and the dim; the L1 candidates in the last band), `art_check_pair.svg` (the hungry shark beside the size-9 Shark at 1080 px wide), `README.md`. The PNG versions (`review_sheet.png`, `art_check_pair_1080.png`) are produced by the task-local `art_src/levels/tools/render_review.gd` (Godot `Image.load_svg_from_string`, deterministic); running it needs Board approval for `game-artist` (refused by the permission layer in SOU-156). UNVERIFIED until rendered: how each glyph looks at 48 px, and the `mask` cut-outs in Godot (the import of every export ran without an error).
+
+## 22. M4 art: My Aquarium, ads, leaderboard (SOU-175, PROPOSED until `director` and the Board approve the render)
+
+Items 1 to 10 of `docs/design/m4-design.md` §13.1 (item 11, the trophy row picture, reuses the trophy PNGs). Sources: `art_src/aquarium/` (`decor/`, `backdrops/`, `trophies/`, `frame/`) and `art_src/icons/m4/`; each file's header has its geometry and measured extent. Exports: PNG into `assets/aquarium/` and `assets/ui/art/m4/`, made by the task-local `art_src/aquarium/tools/export_m4.gd`. Hand-authored SVG, no image model, no reference copied or traced (§13).
+
+### 22.1 Family rule: decor is an object, a trophy is gold on a plinth
+
+| Kind | Rule |
+|---|---|
+| **Decor** (15 items) | Opaque, navy outline, **no bubble, no face** (the §19.1 rule for objects). Only the Glow jelly lamp has a face (§13.1), and it is told apart from the Jellyfish special (§19.6) by colour (cyan, not pink), mood (awake and smiling, not sleeping), shape (short strings with light beads, not four long curled tentacles) and the gold bulb in its bell |
+| **Trophies** (6) | Gold all over (`GOLD`, `GOLD_DARK`, `GOLD_LIGHT`, a few cream, cyan or green accents) and every one stands on **the same gold plinth** (§22.4). No decor item is gold all over and none has a plinth, so a trophy is never read as decor |
+| **Backdrops** (4) | Quiet water: no outline, small value steps, distant shapes as flat tints at 18–40 %. Every item and resident carries more contrast than anything in a backdrop |
+| **Residents** | the creatures' own PNGs, in their bubbles (m4-design 2.3); no new art |
+
+### 22.2 Decor canvas and scale
+
+| Rule | Value |
+|---|---|
+| Canvas | 512 × 512, transparent, one PNG per item (the §12 size) |
+| **One scale for every item** | 480 canvas units = 38 % of the tank width (the Coral castle, the widest item, fills 480). The tank (952 px at 1080 wide) is 1263 units wide; the engine draws every decor PNG at **width = tank width × 0.4053** (512 × 0.38 / 480). The widths of m4-design 2.4 are therefore built into the art, and the outline is the same on every item in the tank |
+| Floor items | base line **y 488** (lowest painted edge), pivot (256, 488); the engine puts the pivot on the sand (y inside the bottom 13 %) |
+| Water items | pivot = canvas centre (256, 256) |
+| Weights | outline **8** units (≈ 6 px in a 952 px tank, about a resident's outline at scale 0.6); inner lines 5–6; stroke-built limbs W + 16 under W (§4) |
+| Tones | two per part: base and shade. Shade = the base shifted up 6–12 units and clipped over a shade fill (a shade rim along the lower edge), or a shade band on the right (light from the upper left); at most one white highlight (45–70 %) at the upper left. No gradients on decor (the lamp's glow layer is the one exception) |
+| Card | the UI fits each PNG's opaque area (`Image.get_used_rect`) into the 180 px picture of the 232 × 280 card; small items are drawn from the same 512 file |
+
+Measured widths (canvas units → % of the tank; design 2.4 in brackets): pebbles 107 → 8.5 (8), seagrass 132 → 10.5 (10), starfish 112 → 8.9 (9), kelp 160 → 12.7 (12), spiral shell 122 → 9.7 (9), bubble stream 108 → 8.6 (8), fan coral 200 → 15.8 (16), brain coral 188 → 14.9 (15), mossy rock 258 → 20.4 (20), anchor 188 → 14.9 (14), glow jelly 168 → 13.3 (14), giant clam 278 → 22.0 (22), treasure chest 252 → 20.0 (20), sea arch 432 → 34.2 (34), coral castle 480 → 38.0 (38). Trophies: 1 to 4 158 → 12.5 (the plinth), kelp crown 176 → 13.9 (scale 1.1), deep lantern 180 → 14.3 (scale 1.2, and the tallest, 355 units).
+
+### 22.3 Backdrops
+
+952 × 1130 at 1:1 (the tank at the 1080 × 1920 base), clipped to the tank's rounded rect (rx 48), the **sand band painted in the bottom 13 %** (from y 983; its wavy crest reaches y 968–992). On a taller screen the engine anchors the backdrop to the bottom and extends the top colour (or scales it; `ui-designer` decides).
+
+| Backdrop | Water (top → bottom) | Far shapes | Sand |
+|---|---|---|---|
+| Blue Lagoon (default) | `#A6EDE6` → `#7EE0DB` → `#4DB7BC` (the pool water family) | three rays white 12 %, two shimmer lines, a reef ridge and two seagrass clumps `#2E9FA8` 25–30 % | `SAND` `#F3D690`, ripples `SAND_DARK` 45–50 % |
+| Sunset Reef | `#FFD9B0` → `#F6A99A` → `#9F7FC4` | a low sun glow white 22 %, two rays, a coral fan and a branch coral `#7E5BB0` 28 % | `#F6DDA8`, ripples `#E2B47A` |
+| Deep Blue | `#3FB0E4` → `#1E78C8` → `#0E4FA6` (stops at `DEEP_OCEAN`) | two rays white 9 %, marine-snow specks white 30 %, a ridge `#0A2E70` 30 % | cool `#D8C9A0`, ripples `#A9A07E` |
+| Kelp Forest | `#B4EBC9` → `#6CC6A4` → `#2C8E86` | far kelp `#1F7F86` 18 %, two near stems at the walls 30 %; the middle (x 300–650) kept clear | `SAND`, ripples `SAND_DARK` |
+
+Known risk: on Deep Blue the darkest water is 1.7 : 1 against the navy outline, so items there read by their light fills and the residents by their white bubble rims; checked in the render (UNVERIFIED until then).
+
+### 22.4 Trophies
+
+| Part | Value |
+|---|---|
+| Plinth (shared) | `M 196 440 H 316 … L 331 478 … H 186 … L 188 446 Z` (x 181–331, y 440–484): `GOLD`, a `GOLD_LIGHT` top lip, a `GOLD_DARK` foot band, a `CREAM` name-plate ellipse (no text), navy 8 |
+| 1 Shallows: Golden starfish | a five-arm gold star (R 62) on a stem |
+| 2 Sandbar: Sandbar lighthouse | gold tower with two `GOLD_DARK` bands, a glowing `GOLD_LIGHT` lamp room, a dome |
+| 3 Tide Pools: Pearl fountain | gold basin of `SKY_LIGHT` water, a pearl (the §19.7 nacre) with two water arcs |
+| 4 Open Water: Ship's wheel | eight spokes, rim, knobs, hub, on a post |
+| 5 Kelp Reef: Kelp crown | five kelp-leaf points on a band with green gems; whole trophy at scale **1.1** |
+| 6 The Deep: Deep lantern | gold cage with cyan glass and a glowing orb; whole trophy at scale **1.2** (the largest) |
+
+Locked trophy card: no art; the engine sets RGB to navy and keeps alpha (the §20.6 shader).
+
+### 22.5 UI icons
+
+| Family | Files | Rule |
+|---|---|---|
+| One-colour navy (§11, §20.1, §21.1) | `tab_plants`, `tab_coral`, `tab_shells`, `tab_fun`, `tab_backdrops`, `tab_trophies`, `menu_aquarium`, `put_away`, `ad_watch`, `leaderboard_cup` | 128, live area 96, `#2B2D42` only, strokes 8–12, cut-outs by `mask`, gaps ≥ 5 |
+| Colour glyph (§20.1) | `place_badge` (green disc, white arrow onto a line), `in_tank_dot` (48, cyan dot), `revive` (cyan bubble, white up arrow), `plus5_drops` (blue drop, gold plus badge; the UI sets "+5"), `chest` (the decor chest, simplified) | token fills, navy outline 6, one white highlight at the upper left, no text |
+| Plates | `watch_button_plate` (256 × 136, 9-patch margins 56 / 40), `leaderboard_button` (136, the cup at 0.72) | glass = `CREAM` at 70 %; the Watch plate's outline is navy 4 / gold 6 / navy 4, never the primary gold fill (m4-design 6.3); shadow navy 35 % at offset 8, masked out under the glass |
+
+What tells them apart: Trophies tab = a star on a plinth, leaderboard = a cup on a podium (never the same sign); Revive's bubble is cyan with an arrow, the Pop power-up's is `SKY_LIGHT` with a coral burst; the in-tank dot is cyan, the menu's "new" dots are gold. **No Google or Play Games logo, mark or colour in any file** (m4-design 13.1).
+
+### 22.6 Layers the engine uses
+
+| File | Layers (top-level groups) | Exports |
+|---|---|---|
+| `bubble_stream.svg` | `vent`, `bubbles` | `bubble_stream.png` (both, for the card), `bubble_stream_vent.png`; the engine rises copies of `bubble_stream_bubble.png` (64) from the nozzle top (canvas (256, 276)) |
+| `glow_jelly.svg` | `glow` (radial `GOLD_LIGHT` 55 % → 0, r 170), `lamp` | `glow_jelly.png` (the lamp), `glow_jelly_glow.png` (drawn behind the lamp; the engine pulses its alpha) |
+| `tank_frame.svg` | one | drawn over the backdrop, residents and decor; 9-patch margins 64 |
+
+### 22.7 Palette used (all from §7, §19.7, §20.4, §21.5 and `scripts/ui/ui_tokens.gd`, except the values marked new)
+
+| Use | Hex |
+|---|---|
+| Outline, one-colour icons | `#2B2D42` |
+| Plants | `SOFT_GREEN` `#4CCB5A` / `#2E9E3C`, `SEAWEED` `#2FA86B`, weeds `#1F7F86` |
+| Corals | `CORAL_PINK` `#FF7A8A` / `#D9586A`, `CORAL_PURPLE` `#A66BE0` / `#8556B3` (new, × 0.8) |
+| Stones | `#B9BDC9` / `#9AA0B4`, `#8E9AAF` / `#717B8C`, `CREAM_SHADE` `#F1DDB0` / `SAND_DARK` `#D9B26A`, arch `SAND_DARK` / `#AE8E55` (new) |
+| Shells | spiral `#FFBFB2` / `#FF8A73`, band `#E8705C` (new); clam `CREAM` / `CREAM_SHADE`, mantle `OCEAN_BLUE` `#2AA6E0` |
+| Starfish | `STARFISH` `#FF9A4D` / `#CC7B3E` (new, × 0.8), dots `#FFCA82` |
+| Metal, wood | steel `#D5DCE4` / `#9AA0B4`; `WOOD` `#B9753A`, `WOOD_DARK` `#8B531F`; rope `CREAM_SHADE` |
+| Glow jelly | `OCEAN_CYAN` `#6FE3EF` / `#59B6BF` (new), `GOLD_LIGHT` bulb and glow, `SKY_LIGHT` strings, blush `#FF7E9D` 50 % |
+| Openings | `DEEP_OCEAN_DARK` `#0A2E70` |
+| Trophies and plinth | `GOLD` `#FFC531`, `GOLD_DARK` `#D98A0C`, `GOLD_LIGHT` `#FFE27A`, `CREAM` |
+| Backdrops | §22.3 (all new, used only there) |
+| Frame | glass rim `#EAF6F8`, white 20–55 % |
+| Drop | `OCEAN_BLUE` / `#2288B8` (new) |
+
+### 22.8 Review evidence
+
+`art_src/aquarium/review/`: `review_sheet.png` (every item at tank scale and on a card, the backdrops with the frame, every icon at 128 and 48, the Watch button and the leaderboard button, the L1 candidates), `mock_tank_1080.png` (the tank at 1080 px wide: Blue Lagoon, 5 items and a trophy, 3 residents), `README.md` (files, candidates and why, self-check), `candidates/` (the rejected B options). Both PNGs and every export are made by `art_src/aquarium/tools/export_m4.gd` (Godot `Image.load_svg_from_string`, deterministic); the permission layer refused it for `game-artist` in SOU-175, so the Board runs it. UNVERIFIED until rendered: that every file parses in ThorVG, the look at card size and in the tank, Deep Blue readability, the mask cut-outs at 48 px.

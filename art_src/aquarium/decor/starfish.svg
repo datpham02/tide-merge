@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 3: Starfish (SOU-175, m4-design 2.4 #3). Kind floor, width 9 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     A five-arm star standing on two arms, centre (256, 438), outer radius 50, inner 23 (one arm up).
+     Merged-shape build (style sheet 4): the star path in navy with stroke 16 (round join = tip radius 8,
+     outline 8), then the fills inside the path, so the tips are round.
+     Two tones: shade #CC7B3E (STARFISH x 0.8) over the whole star, base STARFISH #FF9A4D shifted up 7 and
+     clipped to the star, so a shade rim stays along the lower edges. Light dots #FFCA82 along the arms.
+     Painted x 200..312 (112 units = 8.9 %), y 380..487.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="sf_clip"><path d="M 256 388 L 269.5 419.4 L 303.6 422.5 L 277.9 445.1 L 285.4 478.5 L 256 461 L 226.6 478.5 L 234.1 445.1 L 208.4 422.5 L 242.5 419.4 Z" stroke-width="0"/></clipPath>
+  </defs>
+  <g id="body" stroke-linejoin="round">
+    <path d="M 256 388 L 269.5 419.4 L 303.6 422.5 L 277.9 445.1 L 285.4 478.5 L 256 461 L 226.6 478.5 L 234.1 445.1 L 208.4 422.5 L 242.5 419.4 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 256 388 L 269.5 419.4 L 303.6 422.5 L 277.9 445.1 L 285.4 478.5 L 256 461 L 226.6 478.5 L 234.1 445.1 L 208.4 422.5 L 242.5 419.4 Z" fill="#CC7B3E"/>
+    <g clip-path="url(#sf_clip)">
+      <path transform="translate(0 -7)" d="M 256 388 L 269.5 419.4 L 303.6 422.5 L 277.9 445.1 L 285.4 478.5 L 256 461 L 226.6 478.5 L 234.1 445.1 L 208.4 422.5 L 242.5 419.4 Z" fill="#FF9A4D"/>
+    </g>
+    <g fill="#FFCA82">
+      <circle cx="256" cy="406" r="4"/>
+      <circle cx="282" cy="426" r="4"/>
+      <circle cx="230" cy="426" r="4"/>
+      <circle cx="268" cy="454" r="3.5"/>
+      <circle cx="244" cy="454" r="3.5"/>
+      <circle cx="256" cy="434" r="5"/>
+    </g>
+  </g>
+</svg>

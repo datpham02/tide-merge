@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - Bubble stream, one rising bubble (SOU-175, m4-design 13.1 item 1: "the engine animates
+     the rise"). 64 x 64, centre (32, 32). The r 22 bubble of `bubble_stream.svg` at the same decor scale
+     (style sheet 22.2), water language: white fill 35 %, white rim 85 % width 5, gloss dot white 95 %.
+     The engine spawns it at the nozzle top (canvas (256, 276) of `bubble_stream.svg`), scales it 0.45..1
+     and lets it rise and fade. Painted r 24.5.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="22" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5"/>
+  <circle cx="24" cy="24" r="5" fill="#FFFFFF" fill-opacity="0.95"/>
+</svg>

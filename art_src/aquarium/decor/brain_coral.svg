@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 8: Brain coral (SOU-175, m4-design 2.4 #8). Kind floor, width 15 %.
+     Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank, base line y 488, pivot (256, 488).
+     A low round dome with meandering grooves.
+       dome     M 166 484 C 166 412, 206 366, 256 366 C 306 366, 346 412, 346 484 Z, CORAL_PURPLE #A66BE0,
+                navy 8; lower shade #8556B3 (x 0.8): the base shifted up 10 and clipped
+       grooves  four wavy shade bands #8556B3 width 8, round caps, clipped to the dome (bands, not lines)
+       shine    white 45 % ellipse at the upper left
+     Painted x 162..350 (188 units = 14.9 %), y 362..488.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="bc_clip"><path d="M 166 484 C 166 412, 206 366, 256 366 C 306 366, 346 412, 346 484 Z"/></clipPath>
+  </defs>
+  <g id="body" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 166 484 C 166 412, 206 366, 256 366 C 306 366, 346 412, 346 484 Z" fill="#8556B3"/>
+    <g clip-path="url(#bc_clip)">
+      <path transform="translate(0 -10)" d="M 166 484 C 166 412, 206 366, 256 366 C 306 366, 346 412, 346 484 Z" fill="#A66BE0"/>
+      <g fill="none" stroke="#8556B3" stroke-width="8">
+        <path d="M 180 462 Q 196 446 212 462 T 244 462 T 276 462 T 308 462 T 340 462"/>
+        <path d="M 184 434 Q 200 418 216 434 T 248 434 T 280 434 T 312 434 T 334 430"/>
+        <path d="M 200 406 Q 216 390 232 406 T 264 406 T 296 406 T 318 404"/>
+        <path d="M 226 384 Q 242 372 258 384 T 288 382"/>
+      </g>
+    </g>
+    <ellipse cx="212" cy="394" rx="20" ry="9" fill="#FFFFFF" fill-opacity="0.45" transform="rotate(-30 212 394)"/>
+    <path d="M 166 484 C 166 412, 206 366, 256 366 C 306 366, 346 412, 346 484 Z" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+</svg>

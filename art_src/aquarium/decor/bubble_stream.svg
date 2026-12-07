@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M4 - aquarium decor 6: Bubble stream (SOU-175, m4-design 2.4 #6, 13.1 item 1). Kind water
+     (placed at any x and y), width 8 %. Decor canvas (style sheet 22.2): 512, 480 units = 38 % of the tank;
+     a water item's pivot is the canvas centre (256, 256).
+     A small round air stone with a nozzle, puffing three bubbles. Layers (exported apart, style sheet 22.6):
+       vent     air stone: rounded body x 206..306, y 300..338 rx 19, slate #8E9AAF / shade #717B8C, four
+                pores (shade dots); nozzle x 240..272, y 280..304 rx 8, steel #D5DCE4 / #9AA0B4; navy 8
+       bubbles  three bubbles in the water language (style sheet 7 and 21.1: white fill 35 %, white rim
+                85 % width 5, a white 95 % gloss dot, no navy outline), r 22 at (258, 246), r 15 at
+                (244, 202), r 10 at (264, 170). The engine may hide this layer and rise copies of
+                `bubble_stream_bubble.svg` from the nozzle (m4-design 13.1: the engine animates the rise)
+     Painted x 202..310 (108 units = 8.6 %), y 157..342; centre of the painted box (256, 250).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-175. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="bs_vent"><rect x="206" y="300" width="100" height="38" rx="19"/></clipPath>
+    <clipPath id="bs_noz"><rect x="240" y="280" width="32" height="24" rx="8"/></clipPath>
+  </defs>
+  <g id="vent" stroke-linejoin="round">
+    <rect x="240" y="280" width="32" height="24" rx="8" fill="#9AA0B4"/>
+    <rect x="236" y="276" width="32" height="24" rx="8" fill="#D5DCE4" clip-path="url(#bs_noz)"/>
+    <rect x="240" y="280" width="32" height="24" rx="8" fill="none" stroke="#2B2D42" stroke-width="8"/>
+    <rect x="206" y="300" width="100" height="38" rx="19" fill="#717B8C"/>
+    <rect x="206" y="293" width="100" height="38" rx="19" fill="#8E9AAF" clip-path="url(#bs_vent)"/>
+    <g fill="#717B8C">
+      <circle cx="228" cy="316" r="4"/>
+      <circle cx="250" cy="322" r="3.5"/>
+      <circle cx="272" cy="314" r="4"/>
+      <circle cx="290" cy="322" r="3.5"/>
+    </g>
+    <path d="M 220 309 Q 226 304 236 304" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/>
+    <rect x="206" y="300" width="100" height="38" rx="19" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  </g>
+  <g id="bubbles">
+    <g fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5">
+      <circle cx="258" cy="246" r="22"/>
+      <circle cx="244" cy="202" r="15"/>
+      <circle cx="264" cy="170" r="10"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.95">
+      <circle cx="250" cy="238" r="5"/>
+      <circle cx="239" cy="197" r="3.5"/>
+      <circle cx="261" cy="167" r="2.5"/>
+    </g>
+  </g>
+</svg>
