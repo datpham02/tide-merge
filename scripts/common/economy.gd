@@ -53,7 +53,14 @@ func add_coins(amount: int) -> int:
 ## Returns the coins the game earned (the Game Over "+N"), before the cap.
 ## A game killed by the system must not call this.
 func award_game(score: int, largest_size: int, whale_clears: int) -> int:
-	var earned: int = coins_for_game(score, largest_size, whale_clears)
+	return award_game_rest(score, largest_size, whale_clears, 0)
+
+
+## The end of a game that may have been paid before (a revived game, m4-design.md
+## 6.4): pays the formula on the game as it is now minus `already_paid`, never
+## below 0, and saves at once. Returns the coins this end paid (the "+N").
+func award_game_rest(score: int, largest_size: int, whale_clears: int, already_paid: int) -> int:
+	var earned: int = maxi(coins_for_game(score, largest_size, whale_clears) - maxi(already_paid, 0), 0)
 	add_coins(earned)
 	store.save()
 	return earned
