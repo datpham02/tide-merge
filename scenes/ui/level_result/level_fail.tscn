@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/level_result/level_fail.gd" id="1_fail"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_shop.svg" id="8_shop"]
 [ext_resource type="Script" path="res://scripts/ui/level_result/book_row.gd" id="9_book"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/home.svg" id="10_home"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/watch_button.tscn" id="11_watch"]
 
 [node name="LevelFail" type="Control"]
 visible = false
@@ -98,6 +99,26 @@ mouse_filter = 2
 [node name="ActionColumn" type="VBoxContainer" parent="Safe/Layout/Panel/Card/Margin/Body"]
 layout_mode = 2
 theme_override_constants/separation = 16
+
+[node name="AdSlot" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AdButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn/AdSlot" instance=ExtResource("11_watch")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AdGap" type="Control" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="TryAgainButton" parent="Safe/Layout/Panel/Card/Margin/Body/ActionColumn" instance=ExtResource("4_primary")]
 unique_name_in_owner = true

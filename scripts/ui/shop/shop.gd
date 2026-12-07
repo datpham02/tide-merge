@@ -8,8 +8,18 @@ extends UiScreen
 ## own ocean, so it covers the menu or Game Over beneath it. It never starts a
 ## game or a clock. `UiRoot` opens it and returns to the screen that opened it
 ## when `back_pressed` is emitted (Back, the close button, Android Back).
+##
+## M4 daily chest (m4-design.md 6.7; SOU-180): a 952 × 150 strip under the top
+## row, above the panel, in the band that is otherwise empty, so the three
+## cards never move. It shows the chest, "Daily chest" and "Watch: +40 coins",
+## and is drawn only while the Watch button is (the chest unclaimed today, an ad
+## loaded, the global cap not reached). A granted chest's coins are already
+## saved by `AdOffers` with the claim; the pill counts up with the `coin` steps
+## of M2 9.1, the chest bounces once and the strip goes until the next day.
 
 signal back_pressed
+## The daily chest was granted (its coins are saved).
+signal chest_claimed(coins: int)
 ## A purchase went through (the pill and the card are already updated).
 signal purchased(power_up: String, price: int)
 ## A tap on Buy that bought nothing (`Economy.BuyResult` other than OK).
@@ -28,11 +38,19 @@ const POWER_UP_INFO: Array[Dictionary] = [
 @onready var _back_button: Button = %BackButton
 @onready var _close_button: Button = %CloseButton
 @onready var _cards: Array[ShopCard] = [%PopCard, %ShrinkCard, %WaveCard]
+@onready var _chest_strip: Control = %ChestStrip
+@onready var _chest_icon: TextureRect = %ChestIcon
+@onready var _chest_button: WatchButton = %ChestButton
 
 var _economy: Economy = null
+var _chest_tween: Tween = null
+var _chest_cue_tween: Tween = null
 
 
 func _ready() -> void:
+	_chest_strip.visible = false
+	_chest_button.offer_settled.connect(func(drawn: bool) -> void: _chest_strip.visible = drawn)
+	_chest_button.rewarded.connect(_on_chest_rewarded)
 	for index: int in range(_cards.size()):
 		var info: Dictionary = POWER_UP_INFO[index]
 		_cards[index].setup(String(info["id"]), String(info["name"]), String(info["effect"]), load(String(info["icon"])) as Texture2D)
@@ -55,7 +73,92 @@ func open() -> void:
 	_refresh_cards()
 	if _economy != null:
 		_pill.show_balance(_economy.coins())
+	var was_open: bool = visible
 	super.open()
+	if not was_open:
+		_kill_chest_tweens()
+		_chest_strip.visible = false
+		_chest_strip.modulate.a = 1.0
+		_chest_button.begin()
+
+
+func close() -> void:
+	_kill_chest_tweens()
+	if _chest_button != null:
+		_chest_button.end()
+		_chest_strip.visible = false
+	super.close()
+
+
+# --- Daily chest (m4 6.7) ------------------------------------------------------
+
+func chest_strip() -> Control:
+	return _chest_strip
+
+
+func chest_button() -> WatchButton:
+	return _chest_button
+
+
+## True while the chest strip is on screen.
+func chest_visible() -> bool:
+	return _chest_strip.visible and _chest_strip.is_visible_in_tree()
+
+
+func _on_chest_rewarded(_placement: String) -> void:
+	var coins: int = _economy.balance.get_int("chest_coins") if _economy != null else 0
+	_chest_button.end()
+	_refresh_cards()
+	var seconds: float = GameOverScreen.countup_seconds(coins, _economy.balance if _economy != null else Balance.load_default())
+	if _economy != null:
+		_pill.count_to(_economy.coins(), seconds)
+	_play_countup_cues(coins, seconds)
+	_kill_chest_tween()
+	_chest_icon.pivot_offset = _chest_icon.size * 0.5
+	_chest_tween = create_tween()
+	_chest_tween.tween_property(_chest_icon, "scale", Vector2.ONE * UiTokens.COIN_ICON_BOUNCE, UiTokens.COIN_ICON_BOUNCE_S * 0.5)
+	_chest_tween.tween_property(_chest_icon, "scale", Vector2.ONE, UiTokens.COIN_ICON_BOUNCE_S * 0.5)
+	_chest_tween.tween_property(_chest_strip, "modulate:a", 0.0, UiTokens.COIN_ICON_BOUNCE_S)
+	_chest_tween.tween_callback(func() -> void:
+		_chest_strip.visible = false
+		_chest_strip.modulate.a = 1.0)
+	chest_claimed.emit(coins)
+
+
+## The `coin` steps of the M2 9.1 count-up: up to `coin_countup_steps`, pitch
+## 1.0 rising to 1.5, spread over the count-up.
+func _play_countup_cues(coins: int, seconds: float) -> void:
+	var tunables: Balance = _economy.balance if _economy != null else Balance.load_default()
+	var steps: int = mini(coins, tunables.get_int("coin_countup_steps"))
+	if steps <= 0:
+		return
+	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
+	if _chest_cue_tween != null and _chest_cue_tween.is_valid():
+		_chest_cue_tween.kill()
+	_chest_cue_tween = create_tween()
+	for index: int in steps:
+		_chest_cue_tween.tween_interval(seconds / float(steps))
+		var pitch: float = GameOverScreen.COIN_PITCH_FROM
+		if steps > 1:
+			pitch = lerpf(GameOverScreen.COIN_PITCH_FROM, GameOverScreen.COIN_PITCH_TO, float(index) / float(steps - 1))
+		_chest_cue_tween.tween_callback(func() -> void:
+			if audio != null:
+				audio.play_cue(AudioDirector.CUE_COIN, pitch))
+
+
+func _kill_chest_tween() -> void:
+	if _chest_tween != null and _chest_tween.is_valid():
+		_chest_tween.kill()
+	_chest_tween = null
+
+
+func _kill_chest_tweens() -> void:
+	_kill_chest_tween()
+	if _chest_cue_tween != null and _chest_cue_tween.is_valid():
+		_chest_cue_tween.kill()
+	_chest_cue_tween = null
+	if _chest_icon != null:
+		_chest_icon.scale = Vector2.ONE
 
 
 ## Re-reads the economy: the cards' counts and Buy looks, and the pill.

@@ -8,6 +8,12 @@ extends UiScreen
 ## Shop below Home. The panel pops in, the ribbon stars twinkle and the score
 ## counts up. The wiring Task (M2-12) calls `show_coins` and `show_book_unlocks`
 ## after `show_result`; the coins are already saved, the count-up is only a picture.
+##
+## M4 Revive row (m4-design.md 6.3, 6.4; SOU-180): a "Watch: Revive" button in its
+## own row above Play again, 48 px above it. The row's place is always kept, so
+## Play again, Home and Shop never move whether it is drawn or not. The button
+## asks the game through `Revive` whether it may be drawn; a granted revive closes
+## this screen over REVIVE_CLOSE_S and the game brings the pool back.
 
 ## Back to the main menu (a secondary Home button below Play again).
 signal home_pressed
@@ -27,6 +33,8 @@ const BOOK_PICTURE_RADIUS_PX: float = 30.0
 const COIN_CUE: String = "coin"
 const COIN_PITCH_FROM: float = 1.0
 const COIN_PITCH_TO: float = 1.5
+## A granted revive closes the screen over this long (m4 6.4 step 2).
+const REVIVE_CLOSE_S: float = 0.2
 
 @onready var _score_label: ScoreDisplay = %FinalScoreLabel
 @onready var _best_label: Label = %BestLabel
@@ -46,6 +54,8 @@ const COIN_PITCH_TO: float = 1.5
 @onready var _home_button: Button = %HomeButton
 @onready var _shop_button: Button = %ShopButton
 @onready var _dim: Control = $Dim
+@onready var _revive_button: WatchButton = %ReviveButton
+@onready var _ad_slot: Control = %AdSlot
 
 var _balance: Balance
 var _textures: CreatureTextures
@@ -55,11 +65,17 @@ var _coin_target: int = 0
 var _total_target: int = 0
 var _steps_done: int = 0
 var _steps_total: int = 0
+var _close_tween: Tween = null
 
 
 func _ready() -> void:
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
+	_revive_button.set_placement(AdService.PLACEMENT_REVIVE)
+	_revive_button.context_source = func() -> Dictionary: return Revive.context(AdService.PLACEMENT_REVIVE)
+	_revive_button.offer_settled.connect(_on_revive_offer_settled)
+	_revive_button.watch_started.connect(func(placement: String) -> void: Revive.note_tap(placement))
+	_revive_button.rewarded.connect(_on_revive_rewarded)
 	_play_again_button.pressed.connect(GameEvents.request_restart)
 	_home_button.pressed.connect(func() -> void: home_pressed.emit())
 	_shop_button.pressed.connect(func() -> void: shop_pressed.emit())
@@ -85,9 +101,57 @@ func show_result(score: int, best: int, largest_size: int, is_new_best: bool) ->
 		_creature_name.text = _balance.creature_name(largest_size)
 	else:
 		_creature_view.show_creature(0, _balance, _textures, CREATURE_RADIUS_PX)
+	_kill_close_tween()
+	modulate.a = 1.0
 	open()
 	_score_label.count_to(score, COUNT_UP_SECONDS)
 	(get_node("Safe/Layout/Panel") as ModalPanel).celebrate()
+	# The Revive row: drawn only when an offer is possible (6.4); never auto-plays.
+	_revive_button.begin()
+
+
+func close() -> void:
+	_kill_close_tween()
+	modulate.a = 1.0
+	if _revive_button != null:
+		_revive_button.end()
+	super.close()
+
+
+# --- Revive row (m4 6.3, 6.4) -------------------------------------------------
+
+func revive_button() -> WatchButton:
+	return _revive_button
+
+
+## The row's reserved place (drawn or not).
+func ad_slot() -> Control:
+	return _ad_slot
+
+
+func _on_revive_offer_settled(drawn: bool) -> void:
+	if drawn:
+		Revive.note_offer(AdService.PLACEMENT_REVIVE)
+	else:
+		Revive.settle(false)
+
+
+## The revive was granted: the game brings the pool back while this screen
+## fades out over REVIVE_CLOSE_S and closes.
+func _on_revive_rewarded(_placement: String) -> void:
+	if not Revive.grant(AdService.PLACEMENT_REVIVE):
+		return
+	_revive_button.end()
+	_kill_close_tween()
+	_close_tween = create_tween()
+	_close_tween.tween_property(self, "modulate:a", 0.0, REVIVE_CLOSE_S)
+	_close_tween.tween_callback(close)
+
+
+func _kill_close_tween() -> void:
+	if _close_tween != null and _close_tween.is_valid():
+		_close_tween.kill()
+	_close_tween = null
 
 
 # --- Coins (8.6, 9.1) --------------------------------------------------------
