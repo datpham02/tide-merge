@@ -248,7 +248,7 @@ func test_a_version_1_file_loads_unchanged_and_gains_empty_level_data() -> bool:
 	assert_eq(store.save(), OK, "save")
 	var config: ConfigFile = ConfigFile.new()
 	config.load(PATH)
-	assert_eq(config.get_value("meta", "version"), 2, "the next write is version 2")
+	assert_eq(config.get_value("meta", "version"), ProgressStore.VERSION, "the next write is the current version")
 	assert_eq(config.get_value("coins", "balance"), 321, "coins written back")
 	assert_eq(config.get_section_keys("levels").size(), 3 * 30, "three keys per level")
 	assert_eq(config.get_value("levels", "c_1_1"), 0, "levels/c_1_1")
@@ -258,7 +258,7 @@ func test_a_version_1_file_loads_unchanged_and_gains_empty_level_data() -> bool:
 	assert_eq(config.get_value("climb", "tiers_paid"), 0, "climb/tiers_paid")
 	assert_eq(config.get_section_keys("rules_seen").size(), ProgressStore.RULES.size(), "six rule flags")
 	assert_eq(config.get_value("daily", "last_cleared"), "", "daily/last_cleared")
-	assert_true(not config.has_section("aquarium"), "aquarium is reserved, not written")
+	assert_true(config.has_section("aquarium"), "the version 3 aquarium section is written")
 	_clean()
 	return true
 
@@ -349,5 +349,456 @@ func test_clear_level_progress_and_unlock_all() -> bool:
 	store.save()
 	store.delete_files()
 	assert_eq(store.unlocked, 1, "Reset progress clears the climb too")
+	_clean()
+	return true
+
+
+# --- Version 3 (m4-design.md section 8, M4-AC-17 to 19, 21, 30, 52, 53) -------
+
+## The decor ids with three copies (enough for more than 16 placements).
+const MULTI_DECOR: Array[String] = ["pebbles", "seagrass", "starfish", "kelp", "spiral_shell", "bubble_stream"]
+
+
+func test_a_version_2_file_loads_unchanged_and_gains_empty_m4_sections() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	_write(PATH, "\n".join([
+		"[meta]", "version=2", "starter_granted=true",
+		"[coins]", "balance=640", "lifetime=2000",
+		"[powerups]", "pop=1", "shrink=2", "wave=0",
+		"[book]", "date_4=\"2026-12-03\"", "count_4=6", "seen_4=true",
+		"[levels]", "c_2_5=7", "t_2_5=3",
+		"[climb]", "unlocked=11", "tiers_paid=3",
+		"[rules_seen]", "tide=true",
+		"[daily]", "last_cleared=\"2026-12-06\"",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.source, ProgressStore.SOURCE_FILE, "the M3 file loads")
+	assert_eq(store.coins, 640, "coins intact")
+	assert_eq(store.lifetime_coins, 2000, "lifetime intact")
+	assert_eq([store.power_up_count("pop"), store.power_up_count("shrink")], [1, 2], "power-ups intact")
+	assert_true(store.is_unlocked(4) and store.book_count(4) == 6 and store.is_seen(4), "book intact")
+	assert_eq(store.stars_mask("2-5"), 7, "stars intact")
+	assert_eq(store.attempts("2-5"), 3, "attempts intact")
+	assert_eq(store.unlocked, 11, "climb intact")
+	assert_eq(store.tiers_paid, 3, "tiers intact")
+	assert_true(store.is_rule_seen(ProgressStore.RULE_TIDE), "rules intact")
+	assert_eq(store.daily_last_cleared, "2026-12-06", "daily intact")
+	# The aquarium is empty, with the default backdrop.
+	assert_eq(store.aquarium_backdrop, "blue_lagoon", "Blue Lagoon is active")
+	assert_true(store.is_backdrop_owned("blue_lagoon"), "Blue Lagoon is owned")
+	for item_id: String in store.decor_ids():
+		assert_eq(store.owned_count(item_id), 0, "%s not owned" % item_id)
+	for item_id: String in store.paid_backdrop_ids():
+		assert_true(not store.is_backdrop_owned(item_id), "%s not owned" % item_id)
+	assert_eq(store.placement_count(), 0, "nothing placed")
+	assert_eq(store.trophy_seen, 0, "no trophy seen")
+	# Trophies cleared before M4 are owned at once (2.5, AC-17).
+	assert_true(store.is_trophy_owned("trophy_1") and store.is_trophy_owned("trophy_2"), "tiers 1 and 2 give their trophies")
+	assert_true(not store.is_trophy_owned("trophy_3"), "tier 3 not cleared")
+	assert_eq(store.ads_day, "", "no ad day")
+	assert_eq(store.ads_total, 0, "no ad counted")
+	assert_eq(store.ads_lifetime, 0, "no ad ever")
+	for placement: String in ProgressStore.AD_PLACEMENTS:
+		assert_eq(store.ads_granted_on(placement, ""), 0, "%s at 0" % placement)
+	assert_true(not store.leaderboard_opted_in, "not opted in")
+	assert_eq(store.submitted_value(ProgressStore.BOARD_BEST), 0, "nothing submitted (best)")
+	assert_eq(store.submitted_value(ProgressStore.BOARD_STARS), 0, "nothing submitted (stars)")
+
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("meta", "version"), 3, "the next write is version 3")
+	assert_eq(config.get_value("coins", "balance"), 640, "coins written back")
+	assert_eq(config.get_value("climb", "tiers_paid"), 3, "climb written back")
+	assert_eq(config.get_value("daily", "last_cleared"), "2026-12-06", "daily written back")
+	# The section 8.1 layout.
+	assert_eq(config.get_value("aquarium", "backdrop"), "blue_lagoon", "aquarium/backdrop")
+	assert_eq(store.decor_ids().size(), 15, "15 decor items in the catalogue")
+	for item_id: String in store.decor_ids():
+		assert_eq(config.get_value("aquarium", "own_" + item_id), 0, "aquarium/own_%s" % item_id)
+	assert_eq(store.paid_backdrop_ids(), ["sunset_reef", "deep_blue", "kelp_forest"] as Array[String], "three paid backdrops")
+	for item_id: String in store.paid_backdrop_ids():
+		assert_eq(config.get_value("aquarium", "backdrop_" + item_id), false, "aquarium/backdrop_%s" % item_id)
+	assert_true(not config.has_section_key("aquarium", "backdrop_blue_lagoon"), "the default backdrop has no owned key")
+	assert_true(not config.has_section_key("aquarium", "own_trophy_1"), "trophies have no own key")
+	assert_eq(config.get_value("aquarium", "placed_count"), 0, "aquarium/placed_count")
+	assert_eq(config.get_value("aquarium", "trophy_seen"), 0, "aquarium/trophy_seen")
+	assert_eq(config.get_value("aquarium", "tab"), 0, "aquarium/tab")
+	assert_eq(config.get_section_keys("aquarium").size(), 1 + 15 + 3 + 3, "backdrop, 15 own, 3 backdrop flags, count, seen, tab")
+	assert_eq(config.get_value("ads", "day"), "", "ads/day")
+	for key: String in ["total", "revive", "extra_drops", "chest", "lifetime"]:
+		assert_eq(config.get_value("ads", key), 0, "ads/%s" % key)
+	assert_eq(config.get_section_keys("ads").size(), 6, "six ad keys")
+	assert_eq(config.get_value("leaderboard", "opted_in"), false, "leaderboard/opted_in")
+	assert_eq(config.get_value("leaderboard", "submitted_best"), 0, "leaderboard/submitted_best")
+	assert_eq(config.get_value("leaderboard", "submitted_stars"), 0, "leaderboard/submitted_stars")
+	assert_eq(config.get_section_keys("leaderboard").size(), 3, "three leaderboard keys")
+	_clean()
+	return true
+
+
+func test_a_version_1_file_gains_empty_m4_sections_too() -> bool:
+	_clean()
+	_write(PATH, "[meta]\nversion=1\n[coins]\nbalance=12\n")
+	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
+	assert_eq(store.coins, 12, "coins intact")
+	assert_eq(store.aquarium_backdrop, "blue_lagoon", "default backdrop")
+	assert_eq(store.placement_count(), 0, "empty tank")
+	assert_true(not store.is_trophy_owned("trophy_1"), "no trophy")
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("meta", "version"), 3, "written as version 3")
+	assert_true(config.has_section("aquarium") and config.has_section("ads") and config.has_section("leaderboard"), "the three M4 sections")
+	_clean()
+	return true
+
+
+func test_m4_sections_round_trip() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	store.tiers_paid = 1
+	assert_true(store.set_owned_count("seagrass", 2), "own 2 seagrass")
+	assert_true(store.set_owned_count("glow_jelly", 1), "own the glow jelly")
+	assert_true(store.set_backdrop_owned("deep_blue", true), "own Deep Blue")
+	assert_true(store.set_active_backdrop("deep_blue"), "Deep Blue active")
+	assert_eq(store.add_placement("seagrass", 320, 1000), 0, "seagrass placed first")
+	assert_eq(store.add_placement("glow_jelly", 500, 400), 1, "glow jelly placed second")
+	assert_eq(store.add_placement("trophy_1", 700, 0), 2, "trophy placed third")
+	assert_eq(store.add_placement("seagrass", 100, 0), 3, "second seagrass placed")
+	store.set_trophy_seen(1)
+	store.aquarium_tab = 4
+	assert_true(store.record_ad_reward(ProgressStore.AD_REVIVE, "2026-12-07"), "a revive reward")
+	assert_true(store.record_ad_reward(ProgressStore.AD_CHEST, "2026-12-07"), "a chest reward")
+	store.leaderboard_opted_in = true
+	assert_true(store.set_submitted_value(ProgressStore.BOARD_BEST, 15320), "best submitted")
+	assert_true(store.set_submitted_value(ProgressStore.BOARD_STARS, 14), "stars submitted")
+	assert_eq(store.save(), OK, "save")
+
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("aquarium", "backdrop"), "deep_blue", "aquarium/backdrop")
+	assert_eq(config.get_value("aquarium", "own_seagrass"), 2, "aquarium/own_seagrass")
+	assert_eq(config.get_value("aquarium", "backdrop_deep_blue"), true, "aquarium/backdrop_deep_blue")
+	assert_eq(config.get_value("aquarium", "placed_count"), 4, "aquarium/placed_count")
+	assert_eq(config.get_value("aquarium", "p_1"), "seagrass,320,1000", "aquarium/p_1")
+	assert_eq(config.get_value("aquarium", "p_2"), "glow_jelly,500,400", "aquarium/p_2")
+	assert_eq(config.get_value("aquarium", "p_3"), "trophy_1,700,0", "aquarium/p_3")
+	assert_eq(config.get_value("aquarium", "trophy_seen"), 1, "aquarium/trophy_seen")
+	assert_eq(config.get_value("aquarium", "tab"), 4, "aquarium/tab")
+	assert_eq(config.get_value("ads", "day"), "2026-12-07", "ads/day")
+	assert_eq(config.get_value("ads", "total"), 2, "ads/total")
+	assert_eq(config.get_value("ads", "revive"), 1, "ads/revive")
+	assert_eq(config.get_value("ads", "extra_drops"), 0, "ads/extra_drops")
+	assert_eq(config.get_value("ads", "chest"), 1, "ads/chest")
+	assert_eq(config.get_value("ads", "lifetime"), 2, "ads/lifetime")
+	assert_eq(config.get_value("leaderboard", "opted_in"), true, "leaderboard/opted_in")
+	assert_eq(config.get_value("leaderboard", "submitted_best"), 15320, "leaderboard/submitted_best")
+	assert_eq(config.get_value("leaderboard", "submitted_stars"), 14, "leaderboard/submitted_stars")
+
+	var reloaded: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(reloaded.aquarium_backdrop, "deep_blue", "backdrop survives a restart")
+	assert_eq(reloaded.owned_count("seagrass"), 2, "owned survives")
+	assert_eq(reloaded.owned_count("glow_jelly"), 1, "owned survives (water)")
+	assert_true(reloaded.is_backdrop_owned("deep_blue") and not reloaded.is_backdrop_owned("sunset_reef"), "backdrops owned")
+	var expected: Array[Dictionary] = [
+		{"id": "seagrass", "x": 320, "y": 1000},
+		{"id": "glow_jelly", "x": 500, "y": 400},
+		{"id": "trophy_1", "x": 700, "y": 0},
+		{"id": "seagrass", "x": 100, "y": 0},
+	]
+	assert_eq(reloaded.placements(), expected, "placements survive in draw order")
+	assert_eq(reloaded.placed_decor_count(), 3, "the trophy is not counted")
+	assert_true(reloaded.is_trophy_seen(1) and not reloaded.is_trophy_seen(2), "trophy_seen survives")
+	assert_eq(reloaded.aquarium_tab, 4, "tab survives")
+	assert_eq(reloaded.ads_total_on("2026-12-07"), 2, "ad total survives")
+	assert_eq(reloaded.ads_granted_on(ProgressStore.AD_REVIVE, "2026-12-07"), 1, "revive count survives")
+	assert_eq(reloaded.ads_granted_on(ProgressStore.AD_CHEST, "2026-12-07"), 1, "chest count survives")
+	assert_eq(reloaded.ads_lifetime, 2, "lifetime survives")
+	assert_true(reloaded.leaderboard_opted_in, "opt-in survives")
+	assert_eq(reloaded.submitted_value(ProgressStore.BOARD_BEST), 15320, "submitted best survives")
+	assert_eq(reloaded.submitted_value(ProgressStore.BOARD_STARS), 14, "submitted stars survive")
+	_clean()
+	return true
+
+
+func test_m4_values_out_of_range_are_clamped() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	_write(PATH, "\n".join([
+		"[meta]", "version=3",
+		"[climb]", "tiers_paid=1",
+		"[aquarium]", "backdrop=\"kelp_forest\"",
+		"own_pebbles=9", "own_anchor=-2", "own_kelp=\"three\"", "own_coral_castle=1",
+		"backdrop_sunset_reef=\"yes\"", "backdrop_kelp_forest=false",
+		"trophy_seen=500", "tab=99",
+		"[ads]", "day=20261207", "total=40", "revive=12", "extra_drops=-1", "chest=3", "lifetime=-8",
+		"[leaderboard]", "opted_in=\"true\"", "submitted_best=9999999999", "submitted_stars=-4",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.source, ProgressStore.SOURCE_FILE, "the file loads")
+	assert_eq(store.owned_count("pebbles"), 3, "own clamped to the item's max")
+	assert_eq(store.owned_count("anchor"), 0, "own clamped to 0")
+	assert_eq(store.owned_count("kelp"), 0, "a wrong type reads as 0")
+	assert_eq(store.owned_count("coral_castle"), 1, "a valid count is kept")
+	assert_true(not store.is_backdrop_owned("sunset_reef"), "a non-bool backdrop flag is false")
+	assert_eq(store.aquarium_backdrop, "blue_lagoon", "an unowned active backdrop falls back to the default")
+	assert_eq(store.trophy_seen, 63, "trophy_seen clamped to six bits")
+	assert_eq(store.aquarium_tab, 5, "tab clamped to the six tabs")
+	assert_eq(store.ads_day, "", "a non-string day is empty")
+	assert_eq(store.ads_total, balance.get_int("ads_per_day_max"), "total clamped to ads_per_day_max")
+	assert_eq(store.ad_cap(ProgressStore.AD_REVIVE), balance.get_int("revive_per_day"), "revive cap from the data")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_REVIVE, ""), balance.get_int("revive_per_day"), "revive clamped to revive_per_day")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_EXTRA_DROPS, ""), 0, "extra_drops clamped to 0")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_CHEST, ""), 1, "chest clamped to 0 or 1")
+	assert_eq(store.ads_lifetime, 0, "lifetime never negative")
+	assert_true(not store.leaderboard_opted_in, "a non-bool opt-in is false")
+	assert_eq(store.submitted_value(ProgressStore.BOARD_BEST), ProgressStore.INT32_MAX, "submitted_best clamped to 2,147,483,647")
+	assert_eq(store.submitted_value(ProgressStore.BOARD_STARS), 0, "submitted_stars clamped to 0")
+	_write(PATH, "[meta]\nversion=3\n[aquarium]\nbackdrop=\"no_such_backdrop\"\n")
+	assert_eq(ProgressStore.load_from(balance, PATH).aquarium_backdrop, "blue_lagoon", "an unknown backdrop reads as the default")
+	_clean()
+	return true
+
+
+func test_bad_placements_are_dropped_and_positions_clamped() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	# p_1 kept and clamped; p_2 unknown id; p_3 not owned; p_4 a second copy
+	# with one owned; p_5 the trophy of a tier not cleared; p_6 an owned trophy
+	# (kept); p_7 the same trophy twice; p_8 a backdrop; p_9 bad format; p_10
+	# not a string; p_11 not a number; p_12 kept; p_13 past placed_count.
+	_write(PATH, "\n".join([
+		"[meta]", "version=3",
+		"[climb]", "tiers_paid=2",
+		"[aquarium]", "own_seagrass=1", "own_anchor=1", "backdrop_deep_blue=true",
+		"placed_count=12",
+		"p_1=\"seagrass,1500,-20\"",
+		"p_2=\"no_such_item,100,100\"",
+		"p_3=\"kelp,100,100\"",
+		"p_4=\"seagrass,200,100\"",
+		"p_5=\"trophy_1,300,0\"",
+		"p_6=\"trophy_2,400,0\"",
+		"p_7=\"trophy_2,450,0\"",
+		"p_8=\"deep_blue,10,10\"",
+		"p_9=\"anchor,10\"",
+		"p_10=42",
+		"p_11=\"anchor,ten,10\"",
+		"p_12=\"anchor,600,700\"",
+		"p_13=\"anchor,1,1\"",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.source, ProgressStore.SOURCE_FILE, "the file loads with no error")
+	var expected: Array[Dictionary] = [
+		{"id": "seagrass", "x": 1000, "y": 0},
+		{"id": "trophy_2", "x": 400, "y": 0},
+		{"id": "anchor", "x": 600, "y": 700},
+	]
+	assert_eq(store.placements(), expected, "only the valid placements, clamped, in order")
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("aquarium", "placed_count"), 3, "three written")
+	assert_eq(config.get_value("aquarium", "p_3"), "anchor,600,700", "renumbered")
+	for number: int in range(4, 14):
+		assert_true(not config.has_section_key("aquarium", "p_%d" % number), "old p_%d removed" % number)
+	_write(PATH, "[meta]\nversion=3\n[aquarium]\nown_pebbles=1\nplaced_count=500\np_1=\"pebbles,5,5\"\n")
+	assert_eq(ProgressStore.load_from(balance, PATH).placement_count(), 1, "a huge placed_count reads what is there")
+	_clean()
+	return true
+
+
+func test_more_than_the_placed_limit_keeps_the_first() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var limit: int = balance.get_int("aquarium_max_placed")
+	var lines: Array[String] = ["[meta]", "version=3", "[climb]", "tiers_paid=63", "[aquarium]"]
+	for item_id: String in MULTI_DECOR:
+		lines.append("own_%s=3" % item_id)
+	var number: int = 0
+	for item_id: String in MULTI_DECOR:
+		for copy: int in 3:
+			number += 1
+			lines.append("p_%d=\"%s,%d,0\"" % [number, item_id, number * 10])
+	number += 1
+	lines.append("p_%d=\"trophy_6,900,0\"" % number)
+	lines.append("placed_count=%d" % number)
+	_write(PATH, "\n".join(lines))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_true(number - 1 > limit, "the file has more than %d decor placements" % limit)
+	assert_eq(store.placed_decor_count(), limit, "the first %d decor items are kept" % limit)
+	assert_eq(store.placements()[limit - 1]["x"], limit * 10, "the kept ones are the first")
+	assert_eq(store.placed_count_of("trophy_6"), 1, "a trophy is not counted toward the limit")
+	assert_true(not store.can_place("bubble_stream"), "a full tank takes no more decor")
+	assert_eq(store.add_placement("bubble_stream", 0, 0), -1, "add refused when full")
+	assert_true(store.can_place("trophy_1"), "an owned trophy can still be placed")
+	_clean()
+	return true
+
+
+func test_aquarium_api() -> bool:
+	_clean()
+	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
+	assert_eq(store.default_backdrop(), "blue_lagoon", "default backdrop from the data")
+	assert_eq(store.trophy_ids().size(), 6, "six trophies")
+	assert_eq(store.item_kind("bubble_stream"), ProgressStore.KIND_WATER, "water kind")
+	assert_eq(store.item_kind("kelp"), ProgressStore.KIND_FLOOR, "floor kind")
+	assert_eq(store.item_kind("trophy_3"), ProgressStore.KIND_FLOOR, "trophies stand on the sand")
+	assert_eq(store.item_kind("deep_blue"), "", "a backdrop is not placed")
+	assert_eq(store.max_owned("pebbles"), 3, "max from the data")
+	assert_true(not store.set_owned_count("trophy_1", 1), "a trophy is never owned by count")
+	assert_true(not store.set_owned_count("sunset_reef", 1), "a backdrop is not decor")
+	assert_true(not store.set_owned_count("nothing", 1), "unknown id")
+	store.set_owned_count("kelp", 7)
+	assert_eq(store.owned_count("kelp"), 3, "set clamps to max_owned")
+	assert_true(not store.can_place("anchor"), "nothing owned, nothing placed")
+	assert_eq(store.add_placement("kelp", -5, 2000), 0, "placed")
+	assert_eq(store.placements()[0], {"id": "kelp", "x": 0, "y": 1000}, "add clamps the position")
+	store.add_placement("kelp", 200, 0)
+	store.add_placement("kelp", 300, 0)
+	assert_eq(store.add_placement("kelp", 400, 0), -1, "no fourth copy")
+	assert_true(store.move_placement(1, 1234, -1), "moved")
+	assert_eq(store.placements()[1], {"id": "kelp", "x": 1000, "y": 0}, "move clamps the position")
+	assert_true(not store.move_placement(9, 0, 0), "bad index")
+	assert_true(store.remove_placement(0), "put away")
+	assert_eq(store.placed_count_of("kelp"), 2, "two left in the tank")
+	assert_eq(store.owned_count("kelp"), 3, "still owned")
+	assert_true(not store.remove_placement(-1), "bad index")
+	store.set_owned_count("kelp", 1)
+	assert_eq(store.placed_count_of("kelp"), 1, "lowering the owned count removes the extra placements")
+	var copy: Array[Dictionary] = store.placements()
+	copy[0]["x"] = 5
+	assert_true(store.placements()[0]["x"] != 5, "placements() is a copy")
+	# Backdrops.
+	assert_true(not store.set_active_backdrop("kelp_forest"), "an unowned backdrop cannot be active")
+	assert_true(not store.set_active_backdrop("kelp"), "decor is not a backdrop")
+	assert_true(not store.set_backdrop_owned("blue_lagoon", false), "the default is always owned")
+	store.set_backdrop_owned("kelp_forest", true)
+	assert_true(store.set_active_backdrop("kelp_forest"), "owned backdrop active")
+	store.set_backdrop_owned("kelp_forest", false)
+	assert_eq(store.aquarium_backdrop, "blue_lagoon", "losing the active backdrop falls back to the default")
+	# Trophies follow tiers_paid.
+	assert_true(not store.can_place("trophy_4"), "unowned trophy")
+	store.tiers_paid = 1 << 3
+	assert_true(store.is_trophy_owned("trophy_4") and store.trophy_tier("trophy_4") == 4, "tier 4 bit gives trophy_4")
+	assert_true(store.add_placement("trophy_4", 10, 0) >= 0, "trophy placed")
+	assert_true(not store.can_place("trophy_4"), "a trophy is placed once")
+	store.set_trophy_seen(4)
+	store.set_trophy_seen(9)
+	assert_eq(store.trophy_seen, 8, "only real tiers are marked seen")
+	_clean()
+	return true
+
+
+func test_ad_counters_follow_the_local_day() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	var cap: int = balance.get_int("ads_per_day_max")
+	assert_eq(store.ads_cap(), cap, "global cap from the data")
+	assert_true(not store.record_ad_reward("double_coins", "2026-12-07"), "a cut placement is not counted")
+	for index: int in 3:
+		store.record_ad_reward(ProgressStore.AD_REVIVE, "2026-12-07")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_REVIVE, "2026-12-07"), 3, "three revives today")
+	assert_eq(store.ads_total_on("2026-12-07"), 3, "three in all")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_REVIVE, "2026-12-08"), 0, "another day reads 0")
+	for index: int in 20:
+		store.record_ad_reward(ProgressStore.AD_EXTRA_DROPS, "2026-12-07")
+		store.record_ad_reward(ProgressStore.AD_CHEST, "2026-12-07")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_EXTRA_DROPS, "2026-12-07"), balance.get_int("extra_drops_per_day"), "per-placement count capped")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_CHEST, "2026-12-07"), 1, "chest 0 or 1")
+	assert_eq(store.ads_total_on("2026-12-07"), cap, "total never above ads_per_day_max")
+	assert_eq(store.ads_lifetime, 43, "lifetime counts every grant")
+	# A new day, and a day in the past (the clock set back), both reset.
+	assert_true(store.roll_ads_day("2026-12-08"), "next day resets")
+	assert_eq(store.ads_total, 0, "total reset")
+	assert_true(not store.roll_ads_day("2026-12-08"), "same day keeps")
+	store.record_ad_reward(ProgressStore.AD_REVIVE, "2026-12-08")
+	store.record_ad_reward(ProgressStore.AD_REVIVE, "2026-12-01")
+	assert_eq(store.ads_day, "2026-12-01", "an earlier date is a new day too")
+	assert_eq(store.ads_granted_on(ProgressStore.AD_REVIVE, "2026-12-01"), 1, "counted from 0")
+	store.reset_ad_counters()
+	assert_eq(store.ads_day, "", "Reset ad counters clears the day")
+	assert_eq(store.ads_total, 0, "and the total")
+	assert_eq(store.ads_lifetime, 45, "the lifetime count is kept")
+	_clean()
+	return true
+
+
+func test_leaderboard_values() -> bool:
+	_clean()
+	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
+	assert_true(not store.set_submitted_value("level", 5), "unknown board")
+	assert_true(store.set_submitted_value(ProgressStore.BOARD_BEST, -3), "best set")
+	assert_eq(store.submitted_value(ProgressStore.BOARD_BEST), 0, "clamped to 0")
+	store.set_submitted_value(ProgressStore.BOARD_STARS, 90)
+	assert_eq(store.submitted_value(ProgressStore.BOARD_STARS), 90, "stars set")
+	assert_eq(store.submitted_value("level"), 0, "unknown board reads 0")
+	_clean()
+	return true
+
+
+func test_reset_progress_clears_m4_and_clear_level_progress_drops_trophies() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	store.coins = 80
+	store.tiers_paid = 3
+	store.set_owned_count("anchor", 1)
+	store.set_backdrop_owned("sunset_reef", true)
+	store.set_active_backdrop("sunset_reef")
+	store.add_placement("anchor", 100, 0)
+	store.add_placement("trophy_2", 200, 0)
+	store.set_trophy_seen(2)
+	store.record_ad_reward(ProgressStore.AD_CHEST, "2026-12-07")
+	store.leaderboard_opted_in = true
+	store.set_submitted_value(ProgressStore.BOARD_BEST, 500)
+	# Clear level progress (debug): the trophies go with [climb] (2.5).
+	store.clear_level_progress()
+	assert_true(not store.is_trophy_owned("trophy_2"), "trophy lost with tiers_paid")
+	var expected: Array[Dictionary] = [{"id": "anchor", "x": 100, "y": 0}]
+	assert_eq(store.placements(), expected, "its placement is dropped, the decor stays")
+	assert_eq(store.owned_count("anchor"), 1, "decor kept")
+	assert_eq(store.aquarium_backdrop, "sunset_reef", "backdrop kept")
+	assert_eq(store.ads_lifetime, 1, "ad counters kept")
+	assert_true(store.leaderboard_opted_in, "opt-in kept")
+	# A file whose trophy is no longer owned drops it on load too.
+	store.tiers_paid = 2
+	store.add_placement("trophy_2", 200, 0)
+	store.save()
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	config.set_value("climb", "tiers_paid", 0)
+	config.save(PATH)
+	assert_eq(ProgressStore.load_from(balance, PATH).placed_count_of("trophy_2"), 0, "an unowned trophy placement is dropped on load")
+	# Reset progress (debug): everything, M4 included (8.1, AC-21).
+	store.save()
+	store.delete_files()
+	assert_true(not FileAccess.file_exists(PATH), "file deleted")
+	assert_eq(store.owned_count("anchor"), 0, "decor cleared")
+	assert_true(not store.is_backdrop_owned("sunset_reef"), "backdrops cleared")
+	assert_eq(store.aquarium_backdrop, "blue_lagoon", "default backdrop")
+	assert_eq(store.placement_count(), 0, "tank empty")
+	assert_eq(store.trophy_seen, 0, "trophy_seen cleared")
+	assert_eq(store.ads_lifetime, 0, "ad counters cleared")
+	assert_eq(store.ads_day, "", "ad day cleared")
+	assert_true(not store.leaderboard_opted_in, "opt-in cleared")
+	assert_eq(store.submitted_value(ProgressStore.BOARD_BEST), 0, "submissions cleared")
+	_clean()
+	return true
+
+
+func test_unknown_aquarium_keys_survive_a_save() -> bool:
+	_clean()
+	_write(PATH, "[meta]\nversion=3\n[aquarium]\nown_future_lamp=2\nzoom=3\n[ads]\nfuture_slot=1\n")
+	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("aquarium", "own_future_lamp", 0), 2, "unknown own key kept")
+	assert_eq(config.get_value("aquarium", "zoom", 0), 3, "unknown aquarium key kept")
+	assert_eq(config.get_value("ads", "future_slot", 0), 1, "unknown ads key kept")
 	_clean()
 	return true
