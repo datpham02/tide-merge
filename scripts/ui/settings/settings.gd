@@ -27,6 +27,13 @@ extends UiScreen
 ## reopens the consent form); the card is hidden when both are. Two developer
 ## controls, debug builds with the debug ad stub only: the test "Ad mode" and
 ## "Reset ad counters" (`[ads]`, saved at once).
+##
+## M4 leaderboard (m4-design.md 5.3, 8.1, 13.2 item 11; SOU-181): a
+## **Leaderboard** switch under Haptics (default on, saved as
+## `leaderboard_enabled` in `settings.cfg`), drawn only when this build has a
+## leaderboard (`LeaderboardService.is_available()`); and the developer control
+## "Leaderboard mode" (Signed in, Signed out, Offline, Error) in debug builds
+## with the leaderboard stub only. Both are built here in code.
 
 signal back_pressed
 signal reset_best_requested
@@ -83,9 +90,22 @@ var _economy: Economy = null
 var ad_service_override: AdService = null
 ## The privacy policy page; tests set it before `open()` ("" hides the button).
 var privacy_url: String = AdService.privacy_policy_url()
+## Null: `LeaderboardService.shared()` (tests give their own).
+var leaderboard_service_override: LeaderboardService = null
+
+const TOGGLE_SCENE: String = "res://scenes/ui/components/toggle_switch.tscn"
+const SEGMENTED_SCENE: String = "res://scenes/ui/components/segmented_control.tscn"
+const LEADERBOARD_ICON: String = "res://assets/ui/art/m4/leaderboard_cup.png"
+## The short labels of the developer Leaderboard mode (`LeaderboardServiceStub.MODE_IDS`).
+const LEADERBOARD_MODE_LABELS: Array[String] = ["In", "Out", "Offline", "Error"]
+
+var _leaderboard_toggle: ToggleSwitch = null
+var _lb_mode_heading: Label = null
+var _lb_mode: SegmentedControl = null
 
 
 func _ready() -> void:
+	_build_leaderboard_rows()
 	_privacy_policy.pressed.connect(_on_privacy_policy_pressed)
 	_privacy_options.pressed.connect(_on_privacy_options_pressed)
 	_ad_mode.selection_changed.connect(_on_ad_mode_changed)
@@ -136,6 +156,7 @@ func refresh() -> void:
 	_haptics.set_value(_store.haptics)
 	_debug_toggle.set_value(_store.debug_physics)
 	_variant_control.select(_store.variant)
+	_leaderboard_toggle.set_value(_store.leaderboard_enabled)
 	_refresh_ad_rows()
 	_loading = false
 
@@ -351,6 +372,7 @@ func _refresh_ad_rows() -> void:
 		_loading = true
 		_ad_mode.select(stub.mode_id())
 		_loading = was_loading
+	_refresh_leaderboard_rows()
 
 
 func privacy_policy_button() -> Button:
@@ -405,6 +427,89 @@ func _on_reset_ads_pressed() -> void:
 	store.save()
 	progress_changed.emit()
 	_set_status("Ad counters reset.")
+
+
+# --- Leaderboard (m4 5.3, 8.1; SOU-181) ------------------------------------------
+
+func leaderboard_service() -> LeaderboardService:
+	return leaderboard_service_override if leaderboard_service_override != null else LeaderboardService.shared()
+
+
+## The leaderboard stub behind the developer mode, or null (a release build, or
+## no stub).
+func _leaderboard_stub() -> LeaderboardServiceStub:
+	return leaderboard_service() as LeaderboardServiceStub if debug_build else null
+
+
+## The Leaderboard switch under Haptics, and the developer "Leaderboard mode"
+## after "Reset ad counters", made from the shared components.
+func _build_leaderboard_rows() -> void:
+	var toggle_scene: PackedScene = load(TOGGLE_SCENE) as PackedScene
+	var toggle: ToggleSwitch = toggle_scene.instantiate() as ToggleSwitch
+	toggle.name = "LeaderboardToggle"
+	toggle.label_text = "Leaderboard"
+	toggle.show_state_text = false
+	var cup: Texture2D = load(LEADERBOARD_ICON) as Texture2D
+	toggle.icon_on = cup
+	toggle.icon_off = cup
+	toggle.icon = cup
+	_haptics.add_sibling(toggle)
+	toggle.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_leaderboard_enabled(on)))
+	_leaderboard_toggle = toggle
+	var heading: Label = Label.new()
+	heading.name = "LeaderboardModeHeading"
+	heading.theme_type_variation = &"CaptionLabel"
+	heading.text = "Test leaderboard mode: In = signed in, Out = signed out, Offline, Error."
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reset_ads_button.add_sibling(heading)
+	_lb_mode_heading = heading
+	var segmented_scene: PackedScene = load(SEGMENTED_SCENE) as PackedScene
+	var control: SegmentedControl = segmented_scene.instantiate() as SegmentedControl
+	control.name = "LeaderboardModeControl"
+	control.option_ids = PackedStringArray(LeaderboardServiceStub.MODE_IDS)
+	control.option_labels = PackedStringArray(LEADERBOARD_MODE_LABELS)
+	heading.add_sibling(control)
+	control.selection_changed.connect(_on_leaderboard_mode_changed)
+	_lb_mode = control
+
+
+## The switch only where the build has a leaderboard; the developer mode only in
+## a debug build with the stub (a release build shows neither the mode nor the
+## stub's test panel).
+func _refresh_leaderboard_rows() -> void:
+	if _leaderboard_toggle == null:
+		return
+	_leaderboard_toggle.visible = leaderboard_service().is_available()
+	var stub: LeaderboardServiceStub = _leaderboard_stub()
+	_lb_mode_heading.visible = stub != null
+	_lb_mode.visible = stub != null
+	if stub != null:
+		var was_loading: bool = _loading
+		_loading = true
+		_lb_mode.select(stub.mode_id())
+		_loading = was_loading
+
+
+func leaderboard_toggle() -> ToggleSwitch:
+	return _leaderboard_toggle
+
+
+func leaderboard_mode_control() -> SegmentedControl:
+	return _lb_mode
+
+
+func dev_leaderboard_visible() -> bool:
+	return _lb_mode.visible
+
+
+func _on_leaderboard_mode_changed(id: String) -> void:
+	if _loading:
+		return
+	var stub: LeaderboardServiceStub = _leaderboard_stub()
+	if stub == null:
+		return
+	stub.set_mode_id(id)
+	_set_status("Leaderboard mode: %s." % LeaderboardServiceStub.MODE_LABELS[LeaderboardServiceStub.MODE_IDS.find(id)])
 
 
 ## The status line takes no room until it has text.

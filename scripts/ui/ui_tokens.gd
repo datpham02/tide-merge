@@ -347,3 +347,13 @@ const AQUA_TOAST_MAX_CHARS: int = 24
 ## The strip starts to scroll only after the finger moved this far (px), so a tap's
 ## jitter never cancels a card's press.
 const AQUA_SWIPE_DEADZONE: int = 40
+
+# --- M4 leaderboard (m4-design.md 5.4, 13.2 items 6 and 11; SOU-181) ---------------
+
+## The round leaderboard button on the menu: 136 px, right of the best score and
+## vertically centred on it, its right edge this far from the screen's right edge
+## (x 884 to 1020 at 1080 wide).
+const MENU_LEADERBOARD_BUTTON: int = 136
+const MENU_LEADERBOARD_RIGHT: int = 60
+## The least room kept between the best score badge and the button.
+const MENU_LEADERBOARD_GAP: int = 16
