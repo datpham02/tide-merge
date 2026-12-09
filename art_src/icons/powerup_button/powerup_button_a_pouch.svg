@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - power-up button icon, candidate A: item pouch (SOU-191, style sheet section 24). 128x128,
+     transparent, colour glyph (section 20.1). Drawn by the button at 104 px inside its meter ring, so everything
+     painted stays inside a circle of r 48 around (64,64) (39 px at 104; 8 px clear of the ring at 132).
+     Idea: "your stash of items" - a drawstring pouch, tied with a gold cord, with one small sparkle.
+     Not the Shop bag (menu_shop.svg: trapezoid with an arched handle): no handle, a pinched neck, a frilled top.
+     Geometry:
+       body    M 50 54 C 36 60 30 74 32 88 C 34 100 46 105 60 105 C 74 105 86 100 88 88 C 90 74 84 60 70 54 Z,
+               WOOD_LIGHT #D9974F, shade crescent WOOD #B9753A at the lower right, navy outline 6 (drawn last
+               so it covers the shade's edge). Farthest point (32,88): 40 + 3 = 43 from the centre.
+       frill   M 50 48 C 44 42 38 34 40 26 C 48 30 54 31 60 30 C 66 31 72 30 80 26 C 82 34 76 42 70 48 Z,
+               WOOD_LIGHT, navy 6. Farthest (40,26): 45 + 3 = 48.
+       cord    rect x 46..74, y 46..56 rx 5, GOLD #FFC531, navy 6 (binds the frill to the body: one object).
+       sparkle four-point star-sparkle at (96,50), tips 9, GOLD_LIGHT #FFE27A, navy 4: a small accent only
+               (tips (105,50): 41 + 2 = 43). 8 clear of the cord, 7 clear of the body.
+       shine   white 85 % stroke 6, round caps, M 43 82 C 43 74 46 68 51 64, inside the body.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-191. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 50 48 C 44 42 38 34 40 26 C 48 30 54 31 60 30 C 66 31 72 30 80 26 C 82 34 76 42 70 48 Z"
+        fill="#D9974F" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 50 54 C 36 60 30 74 32 88 C 34 100 46 105 60 105 C 74 105 86 100 88 88 C 90 74 84 60 70 54 Z"
+        fill="#D9974F"/>
+  <path d="M 34 93 C 40 101 50 104 60 104 C 74 104 85 99 88 88 C 89 80 87 72 84 66 C 84 82 76 95 60 96 C 50 96 41 95 34 93 Z"
+        fill="#B9753A"/>
+  <path d="M 50 54 C 36 60 30 74 32 88 C 34 100 46 105 60 105 C 74 105 86 100 88 88 C 90 74 84 60 70 54 Z"
+        fill="none" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="46" y="46" width="28" height="10" rx="5" fill="#FFC531" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 43 82 C 43 74 46 68 51 64" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 96 41 Q 97.6 48.4 105 50 Q 97.6 51.6 96 59 Q 94.4 51.6 87 50 Q 94.4 48.4 96 41 Z"
+        fill="#FFE27A" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+</svg>

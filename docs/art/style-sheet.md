@@ -968,3 +968,19 @@ Chip colour rule (m5-design §5.3): neither chip uses white, limit red `#FF5C5C`
 | Everything else | existing tokens (§20.4, §21.5, §22.7) |
 
 UNVERIFIED until the Board renders `export_m5.gd`: the look at target size, the dark-shape test of 7 and 8 among 1–6, the glow over a marker and a gust arrow (`art_src/levels/events/review/bloom_slack_water_1080.png`).
+
+## 24. Power-up button icon (SOU-191, PROPOSED: the Board picks one of three)
+
+The round power-up button under Next (m2-design §6.4 and §8.2) currently draws a four-point gold sparkle in code. It reads as a star (rating or favourite). Three candidates replace it. They are colour glyphs (§20.1) and follow the §20.2 rules. Sources and the full geometry are in `art_src/icons/powerup_button/` (see its `README.md`). The exports are byte copies in `assets/icons/powerup_button/`.
+
+| Candidate | Look | Two tones |
+|---|---|---|
+| A `powerup_button_a_pouch` | a drawstring pouch, a gold cord, a frilled top and one small sparkle; no handle, so it is not the Shop bag | `WOOD_LIGHT` / `WOOD`, cord `GOLD`, sparkle `GOLD_LIGHT` |
+| B `powerup_button_b_shell` | an open clam holding three orbs in the Pop, Shrink and Wave colours | `SAND` / `SAND_DARK`; orbs `CORAL_PINK`, `CORAL_PURPLE`, `OCEAN_BLUE` |
+| C `powerup_button_c_wand` | a gold bubble wand with two bubbles drifting up-left | `GOLD` / `GOLD_DARK`, film and bubbles `SKY_LIGHT` |
+
+- **Icon disc:** the button draws the icon at **104 px** (`SLOT_ICON`) and centres it. Everything painted stays inside a circle of **r 48 canvas units** (39 px), 8 px inside the 12 px meter ring, as the old sparkle did. It never reaches the "owns any" dot (top right) or the gift dot (top left).
+- **Kept apart from:** the star and sparkle, Pop, Shrink, Wave, the Shop bag, the coin scallop, the daily chest, the NEW seal, the gift ribbon and the Pearl. The README lists each candidate's remaining risk.
+- **Engine note for the follow-up Task:** load the chosen SVG as a texture drawn centred at 104 × 104 in place of `_draw_sparkle`. Dimming and the grey tint already apply to the whole body. No palette additions; every colour is an existing token.
+
+UNVERIFIED until the Board runs `art_src/icons/powerup_button/tools/render_review.gd`: the look at 132 px and at 48 px on the sky, and the dark-shape test (`art_src/icons/powerup_button/review_sheet.png`).

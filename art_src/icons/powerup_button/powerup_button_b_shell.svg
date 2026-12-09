@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - power-up button icon, candidate B: shell toolbox (SOU-191, style sheet section 24). 128x128,
+     transparent, colour glyph (section 20.1). Drawn by the button at 104 px inside its meter ring: everything
+     painted stays inside a circle of r 48 around (64,64).
+     Idea: "the box your items live in" - an open clam holding three orbs in the colours of the three things it
+     opens (Pop coral, Shrink purple, Wave blue), left to right in the fan's order.
+     Not the coin (a gold disc with a scallop relief), not the Pearl (one white glowing ball), not the daily chest
+     (a wooden box): a sand-coloured two-part shell, lid up, with three coloured balls.
+     Geometry:
+       lid     M 26 70 V 62 C 26 40 44 24 64 24 C 84 24 102 40 102 62 V 70 Z, SAND_DARK #D9B26A (the inside of
+               the shell, the shade tone), navy 6. Top (64,24): 40 + 3 = 43 from the centre; (31,40): 41 + 3.
+       orbs    behind: (47,62) r 10 CORAL_PINK #FF7A8A, (81,62) r 10 OCEAN_BLUE #2AA6E0 (5 clear of the lid's
+               sides); in front: (64,56) r 12
+               CORAL_PURPLE #A66BE0; navy 6 each. They overlap on purpose (one cluster, stacked), and their
+               lower halves are hidden by the bowl.
+       bowl    M 22 66 C 40 72 88 72 106 66 C 104 90 86 106 64 106 C 42 106 24 90 22 66 Z, SAND #F3D690, navy 6
+               round joins. (22,66) and (106,66): 42 + 3 = 45; bottom (64,106): 42 + 3 = 45.
+       ribs    two SAND_DARK strokes 5, round caps, on the bowl: M 50 80 L 56 98 and M 78 80 L 72 98 (7 inside
+               the rim line, 5 above the inner bottom edge).
+       shine   white 85 % stroke 5, round caps, M 31 76 C 33 83 36 88 41 92, on the bowl's upper left.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-191. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 26 70 V 62 C 26 40 44 24 64 24 C 84 24 102 40 102 62 V 70 Z"
+        fill="#D9B26A" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="47" cy="62" r="10" fill="#FF7A8A" stroke="#2B2D42" stroke-width="6"/>
+  <circle cx="81" cy="62" r="10" fill="#2AA6E0" stroke="#2B2D42" stroke-width="6"/>
+  <circle cx="64" cy="56" r="12" fill="#A66BE0" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 22 66 C 40 72 88 72 106 66 C 104 90 86 106 64 106 C 42 106 24 90 22 66 Z"
+        fill="#F3D690" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 50 80 L 56 98 M 78 80 L 72 98" fill="none" stroke="#D9B26A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 31 76 C 33 83 36 88 41 92" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+</svg>
