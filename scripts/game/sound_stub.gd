@@ -47,6 +47,12 @@ const TIER_BOOK_DELAY_S: float = 0.25
 const CUE_REVIVE: String = AudioDirector.CUE_REVIVE
 const CUE_DECOR_PLACE: String = AudioDirector.CUE_DECOR_PLACE
 const DECOR_DROP_PITCH: float = 0.9
+## M5 (m5-design.md 8.3): the bloom glow appears; a merge during a bloom (the
+## game plays it at most once per BLOOM_MERGE_MIN_GAP_S); the slack telegraph.
+const CUE_BLOOM_WARN: String = AudioDirector.CUE_BLOOM_WARN
+const CUE_BLOOM_MERGE: String = AudioDirector.CUE_BLOOM_MERGE
+const CUE_SLACK_WARN: String = AudioDirector.CUE_SLACK_WARN
+const BLOOM_MERGE_MIN_GAP_S: float = 0.1
 
 ## Merge pitch (spec section 4): semitones from the reference note of the
 ## `merge` file for the size created, index = size - 1. One step of the C
