@@ -620,7 +620,8 @@ func test_playtest_log_has_the_auto_drops_column_after_drops_and_an_auto_drop_is
 	# Items 31 and 41, section 8 (revision 6): 12 columns, `auto_drops` right
 	# after `drops` (where `drop_timer_swaps` was), an auto-drop counts in both.
 	# SOU-189 (m5 10.1): was `assert_eq(PlaytestLog.COLUMNS.size(), 38, ...)` (m4 layout).
-	assert_eq(PlaytestLog.COLUMNS.size(), 43, "the log has 43 columns (m5-design.md 10.1 layout)")
+	# SOU-203 (m6 10): was 43 (m5 layout).
+	assert_eq(PlaytestLog.COLUMNS.size(), 46, "the log has 46 columns (m6-design.md 10 layout)")
 	var drops_at: int = PlaytestLog.COLUMNS.find("drops")
 	assert_true(drops_at >= 0, "there is a drops column")
 	assert_eq(PlaytestLog.COLUMNS.find("auto_drops"), drops_at + 1, "auto_drops is right after drops")

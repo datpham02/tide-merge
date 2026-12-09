@@ -576,7 +576,8 @@ func test_tilt_is_motion_only_in_a_tilt_level() -> bool:
 
 func test_log_has_the_11_1_columns() -> bool:
 	# SOU-189 (m5 10.1): was `assert_eq(PlaytestLog.COLUMNS.size(), 38, ...)`.
-	assert_eq(PlaytestLog.COLUMNS.size(), 43, "22 old columns, 11 M3 ones, 5 M4 ones and 5 M5 ones")
+	# SOU-203 (m6 10): was 43.
+	assert_eq(PlaytestLog.COLUMNS.size(), 46, "22 old columns, 11 M3 ones, 5 M4 ones, 5 M5 ones and 3 M6 ones")
 	assert_eq(PlaytestLog.COLUMNS.slice(22, 33), PlaytestLog.M3_COLUMNS, "the 11.1 columns come after the old 22")
 	assert_eq(PlaytestLog.M3_COLUMNS, PackedStringArray(["mode", "level_id", "attempt_no", "stars", "drops_left", "warnings", "gusts", "shark_visits", "shark_bites", "shark_denied", "rules"]), "in the 11.1 order")
 	var economy: Economy = _economy()
@@ -587,8 +588,8 @@ func test_log_has_the_11_1_columns() -> bool:
 	await step_physics(1)
 	game.restart()
 	var endless: PackedStringArray = _last_log_fields(game)
-	# SOU-189: was 38.
-	assert_eq(endless.size(), 43, "an endless line has every column")
+	# SOU-189: was 38. SOU-203: was 43.
+	assert_eq(endless.size(), 46, "an endless line has every column")
 	assert_eq(_field(endless, "mode"), PlaytestLog.MODE_ENDLESS, "mode endless")
 	for column: String in PlaytestLog.M3_COLUMNS.slice(1):
 		assert_eq(_field(endless, column), "", "endless: %s is empty" % column)
@@ -598,8 +599,8 @@ func test_log_has_the_11_1_columns() -> bool:
 	game.warnings = 1
 	game.abandon_game()
 	var quit: PackedStringArray = _last_log_fields(game)
-	# SOU-189: was 38.
-	assert_eq(quit.size(), 43, "a level line has every column")
+	# SOU-189: was 38. SOU-203: was 43.
+	assert_eq(quit.size(), 46, "a level line has every column")
 	assert_eq(_field(quit, "mode"), PlaytestLog.MODE_LEVEL, "mode level")
 	assert_eq(_field(quit, "level_id"), "3-1", "level_id")
 	assert_eq(_field(quit, "attempt_no"), "1", "attempt_no")
