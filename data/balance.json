@@ -318,5 +318,40 @@
 
   "haptics_m4": {
     "haptic_revive_ms": 60
+  },
+
+  "_comment_m6": "M6 block (docs/design/m6-design.md section 9.1; the skin catalogue, prices, earn rules and previews are in data/skins.json). All M6 keys are in this block, in the group skins; the loader flattens groups, so the group name is for the reader only. These are the readability thresholds of section 4 for the skin check tool (tools/check_skin.gd, task M6-09), the rules S1 to S7, S9, S13, S15 and S17 to S19 of section 4.8. Colour differences are CIE76 delta E; hue is the HSV hue in degrees; luminance is relative luminance (0 to 1); creature lengths are canvas units of the 512 x 512 creature canvas; water, theme and near-plant coordinates are pool-local units of the 1000 x 1500 pool of style sheet section 25. Keys marked 'calibrated by M6-09' are first measured on Classic (the creature art, the standard scene and the 8 tier scenes), and if Classic itself fails the starting value, M6-09 writes the corrected number here (m6-design.md 4.2 C5, 4.4 P2, P3, P9). The merge-effect numbers of 4.5 E1 are not copied here: an effect reads merge_particles, merge_particle_lifetime and merge_particle_speed from their existing groups. Times in seconds. Starting values: expected to change after the phone test.",
+
+  "skins": {
+    "skin_silhouette_xor_max": 0.12,
+    "skin_reach_max": 190,
+    "skin_hue_shift_max": 25,
+    "skin_lum_shift_max": 0.15,
+    "skin_grey_sat_max": 0.35,
+    "skin_outline_contrast_min": 3.0,
+    "skin_adjacent_delta_e_min": 20,
+    "skin_pair_delta_e_min": 12,
+    "skin_pattern_delta_e_max": 30,
+    "skin_pattern_mark_min_units": 10,
+    "skin_eye_clearance_units": 2,
+    "skin_water_floor_color": "#1257B3",
+    "skin_water_play_area": { "x_min": 200, "x_max": 800, "y_min": 0, "y_max": 1150 },
+    "skin_water_hue_min": 135,
+    "skin_water_hue_max": 270,
+    "skin_water_lum_max": 0.85,
+    "skin_water_creature_delta_e_min": 12,
+    "skin_limit_band_warm_px_max": 12,
+    "skin_far_opacity_min": 0.15,
+    "skin_far_opacity_max": 0.45,
+    "skin_swimmers_on_screen_max": 2,
+    "skin_swimmer_alpha_min": 0.14,
+    "skin_swimmer_alpha_max": 0.28,
+    "skin_near_count_max": 8,
+    "skin_near_clear_x": [260, 740],
+    "skin_theme_svg_kb_max": 60,
+    "skin_theme_total_kb_max": 150,
+    "skin_particle_texture_max_px": 64,
+    "skin_particle_alpha_max": 0.9,
+    "skin_preview_replay_reset_s": 1.2
   }
 }
