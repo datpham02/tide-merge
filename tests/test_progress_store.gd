@@ -234,8 +234,11 @@ func test_a_version_1_file_loads_unchanged_and_gains_empty_level_data() -> bool:
 	assert_eq(store.lifetime_coins, 900, "lifetime intact")
 	assert_eq([store.power_up_count("pop"), store.power_up_count("shrink"), store.power_up_count("wave")], [2, 1, 3], "power-ups intact")
 	assert_true(store.is_unlocked(5) and store.book_count(5) == 8 and store.is_seen(5), "book intact")
-	assert_eq(store.level_count(), 30, "30 levels")
-	assert_eq(store.level_ids().size(), 30, "one entry per level")
+	# SOU-185 (m5 2.1): was `assert_eq(store.level_count(), 30, "30 levels")` and
+	# `assert_eq(store.level_ids().size(), 30, ...)`.
+	assert_eq(store.level_count(), 40, "40 levels")
+	assert_eq(store.level_ids().size(), 40, "one entry per level")
+	assert_eq(store.level_ids()[39], "8-5", "the last level is 8-5")
 	assert_eq(store.unlocked, 1, "only 1-1 open")
 	assert_eq(store.tiers_paid, 0, "no tier paid")
 	assert_eq(store.total_stars(), 0, "no star")
@@ -250,7 +253,9 @@ func test_a_version_1_file_loads_unchanged_and_gains_empty_level_data() -> bool:
 	config.load(PATH)
 	assert_eq(config.get_value("meta", "version"), ProgressStore.VERSION, "the next write is the current version")
 	assert_eq(config.get_value("coins", "balance"), 321, "coins written back")
-	assert_eq(config.get_section_keys("levels").size(), 3 * 30, "three keys per level")
+	# SOU-185 (m5 7.1): was `3 * 30`.
+	assert_eq(config.get_section_keys("levels").size(), 3 * 40, "three keys per level")
+	assert_eq(config.get_value("levels", "c_8_5"), 0, "levels/c_8_5")
 	assert_eq(config.get_value("levels", "c_1_1"), 0, "levels/c_1_1")
 	assert_eq(config.get_value("levels", "t_6_5"), 0, "levels/t_6_5")
 	assert_eq(config.get_value("levels", "f_3_2"), 0, "levels/f_3_2")
@@ -309,8 +314,10 @@ func test_level_values_out_of_range_are_clamped() -> bool:
 	assert_eq(store.stars_mask("1-3"), 0, "a wrong type reads as 0")
 	assert_eq(store.attempts("1-1"), ProgressStore.COUNT_MAX, "attempts clamped to 9999")
 	assert_eq(store.fails_in_a_row("1-1"), 0, "fails clamped to 0")
-	assert_eq(store.unlocked, 30, "unlocked clamped to 30")
-	assert_eq(store.tiers_paid, 63, "tiers_paid clamped to six tiers")
+	# SOU-185 (m5 7.2): was `assert_eq(store.unlocked, 30, "unlocked clamped to 30")`.
+	assert_eq(store.unlocked, 40, "unlocked clamped to 40")
+	# SOU-185 (m5 7.2): was `assert_eq(store.tiers_paid, 63, "tiers_paid clamped to six tiers")`.
+	assert_eq(store.tiers_paid, 255, "tiers_paid clamped to eight tiers")
 	assert_true(not store.is_rule_seen(ProgressStore.RULE_TIDE) and store.is_rule_seen(ProgressStore.RULE_SHARK), "rule flags")
 	assert_eq(store.daily_last_cleared, "", "a non-string date is empty")
 	_write(PATH, "[meta]\nversion=2\n[climb]\nunlocked=0\n")
@@ -343,12 +350,38 @@ func test_clear_level_progress_and_unlock_all() -> bool:
 	assert_eq(store.power_up_count(ProgressStore.POWER_UP_POP), 2, "power-ups kept")
 	assert_true(store.is_unlocked(1), "book kept")
 	store.unlock_all_levels()
-	assert_eq(store.unlocked, 30, "every level open")
+	# SOU-185 (M5-AC-11): was `assert_eq(store.unlocked, 30, "every level open")`.
+	assert_eq(store.unlocked, 40, "every level open")
 	assert_eq(store.total_stars(), 0, "no star given")
 	assert_eq(store.coins, 50, "no coin given")
 	store.save()
 	store.delete_files()
 	assert_eq(store.unlocked, 1, "Reset progress clears the climb too")
+	_clean()
+	return true
+
+
+## SOU-185 (m5 7.2, M5-AC-10): a save of the 6-tier climb with `6-5` cleared and
+## `unlocked` = 30 (the old cap) opens `7-1`; stars, coins and `tiers_paid` are kept.
+func test_a_finished_six_tier_climb_opens_7_1_on_load() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	_write(PATH, "\n".join([
+		"[meta]", "version=3",
+		"[coins]", "balance=1685",
+		"[levels]", "c_6_4=7", "c_6_5=7", "c_7_2=0",
+		"[climb]", "unlocked=30", "tiers_paid=63",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.unlocked, 31, "7-1 (index 31) is open")
+	assert_eq(store.coins, 1685, "coins kept")
+	assert_eq(store.tiers_paid, 63, "tiers_paid kept")
+	assert_eq(store.total_stars(), 6, "stars kept")
+	# A save that is behind its own clears never goes down, and nothing passes level_count().
+	_write(PATH, "[meta]\nversion=3\n[levels]\nc_2_1=1\n[climb]\nunlocked=20\n")
+	assert_eq(ProgressStore.load_from(balance, PATH).unlocked, 20, "unlocked is never lowered")
+	_write(PATH, "[meta]\nversion=3\n[levels]\nc_8_5=1\n[climb]\nunlocked=40\n")
+	assert_eq(ProgressStore.load_from(balance, PATH).unlocked, 40, "8-5 cleared keeps 40, never 41")
 	_clean()
 	return true
 
@@ -545,7 +578,8 @@ func test_m4_values_out_of_range_are_clamped() -> bool:
 	assert_eq(store.owned_count("coral_castle"), 1, "a valid count is kept")
 	assert_true(not store.is_backdrop_owned("sunset_reef"), "a non-bool backdrop flag is false")
 	assert_eq(store.aquarium_backdrop, "blue_lagoon", "an unowned active backdrop falls back to the default")
-	assert_eq(store.trophy_seen, 63, "trophy_seen clamped to six bits")
+	# SOU-185 (m5 7.2): was `assert_eq(store.trophy_seen, 63, "trophy_seen clamped to six bits")`.
+	assert_eq(store.trophy_seen, 255, "trophy_seen clamped to eight bits")
 	assert_eq(store.aquarium_tab, 5, "tab clamped to the six tabs")
 	assert_eq(store.ads_day, "", "a non-string day is empty")
 	assert_eq(store.ads_total, balance.get_int("ads_per_day_max"), "total clamped to ads_per_day_max")
@@ -614,7 +648,8 @@ func test_more_than_the_placed_limit_keeps_the_first() -> bool:
 	_clean()
 	var balance: Balance = _balance()
 	var limit: int = balance.get_int("aquarium_max_placed")
-	var lines: Array[String] = ["[meta]", "version=3", "[climb]", "tiers_paid=63", "[aquarium]"]
+	# SOU-185 (m5 7.2): was `tiers_paid=63` (every trophy of six tiers); now 255.
+	var lines: Array[String] = ["[meta]", "version=3", "[climb]", "tiers_paid=255", "[aquarium]"]
 	for item_id: String in MULTI_DECOR:
 		lines.append("own_%s=3" % item_id)
 	var number: int = 0
@@ -642,7 +677,9 @@ func test_aquarium_api() -> bool:
 	_clean()
 	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
 	assert_eq(store.default_backdrop(), "blue_lagoon", "default backdrop from the data")
-	assert_eq(store.trophy_ids().size(), 6, "six trophies")
+	# SOU-185 (m5 7.3): was `assert_eq(store.trophy_ids().size(), 6, "six trophies")`.
+	assert_eq(store.trophy_ids().size(), 8, "eight trophies")
+	assert_eq(store.trophy_tier("trophy_8"), 8, "trophy_8 is tier 8 (bit 7)")
 	assert_eq(store.item_kind("bubble_stream"), ProgressStore.KIND_WATER, "water kind")
 	assert_eq(store.item_kind("kelp"), ProgressStore.KIND_FLOOR, "floor kind")
 	assert_eq(store.item_kind("trophy_3"), ProgressStore.KIND_FLOOR, "trophies stand on the sand")

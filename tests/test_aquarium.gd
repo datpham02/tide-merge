@@ -5,6 +5,10 @@ extends TestCase
 ## putting away, the backdrops, the trophy rule, the resident layout and the
 ## save. Every test uses its own progress file in `user://`.
 
+## SOU-185: catalogue items whose art is a later Task (m5 7.3 and 12.1: trophies 7
+## and 8, art by `game-artist`). Remove an id once its PNG is in `assets/aquarium/`.
+const ART_PENDING: Array[String] = ["trophy_7", "trophy_8"]
+
 var PROGRESS_PATH: String = unique_user_path("test_aquarium_progress.cfg")
 var CATALOGUE_COPY: String = unique_user_path("test_aquarium_catalogue.json")
 
@@ -53,9 +57,15 @@ func test_the_catalogue_holds_fifteen_decor_items_three_paid_backdrops_and_costs
 	assert_eq(decor_total, 2250, "decor 2,250")
 	assert_eq(backdrop_total, 550, "backdrops 550")
 	assert_eq(aquarium.catalogue_total(), 2800, "the whole catalogue costs 2,800 coins")
-	assert_eq(aquarium.trophy_ids().size(), 6, "six trophies")
+	# SOU-185 (m5 7.3): was `assert_eq(aquarium.trophy_ids().size(), 6, "six trophies")`.
+	assert_eq(aquarium.trophy_ids().size(), 8, "eight trophies")
 	assert_eq(aquarium.groups().size(), 6, "six tabs")
+	# SOU-185: every item had its art. The M5 trophies' art is a later Task (m5 12.1,
+	# ART_PENDING); until it lands such an item has no card (AC-7), never a broken one.
 	for item_id: String in aquarium.item_ids():
+		if ART_PENDING.has(item_id) and aquarium.art_path(item_id).is_empty():
+			assert_true(not aquarium.cards_in_group(aquarium.item_group(item_id)).has(item_id), "%s has no card until its art lands" % item_id)
+			continue
 		assert_true(not aquarium.art_path(item_id).is_empty(), "%s has its art file" % item_id)
 		assert_true(aquarium.texture(item_id) != null, "%s loads" % item_id)
 	return _finish()
@@ -135,7 +145,8 @@ func test_a_copy_in_storage_is_placed_free_and_only_then_the_next_tap_buys() -> 
 
 func test_sixteen_placed_make_the_tank_full_but_not_for_backdrops_and_trophies() -> bool:
 	var aquarium: Aquarium = _new(99999)
-	aquarium.store.tiers_paid = 63
+	# SOU-185 (m5 7.2): was `tiers_paid = 63` (six tiers); every trophy is now 255.
+	aquarium.store.tiers_paid = 255
 	var fills: int = 0
 	for item_id: String in ["pebbles", "seagrass", "starfish", "kelp", "spiral_shell", "bubble_stream"]:
 		for _copy: int in range(3):
@@ -143,6 +154,9 @@ func test_sixteen_placed_make_the_tank_full_but_not_for_backdrops_and_trophies()
 				fills += 1
 	assert_eq(aquarium.placed_decor_count(), 16, "16 purchased items placed")
 	for trophy: String in aquarium.trophy_ids():
+		# SOU-185: a trophy with no art yet has no card to tap (ART_PENDING).
+		if ART_PENDING.has(trophy) and aquarium.art_path(trophy).is_empty():
+			continue
 		assert_eq(aquarium.tap_card(trophy)["tap"], Aquarium.Tap.TROPHY_PLACED, "%s is placed past the limit" % trophy)
 	assert_eq(aquarium.placed_decor_count(), 16, "trophies are not counted")
 	var coins_before: int = aquarium.coins()

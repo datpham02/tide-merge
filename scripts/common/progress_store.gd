@@ -294,7 +294,8 @@ func level_count() -> int:
 	return _tiers * _per_tier
 
 
-## The level ids of the climb in index order ("1-1", "1-2", ... "6-5").
+## The level ids of the climb in index order ("1-1", "1-2", ... "8-5" with
+## the M5 data).
 func level_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for tier: int in range(1, _tiers + 1):
@@ -323,7 +324,8 @@ func is_cleared(level_id: String) -> bool:
 	return (stars_mask(level_id) & STAR_CLEAR) != 0
 
 
-## Stars earned over the whole climb (the "★ n / 90" of m3 7.1).
+## Stars earned over the whole climb (the n of "★ n / 120", m3 7.1 and m5
+## 7.2; the maximum is 3 × `level_count()`).
 func total_stars() -> int:
 	var total: int = 0
 	for mask: Variant in level_stars.values():
@@ -375,7 +377,7 @@ func default_backdrop() -> String:
 	return _default_backdrop
 
 
-## The trophy ids in catalogue order (trophy_1 to trophy_6).
+## The trophy ids in catalogue order (trophy_1 to trophy_8).
 func trophy_ids() -> Array[String]:
 	return _trophy_ids.duplicate()
 
@@ -425,7 +427,7 @@ func set_owned_count(item_id: String, count: int) -> bool:
 	return true
 
 
-## The tier (1 to 6) a trophy id belongs to, 0 for anything else.
+## The tier (1 to `level_tiers`) a trophy id belongs to, 0 for anything else.
 func trophy_tier(item_id: String) -> int:
 	return int(_trophy_tier.get(item_id, 0))
 
@@ -772,8 +774,19 @@ static func level_key(level_id: String) -> String:
 	return level_id.replace("-", "_")
 
 
+## `tiers_paid` and `trophy_seen` range: one bit per tier (255 for 8 tiers).
 func _tiers_mask_max() -> int:
 	return (1 << _tiers) - 1
+
+
+## The level index (1 to `level_count()`) of the highest level with its Clear
+## star, 0 when none is cleared.
+func _highest_cleared_index() -> int:
+	var ids: Array[String] = level_ids()
+	for index: int in range(ids.size(), 0, -1):
+		if is_cleared(ids[index - 1]):
+			return index
+	return 0
 
 
 ## Reads one file into this store; false (and nothing changed) when the file
@@ -807,6 +820,10 @@ func _read(file_path: String) -> bool:
 		level_attempts[level_id] = clampi(_to_int(config.get_value(SECTION_LEVELS, KEY_ATTEMPTS_PREFIX + key, 0), 0), 0, COUNT_MAX)
 		level_fails[level_id] = clampi(_to_int(config.get_value(SECTION_LEVELS, KEY_FAILS_PREFIX + key, 0), 0), 0, COUNT_MAX)
 	unlocked = clampi(_to_int(config.get_value(SECTION_CLIMB, KEY_UNLOCKED, 1), 1), 1, maxi(level_count(), 1))
+	# m5 7.2: a climb that grew (6 to 8 tiers) opens the level after the
+	# highest cleared one, so a save with `6-5` cleared and `unlocked` 30
+	# (the old cap) opens `7-1`. Never lowers `unlocked`.
+	unlocked = clampi(maxi(unlocked, _highest_cleared_index() + 1), 1, maxi(level_count(), 1))
 	tiers_paid = clampi(_to_int(config.get_value(SECTION_CLIMB, KEY_TIERS_PAID, 0), 0), 0, _tiers_mask_max())
 	for rule: String in RULES:
 		rules_seen[rule] = _to_bool(config.get_value(SECTION_RULES_SEEN, rule, false), false)
