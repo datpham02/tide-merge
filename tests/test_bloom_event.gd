@@ -1,0 +1,538 @@
+extends TestCase
+## E4 Plankton bloom (m5-design.md 3, 5.1, 5.2, 11 M5-AC-14 to 19 and 31;
+## SOU-184): the grid and the 2.0 s glow, the 10.0 s effect on the level
+## clock, the scheduler hold of the glow only, the boon never cancelled, the
+## merge points ×2 by the frame-start rule, what does not double, Pause, the
+## opening and the end window, and levels with no bloom left alone. No
+## visuals are checked here (the chip and the glow are M5-11). Every wait is
+## bounded.
+
+const GAME_SCENE: String = "res://scenes/game/game.tscn"
+const MAX_FRAMES: int = 600
+## Float slack on level-time comparisons.
+const EPS: float = 0.001
+## Creature sizes: two shrimps make a crab (normal merge points 3, M5-AC-15).
+const SHRIMP: int = 2
+const CRAB: int = 3
+
+var _progress_path: String = "user://test_bloom_progress_%d.cfg" % OS.get_process_id()
+var _log_path: String = "user://test_bloom_log_%d.csv" % OS.get_process_id()
+var _best_path: String = "user://test_bloom_best_%d.cfg" % OS.get_process_id()
+var _real_economy: Economy = null
+
+
+# --- Helpers -----------------------------------------------------------------
+
+func _tick() -> float:
+	return 1.0 / float(physics_hz())
+
+
+func _near(actual: float, expected: float, slack: float) -> bool:
+	return actual >= expected - EPS and actual <= expected + slack + EPS
+
+
+func _remove_files() -> void:
+	for suffix: String in ["", ProgressStore.BAK_SUFFIX, ProgressStore.TMP_SUFFIX]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_progress_path + suffix))
+	for path: String in [_log_path, _best_path]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _wait_until(condition: Callable, limit: int = MAX_FRAMES) -> int:
+	var frames: int = 0
+	while frames < limit and not condition.call():
+		await step_physics(1)
+		frames += 1
+	return frames
+
+
+## A test economy: no coins, no items, every book entry unlocked.
+func _economy() -> Economy:
+	_remove_files()
+	var balance: Balance = Balance.load_default()
+	var store: ProgressStore = ProgressStore.load_from(balance, _progress_path)
+	store.starter_granted = true
+	for kind: String in ProgressStore.POWER_UPS:
+		store.power_ups[kind] = 0
+	for index: int in store.size_count():
+		store.book_dates[index] = "2026-12-01"
+		store.book_seen[index] = true
+	store.save()
+	return Economy.new(store, balance)
+
+
+func _boot() -> Node2D:
+	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
+	var game: Node2D = (load(GAME_SCENE) as PackedScene).instantiate() as Node2D
+	game.set("autostart", false)
+	tree().root.add_child(game)
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
+	game.score.load_best()
+	_real_economy = game.power_ups.economy
+	game.power_ups.economy = _economy()
+	await step_physics(1)
+	return game
+
+
+func _start_level(game: Node2D, id: String) -> bool:
+	if not game.prepare_level(id):
+		return false
+	game.begin_play()
+	await step_physics(1)
+	return true
+
+
+func _shut_down(game: Node2D) -> void:
+	await step_physics(2)
+	tree().paused = false
+	game._set_lateral(0.0)
+	if game.get_parent() != null:
+		game.get_parent().remove_child(game)
+	game.power_ups.new_game()
+	game.power_ups.economy = _real_economy
+	game.free()
+	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
+	_remove_files()
+
+
+func _tap(game: Node2D, x_units: float) -> void:
+	var layout: PoolLayout = game.layout
+	game.pointer_pressed(Vector2(layout.units_to_x(x_units), layout.floor_y - 1.0), 0)
+	game.pointer_released(0)
+
+
+func _clear_pool(game: Node2D) -> void:
+	for piece: Piece in game._pool_pieces():
+		game._remove_piece(piece)
+
+
+## The opening pieces dropped with real taps, each removed at once.
+func _drop_opening(game: Node2D) -> void:
+	for _index: int in game.balance.get_int_array("opening_sequence").size():
+		await _wait_until(func() -> bool: return game._held != null, 120)
+		_tap(game, 50.0)
+		_clear_pool(game)
+		game._cooldown = 0.0
+	await _wait_until(func() -> bool: return game._held != null, 120)
+
+
+## A creature of `size` resting on the floor at x (pool units).
+func _place(game: Node2D, size: int, x_units: float) -> Piece:
+	var radius: float = game.balance.radius_units(size)
+	var at: Vector2 = Vector2(game.layout.units_to_x(x_units), game.layout.height_to_y(radius))
+	return game._create_pool_piece(size, at, Vector2.ZERO)
+
+
+## Two shrimps merged into a crab now (the game's own merge path); returns
+## the score it added. The crab is removed at once, so no later physics
+## merge adds points.
+func _merge_two_shrimps(game: Node2D, x_units: float) -> int:
+	var before: int = game.score.score
+	var a: Piece = _place(game, SHRIMP, x_units)
+	var b: Piece = _place(game, SHRIMP, x_units + 12.0)
+	game._complete_merge(a, b, CRAB)
+	_clear_pool(game)
+	return game.score.score - before
+
+
+func _bloom(data: Variant) -> BloomEvent:
+	var bloom: BloomEvent = BloomEvent.new(Balance.load_default())
+	bloom.configure(data)
+	return bloom
+
+
+## The scheduler and the bloom stepped together as the game does, from level
+## time 0 to `until`; telegraphs may start from `may_start_from`. Returns the
+## level times of [glows, effect starts, effect ends].
+func _run(bloom: BloomEvent, scheduler: EventScheduler, until: float, may_start_from: float = 0.0) -> Array:
+	var glows: Array[float] = []
+	var starts: Array[float] = []
+	var ends: Array[float] = []
+	var now: Array[float] = [0.0]
+	bloom.bloom_warning.connect(func(_s: float) -> void: glows.append(now[0]))
+	bloom.bloom_started.connect(func(_s: float) -> void: starts.append(now[0]))
+	bloom.bloom_ended.connect(func() -> void: ends.append(now[0]))
+	var dt: float = 1.0 / 60.0
+	for index: int in int(until / dt):
+		now[0] = float(index + 1) * dt
+		bloom.step(dt)
+		var started: Dictionary = scheduler.step(now[0], now[0] >= may_start_from)
+		if started.get("kind", "") == BloomEvent.KIND:
+			bloom.start_warning()
+	return [glows, starts, ends]
+
+
+# --- Event and scheduler (no scene) ------------------------------------------
+
+## M5-AC-14: the tunables of 9.1; `7-1`'s bloom (15 / 30): glows at 13, 43,
+## 73 for 2.0 s, effects at 15, 45, 75 lasting 10.0 s.
+func test_grid_glow_and_effect_length() -> bool:
+	var balance: Balance = Balance.load_default()
+	assert_eq(balance.get_float("bloom_warn_s"), 2.0, "glow 2.0 s")
+	assert_eq(balance.get_float("bloom_duration_s"), 10.0, "effect 10.0 s")
+	assert_eq(balance.get_int("bloom_score_mult"), 2, "merges ×2")
+	assert_eq(balance.get_float("bloom_end_warn_s"), 1.0, "end blink 1.0 s")
+	var bloom: BloomEvent = _bloom({"first_s": 15, "interval_s": 30})
+	assert_true(bloom.enabled, "a bloom row turns it on")
+	var scheduler: EventScheduler = EventScheduler.new(balance)
+	bloom.schedule_on(scheduler)
+	var result: Array = _run(bloom, scheduler, 90.0)
+	var glows: Array[float] = result[0]
+	var starts: Array[float] = result[1]
+	var ends: Array[float] = result[2]
+	var tick: float = 1.0 / 60.0
+	assert_eq(glows.size(), 3, "three glows in 90 s")
+	assert_eq(starts.size(), 3, "three effects")
+	assert_eq(ends.size(), 3, "three effect ends")
+	for k: int in mini(glows.size(), 3):
+		assert_true(_near(glows[k], 13.0 + 30.0 * k, tick), "glow %d at %.0f s (%.3f)" % [k, 13.0 + 30.0 * k, glows[k]])
+	for k: int in mini(starts.size(), 3):
+		assert_true(_near(starts[k] - glows[k], 2.0, tick), "effect %d 2.0 s after its glow" % k)
+		assert_true(_near(starts[k], 15.0 + 30.0 * k, 2.0 * tick), "effect %d at %.0f s" % [k, 15.0 + 30.0 * k])
+	for k: int in mini(ends.size(), mini(starts.size(), 3)):
+		assert_true(absf(ends[k] - starts[k] - 10.0) <= tick + EPS, "effect %d lasts 10.0 s, to the tick (%.3f)" % [k, ends[k] - starts[k]])
+	assert_eq(bloom.blooms, 3, "three blooms counted")
+	assert_true(not _bloom(null).enabled, "null: no bloom")
+	assert_true(not _bloom({}).enabled, "no interval: no bloom")
+	return true
+
+
+## M5-AC-14, 3.3: no glow before the opening; a late opening delays it within
+## 6.0 s, a later one skips it and the next comes on the grid.
+func test_opening_delays_then_skips() -> bool:
+	var bloom: BloomEvent = _bloom({"first_s": 15, "interval_s": 30})
+	var scheduler: EventScheduler = EventScheduler.new(Balance.load_default())
+	bloom.schedule_on(scheduler)
+	var glows: Array[float] = _run(bloom, scheduler, 30.0, 14.0)[0]
+	assert_eq(glows.size(), 1, "one glow")
+	if glows.size() == 1:
+		assert_true(_near(glows[0], 14.0, 1.0 / 60.0), "the glow waits for the opening (14 s)")
+	bloom = _bloom({"first_s": 15, "interval_s": 30})
+	scheduler = EventScheduler.new(Balance.load_default())
+	bloom.schedule_on(scheduler)
+	glows = _run(bloom, scheduler, 50.0, 19.5)[0]
+	assert_eq(scheduler.skipped.get(BloomEvent.KIND, 0), 1, "the glow due at 13 s is skipped past 19 s")
+	assert_eq(glows.size(), 1, "only the 43 s glow: never late, never doubled")
+	if glows.size() == 1:
+		assert_true(_near(glows[0], 43.0, 1.0 / 60.0), "the next glow on the grid")
+	return true
+
+
+## M5-AC-31, 5.1: the glow holds the scheduler for 2.0 s, the effect does not.
+## A gust due during the glow waits for its end plus 1.0 s; a gust due during
+## the effect starts on time (a doubled merge during a gust is a decision).
+func test_glow_holds_2s_effect_does_not() -> bool:
+	var balance: Balance = Balance.load_default()
+	var scheduler: EventScheduler = EventScheduler.new(balance)
+	var bloom: BloomEvent = _bloom({"first_s": 15, "interval_s": 100})
+	bloom.schedule_on(scheduler)
+	# Gust telegraphs due at 14 s (in the glow) and 22 s (in the effect).
+	scheduler.add(CurrentField.KIND, 14.0, 8.0, 4.0)
+	var starts: Array = []
+	var now: float = 0.0
+	for index: int in 3000:
+		now = float(index + 1) / 100.0
+		bloom.step(0.01)
+		var started: Dictionary = scheduler.step(now)
+		if started.is_empty():
+			continue
+		starts.append([started["kind"], now])
+		if started["kind"] == BloomEvent.KIND:
+			bloom.start_warning()
+			assert_true(_near(scheduler.active_until - now, 2.0, 0.0), "the glow holds 2.0 s")
+	assert_true(starts.size() >= 3, "the glow, then gusts")
+	if starts.size() >= 3:
+		assert_eq(starts[0][0], BloomEvent.KIND, "the glow first (due 13 s)")
+		assert_true(_near(float(starts[0][1]), 13.0, 0.01), "at 13 s")
+		assert_eq(starts[1][0], CurrentField.KIND, "then the gust due at 14 s")
+		assert_true(_near(float(starts[1][1]), 16.0, 0.01), "delayed to the glow's end + 1.0 s (%.2f)" % float(starts[1][1]))
+		assert_eq(starts[2][0], CurrentField.KIND, "the next gust")
+		assert_true(_near(float(starts[2][1]), 22.0, 0.01), "on time at 22 s while the effect runs (%.2f)" % float(starts[2][1]))
+	return true
+
+
+## M5-AC-18, 5.2: `cancel_active` (the blue whale, a Revive) never ends a
+## glow; it still ends a hazard.
+func test_cancel_never_ends_a_glow() -> bool:
+	var scheduler: EventScheduler = EventScheduler.new(Balance.load_default())
+	_bloom({"first_s": 15, "interval_s": 30}).schedule_on(scheduler)
+	var started: Dictionary = scheduler.step(13.0)
+	assert_eq(started.get("kind", ""), BloomEvent.KIND, "the glow starts")
+	scheduler.cancel_active(13.5)
+	assert_true(scheduler.is_busy(), "the glow is not cancelled")
+	assert_eq(scheduler.active_kind, BloomEvent.KIND, "still the glow")
+	scheduler.step(15.0)
+	assert_true(not scheduler.is_busy(), "it ends by itself after 2.0 s")
+	var hazards: EventScheduler = EventScheduler.new(Balance.load_default())
+	hazards.add(CurrentField.KIND, 10.0, 20.0, 4.0)
+	hazards.step(10.0)
+	hazards.cancel_active(11.0)
+	assert_true(not hazards.is_busy(), "a gust is still cancelled")
+	return true
+
+
+## M5-AC-15, 3.2: the multiple, the counters, and nothing for 0 points.
+func test_merge_points() -> bool:
+	var bloom: BloomEvent = _bloom({"first_s": 15, "interval_s": 30})
+	assert_eq(bloom.merge_points(3, false), 3, "not in a bloom: 3")
+	assert_eq(bloom.bloom_merges, 0, "not counted")
+	assert_eq(bloom.merge_points(3, true), 6, "in a bloom: 6")
+	assert_eq(bloom.merge_points(10, true), 20, "10 -> 20")
+	assert_eq(bloom.bloom_merges, 2, "two bloom merges")
+	assert_eq(bloom.bloom_bonus, 13, "3 + 10 extra points")
+	assert_eq(bloom.merge_points(0, true), 0, "0 points stay 0")
+	assert_eq(bloom.bloom_merges, 2, "a 0-point merge is not a bloom merge")
+	bloom.reset()
+	assert_eq([bloom.blooms, bloom.bloom_merges, bloom.bloom_bonus], [0, 0, 0], "reset clears the counters")
+	return true
+
+
+## 3.2 End: `bloom_ending` at the last 1.0 s; the multiple holds to the end.
+func test_end_blink_and_hold() -> bool:
+	var bloom: BloomEvent = _bloom({"first_s": 15, "interval_s": 30})
+	var ending: Array[float] = []
+	bloom.bloom_ending.connect(func(s: float) -> void: ending.append(s))
+	bloom.start_warning()
+	bloom.step(2.0)
+	assert_true(bloom.is_active(), "the effect runs after the glow")
+	bloom.step(8.9)
+	assert_true(ending.is_empty(), "no blink before the last second")
+	bloom.step(0.2)
+	assert_eq(ending.size(), 1, "the blink starts in the last second")
+	assert_true(bloom.is_active(), "still doubling in the last second")
+	bloom.step(0.95)
+	assert_true(not bloom.is_active(), "over after 10.0 s")
+	return true
+
+
+# --- In the game scene ---------------------------------------------------------
+
+## M5-AC-14, M5-AC-31: `7-1` in the game: no glow before the 3 opening
+## pieces. Its gust (arrow at 10 s, gust to 14 s) holds the scheduler, so the
+## first glow (due 13 s) waits for 14 + 1.0 s: glow at 15 s, effect at 17 s
+## (m3 5.4 deferral; M5-AC-14's "13 s" does not count the gust). The second
+## glow is on the grid: 43 s, effect at 45 s, for 10.0 s of level time.
+func test_level_7_1_timing() -> bool:
+	var game: Node2D = await _boot()
+	var glows: Array[float] = []
+	var starts: Array[float] = []
+	var ends: Array[float] = []
+	game.bloom_warning.connect(func(_s: float) -> void: glows.append(game.level_time))
+	game.bloom_started.connect(func(_s: float) -> void: starts.append(game.level_time))
+	game.bloom_ended.connect(func() -> void: ends.append(game.level_time))
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	assert_true(game.bloom.enabled, "7-1 has a bloom")
+	assert_true(not game.slack.enabled, "and no slack")
+	# Before the opening: nothing, even past the grid time.
+	game.level_time = 12.9
+	await step_physics(20)
+	assert_eq(glows.size(), 0, "no glow before the opening pieces")
+	assert_true(await _start_level(game, "7-1"), "7-1 again")
+	await _drop_opening(game)
+	var arrows: Array[float] = []
+	game.current_warning.connect(func(_d: int, _s: int, _sec: float) -> void: arrows.append(game.level_time))
+	game.level_time = 9.8
+	await _wait_until(func() -> bool: return not glows.is_empty(), 480)
+	var tick: float = _tick()
+	assert_true(not arrows.is_empty() and _near(arrows[0], 10.0, tick), "the gust's arrow first, at 10 s")
+	assert_eq(glows.size(), 1, "the glow")
+	if glows.size() == 1:
+		assert_true(_near(glows[0], 15.0, tick), "deferred to the gust's end + 1.0 s: 15 s (%.3f)" % glows[0])
+	await _wait_until(func() -> bool: return not starts.is_empty(), 200)
+	assert_eq(starts.size(), 1, "the effect")
+	if starts.size() == 1:
+		assert_true(_near(starts[0], 17.0, 2.0 * tick), "2.0 s after the glow (%.3f)" % starts[0])
+	# Skip most of the effect on the bloom's own clock, then measure its end.
+	game.bloom.effect_left = 0.5
+	var at: float = game.level_time
+	await _wait_until(func() -> bool: return not ends.is_empty(), 120)
+	assert_eq(ends.size(), 1, "the effect ends")
+	if ends.size() == 1:
+		assert_true(_near(ends[0] - at, 0.5, 2.0 * tick), "on the level clock (%.3f)" % (ends[0] - at))
+	# The second slot: the gust of 30 s is over by 35 s, so the glow is on time.
+	game.level_time = 42.8
+	await _wait_until(func() -> bool: return glows.size() >= 2, 60)
+	assert_eq(glows.size(), 2, "the second glow")
+	if glows.size() == 2:
+		assert_true(_near(glows[1], 43.0, tick), "on the grid at 43 s (%.3f)" % glows[1])
+	await _shut_down(game)
+	return true
+
+
+## M5-AC-15, 3.2: two shrimps make a crab: 3 points, 6 in a bloom; the HUD
+## score and the goal pill count the doubled points; a merge in the frame the
+## effect starts is not doubled, one in the frame it ends is.
+func test_merge_doubles_by_frame_start() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	assert_eq(game.merge_rules.score_for(CRAB), 3, "a crab is 3 points")
+	var goal: Array[int] = [-1]
+	game.level_goal_progress.connect(func(_t: String, value: int, _target: int) -> void: goal[0] = value)
+	assert_eq(_merge_two_shrimps(game, 30.0), 3, "no bloom: 3")
+	# The effect starts in this frame (after its start): not doubled.
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 5.0
+	assert_eq(_merge_two_shrimps(game, 50.0), 3, "in the frame the effect starts: 3")
+	await step_physics(1)
+	var before: int = game.score.score
+	assert_eq(_merge_two_shrimps(game, 70.0), 6, "while the effect runs: 6")
+	assert_eq(game.level_goal_value(), game.score.score, "the goal counts the doubled points")
+	assert_eq(goal[0], game.score.score, "the goal pill too")
+	assert_eq(game.score.score, before + 6, "the HUD score too")
+	# The effect ends in this frame (after its start): still doubled.
+	game.bloom.phase = BloomEvent.Phase.IDLE
+	game.bloom.effect_left = 0.0
+	assert_eq(_merge_two_shrimps(game, 30.0), 6, "in the frame it ends: 6")
+	await step_physics(1)
+	assert_eq(_merge_two_shrimps(game, 50.0), 3, "after it: 3")
+	assert_eq(game.bloom.bloom_merges, 2, "two bloom merges")
+	assert_eq(game.bloom.bloom_bonus, 6, "6 extra points")
+	assert_eq(game.m5_log_values()["bloom_merges"], 2, "logged")
+	assert_eq(game.m5_log_values()["bloom_bonus"], 6, "logged bonus")
+	_clear_pool(game)
+	await _shut_down(game)
+	return true
+
+
+## M5-AC-16, M5-AC-17: a Pearl merge doubles; a wave pop and the wave meter
+## amount of a merge do not.
+func test_pearl_doubles_wave_does_not() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 8.0
+	await step_physics(1)
+	# A Pearl merge goes through the same merge path (`_pearl_merge`).
+	var pearl: Piece = game._create_pool_piece(SpecialPieces.PEARL, Vector2(game.layout.units_to_x(30.0), game.layout.height_to_y(10.0)), Vector2.ZERO)
+	var shrimp: Piece = _place(game, SHRIMP, 60.0)
+	var before: int = game.score.score
+	game._pearl_merge(pearl, shrimp)
+	assert_eq(game.score.score - before, 6, "a Pearl merge of a shrimp: 3 × 2")
+	# A wave pop pays its normal points.
+	var piece: Piece = _place(game, CRAB, 40.0)
+	before = game.score.score
+	game._wave_pop(piece)
+	assert_eq(game.score.score - before, game.balance.get_int("wave_score_per_piece"), "a wave pop is not doubled")
+	# The wave meter gets the same from a merge in or out of a bloom.
+	game.wave.reset()
+	_merge_two_shrimps(game, 30.0)
+	var in_bloom: int = game.wave.value
+	await step_physics(1)
+	game.bloom.phase = BloomEvent.Phase.IDLE
+	await step_physics(1)
+	game.wave.reset()
+	_merge_two_shrimps(game, 30.0)
+	assert_true(in_bloom > 0, "a merge fills the meter")
+	assert_eq(game.wave.value, in_bloom, "the meter amount is not doubled")
+	_clear_pool(game)
+	await _shut_down(game)
+	return true
+
+
+## M5-AC-18: Pause freezes the glow and the effect; the blue whale's cancel
+## and a celebration do not end them.
+func test_pause_and_whale_do_not_cancel() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	# The 43 s slot, clear of any gust (the 30 s one ends at 34 s).
+	game.level_time = 42.9
+	await _wait_until(func() -> bool: return game.bloom.is_warning(), 60)
+	assert_true(game.bloom.is_warning(), "the glow runs")
+	game._set_paused(true)
+	var left: float = game.bloom.warning_left
+	var clock: float = game.level_time
+	await step_physics(30)
+	assert_eq(game.bloom.warning_left, left, "Pause freezes the glow")
+	assert_eq(game.level_time, clock, "and the level clock")
+	game._set_paused(false)
+	game._cancel_events()
+	assert_true(game.bloom.is_warning(), "the whale's cancel leaves the glow")
+	assert_eq(game.events.active_kind, BloomEvent.KIND, "and its hold")
+	await _wait_until(func() -> bool: return game.bloom.is_active(), 200)
+	assert_true(game.bloom.is_active(), "the effect starts")
+	game._cancel_events()
+	assert_true(game.bloom.is_active(), "the whale's cancel leaves the effect")
+	game.state = game.State.CELEBRATING
+	left = game.bloom.effect_left
+	await step_physics(30)
+	assert_eq(game.bloom.effect_left, left, "a celebration freezes the effect")
+	game.state = game.State.PLAYING
+	await step_physics(2)
+	assert_true(game.bloom.effect_left < left, "it goes on after")
+	await _shut_down(game)
+	return true
+
+
+## M5-AC-19: after the last drop no new glow starts; an effect already
+## running goes on.
+func test_end_window() -> bool:
+	var game: Node2D = await _boot()
+	var glows: Array[float] = []
+	game.bloom_warning.connect(func(_s: float) -> void: glows.append(game.level_time))
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 5.0
+	game.level_runner.drops = game.level_runner.drops_max
+	game.level_time = 42.9
+	var left: float = game.bloom.effect_left
+	await step_physics(20)
+	assert_eq(glows.size(), 0, "no glow after the last drop")
+	assert_true(game.bloom.effect_left < left, "the running effect goes on")
+	await _shut_down(game)
+	return true
+
+
+## M5-AC-33: a level and the endless game with no bloom: none is scheduled
+## and merges score as before.
+func test_no_bloom_left_alone() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "4-1"), "4-1 starts")
+	assert_true(not game.bloom.enabled, "4-1 has no bloom")
+	assert_true(not game.events.has_kind(BloomEvent.KIND), "none scheduled")
+	assert_true(game.events.has_kind(CurrentField.KIND), "its current is")
+	await _drop_opening(game)
+	assert_eq(_merge_two_shrimps(game, 30.0), 3, "a crab is 3 points")
+	assert_eq(game.m5_log_values(), {"blooms": 0, "bloom_merges": 0, "bloom_bonus": 0, "slacks": 0, "events_skipped": game.events.skipped_total()}, "nothing counted")
+	_clear_pool(game)
+	game.prepare_game()
+	game.begin_play()
+	await step_physics(1)
+	assert_true(not game.bloom.enabled and not game.events.has_kind(BloomEvent.KIND), "the endless game has none")
+	assert_true(not str(game.m3_log_values().get("rules", "")).contains("bloom"), "no bloom rule logged")
+	await _shut_down(game)
+	return true
+
+
+## m5 10.1: a bloom level logs the word `bloom` in `rules`, and the attempt's
+## counters are ready for the M5 columns (`m5_log_values`).
+func test_rules_word_and_log_values() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	var rules: String = str(game.m3_log_values().get("rules", ""))
+	assert_true(rules.split("+").has("bloom"), "rules lists bloom (%s)" % rules)
+	assert_true(not rules.split("+").has("slack"), "and not slack")
+	await _drop_opening(game)
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 8.0
+	game.bloom.blooms = 1
+	await step_physics(1)
+	assert_eq(_merge_two_shrimps(game, 30.0), 6, "a bloom merge")
+	var values: Dictionary = game.m5_log_values()
+	assert_eq([values["blooms"], values["bloom_merges"], values["bloom_bonus"], values["slacks"]], [1, 1, 3, 0], "blooms, bloom_merges, bloom_bonus, slacks")
+	game.restart()
+	await step_physics(1)
+	var lines: PackedStringArray = game.playtest_log.read_lines()
+	assert_true(lines.size() >= 2, "the attempt is logged")
+	if lines.size() >= 2:
+		var fields: PackedStringArray = lines[lines.size() - 1].split(",")
+		assert_eq(fields.size(), PlaytestLog.COLUMNS.size(), "one field per column")
+		if fields.size() == PlaytestLog.COLUMNS.size():
+			assert_true(fields[PlaytestLog.COLUMNS.find("rules")].split("+").has("bloom"), "the logged rules have bloom")
+	assert_eq(game.m5_log_values()["bloom_merges"], 0, "a new attempt starts at 0")
+	await _shut_down(game)
+	return true
