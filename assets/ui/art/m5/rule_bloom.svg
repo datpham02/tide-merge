@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - rule icon: Plankton bloom (SOU-187, m5-design 12.1 item 4: start-card chips and map panels).
+     One-colour family (style sheet 11, 20.1, 21.1): 128 x 128, #2B2D42 only, full opacity, round joins.
+     The Bloom chip's two sparkles as filled shapes with a round-joined navy stroke 6 of their own colour:
+       big sparkle    centre (58, 70), tips 40 / 30, concave sides
+       small sparkle  centre (98, 36), tips 16 / 12
+     Clear gap between them 14 units (5.3 px at 48). No cut-out: at 48 px a cut-out sparkle core would be under
+     2 px. Differs from every M3 rule icon (wave, arrows, tilt, clock ring, fin): the only star shape.
+     Painted x 25..113, y 17..113.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 58 30 Q 64 64 88 70 Q 64 76 58 110 Q 52 76 28 70 Q 52 64 58 30 Z"/>
+    <path d="M 98 20 Q 100 34 110 36 Q 100 38 98 52 Q 96 38 86 36 Q 96 34 98 20 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - REJECTED candidate B for the Slack chip glyph (SOU-187). Not exported.
+     Three flat water lines: OCEAN_BLUE #2AA6E0 strokes 10 between navy 16, at y 44, 64 and 84, x 26..102.
+     Why rejected: three equal horizontal bars are the "menu" sign (and close to "="); they say nothing about
+     water, and at 48 px the three navy lines merge into one dark block. The slab of A is a body of water with a
+     flat top, so it reads as "flat water" and keeps one clear shape at 48.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke-linecap="round">
+    <path d="M 26 44 H 102 M 26 64 H 102 M 26 84 H 102" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 26 44 H 102 M 26 64 H 102 M 26 84 H 102" stroke="#2AA6E0" stroke-width="10"/>
+  </g>
+</svg>

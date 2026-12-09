@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - Bloom chip glyph (SOU-187, m5-design 5.3, 8.1 and 12.1 item 3). Colour glyph family
+     (style sheet 20.1): 128 x 128, live area the central 96, navy outline 6 with round joins, one white
+     highlight, no gradient, no text (the UI sets "x2" beside it and draws the 2.0 s ring).
+       big sparkle    four-point star, centre (58, 70), tips 40 up/down and 30 left/right, concave sides
+                      (quadratic, control 6 off the centre), BLOOM_GREEN #C9F25C (new, the plankton glow)
+       core           a GOLD_LIGHT #FFE27A four-point star, tips 14 / 10, no outline (the warm heart of the glow)
+       small sparkle  centre (98, 36), tips 16 / 12, BLOOM_GREEN, navy 6
+       highlight      a white 80 % dot r 2.5 at (51, 61), upper left of the core (the arms are too thin for a
+                      pill: about 4.6 units inside the outline)
+     Clear gap between the two sparkles: 14.6 units between the outlines (5.5 px at 48).
+     Colour rule (m5-design 5.3): not white, not the limit red #FF5C5C, not the timer gold #FFC531 or warning
+     orange #FF7A00, not the shark marker #D03FF0. #C9F25C is yellow-green (hue 76, gold is 43), about
+     10.7 : 1 against navy (computed, not measured on a render).
+     Without colour it reads by its shape: the only star-with-a-companion in the HUD (the Bloom rule icon is
+     the same shape in navy).
+     Painted x 25..113, y 17..113.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 58 30 Q 64 64 88 70 Q 64 76 58 110 Q 52 76 28 70 Q 52 64 58 30 Z" fill="#C9F25C"/>
+    <path d="M 58 56 Q 60 68 68 70 Q 60 72 58 84 Q 56 72 48 70 Q 56 68 58 56 Z" fill="#FFE27A"/>
+    <circle cx="51" cy="61" r="2.5" fill="#FFFFFF" fill-opacity="0.8"/>
+    <path d="M 58 30 Q 64 64 88 70 Q 64 76 58 110 Q 52 76 28 70 Q 52 64 58 30 Z" fill="none" stroke="#2B2D42" stroke-width="6"/>
+    <path d="M 98 20 Q 100 34 110 36 Q 100 38 98 52 Q 96 38 86 36 Q 96 34 98 20 Z" fill="#C9F25C" stroke="#2B2D42" stroke-width="6"/>
+  </g>
+</svg>

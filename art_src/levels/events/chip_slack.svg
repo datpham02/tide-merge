@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - Slack chip glyph (SOU-187, m5-design 5.3, 8.1 and 12.1 item 3). Colour glyph family
+     (style sheet 20.1): 128 x 128, live area the central 96, navy outline 6 with round joins, one white
+     highlight, no gradient, no text (the UI draws the 2.0 s ring).
+       water slab   x 18..110, y 46..102 rx 16, OCEAN_BLUE #2AA6E0 (the calm-water colour of the "Calm water"
+                    star badge, style sheet 21.5)
+       surface      the top band y 46..66 in SKY_LIGHT #D6F4FF with a dead-straight lower edge (navy 5): the
+                    flat water. No hump anywhere: the Tide rule icon is a wave of three humps, the Wave
+                    power-up a curl, so the flat top is what makes this one "slack"
+       depth line   one flat line y 84, x 38..90, #2288B8 (the drop shade, style sheet 22.7) width 6
+       highlight    white 80 % pill x 30..48 on y 55 inside the surface band
+     Colour rule (m5-design 5.3): not white, not #FF5C5C, not #FFC531 / #FF7A00, not #D03FF0.
+     Painted x 15..113, y 43..105 (a flat, wide slab; the Bloom glyph is a tall star: they never look alike).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="cs_slab"><rect x="18" y="46" width="92" height="56" rx="16"/></clipPath>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="18" y="46" width="92" height="56" rx="16" fill="#2AA6E0"/>
+    <g clip-path="url(#cs_slab)">
+      <rect x="10" y="40" width="108" height="26" fill="#D6F4FF"/>
+      <path d="M 10 66 H 118" fill="none" stroke="#2B2D42" stroke-width="5"/>
+      <path d="M 30 55 H 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="5"/>
+    </g>
+    <path d="M 38 84 H 90" fill="none" stroke="#2288B8" stroke-width="6"/>
+    <rect x="18" y="46" width="92" height="56" rx="16" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  </g>
+</svg>
