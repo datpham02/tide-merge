@@ -1120,3 +1120,91 @@ The Board's art replaces the earlier rules for this icon where they differ: it i
 **Review evidence.** `art_src/app_icon_v2/tools/render_review.gd` (task-local, deterministic) renders `art_src/app_icon_v2/review/review_sheet.png`. Since round 4 it reads the bitmap background (`board_final/background_432.png`, exactly 432 × 432) and no longer writes the store PNG, which comes from the Board's image. The sheet shows the icon at 512, 192, 96 and 48 px, in circle, squircle and rounded-square masks, on light and dark wallpapers, then on a home-screen row with two neutral placeholder game icons and the current icon, then as a themed icon. Every layer is rasterised at 432 px or a whole multiple of it (the round-2 fix for the "cut off on one side" previews), composed and masked at that resolution, and only then scaled down. The permission layer refuses `godot --script` for `game-artist`, so the Board runs it.
 
 **Round-4 evidence** made by the game-artist with `art-ops.py`: `art_src/app_icon_v2/review/board_final_safe_zone.png` (the 432 background, darkened outside the safe circle r 132) and `board_final_preview_light.png` / `board_final_preview_dark.png` (store 512 shown at 200, the circle-masked launcher icon at 192, 96 and 48 px, and the legacy 192). **UNVERIFIED until the Board renders the sheet:** the squircle and rounded-square masks, and the monochrome glyph, which no allowed command can rasterise.
+
+## 27. Skins: creature sets (SOU-202, M6-04; PROPOSED until `director` and the Board approve the render)
+
+The art standard for creature skin sets. The rules are `docs/design/m6-design.md` 4.1, 4.2 and 4.8; this section says how the art meets them. Pool themes and merge effects have their own sections (M6-05, M6-05b).
+
+### 27.1 What a set is (D2, D3)
+
+- **One set covers all 11 creatures** and is a **recolour plus at most one overlay** on the production drawings. It uses the same paths, so the silhouette, the size, the reach and the outline are the Classic ones by construction (C1 to C3). No redraw, no accessory, no new shape outside the body.
+- **Only the `base` layer is skinned.** `bubble_back`, `bubble_front`, `eyes_open` and `eyes_closed` stay Classic's. The face does not change: the blush, the tongue and the eye colours are kept, so every set keeps each species' expression.
+- **Never recoloured:** the outline `#2B2D42` (colour and width), white (catch-lights, clownfish bands, shark teeth, spouts), the tongue `#FF8FA3`, and every colour of the `*_blush`, `*_sclera`, `*_iris` and `*_lid_shine` gradients.
+- **The recolour.** The set names a target **skin base** for each creature. Every other colour of the drawing (the §16.5 light, deep and ao tones, the belly, the plates, the grooves, the legs, the tail gradients) gets the same HSV change that takes the Classic base to the skin base: the hue is added and the saturation and value are scaled. So the ramp of §16.5 keeps its structure (light top-left, base dominant, deep bottom-right, the same ambient shade) and only changes its colour.
+- **Base-colour limits (C4, C5, C7).** Hue within ±25° of Classic. Relative luminance within ±0.15. At least 3:1 against the outline, so no dark skin exists. The shark stays grey (saturation 0.35 or less). Neighbouring sizes keep a CIE76 ΔE of at least 20, or 0.8 × Classic's own minimum: Classic's whale and blue whale are only 16.4 apart. The greyscale order of neighbours must stay readable: aim for an L\* step of 8 or more. No near-white base.
+- **The overlay** is one of:
+  - **a pattern (C6):** marks at least 10 final units across, in a lighter tone of the base (ΔE 30 or less), never a straight band. It is drawn **under the ambient shade**, inside the body clip, so the creature's light falls on it;
+  - **a light edge:** a highlight shape, not a pattern. It is a band 6 to 10 final units wide just inside the outline on the lower right, drawn over the shade and under the outline.
+  
+  Either kind keeps 2 final units clear of every eye ring (C8) and keeps off the mouth, the blush and the signature features.
+
+### 27.2 Files and the export step
+
+- **Overlay sources:** `art_src/skins/<set_id>/<species>.svg`, one for each of the 11, hand-authored, in creature units (cu). The root `<svg>` carries:
+  - `data-species`;
+  - `data-classic-base`, the §7 base;
+  - `data-skin-base`;
+  - `data-tint-mix`: how far the overlay tint is mixed toward white.
+
+  The body holds optional `<defs>` and either `<g id="skin_under_shade">` (a pattern) or `<g id="skin_over_shade">` (an edge). Overlay colours use only the token `#FF00F1` (replaced by the tint) or white. The header comment gives the base values and the placement checks.
+- **Exporter:** `tools/export_skins.gd`, the skin variant of `tools/export_creatures.gd`. It recolours the Classic SVG and inserts the overlay: the pattern before the body's `*_ao` element, the edge before the body outline. It then renders `details_back + body + details` to `assets/skins/<set_id>/<species>_base.png` (512 × 512, pivot (256, 256), facing right), preflights C1, C2, C4 to C7 and C9, and exits 1 on any failure. Run from the repository root, then import:
+  `godot --headless --path . --script res://tools/export_skins.gd -- --review art_src/review/<TASK-KEY>`
+  `godot --headless --path . --import`
+- **Review sheets** (written by the same command into the review folder):
+  - `ladder_game_size.png`: Classic and each set at game size, plus a greyscale copy;
+  - `ladder_small.png`: 64 px and 48 px collider ladders on the top and bottom water tones, with candidate B (no hue shift);
+  - `closeup_192.png`: every creature at a 192 px sprite;
+  - `pile_1080x1920.png`: a mock pool of mixed sizes with Buoy, Pearl and Jellyfish;
+  - `preflight.txt`: the numbers.
+- The Classic sources are never edited for a skin. If a Classic drawing changes, re-running the exporter updates every set.
+
+### 27.3 The two wave-1 sets
+
+**Candy Shore** (`cs_candy_shore`): pastel. Saturation is about 0.6 to 0.7 of Classic's, lightened within the luminance limit, with hues turned toward warm pink (shrimp, octopus) and mint (plankton, turtle, dolphin). Pattern: round **sprinkle dots** (r 9 and r 11 cu; 15.3 and 18.7 final units across), the base mixed 50 % toward white, placed by hand at 4 to 10 per creature.
+
+| # | Species | Classic base | Candy base | Neon base |
+|---|---|---|---|---|
+| 1 | plankton | `#9BE564` | `#A0F59D` | `#A0F224` |
+| 2 | shrimp | `#FF8A73` | `#FFA8BB` | `#FF708D` |
+| 3 | crab | `#F0533A` | `#F2886D` | `#FF4326` |
+| 4 | clownfish | `#FF9F1C` | `#FFBC70` | `#FF9900` |
+| 5 | puffer | `#FFD23F` | `#FFE97A` | `#FFE01A` |
+| 6 | turtle | `#4CBB6C` | `#7ACCAA` | `#21D94F` |
+| 7 | octopus | `#9B5DE5` | `#B980D6` | `#BE3DFF` |
+| 8 | dolphin | `#86C5F0` | `#A1DAE6` | `#40CFFF` |
+| 9 | shark | `#8E9AAF` | `#AFB1CC` | `#969BD6` |
+| 10 | whale | `#6577D8` | `#8189CC` | `#776BFF` |
+| 11 | blue whale | `#1E88E5` | `#56ACD8` | `#1AA0FF` |
+
+**Neon Reef** (`cs_neon_reef`): saturated (value raised to full where Classic had less, saturation raised as far as the luminance and contrast limits allow), with hues turned toward lime (plankton, puffer), violet (octopus, whale, shark) and electric blue (dolphin, blue whale). Overlay: the **light edge**, a 34 cu stroke of the creature's own lower-right outline segment (copied from the Classic path; split by de Casteljau where the eyes sit low), clipped to the body. The clip keeps 17 cu and the outline covers 8, so the band is 9 cu (7.65 final units). It uses a box gradient that fades it in and out (opacity 0 / 0.9 / 0.9 / 0) and the base mixed 60 % toward white.
+
+Choices inside the rules (D15):
+- The Candy crab stays coral, not pink, so it stays apart from the pink shrimp.
+- The Candy whale is the darkest of its set, as in Classic.
+- The Neon shrimp is the one base below Classic luminance (−0.06): a saturated pink cannot keep it.
+- In Neon, the whale is pushed toward violet and the blue whale toward cyan, so Classic's closest pair is far apart.
+- The Neon octopus is the most saturated violet that keeps 3:1 to the outline.
+
+All base values were hand-computed. The exporter recomputes them, and `preflight.txt` holds the measured numbers.
+
+### 27.4 Checklist for every new set (m6-design 4.8)
+
+| Check | How it is met here |
+|---|---|
+| S1, S9 silhouette | same paths; the exporter reports the alpha XOR against Classic (expected 0) |
+| S2 reach and eyes | same paths (reach as Classic); overlay placement hand-checked against the eye rings in each header (C8) |
+| S3 outline | never recoloured; overlays sit under the outline |
+| S4 hue, luminance, grey, 3:1 | exporter preflight |
+| S5 chain ΔE | exporter preflight, with Classic's own calibration |
+| S6 pattern | one pattern, tint ΔE by the exporter; mark size and no band by construction |
+| S7 not a special | no red-and-white banding, no near-white base (exporter), no translucency (alpha as Classic) |
+| S8, S10, S11 | review sheets (`ladder_small`, `ladder_game_size`, `pile_1080x1920`); the 2400 and 2640 screens need the engine (M6-07) |
+| S12 human test | after integration, on the phone |
+
+### 27.5 Review evidence
+
+Evidence lives in `art_src/review/SOU-202/`. The permission layer refuses `godot --script` for `game-artist`, so the Board runs the exporter. **UNVERIFIED until it is rendered:**
+- the PNGs;
+- the preflight numbers;
+- the look at target size;
+- the pattern and edge rendering in Godot's SVG loader. The production creatures already use nested clips; a gradient on a stroke is new in these files.

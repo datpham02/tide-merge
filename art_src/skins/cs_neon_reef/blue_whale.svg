@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Neon Reef (cs_neon_reef). Creature: blue whale (size 11 of 11).
+  SOU-202 (M6-04). Format and edge rule: see art_src/skins/cs_neon_reef/plankton.svg and style sheet 27.
+  Skin base #1AA0FF (Classic #1E88E5): hue 205 (-3, electric azure), S 0.90 (x 1.03), V 1.0 (x 1.11).
+  Luminance +0.09.
+  Edge: the first three quarters of the last Classic body curve reversed (split at t 0.75 by de Casteljau),
+  from the head's lower corner (446,276) along the jaw to (339.7,333.1); it stops before the mouth line and
+  stays at least 67 cu (band inner edge) from the eye centres.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="blue_whale" data-classic-base="#1E88E5" data-skin-base="#1AA0FF" data-tint-mix="0.6">
+  <defs>
+    <linearGradient id="blue_whale_neon_edge" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF00F1" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#blue_whale_body_clip)">
+      <path d="M 446 276 C 446 310.5, 397.6 327, 339.7 333.1" fill="none" stroke="url(#blue_whale_neon_edge)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>
