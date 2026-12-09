@@ -1091,3 +1091,26 @@ Swimmer sets: the standard scene uses all five. Tier 1 uses fish and turtle, 2 f
 - the caustics and ray seams.
 
 The Godot import of all 44 exports ran with no error or warning.
+
+## 26. App icon v2 (SOU-196, PROPOSED: the Board picks one of three)
+
+Board decision 2026-12-09: the launcher icon is redesigned. The §11 whale icon (SOU-109) stays in the game until the Board picks a candidate; a follow-up Task then switches the export preset. Sources, geometry and the review method are in `art_src/app_icon_v2/` (see its `README.md`). The exports are byte copies in `assets/app_icon_v2/<candidate>/`, with `.import` sidecars.
+
+| Candidate | Idea | Read at 48 px |
+|---|---|---|
+| A `a_spout` | the whale rising out of the sea, its spout turned into a three-spike splash fountain in the logo's language | one big blue face under a cyan crown; light sky, dark sea |
+| B `b_merge` | two clownfish bubbles meet at a gold sparkle under the puffer bubble they become, with gold burst rays | a yellow circle over two orange ones on a dark glow |
+| C `c_pile` | the whale, crab and plankton bubbles resting tangent on the sand, like the play field | three coloured circles in a pyramid on blue water and sand |
+
+**Direction record.** The game-artist recommends **B**: it shows the game's verb (merge), and warm creatures on a dark glow give the strongest figure and ground on a busy home screen. **A** is the safe second: one big face reads best at 48 px, but it stays closest to the old whale icon. **C** is the most literal and the busiest. This recommendation is a guess from geometry until the review sheet has been rendered. Decided by: **pending**; the Board picks, and the chosen candidate, the decider and the reason are recorded here.
+
+**Rules for every app icon** (they apply to the chosen one and to later variants):
+- **Layers.** Adaptive background (full bleed, opaque) and foreground (transparent) at 432 × 432 (108 dp). Everything that matters lies inside the safe circle r 132 around (216, 216) (264 × 264, 66 dp). Decoration stays inside r 144, the area any launcher mask shows. Each foreground header lists the distance of every extreme point from the centre.
+- **Monochrome** (Android 13+ themed icons): white on transparent, same canvas and safe zone. It is a simplified glyph of the foreground: the outlines are included as white strokes, eyes and mouths are cut out with even-odd holes, and separate parts keep gaps of 8 px or more. No gradients, no opacity.
+- **Store icon:** 512 × 512, full bleed: the two adaptive layers drawn together at 512 / 432. The PNG for Play is rendered from it.
+- **Creatures** are the production v7 files, copied verbatim as `<symbol>`s; an icon never redraws a creature. Bubbles use the §2a look with an icon-weight rim (4 to 5 px at 432, white 85 %) so that they still show at 48 px. There is no dark rim.
+- **No text.** Navy `#2B2D42` is the only outline colour, and the colours are UI tokens and §16.5 rows. No filters, masks or embedded images (Godot's SVG loader exports them).
+
+**Review evidence.** `art_src/app_icon_v2/tools/render_review.gd` (task-local, deterministic) renders `art_src/app_icon_v2/review/review_sheet.png` and `<candidate>/store_512.png`. The sheet shows each candidate at 512, 192, 96 and 48 px, in circle, squircle and rounded-square masks, on light and dark wallpapers, then on a home-screen row with two neutral placeholder game icons and the current icon, then as themed icons. The permission layer refuses `godot --script` for `game-artist`, so the Board runs it. The Godot import of the 12 exports ran with no error or warning.
+
+**UNVERIFIED until it is rendered:** the look at 48 px (above all B's clownfish and C's plankton on the cyan water); the contrast of A's cyan spikes against the light sky; and whether the creature `<symbol>`s render in the launcher exactly as they do in the game.

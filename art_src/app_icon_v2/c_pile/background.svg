@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2, candidate C "the pile", adaptive BACKGROUND layer.
+  432 x 432 (108 dp), full bleed, opaque. Visible area: circle r 144 around (216,216); safe zone r 132.
+  A bright pool: water OCEAN_CYAN #6FE3EF (top) to OCEAN_BLUE #2AA6E0 (y 300), three soft light
+  beams from the upper left (white 12 %), and a sand floor (SAND #F3D690 to SAND_DARK #D9B26A) with
+  the logo's navy line (6) on its top edge: a shallow arch, y 304 at the sides and 298 in the
+  middle. The three bubbles of the foreground rest on it (their bottoms at y 303, 5 px into the
+  sand). Two pebbles in SAND_DARK. Value structure: mid-tone water, light sand, mid-tone creatures
+  in light bubbles.
+  Provenance: original, hand-authored SVG text, no image model, no traced or outside reference.
+  Colours: UI tokens (scripts/ui/ui_tokens.gd). Author: game-artist, SOU-196.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="c_water" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="300">
+      <stop offset="0" stop-color="#6FE3EF"/>
+      <stop offset="1" stop-color="#2AA6E0"/>
+    </linearGradient>
+    <linearGradient id="c_sand" gradientUnits="userSpaceOnUse" x1="0" y1="298" x2="0" y2="432">
+      <stop offset="0" stop-color="#F3D690"/>
+      <stop offset="1" stop-color="#D9B26A"/>
+    </linearGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#c_water)"/>
+  <g fill="#FFFFFF" fill-opacity="0.12">
+    <polygon points="40,-10 110,-10 330,440 250,440"/>
+    <polygon points="150,-10 190,-10 420,440 370,440"/>
+    <polygon points="-10,60 -10,10 170,440 110,440"/>
+  </g>
+  <path d="M -8 304 C 100 296, 332 296, 440 304 L 440 440 L -8 440 Z" fill="url(#c_sand)"/>
+  <path d="M -8 304 C 100 296, 332 296, 440 304" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#D9B26A">
+    <ellipse cx="120" cy="336" rx="9" ry="5"/>
+    <ellipse cx="318" cy="330" rx="7" ry="4"/>
+  </g>
+</svg>

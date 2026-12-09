@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2, candidate B "merge burst", Google Play STORE icon.
+  512 x 512, full bleed, opaque (Google Play rounds the corners itself). Built as the adaptive
+  background.svg and foreground.svg of this folder, unchanged, drawn together at 512 / 432 = 1.1852:
+  the safe zone r 132 becomes r 156.4 around (256,256). Contents copied line for line from those two
+  files (their header comments give the geometry); keep the three files in step when one changes.
+  Provenance: original, hand-authored SVG text, no image model, no outside reference.
+  Author: game-artist, SOU-196.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <g transform="scale(1.185185185)">
+  <defs>
+    <radialGradient id="b_deep" gradientUnits="userSpaceOnUse" cx="216" cy="188" r="260">
+      <stop offset="0" stop-color="#2AA6E0"/>
+      <stop offset="0.55" stop-color="#0E4FA6"/>
+      <stop offset="1" stop-color="#0A2E70"/>
+    </radialGradient>
+    <radialGradient id="b_glow" gradientUnits="userSpaceOnUse" cx="216" cy="188" r="130">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#b_deep)"/>
+  <g fill="#FFFFFF" fill-opacity="0.09">
+    <polygon points="216,188 132,-412 300,-412"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(45 216 188)"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(90 216 188)"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(135 216 188)"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(180 216 188)"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(225 216 188)"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(270 216 188)"/>
+    <polygon points="216,188 132,-412 300,-412" transform="rotate(315 216 188)"/>
+  </g>
+  <circle cx="216" cy="188" r="130" fill="url(#b_glow)"/>
+  <g fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3">
+    <circle cx="98" cy="118" r="8"/>
+    <circle cx="340" cy="300" r="10"/>
+    <circle cx="84" cy="318" r="6"/>
+  </g>
+  <defs>
+    <!-- puffer (verbatim from art_src/creatures/puffer.svg) -->
+    <clipPath id="puffer_body_clip">
+      <circle cx="256" cy="256" r="176"/>
+    </clipPath>
+    <linearGradient id="puffer_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#FFE079"/>
+      <stop offset="0.42" stop-color="#FFD23F"/>
+      <stop offset="1" stop-color="#CCA832"/>
+    </linearGradient>
+    <linearGradient id="puffer_spike_grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CCA832"/>
+      <stop offset="1" stop-color="#FFD23F"/>
+    </linearGradient>
+    <linearGradient id="puffer_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#CCA832"/>
+      <stop offset="1" stop-color="#FFD23F"/>
+    </linearGradient>
+    <radialGradient id="puffer_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#B3932C" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#B3932C" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B3932C" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="puffer_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="puffer_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="puffer_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="puffer_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="puffer_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="puffer_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <clipPath id="puffer_mouth_clip">
+      <ellipse cx="256" cy="324" rx="11" ry="13"/>
+    </clipPath>
+    <symbol id="puffer" viewBox="0 0 512 512">
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-linejoin="round">
+        <path d="M 104 232 C 98 220, 87.6 207.9, 74.1 204.3 A 8 8 0 0 0 65.1 216 C 83.1 247.2, 83.1 264.8, 65.1 296 A 8 8 0 0 0 74.1 307.7 C 87.6 304.1, 98 292, 104 280 Z" fill="url(#puffer_tail_grad)" stroke-width="12"/>
+        <g fill="url(#puffer_spike_grad)" stroke-width="12">
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(15 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(45 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(75 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(105 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(135 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(225 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(255 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(285 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(315 256 256)"/>
+          <path d="M 412 238 C 436 242, 452 248.54, 457.7 250.25 A 6 6 0 0 1 457.7 261.75 C 452 263.46, 436 270, 412 274 Z" transform="rotate(345 256 256)"/>
+        </g>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <circle cx="256" cy="256" r="176" fill="url(#puffer_body_grad)"/>
+        <g clip-path="url(#puffer_body_clip)">
+          <rect x="80" y="80" width="352" height="352" fill="url(#puffer_ao)"/>
+          <ellipse cx="176" cy="152" rx="56" ry="32" fill="url(#puffer_highlight)" transform="rotate(-35 176 152)"/>
+        </g>
+        <circle cx="256" cy="256" r="176" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <ellipse cx="152" cy="298" rx="26" ry="15" fill="url(#puffer_blush)"/>
+        <ellipse cx="360" cy="298" rx="26" ry="15" fill="url(#puffer_blush)"/>
+        <ellipse cx="256" cy="324" rx="11" ry="13" fill="#2B2D42"/>
+        <ellipse cx="256" cy="334" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#puffer_mouth_clip)"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g transform="translate(199 236)">
+          <circle r="45" fill="url(#puffer_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#puffer_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#puffer_lid_shine)" clip-path="url(#puffer_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+        <g transform="translate(313 236)">
+          <circle r="45" fill="url(#puffer_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#puffer_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#puffer_lid_shine)" clip-path="url(#puffer_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- clownfish (verbatim from art_src/creatures/clownfish.svg) -->
+    <clipPath id="clownfish_body_clip">
+      <ellipse cx="268" cy="262" rx="160" ry="116"/>
+    </clipPath>
+    <linearGradient id="clownfish_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#FFBC60"/>
+      <stop offset="0.42" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#CC7F16"/>
+    </linearGradient>
+    <linearGradient id="clownfish_fin_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#CC7F16"/>
+      <stop offset="1" stop-color="#FF9F1C"/>
+    </linearGradient>
+    <linearGradient id="clownfish_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#CC7F16"/>
+      <stop offset="1" stop-color="#FF9F1C"/>
+    </linearGradient>
+    <clipPath id="clownfish_pec_clip">
+      <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z"/>
+    </clipPath>
+    <linearGradient id="clownfish_pec_grad" x1="0.8" y1="0.1" x2="0.2" y2="0.9">
+      <stop offset="0" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#FFBC60"/>
+    </linearGradient>
+    <linearGradient id="clownfish_belly_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFCA82"/>
+      <stop offset="1" stop-color="#FFBC60"/>
+    </linearGradient>
+    <radialGradient id="clownfish_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#B36F14" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#B36F14" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B36F14" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="clownfish_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="clownfish_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="clownfish_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="clownfish_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="clownfish_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clownfish_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <symbol id="clownfish" viewBox="0 0 512 512">
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round">
+        <path d="M 176 178 L 188 161.5 C 215.7 149.9, 222 98, 262 98 C 302 98, 320.3 149.9, 348 161.5 L 360 178 Z" fill="url(#clownfish_fin_grad)" stroke="#2B2D42" stroke-width="12"/>
+        <path d="M 136 236 L 117.6 222.3 A 14 14 0 0 1 92.4 221.9 C 87.7 211.9, 83.5 201, 75.1 193.9 A 8 8 0 0 0 64.9 206.1 C 74.1 213.8, 77.1 242, 81.5 258.4 A 14 14 0 0 1 81.5 265.6 C 78.4 277.2, 77.9 307, 64.9 317.9 A 8 8 0 0 0 75.1 330.1 C 83.5 323, 87.7 312.1, 92.4 302.1 A 14 14 0 0 1 117.6 301.7 L 136 288 Z" fill="url(#clownfish_tail_grad)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <ellipse cx="268" cy="262" rx="160" ry="116" fill="url(#clownfish_body_grad)"/>
+        <g clip-path="url(#clownfish_body_clip)">
+          <ellipse cx="330" cy="356" rx="120" ry="36" fill="url(#clownfish_belly_grad)"/>
+          <rect x="108" y="146" width="320" height="232" fill="url(#clownfish_ao)"/>
+          <path d="M 158 110 q -14 152 0 304 L 182 414 q 14 -152 0 -304 Z" fill="#FFFFFF"/>
+          <path d="M 102 150 q -10 112 0 224 L 126 374 q 10 -112 0 -224 Z" fill="#FFFFFF"/>
+          <path d="M 158 110 q -14 152 0 304 M 182 414 q 14 -152 0 -304 M 102 150 q -10 112 0 224 M 126 374 q 10 -112 0 -224" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="226" cy="186" rx="36" ry="20" fill="url(#clownfish_highlight)" transform="rotate(-35 226 186)"/>
+        </g>
+        <ellipse cx="268" cy="262" rx="160" ry="116" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z" fill="url(#clownfish_pec_grad)"/>
+        <g clip-path="url(#clownfish_pec_clip)">
+          <rect x="200" y="336" width="58" height="64" fill="url(#clownfish_ao)"/>
+        </g>
+        <path d="M 250 344 C 255.8 349.1, 251.1 363.9, 239.5 377.2 C 227.9 390.4, 213.8 397.1, 208 392 C 202.2 386.9, 206.9 372, 218.5 358.8 C 230.1 345.5, 244.2 338.9, 250 344 Z" fill="none" stroke="#2B2D42" stroke-width="12"/>
+        <g clip-path="url(#clownfish_body_clip)">
+          <ellipse cx="203" cy="314" rx="26" ry="15" fill="url(#clownfish_blush)"/>
+          <ellipse cx="396" cy="308" rx="26" ry="15" fill="url(#clownfish_blush)"/>
+        </g>
+        <path d="M 350 330 q 14 10 28 -4" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g transform="translate(250 252)">
+          <circle r="45" fill="url(#clownfish_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#clownfish_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+        <g transform="translate(364 252)">
+          <circle r="45" fill="url(#clownfish_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#clownfish_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+
+  <!-- Burst rays on the big bubble (behind it): GOLD_LIGHT over navy, round caps -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#2B2D42" stroke-width="16">
+      <path d="M 125.2 163.7 L 107.8 159"/>
+      <path d="M 149.5 121.5 L 141.1 113.1"/>
+      <path d="M 282.5 121.5 L 290.9 113.1"/>
+      <path d="M 306.8 163.7 L 324.2 159"/>
+    </g>
+    <g stroke="#FFE27A" stroke-width="10">
+      <path d="M 125.2 163.7 L 107.8 159"/>
+      <path d="M 149.5 121.5 L 141.1 113.1"/>
+      <path d="M 282.5 121.5 L 290.9 113.1"/>
+      <path d="M 306.8 163.7 L 324.2 159"/>
+    </g>
+  </g>
+
+  <!-- Big bubble: the puffer (the merge result) -->
+  <circle cx="216" cy="188" r="81.5" fill="#FFFFFF" fill-opacity="0.15"/>
+  <use href="#puffer" xlink:href="#puffer" x="108.48" y="80.48" width="215.04" height="215.04"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="216" cy="188" r="81.5" stroke-width="5" stroke-opacity="0.85"/>
+    <path d="M 155.4 133.5 A 81.5 81.5 0 0 0 138.5 162.8" stroke-width="5" stroke-opacity="0.95"/>
+  </g>
+  <circle cx="165.8" cy="123.8" r="2.5" fill="#FFFFFF" fill-opacity="0.95"/>
+
+  <!-- Two small bubbles: the clownfish that merge (the right one mirrored to face the middle) -->
+  <circle cx="160" cy="282" r="38" fill="#FFFFFF" fill-opacity="0.15"/>
+  <circle cx="272" cy="282" r="38" fill="#FFFFFF" fill-opacity="0.15"/>
+  <use href="#clownfish" xlink:href="#clownfish" x="108.8" y="230.8" width="102.4" height="102.4"/>
+  <use href="#clownfish" xlink:href="#clownfish" x="220.8" y="230.8" width="102.4" height="102.4" transform="matrix(-1 0 0 1 544 0)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="160" cy="282" r="38" stroke-width="4" stroke-opacity="0.85"/>
+    <circle cx="272" cy="282" r="38" stroke-width="4" stroke-opacity="0.85"/>
+    <path d="M 131.8 256.6 A 38 38 0 0 0 123.9 270.3" stroke-width="4" stroke-opacity="0.95"/>
+    <path d="M 243.8 256.6 A 38 38 0 0 0 235.9 270.3" stroke-width="4" stroke-opacity="0.95"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.95">
+    <circle cx="136.6" cy="252.1" r="2"/>
+    <circle cx="248.6" cy="252.1" r="2"/>
+  </g>
+
+  <!-- Merge sparkle in the notch between the three bubbles -->
+  <path transform="translate(216 272) scale(0.78)" d="M 0 -18 C 3 -6, 6 -3, 18 0 C 6 3, 3 6, 0 18 C -3 6, -6 3, -18 0 C -6 -3, -3 -6, 0 -18 Z" fill="#FFC531" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2, candidate C "the pile", adaptive FOREGROUND layer.
+  432 x 432 (108 dp), transparent. Safe zone: circle r 132 around (216,216); visible area r 144.
+
+  Subject: the play field in miniature. Three creatures in their bubbles rest on the sand, tangent
+  like settled pieces in the pool: the whale (blue) and the crab (red) side by side, the plankton
+  (green) in the groove on top of them. Three hues of the chain, one silhouette (a pyramid of
+  circles). One gold sparkle and one free bubble fill the empty upper corners. No text.
+
+  Creatures: verbatim copies of art_src/creatures/whale.svg, crab.svg and plankton.svg (v7), the
+  layers details_back, body, details and eyes_open, as symbols (512 viewBox; bubble r 200 about
+  (256,256), creature inside r 190). The icon draws its own bubble around each (the s2a look with an
+  icon-weight rim): back fill white 18 %, rim white 85 % (4.5 wide, 4 on the plankton; outer edge =
+  the bubble radius), gloss arc white 95 % from -138 to -162 degrees and a dot at -128 degrees.
+    whale bubble:    centre (162,237), R 66, symbol 168.96 at (77.52,152.52), k 0.33
+    crab bubble:     centre (279.2,251), R 52, symbol 133.12 at (212.64,184.44), k 0.26
+    plankton bubble: centre (241.6,167), R 40, symbol 102.4 at (190.4,115.8), k 0.2
+  Tangency (centre distance = sum of radii, within 0.05): whale-crab 118.03 / 118, whale-plankton
+  106.0 / 106, crab-plankton 92.03 / 92. Whale and crab bottoms both at y 303 (the floor).
+  Reach from (216,216): whale 57.9 + 66 = 123.9, crab 72.2 + 52 = 124.2, plankton 55.3 + 40 = 95.3:
+  everything inside r 132 (7.8 spare). The pile's box is x 96 to 331, y 127 to 303.
+  Sparkle: GOLD #FFC531 four-point star r 14 at (132,146), navy 3.9 (reach 123); 15.8 clear of the
+  whale bubble. Free bubble: r 7 at (286,118) (reach 127.4), 19 clear of the plankton bubble.
+  Readability at 48 px (1 icon unit = 0.17 px): bubbles 22, 17 and 13 px; whale eyes about 5 px.
+  Provenance: original, hand-authored SVG text, no image model, no traced or outside reference.
+  The creatures are the game's own production art. Author: game-artist, SOU-196.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <!-- whale (verbatim from art_src/creatures/whale.svg) -->
+    <clipPath id="whale_body_clip">
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z"/>
+    </clipPath>
+    <clipPath id="whale_flipper_clip">
+      <path d="M 176.2 351.7 C 183.5 357.6, 177.2 377.4, 162.2 395.8 C 147.2 414.2, 129.1 424.2, 121.8 418.3 C 114.5 412.4, 120.8 392.6, 135.8 374.2 C 150.8 355.8, 168.9 345.8, 176.2 351.7 Z"/>
+    </clipPath>
+    <linearGradient id="whale_flipper_grad" x1="0.8" y1="0.1" x2="0.2" y2="0.9">
+      <stop offset="0" stop-color="#6577D8"/>
+      <stop offset="1" stop-color="#93A0E4"/>
+    </linearGradient>
+    <linearGradient id="whale_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#93A0E4"/>
+      <stop offset="0.42" stop-color="#6577D8"/>
+      <stop offset="1" stop-color="#515FAD"/>
+    </linearGradient>
+    <linearGradient id="whale_belly_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#AAB4EA"/>
+      <stop offset="1" stop-color="#93A0E4"/>
+    </linearGradient>
+    <linearGradient id="whale_tail_grad" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#6577D8"/>
+      <stop offset="1" stop-color="#93A0E4"/>
+    </linearGradient>
+    <radialGradient id="whale_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#475397" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#475397" stop-opacity="0"/>
+      <stop offset="1" stop-color="#475397" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="whale_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="whale_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF9DB5" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#FF9DB5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="whale_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="whale_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="whale_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="whale_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <symbol id="whale" viewBox="0 0 512 512">
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 118 200 L 101.6 188.2 A 14 14 0 0 1 80 196.4 C 75.1 193, 69 192.5, 63 192 A 12 12 0 0 0 61 216 C 74.9 217.2, 79.9 240.9, 83.5 254.4 A 14 14 0 0 1 83.5 261.6 C 79.9 275.1, 76.9 298.8, 63 300 A 12 12 0 0 0 58.9 322.9 C 68 327.1, 78.8 326.2, 88.8 327.1 A 14 14 0 0 1 101 337 L 118 326 Z" fill="url(#whale_tail_grad)" stroke="#2B2D42" stroke-width="12"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z" fill="url(#whale_body_grad)"/>
+        <g clip-path="url(#whale_body_clip)">
+          <ellipse cx="300" cy="390" rx="175" ry="64" fill="url(#whale_belly_grad)"/>
+          <path d="M 300 408 q 40 2 64 -16 M 318 384 q 30 -2 54 -18" fill="none" stroke="#6577D8" stroke-width="10" stroke-linecap="round"/>
+          <rect x="87" y="100" width="361" height="346" fill="url(#whale_ao)"/>
+          <ellipse cx="195" cy="183" rx="58" ry="31" fill="url(#whale_highlight)" transform="rotate(-35 195 183)"/>
+        </g>
+        <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="240" cy="62" r="12" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10"/>
+        <circle cx="286" cy="58" r="12" fill="#FFFFFF" stroke="#2B2D42" stroke-width="10"/>
+        <path d="M 176.2 351.7 C 183.5 357.6, 177.2 377.4, 162.2 395.8 C 147.2 414.2, 129.1 424.2, 121.8 418.3 C 114.5 412.4, 120.8 392.6, 135.8 374.2 C 150.8 355.8, 168.9 345.8, 176.2 351.7 Z" fill="url(#whale_flipper_grad)"/>
+        <g clip-path="url(#whale_flipper_clip)">
+          <rect x="114" y="345" width="70" height="80" fill="url(#whale_ao)"/>
+        </g>
+        <path d="M 176.2 351.7 C 183.5 357.6, 177.2 377.4, 162.2 395.8 C 147.2 414.2, 129.1 424.2, 121.8 418.3 C 114.5 412.4, 120.8 392.6, 135.8 374.2 C 150.8 355.8, 168.9 345.8, 176.2 351.7 Z" fill="none" stroke="#2B2D42" stroke-width="12"/>
+        <g clip-path="url(#whale_body_clip)">
+          <ellipse cx="221" cy="286" rx="26" ry="15" fill="url(#whale_blush)"/>
+          <ellipse cx="420" cy="290" rx="26" ry="15" fill="url(#whale_blush)"/>
+        </g>
+        <path d="M 300 304 q 56 34 112 -4" fill="none" stroke="#2B2D42" stroke-width="10"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g transform="translate(268 224)">
+          <circle r="45" fill="url(#whale_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#whale_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#whale_lid_shine)" clip-path="url(#whale_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+        <g transform="translate(382 224)">
+          <circle r="45" fill="url(#whale_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#whale_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#whale_lid_shine)" clip-path="url(#whale_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- crab (verbatim from art_src/creatures/crab.svg) -->
+    <clipPath id="crab_body_clip">
+      <ellipse cx="256" cy="264" rx="192" ry="132"/>
+    </clipPath>
+    <linearGradient id="crab_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#F58775"/>
+      <stop offset="0.42" stop-color="#F0533A"/>
+      <stop offset="1" stop-color="#C0422E"/>
+    </linearGradient>
+    <radialGradient id="crab_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#A83A29" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#A83A29" stop-opacity="0"/>
+      <stop offset="1" stop-color="#A83A29" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="crab_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crab_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8456F" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#E8456F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crab_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="crab_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="crab_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="crab_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <symbol id="crab" viewBox="0 0 512 512">
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="none" stroke-linecap="round">
+        <g stroke="#2B2D42" stroke-width="38">
+          <path d="M 122 298 q -32 18 -38 54"/><path d="M 154 338 q -20 28 -22 70"/><path d="M 190 360 q -6 34 -4 76"/>
+          <path d="M 390 298 q 32 18 38 54"/><path d="M 358 338 q 20 28 22 70"/><path d="M 322 360 q 6 34 4 76"/>
+        </g>
+        <g stroke="#C0422E" stroke-width="14">
+          <path d="M 122 298 q -32 18 -38 54"/><path d="M 154 338 q -20 28 -22 70"/><path d="M 190 360 q -6 34 -4 76"/>
+          <path d="M 390 298 q 32 18 38 54"/><path d="M 358 338 q 20 28 22 70"/><path d="M 322 360 q 6 34 4 76"/>
+        </g>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <ellipse cx="256" cy="264" rx="192" ry="132" fill="url(#crab_body_grad)"/>
+        <g clip-path="url(#crab_body_clip)">
+          <rect x="64" y="132" width="384" height="264" fill="url(#crab_ao)"/>
+          <ellipse cx="256" cy="172" rx="61" ry="24" fill="url(#crab_highlight)"/>
+        </g>
+        <ellipse cx="256" cy="264" rx="192" ry="132" fill="none" stroke="#2B2D42" stroke-width="16"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g fill="url(#crab_body_grad)" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round">
+          <path transform="translate(136 160) rotate(-120)" d="M 44.23 -30.97 A 54 54 0 1 0 44.23 30.97 A 8 8 0 0 0 42.25 19.81 A 24.1 24.1 0 0 1 42.25 -19.81 A 8 8 0 0 0 44.23 -30.97 Z"/>
+          <path transform="translate(376 160) rotate(-60)" d="M 44.23 -30.97 A 54 54 0 1 0 44.23 30.97 A 8 8 0 0 0 42.25 19.81 A 24.1 24.1 0 0 1 42.25 -19.81 A 8 8 0 0 0 44.23 -30.97 Z"/>
+        </g>
+        <ellipse cx="152" cy="324" rx="26" ry="15" fill="url(#crab_blush)"/>
+        <ellipse cx="360" cy="324" rx="26" ry="15" fill="url(#crab_blush)"/>
+        <path d="M 224 346 q 32 22 64 0" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g transform="translate(199 262)">
+          <circle r="45" fill="url(#crab_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#crab_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#crab_lid_shine)" clip-path="url(#crab_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+        <g transform="translate(313 262)">
+          <circle r="45" fill="url(#crab_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#crab_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#crab_lid_shine)" clip-path="url(#crab_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- plankton (verbatim from art_src/creatures/plankton.svg) -->
+    <clipPath id="plankton_body_clip">
+      <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z"/>
+    </clipPath>
+    <linearGradient id="plankton_body_grad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
+      <stop offset="0" stop-color="#B9ED93"/>
+      <stop offset="0.42" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#7CB750"/>
+    </linearGradient>
+    <linearGradient id="plankton_tail_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CB750"/>
+      <stop offset="1" stop-color="#9BE564"/>
+    </linearGradient>
+    <linearGradient id="plankton_leaf_grad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9BE564"/>
+      <stop offset="1" stop-color="#B9ED93"/>
+    </linearGradient>
+    <radialGradient id="plankton_ao" cx="0.35" cy="0.3" r="0.87">
+      <stop offset="0" stop-color="#6DA046" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#6DA046" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6DA046" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="plankton_highlight" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="plankton_blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFA3BC" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFA3BC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plankton_sclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFF"/>
+    </linearGradient>
+    <linearGradient id="plankton_iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.55" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#414C94"/>
+    </linearGradient>
+    <radialGradient id="plankton_lid_shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9FB4FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9FB4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="plankton_iris_clip">
+      <circle cx="1" cy="1" r="30"/>
+    </clipPath>
+    <clipPath id="plankton_mouth_clip">
+      <ellipse cx="256" cy="316" rx="11" ry="13"/>
+    </clipPath>
+    <symbol id="plankton" viewBox="0 0 512 512">
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" stroke="#2B2D42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 212 394 C 220 400, 228.73 412.73, 236.59 414.22 C 243.23 415.48, 247.82 421.63, 247.11 428.35 C 246.7 432.22, 247 436.11, 247 440 C 247 456.84, 261.16 470, 278 470 C 293.05 470, 304.5 457.05, 304.5 442 C 304.5 438.68, 302.33 435.71, 300.93 432.7 C 299.3 429.2, 295.13 427.69, 291.63 429.32 C 288.13 430.95, 286.62 435.12, 288.25 438.62 C 288.7 439.58, 287.5 440.94, 287.5 442 C 287.5 446.83, 282.83 450, 278 450 C 272.75 450, 269 445.25, 269 440 C 269 434.07, 270.17 428.21, 271.35 422.4 C 272.37 417.42, 276.17 413.52, 281.12 412.36 C 288.91 410.53, 296 400, 300 394 Z" fill="url(#plankton_tail_grad)" stroke-width="8"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="url(#plankton_body_grad)"/>
+        <g clip-path="url(#plankton_body_clip)">
+          <rect x="84" y="80" width="344" height="332" fill="url(#plankton_ao)"/>
+          <ellipse cx="187" cy="160" rx="56" ry="30" fill="url(#plankton_highlight)" transform="rotate(-35 187 160)"/>
+        </g>
+        <path d="M 256 80 C 351 80, 428 154, 428 246 C 428 342, 333 412, 256 412 C 179 412, 84 342, 84 246 C 84 154, 161 80, 256 80 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g stroke="#2B2D42" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="url(#plankton_leaf_grad)">
+          <path d="M 250 88 C 255.71 83.21, 252.57 70.06, 242.99 58.64 C 233.4 47.22, 220.99 41.84, 215.29 46.64 C 209.58 51.43, 212.72 64.57, 222.3 75.99 C 231.89 87.42, 244.29 92.79, 250 88 Z"/>
+          <path d="M 262 88 C 256.29 83.21, 259.43 70.06, 269.01 58.64 C 278.6 47.22, 291.01 41.84, 296.71 46.64 C 302.42 51.43, 299.28 64.57, 289.7 75.99 C 280.11 87.42, 267.71 92.79, 262 88 Z"/>
+        </g>
+        <ellipse cx="152" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+        <ellipse cx="360" cy="306" rx="26" ry="15" fill="url(#plankton_blush)"/>
+        <ellipse cx="256" cy="316" rx="11" ry="13" fill="#2B2D42"/>
+        <ellipse cx="256" cy="326" rx="9" ry="7" fill="#FF8FA3" clip-path="url(#plankton_mouth_clip)"/>
+      </g>
+      <g transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+        <g transform="translate(199 244)">
+          <circle r="45" fill="url(#plankton_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+        <g transform="translate(313 244)">
+          <circle r="45" fill="url(#plankton_sclera)"/>
+          <circle cx="1" cy="1" r="30" fill="url(#plankton_iris)"/>
+          <ellipse cx="1" cy="29" rx="19" ry="11" fill="url(#plankton_lid_shine)" clip-path="url(#plankton_iris_clip)"/>
+          <circle cx="-6" cy="-6" r="9" fill="#FFFFFF"/>
+          <circle cx="12" cy="9" r="5" fill="#FFFFFF"/>
+          <circle r="45" fill="none" stroke="#2B2D42" stroke-width="10"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+
+  <!-- Bubble backs -->
+  <g fill="#FFFFFF" fill-opacity="0.18">
+    <circle cx="162" cy="237" r="63.75"/>
+    <circle cx="279.2" cy="251" r="49.75"/>
+    <circle cx="241.6" cy="167" r="38"/>
+  </g>
+
+  <!-- The three creatures -->
+  <use href="#whale" xlink:href="#whale" x="77.52" y="152.52" width="168.96" height="168.96"/>
+  <use href="#crab" xlink:href="#crab" x="212.64" y="184.44" width="133.12" height="133.12"/>
+  <use href="#plankton" xlink:href="#plankton" x="190.4" y="115.8" width="102.4" height="102.4"/>
+
+  <!-- Bubble fronts: rims, gloss arcs at 10 o'clock and dots (light from the upper left) -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="162" cy="237" r="63.75" stroke-width="4.5" stroke-opacity="0.85"/>
+    <circle cx="279.2" cy="251" r="49.75" stroke-width="4.5" stroke-opacity="0.85"/>
+    <circle cx="241.6" cy="167" r="38" stroke-width="4" stroke-opacity="0.85"/>
+    <path d="M 114.6 194.3 A 63.75 63.75 0 0 0 101.4 217.3" stroke-width="4.5" stroke-opacity="0.95"/>
+    <path d="M 242.2 217.7 A 49.75 49.75 0 0 0 231.9 235.6" stroke-width="4.5" stroke-opacity="0.95"/>
+    <path d="M 213.4 141.6 A 38 38 0 0 0 205.5 155.3" stroke-width="4" stroke-opacity="0.95"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.95">
+    <circle cx="122.8" cy="186.8" r="2.2"/>
+    <circle cx="248.6" cy="211.8" r="2.2"/>
+    <circle cx="218.2" cy="137.1" r="2"/>
+  </g>
+
+  <!-- Free bubble and gold sparkle in the empty upper corners -->
+  <circle cx="286" cy="118" r="7" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="3"/>
+  <path transform="translate(132 146) scale(0.78)" d="M 0 -18 C 3 -6, 6 -3, 18 0 C 6 3, 3 6, 0 18 C -3 6, -6 3, -18 0 C -6 -3, -3 -6, 0 -18 Z" fill="#FFC531" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2, candidate A "spout splash", adaptive MONOCHROME layer
+  (Android 13+ themed icons). 432 x 432, transparent; one colour (white, the launcher tints it by
+  alpha). Same geometry and safe zone as foreground.svg: everything inside r 132 around (216,216).
+  The colour layer's navy outlines are included as white strokes of the same weight, so the
+  silhouette is the painted one. Inner detail is cut out with fill-rule evenodd: two eye holes
+  (r 42 cu, visible r 34 cu = 17 px here, about 3 px at 48 px) with a pupil dot (r 18 cu), and the
+  smile as a crescent hole 14 cu thick. The fountain joins the whale's crown in one silhouette;
+  the droplets and the sparkle stay separate (gaps 12 px or more).
+  Provenance: original, hand-authored SVG text (the whale paths are the production whale's, see
+  foreground.svg), no image model, no outside reference. Author: game-artist, SOU-196.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round">
+    <path transform="rotate(-38 220 196)" d="M 196 196 C 197 164, 205 138, 213 118 C 215.5 112.5, 224.5 112.5, 227 118 C 235 138, 243 164, 244 196 Z"/>
+    <path transform="rotate(38 220 196)" d="M 196 196 C 197 164, 205 138, 213 118 C 215.5 112.5, 224.5 112.5, 227 118 C 235 138, 243 164, 244 196 Z"/>
+    <path d="M 192 186 C 194 150, 203 122, 213 100 C 215.5 94.5, 224.5 94.5, 227 100 C 237 122, 246 150, 248 186 Z"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
+    <circle cx="128" cy="170" r="7"/>
+    <circle cx="296" cy="146" r="9"/>
+    <circle cx="252" cy="104" r="6"/>
+    <circle cx="186" cy="100" r="5"/>
+    <path transform="translate(150 128)" d="M 0 -18 C 3 -6, 6 -3, 18 0 C 6 3, 3 6, 0 18 C -3 6, -6 3, -18 0 C -6 -3, -3 -6, 0 -18 Z"/>
+  </g>
+  <g transform="translate(66 90) scale(0.5859375)">
+    <g transform="matrix(0.85 0 0 0.85 38.4 38.4)" fill="#FFFFFF" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 118 200 L 101.6 188.2 A 14 14 0 0 1 80 196.4 C 75.1 193, 69 192.5, 63 192 A 12 12 0 0 0 61 216 C 74.9 217.2, 79.9 240.9, 83.5 254.4 A 14 14 0 0 1 83.5 261.6 C 79.9 275.1, 76.9 298.8, 63 300 A 12 12 0 0 0 58.9 322.9 C 68 327.1, 78.8 326.2, 88.8 327.1 A 14 14 0 0 1 101 337 L 118 326 Z" stroke="#FFFFFF" stroke-width="12"/>
+      <path d="M 176.2 351.7 C 183.5 357.6, 177.2 377.4, 162.2 395.8 C 147.2 414.2, 129.1 424.2, 121.8 418.3 C 114.5 412.4, 120.8 392.6, 135.8 374.2 C 150.8 355.8, 168.9 345.8, 176.2 351.7 Z" stroke="#FFFFFF" stroke-width="12"/>
+      <circle cx="240" cy="62" r="12" stroke="#FFFFFF" stroke-width="10"/>
+      <circle cx="286" cy="58" r="12" stroke="#FFFFFF" stroke-width="10"/>
+      <path d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+      <path fill-rule="evenodd" d="M 448 262 C 448 190, 424 150, 384 128 C 350 109.3, 300 100, 262 100 C 224 100, 151.1 108.8, 128 128 C 111.1 142.1, 96 200, 92 244 C 87 300, 100 350, 124 388 C 150 429, 210 446, 262 446 C 363.6 446, 448 363.6, 448 262 Z M 226 224 A 42 42 0 1 0 310 224 A 42 42 0 1 0 226 224 Z M 340 224 A 42 42 0 1 0 424 224 A 42 42 0 1 0 340 224 Z M 296 302 Q 356 348 416 298 Q 356 320 296 302 Z"/>
+      <circle cx="270" cy="226" r="18"/>
+      <circle cx="384" cy="226" r="18"/>
+    </g>
+  </g>
+</svg>
