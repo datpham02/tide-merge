@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2 (round 2), candidate C "merge", adaptive FOREGROUND layer.
+  432 x 432 (108 dp), transparent. Safe zone: circle r 132 around (216,216); decoration inside r 144.
+  A minimal mark: two equal bubbles fusing into one. One outline runs round both, joined by a smooth
+  neck, and a gold sparkle sits on the joint. It has one gloss (top left) and one reflection (bottom
+  right), as a single bubble would, so it reads as "two becoming one".
+  Geometry (distance from the centre (216,216)):
+    lobes: circles r 64 around (158,216) and (274,216) (centres 116 apart, overlapping by 12).
+    neck: concave fillets r 30 around (216,142.03) and (216,289.97), tangent to both lobes at
+      (197.5,165.6) (234.5,165.6) (197.5,266.4) (234.5,266.4). Waist half-height 44.
+    outline: navy 12. Farthest points (92,216) and (340,216): 122 + 6 = 128.
+    fill: SKY_LIGHT #D6F4FF (top), SKY #8EDBFF, OCEAN_CYAN #6FE3EF (bottom).
+    gloss: white arc r 48 around the left lobe from 190 to 238 degrees, 13 wide; dot r 6 at (156.4,170),
+      12 clear of the arc. Reflection: white arc r 50 around the right lobe, 20 to 60 degrees, 8 wide, 70 %.
+    sparkle: GOLD #FFC531 four-point star, navy 5, at (216,216), arms 20.7 (inside the 38 px clear
+      waist).
+  Value structure: one light cyan shape with a navy rim on the saturated coral field of the background.
+  Provenance: original, hand-authored SVG text, no image model, no traced or outside reference.
+  Colours: UI tokens (scripts/ui/ui_tokens.gd). Author: game-artist, SOU-196 round 2.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="c_fg_bubble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D6F4FF"/>
+      <stop offset="0.55" stop-color="#8EDBFF"/>
+      <stop offset="1" stop-color="#6FE3EF"/>
+    </linearGradient>
+  </defs>
+  <path d="M 197.5 165.6 A 30 30 0 0 0 234.5 165.6 A 64 64 0 1 1 234.5 266.4 A 30 30 0 0 0 197.5 266.4 A 64 64 0 1 1 197.5 165.6 Z" fill="url(#c_fg_bubble)" stroke="#2B2D42" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M 321 233.1 A 50 50 0 0 1 299 259.3" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 110.7 207.7 A 48 48 0 0 1 132.6 175.3" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="156.4" cy="170" r="6" fill="#FFFFFF"/>
+  <path transform="translate(216 216) scale(1.15)" d="M 0 -18 C 3 -6, 6 -3, 18 0 C 6 3, 3 6, 0 18 C -3 6, -6 3, -18 0 C -6 -3, -3 -6, 0 -18 Z" fill="#FFC531" stroke="#2B2D42" stroke-width="4.5" stroke-linejoin="round"/>
+</svg>

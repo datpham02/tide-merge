@@ -1,15 +1,19 @@
-# App icon v2: three candidates (SOU-196)
+# App icon v2: three candidates, round 2 (SOU-196)
 
 Board, 2026-12-09: redesign the Android launcher icon of "Splash Merge: Ocean Animals". The current icon is the M1
-whale on water (SOU-109, `art_src/icons/app_icon_*.svg`, used through the copies in `assets/app_icon/`). This folder
-holds three new candidates. **The Board picks one.** Switching the export preset to the chosen icon is a follow-up
-Task. This Task does not touch `export_presets.cfg` or `assets/app_icon/`.
+whale on water (SOU-109, `art_src/icons/app_icon_*.svg`, used through the copies in `assets/app_icon/`). **The Board
+picks one.** Switching the export preset to the chosen icon is a follow-up Task. This Task does not touch
+`export_presets.cfg` or `assets/app_icon/`.
+
+**Round 1** (`a_spout`, `b_merge` and `c_pile`, built from the creatures; commit `21b98fc`) was sent back by the
+Board: "another icon, more distinctive; it does not have to be built from the game's creatures". Round 2 replaces it
+with three marks that use no creature drawings. Round 1 stays in git history only.
 
 | | Folder | Idea | Value structure and silhouette | Risk |
 |---|---|---|---|---|
-| A | `a_spout/` | **Spout splash.** The whale, large, rises out of the sea. Its own spout has become a three-spike splash fountain in the main-menu logo's language (teardrop water spikes, droplets, one gold sparkle). | A mid-tone whale between a light sky and a dark sea. One big face; a dome with a crown. | The closest to the current icon (same creature), so it is the smallest change for players. The cyan spikes sit on a light sky and rely on their navy outline. |
-| B | `b_merge/` | **Merge burst.** The merge moment, true to the chain: two clownfish (size 4) in their bubbles meet at a gold sparkle under the puffer (size 5) they become, in a big bubble with four gold burst rays. | Warm creatures on a dark, glowing deep-ocean background. A big circle over two small ones. | It tells the game's verb (merge) most directly and pops most on a busy home screen. The two clownfish are 13 px at 48 px: they read as orange-and-white fish, not as faces. |
-| C | `c_pile/` | **The pile.** The play field in miniature: the whale, the crab and the plankton in their bubbles rest on the sand, tangent like settled pieces. | Three hues (blue, red, green) in light bubbles on bright mid-blue water over a sand floor. A pyramid of circles. | It looks the most like the game screen. It is the busiest at 48 px (three faces of 22, 17 and 13 px), and the plankton's green sits close in value to the cyan water. |
+| A | `a_bubble/` | **Ocean bubble.** A big glossy bubble holds a light sky over deep water. The water rolls up into a curling wave, and a white foam line spirals into the eye of the curl. | A light disc in a navy rim on a dark deep-ocean field. One round silhouette. | The calmest of the three. The swirl is a 12 px line on the 432 layer (about 1.3 px at 48 px), so at 48 px it reads as "a bubble with a wave" rather than as a spiral. |
+| B | `b_splash/` | **Splash.** A water drop falls into a small pool and throws up a crown of five spray spikes, in the main-menu logo's language (cyan-to-blue teardrop spikes, round droplets), with a white sparkle. | Cool blue water with navy outlines on a warm, sunny gold field with soft rays. A drop over a crown. | The most colourful and the most distinct on a home screen. The spikes are 15 to 20 px wide on the 432 layer (about 3 px at 48 px), so at 48 px the crown may read as a blue cup more than as five spikes. |
+| C | `c_merge/` | **Merge.** A minimal mark: two equal bubbles fused into one by a smooth neck, with one gold sparkle on the joint. It has a single gloss and a single reflection, as one bubble would have. | One light cyan shape with a navy rim on a coral-pink-to-purple field. A wide, round "peanut". | The simplest and the strongest at 48 px. As an abstract mark it says less about "ocean" than A or B; the coral field and the bubble gloss carry the theme. |
 
 ## Files (per candidate)
 
@@ -17,12 +21,12 @@ Task. This Task does not touch `export_presets.cfg` or `assets/app_icon/`.
 |---|---|---|
 | `background.svg` | 432 x 432 | Adaptive icon background layer (108 dp), full bleed, opaque |
 | `foreground.svg` | 432 x 432 | Adaptive icon foreground layer, transparent. Everything that matters lies inside the safe zone (circle r 132 around (216,216), 264 x 264 = 66 dp). Decoration stays inside the r 144 area that any mask shows |
-| `monochrome.svg` | 432 x 432 | Monochrome layer for Android 13+ themed icons: white on transparent, a simplified glyph of the foreground with the eyes cut out, the same safe zone, gaps of 8 px or more between parts |
-| `store_512.svg` | 512 x 512 | Google Play store icon: the background and foreground drawn together at 512 / 432, full bleed (Play rounds the corners itself) |
+| `monochrome.svg` | 432 x 432 | Monochrome layer for Android 13+ themed icons: white on transparent, a solid glyph of the foreground with its outlines included and the key detail cut out (A: the eye of the curl; C: the sparkle). Same safe zone; separate parts keep gaps of 8 px or more |
+| `store_512.svg` | 512 x 512 | Google Play store icon: the background and foreground drawn together in the layers' coordinates, framed on the centre 80 dp (viewBox `56 56 320 320`, scale 1.6). The mark is as large as on the phone, and there are 4 dp of extra room on each side for Play's corner rounding |
 | `store_512.png` | 512 x 512 | The PNG to upload to Play. Written by the renderer below (**not in this commit**: the Board runs it) |
 
-Each SVG's header comment gives its geometry: placements, scales, the distance of every extreme point from the
-centre, and the clearances.
+Each SVG's header comment gives its geometry: placements, the distance of every extreme point from the centre, and
+the clearances. The farthest points of the foregrounds are A 124, B 127 and C 128, all inside r 132.
 
 The exports in `assets/app_icon_v2/<candidate>/` are byte copies of the four SVGs, with the `.import` sidecars
 that `godot --headless --path . --import` wrote (no error, no warning). The follow-up Task wires the chosen
@@ -33,19 +37,17 @@ which the exporter scales.
 
 ## How the candidates are built
 
-- **The creatures are the game's own production art.** Each one is a verbatim copy of its v7 file in
-  `art_src/creatures/` (the layers `details_back`, `body`, `details` and `eyes_open`), placed as a `<symbol>` and
-  drawn with `<use>`, the same pattern as the SOU-109 icon. Nothing is redrawn, so the icon matches the game.
-  The only change is that the group ids are dropped, so that two creatures in one file do not repeat an id.
-- **Bubbles (B, C)** follow the style-sheet s2a look: a white back fill (15 to 18 %), a white rim, a gloss arc at
-  10 o'clock and a dot. The rim is thicker for the icon (4 to 5 px on the 432 layer, 85 %), so that it still shows
-  at 48 px. There is no dark rim: the creatures keep the only dark outline.
-- **Splash (A)** reuses the logo's language (`assets/ui/art/logo_splash.svg`): teardrop spikes with round tips,
-  `#6FE3EF` to `#2AA6E0`, a navy outline, a white highlight stroke, round droplets and a gold four-point sparkle.
-- **Colours:** UI tokens (`scripts/ui/ui_tokens.gd`) and the creatures' s16.5 rows; no new colour. Navy `#2B2D42`
-  is the only outline colour. No text in any file.
-- **Monochrome:** a white glyph with even-odd holes (eyes, the puffer's mouth, the whale's smile). The colour
-  layer's outlines are included as white strokes, so the silhouette matches the painted one.
+- **No creatures.** The three marks are drawn from the game's other identity: the bubble (style sheet section 2a),
+  the logo's splash (`assets/ui/art/logo_splash.svg`) and the merge.
+- **Bubbles (A, C)** follow the section 2a look, at icon weight: a white gloss arc at 10 o'clock (13 to 14 px on the
+  432 layer) with a dot, and a softer reflection at 4 to 5 o'clock. Unlike the in-game bubble, the icon bubble has a
+  navy rim, because it is the whole mark and must hold its shape at 48 px.
+- **Splash (B)** reuses the logo's language: teardrop spikes with round joins, `#6FE3EF` to `#2AA6E0`, a navy
+  outline, white highlight strokes and round droplets. The sparkle is white rather than gold, because the field is gold.
+- **Colours:** UI tokens only (`scripts/ui/ui_tokens.gd`): A `DEEP_OCEAN`/`DEEP_OCEAN_DARK`, `SKY`/`SKY_LIGHT`,
+  `OCEAN_BLUE`, `OCEAN_CYAN`; B `GOLD_LIGHT`/`GOLD`, `OCEAN_CYAN`, `OCEAN_BLUE`, `DEEP_OCEAN`; C `CORAL_PINK`/
+  `CORAL_PURPLE`, `SKY_LIGHT`, `SKY`, `OCEAN_CYAN`, `GOLD`. Navy `#2B2D42` is the only outline colour. No text,
+  filters, masks or embedded images in any file.
 
 ## Review sheet
 
@@ -71,14 +73,20 @@ The sheet has no text (Godot's image API has no font drawing). Read it like this
 3. **Band 3: themed icons (Android 13+).** The monochrome layers tinted by a neutral tonal pair: light theme, then
    dark. In each mask group: A, B, C at 96 px, and under them at 48 px.
 
-A launcher icon of s px shows the inner 72 dp of the 108 dp layers. The renderer therefore renders both layers at
-1.5 s, lays the foreground over the background, keeps the centre s x s and applies the mask. The mask is rendered
-as SVG, so its edge is anti-aliased. The masks: circle; squircle (four cubics, corner handles at 8 % of the side);
-rounded square (corner radius 22 %).
+**How an icon is made, and the round-2 fix.** A launcher shows the centre 72 dp of the 108 dp layers. In round 1 the
+renderer asked the SVG rasteriser for the layers at 1.5 times the icon size: 288, 144 and 72 px for the 192, 96 and
+48 px icons. Below the files' own 432 px, the background layers came out only partly drawn, and that is the
+"cut off on one side" the Board saw. The 512 px row, rasterised at 768 px, was clean. The renderer now rasterises
+every layer at 432 px or a whole multiple of it, never smaller. It lays the foreground over the background at that
+resolution, keeps the centre two thirds, and applies the mask, which is also rasterised at that resolution. Only then
+does it scale the icon down to 192, 96 or 48 px (Lanczos). If an SVG comes back at an unexpected size, the renderer
+counts it as an error instead of silently resizing it.
+
+The masks: circle; squircle (four cubics, corner handles at 8 % of the side); rounded square (corner radius 22 %).
 
 ## Provenance
 
-The 12 SVGs, this README and the renderer are original, hand-authored text by game-artist for SOU-196. No image
-model was used, nothing was traced, and no outside reference was used. The creature paths are the game's own
-production art (`art_src/creatures/`, SOU-115 / SOU-116). The splash language is the game's own logo (SOU-122).
-The placeholders in the renderer are generic shapes (a die, a gem) on flat colours.
+The 12 SVGs, this README and the renderer are original, hand-authored text by game-artist for SOU-196 (round 2,
+2026-12-09). No image model was used, nothing was traced, and no outside reference was used. The splash language is
+the game's own logo (SOU-122); the bubble look is the game's own (style sheet section 2a). The placeholders in the
+renderer are generic shapes (a die, a gem) on flat colours.

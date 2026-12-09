@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2 (round 2), candidate A "ocean bubble", Google Play STORE icon.
+  512 x 512, full bleed (Play rounds the corners itself). The background and foreground layers drawn
+  together, in the layers' 432 coordinates, framed on the centre 80 dp (viewBox 56..376, scale 1.6):
+  the launcher shows the centre 72 dp, so the mark is as large here as on the phone, with 4 dp more
+  room on each side for Play's corner rounding. Self-contained copy of background.svg and
+  foreground.svg: if a layer changes, change this file in step.
+  Provenance: original, hand-authored SVG text, no image model, no outside reference.
+  Author: game-artist, SOU-196 round 2.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="56 56 320 320">
+  <defs>
+    <radialGradient id="a_bg_deep" cx="0.5" cy="0.45" r="0.65">
+      <stop offset="0" stop-color="#0E4FA6"/>
+      <stop offset="1" stop-color="#0A2E70"/>
+    </radialGradient>
+    <linearGradient id="a_fg_sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EDBFF"/>
+      <stop offset="1" stop-color="#D6F4FF"/>
+    </linearGradient>
+    <linearGradient id="a_fg_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AA6E0"/>
+      <stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+  </defs>
+  <!-- background layer -->
+  <rect width="432" height="432" fill="url(#a_bg_deep)"/>
+  <g fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3">
+    <circle cx="112" cy="104" r="9"/>
+    <circle cx="90" cy="140" r="5"/>
+    <circle cx="334" cy="318" r="10"/>
+    <circle cx="352" cy="282" r="5"/>
+    <circle cx="340" cy="112" r="6"/>
+  </g>
+  <!-- foreground layer -->
+  <circle cx="216" cy="216" r="118" fill="url(#a_fg_sky)"/>
+  <path d="M 100.5 240 C 130 234, 150 222, 164 200 C 180 160, 214 126, 254 128 C 294 130, 318 164, 310 204 C 306 222, 296 232, 284 236 C 300 238, 318 238, 332.3 236 A 118 118 0 0 1 100.5 240 Z" fill="url(#a_fg_water)" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"/>
+  <ellipse cx="262" cy="184" rx="30" ry="24" fill="#6FE3EF"/>
+  <path d="M 176 200 C 192 160, 224 142, 256 144 C 286 146, 300 172, 292 196 C 286 214, 262 218, 250 204 C 240 190, 250 172, 266 176 C 276 179, 278 192, 266 194" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.95"/>
+  <g fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="3">
+    <circle cx="150" cy="280" r="9"/>
+    <circle cx="176" cy="304" r="6"/>
+  </g>
+  <path d="M 306.6 258.3 A 100 100 0 0 1 258.3 306.6" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.5"/>
+  <circle cx="216" cy="216" r="118" fill="none" stroke="#2B2D42" stroke-width="12"/>
+  <path d="M 123.9 182.5 A 98 98 0 0 1 179.3 125.1" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-opacity="0.95"/>
+  <circle cx="199" cy="119.5" r="7" fill="#FFFFFF"/>
+</svg>

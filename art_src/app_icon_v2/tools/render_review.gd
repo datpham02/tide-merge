@@ -11,26 +11,33 @@ extends SceneTree
 ## Writes:
 ##   art_src/app_icon_v2/<candidate>/store_512.png   the Play Store icon (store_512.svg rendered at 512 x 512)
 ##   art_src/app_icon_v2/review/review_sheet.png     the review sheet (3120 wide), bands top to bottom:
-##   Band 1  one block per candidate (A spout, B merge, C pile), two rows each: light home-screen wallpaper,
-##           then dark. Each row has three groups, left to right: circle, squircle, rounded-square mask; each
-##           group shows the launcher icon at 512, 192, 96 and 48 px.
+##   Band 1  one block per candidate (A bubble, B splash, C merge), two rows each: light home-screen
+##           wallpaper, then dark. Each row has three groups, left to right: circle, squircle, rounded-square
+##           mask; each group shows the launcher icon at 512, 192, 96 and 48 px.
 ##   Band 2  home-screen rows (light wallpaper, then dark): in each mask group a row at 96 px and below it a row
 ##           at 48 px, icons left to right: placeholder P1 (red, white die), the CURRENT icon (SOU-109 whale),
 ##           A, B, C, placeholder P2 (purple, cyan gem). The placeholders stand for two common game icons; they
 ##           are neutral drawings, no real brand.
 ##   Band 3  Android 13+ themed icons from the monochrome layers (light theme, then dark): in each mask group
 ##           A, B, C at 96 px and below at 48 px.
-## A launcher icon of s px shows the inner 72 of the 108 dp layers: both layers are rendered at 1.5 s, the
-## foreground is laid over the background, the centre s x s is kept, then the mask is applied (anti-aliased, the
-## mask itself is rendered as SVG). Exit code 1 on any error.
+##
+## How an icon of s px is made: a launcher shows the centre 72 dp of the 108 dp layers. Each layer is rasterised
+## at its own size (432) or a whole multiple of it, NEVER smaller: round 1 asked the SVG rasteriser for the layers
+## at 288, 144 and 72 px, and at those sizes it drew parts of the background layers only part of the way (the
+## "cut off on one side" previews the Board saw at 192/96/48 px; the 512 px row, rasterised at 768, was clean).
+## The foreground is laid over the background at that resolution, the centre two thirds are kept, the mask
+## (rasterised at the same resolution) is applied, and only then is the icon scaled down to s x s (Lanczos).
+## Exit code 1 on any error.
 
 const SRC: String = "res://art_src/app_icon_v2/"
 const OUT: String = "res://art_src/app_icon_v2/review/review_sheet.png"
-const CANDIDATES: Array[String] = ["a_spout", "b_merge", "c_pile"]
+const CANDIDATES: Array[String] = ["a_bubble", "b_splash", "c_merge"]
 const CURRENT_BG: String = "res://assets/app_icon/app_icon_background.svg"
 const CURRENT_FG: String = "res://assets/app_icon/app_icon_foreground.svg"
 const SIZES: Array[int] = [512, 192, 96, 48]
 const MASKS: Array[String] = ["circle", "squircle", "rounded"]
+## The adaptive layers' own size (108 dp).
+const LAYER: int = 432
 
 const NAVY: Color = Color("#2B2D42")
 const LIGHT_TOP: Color = Color("#F4F6FA")
@@ -52,24 +59,26 @@ const ROW_H: int = 512 + 2 * MARGIN
 const STRIP_H: int = MARGIN + 96 + GAP + 48 + MARGIN
 
 var _errors: int = 0
+## Rendered icons by key, so the light and dark rows reuse the same images.
+var _cache: Dictionary = {}
 
 
 func _initialize() -> void:
-	# Store icons.
+	# Store icons (512 x 512 is the file's own size).
 	for name: String in CANDIDATES:
-		var store: Image = _svg_sized(_text(SRC + name + "/store_512.svg"), 512)
+		var store: Image = _svg(_text(SRC + name + "/store_512.svg"), 1.0, 512)
 		_save(store, SRC + name + "/store_512.png")
 
-	# Layer pairs: [background, foreground] SVG text.
+	# Layer pairs: [key, background, foreground] SVG text.
 	var layers: Array = []
 	for name: String in CANDIDATES:
-		layers.append([_text(SRC + name + "/background.svg"), _text(SRC + name + "/foreground.svg")])
-	var current: Array = [_text(CURRENT_BG), _text(CURRENT_FG)]
-	var p1: Array = [_placeholder_die(), _empty_layer()]
-	var p2: Array = [_placeholder_gem(), _empty_layer()]
-	var monos: Array[String] = []
+		layers.append([name, _text(SRC + name + "/background.svg"), _text(SRC + name + "/foreground.svg")])
+	var current: Array = ["current", _text(CURRENT_BG), _text(CURRENT_FG)]
+	var p1: Array = ["p1", _placeholder_die(), _empty_layer()]
+	var p2: Array = ["p2", _placeholder_gem(), _empty_layer()]
+	var monos: Array = []
 	for name: String in CANDIDATES:
-		monos.append(_text(SRC + name + "/monochrome.svg"))
+		monos.append([name, _text(SRC + name + "/monochrome.svg")])
 
 	var h: int = 3 * 2 * ROW_H + 3 * 4 + 4 + 2 * STRIP_H + 4 + 2 * STRIP_H
 	var canvas: Image = Image.create(W, h, false, Image.FORMAT_RGBA8)
@@ -78,20 +87,14 @@ func _initialize() -> void:
 
 	# Band 1: every candidate, every mask, every size, light then dark.
 	for c: int in CANDIDATES.size():
-		var row_icons: Array = []  # [mask][size] -> Image
-		for m: int in MASKS.size():
-			var by_size: Array[Image] = []
-			for s: int in SIZES:
-				by_size.append(_launcher(layers[c], s, MASKS[m]))
-			row_icons.append(by_size)
 		for dark: bool in [false, true]:
 			_wallpaper(canvas, Rect2i(0, y, W, ROW_H), dark)
 			for m: int in MASKS.size():
 				var x: int = _group_x(m)
-				for i: int in SIZES.size():
-					var img: Image = row_icons[m][i]
+				for s: int in SIZES:
+					var img: Image = _launcher(layers[c], s, MASKS[m])
 					_put(canvas, img, Vector2i(x, y + ROW_H / 2 - img.get_height() / 2))
-					x += SIZES[i] + GAP
+					x += s + GAP
 			y += ROW_H
 		y = _rule(canvas, y)
 
@@ -118,8 +121,8 @@ func _initialize() -> void:
 				var total: int = monos.size() * s + (monos.size() - 1) * gap
 				var x: int = _group_x(m) + (GROUP_W - total) / 2
 				var top: int = y + MARGIN + (0 if row == 0 else 96 + GAP)
-				for text: String in monos:
-					_put(canvas, _themed(text, s, MASKS[m], bg, glyph), Vector2i(x, top))
+				for mono: Array in monos:
+					_put(canvas, _themed(mono, s, MASKS[m], bg, glyph, dark), Vector2i(x, top))
 					x += s + gap
 		y += STRIP_H
 
@@ -131,30 +134,50 @@ func _initialize() -> void:
 
 # ----------------------------------------------------------------------------------------------- icons
 
-## The launcher icon at `size` px: both 108 dp layers at 1.5 x size, foreground over background, the centre
-## size x size kept (the 72 dp the launcher shows), then the mask.
+## The launcher icon at `size` px. Both 108 dp layers are rasterised at k x 432 (k >= 1, so that the centre
+## 72 dp is at least `size` px), composed, cropped to the centre two thirds, masked, then scaled down.
 func _launcher(pair: Array, size: int, mask: String) -> Image:
-	var layer: int = size * 3 / 2
-	var img: Image = _svg_sized(pair[0], layer)
-	var fg: Image = _svg_sized(pair[1], layer)
+	var key: String = "L|%s|%d|%s" % [pair[0], size, mask]
+	if _cache.has(key):
+		return _cache[key]
+	var k: int = _factor(size)
+	var img: Image = _svg(pair[1], float(k), LAYER * k)
+	var fg: Image = _svg(pair[2], float(k), LAYER * k)
 	img.blend_rect(fg, Rect2i(Vector2i.ZERO, fg.get_size()), Vector2i.ZERO)
-	var off: int = (layer - size) / 2
-	var icon: Image = img.get_region(Rect2i(off, off, size, size))
-	_apply_mask(icon, _mask(mask, size))
+	var icon: Image = _finish(img, k, size, mask)
+	_cache[key] = icon
 	return icon
 
 
 ## A themed icon: the monochrome layer's alpha in the glyph colour on the tonal background, masked.
-func _themed(mono: String, size: int, mask: String, bg: Color, glyph: Color) -> Image:
-	var layer: int = size * 3 / 2
-	var g: Image = _svg_sized(mono, layer)
-	var off: int = (layer - size) / 2
-	var glyph_img: Image = g.get_region(Rect2i(off, off, size, size))
-	_set_rgb(glyph_img, glyph)
-	var icon: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
-	icon.fill(bg)
-	icon.blend_rect(glyph_img, Rect2i(0, 0, size, size), Vector2i.ZERO)
-	_apply_mask(icon, _mask(mask, size))
+func _themed(mono: Array, size: int, mask: String, bg: Color, glyph: Color, dark: bool) -> Image:
+	var key: String = "T|%s|%d|%s|%s" % [mono[0], size, mask, "dark" if dark else "light"]
+	if _cache.has(key):
+		return _cache[key]
+	var k: int = _factor(size)
+	var g: Image = _svg(mono[1], float(k), LAYER * k)
+	_set_rgb(g, glyph)
+	var img: Image = Image.create(LAYER * k, LAYER * k, false, Image.FORMAT_RGBA8)
+	img.fill(bg)
+	img.blend_rect(g, Rect2i(Vector2i.ZERO, g.get_size()), Vector2i.ZERO)
+	var icon: Image = _finish(img, k, size, mask)
+	_cache[key] = icon
+	return icon
+
+
+## The smallest whole k with 2/3 of k x 432 (the shown 72 dp) at least `size` px.
+func _factor(size: int) -> int:
+	return maxi(1, ceili(float(size) * 1.5 / float(LAYER)))
+
+
+## Keeps the centre 72 dp of a composed k x 432 layer, masks it at that resolution, then scales it to size.
+func _finish(layer: Image, k: int, size: int, mask: String) -> Image:
+	var inner: int = LAYER * k * 2 / 3
+	var off: int = LAYER * k / 6
+	var icon: Image = layer.get_region(Rect2i(off, off, inner, inner))
+	_apply_mask(icon, _mask(mask, inner))
+	if inner != size:
+		icon.resize(size, size, Image.INTERPOLATE_LANCZOS)
 	return icon
 
 
@@ -166,7 +189,8 @@ func _strip_row(canvas: Image, strip: Array, mask: String, gx: int, top: int, si
 		x += size + gap
 
 
-## The mask as an anti-aliased white shape on a 100-unit viewBox, rendered at size x size.
+## The mask as an anti-aliased white shape on a 100-unit viewBox, rasterised at size x size (always 288 px or
+## more, so never below the viewBox scale that rendered cleanly).
 func _mask(kind: String, size: int) -> Image:
 	var shape: String
 	match kind:
@@ -230,14 +254,8 @@ func _text(path: String) -> String:
 	return t
 
 
-## Renders an SVG whose root is 432 x 432 or 512 x 512 at exactly size x size, by rewriting the root size
-## (the viewBox keeps the drawing), so no rounding of a scale factor can change the pixel size.
-func _svg_sized(text: String, size: int) -> Image:
-	var sized: String = text.replace('width="432" height="432"', 'width="%d" height="%d"' % [size, size])
-	sized = sized.replace('width="512" height="512"', 'width="%d" height="%d"' % [size, size])
-	return _svg(sized, 1.0, size)
-
-
+## Rasterises an SVG at `scale` (1.0 = the file's own width and height). `size` is the expected side; a result of
+## another size is an error, not silently resized, so a wrong scale can never hide in the sheet.
 func _svg(text: String, scale: float, size: int) -> Image:
 	var img: Image = Image.new()
 	var err: Error = img.load_svg_from_string(text, scale)
@@ -247,6 +265,8 @@ func _svg(text: String, scale: float, size: int) -> Image:
 		img = Image.create(size, size, false, Image.FORMAT_RGBA8)
 	img.convert(Image.FORMAT_RGBA8)
 	if img.get_width() != size or img.get_height() != size:
+		push_error("render_review: svg rendered at %dx%d, expected %d" % [img.get_width(), img.get_height(), size])
+		_errors += 1
 		img.resize(size, size, Image.INTERPOLATE_LANCZOS)
 	return img
 

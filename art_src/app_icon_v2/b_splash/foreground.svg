@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2 (round 2), candidate B "splash", adaptive FOREGROUND layer.
+  432 x 432 (108 dp), transparent. Safe zone: circle r 132 around (216,216); decoration inside r 144.
+  A water drop falls into a small pool and throws up a crown of spray: five teardrop spikes in the
+  main-menu logo's language (OCEAN_CYAN #6FE3EF to OCEAN_BLUE #2AA6E0, navy 10, white highlight
+  strokes), four flying droplets and one white sparkle.
+  Geometry (distance from the centre (216,216)):
+    drop: tip (216,94), round part r 30 around (216,142). Tip 122 + stroke 5 = 127.
+    crown: base (152..280, 292), flaring out; spike tips (122,196) (168,170) (216,204) (264,170)
+      (310,196), valleys at y 236 to 238. Farthest tip (310,196) 96. Centre tip 32 below the drop.
+    pool: ellipse (216,292) 92 x 22, OCEAN_BLUE to DEEP_OCEAN #0E4FA6, navy 10. Farthest point
+      about 121 + 5 = 126. Ripple: white ellipse (216,296) 80 x 14, 6 wide, 75 %.
+    droplets: r 10 at (118,160) and (314,160): 113 + 14 = 127; r 7 at (150,134) and (282,134): 105 + 11.
+      Gaps to the spike tips and to the drop 17 px or more.
+    sparkle: white four-point star at (164,104), arms 12.6: farthest arm 135 (decoration, inside r 144).
+  Value structure: cool blue water with navy outlines on the warm gold background layer.
+  Provenance: original, hand-authored SVG text, no image model, no traced or outside reference. The splash
+  language is the game's own logo (assets/ui/art/logo_splash.svg, SOU-122).
+  Colours: UI tokens (scripts/ui/ui_tokens.gd). Author: game-artist, SOU-196 round 2.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="b_fg_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6FE3EF"/>
+      <stop offset="1" stop-color="#2AA6E0"/>
+    </linearGradient>
+    <linearGradient id="b_fg_pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AA6E0"/>
+      <stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="216" cy="292" rx="92" ry="22" fill="url(#b_fg_pool)" stroke="#2B2D42" stroke-width="10"/>
+  <ellipse cx="216" cy="296" rx="80" ry="14" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-opacity="0.75"/>
+  <path d="M 152 292 C 146 260, 132 228, 122 196 C 140 208, 150 222, 156 238 C 158 214, 162 190, 168 170 C 180 192, 190 214, 196 236 C 202 224, 210 212, 216 204 C 222 212, 230 224, 236 236 C 242 214, 252 192, 264 170 C 270 190, 274 214, 276 238 C 282 222, 292 208, 310 196 C 300 228, 286 260, 280 292 C 256 302, 176 302, 152 292 Z" fill="url(#b_fg_water)" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-opacity="0.85">
+    <path d="M 170 206 C 169 216, 169 226, 170 234"/>
+    <path d="M 145 232 C 148 244, 151 256, 155 268"/>
+  </g>
+  <g stroke="#2B2D42" stroke-width="8">
+    <circle cx="118" cy="160" r="10" fill="#6FE3EF"/>
+    <circle cx="314" cy="160" r="10" fill="#2AA6E0"/>
+    <circle cx="150" cy="134" r="7" fill="#2AA6E0"/>
+    <circle cx="282" cy="134" r="7" fill="#6FE3EF"/>
+  </g>
+  <path d="M 216 94 C 224 108, 246 122, 246 142 A 30 30 0 0 1 186 142 C 186 122, 208 108, 216 94 Z" fill="url(#b_fg_water)" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 202 132 C 198 140, 198 150, 202 158" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path transform="translate(164 104) scale(0.7)" d="M 0 -18 C 3 -6, 6 -3, 18 0 C 6 3, 3 6, 0 18 C -3 6, -6 3, -18 0 C -6 -3, -3 -6, 0 -18 Z" fill="#FFFFFF" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+</svg>

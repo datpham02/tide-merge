@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2 (round 2), candidate B "splash", adaptive BACKGROUND layer.
+  432 x 432 (108 dp), full bleed, opaque. A sunny field: radial GOLD_LIGHT #FFE27A (centre, behind the
+  drop) to GOLD #FFC531 (edges), with eight soft sun rays (white 22 %, wedges of 15 degrees from the
+  centre, every 45 degrees). Warm gold behind cool blue water: the strongest hue contrast of the three
+  candidates, and no other game icon in the review row uses it.
+  Provenance: original, hand-authored SVG text, no image model, no traced or outside reference.
+  Colours: UI tokens (scripts/ui/ui_tokens.gd). Author: game-artist, SOU-196 round 2.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <radialGradient id="b_bg_sun" cx="0.5" cy="0.42" r="0.7">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#FFC531"/>
+    </radialGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#b_bg_sun)"/>
+  <g fill="#FFFFFF" fill-opacity="0.22">
+    <path d="M 216 216 L 533.2 174.2 L 533.2 257.8 Z"/>
+    <path d="M 216 216 L 469.9 410.8 L 410.8 469.9 Z"/>
+    <path d="M 216 216 L 257.8 533.2 L 174.2 533.2 Z"/>
+    <path d="M 216 216 L 21.2 469.9 L -37.9 410.8 Z"/>
+    <path d="M 216 216 L -101.2 257.8 L -101.2 174.2 Z"/>
+    <path d="M 216 216 L -37.9 21.2 L 21.2 -37.9 Z"/>
+    <path d="M 216 216 L 174.2 -101.2 L 257.8 -101.2 Z"/>
+    <path d="M 216 216 L 410.8 -37.9 L 469.9 21.2 Z"/>
+  </g>
+</svg>

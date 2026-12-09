@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2 (round 2), candidate A "ocean bubble", adaptive BACKGROUND layer.
+  432 x 432 (108 dp), full bleed, opaque. Deep-ocean field: radial DEEP_OCEAN #0E4FA6 (centre, a little
+  above the middle) to DEEP_OCEAN_DARK #0A2E70 (edges), so the light bubble in the foreground is the
+  brightest thing on the icon. Five small rising bubbles (white 22 %, rim 3 at 75 %) outside the big
+  bubble's rim (r 124): all at r 130 or more from the centre, so they are decoration only.
+  Provenance: original, hand-authored SVG text, no image model, no traced or outside reference.
+  Colours: UI tokens (scripts/ui/ui_tokens.gd). Author: game-artist, SOU-196 round 2.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <radialGradient id="a_bg_deep" cx="0.5" cy="0.45" r="0.65">
+      <stop offset="0" stop-color="#0E4FA6"/>
+      <stop offset="1" stop-color="#0A2E70"/>
+    </radialGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#a_bg_deep)"/>
+  <g fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3">
+    <circle cx="112" cy="104" r="9"/>
+    <circle cx="90" cy="140" r="5"/>
+    <circle cx="334" cy="318" r="10"/>
+    <circle cx="352" cy="282" r="5"/>
+    <circle cx="340" cy="112" r="6"/>
+  </g>
+</svg>
