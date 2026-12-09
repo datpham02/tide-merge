@@ -1,0 +1,40 @@
+export_skins preflight: starting values of m6-design 4.2 (the authority is M6-09 tools/check_skin.gd)
+
+== cs_candy_shore
+  plankton   base #A0F59D (Classic #9BE564)  hue +23.5  S 0.56->0.36  V 0.90->0.96  lum 0.752 (+0.113)  outline 10.3:1  pattern tint #D0FACE dE 27.9  xor 0.0000  beyond r190 0  ok
+  shrimp     base #FFA8BB (Classic #FF8A73)  hue -23.0  S 0.55->0.34  V 1.00->1.00  lum 0.529 (+0.122)  outline 7.4:1  pattern tint #FFD4DD dE 21.0  xor 0.0000  beyond r190 0  ok
+  crab       base #F2886D (Classic #F0533A)  hue +3.9  S 0.76->0.55  V 0.94->0.95  lum 0.376 (+0.126)  outline 5.5:1  pattern tint #F7B8A7 dE 25.7  xor 0.0000  beyond r190 0  ok
+  clownfish  base #FFBC70 (Classic #FF9F1C)  hue -2.7  S 0.89->0.56  V 1.00->1.00  lum 0.584 (+0.123)  outline 8.1:1  pattern tint #FFDEB8 dE 28.1  xor 0.0000  beyond r190 0  ok
+  puffer     base #FFE97A (Classic #FFD23F)  hue +4.1  S 0.75->0.52  V 1.00->1.00  lum 0.809 (+0.132)  outline 11.0:1  pattern tint #FFF4BD dE 28.2  xor 0.0000  beyond r190 0  ok
+  turtle     base #7ACCAA (Classic #4CBB6C)  hue +17.8  S 0.59->0.40  V 0.73->0.80  lum 0.502 (+0.121)  outline 7.1:1  pattern tint #BDE6D5 dE 20.6  xor 0.0000  beyond r190 0  ok
+  octopus    base #B980D6 (Classic #9B5DE5)  hue +12.4  S 0.59->0.40  V 0.90->0.84  lum 0.306 (+0.102)  outline 4.6:1  pattern tint #D5B3E6 dE 26.2  xor 0.0000  beyond r190 0  ok
+  dolphin    base #A1DAE6 (Classic #86C5F0)  hue -13.9  S 0.44->0.30  V 0.94->0.90  lum 0.634 (+0.121)  outline 8.8:1  pattern tint #D0EDF3 dE 12.3  xor 0.0000  beyond r190 0  ok
+  shark      base #AFB1CC (Classic #8E9AAF)  hue +17.7  S 0.19->0.14  V 0.69->0.80  lum 0.449 (+0.130)  outline 6.4:1  pattern tint #D7D8E6 dE 15.7  xor 0.0000  beyond r190 0  ok
+  whale      base #8189CC (Classic #6577D8)  hue +3.0  S 0.53->0.37  V 0.85->0.80  lum 0.269 (+0.060)  outline 4.1:1  pattern tint #C0C4E6 dE 29.1  xor 0.0000  beyond r190 0  ok
+  blue_whale base #51A2CC (Classic #1E88E5)  hue -7.6  S 0.87->0.60  V 0.90->0.80  lum 0.319 (+0.084)  outline 4.7:1  pattern tint #A8D1E6 dE 23.4  xor 0.0000  beyond r190 0  ok
+  C5 A (as authored): adjacent dE min 22.9 (threshold 13.0; Classic min 16.3), all pairs min 22.9 (threshold 12.0; Classic 16.3): ok
+     plankton>shrimp 83.8, shrimp>crab 30.6, crab>clownfish 29.7, clownfish>puffer 26.3, puffer>turtle 56.2, turtle>octopus 84.4, octopus>dolphin 61.7, dolphin>shark 22.9, shark>whale 27.2, whale>blue_whale 26.9
+     plankton #A0F59D L*89.5, shrimp #FFA8BB L*77.8, crab #F2886D L*67.7, clownfish #FFBC70 L*81.0, puffer #FFE97A L*92.1, turtle #7ACCAA L*76.2, octopus #B980D6 L*62.2, dolphin #A1DAE6 L*83.7, shark #AFB1CC L*72.8, whale #8189CC L*58.9, blue_whale #51A2CC L*63.3
+  C5 B (no hue shift, candidate): adjacent dE min 11.4 (threshold 13.0; Classic min 16.3), all pairs min 11.4 (threshold 12.0; Classic 16.3): below
+     plankton>shrimp 60.0, shrimp>crab 26.0, crab>clownfish 39.1, clownfish>puffer 16.5, puffer>turtle 50.1, turtle>octopus 93.2, octopus>dolphin 48.0, dolphin>shark 11.4, shark>whale 30.1, whale>blue_whale 15.0
+     plankton #C3F59D L*91.4, shrimp #FFB6A8 L*80.6, crab #F27F6D L*65.9, clownfish #FFC370 L*82.5, puffer #FFE07A L*89.8, turtle #7ACC92 L*75.7, octopus #A780D6 L*60.4, dolphin #A1CAE6 L*79.3, shark #AFBACC L*75.1, whale #818DCC L*59.9, blue_whale #5193CC L*58.8
+
+== cs_neon_reef
+  plankton   base #A0F224 (Classic #9BE564)  hue -10.5  S 0.56->0.85  V 0.90->0.95  lum 0.711 (+0.072)  outline 9.8:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  shrimp     base #FF708D (Classic #FF8A73)  hue -22.0  S 0.55->0.56  V 1.00->1.00  lum 0.348 (-0.059)  outline 5.1:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  crab       base #FF4326 (Classic #F0533A)  hue -0.2  S 0.76->0.85  V 0.94->1.00  lum 0.254 (+0.004)  outline 3.9:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  clownfish  base #FF9900 (Classic #FF9F1C)  hue +1.4  S 0.89->1.00  V 1.00->1.00  lum 0.440 (-0.021)  outline 6.3:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  puffer     base #FFE01A (Classic #FFD23F)  hue +5.9  S 0.75->0.90  V 1.00->1.00  lum 0.746 (+0.069)  outline 10.2:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  turtle     base #21D94F (Classic #4CBB6C)  hue -2.3  S 0.59->0.85  V 0.73->0.85  lum 0.505 (+0.124)  outline 7.1:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  octopus    base #BE3DFF (Classic #9B5DE5)  hue +12.5  S 0.59->0.76  V 0.90->1.00  lum 0.215 (+0.011)  outline 3.4:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  dolphin    base #40CFFF (Classic #86C5F0)  hue -9.3  S 0.44->0.75  V 0.94->1.00  lum 0.529 (+0.016)  outline 7.4:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  shark      base #969BD6 (Classic #8E9AAF)  hue +17.1  S 0.19->0.30  V 0.69->0.84  lum 0.348 (+0.028)  outline 5.1:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  whale      base #776BFF (Classic #6577D8)  hue +14.3  S 0.53->0.58  V 0.85->1.00  lum 0.217 (+0.007)  outline 3.4:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  blue_whale base #1AA0FF (Classic #1E88E5)  hue -3.1  S 0.87->0.90  V 0.90->1.00  lum 0.326 (+0.090)  outline 4.8:1  edge (no pattern)  xor 0.0000  beyond r190 0  ok
+  C5 A (as authored): adjacent dE min 36.1 (threshold 13.0; Classic min 16.3), all pairs min 28.1 (threshold 12.0; Classic 16.3): ok
+     plankton>shrimp 130.6, shrimp>crab 48.4, crab>clownfish 45.8, clownfish>puffer 41.1, puffer>turtle 72.5, turtle>octopus 196.3, octopus>dolphin 110.0, dolphin>shark 36.1, shark>whale 54.0, whale>blue_whale 47.3
+     plankton #A0F224 L*87.5, shrimp #FF708D L*65.6, crab #FF4326 L*57.5, clownfish #FF9900 L*72.3, puffer #FFE01A L*89.2, turtle #21D94F L*76.4, octopus #BE3DFF L*53.5, dolphin #40CFFF L*77.8, shark #969BD6 L*65.6, whale #776BFF L*53.7, blue_whale #1AA0FF L*63.8
+  C5 B (no hue shift, candidate): adjacent dE min 20.7 (threshold 13.0; Classic min 16.3), all pairs min 20.7 (threshold 12.0; Classic 16.3): ok
+     plankton>shrimp 117.2, shrimp>crab 37.5, crab>clownfish 42.2, clownfish>puffer 31.0, puffer>turtle 80.9, turtle>octopus 195.5, octopus>dolphin 87.7, dolphin>shark 25.4, shark>whale 50.7, whale>blue_whale 20.7
+     plankton #7CF224 L*86.0, shrimp #FF8770 L*69.4, crab #FF4426 L*57.6, clownfish #FF9300 L*71.0, puffer #FFC91A L*83.6, turtle #21D956 L*76.4, octopus #953DFF L*48.2, dolphin #40B2FF L*69.4, shark #96ADD6 L*70.4, whale #6B82FF L*58.4, blue_whale #1A94FF L*60.4
+errors: 0
