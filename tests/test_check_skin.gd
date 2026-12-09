@@ -1,0 +1,521 @@
+extends TestCase
+## The skin check tool (tools/check_skin.gd, task M6-09; m6-design.md 4.8, AC-22): the shipped skins pass, and
+## every check it runs (S1 to S7, S9, S13, S15, S17 to S19) has a passing and a failing case. The failing cases
+## are Classic's own art changed in one way each, so the change is the only reason the check fails. Scenes made
+## by a test live in their own `user://` folder.
+
+const CheckSkin: GDScript = preload("res://tools/check_skin.gd")
+const NAVY: Color = Color("#2B2D42")
+## The test creature: a plain body with room for marks away from the eyes and the outline.
+const SP: String = "crab"
+
+var SCENE_DIR: String = "user://test_check_skin_%d/" % OS.get_process_id()
+var _shared: Variant = null
+
+
+## One calibrated checker for the whole file (calibration renders the 9 redo scenes).
+func _checker() -> Variant:
+	if _shared == null:
+		_shared = CheckSkin.Checker.new()
+		_shared.calibrate()
+	return _shared
+
+
+func _classic_image(sp: String = SP) -> Image:
+	return (_checker().classic["bases"][sp] as Image).duplicate() as Image
+
+
+func _classic_base(sp: String = SP) -> Color:
+	return _checker().classic["colours"][_checker().species.find(sp)]
+
+
+func _status(one: Dictionary, check: String) -> bool:
+	return (one[check] as Dictionary)["ok"]
+
+
+## Points (x, y) on the plain body of `sp`: opaque, at least `margin` px from any outline and from the eyes.
+func _body_points(sp: String, margin: float, step: int) -> Array[Vector2i]:
+	var a: Dictionary = _checker().classic["analysis"][sp]
+	var data: PackedByteArray = a["data"]
+	var navy_dist: PackedFloat32Array = a["navy_dist"]
+	var eye: Image = _checker().classic["eyes"][sp]
+	var eye_box: Rect2i = eye.get_used_rect().grow(int(margin))
+	var points: Array[Vector2i] = []
+	for y: int in range(0, 512, step):
+		for x: int in range(0, 512, step):
+			var i: int = y * 512 + x
+			if data[i * 4 + 3] == 255 and navy_dist[i] > margin and not eye_box.has_point(Vector2i(x, y)):
+				points.append(Vector2i(x, y))
+	return points
+
+
+## Paints a disc of `colour` on the opaque, non-outline pixels of `img` (a pattern inside the body).
+func _paint_disc(img: Image, centre: Vector2i, radius: float, colour: Color) -> void:
+	var r: int = ceili(radius)
+	for y: int in range(centre.y - r, centre.y + r + 1):
+		for x: int in range(centre.x - r, centre.x + r + 1):
+			if x < 0 or y < 0 or x >= 512 or y >= 512:
+				continue
+			if Vector2(x - centre.x, y - centre.y).length() > radius:
+				continue
+			var p: Color = img.get_pixel(x, y)
+			if p.a8 == 255 and CheckSkin.Checker.delta_e(p, NAVY) > 20.0:
+				img.set_pixel(x, y, Color(colour, 1.0))
+
+
+## A set's creature as the exporter makes it: Classic's drawing recoloured to `base`, no overlay. Returns
+## [image, base] for check_creature.
+func _recoloured(sp: String, base: Color) -> Array:
+	return [(_checker().expected_for(sp, base) as Image).duplicate() as Image, base]
+
+
+func _check(sp: String, pair: Array) -> Dictionary:
+	return _checker().check_creature(sp, pair[0], pair[1])
+
+
+func _lighter(c: Color, amount: float) -> Color:
+	return c.lerp(Color.WHITE, amount)
+
+
+# ------------------------------------------------------------------------------------------- shipped skins
+
+func test_shipped_skins_pass() -> bool:
+	var started: int = Time.get_ticks_msec()
+	var checker: Variant = CheckSkin.Checker.new()
+	var results: Array[Dictionary] = checker.run_all()
+	print(CheckSkin.Checker.format_report(results, checker.calibration_lines()))
+	print("check_skin took %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
+	for r: Dictionary in results:
+		if r["status"] == "FAIL":
+			push_error("  %s %s: %s" % [r["subject"], r["check"], r["detail"]])
+	assert_eq(CheckSkin.Checker.count_status(results, "FAIL"), 0, "no check fails on the shipped skins")
+	var seen: Dictionary = {}
+	for r: Dictionary in results:
+		seen["%s/%s" % [r["subject"], r["check"]]] = r["status"]
+	for set_id: String in ["cs_classic", "cs_candy_shore", "cs_neon_reef"]:
+		for check: String in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9"]:
+			assert_eq(seen.get("%s/%s" % [set_id, check], "missing"), "PASS", "%s %s" % [set_id, check])
+	for scene: String in ["pt_classic (standard scene)", "pt_twilight_reef", "pt_emerald_cove"]:
+		for check: String in ["S13", "S15"]:
+			assert_eq(seen.get("%s/%s" % [scene, check], "missing"), "PASS", "%s %s" % [scene, check])
+	for tier: int in range(1, 9):
+		var row: Dictionary = PoolBackground.scene_data(tier)
+		assert_eq(seen.get("tier %d (%s)/S13" % [tier, row["id"]], "missing"), "PASS", "tier %d S13" % tier)
+	assert_eq(seen.get("fx_classic/S17", ""), "PASS", "Classic effect S17")
+	return true
+
+
+func test_the_report_names_every_check_and_the_calibration() -> bool:
+	var results: Array[Dictionary] = [
+		{"check": "S1", "subject": "cs_x", "status": "PASS", "detail": "a"},
+		{"check": "S2", "subject": "cs_x", "status": "FAIL", "detail": "b"},
+		{"check": "S17", "subject": "fx_y", "status": "SKIP", "detail": "c"},
+	]
+	var text: String = CheckSkin.Checker.format_report(results, PackedStringArray(["Calibration line"]))
+	assert_true(text.contains("== cs_x") and text.contains("== fx_y"), "one block per skin")
+	assert_true(text.contains("S2   FAIL  b"), "one line per check with its status and detail")
+	assert_true(text.contains("Calibration line"), "the calibration is printed first")
+	assert_true(text.contains("1 PASS, 1 FAIL, 1 SKIP"), "the totals line")
+	assert_eq(CheckSkin.Checker.count_status(results, "FAIL"), 1, "FAIL count")
+	return true
+
+
+func test_classic_reads_its_declared_base_colours() -> bool:
+	var classic: Dictionary = _checker().declared_bases("cs_classic")
+	assert_eq(classic.size(), 11, "a base colour for each of the 11")
+	assert_eq(CheckSkin.Checker.hex(classic["crab"]), "#F0533A", "crab: the middle stop of crab_body_grad")
+	var candy: Dictionary = _checker().declared_bases("cs_candy_shore")
+	assert_eq(candy.size(), 11, "the set's data-skin-base for each of the 11")
+	return true
+
+
+# ------------------------------------------------------------------------------------------------ S1, S9
+
+func test_s1_s9_classic_passes_and_a_grown_silhouette_fails() -> bool:
+	var one: Dictionary = _checker().check_creature(SP, _classic_image(), _classic_base())
+	assert_true(_status(one, "S1"), "S1 Classic passes")
+	assert_true(_status(one, "S9"), "S9 Classic passes")
+	# A wide skirt of body colour around the creature, inside r 190 (so S2's reach still holds).
+	var img: Image = _classic_image()
+	for y: int in 512:
+		for x: int in 512:
+			if img.get_pixel(x, y).a8 == 0 and Vector2(x - 256, y - 256).length() < 180.0:
+				img.set_pixel(x, y, _classic_base())
+	var grown: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(grown, "S1"), "S1 fails: the silhouette differs by more than 0.12")
+	assert_true(not _status(grown, "S9"), "S9 fails: the 64 px filled silhouette is not Classic's")
+	return true
+
+
+func test_s9_fails_on_a_small_bump_that_s1_allows() -> bool:
+	# An arc outside the right side, r 170 to 185, of a few % of the area: within S1's 0.12, but the 64 px
+	# silhouette is no longer Classic's.
+	var img: Image = _classic_image()
+	var a: Dictionary = _checker().classic["analysis"][SP]
+	var added: int = 0
+	for y: int in 512:
+		for x: int in range(376, 512):
+			var r: float = Vector2(x - 256, y - 256).length()
+			if r >= 170.0 and r < 185.0 and img.get_pixel(x, y).a8 == 0:
+				img.set_pixel(x, y, NAVY)
+				added += 1
+	var share: float = float(added) / float(a["area"])
+	assert_true(share > 0.03 and share < 0.12, "the arc is %.3f of Classic's area" % share)
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(_status(one, "S1"), "S1 still passes (%s)" % one["S1"]["detail"])
+	assert_true(not _status(one, "S9"), "S9 fails (%s)" % one["S9"]["detail"])
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- S2
+
+func test_s2_fails_beyond_the_reach_circle() -> bool:
+	var img: Image = _classic_image()
+	img.fill_rect(Rect2i(10, 10, 8, 8), _classic_base())
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S2"), "S2 fails: pixels beyond r 190 (%s)" % one["S2"]["detail"])
+	return true
+
+
+func test_s2_fails_on_a_mark_under_an_eye() -> bool:
+	var img: Image = _classic_image()
+	var eye: Rect2i = (_checker().classic["eyes"][SP] as Image).get_used_rect()
+	_paint_disc(img, eye.get_center(), float(maxi(eye.size.x, eye.size.y)) * 0.75, _lighter(_classic_base(), 0.35))
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S2"), "S2 fails: a mark within 2 units of the eye (%s)" % one["S2"]["detail"])
+	var plain: Dictionary = _checker().check_creature(SP, _classic_image(), _classic_base())
+	assert_true(_status(plain, "S2"), "S2 Classic passes")
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- S3
+
+func test_s3_fails_when_the_outline_is_recoloured() -> bool:
+	var img: Image = _classic_image()
+	for y: int in 512:
+		for x: int in 512:
+			var p: Color = img.get_pixel(x, y)
+			if p.a8 >= 200 and CheckSkin.Checker.delta_e(p, NAVY) <= 10.0:
+				img.set_pixel(x, y, Color("#5A2D82", p.a))
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S3"), "S3 fails: the outline is not navy (%s)" % one["S3"]["detail"])
+	assert_true(_status(_checker().check_creature(SP, _classic_image(), _classic_base()), "S3"), "S3 Classic passes")
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- S4
+
+func test_s4_passes_a_small_shift_and_fails_a_hue_jump() -> bool:
+	var b: Color = _classic_base()
+	var near: Dictionary = _check(SP, _recoloured(SP, Color.from_hsv(fposmod(b.h + 10.0 / 360.0, 1.0), b.s, b.v)))
+	assert_true(_status(near, "S4"), "S4 passes a 10 degree hue shift (%s)" % near["S4"]["detail"])
+	assert_true(_status(near, "S6"), "a plain recolour has no pattern (%s)" % near["S6"]["detail"])
+	var far: Dictionary = _check(SP, _recoloured(SP, Color.from_hsv(fposmod(b.h + 90.0 / 360.0, 1.0), b.s, b.v)))
+	assert_true(not _status(far, "S4"), "S4 fails a 90 degree hue shift (%s)" % far["S4"]["detail"])
+	assert_true(_status(far, "S1"), "the silhouette is unchanged")
+	return true
+
+
+func test_s4_fails_a_dark_body_and_a_base_the_png_does_not_carry() -> bool:
+	var b: Color = _classic_base()
+	var one: Dictionary = _check(SP, _recoloured(SP, Color.from_hsv(b.h, b.s, b.v * 0.35)))
+	assert_true(not _status(one, "S4"), "S4 fails: luminance and outline contrast (%s)" % one["S4"]["detail"])
+	# Classic's pixels with a declared base it does not have: the declared recolour explains little of the body.
+	var lie: Dictionary = _checker().check_creature(SP, _classic_image(), Color("#3FA9F5"))
+	assert_true(not _status(lie, "S4"), "S4 fails: the PNG is not its declared base (%s)" % lie["S4"]["detail"])
+	return true
+
+
+func test_s4_grey_creature_stays_grey() -> bool:
+	var b: Color = _classic_base("shark")
+	var shark: Dictionary = _check("shark", _recoloured("shark", Color.from_hsv(b.h, minf(b.s * 3.0, 1.0), b.v)))
+	assert_true(not _status(shark, "S4"), "S4 fails: the shark is no longer grey (%s)" % shark["S4"]["detail"])
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- S5
+
+func test_s5_classic_passes_and_neighbours_alike_fail() -> bool:
+	var cols: Array[Color] = []
+	cols.assign(_checker().classic["colours"])
+	assert_eq(_checker().chain_check("cs_test", cols)["status"], "PASS", "S5 Classic passes")
+	var same: Array[Color] = cols.duplicate()
+	same[2] = same[1]
+	assert_eq(_checker().chain_check("cs_test", same)["status"], "FAIL", "S5 fails: crab coloured as the shrimp")
+	assert_eq(_checker().chain_check("cs_test", cols, PackedStringArray(["crab"]))["status"], "FAIL",
+		"S5 fails on a set with a missing creature (C9)")
+	return true
+
+
+func test_s5_calibrates_to_classic_when_classic_is_below_the_file() -> bool:
+	assert_eq(CheckSkin.Checker._calibrate(20.0, 16.3), 13.0, "0.8 x Classic's minimum")
+	assert_eq(CheckSkin.Checker._calibrate(12.0, 16.3), 12.0, "the file's value when Classic meets it")
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- S6
+
+## Lightens the opaque, non-outline pixels of a disc toward white by `amount`: a pattern tint drawn under the
+## body's shading, as a set's dots are.
+func _lighten_disc(img: Image, centre: Vector2i, radius: float, amount: float) -> void:
+	var r: int = ceili(radius)
+	for y: int in range(centre.y - r, centre.y + r + 1):
+		for x: int in range(centre.x - r, centre.x + r + 1):
+			if x < 0 or y < 0 or x >= 512 or y >= 512 or Vector2(x - centre.x, y - centre.y).length() > radius:
+				continue
+			var p: Color = img.get_pixel(x, y)
+			if p.a8 == 255 and CheckSkin.Checker.delta_e(p, NAVY) > 20.0:
+				img.set_pixel(x, y, Color(_lighter(p, amount), 1.0))
+
+
+func test_s6_passes_one_pattern_of_round_marks() -> bool:
+	var img: Image = _classic_image()
+	var points: Array[Vector2i] = _body_points(SP, 16.0, 36)
+	assert_true(points.size() >= 4, "room for four marks")
+	for i: int in mini(points.size(), 4):
+		_lighten_disc(img, points[i], 7.0, 0.25)
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(_status(one, "S6"), "S6 passes (%s)" % one["S6"]["detail"])
+	assert_true(_status(one, "S2"), "the marks are clear of the eyes")
+	return true
+
+
+func test_s6_fails_marks_under_ten_units() -> bool:
+	var img: Image = _classic_image()
+	var tint: Color = _lighter(_classic_base(), 0.3)
+	var points: Array[Vector2i] = _body_points(SP, 12.0, 24)
+	for i: int in mini(points.size(), 6):
+		_paint_disc(img, points[i], 2.6, tint)
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S6"), "S6 fails: marks under 10 units (%s)" % one["S6"]["detail"])
+	return true
+
+
+func test_s6_fails_a_mark_far_from_the_body_colour() -> bool:
+	var img: Image = _classic_image()
+	var points: Array[Vector2i] = _body_points(SP, 16.0, 36)
+	_paint_disc(img, points[0], 8.0, Color("#1B4FD8"))
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S6"), "S6 fails: mark dE over 30 (%s)" % one["S6"]["detail"])
+	return true
+
+
+func test_s6_fails_two_pattern_tints() -> bool:
+	var img: Image = _classic_image()
+	var points: Array[Vector2i] = _body_points(SP, 16.0, 36)
+	_paint_disc(img, points[0], 8.0, _lighter(_classic_base(), 0.3))
+	_paint_disc(img, points[points.size() - 1], 8.0, Color.from_hsv(fposmod(_classic_base().h + 0.08, 1.0),
+		_classic_base().s, _classic_base().v * 0.8))
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S6"), "S6 fails: a second tint (%s)" % one["S6"]["detail"])
+	return true
+
+
+func test_s6_fails_a_straight_band_across_the_body() -> bool:
+	var img: Image = _classic_image()
+	var a: Dictionary = _checker().classic["analysis"][SP]
+	var box: Rect2i = a["bbox"]
+	var y0: int = box.position.y + box.size.y * 2 / 3
+	var tint: Color = _lighter(_classic_base(), 0.3)
+	for y: int in range(y0, y0 + 14):
+		for x: int in range(box.position.x, box.end.x):
+			var p: Color = img.get_pixel(x, y)
+			if p.a8 == 255 and CheckSkin.Checker.delta_e(p, NAVY) > 20.0:
+				img.set_pixel(x, y, tint)
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S6"), "S6 fails: a straight band (%s)" % one["S6"]["detail"])
+	assert_true((one["S6"]["detail"] as String).contains("straight band"), "named as a band")
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- S7
+
+func test_s7_classic_passes_and_a_translucent_body_fails() -> bool:
+	assert_true(_status(_checker().check_creature(SP, _classic_image(), _classic_base()), "S7"), "S7 Classic passes")
+	var img: Image = _classic_image()
+	for p: Vector2i in _body_points(SP, 10.0, 1):
+		var c: Color = img.get_pixel(p.x, p.y)
+		img.set_pixel(p.x, p.y, Color(c, 0.7))
+	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(one, "S7"), "S7 fails: Jellyfish (%s)" % one["S7"]["detail"])
+	return true
+
+
+func test_s7_fails_a_near_white_body() -> bool:
+	var img: Image = _classic_image("puffer")
+	for y: int in 512:
+		for x: int in 512:
+			var p: Color = img.get_pixel(x, y)
+			if p.a8 == 255 and CheckSkin.Checker.delta_e(p, NAVY) > 20.0:
+				img.set_pixel(x, y, Color("#F7F8FA"))
+	var one: Dictionary = _checker().check_creature("puffer", img, Color("#F7F8FA"))
+	assert_true(not _status(one, "S7"), "S7 fails: Pearl (%s)" % one["S7"]["detail"])
+	return true
+
+
+func test_s7_fails_red_and_white_banding() -> bool:
+	var img: Image = _classic_image("puffer")
+	for y: int in 512:
+		var red: bool = (y / 24) % 2 == 0
+		for x: int in 512:
+			var p: Color = img.get_pixel(x, y)
+			if p.a8 == 255 and CheckSkin.Checker.delta_e(p, NAVY) > 20.0:
+				img.set_pixel(x, y, Color("#E8282B") if red else Color.WHITE)
+	var one: Dictionary = _checker().check_creature("puffer", img, Color("#E8282B"))
+	assert_true(not _status(one, "S7"), "S7 fails: Buoy (%s)" % one["S7"]["detail"])
+	return true
+
+
+# ------------------------------------------------------------------------------------------- S13 and S15
+
+func _write_scene(files: Dictionary) -> String:
+	DirAccess.make_dir_recursive_absolute(SCENE_DIR)
+	for name: String in files:
+		var f: FileAccess = FileAccess.open(SCENE_DIR + name, FileAccess.WRITE)
+		f.store_string(files[name])
+		f.close()
+	return SCENE_DIR
+
+
+func _remove_scene() -> void:
+	if DirAccess.dir_exists_absolute(SCENE_DIR):
+		for name: String in DirAccess.get_files_at(SCENE_DIR):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(SCENE_DIR + name))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SCENE_DIR))
+
+
+func _svg(body: String) -> String:
+	return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">%s</svg>' % body
+
+
+func _standard_row() -> Dictionary:
+	return CheckSkin.Checker.scene_row_from_redo(PoolBackground.scene_data(0))
+
+
+func _classic_sets() -> Dictionary:
+	return {"cs_classic": _checker().classic["colours"]}
+
+
+func _by_check(results: Array[Dictionary]) -> Dictionary:
+	var out: Dictionary = {}
+	for r: Dictionary in results:
+		out[r["check"]] = r
+	return out
+
+
+func test_s13_s15_the_standard_scene_passes() -> bool:
+	var r: Dictionary = _by_check(_checker().check_scene("standard", "res://assets/pool_bg/standard/", _standard_row(),
+		_classic_sets()))
+	assert_eq(r["S13"]["status"], "PASS", "S13 standard: %s" % r["S13"]["detail"])
+	assert_eq(r["S15"]["status"], "PASS", "S15 standard: %s" % r["S15"]["detail"])
+	return true
+
+
+func test_s13_fails_dark_water_and_water_like_a_creature() -> bool:
+	var empty: String = _svg("")
+	_write_scene({"water.svg": _svg('<rect width="1000" height="1500" fill="#0A1A30"/>'), "far.svg": empty,
+		"mid.svg": empty})
+	var dark: Dictionary = _by_check(_checker().check_scene("dark", SCENE_DIR, _standard_row(), _classic_sets()))
+	assert_eq(dark["S13"]["status"], "FAIL", "S13 fails dark water: %s" % dark["S13"]["detail"])
+	assert_true((dark["S13"]["detail"] as String).contains("darker than"), "named as too dark")
+	# Water the colour of Classic's dolphin: P3.
+	_write_scene({"water.svg": _svg('<rect width="1000" height="1500" fill="#%s"/>' % _classic_base("dolphin").to_html(false))})
+	var same: Dictionary = _by_check(_checker().check_scene("same", SCENE_DIR, _standard_row(), _classic_sets()))
+	assert_eq(same["S13"]["status"], "FAIL", "S13 fails creature-coloured water: %s" % same["S13"]["detail"])
+	assert_true((same["S13"]["detail"] as String).contains("creature dE"), "named as P3")
+	_remove_scene()
+	return true
+
+
+func test_s15_fails_warm_shapes_navy_far_opacity_swimmers_and_plants() -> bool:
+	_write_scene({
+		"water.svg": FileAccess.get_file_as_string("res://assets/pool_bg/standard/water.svg"),
+		"far.svg": _svg('<rect x="0" y="1200" width="1000" height="300" fill="#0B4E97" fill-opacity="0.8"/>'),
+		"mid.svg": _svg('<rect x="420" y="300" width="40" height="40" fill="#FF6A3D"/><circle cx="900" cy="1400" r="20" fill="#2B2D42"/>'),
+	})
+	var row: Dictionary = _standard_row()
+	row["swimmer_kinds"] = 3
+	row["swim_alpha"] = 0.5
+	row["near"] = [["coral_fan", 500.0, 0.5, false]]
+	var r: Dictionary = _by_check(_checker().check_scene("busy", SCENE_DIR, row, _classic_sets()))
+	var detail: String = r["S15"]["detail"]
+	assert_eq(r["S15"]["status"], "FAIL", "S15 fails: %s" % detail)
+	for part: String in ["warm shape", "navy #2B2D42 in mid.svg", "far.svg opacity 0.80", "swimmer kinds",
+			"swimmer alpha", "clear band"]:
+		assert_true(detail.contains(part), "S15 names: %s" % part)
+	_remove_scene()
+	return true
+
+
+func test_s15_theme_rows_from_the_data() -> bool:
+	var root: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skins.json"))
+	for entry: Variant in root["items"]:
+		var item: Dictionary = entry
+		if item["category"] == "pool_theme" and item.get("scene") != null:
+			var row: Dictionary = CheckSkin.Checker.scene_row_from_theme(item["scene"])
+			assert_true(row["valid"], "%s row reads" % item["id"])
+			assert_eq(row["swimmer_kinds"], (item["scene"]["swimmers"] as Array).size(), "%s swimmer kinds" % item["id"])
+	var bad: Dictionary = CheckSkin.Checker.scene_row_from_theme({"tint": {"near": "pink"}})
+	assert_true(not bad["valid"], "a malformed tint row is not valid")
+	return true
+
+
+# -------------------------------------------------------------------------------------- S17, S18, S19
+
+func _texture(side: int, alpha: float, radius: float) -> Image:
+	var img: Image = Image.create(side, side, false, Image.FORMAT_RGBA8)
+	var c: Vector2 = Vector2(side, side) * 0.5
+	for y: int in side:
+		for x: int in side:
+			if Vector2(x + 0.5, y + 0.5).distance_to(c) <= radius:
+				img.set_pixel(x, y, Color(1, 1, 1, alpha))
+	return img
+
+
+func _effect(extra: Dictionary = {}) -> Dictionary:
+	var item: Dictionary = {
+		"id": "fx_test", "category": "merge_effect", "name": "Test", "sold_for": "coins", "price": 100, "wave": 1,
+		"art": "assets/skins/fx/fx_test/", "tints": ["#4FC3F7", "#B388FF"],
+	}
+	item.merge(extra, true)
+	return item
+
+
+func test_s17_s18_s19_a_small_soft_texture_passes() -> bool:
+	var r: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 0.8, 6.0)]))
+	for check: String in ["S17", "S18", "S19"]:
+		assert_eq(r[check]["status"], "PASS", "%s: %s" % [check, r[check]["detail"]])
+	return true
+
+
+func test_s17_fails_a_big_texture_and_more_area_than_classic() -> bool:
+	var big: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(128, 0.8, 20.0)]))
+	assert_eq(big["S17"]["status"], "FAIL", "S17 fails a 128 px texture: %s" % big["S17"]["detail"])
+	var full: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 0.85, 16.0)]))
+	assert_eq(full["S17"]["status"], "FAIL", "S17 fails a particle bigger than Classic's: %s" % full["S17"]["detail"])
+	return true
+
+
+func test_s17_s19_fail_a_field_that_could_change_a_number() -> bool:
+	var r: Dictionary = _by_check(_checker().check_effect(_effect({"merge_particles": 30, "reduce_motion": "sparkle"}),
+		[_texture(32, 0.8, 6.0)]))
+	assert_eq(r["S17"]["status"], "FAIL", "S17 fails: %s" % r["S17"]["detail"])
+	assert_eq(r["S19"]["status"], "FAIL", "S19 fails: %s" % r["S19"]["detail"])
+	return true
+
+
+func test_s18_fails_a_signal_tint_and_a_flash() -> bool:
+	var red: Dictionary = _by_check(_checker().check_effect(_effect({"tints": ["#FF5C5C"]}), [_texture(32, 0.8, 6.0)]))
+	assert_eq(red["S18"]["status"], "FAIL", "S18 fails the limit-line red: %s" % red["S18"]["detail"])
+	var wash: Dictionary = _by_check(_checker().check_effect(_effect({"tints": ["#D8F06A"]}), [_texture(32, 0.8, 6.0)]))
+	assert_eq(wash["S18"]["status"], "FAIL", "S18 fails the bloom wash: %s" % wash["S18"]["detail"])
+	var flash: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 1.0, 6.0)]))
+	assert_eq(flash["S18"]["status"], "FAIL", "S18 fails alpha 1.0: %s" % flash["S18"]["detail"])
+	return true
+
+
+func test_an_effect_whose_art_is_not_in_the_build_is_skipped_not_passed() -> bool:
+	var r: Dictionary = _by_check(_checker().check_effect(_effect({"art": "assets/skins/fx/does_not_exist/"})))
+	assert_eq(r["S17"]["status"], "SKIP", "S17 SKIP")
+	assert_eq(r["S18"]["status"], "SKIP", "S18 SKIP")
+	return true
