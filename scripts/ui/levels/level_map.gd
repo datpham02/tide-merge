@@ -194,8 +194,12 @@ func _build_tab_strip(layout: VBoxContainer) -> void:
 	_events_dot.name = "NewDot"
 	_events_dot.custom_minimum_size = Vector2.ONE * float(NEW_DOT)
 	_events_dot.size = Vector2.ONE * float(NEW_DOT)
+	# Right-anchored offsets: a `position` set after a right anchor lands off screen.
 	_events_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_events_dot.position = Vector2(TAB_WIDTH - NEW_DOT - 20, 14)
+	_events_dot.offset_left = -float(NEW_DOT) - 20.0
+	_events_dot.offset_right = -20.0
+	_events_dot.offset_top = 14.0
+	_events_dot.offset_bottom = 14.0 + float(NEW_DOT)
 	_events_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dot_style: StyleBoxFlat = StyleBoxFlat.new()
 	dot_style.bg_color = UiTokens.GOLD
