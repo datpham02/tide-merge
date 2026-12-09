@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Twilight Reef (pt_twilight_reef), layer 1: water (SOU-204, m6-design 4.4, style sheet 25).
+     Canvas as standard/water.svg: 1000 x 1500 pool-local (x 0 = left_x 40, y 0 = wall_top_y 360, y 1500 = floor_y 1860),
+     opaque. The engine clips it to the water body and extends the top row upward when the surface tilts.
+       water     #C0C0F8 (top, lavender, HSV hue 240) -> #7D84FE (40 %, periwinkle, hue 237) -> #3C50BE (floor, hue 231)
+                 relative luminance 0.557 -> 0.281 -> 0.104; CIE L* 79.5 -> 60.0 -> 38.6
+       vignette  twilight indigo #2A2A80 at 28 % on both walls -> 0 at x 200 and x 800 (outside the play area)
+       light     a soft lavender glow at the upper left (light from the top left): #F4ECFF 14 % -> 0, r 760
+     Readability (hand-computed, WCAG / CIE76; the Board's render measures them in preflight.txt):
+       P2  play area (x 200..800, y 0..1150) holds only this gradient and the glow: darkest point y 1150, about
+           #5564D7, luminance 0.160 (>= 0.10 of #1257B3); hue 230..240; top luminance 0.557 (<= 0.85)
+       floor stop luminance 0.104 = 1.98 : 1 to the navy outline (standard floor 0.102, 2.0 : 1)
+       P3  closest creature pair: y 1150 vs the Classic whale #6577D8, dE about 13.5 (>= 12); every other pair at
+           the four sample points (top, 40 %, y 1150, floor) is above 13
+       P4  no red, orange or pink anywhere (hue 230..240)
+     Quiet: no shape, no outline, no navy. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="tr_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C0C0F8"/>
+      <stop offset="0.4" stop-color="#7D84FE"/>
+      <stop offset="1" stop-color="#3C50BE"/>
+    </linearGradient>
+    <linearGradient id="tr_vig" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A2A80" stop-opacity="0.28"/>
+      <stop offset="0.2" stop-color="#2A2A80" stop-opacity="0"/>
+      <stop offset="0.8" stop-color="#2A2A80" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2A2A80" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="tr_sun" cx="160" cy="-80" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F4ECFF" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#F4ECFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#tr_water)"/>
+  <rect width="1000" height="1500" fill="url(#tr_vig)"/>
+  <rect width="1000" height="1500" fill="url(#tr_sun)"/>
+</svg>

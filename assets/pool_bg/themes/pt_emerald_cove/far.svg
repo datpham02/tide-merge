@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Emerald Cove, layer 2: far (SOU-204, m6-design 4.4, style sheet 25.1).
+     Candidate A "dune banks" (chosen; candidate B "grass crests" is art_src/pool_bg/themes/candidates/
+     emerald_far_b_grass_crests.svg). Canvas 1000 x 1500 pool-local, transparent. Draw over the water, under the swimmers.
+       far tint   deep cove teal #0E5E58 (HSV hue 175; not navy, no outline), flat
+       dune 1     farthest, 18 %: the cove's sand banks climb the walls (left to y 900 at x 0, right to y 970 at
+                  x 1000) and fall to a low middle (x 330..680 tops y 1134..1150)
+       dune 2     24 %: banks to y 1060 (left) and 1080 (right), middle tops y 1198..1214
+       dune 3     nearest, 32 %: tops y 1210..1286
+     The vertical shape is at the walls, where pieces cover it least, and the middle stays low and empty: the fix for
+     the flat-floor problem of the SOU-193 dunes candidate. No kelp stalk, no rock spire: it does not echo tier 5
+     Kelp Reef (far kelp stalks and a reef ridge) or tier 2 Sandbar (three flat sand-coloured bars and pilings).
+     Quiet: flat tints at 18, 24 and 32 % only (P5: 15..45 %), no detail, no navy, nothing pink (P4). Above y 1150 the
+     play area holds dune 1 (18 %) and, near x 200, the edge of dune 2; the composite luminance stays above 0.2
+     (P2 floor 0.10).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="#0E5E58">
+    <path id="dune_1" fill-opacity="0.18" d="M 0 900 C 60 920, 130 1000, 210 1090 C 280 1160, 400 1150, 520 1142 C 640 1134, 740 1150, 810 1090 C 880 1030, 950 984, 1000 970 V 1500 H 0 Z"/>
+    <path id="dune_2" fill-opacity="0.24" d="M 0 1060 C 80 1070, 160 1120, 260 1180 C 340 1222, 460 1214, 580 1206 C 700 1198, 800 1190, 880 1130 C 930 1094, 970 1080, 1000 1080 V 1500 H 0 Z"/>
+    <path id="dune_3" fill-opacity="0.32" d="M 0 1210 C 120 1214, 240 1250, 380 1268 C 520 1286, 660 1270, 780 1246 C 880 1226, 950 1210, 1000 1212 V 1500 H 0 Z"/>
+  </g>
+</svg>

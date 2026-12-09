@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Twilight Reef, layer 5: mid floor (SOU-204, m6-design 4.4, style sheet 25.1).
+     Canvas 1000 x 1500 pool-local, transparent. Draw over the swimmers and rays, under the sand and the caustics (the
+     sand covers every base line, which sits at y 1470). Static.
+     Colours = the decor tokens of style sheet 22.7 mixed 42 % toward this theme's water at y 1350 (#4759C9), so the
+     warm coral reads against the violet water but stays far quieter than any piece:
+       brain coral mound  CORAL_PINK #FF7A8A -> #B26CA4, shade and meander grooves #D9586A -> #9C5892 (width 6),
+                          highlight #C690BC 70 % (upper left)
+       warm mound         STARFISH #FF9A4D -> #B27F81, shade #CC7B3E -> #946D78, four polyp dots r 5
+       branch coral       CORAL_PURPLE #A66BE0 -> #7E64D6, strokes 16 (x 698..774, top y 1334)
+       rock               #8E9AAF -> #707FBA, shade #717B8C -> #5F6DA6, highlight #B9BDC9 -> #8993C9 70 %
+     Height: walls up to about y 1290 (rock tops; 210 px above the floor, limit 216 = y 1284), the middle
+     x 330..680 holds only the two lumps, tops y 1422 and 1430 (limit 1412 = 90 px). Nothing round and white, no red-and-white ring, no dome with hanging parts (P6): the
+     mounds sit flat on the floor. No outline, no navy (P5).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g id="rock_left">
+    <path d="M 0 1470 V 1330 C 30 1300, 90 1290, 140 1310 C 180 1326, 200 1370, 206 1470 Z" fill="#707FBA"/>
+    <path d="M 120 1470 C 160 1440, 190 1400, 198 1360 C 204 1400, 206 1440, 206 1470 Z" fill="#5F6DA6"/>
+    <ellipse cx="70" cy="1316" rx="36" ry="11" transform="rotate(-12 70 1316)" fill="#8993C9" fill-opacity="0.7"/>
+  </g>
+  <g id="brain_mound_left">
+    <path d="M 30 1470 C 26 1410, 70 1366, 130 1364 C 190 1362, 236 1404, 232 1470 Z" fill="#B26CA4"/>
+    <path d="M 150 1470 C 190 1450, 222 1424, 230 1400 C 234 1430, 234 1450, 232 1470 Z" fill="#9C5892"/>
+    <g fill="none" stroke="#9C5892" stroke-width="6" stroke-linecap="round">
+      <path d="M 60 1430 C 80 1410, 100 1430, 120 1406 C 140 1386, 160 1404, 180 1392"/>
+      <path d="M 56 1454 C 84 1436, 110 1456, 140 1434 C 164 1418, 190 1436, 214 1424"/>
+    </g>
+    <ellipse cx="96" cy="1384" rx="26" ry="9" transform="rotate(-15 96 1384)" fill="#C690BC" fill-opacity="0.7"/>
+  </g>
+  <g id="warm_mound">
+    <path d="M 214 1470 C 212 1426, 238 1392, 272 1390 C 306 1388, 328 1424, 326 1470 Z" fill="#B27F81"/>
+    <path d="M 276 1470 C 300 1456, 318 1436, 322 1414 C 328 1436, 328 1452, 326 1470 Z" fill="#946D78"/>
+    <g fill="#946D78">
+      <circle cx="248" cy="1418" r="5"/>
+      <circle cx="274" cy="1408" r="5"/>
+      <circle cx="262" cy="1438" r="5"/>
+      <circle cx="292" cy="1430" r="5"/>
+    </g>
+  </g>
+  <g id="lumps_middle">
+    <path d="M 380 1470 C 390 1440, 424 1422, 466 1422 C 508 1422, 540 1440, 548 1470 Z" fill="#707FBA"/>
+    <path d="M 480 1470 C 512 1462, 534 1452, 540 1446 C 546 1456, 548 1462, 548 1470 Z" fill="#5F6DA6"/>
+    <path d="M 560 1470 C 562 1444, 584 1430, 608 1430 C 632 1430, 650 1446, 652 1470 Z" fill="#B26CA4"/>
+    <path d="M 616 1470 C 634 1462, 646 1452, 650 1446 C 652 1456, 652 1462, 652 1470 Z" fill="#9C5892"/>
+  </g>
+  <g id="branch_coral" fill="none" stroke="#7E64D6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 740 1470 V 1400 M 740 1424 L 716 1386 L 706 1362 M 740 1410 L 766 1368 L 760 1342"/>
+  </g>
+  <g id="rock_right">
+    <path d="M 770 1470 C 768 1400, 800 1320, 860 1296 C 920 1280, 978 1294, 1000 1320 V 1470 Z" fill="#707FBA"/>
+    <path d="M 900 1470 C 950 1430, 990 1380, 1000 1340 V 1470 Z" fill="#5F6DA6"/>
+    <ellipse cx="852" cy="1316" rx="34" ry="11" transform="rotate(-20 852 1316)" fill="#8993C9" fill-opacity="0.7"/>
+  </g>
+  <g id="brain_mound_right">
+    <path d="M 820 1470 C 818 1420, 850 1384, 896 1382 C 944 1380, 974 1418, 972 1470 Z" fill="#B26CA4"/>
+    <path d="M 910 1470 C 944 1452, 964 1432, 970 1410 C 974 1436, 974 1452, 972 1470 Z" fill="#9C5892"/>
+    <g fill="none" stroke="#9C5892" stroke-width="6" stroke-linecap="round">
+      <path d="M 840 1440 C 860 1420, 880 1438, 900 1416 C 916 1400, 936 1414, 954 1404"/>
+      <path d="M 838 1460 C 862 1446, 890 1462, 918 1444 C 936 1432, 954 1442, 966 1436"/>
+    </g>
+    <ellipse cx="864" cy="1400" rx="22" ry="8" transform="rotate(-15 864 1400)" fill="#C690BC" fill-opacity="0.7"/>
+  </g>
+</svg>

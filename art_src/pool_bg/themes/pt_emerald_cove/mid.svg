@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Emerald Cove, layer 5: mid floor (SOU-204, m6-design 4.4, style sheet 25.1).
+     Canvas 1000 x 1500 pool-local, transparent; base lines at y 1470 (under the sand). Static.
+     Colours = the decor tokens of style sheet 22.7 mixed toward this theme's water at y 1350 (#439C94):
+       sand mound     CREAM_SHADE #F1DDB0 40 % -> #ABC3A5, shade and ripple lines SAND_DARK #D9B26A 40 % -> #9DA97B
+                      (ripples width 5), highlight CREAM 40 % -> #B4D0BC 80 % (upper left)
+       sea-green weed SEAWEED #2FA86B 42 % -> #37A37C (strokes 14), weeds #1F7F86 42 % -> #2E8B8C (strokes 12),
+                      SOFT_GREEN #4CCB5A 42 % -> #48B772 (short blades, strokes 12)
+     Layout: a sand bank at each wall with a clump of weeds on it, one low sand lump and two short blades in the
+     middle. No kelp (Kelp Reef's mid is rocks with short kelp), no rock, no driftwood (Sandbar's).
+     Height: walls up to y 1287 (the weed tips; banks to y 1298; limit 1284 = 216 px above the floor); the middle x 330..680 up to y 1418
+     (limit 1412 = 90 px). Nothing round and white, no ring, no dome with hanging parts (P6). No outline, no navy (P5).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g id="bank_left">
+    <path d="M 0 1470 V 1310 C 50 1296, 120 1300, 180 1330 C 240 1360, 290 1420, 310 1470 Z" fill="#ABC3A5"/>
+    <path d="M 200 1470 C 240 1456, 272 1440, 292 1428 C 300 1440, 306 1456, 310 1470 Z" fill="#9DA97B"/>
+    <ellipse cx="70" cy="1318" rx="40" ry="9" transform="rotate(-6 70 1318)" fill="#B4D0BC" fill-opacity="0.8"/>
+    <g fill="none" stroke="#9DA97B" stroke-width="5" stroke-linecap="round">
+      <path d="M 30 1360 Q 80 1340 130 1354"/>
+      <path d="M 90 1400 Q 150 1380 210 1396"/>
+      <path d="M 40 1430 Q 100 1414 160 1426"/>
+    </g>
+  </g>
+  <g id="weeds_left" fill="none" stroke-linecap="round">
+    <path d="M 120 1336 C 114 1320, 124 1308, 118 1298" stroke="#2E8B8C" stroke-width="12"/>
+    <path d="M 140 1338 C 134 1322, 146 1308, 140 1294" stroke="#37A37C" stroke-width="14"/>
+    <path d="M 160 1346 C 168 1328, 176 1316, 172 1300" stroke="#37A37C" stroke-width="14"/>
+  </g>
+  <g id="lump_middle">
+    <path d="M 360 1470 C 380 1440, 430 1424, 490 1424 C 550 1424, 600 1444, 620 1470 Z" fill="#ABC3A5"/>
+    <path d="M 520 1470 C 560 1460, 596 1450, 606 1452 C 614 1458, 618 1464, 620 1470 Z" fill="#9DA97B"/>
+    <g fill="none" stroke="#9DA97B" stroke-width="5" stroke-linecap="round">
+      <path d="M 400 1452 Q 440 1438 480 1448"/>
+      <path d="M 470 1440 Q 510 1428 550 1438"/>
+    </g>
+  </g>
+  <g id="blades_middle" fill="none" stroke="#48B772" stroke-width="12" stroke-linecap="round">
+    <path d="M 640 1470 C 636 1450, 646 1436, 642 1424"/>
+    <path d="M 656 1470 C 662 1452, 668 1442, 666 1430"/>
+  </g>
+  <g id="bank_right">
+    <path d="M 700 1470 C 720 1410, 790 1340, 870 1312 C 930 1292, 980 1298, 1000 1304 V 1470 Z" fill="#ABC3A5"/>
+    <path d="M 880 1470 C 930 1440, 970 1400, 1000 1372 V 1470 Z" fill="#9DA97B"/>
+    <ellipse cx="880" cy="1316" rx="36" ry="8" transform="rotate(-10 880 1316)" fill="#B4D0BC" fill-opacity="0.8"/>
+    <g fill="none" stroke="#9DA97B" stroke-width="5" stroke-linecap="round">
+      <path d="M 800 1380 Q 850 1360 900 1372"/>
+      <path d="M 760 1430 Q 820 1410 880 1424"/>
+      <path d="M 900 1340 Q 940 1326 980 1334"/>
+    </g>
+  </g>
+  <g id="weeds_right" fill="none" stroke-linecap="round">
+    <path d="M 760 1420 C 752 1390, 768 1360, 758 1334" stroke="#37A37C" stroke-width="14"/>
+    <path d="M 782 1404 C 790 1380, 800 1356, 794 1330" stroke="#37A37C" stroke-width="14"/>
+    <path d="M 820 1366 C 814 1346, 828 1326, 820 1306" stroke="#2E8B8C" stroke-width="12"/>
+  </g>
+</svg>

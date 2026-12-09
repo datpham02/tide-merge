@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Emerald Cove, far layer, L1 candidate B "grass crests" (SOU-204; NOT exported).
+     Same canvas, tint (#0E5E58) and opacity rules as pt_emerald_cove/far.svg (candidate A). Here the dunes are
+     long and even across the floor (no wall banks: tops y 1120..1170, 1190..1220, 1240..1280), and a far sea-grass
+     meadow stands along the crest of the middle dune (14 tufts of 3 blades, strokes 8, 24 %, tips to y 1150).
+     Why it is rejected (written before the render; the review sheet shows A and B side by side): without the wall
+     banks the floor reads flat again (the problem of the SOU-193 dunes candidate). The grass tufts put a row of
+     fine vertical strokes all along the floor behind the pile; they turn into noise at game size and come close to
+     the near seaweed's look. They also pull the scene toward tier 5 Kelp Reef's tall far plants, which this theme
+     must not echo (m6-design 4.4). Candidate A keeps the floor smooth and gives the height to the walls.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="#0E5E58">
+    <path fill-opacity="0.18" d="M 0 1140 C 160 1118, 320 1136, 500 1152 C 680 1168, 840 1130, 1000 1122 V 1500 H 0 Z"/>
+    <path fill-opacity="0.24" d="M 0 1212 C 180 1190, 360 1204, 540 1218 C 720 1232, 860 1200, 1000 1194 V 1500 H 0 Z"/>
+    <path fill-opacity="0.32" d="M 0 1270 C 200 1250, 380 1262, 560 1276 C 740 1290, 880 1262, 1000 1256 V 1500 H 0 Z"/>
+  </g>
+  <g fill="none" stroke="#0E5E58" stroke-opacity="0.24" stroke-width="8" stroke-linecap="round">
+    <path d="M 40 1206 L 34 1178 M 46 1206 L 48 1172 M 52 1206 L 62 1180"/>
+    <path d="M 110 1200 L 104 1172 M 116 1200 L 118 1166 M 122 1200 L 132 1174"/>
+    <path d="M 180 1196 L 174 1168 M 186 1196 L 188 1162 M 192 1196 L 202 1170"/>
+    <path d="M 250 1196 L 244 1168 M 256 1196 L 258 1160 M 262 1196 L 272 1170"/>
+    <path d="M 320 1200 L 314 1172 M 326 1200 L 328 1164 M 332 1200 L 342 1174"/>
+    <path d="M 390 1206 L 384 1178 M 396 1206 L 398 1170 M 402 1206 L 412 1180"/>
+    <path d="M 460 1212 L 454 1184 M 466 1212 L 468 1176 M 472 1212 L 482 1186"/>
+    <path d="M 530 1218 L 524 1190 M 536 1218 L 538 1180 M 542 1218 L 552 1192"/>
+    <path d="M 600 1222 L 594 1194 M 606 1222 L 608 1186 M 612 1222 L 622 1196"/>
+    <path d="M 670 1224 L 664 1196 M 676 1224 L 678 1188 M 682 1224 L 692 1198"/>
+    <path d="M 740 1222 L 734 1194 M 746 1222 L 748 1186 M 752 1222 L 762 1196"/>
+    <path d="M 810 1212 L 804 1184 M 816 1212 L 818 1176 M 822 1212 L 832 1186"/>
+    <path d="M 880 1202 L 874 1174 M 886 1202 L 888 1166 M 892 1202 L 902 1176"/>
+    <path d="M 950 1196 L 944 1168 M 956 1196 L 958 1150 M 962 1196 L 972 1170"/>
+  </g>
+</svg>

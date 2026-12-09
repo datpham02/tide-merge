@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Twilight Reef, layer 2: far (SOU-204, m6-design 4.4, style sheet 25.1).
+     Candidate A "spire clusters" (chosen; candidate B "spire field" is art_src/pool_bg/themes/candidates/
+     twilight_far_b_spire_field.svg). Canvas 1000 x 1500 pool-local, transparent. Draw over the water, under the swimmers.
+       far tint     twilight indigo #30288A (HSV hue 247; not navy, no outline), flat
+       spires       pillar-coral spires in two clusters at the walls only, 22 %:
+                    left  x 18..196, tops y 720 (with one side finger to y 844), 852, 1004
+                    right x 806..980, tops y 756, 894 (with one side finger to y 946), 1040
+                    every shape above y 1160 lies in x < 200 or x > 800 (the play area x 200..800 is clear)
+       ridge far    a low reef ridge across the floor, 22 %, tops y 1176..1204 (middle x 330..680 below y 1184)
+       ridge near   a nearer ridge, 32 %, tops y 1228..1290, with two far branch corals at the walls (strokes 12,
+                    32 %, tops y 1172 left and 1168 right)
+     Quiet: flat tints at 22 % and 32 % only (P5: 15..45 %), no detail, no navy, nothing pink (P4). On the water the
+     spires darken by about 1.2 : 1 at most. Provenance: original, hand-authored SVG text. No image model, nothing
+     traced. Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g id="spires" fill="#30288A" fill-opacity="0.22">
+    <path d="M 18 1196 C 22 1000, 26 860, 34 770 C 40 726, 70 718, 76 760 C 80 800, 82 850, 82 900 C 92 892, 98 878, 100 862 C 103 842, 120 844, 120 866 C 120 900, 102 936, 84 960 C 84 1040, 84 1120, 86 1196 Z"/>
+    <path d="M 108 1196 C 110 1060, 116 940, 124 890 C 130 852, 156 852, 160 892 C 166 960, 164 1080, 166 1196 Z"/>
+    <path d="M 170 1196 C 172 1110, 174 1062, 178 1030 C 181 1004, 193 1004, 195 1030 C 196 1080, 195 1140, 196 1196 Z"/>
+    <path d="M 918 1196 C 920 1040, 924 900, 932 808 C 938 760, 966 756, 970 800 C 978 900, 974 1060, 980 1196 Z"/>
+    <path d="M 846 1196 C 848 1080, 852 980, 860 930 C 866 896, 892 894, 896 930 C 898 950, 899 980, 899 1010 C 906 1002, 910 986, 911 966 C 912 946, 928 946, 928 968 C 928 998, 916 1024, 900 1046 C 900 1100, 902 1150, 904 1196 Z"/>
+    <path d="M 806 1196 C 808 1130, 810 1090, 814 1064 C 818 1040, 836 1040, 838 1064 C 842 1110, 840 1160, 842 1196 Z"/>
+  </g>
+  <path id="ridge_far" d="M 0 1200 C 120 1182, 220 1176, 340 1186 C 460 1196, 560 1194, 660 1184 C 780 1172, 880 1180, 1000 1198 V 1500 H 0 Z" fill="#30288A" fill-opacity="0.22"/>
+  <g id="ridge_near" fill="#30288A" fill-opacity="0.32">
+    <path d="M 0 1240 C 90 1226, 170 1232, 260 1256 C 360 1282, 460 1290, 560 1284 C 660 1278, 760 1250, 860 1236 C 920 1228, 970 1232, 1000 1240 V 1500 H 0 Z"/>
+  </g>
+  <g id="far_branches" fill="none" stroke="#30288A" stroke-opacity="0.32" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 86 1232 V 1200 M 86 1212 L 66 1184 M 86 1204 L 106 1172"/>
+    <path d="M 912 1230 V 1196 M 912 1210 L 934 1180 M 912 1200 L 894 1168"/>
+  </g>
+</svg>
