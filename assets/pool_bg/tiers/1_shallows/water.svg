@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 1 Shallows, water (SOU-193, style sheet 25). Same canvas and placement as
+     standard/water.svg (1000 x 1500 pool-local, opaque, clipped by the engine).
+       water  #BFF3FA -> #6FD6F0 (40 %) -> #2E9BD6: the brightest tier, the SKY tint (style sheet 21.5)
+       light  sun glow at the upper left, white 18 % -> 0, r 820
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="t1w_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFF3FA"/>
+      <stop offset="0.4" stop-color="#6FD6F0"/>
+      <stop offset="1" stop-color="#2E9BD6"/>
+    </linearGradient>
+    <radialGradient id="t1w_sun" cx="160" cy="-80" r="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#t1w_water)"/>
+  <rect width="1000" height="1500" fill="url(#t1w_sun)"/>
+</svg>

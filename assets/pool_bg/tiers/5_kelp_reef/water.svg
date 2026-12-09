@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 5 Kelp Reef, water (SOU-193, style sheet 25). Canvas as standard/water.svg.
+       water  #B4EBC9 -> #57C3A6 (40 %) -> #1F7F86: green kelp water (the SEAWEED tint, style sheet 21.5; the
+              Kelp Forest backdrop family of 22.3)
+       light  sun glow at the upper left, #F2FFE0 14 % -> 0, r 780 (green-gold light through the canopy)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="t5w_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B4EBC9"/>
+      <stop offset="0.4" stop-color="#57C3A6"/>
+      <stop offset="1" stop-color="#1F7F86"/>
+    </linearGradient>
+    <radialGradient id="t5w_sun" cx="160" cy="-80" r="780" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FFE0" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#F2FFE0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#t5w_water)"/>
+  <rect width="1000" height="1500" fill="url(#t5w_sun)"/>
+</svg>

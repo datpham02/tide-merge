@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, layer 6: sand (SOU-193, style sheet 25). Shared by every scene; the engine
+     tints it per tier (style sheet 25.6 table, modulate).
+     Canvas 1000 x 72, placed with its bottom-left corner on (left_x, floor_y): canvas y 72 = the floor, the sand
+     body is the bottom 56 px (crest line y 16 +- 6, as SAND_HEIGHT 56 in pool_view.gd); bottom corners r 36 follow
+     the tank's floor corners.
+       sand     vertical gradient #F5DDA4 (SAND lightened 18 %) at the crest -> SAND_DARK #D9B26A at the floor
+       crest    white 55 %, width 4
+       ripples  three short SAND_DARK arcs at 50 %, width 4; a deeper band SAND_DARK 35 % along the floor
+       pebbles  five small #C8A866 / #E9CF95 pebbles, no outline
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="72" viewBox="0 0 1000 72">
+  <defs>
+    <linearGradient id="ss_sand" x1="0" y1="10" x2="0" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5DDA4"/>
+      <stop offset="1" stop-color="#D9B26A"/>
+    </linearGradient>
+    <clipPath id="ss_floor"><path d="M 0 0 H 1000 V 36 A 36 36 0 0 1 964 72 H 36 A 36 36 0 0 1 0 36 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#ss_floor)">
+    <path d="M 0 18 C 60 10, 110 12, 170 17 C 240 23, 300 12, 380 13 C 460 14, 520 22, 600 20 C 680 18, 740 10, 820 12 C 890 14, 950 20, 1000 16 V 72 H 0 Z" fill="url(#ss_sand)"/>
+    <path d="M 0 54 C 140 48, 280 52, 420 57 C 560 62, 700 50, 840 52 C 920 53, 970 56, 1000 55 V 72 H 0 Z" fill="#D9B26A" fill-opacity="0.35"/>
+    <path d="M 0 18 C 60 10, 110 12, 170 17 C 240 23, 300 12, 380 13 C 460 14, 520 22, 600 20 C 680 18, 740 10, 820 12 C 890 14, 950 20, 1000 16" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+    <g fill="none" stroke="#D9B26A" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round">
+      <path d="M 120 36 Q 160 28 200 36"/>
+      <path d="M 470 40 Q 515 31 560 40"/>
+      <path d="M 790 34 Q 830 26 870 34"/>
+    </g>
+    <g>
+      <ellipse cx="300" cy="38" rx="9" ry="6" fill="#C8A866"/>
+      <ellipse cx="316" cy="42" rx="6" ry="4" fill="#E9CF95"/>
+      <ellipse cx="660" cy="44" rx="8" ry="5" fill="#C8A866"/>
+      <ellipse cx="930" cy="40" rx="7" ry="5" fill="#E9CF95"/>
+      <ellipse cx="64" cy="42" rx="7" ry="5" fill="#C8A866"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 4 Open Water, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470. Sparse on purpose (open water): one low rock at each wall
+     #5F8DB9, shade #507CA6, highlight #7FA6CC 60 %, and two pebbles in the middle. Lowest mid layer of all tiers
+     (to y 1370).
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <path d="M 0 1470 V 1380 C 40 1370, 100 1376, 130 1400 C 150 1416, 160 1440, 162 1470 Z" fill="#5F8DB9"/>
+  <path d="M 90 1470 C 130 1450, 150 1430, 146 1412 C 156 1428, 162 1448, 162 1470 Z" fill="#507CA6"/>
+  <ellipse cx="44" cy="1392" rx="28" ry="9" transform="rotate(-10 44 1392)" fill="#7FA6CC" fill-opacity="0.6"/>
+  <path d="M 860 1470 C 862 1430, 900 1396, 950 1392 C 976 1390, 992 1394, 1000 1398 V 1470 Z" fill="#5F8DB9"/>
+  <path d="M 940 1470 C 970 1450, 992 1430, 1000 1416 V 1470 Z" fill="#507CA6"/>
+  <ellipse cx="910" cy="1414" rx="26" ry="8" transform="rotate(-20 910 1414)" fill="#7FA6CC" fill-opacity="0.6"/>
+  <ellipse cx="500" cy="1462" rx="20" ry="10" fill="#507CA6"/>
+  <ellipse cx="530" cy="1466" rx="12" ry="7" fill="#5F8DB9"/>
+</svg>

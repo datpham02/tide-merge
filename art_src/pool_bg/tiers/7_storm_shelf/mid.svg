@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 7 Storm Shelf, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470.
+       slabs      broken, tilted rock slabs #5F7F92, shade #4C6878, highlight edge #86A2B2 width 5 (left to y 1300,
+                  right to y 1310, a small tilted block in the middle to y 1424)
+       grass      leaning sea-grass #3E7F74 width 12, all leaning RIGHT (the storm current), to y 1250
+       debris     small rounded bits #8A9AA8 caught at the slab feet
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="none" stroke="#3E7F74" stroke-width="12" stroke-linecap="round">
+    <path d="M 150 1310 C 160 1280, 186 1262, 214 1252"/>
+    <path d="M 172 1312 C 186 1290, 210 1280, 236 1276"/>
+    <path d="M 830 1324 C 846 1296, 872 1280, 900 1272"/>
+    <path d="M 852 1326 C 870 1306, 892 1298, 918 1296"/>
+  </g>
+  <path d="M 0 1470 V 1330 L 200 1300 C 216 1298, 228 1306, 232 1320 L 270 1470 Z" fill="#5F7F92"/>
+  <path d="M 180 1470 L 226 1340 L 270 1470 Z" fill="#4C6878"/>
+  <path d="M 0 1330 L 200 1300" fill="none" stroke="#86A2B2" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 440 1470 L 450 1436 C 454 1426, 462 1422, 472 1424 L 560 1440 C 570 1442, 576 1450, 576 1460 V 1470 Z" fill="#4C6878"/>
+  <path d="M 740 1470 L 770 1340 C 774 1326, 786 1318, 800 1320 L 1000 1310 V 1470 Z" fill="#5F7F92"/>
+  <path d="M 880 1470 C 940 1440, 980 1400, 1000 1370 V 1470 Z" fill="#4C6878"/>
+  <path d="M 800 1320 L 1000 1310" fill="none" stroke="#86A2B2" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#8A9AA8">
+    <ellipse cx="290" cy="1462" rx="12" ry="7"/>
+    <ellipse cx="312" cy="1466" rx="8" ry="5"/>
+    <ellipse cx="720" cy="1462" rx="10" ry="6"/>
+    <ellipse cx="600" cy="1464" rx="9" ry="6"/>
+  </g>
+</svg>

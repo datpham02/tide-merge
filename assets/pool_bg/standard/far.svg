@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, STANDARD scene, layer 2: far silhouettes (SOU-193, style sheet 25).
+     Candidate A "reef ridge" (chosen; candidate B "dunes" is art_src/pool_bg/candidates/standard_far_b_dunes.svg).
+     Canvas 1000 x 1500 pool-local, transparent. Draw over the water, under the swimmers.
+       ridge 1 (farthest)  #0B4E97 at 20 %, top y 1060..1160; two rounded rock spires at the sides (x 70..190 to y 900,
+                           x 830..944 to y 968); the middle (x 300..700) stays below y 1140
+       haze                white 0 -> 6 % -> 4 %, y 1040..1500, between the two ridges (air perspective)
+       ridge 2 (nearer)    #0B4E97 at 30 %, top y 1186..1264, with a far fan coral (left) and three far stalks (right)
+     Quiet: no outline, flat tints only, nothing in the play area above y 900. Every value step is under 1.25 : 1.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="sf_haze" x1="0" y1="1040" x2="0" y2="1500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <g id="ridge_far" fill="#0B4E97" fill-opacity="0.2">
+    <path d="M 0 1120 C 60 1090, 120 1060, 190 1070 C 260 1080, 300 1150, 380 1160 C 460 1170, 520 1140, 600 1150 C 680 1160, 740 1110, 820 1090 C 880 1075, 950 1080, 1000 1100 V 1500 H 0 Z"/>
+    <path d="M 70 1100 C 66 1000, 80 930, 110 904 C 136 882, 168 892, 176 930 C 186 990, 180 1060, 190 1100 Z"/>
+    <path d="M 830 1100 C 834 1040, 846 990, 872 970 C 896 950, 926 962, 932 996 C 938 1040, 936 1080, 944 1100 Z"/>
+  </g>
+  <rect id="haze" x="0" y="1040" width="1000" height="460" fill="url(#sf_haze)"/>
+  <g id="ridge_near" fill="#0B4E97" fill-opacity="0.3">
+    <path d="M 0 1230 C 80 1200, 150 1190, 230 1210 C 300 1228, 360 1260, 450 1262 C 540 1264, 600 1240, 680 1236 C 760 1232, 830 1196, 900 1190 C 950 1186, 980 1196, 1000 1204 V 1500 H 0 Z"/>
+    <path d="M 98 1214 C 88 1164, 108 1124, 148 1120 C 188 1116, 212 1152, 200 1208 Z"/>
+  </g>
+  <g id="stalks" fill="none" stroke="#0B4E97" stroke-opacity="0.3" stroke-width="14" stroke-linecap="round">
+    <path d="M 862 1200 C 856 1160, 870 1130, 862 1090"/>
+    <path d="M 884 1196 C 892 1166, 904 1146, 900 1110"/>
+    <path d="M 912 1194 C 914 1174, 924 1160, 922 1140"/>
+  </g>
+</svg>

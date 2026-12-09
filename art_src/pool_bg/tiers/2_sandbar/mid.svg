@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 2 Sandbar, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470.
+       sand ridge   #EBD6A4 with ripple lines #D2B97F width 5 (left, to y 1384); a mound at the right (to y 1402)
+       driftwood    a half-buried log #A88A6A, end ring #C8A98A with a #8C7055 ring line, grain #8C7055 width 4
+                    (right, y 1420..1470)
+       shells       two scallops #F2C4B8, ribs #D6A296 width 3
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <path d="M 0 1470 C 100 1400, 260 1380, 400 1420 C 460 1440, 500 1460, 520 1470 Z" fill="#EBD6A4"/>
+  <g fill="none" stroke="#D2B97F" stroke-width="5" stroke-linecap="round">
+    <path d="M 60 1440 Q 110 1420 160 1432"/>
+    <path d="M 200 1430 Q 250 1412 300 1428"/>
+    <path d="M 120 1460 Q 180 1442 240 1456"/>
+  </g>
+  <path d="M 860 1470 C 880 1420, 940 1400, 1000 1404 V 1470 Z" fill="#EBD6A4"/>
+  <path d="M 640 1460 C 640 1440, 660 1430, 690 1430 L 880 1420 C 900 1420, 910 1436, 904 1452 L 690 1466 C 664 1468, 640 1470, 640 1460 Z" fill="#A88A6A"/>
+  <path d="M 720 1446 L 840 1438 M 700 1456 L 780 1452" fill="none" stroke="#8C7055" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="893" cy="1437" rx="11" ry="15" fill="#C8A98A" stroke="#8C7055" stroke-width="3"/>
+  <path d="M 300 1422 C 300 1400, 336 1400, 336 1422 Z" fill="#F2C4B8"/>
+  <path d="M 318 1422 V 1406 M 318 1422 L 308 1410 M 318 1422 L 328 1410" fill="none" stroke="#D6A296" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 560 1466 C 560 1450, 586 1450, 586 1466 Z" fill="#F2C4B8"/>
+</svg>

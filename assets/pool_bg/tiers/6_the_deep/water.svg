@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 6 The Deep, water (SOU-193, style sheet 25). Canvas as standard/water.svg.
+       water     #3A8FD0 -> #1B6BC0 (40 %) -> #1257B3: dim (the DEEP_OCEAN tint, style sheet 21.5). Readability
+                 floor: the darkest stop equals the standard pool floor #1257B3 (2.0 : 1 to the navy outline), so no
+                 piece is harder to read here than at the bottom of the endless pool; the top is 4.0 : 1
+       vignette  DEEP_OCEAN_DARK #0A2E70 at 30 % on both walls -> 0 at 220 px in (the dark reads at the edges, not
+                 behind the play area)
+       light     a faint glow at the upper left, white 6 % -> 0, r 600
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="t6w_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A8FD0"/>
+      <stop offset="0.4" stop-color="#1B6BC0"/>
+      <stop offset="1" stop-color="#1257B3"/>
+    </linearGradient>
+    <linearGradient id="t6w_vig" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0A2E70" stop-opacity="0.3"/>
+      <stop offset="0.22" stop-color="#0A2E70" stop-opacity="0"/>
+      <stop offset="0.78" stop-color="#0A2E70" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0A2E70" stop-opacity="0.3"/>
+    </linearGradient>
+    <radialGradient id="t6w_sun" cx="160" cy="-80" r="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#t6w_water)"/>
+  <rect width="1000" height="1500" fill="url(#t6w_vig)"/>
+  <rect width="1000" height="1500" fill="url(#t6w_sun)"/>
+</svg>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 6 The Deep, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470.
+       rocks       #24508F, shade #1C4078, highlight #3B6CAB 70 % (left to y 1300, right to y 1318, middle to y 1440)
+       glow pods   five glowing nodules: radial OCEAN_CYAN 60 % -> 0 (r 16..22) around a SKY_LIGHT #D6F4FF core
+                   r 4..6 (the light of the deep; brightest near the floor and the walls)
+       tube worms  three pale tubes #C9D6E3 width 10 with OCEAN_CYAN tips r 6, on the right rock
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <radialGradient id="t6m_glow">
+      <stop offset="0" stop-color="#6FE3EF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#6FE3EF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M 0 1470 V 1320 C 40 1300, 120 1296, 180 1320 C 230 1340, 250 1400, 252 1470 Z" fill="#24508F"/>
+  <path d="M 160 1470 C 210 1440, 240 1390, 232 1350 C 246 1384, 252 1430, 252 1470 Z" fill="#1C4078"/>
+  <ellipse cx="70" cy="1322" rx="36" ry="10" transform="rotate(-10 70 1322)" fill="#3B6CAB" fill-opacity="0.7"/>
+  <path d="M 430 1470 C 440 1446, 500 1432, 560 1450 C 580 1456, 590 1464, 592 1470 Z" fill="#1C4078"/>
+  <g fill="none" stroke="#C9D6E3" stroke-width="10" stroke-linecap="round">
+    <path d="M 846 1336 C 842 1310, 846 1290, 842 1270"/>
+    <path d="M 866 1332 C 868 1306, 874 1292, 872 1276"/>
+    <path d="M 886 1336 C 890 1316, 888 1302, 892 1290"/>
+  </g>
+  <g fill="#6FE3EF">
+    <circle cx="842" cy="1270" r="6"/><circle cx="872" cy="1276" r="6"/><circle cx="892" cy="1290" r="6"/>
+  </g>
+  <path d="M 760 1470 C 764 1396, 800 1340, 870 1328 C 930 1318, 976 1324, 1000 1334 V 1470 Z" fill="#24508F"/>
+  <path d="M 910 1470 C 960 1440, 990 1396, 1000 1360 V 1470 Z" fill="#1C4078"/>
+  <ellipse cx="820" cy="1356" rx="30" ry="9" transform="rotate(-22 820 1356)" fill="#3B6CAB" fill-opacity="0.7"/>
+  <g>
+    <circle cx="140" cy="1360" r="22" fill="url(#t6m_glow)"/><circle cx="140" cy="1360" r="6" fill="#D6F4FF"/>
+    <circle cx="60" cy="1410" r="18" fill="url(#t6m_glow)"/><circle cx="60" cy="1410" r="5" fill="#D6F4FF"/>
+    <circle cx="510" cy="1446" r="16" fill="url(#t6m_glow)"/><circle cx="510" cy="1446" r="4" fill="#D6F4FF"/>
+    <circle cx="800" cy="1410" r="20" fill="url(#t6m_glow)"/><circle cx="800" cy="1410" r="5" fill="#D6F4FF"/>
+    <circle cx="950" cy="1380" r="18" fill="url(#t6m_glow)"/><circle cx="950" cy="1380" r="5" fill="#D6F4FF"/>
+  </g>
+</svg>

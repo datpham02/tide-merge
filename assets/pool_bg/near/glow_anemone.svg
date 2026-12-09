@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, NEAR sway piece: glow anemone (SOU-193, style sheet 25.4). The near piece of The
+     Deep and Abyss Gate (bioluminescence); the engine may pulse its alpha. Not a creature: no face, no bubble.
+     Canvas 140 x 130, transparent. PIVOT (70, 130) = bottom centre = the base.
+       halo       radial OCEAN_CYAN #6FE3EF 35 % -> 0, centre (70, 66), r 64
+       body       #59B6BF (OCEAN_CYAN x 0.8), edge #3F8F97 width 4
+       tentacles  five curling strokes: edge #3F8F97 width 14 under OCEAN_CYAN width 9, round caps
+       tips       SKY_LIGHT #D6F4FF r 6 (the glowing beads)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <defs>
+    <radialGradient id="ga_halo" cx="70" cy="66" r="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6FE3EF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#6FE3EF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="70" cy="66" r="64" fill="url(#ga_halo)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M 52 90 C 40 76, 30 70, 22 56 M 60 86 C 54 68, 50 54, 50 38 M 70 84 C 70 66, 72 50, 70 30 M 80 86 C 86 68, 90 54, 92 38 M 88 90 C 100 76, 110 70, 118 56" stroke="#3F8F97" stroke-width="14"/>
+    <path d="M 52 90 C 40 76, 30 70, 22 56 M 60 86 C 54 68, 50 54, 50 38 M 70 84 C 70 66, 72 50, 70 30 M 80 86 C 86 68, 90 54, 92 38 M 88 90 C 100 76, 110 70, 118 56" stroke="#6FE3EF" stroke-width="9"/>
+  </g>
+  <path d="M 46 130 C 44 104, 50 86, 70 84 C 90 86, 96 104, 94 130 Z" fill="#59B6BF" stroke="#3F8F97" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#D6F4FF">
+    <circle cx="22" cy="56" r="6"/>
+    <circle cx="50" cy="38" r="6"/>
+    <circle cx="70" cy="30" r="6"/>
+    <circle cx="92" cy="38" r="6"/>
+    <circle cx="118" cy="56" r="6"/>
+  </g>
+</svg>

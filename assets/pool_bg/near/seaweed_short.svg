@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, NEAR sway piece: short seaweed (SOU-193, style sheet 25.4).
+     Canvas 100 x 200, transparent. PIVOT (50, 200) = bottom centre = the base.
+     Three blades SOFT_GREEN #4CCB5A, edge SOFT_GREEN_DARK #2E9E3C width 5 (no navy), veins #8EE09A at 60 %, width 4.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="200" viewBox="0 0 100 200">
+  <g fill="#4CCB5A" stroke="#2E9E3C" stroke-width="5" stroke-linejoin="round">
+    <path d="M 30 200 C 22 184, 12 168, 14 146 C 26 154, 34 170, 42 200 Z"/>
+    <path d="M 38 200 C 30 170, 44 140, 34 108 C 28 88, 34 70, 40 60 C 52 74, 54 96, 50 116 C 46 140, 60 170, 54 200 Z"/>
+    <path d="M 50 200 C 56 160, 76 130, 66 90 C 60 64, 66 40, 74 30 C 86 46, 86 72, 82 96 C 78 130, 72 166, 66 200 Z"/>
+  </g>
+  <g fill="none" stroke="#8EE09A" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round">
+    <path d="M 46 190 C 42 160, 50 130, 42 100"/>
+    <path d="M 58 190 C 64 150, 78 120, 74 70"/>
+  </g>
+</svg>

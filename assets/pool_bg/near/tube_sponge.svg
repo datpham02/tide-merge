@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, NEAR piece: tube sponge (SOU-193, style sheet 25.4). Static (sponges do not sway);
+     cut as its own piece so the engine can place it per tier.
+     Canvas 120 x 160, transparent. PIVOT (60, 160) = bottom centre = the base.
+     Three tubes (left, right, then the tall middle one in front), STARFISH #FF9A4D, edge #CC7B3E width 4 (no navy),
+     openings #A35F2A, a light stroke #FFCA82 at 80 % on the left of each tube (light from the upper left).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="160" viewBox="0 0 120 160">
+  <g fill="#FF9A4D" stroke="#CC7B3E" stroke-width="4" stroke-linejoin="round">
+    <path d="M 18 160 C 16 130, 18 100, 22 80 C 24 70, 48 70, 50 80 C 52 104, 52 134, 50 160 Z"/>
+    <path d="M 76 160 C 76 136, 78 112, 82 100 C 84 90, 106 90, 108 100 C 110 120, 108 140, 106 160 Z"/>
+    <path d="M 42 160 C 40 120, 42 60, 46 30 C 48 18, 76 18, 78 30 C 82 60, 84 120, 82 160 Z"/>
+  </g>
+  <g fill="#A35F2A">
+    <ellipse cx="36" cy="79" rx="12" ry="5"/>
+    <ellipse cx="95" cy="98" rx="11" ry="5"/>
+    <ellipse cx="62" cy="28" rx="14" ry="6"/>
+  </g>
+  <g fill="none" stroke="#FFCA82" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round">
+    <path d="M 26 150 C 24 126, 26 104, 28 92"/>
+    <path d="M 86 150 C 86 132, 86 120, 88 110"/>
+    <path d="M 50 150 C 48 110, 50 70, 52 42"/>
+  </g>
+</svg>

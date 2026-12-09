@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, far SWIMMER: small turtle (SOU-193, style sheet 25.5).
+     WHITE source, tinted by the engine (25.6). SIDE view, gliding with the long front flipper swept back; the Turtle
+     piece is a TOP view in a bubble with a face, so the two never read alike. No eye, no outline, flat.
+     Canvas 160 x 110, transparent, faces RIGHT. PIVOT (80, 55) = centre.
+     Shell dome and head white; plastron band, front and rear flippers #D5DFE8 (second tone).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="0 0 160 110">
+  <g fill="#D5DFE8">
+    <path d="M 40 62 C 30 72, 22 80, 10 82 C 16 72, 26 64, 36 58 Z"/>
+    <path d="M 96 60 C 112 72, 114 92, 102 104 C 94 92, 86 78, 82 64 Z"/>
+  </g>
+  <path d="M 124 52 C 130 42, 148 42, 152 52 C 154 60, 140 64, 126 60 Z" fill="#FFFFFF"/>
+  <path d="M 30 62 C 34 30, 70 18, 100 26 C 120 32, 130 48, 128 62 Z" fill="#FFFFFF"/>
+  <ellipse cx="80" cy="64" rx="50" ry="7" fill="#D5DFE8"/>
+</svg>

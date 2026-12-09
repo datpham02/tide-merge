@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, far SWIMMER: fish school of 4 (SOU-193, style sheet 25.5).
+     WHITE source: the engine tints it toward the water with the tier's swimmer colour and alpha (25.6 table), so it
+     always reads as far away. Never a game piece: no bubble, no eye, no mouth, no outline, flat.
+     Canvas 220 x 120, transparent, faces RIGHT (the engine flips it to swim left). PIVOT (110, 60) = centre.
+     Each fish: a body ellipse (rx 0.5 L, ry 0.26 L) and a forked tail (#D5DFE8, the one second tone), lengths
+     52, 46, 40, 36, loosely staggered.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120">
+  <g fill="#D5DFE8" stroke="#D5DFE8" stroke-width="2" stroke-linejoin="round">
+    <path d="M 137 36 L 119.4 22.5 Q 124.6 36 119.4 49.5 Z"/>
+    <path d="M 77.8 54 L 62.1 42 Q 66.7 54 62.1 66 Z"/>
+    <path d="M 150.4 86 L 136.8 75.6 Q 140.8 86 136.8 96.4 Z"/>
+    <path d="M 48.2 94 L 36 84.6 Q 39.5 94 36 103.4 Z"/>
+  </g>
+  <g fill="#FFFFFF">
+    <ellipse cx="160" cy="36" rx="26" ry="13.5"/>
+    <ellipse cx="98" cy="54" rx="23" ry="12"/>
+    <ellipse cx="168" cy="86" rx="20" ry="10.4"/>
+    <ellipse cx="64" cy="94" rx="18" ry="9.4"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 7 Storm Shelf, water (SOU-193, style sheet 25). Canvas as standard/water.svg.
+       water   #8FBFCC -> #4D8EAA (40 %) -> #2A5F86: grey-teal storm water (the darkest stop 2.0 : 1 to the navy
+               outline, equal to the standard pool floor)
+       overcast  slate #2B3F55 at 18 % at the surface -> 0 at y 600 (a dark sky over the water instead of a sun glow;
+               the top, #7DA8B7 after the overcast, stays 5.3 : 1 to the navy outline)
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="t7w_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FBFCC"/>
+      <stop offset="0.4" stop-color="#4D8EAA"/>
+      <stop offset="1" stop-color="#2A5F86"/>
+    </linearGradient>
+    <linearGradient id="t7w_sky" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B3F55" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#2B3F55" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#t7w_water)"/>
+  <rect width="1000" height="600" fill="url(#t7w_sky)"/>
+</svg>

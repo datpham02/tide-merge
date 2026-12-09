@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 7 Storm Shelf, far layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent.
+       churn     four sediment streaks, white 8 %, width 22, round caps: two long diagonal sweeps (y 950..1110)
+                 and one curl near each wall above the floor; the engine slides this layer sideways to show the swell
+       silt      churned sand rising from the floor: SAND #F3D690 0 -> 14 %, y 1150..1500
+       shelf     broken rock shelf slabs #1E3F5C at 30 % (tops y 1080..1180, tilted) and 40 % (tops y 1236..1290)
+     Quiet: no outline, churn below y 940 and faint. Provenance: original, hand-authored SVG text. No image model,
+     nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="t7f_silt" x1="0" y1="1150" x2="0" y2="1500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3D690" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F3D690" stop-opacity="0.14"/>
+    </linearGradient>
+  </defs>
+  <g fill="#1E3F5C" fill-opacity="0.3">
+    <path d="M 0 1100 L 150 1080 C 170 1078, 184 1086, 190 1100 L 220 1180 H 0 Z"/>
+    <path d="M 200 1180 L 380 1150 C 400 1146, 414 1154, 420 1168 L 430 1200 H 200 Z"/>
+    <path d="M 640 1200 L 660 1140 C 666 1124, 680 1118, 700 1120 L 1000 1090 V 1200 Z"/>
+    <path d="M 0 1180 H 1000 V 1500 H 0 Z"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="22" stroke-linecap="round">
+    <path d="M -20 1100 C 150 1040, 300 1090, 420 1030"/>
+    <path d="M 600 1000 C 720 960, 860 1010, 1020 950"/>
+    <path d="M 160 1220 C 220 1180, 300 1200, 290 1240 C 280 1270, 230 1262, 240 1236"/>
+    <path d="M 840 1200 C 780 1166, 700 1190, 712 1230 C 722 1258, 770 1252, 760 1226"/>
+  </g>
+  <rect x="0" y="1150" width="1000" height="350" fill="url(#t7f_silt)"/>
+  <path d="M 0 1270 L 220 1240 C 240 1238, 254 1246, 262 1258 L 290 1290 H 520 L 700 1250 C 720 1246, 736 1252, 744 1264 L 760 1290 L 1000 1236 V 1500 H 0 Z" fill="#1E3F5C" fill-opacity="0.4"/>
+</svg>
