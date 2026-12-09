@@ -64,7 +64,10 @@ const RADIUS_M: int = 44
 const RADIUS_L: int = 60
 const RADIUS_PILL: int = 999
 const SHADOW_OFFSET_Y: int = 8
-const SHADOW_SOFT_SIZE: int = 28
+## StyleBoxFlat shadow_size for panels. A large size (it was 28) grows the shadow's corner
+## radius and shows as a second outline round each rounded corner; 1 keeps the shadow a
+## clean copy of the panel shape, offset down by SHADOW_OFFSET_Y, fully under the border.
+const SHADOW_SOFT_SIZE: int = 1
 const SHADOW_OFFSET_Y_PRESSED: int = 2
 
 # --- Spacing scale ----------------------------------------------------------------

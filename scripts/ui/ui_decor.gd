@@ -26,7 +26,7 @@ static func star(item: CanvasItem, centre: Vector2, radius: float, fill: Color, 
 		closed.append(points[0])
 		item.draw_polyline(closed, outline, outline_width * 2.0, true)
 		for point: Vector2 in points:
-			item.draw_circle(point, outline_width, outline)
+			item.draw_circle(point, outline_width, outline, true, -1.0, true)
 	item.draw_colored_polygon(points, fill)
 
 
@@ -34,14 +34,14 @@ static func star(item: CanvasItem, centre: Vector2, radius: float, fill: Color, 
 static func cloud(item: CanvasItem, centre: Vector2, width: float, colour: Color) -> void:
 	var u: float = width / 100.0
 	var shade: Color = Color(0.72, 0.86, 0.96, colour.a)
-	item.draw_circle(centre + Vector2(0.0, 6.0 * u), 24.0 * u, shade)
-	item.draw_circle(centre + Vector2(-26.0 * u, 6.0 * u), 18.0 * u, shade)
-	item.draw_circle(centre + Vector2(28.0 * u, 8.0 * u), 17.0 * u, shade)
-	item.draw_circle(centre + Vector2(0.0, 0.0), 24.0 * u, colour)
-	item.draw_circle(centre + Vector2(-26.0 * u, 2.0 * u), 18.0 * u, colour)
-	item.draw_circle(centre + Vector2(28.0 * u, 4.0 * u), 17.0 * u, colour)
-	item.draw_circle(centre + Vector2(-8.0 * u, -14.0 * u), 20.0 * u, colour)
-	item.draw_circle(centre + Vector2(14.0 * u, -8.0 * u), 16.0 * u, colour)
+	item.draw_circle(centre + Vector2(0.0, 6.0 * u), 24.0 * u, shade, true, -1.0, true)
+	item.draw_circle(centre + Vector2(-26.0 * u, 6.0 * u), 18.0 * u, shade, true, -1.0, true)
+	item.draw_circle(centre + Vector2(28.0 * u, 8.0 * u), 17.0 * u, shade, true, -1.0, true)
+	item.draw_circle(centre + Vector2(0.0, 0.0), 24.0 * u, colour, true, -1.0, true)
+	item.draw_circle(centre + Vector2(-26.0 * u, 2.0 * u), 18.0 * u, colour, true, -1.0, true)
+	item.draw_circle(centre + Vector2(28.0 * u, 4.0 * u), 17.0 * u, colour, true, -1.0, true)
+	item.draw_circle(centre + Vector2(-8.0 * u, -14.0 * u), 20.0 * u, colour, true, -1.0, true)
+	item.draw_circle(centre + Vector2(14.0 * u, -8.0 * u), 16.0 * u, colour, true, -1.0, true)
 
 
 ## Points of a sine wave from `x0` to `x1`.
@@ -78,19 +78,19 @@ static func coral(item: CanvasItem, base: Vector2, height: float, colour: Color)
 	item.draw_line(base, joint, UiTokens.NAVY, width + 8.0, true)
 	for tip: Vector2 in tips:
 		item.draw_line(joint, tip, UiTokens.NAVY, width + 8.0, true)
-		item.draw_circle(tip, width * 0.5 + 4.0, UiTokens.NAVY)
-	item.draw_circle(base, width * 0.5 + 4.0, UiTokens.NAVY)
+		item.draw_circle(tip, width * 0.5 + 4.0, UiTokens.NAVY, true, -1.0, true)
+	item.draw_circle(base, width * 0.5 + 4.0, UiTokens.NAVY, true, -1.0, true)
 	item.draw_line(base, joint, colour, width, true)
 	for tip: Vector2 in tips:
 		item.draw_line(joint, tip, colour, width, true)
-		item.draw_circle(tip, width * 0.5, colour)
-	item.draw_circle(base, width * 0.5, colour)
+		item.draw_circle(tip, width * 0.5, colour, true, -1.0, true)
+	item.draw_circle(base, width * 0.5, colour, true, -1.0, true)
 
 
 ## A starfish lying on the floor.
 static func starfish(item: CanvasItem, centre: Vector2, radius: float, colour: Color) -> void:
 	star(item, centre, radius, colour, UiTokens.NAVY, 4.0)
-	item.draw_circle(centre, radius * 0.16, UiTokens.GOLD_LIGHT)
+	item.draw_circle(centre, radius * 0.16, UiTokens.GOLD_LIGHT, true, -1.0, true)
 
 
 ## A faint fish silhouette facing right.

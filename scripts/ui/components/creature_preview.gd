@@ -57,14 +57,14 @@ func _draw() -> void:
 		var middle: Vector2 = size * 0.5
 		var reach: float = minf(size.x, size.y) * 0.5
 		for ring: int in range(4):
-			draw_circle(middle, reach - float(ring) * 14.0, Color(UiTokens.GOLD_LIGHT, 0.12 + 0.07 * float(ring)))
+			draw_circle(middle, reach - float(ring) * 14.0, Color(UiTokens.GOLD_LIGHT, 0.12 + 0.07 * float(ring)), true, -1.0, true)
 	if not porthole:
 		return
 	var centre: Vector2 = size * 0.5
 	var radius: float = minf(size.x, size.y) * 0.5 - 6.0
-	draw_circle(centre + Vector2(0.0, float(UiTokens.SHADOW_OFFSET_Y)), radius, UiTokens.SHADOW)
-	draw_circle(centre, radius, UiTokens.NAVY)
-	draw_circle(centre, radius - float(UiTokens.BORDER), UiTokens.BLUE_BUTTON_DARK)
-	draw_circle(centre, radius - 18.0, UiTokens.NAVY)
-	draw_circle(centre, radius - 18.0 - float(UiTokens.BORDER_THIN), UiTokens.SKY_LIGHT)
-	draw_arc(centre, radius - 12.0, deg_to_rad(200.0), deg_to_rad(250.0), 10, Color(1.0, 1.0, 1.0, 0.7), 6.0, true)
+	draw_circle(centre + Vector2(0.0, float(UiTokens.SHADOW_OFFSET_Y)), radius, UiTokens.SHADOW, true, -1.0, true)
+	draw_circle(centre, radius, UiTokens.NAVY, true, -1.0, true)
+	draw_circle(centre, radius - float(UiTokens.BORDER), UiTokens.BLUE_BUTTON_DARK, true, -1.0, true)
+	draw_circle(centre, radius - 18.0, UiTokens.NAVY, true, -1.0, true)
+	draw_circle(centre, radius - 18.0 - float(UiTokens.BORDER_THIN), UiTokens.SKY_LIGHT, true, -1.0, true)
+	draw_arc(centre, radius - 12.0, deg_to_rad(200.0), deg_to_rad(250.0), 24, Color(1.0, 1.0, 1.0, 0.7), 6.0, true)

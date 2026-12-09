@@ -44,5 +44,5 @@ func _draw() -> void:
 			spot = Vector2(cos(angle), sin(angle)) * (24.0 + 46.0 * _progress)
 		else:
 			spot = Vector2(lerpf(-34.0, 34.0, share), -RISE_PX * _progress * lerpf(0.7, 1.0, fmod(float(index) * 0.61, 1.0)))
-		draw_circle(spot, radius, Color(1.0, 1.0, 1.0, 0.55 * fade))
-		draw_arc(spot, radius, 0.0, TAU, 20, Color(UiTokens.NAVY, 0.7 * fade), 2.0)
+		draw_circle(spot, radius, Color(1.0, 1.0, 1.0, 0.55 * fade), true, -1.0, true)
+		draw_arc(spot, radius, 0.0, TAU, 32, Color(UiTokens.NAVY, 0.7 * fade), 2.0, true)

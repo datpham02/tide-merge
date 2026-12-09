@@ -202,7 +202,7 @@ func _draw_body() -> void:
 	# Glass plate: cream at 70 %, a navy (open: gold) edge.
 	var plate: Color = UiTokens.CREAM
 	plate.a = UiTokens.SLOT_PLATE_ALPHA
-	_body.draw_circle(centre, outer, plate)
+	_body.draw_circle(centre, outer, plate, true, -1.0, true)
 	var edge: Color = UiTokens.GOLD if _open else UiTokens.NAVY
 	edge.a = 1.0 if _open else UiTokens.SLOT_PLATE_ALPHA
 	_body.draw_arc(centre, outer - border_width * 0.5, 0.0, TAU, 64, edge, border_width, true)
@@ -223,12 +223,12 @@ func _draw_body() -> void:
 	_draw_sparkle(centre, ring_radius - ring_width * 0.5 - 8.0)
 	if _owns_any:
 		var dot_centre: Vector2 = centre + Vector2(outer * 0.72, -outer * 0.72)
-		_body.draw_circle(dot_centre, DOT_RADIUS + 3.0, UiTokens.NAVY)
-		_body.draw_circle(dot_centre, DOT_RADIUS, UiTokens.GOLD)
+		_body.draw_circle(dot_centre, DOT_RADIUS + 3.0, UiTokens.NAVY, true, -1.0, true)
+		_body.draw_circle(dot_centre, DOT_RADIUS, UiTokens.GOLD, true, -1.0, true)
 	if _gift_dot:
 		var gift_centre: Vector2 = centre + Vector2(-outer * 0.72, -outer * 0.72)
-		_body.draw_circle(gift_centre, GIFT_DOT_RADIUS + 4.0, UiTokens.NAVY)
-		_body.draw_circle(gift_centre, GIFT_DOT_RADIUS, UiTokens.GOLD_LIGHT)
+		_body.draw_circle(gift_centre, GIFT_DOT_RADIUS + 4.0, UiTokens.NAVY, true, -1.0, true)
+		_body.draw_circle(gift_centre, GIFT_DOT_RADIUS, UiTokens.GOLD_LIGHT, true, -1.0, true)
 		var side: float = GIFT_DOT_RADIUS * 2.0 - 2.0
 		_body.draw_texture_rect(GIFT_RIBBON, Rect2(gift_centre - Vector2(side, side) * 0.5, Vector2(side, side)), false)
 
