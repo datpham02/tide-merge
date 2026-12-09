@@ -135,6 +135,9 @@ const TEST_PROGRESS_PATH: String = "user://test_run_progress.cfg"
 var balance: Balance
 var settings: SettingsStore
 var layout: PoolLayout
+## The creature set the pieces draw: the equipped one, read again at every
+## game and level start (m6-design.md 7.2, AC-18; never during a game, AC-13),
+## Classic where its art is missing. Classic until the first start.
 var textures: CreatureTextures = CreatureTextures.new()
 var queue: PieceQueue
 var merge_rules: MergeRules
@@ -639,11 +642,26 @@ func _apply_drop_timer_overrides(overrides: Dictionary) -> void:
 
 ## The full reset shared by a game and a level attempt; `_tilt_enabled` and
 ## `_tide_enabled` are already set, and `variant` goes to `game_started`.
+## Reads the equipped creature set (every mode, m6 7.2) from the game's
+## progress store, else the saved file, for the pieces of the game starting
+## now and the Next preview. Keeps the loader, and its cache (AC-32), when the
+## set is unchanged.
+func _refresh_creature_set() -> void:
+	var bank: Economy = economy()
+	var store: ProgressStore = bank.store if bank != null and bank.store != null else Skins.from_saved_progress().store
+	var equipped: CreatureTextures = CreatureTextures.for_set(store.equipped_skin(SkinCatalog.CATEGORY_CREATURE_SET), store.skin_catalog())
+	if equipped.set_id == textures.set_id:
+		return
+	textures = equipped
+	_hud.setup(balance, textures, layout, settings)
+
+
 func _reset_game(variant: String) -> void:
 	_game_id += 1
 	get_tree().paused = false
 	sound.stop_game_effects()
 	_clear_pieces()
+	_refresh_creature_set()
 	_end_sweep()
 	for child: Node in _effects.get_children():
 		child.queue_free()
