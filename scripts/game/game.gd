@@ -313,6 +313,9 @@ var _retired_state: Dictionary = {}
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
+## The living background behind the pool drawing (SOU-194): the scene of the
+## running tier, the standard scene in the endless game and the menu.
+@onready var _pool_background: PoolBackground = %PoolBackground
 @onready var _pool_body: StaticBody2D = %PoolBody
 @onready var _pieces: Node2D = %Pieces
 @onready var _limit_line: LimitLineView = %LimitLine
@@ -428,6 +431,9 @@ func _apply_layout() -> void:
 
 func _build_layout(viewport_size: Vector2) -> void:
 	layout = PoolLayout.new(balance, viewport_size)
+	_pool_background.setup(layout)
+	_pool_background.surface_source = _pool_view.surface_angle_deg
+	_pool_view.draws_scene = false
 	_pool_view.setup(layout, balance)
 	_limit_line.setup(layout, balance)
 	_timer_ring.setup(drop_timer, balance, layout)
@@ -516,6 +522,7 @@ func _start_game() -> void:
 ## is reported and the game runs with the data file's values.
 func prepare_game(drop_timer_overrides: Dictionary = {}) -> void:
 	_leave_level_mode()
+	_pool_background.set_tier(PoolBackground.STANDARD)
 	_apply_drop_timer_overrides(drop_timer_overrides)
 	_drop_timer_overrides = drop_timer.get_overrides()
 	# A release build plays the endless game as variant None (m3 6.3).
@@ -542,6 +549,7 @@ func prepare_level(id: String) -> bool:
 		return false
 	_leave_level_mode()
 	level_runner = runner
+	_pool_background.set_tier(PoolBackground.tier_for(runner.is_event, runner.tier, runner.band))
 	var row: Dictionary = runner.row
 	tide.configure(level_book.tide_preset(row))
 	_apply_drop_timer_overrides(DropTimer.level_overrides(LevelBook.timer_s(row)))
@@ -797,6 +805,7 @@ func abandon_game() -> void:
 ## id and stops. Resumes the tree if it was paused and tells the screens.
 func _enter_menu() -> void:
 	_leave_level_mode()
+	_pool_background.set_tier(PoolBackground.STANDARD)
 	_game_id += 1
 	var was_paused: bool = get_tree().paused
 	get_tree().paused = false
@@ -2052,6 +2061,7 @@ func _add_m5_views() -> void:
 	# Reduce Motion (Board, 2026-12-09): no fade; the calm and its tint are on
 	# for the whole telegraph and effect.
 	_pool_view.reduce_motion = CurrentView.system_reduce_motion()
+	_pool_background.reduce_motion = CurrentView.system_reduce_motion()
 
 
 ## The glow appears: `bloom_warn` (8.3); the view fades in by itself.
