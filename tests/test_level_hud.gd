@@ -378,14 +378,19 @@ func test_the_win_overlay_on_a_replay_tier_clear_and_the_last_level() -> bool:
 	assert_true(win.tier_row_visible(), "the tier row on a tier completion")
 	assert_eq(win.tier_text(), "+40", "its coins")
 	assert_eq(win.coin_text(), "+15", "the coin row counts the clear only")
-	# The last level: Climb complete, no Next level.
+	# SOU-185 (M5-AC-8): `6-5` was the last level ("Climb complete", no Next level); with
+	# 8 tiers it is an ordinary finale and `8-5` is the last level.
 	win.show_win("6-5", 7, 7, 100, 0, -1, 500, false)
-	assert_eq(win.ribbon_text(), "Climb complete", "6-5: the climb ribbon")
-	assert_true(win.climb_complete() and not win.next_button().visible, "6-5: no Next level")
+	assert_eq(win.ribbon_text(), "Level clear", "6-5: an ordinary ribbon")
+	assert_true(not win.climb_complete() and win.next_button().visible, "6-5: Next level")
+	# The last level: Climb complete, no Next level.
+	win.show_win("8-5", 7, 7, 100, 0, -1, 500, false)
+	assert_eq(win.ribbon_text(), "Climb complete", "8-5: the climb ribbon")
+	assert_true(win.climb_complete() and not win.next_button().visible, "8-5: no Next level")
 	var names: Array[String] = []
 	for button: Button in win.buttons():
 		names.append(button.text)
-	assert_eq(names, ["Try again", "Levels", "Home"], "6-5: Try again, Levels, Home")
+	assert_eq(names, ["Try again", "Levels", "Home"], "8-5: Try again, Levels, Home")
 	_free(win)
 	return true
 

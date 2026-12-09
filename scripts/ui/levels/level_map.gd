@@ -2,8 +2,9 @@ class_name LevelMapScreen
 extends UiScreen
 ## The level map (m3-design.md 7.2): a full screen opened by the menu's Levels button
 ## (a screen like the Shop: no game, no clock, no log line). A header with the star
-## total, the tier panels scrolling vertically with tier 1 at the bottom and tier 6 at
-## the top (the climb goes up), and Back at the bottom, always visible.
+## total ("n / 3 × level_count()", 120 with the M5 data), the tier panels scrolling
+## vertically with tier 1 at the bottom and the last tier (8, m5 2.1) at the top (the
+## climb goes up), and Back at the bottom, always visible.
 ##
 ## It only reads: levels from `LevelBook`, progress from `ProgressStore`. It writes
 ## nothing. A tap on an open or cleared node emits `level_chosen(id)` (the owner opens
@@ -109,7 +110,8 @@ func _build() -> void:
 	_star_label.name = "StarTotal"
 	_star_label.theme_type_variation = &"SectionLabel"
 	_star_label.add_theme_color_override("font_color", UiTokens.NAVY)
-	_star_label.text = "0 / 90"
+	# No literal maximum (m5 7.4): `refresh()` writes "n / 3 × level_count()".
+	_star_label.text = "0 / %d" % _star_max() if _book != null else ""
 	_star_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_star_label)
 	_scroll = ScrollContainer.new()
@@ -146,7 +148,7 @@ func refresh() -> void:
 	_star_label.text = "%d / %d" % [_store.total_stars(), _star_max()]
 	var unlocked_index: int = clampi(_store.unlocked, 1, maxi(_book.level_count(), 1))
 	var next_id: String = current_level_id()
-	# Tier 6 first: the climb goes up.
+	# The top tier first (tier 8 with the M5 data): the climb goes up.
 	for tier: int in range(_book.tier_count(), 0, -1):
 		var panel: TierPanel = PANEL_SCENE.instantiate() as TierPanel
 		panel.name = "Tier%d" % tier

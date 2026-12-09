@@ -136,7 +136,9 @@ func test_the_levels_button_shows_the_star_total_the_focus_order_and_the_entry_t
 	assert_true(presses[0] == 0 and not _ui.levels_open(), "a press during the entry is lost, not queued")
 	assert_true(is_equal_approx(menu.entry_total_s(), 0.49), "the entry takes 0.49 s (%.3f)" % menu.entry_total_s())
 	await _open_menu()
-	assert_eq(menu.star_total_text(), "5 / 90", "the button shows the stars earned over the 90 the climb offers")
+	# SOU-185 (m5 7.2): was `"5 / 90"`, "... over the 90 the climb offers".
+	assert_eq(menu.star_total_text(), "5 / %d" % (3 * _ui.level_book().level_count()), "the button shows the stars earned over the 3 × level_count() the climb offers")
+	assert_eq(menu.star_total_text(), "5 / 120", "120 with the M5 data")
 	var names: Array[String] = []
 	for button: Button in menu.focus_order():
 		names.append(button.text)
@@ -159,26 +161,35 @@ func test_the_levels_button_shows_the_star_total_the_focus_order_and_the_entry_t
 
 # --- 7.2 The map -----------------------------------------------------------------------------
 
+## SOU-185 (m5 2.1, 7.2): was "six tier panels"; the map now has `tier_count()` (8).
 func test_the_map_has_six_tier_panels_tier_one_at_the_bottom() -> bool:
 	await _start(8, _mid_progress())
 	await _open_menu()
 	await _open_map()
 	var map: LevelMapScreen = _ui.level_map_screen
 	var panels: Array[TierPanel] = map.panels()
-	assert_eq(panels.size(), 6, "six tier panels")
-	assert_eq(panels[0].tier, 6, "tier 6 at the top")
-	assert_eq(panels[5].tier, 1, "tier 1 at the bottom")
-	assert_true(panels[0].get_global_rect().position.y < panels[5].get_global_rect().position.y, "the climb goes up")
+	# SOU-185: was `assert_eq(panels.size(), 6, "six tier panels")`.
+	assert_eq(panels.size(), 8, "eight tier panels")
+	# SOU-185: was `assert_eq(panels[0].tier, 6, "tier 6 at the top")`.
+	assert_eq(panels[0].tier, 8, "tier 8 at the top")
+	# SOU-185: was `panels[5]` (the 6th panel) in the next two lines.
+	assert_eq(panels[7].tier, 1, "tier 1 at the bottom")
+	assert_true(panels[0].get_global_rect().position.y < panels[7].get_global_rect().position.y, "the climb goes up")
 	var book: LevelBook = _ui.level_book()
 	for panel: TierPanel in panels:
 		assert_eq(panel.name_text(), book.tier_name(panel.tier), "tier %d shows its name" % panel.tier)
 		assert_true(absf(panel.size.x - 952.0) < 1.0, "tier %d is 952 px wide (%.0f)" % [panel.tier, panel.size.x])
+	assert_eq(panels[1].name_text(), "Storm Shelf", "tier 7 is Storm Shelf")
+	assert_eq(panels[0].name_text(), "Abyss Gate", "tier 8 is Abyss Gate")
 	assert_eq(map.title_text(), "Levels", "the header")
-	assert_eq(map.star_total_text(), "%d / 90" % _economy.store.total_stars(), "the star total")
-	# Rule icons: tier 1 has no hazard, tier 3 has a Tide, tier 6 uses every rule icon.
-	assert_true(panels[5].rule_ids().is_empty(), "tier 1 has no rule icon")
-	assert_true(panels[3].rule_ids().has("tide"), "tier 3 shows the Tide icon")
-	assert_eq(panels[0].rule_ids().size(), 5, "tier 6 shows all five rule icons")
+	# SOU-185: was `"%d / 90" % ...`.
+	assert_eq(map.star_total_text(), "%d / 120" % _economy.store.total_stars(), "the star total")
+	# Rule icons: tier 1 has no hazard, tier 3 has a Tide, tiers 6 and 8 use every rule icon.
+	# SOU-185: the panel indexes were 5 (tier 1), 3 (tier 3) and 0 (tier 6).
+	assert_true(panels[7].rule_ids().is_empty(), "tier 1 has no rule icon")
+	assert_true(panels[5].rule_ids().has("tide"), "tier 3 shows the Tide icon")
+	assert_eq(panels[2].rule_ids().size(), 5, "tier 6 shows all five rule icons")
+	assert_eq(panels[0].rule_ids().size(), 5, "tier 8 shows all five rule icons")
 	_stop()
 	return true
 
@@ -235,11 +246,13 @@ func test_nodes_show_locked_open_cleared_and_finale_and_only_the_first_uncleared
 	assert_eq(pulsing, 1, "only one node pulses")
 	assert_eq(finales, 2, "a finale ring per reached tier")
 	# Stars: a cleared node shows its saved mask under it; an open one shows none.
-	var panel_one: TierPanel = map.panels()[5]
+	# SOU-185: was `map.panels()[5]` (tier 1 of six); tier 1 is the last panel.
+	var panel_one: TierPanel = map.panels()[map.panels().size() - 1]
 	assert_true(panel_one.stars_of("1-1").is_filled(0) and panel_one.stars_of("1-1").is_filled(1) and panel_one.stars_of("1-1").is_filled(2), "1-1 has all three stars")
 	assert_true(panel_one.stars_of("1-3").is_filled(0) and not panel_one.stars_of("1-3").is_filled(1) and not panel_one.stars_of("1-3").is_filled(2), "1-3 has the Clear star only")
 	assert_eq(panel_one.stars_of("1-3").modulate.a, 1.0, "a cleared node's slots show")
-	assert_eq(map.panels()[4].stars_of("2-3").modulate.a, 0.0, "an open node's slots stay empty and hidden")
+	# SOU-185: was `map.panels()[4]` (tier 2 of six); tier 2 is the second-last panel.
+	assert_eq(map.panels()[map.panels().size() - 2].stars_of("2-3").modulate.a, 0.0, "an open node's slots stay empty and hidden")
 	_stop()
 	return true
 
@@ -297,7 +310,9 @@ func test_a_locked_node_shakes_and_does_nothing_and_an_open_or_cleared_node_is_c
 # --- 7.3 The start card ------------------------------------------------------------------------
 
 func test_the_start_card_shows_tier_level_goal_drops_chips_and_star_slots() -> bool:
-	await _start(30, {"1-1": 7, "1-2": 1})
+	# SOU-185: was `_start(30, ...)` (every level open with 30); the loop below opens a card
+	# for every level, so every one of the 40 must be open.
+	await _start(40, {"1-1": 7, "1-2": 1})
 	await _open_menu()
 	await _open_map()
 	var card: LevelStartCard = _ui.level_start_screen
@@ -450,11 +465,13 @@ func test_android_back_steps_card_to_map_to_menu() -> bool:
 func test_the_menu_star_total_follows_the_saved_stars_when_the_map_closes() -> bool:
 	await _start(3, {"1-1": 7})
 	await _open_menu()
-	assert_eq(_ui.menu_screen.star_total_text(), "3 / 90", "three stars on the first launch")
+	# SOU-185 (m5 7.2): was `"3 / 90"`.
+	assert_eq(_ui.menu_screen.star_total_text(), "3 / 120", "three stars on the first launch")
 	await _open_map()
 	_economy.store.level_stars["1-2"] = 7
 	_ui.close_levels()
-	assert_eq(_ui.menu_screen.star_total_text(), "6 / 90", "the button follows the stars when the map closes")
+	# SOU-185 (m5 7.2): was `"6 / 90"`.
+	assert_eq(_ui.menu_screen.star_total_text(), "6 / 120", "the button follows the stars when the map closes")
 	_stop()
 	return true
 

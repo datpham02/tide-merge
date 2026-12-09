@@ -162,7 +162,7 @@ func _goal_of(row: Dictionary) -> Dictionary:
 
 # --- Tests -------------------------------------------------------------------
 
-## M3-AC-1, 11, 20 to 25, 43 (data side), for all 30 levels: each starts, and
+## M3-AC-1, 11, 20 to 25, 43 (data side), for all 40 levels: each starts, and
 ## the game applies exactly the rules of its row (read from the file here):
 ## goal, drop budget, seed, mix, tide preset (starting at high tide, inside
 ## 100 to 130), Tilt, drop timer, Current and shark settings, the effective
@@ -173,7 +173,9 @@ func _goal_of(row: Dictionary) -> Dictionary:
 ## starts on the fourth piece with the level's seconds.
 func test_every_level_loads_starts_and_applies_its_rules() -> bool:
 	var rows: Array = _rows()
-	assert_eq(rows.size(), 30, "the file has 30 levels")
+	# SOU-185 (m5 2.1): was `assert_eq(rows.size(), 30, "the file has 30 levels")`.
+	assert_eq(rows.size(), LevelBook.load_default().level_count(), "the file has level_count() levels")
+	assert_eq(rows.size(), 40, "40 levels with the M5 data")
 	var game: Node2D = await _boot()
 	var balance: Balance = game.balance
 	var mixes: Dictionary = balance.values["mixes"]
@@ -321,7 +323,8 @@ func test_every_level_loads_starts_and_applies_its_rules() -> bool:
 				assert_eq(float(visit["seconds"]), 3.0, "%s: a 3.0 s warning" % id)
 				assert_eq(visit["target"], plankton, "%s: the plankton is marked" % id)
 		_clear_pool(game)
-	assert_eq(tiers, {1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5}, "6 tiers of 5")
+	# SOU-185 (m5 2.1): was `assert_eq(tiers, {1: 5, ... 6: 5}, "6 tiers of 5")`.
+	assert_eq(tiers, {1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5}, "8 tiers of 5")
 	await _shut_down(game)
 	return true
 
@@ -361,7 +364,8 @@ func test_every_level_can_be_won_and_fails_out_of_drops() -> bool:
 		assert_eq(game.level_runner.outcome, LevelRunner.Outcome.WON, "%s outcome won" % id)
 		var saved: ProgressStore = _saved()
 		assert_eq(saved.stars_mask(id), ProgressStore.STARS_MASK_MAX, "%s three stars saved" % id)
-		assert_eq(saved.unlocked, mini(index + 1, 30), "%s opens the next level" % id)
+		# SOU-185 (m5 7.2): was `mini(index + 1, 30)`; the cap is level_count().
+		assert_eq(saved.unlocked, mini(index + 1, rows.size()), "%s opens the next level" % id)
 		await _wait_until(func() -> bool: return game.state == game.State.GAME_OVER, 200)
 		assert_true(game.level_over(), "%s waits on its overlay" % id)
 		# Out of drops (Make, Score) or a pile loss in the window (Survive).

@@ -307,7 +307,8 @@ func test_a_copy_in_storage_shows_the_place_badge_and_is_placed_free() -> bool:
 func test_a_full_tank_shakes_shows_the_toast_and_spends_nothing_but_a_backdrop_is_still_bought() -> bool:
 	await _start(99999)
 	var screen: AquariumScreen = await _open()
-	_economy.store.tiers_paid = 63
+	# SOU-185 (m5 7.2): was `tiers_paid = 63` (six tiers); every trophy is now 255.
+	_economy.store.tiers_paid = 255
 	screen.rules().place_new_trophies()
 	var placed: int = 0
 	for item_id: String in ["pebbles", "seagrass", "starfish", "kelp", "spiral_shell", "bubble_stream"]:
@@ -486,8 +487,9 @@ func test_a_locked_trophy_card_shows_the_silhouette_a_lock_and_the_tier_and_shak
 	_press(card)
 	assert_true(card.is_shaking(), "a tap shakes it")
 	assert_eq(screen.rules().placement_count(), 0, "and changes nothing")
-	assert_eq(screen.card_for("trophy_1").state, Aquarium.CardState.LOCKED_TROPHY, "all six are locked on a new install")
-	assert_eq(screen.cards().size(), 6, "six trophy cards")
+	assert_eq(screen.card_for("trophy_1").state, Aquarium.CardState.LOCKED_TROPHY, "all eight are locked on a new install")
+	# SOU-185: was assert_eq(screen.cards().size(), 6, "six trophy cards") (SOU-187 added trophy_7/8 art)
+	assert_eq(screen.cards().size(), 8, "eight trophy cards")
 	return _stop()
 
 

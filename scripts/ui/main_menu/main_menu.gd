@@ -107,6 +107,9 @@ func _ready() -> void:
 	_play_button.button_down.connect(_stop_breathing)
 	_play_button.button_up.connect(_resume_breathing, CONNECT_DEFERRED)
 	set_best_score(0)
+	# The scene's placeholder "0 / 90" is never shown (m5 7.4): until the owner sets the
+	# saved total, the button reads 0 over the climb's maximum from the balance.
+	set_star_total(0, climb_star_max(Balance.load_default()))
 	set_process(false)
 	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
 
@@ -398,9 +401,15 @@ func levels_button() -> Button:
 	return _levels_button
 
 
-## The "n / 90" of the Levels button (7.1): the stars earned over the climb.
+## The "n / max" of the Levels button (7.1): the stars earned over the climb out of
+## 3 × `level_count()` ("n / 120" with the M5 data, m5 7.2).
 func set_star_total(stars: int, stars_max: int) -> void:
 	_star_total.text = "%d / %d" % [stars, stars_max]
+
+
+## Climb stars available: three per level, `level_tiers` × `levels_per_tier` levels.
+static func climb_star_max(balance: Balance) -> int:
+	return 3 * maxi(balance.get_int("level_tiers"), 0) * maxi(balance.get_int("levels_per_tier"), 0)
 
 
 func star_total_text() -> String:

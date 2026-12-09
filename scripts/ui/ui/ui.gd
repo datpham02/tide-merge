@@ -601,7 +601,8 @@ func _on_level_chosen(level_id: String) -> void:
 	level_chosen.emit(level_id)
 
 
-## The Levels button's "n / 90" follows the saved stars.
+## The Levels button's "n / 3 × level_count()" (120 with the M5 data) follows the
+## saved stars.
 func _refresh_star_total() -> void:
 	var book: LevelBook = level_book()
 	menu_screen.set_star_total(economy().store.total_stars(), 3 * book.level_count())

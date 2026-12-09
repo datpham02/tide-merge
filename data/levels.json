@@ -1,10 +1,10 @@
 {
   "_doc": {
-    "about": "Tide Merge M3 level content. Owned and edited by game-designer. The 30 levels are transcribed from docs/design/m3-design.md section 3.4; the layout is section 10 ('data/levels.json layout'); the data checks that run on this file are section 3.5. All values are starting values. Code reads this file through a levels loader and keeps no literal; the tunables the levels refer to (mixes, tide presets, caps, limits) are in data/balance.json (M3 block).",
+    "about": "Tide Merge M3 and M5 level content. Owned and edited by game-designer. The levels 1-1 to 6-5 are transcribed from docs/design/m3-design.md section 3.4, the levels 7-1 to 8-5 from docs/design/m5-design.md 2.4 and the 12 Event Maps from m5-design.md 6.4; the layout is m3-design.md section 10 plus m5-design.md 9.2; the data checks that run on this file are m3-design.md 3.5 and m5-design.md 9.4. All values are starting values. Code reads this file through a levels loader and keeps no literal; the tunables the levels refer to (mixes, tide presets, caps, limits) are in data/balance.json (M3 block).",
     "version": "Layout version of this file (m3-design.md section 10).",
     "tiers": "Tier number and the name shown on the map and the start card (2.1, 3.2).",
-    "id": "'<tier>-<number>', 1-1 to 6-5, five per tier (2.1). Level index 1 to 30 = (tier - 1) * 5 + number (12.1).",
-    "tier / number": "Tier 1 to 6 and level 1 to 5 inside it (2.1). The 5th level of a tier is its finale.",
+    "id": "'<tier>-<number>', 1-1 to 8-5, five per tier (2.1). Level index 1 to 40 = (tier - 1) * 5 + number (12.1, m5-design.md 2.1).",
+    "tier / number": "Tier 1 to 8 and level 1 to 5 inside it (2.1). The 5th level of a tier is its finale.",
     "seed": "Integer seed of the level's piece stream, 1000 * tier + 10 * number (2.7, 3.4). Unique per level (check 1).",
     "goal": "One goal (2.2): { type: score, score: N } | { type: make, size: S } | { type: survive, drops: N }.",
     "drops_max": "Drop budget (2.3). Survive: equals goal.drops (check 2). At most level_drops_max_limit (check 3).",
@@ -16,16 +16,22 @@
     "drop_timer_s": "Drop timer seconds (3.1, 3.4). 0 = timer off; > 0 turns it on with that many seconds (the override of M1 4.1).",
     "gifts": "List of { piece: pearl | buoy, at: n } (2.7, 5.3): the n-th piece to enter the queue is that special. n >= 4 and <= drops_max (check 9).",
     "specials": "true: specials on with the endless chances (2.8).",
+    "bloom": "M5 (m5-design.md 3.2): null, or { first_s, interval_s } of the Plankton bloom, in seconds of level time; first_s is when the effect starts, the glow starts 2.0 s earlier. Only on a Score goal (check 12). A missing key is none, so the rows 1-1 to 6-5 carry no bloom key.",
+    "slack": "M5 (m5-design.md 4.2): null, or { first_s, interval_s } of Slack water, same timing as bloom. Only on a row with a tide, a current or a shark (check 13). A missing key is none.",
+    "event_bands": "The three difficulty bands of the Event Maps (m5-design.md 6.4): band = ceil(number / 4).",
+    "events": "The 12 Event Maps E-01 to E-12 (m5-design.md 6.4). A row has the fields of a level row plus band and name and has no tier. seed = event_seed_base + 10 * number. Not counted in level_count() (check 17).",
     "daily": "Ids the daily challenge may pick from (12.1, 3.5 checks 10 and 11). The first id opens the daily challenge and has the lowest level index."
   },
-  "version": 1,
+  "version": 2,
   "tiers": [
     { "tier": 1, "name": "Shallows" },
     { "tier": 2, "name": "Sandbar" },
     { "tier": 3, "name": "Tide Pools" },
     { "tier": 4, "name": "Open Water" },
     { "tier": 5, "name": "Kelp Reef" },
-    { "tier": 6, "name": "The Deep" }
+    { "tier": 6, "name": "The Deep" },
+    { "tier": 7, "name": "Storm Shelf" },
+    { "tier": 8, "name": "Abyss Gate" }
   ],
   "levels": [
     { "id": "1-1", "tier": 1, "number": 1, "seed": 1010, "goal": { "type": "make", "size": 4 }, "drops_max": 15, "mix": "gentle", "tide": null, "tilt": false, "current": null, "shark": null, "drop_timer_s": 0, "gifts": [], "specials": true },
@@ -62,7 +68,40 @@
     { "id": "6-2", "tier": 6, "number": 2, "seed": 6020, "goal": { "type": "survive", "drops": 90 }, "drops_max": 90, "mix": "crowded", "tide": null, "tilt": true, "current": { "strength": 2, "interval_s": 14, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 6.5, "gifts": [], "specials": true },
     { "id": "6-3", "tier": 6, "number": 3, "seed": 6030, "goal": { "type": "make", "size": 9 }, "drops_max": 120, "mix": "crowded", "tide": "gentle", "tilt": true, "current": { "strength": 1, "interval_s": 20, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 6.0, "gifts": [], "specials": true },
     { "id": "6-4", "tier": 6, "number": 4, "seed": 6040, "goal": { "type": "score", "score": 1680 }, "drops_max": 100, "mix": "crowded", "tide": "fast", "tilt": true, "current": { "strength": 2, "interval_s": 14, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 5.5, "gifts": [], "specials": true },
-    { "id": "6-5", "tier": 6, "number": 5, "seed": 6050, "goal": { "type": "make", "size": 9 }, "drops_max": 100, "mix": "crowded", "tide": "standard", "tilt": true, "current": { "strength": 3, "interval_s": 12, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 5.0, "gifts": [{ "piece": "pearl", "at": 45 }, { "piece": "buoy", "at": 70 }], "specials": true }
+    { "id": "6-5", "tier": 6, "number": 5, "seed": 6050, "goal": { "type": "make", "size": 9 }, "drops_max": 100, "mix": "crowded", "tide": "standard", "tilt": true, "current": { "strength": 3, "interval_s": 12, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 5.0, "gifts": [{ "piece": "pearl", "at": 45 }, { "piece": "buoy", "at": 70 }], "specials": true },
+
+    { "id": "7-1", "tier": 7, "number": 1, "seed": 7010, "goal": { "type": "score", "score": 1245 }, "drops_max": 70, "mix": "heavy", "tide": null, "tilt": true, "current": { "strength": 1, "interval_s": 20, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 0, "gifts": [], "bloom": { "first_s": 15, "interval_s": 30 }, "slack": null, "specials": true },
+    { "id": "7-2", "tier": 7, "number": 2, "seed": 7020, "goal": { "type": "make", "size": 9 }, "drops_max": 104, "mix": "heavy", "tide": "gentle", "tilt": true, "current": null, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 0, "gifts": [{ "piece": "pearl", "at": 50 }], "bloom": null, "slack": null, "specials": true },
+    { "id": "7-3", "tier": 7, "number": 3, "seed": 7030, "goal": { "type": "score", "score": 1745 }, "drops_max": 90, "mix": "crowded", "tide": "standard", "tilt": true, "current": null, "shark": null, "drop_timer_s": 7.0, "gifts": [], "bloom": { "first_s": 20, "interval_s": 32 }, "slack": null, "specials": true },
+    { "id": "7-4", "tier": 7, "number": 4, "seed": 7040, "goal": { "type": "survive", "drops": 80 }, "drops_max": 80, "mix": "crowded", "tide": null, "tilt": true, "current": { "strength": 2, "interval_s": 16, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 0, "gifts": [{ "piece": "buoy", "at": 35 }], "bloom": null, "slack": null, "specials": true },
+    { "id": "7-5", "tier": 7, "number": 5, "seed": 7050, "goal": { "type": "score", "score": 2080 }, "drops_max": 100, "mix": "crowded", "tide": "standard", "tilt": true, "current": { "strength": 2, "interval_s": 16, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 0, "gifts": [{ "piece": "pearl", "at": 45 }, { "piece": "buoy", "at": 70 }], "bloom": { "first_s": 24, "interval_s": 33 }, "slack": null, "specials": true },
+
+    { "id": "8-1", "tier": 8, "number": 1, "seed": 8010, "goal": { "type": "make", "size": 8 }, "drops_max": 64, "mix": "crowded", "tide": "standard", "tilt": true, "current": { "strength": 2, "interval_s": 18, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 0, "gifts": [], "bloom": null, "slack": { "first_s": 24, "interval_s": 45 }, "specials": true },
+    { "id": "8-2", "tier": 8, "number": 2, "seed": 8020, "goal": { "type": "score", "score": 1910 }, "drops_max": 96, "mix": "crowded", "tide": null, "tilt": true, "current": null, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 6.0, "gifts": [], "bloom": { "first_s": 20, "interval_s": 36 }, "slack": null, "specials": true },
+    { "id": "8-3", "tier": 8, "number": 3, "seed": 8030, "goal": { "type": "make", "size": 9 }, "drops_max": 104, "mix": "crowded", "tide": "fast", "tilt": true, "current": { "strength": 2, "interval_s": 16, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 0, "gifts": [{ "piece": "pearl", "at": 50 }], "bloom": null, "slack": { "first_s": 26, "interval_s": 48 }, "specials": true },
+    { "id": "8-4", "tier": 8, "number": 4, "seed": 8040, "goal": { "type": "survive", "drops": 90 }, "drops_max": 90, "mix": "crowded", "tide": null, "tilt": true, "current": { "strength": 3, "interval_s": 14, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 5.5, "gifts": [{ "piece": "buoy", "at": 40 }], "bloom": null, "slack": { "first_s": 28, "interval_s": 42 }, "specials": true },
+    { "id": "8-5", "tier": 8, "number": 5, "seed": 8050, "goal": { "type": "score", "score": 2225 }, "drops_max": 110, "mix": "crowded", "tide": "fast", "tilt": true, "current": { "strength": 3, "interval_s": 12, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 5.0, "gifts": [{ "piece": "pearl", "at": 45 }, { "piece": "buoy", "at": 80 }], "bloom": { "first_s": 24, "interval_s": 40 }, "slack": { "first_s": 38, "interval_s": 48 }, "specials": true }
+  ],
+  "event_bands": [
+    { "band": 1, "name": "Lagoon" },
+    { "band": 2, "name": "Swell" },
+    { "band": 3, "name": "Riptide" }
+  ],
+  "events": [
+    { "id": "E-01", "number": 1, "band": 1, "name": "Bloom Party", "seed": 9010, "goal": { "type": "score", "score": 665 }, "drops_max": 50, "mix": "base", "tide": null, "tilt": false, "current": null, "shark": null, "drop_timer_s": 0, "gifts": [], "bloom": { "first_s": 15, "interval_s": 30 }, "slack": null, "specials": true },
+    { "id": "E-02", "number": 2, "band": 1, "name": "Hungry Visit", "seed": 9020, "goal": { "type": "make", "size": 7 }, "drops_max": 48, "mix": "base", "tide": null, "tilt": false, "current": null, "shark": { "interval_s": 30, "first_s": 20 }, "drop_timer_s": 0, "gifts": [{ "piece": "pearl", "at": 20 }], "bloom": null, "slack": null, "specials": true },
+    { "id": "E-03", "number": 3, "band": 1, "name": "Gust and Glow", "seed": 9030, "goal": { "type": "score", "score": 820 }, "drops_max": 56, "mix": "lively", "tide": null, "tilt": true, "current": { "strength": 1, "interval_s": 20, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 0, "gifts": [], "bloom": { "first_s": 18, "interval_s": 34 }, "slack": null, "specials": true },
+    { "id": "E-04", "number": 4, "band": 1, "name": "Quiet Lagoon", "seed": 9040, "goal": { "type": "make", "size": 8 }, "drops_max": 80, "mix": "lively", "tide": "gentle", "tilt": false, "current": null, "shark": { "interval_s": 30, "first_s": 20 }, "drop_timer_s": 0, "gifts": [], "bloom": null, "slack": { "first_s": 22, "interval_s": 45 }, "specials": true },
+
+    { "id": "E-05", "number": 5, "band": 2, "name": "Gift Parade", "seed": 9050, "goal": { "type": "survive", "drops": 70 }, "drops_max": 70, "mix": "heavy", "tide": null, "tilt": true, "current": { "strength": 2, "interval_s": 18, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 0, "gifts": [{ "piece": "buoy", "at": 25 }, { "piece": "pearl", "at": 50 }], "bloom": null, "slack": null, "specials": true },
+    { "id": "E-06", "number": 6, "band": 2, "name": "Glow Current", "seed": 9060, "goal": { "type": "score", "score": 1430 }, "drops_max": 80, "mix": "heavy", "tide": null, "tilt": true, "current": { "strength": 2, "interval_s": 16, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 30, "first_s": 20 }, "drop_timer_s": 0, "gifts": [], "bloom": { "first_s": 20, "interval_s": 30 }, "slack": null, "specials": true },
+    { "id": "E-07", "number": 7, "band": 2, "name": "Slack Tide", "seed": 9070, "goal": { "type": "make", "size": 9 }, "drops_max": 108, "mix": "heavy", "tide": "fast", "tilt": true, "current": { "strength": 2, "interval_s": 18, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 0, "gifts": [], "bloom": null, "slack": { "first_s": 26, "interval_s": 45 }, "specials": true },
+    { "id": "E-08", "number": 8, "band": 2, "name": "Timed Bloom", "seed": 9080, "goal": { "type": "score", "score": 1585 }, "drops_max": 80, "mix": "crowded", "tide": null, "tilt": false, "current": null, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 6.5, "gifts": [], "bloom": { "first_s": 18, "interval_s": 32 }, "slack": null, "specials": true },
+
+    { "id": "E-09", "number": 9, "band": 3, "name": "Double Boon", "seed": 9090, "goal": { "type": "score", "score": 2085 }, "drops_max": 100, "mix": "crowded", "tide": "standard", "tilt": true, "current": { "strength": 2, "interval_s": 14, "first_s": 12, "pattern": [1, -1] }, "shark": null, "drop_timer_s": 0, "gifts": [], "bloom": { "first_s": 20, "interval_s": 30 }, "slack": { "first_s": 30, "interval_s": 45 }, "specials": true },
+    { "id": "E-10", "number": 10, "band": 3, "name": "Shark Slack", "seed": 9100, "goal": { "type": "make", "size": 9 }, "drops_max": 100, "mix": "crowded", "tide": null, "tilt": true, "current": { "strength": 3, "interval_s": 16, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 6.0, "gifts": [], "bloom": null, "slack": { "first_s": 24, "interval_s": 42 }, "specials": true },
+    { "id": "E-11", "number": 11, "band": 3, "name": "Everything Glows", "seed": 9110, "goal": { "type": "score", "score": 1950 }, "drops_max": 96, "mix": "crowded", "tide": "fast", "tilt": false, "current": null, "shark": { "interval_s": 25, "first_s": 20 }, "drop_timer_s": 6.0, "gifts": [{ "piece": "pearl", "at": 40 }], "bloom": { "first_s": 22, "interval_s": 36 }, "slack": null, "specials": true },
+    { "id": "E-12", "number": 12, "band": 3, "name": "Event Horizon", "seed": 9120, "goal": { "type": "score", "score": 2250 }, "drops_max": 110, "mix": "crowded", "tide": "standard", "tilt": true, "current": { "strength": 3, "interval_s": 14, "first_s": 12, "pattern": [1, -1] }, "shark": { "interval_s": 28, "first_s": 20 }, "drop_timer_s": 5.5, "gifts": [{ "piece": "pearl", "at": 40 }, { "piece": "buoy", "at": 75 }], "bloom": { "first_s": 22, "interval_s": 38 }, "slack": { "first_s": 36, "interval_s": 50 }, "specials": true }
   ],
   "daily": ["3-2", "3-5", "4-1", "4-3", "4-5", "5-1", "5-3", "5-5", "6-1", "6-2", "6-4", "6-5"]
 }

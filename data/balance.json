@@ -115,7 +115,8 @@
     "coin_countup_max_s": 1.2,
     "coin_countup_per_coin_s": 0.02,
     "coin_countup_steps": 8,
-    "book_toast_s": 1.6
+    "book_toast_s": 1.6,
+    "bloom_mote_max": 24
   },
 
   "wave": {
@@ -174,11 +175,11 @@
   "_comment_m3": "M3 block (docs/design/m3-design.md section 10; level content is in data/levels.json). All M3 keys are in this block, in the groups levels, current, shark, feel_m3, haptics_m3 and daily; the loader flattens groups, so the group name is for the reader only. Starting values: expected to change after the level playtest (m3-design.md section 11.2).",
 
   "levels": {
-    "level_tiers": 6,
+    "level_tiers": 8,
     "levels_per_tier": 5,
-    "level_clear_coins": [15, 20, 25, 30, 40, 50],
-    "level_star_coins": [5, 5, 8, 8, 10, 12],
-    "tier_clear_coins": [25, 30, 40, 50, 60, 100],
+    "level_clear_coins": [15, 20, 25, 30, 40, 50, 55, 60],
+    "level_star_coins": [5, 5, 8, 8, 10, 12, 13, 14],
+    "tier_clear_coins": [25, 30, 40, 50, 60, 100, 120, 150],
     "level_assist_after_fails": 3,
     "level_end_window_s": 3.0,
     "level_win_celebration_s": 1.0,
@@ -187,7 +188,10 @@
     "level_min_slack_make": 1.8,
     "level_max_score_per_unit": 3.4,
     "level_timer_min_s": 5.0,
-    "tier_hazard_cap": [0, 1, 1, 2, 3, 4],
+    "tier_hazard_cap": [0, 1, 1, 2, 3, 4, 3, 4],
+    "level_est_s_per_drop": 2.1,
+    "level_bloom_credit": 0.8,
+    "event_duty_max": 0.55,
     "mixes": {
       "gentle":  [34, 30, 20, 12, 4],
       "base":    [30, 28, 20, 14, 8],
@@ -222,6 +226,33 @@
     "shark_retry_s": 6.0,
     "event_gap_s": 1.0,
     "event_defer_max_s": 6.0
+  },
+
+  "_comment_m5": "M5 block (docs/design/m5-design.md section 9.1; level and Event Map content is in data/levels.json). The M5 keys of the group levels (level_tiers 8 and the coin and cap arrays, level_est_s_per_drop, level_bloom_credit, event_duty_max) are above and bloom_mote_max is in the group feel; the groups bloom, slack and events are here. The loader flattens groups, so the group name is for the reader only. Starting values: expected to change after the playtest (m5-design.md 10.2).",
+
+  "bloom": {
+    "bloom_warn_s": 2.0,
+    "bloom_duration_s": 10.0,
+    "bloom_score_mult": 2,
+    "bloom_end_warn_s": 1.0,
+    "bloom_first_delay_s": 15,
+    "bloom_interval_min_s": 25
+  },
+
+  "slack": {
+    "slack_warn_s": 2.0,
+    "slack_duration_s": 10.0,
+    "slack_end_warn_s": 1.0,
+    "slack_first_delay_s": 20,
+    "slack_interval_min_s": 40
+  },
+
+  "events": {
+    "event_unlock_level": "3-5",
+    "event_clear_coins": [40, 40, 40, 40, 60, 60, 60, 60, 80, 80, 80, 80],
+    "event_hazard_cap": [2, 3, 4],
+    "event_per_band": 4,
+    "event_seed_base": 9000
   },
 
   "feel_m3": {

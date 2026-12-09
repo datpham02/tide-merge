@@ -3,7 +3,7 @@
     "about": "Tide Merge M4 My Aquarium catalogue. Owned and edited by game-designer. Transcribed from docs/design/m4-design.md sections 2.4 (catalogue and prices) and 2.5 (trophies); the layout is section 9; the data checks that run on this file are the data rules of AC-7 (section 12). All values are starting values, reviewed after the phone test (m4-design.md 7.3). Code reads this file through the aquarium loader (task M4-A2) and keeps no literal; the tunables of the tank (placed limit, resident motion) are in data/balance.json (M4 block).",
     "version": "Layout version of this file (m4-design.md section 9).",
     "groups": "The six tabs of the card strip in display order (4.1). 'id' is what an item's 'group' refers to; 'name' is the tab's tooltip and label. Every item's group must be listed here.",
-    "id": "Unique snake_case id of the item (2.4). Trophy ids are trophy_1 to trophy_6 (2.5). The save keeps one own_<id> key per purchasable decor item and backdrop_<id> per paid backdrop (8.1), and the id in a placement p_n.",
+    "id": "Unique snake_case id of the item (2.4). Trophy ids are trophy_1 to trophy_8 (2.5; trophy_7 and trophy_8 are m5-design.md 7.3, art by task M5-05). The save keeps one own_<id> key per purchasable decor item and backdrop_<id> per paid backdrop (8.1), and the id in a placement p_n.",
     "name": "The name on the card (2.4). One line.",
     "kind": "Layer of the tank (2.2): 'floor' (stands on the sand, x only), 'water' (anywhere in the water, x and y), 'backdrop' (the water picture, chosen not placed). Trophies are kind 'floor'.",
     "group": "The tab the card is in: an id from 'groups' (4.1).",
@@ -13,8 +13,8 @@
     "art": "Path of the item's transparent PNG (512 px canvas; 13.1), written by task M4-A1 into assets/aquarium/. A backdrop is one tall panel. Until the file exists the item has no card (AC-7: adding an entry with art shows a new card).",
     "anim": "Animation the engine draws on the item (13.1): 'none', 'bubbles' (the Bubble stream's bubbles rise) or 'pulse' (the Glow jelly lamp's soft glow pulses). Reduce Motion shows both still (11.1). Not a section 9 field: added so art and UI need no id check.",
     "default": "true on the one backdrop that is active and owned on a new install (Blue Lagoon, 2.2, 2.6). Exactly one item has it.",
-    "trophy": "true on the six tier trophies (2.5). They are free, owned if and only if the tier's bit is set in [climb] tiers_paid, and do not count toward aquarium_max_placed.",
-    "tier": "Trophies only: the tier (1 to 6) whose clear earns it; trophy_n is bit n - 1 of tiers_paid (2.5).",
+    "trophy": "true on the eight tier trophies (2.5, m5-design.md 7.3). They are free, owned if and only if the tier's bit is set in [climb] tiers_paid, and do not count toward aquarium_max_placed.",
+    "tier": "Trophies only: the tier (1 to 8) whose clear earns it; trophy_n is bit n - 1 of tiers_paid (2.5).",
     "tier_name": "Trophies only: the tier's name, shown on the locked card (4.3).",
     "total_price": "Not stored: the data check computes sum(price * max_owned) over all items, 2800 = decor 2250 + backdrops 550 (2.4, AC-7)."
   },
@@ -56,6 +56,8 @@
     { "id": "trophy_3", "name": "Pearl fountain",     "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 11, "anim": "none", "trophy": true, "tier": 3, "tier_name": "Tide Pools", "art": "res://assets/aquarium/trophies/trophy_3.png" },
     { "id": "trophy_4", "name": "Ship's wheel",       "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 12, "anim": "none", "trophy": true, "tier": 4, "tier_name": "Open Water", "art": "res://assets/aquarium/trophies/trophy_4.png" },
     { "id": "trophy_5", "name": "Kelp crown",         "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 13, "anim": "none", "trophy": true, "tier": 5, "tier_name": "Kelp Reef",  "art": "res://assets/aquarium/trophies/trophy_5.png" },
-    { "id": "trophy_6", "name": "Deep lantern",       "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 15, "anim": "none", "trophy": true, "tier": 6, "tier_name": "The Deep",   "art": "res://assets/aquarium/trophies/trophy_6.png" }
+    { "id": "trophy_6", "name": "Deep lantern",       "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 15, "anim": "none", "trophy": true, "tier": 6, "tier_name": "The Deep",   "art": "res://assets/aquarium/trophies/trophy_6.png" },
+    { "id": "trophy_7", "name": "Storm bell",         "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 16, "anim": "none", "trophy": true, "tier": 7, "tier_name": "Storm Shelf", "art": "res://assets/aquarium/trophies/trophy_7.png" },
+    { "id": "trophy_8", "name": "Abyss pearl gate",   "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 18, "anim": "none", "trophy": true, "tier": 8, "tier_name": "Abyss Gate",  "art": "res://assets/aquarium/trophies/trophy_8.png" }
   ]
 }
