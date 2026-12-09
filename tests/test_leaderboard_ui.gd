@@ -126,7 +126,8 @@ func test_the_button_enters_with_the_best_score_and_the_entry_and_locks_are_unch
 	await _start(stub)
 	var menu: MainMenuScreen = _ui.menu_screen
 	assert_true(is_equal_approx(menu.entry_total_s(), 0.49), "the entry is still 0.49 s")
-	assert_eq(menu.buttons().size(), 5, "buttons(): Play and the row of four")
+	# SOU-210 (m6 3.2): was 5, "Play and the row of four"; Skins joins the row.
+	assert_eq(menu.buttons().size(), 6, "buttons(): Play and the row of five")
 	assert_true(not menu.buttons().has(menu.leaderboard_button()), "the button is not in buttons()")
 	assert_true(not menu.focus_order().has(menu.leaderboard_button()), "and not in the focus order (no focus test asks for it)")
 	_ui.show_menu(1200, false)

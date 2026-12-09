@@ -420,3 +420,42 @@ const RANK_STATE_GAP: int = 24
 ## The debug "Test data" chip in the header.
 const RANK_TEST_CHIP_PAD_X: int = 20
 const RANK_TEST_CHIP_PAD_Y: int = 6
+
+# --- Skins (M6-10, SOU-210; m6-design.md 3.2, 3.3, 6, 7.1) --------------------------
+## Menu row of five (3.2): 5 x 168 + 4 x 28 = 952 px, 140 px tall. The labels share
+## one size, shrunk (never below the minimum) until "Settings" fits.
+const MENU_ROW5_BUTTON: Vector2 = Vector2(168.0, 140.0)
+const MENU_ROW5_GAP: int = 28
+const MENU_ROW_FONT_MIN: int = 26
+## Category chips (3.3): round, icon only, at least 96 px (the touch minimum is 136).
+const SKIN_CHIP: int = 136
+const SKIN_CHIP_ICON: int = 80
+const SKIN_CHIP_GAP: int = 28
+## Card strip (3.3): the aquarium's 232 x 280 card, 24 px apart; the picture box in it.
+const SKIN_CARD: Vector2 = Vector2(232.0, 280.0)
+const SKIN_CARD_GAP: int = 24
+const SKIN_CARD_PICTURE: int = 140
+const SKIN_CARD_NAME_FONT: int = 34
+const SKIN_CARD_NAME_FONT_MIN: int = 24
+const SKIN_CARD_STATE_FONT: int = 40
+const SKIN_CARD_CONDITION_FONT: int = 26
+const SKIN_CARD_BADGE: int = 44
+## Bottom bar (3.3): 136 px tall; Back (secondary) left, the action button right.
+const SKIN_BAR_HEIGHT: int = 136
+const SKIN_ACTION_MIN_WIDTH: int = 300
+const SKIN_ACTION_FONT: int = 52
+const SKIN_ACTION_ICON: int = 56
+## The preview panel (3.3, 7.1): a rounded glass panel, x 64 to 1016.
+const SKIN_PREVIEW_RADIUS: int = 48
+const SKIN_PREVIEW_MIN_HEIGHT: int = 520
+## The pool and effect previews draw the 1080 x 1920 frame of art_src/mockups/game-screen.svg
+## scaled to the panel; the pool occupies this part of the frame (walls and floor).
+const SKIN_FRAME_SIZE: Vector2 = Vector2(1080.0, 1920.0)
+const SKIN_FRAME_WALL_LEFT: float = 70.0
+const SKIN_FRAME_WALL_RIGHT: float = 1010.0
+const SKIN_FRAME_FLOOR: float = 1820.0
+## The "new" mark on an earned card that has not been selected yet (6.1).
+const SKIN_NEW_MARK_FONT: int = 28
+## The panel's tap response and the pop after a purchase (12.1).
+const SKIN_POP_PEAK: float = 1.08
+const SKIN_POP_S: float = 0.25

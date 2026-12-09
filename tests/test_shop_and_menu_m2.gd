@@ -109,28 +109,31 @@ func test_menu_has_no_coin_pill_and_the_row_in_order_at_the_three_sizes() -> boo
 		var shop: Rect2 = menu.shop_button().get_global_rect()
 		var book: Rect2 = menu.book_button().get_global_rect()
 		var aquarium: Rect2 = menu.aquarium_button().get_global_rect()
+		var skins: Rect2 = menu.skins_button().get_global_rect()
 		var settings: Rect2 = menu.settings_button().get_global_rect()
 		assert_true(best.position.y < play.position.y and ribbon.position.y < best.position.y, "%s: title, best score, Play from top to bottom" % tag)
 		# SOU-179 (m4 3.2, AC-1): was a row of three at 296 x 140 with 32 px gaps (this
 		# file, lines 113 to 126 and 129 before the edit); it is now Shop, Book, Aquarium,
 		# Settings at 220 x 140 with 24 px gaps.
-		assert_true(shop.end.x <= book.position.x and book.end.x <= aquarium.position.x and aquarium.end.x <= settings.position.x, "%s: Shop, Book, Aquarium, Settings from left to right" % tag)
-		assert_true(is_equal_approx(shop.position.y, book.position.y) and is_equal_approx(book.position.y, settings.position.y) and is_equal_approx(aquarium.position.y, settings.position.y), "%s: the four buttons share one line" % tag)
+		# SOU-210 (m6 3.2, AC-1): the row is now five buttons, Shop, Book, Aquarium, Skins,
+		# Settings, 168 x 140 with 28 px gaps (was four at 220 x 140 with 24 px gaps).
+		assert_true(shop.end.x <= book.position.x and book.end.x <= aquarium.position.x and aquarium.end.x <= skins.position.x and skins.end.x <= settings.position.x, "%s: Shop, Book, Aquarium, Skins, Settings from left to right" % tag)
+		assert_true(is_equal_approx(shop.position.y, book.position.y) and is_equal_approx(book.position.y, settings.position.y) and is_equal_approx(aquarium.position.y, settings.position.y) and is_equal_approx(skins.position.y, settings.position.y), "%s: the five buttons share one line" % tag)
 		assert_true(shop.position.y >= play.end.y, "%s: the row is below Play" % tag)
-		for rect: Rect2 in [shop, book, aquarium, settings]:
+		for rect: Rect2 in [shop, book, aquarium, skins, settings]:
 			assert_true(rect.size.y >= 136.0 - 0.5, "%s: a row button is at least 136 px tall (%.0f)" % [tag, rect.size.y])
-			assert_true(absf(rect.size.x - 220.0) <= 4.0, "%s: a row button is about 220 px wide (%.0f)" % [tag, rect.size.x])
+			assert_true(absf(rect.size.x - 168.0) <= 4.0, "%s: a row button is about 168 px wide (%.0f)" % [tag, rect.size.x])
 			assert_true(rect.position.y + rect.size.y * 0.5 > screen.y * 0.5, "%s: the row is in the lower half" % tag)
 			assert_true(Rect2(Vector2.ZERO, screen).encloses(rect), "%s: the row is on screen" % tag)
 			assert_true(screen.y - rect.end.y >= 32.0, "%s: the row keeps clear of the bottom edge" % tag)
 		var row_centre: float = shop.get_center().y / screen.y
 		assert_true(absf(row_centre - 0.82) < 0.02, "%s: the row's centre is at about 82%% of the height (%.1f%%)" % [tag, row_centre * 100.0])
 		assert_true(absf(play.get_center().y / screen.y - 0.70) < 0.03, "%s: Play is still at about 70%%" % tag)
-		assert_true(absf((book.position.x - shop.end.x) - 24.0) <= 2.0 and absf((aquarium.position.x - book.end.x) - 24.0) <= 2.0, "%s: the gaps are 24 px" % tag)
+		assert_true(absf((book.position.x - shop.end.x) - 28.0) <= 2.0 and absf((aquarium.position.x - book.end.x) - 28.0) <= 2.0 and absf((skins.position.x - aquarium.end.x) - 28.0) <= 2.0, "%s: the gaps are 28 px" % tag)
 		assert_true(absf((shop.position.x - 64.0)) <= 2.0 and absf((settings.end.x - 1016.0)) <= 2.0, "%s: the row spans the 952 px content width" % tag)
 		assert_true(play.size.y >= 200.0 - 0.5 and play.size.x >= screen.x * 2.0 / 3.0 - 0.5, "%s: Play is unchanged in size" % tag)
 		# The row's label fits its button.
-		for button: Button in [menu.shop_button(), menu.book_button(), menu.aquarium_button(), menu.settings_button()]:
+		for button: Button in menu.row_buttons():
 			var font: Font = button.get_theme_font("font")
 			var wide: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, button.get_theme_font_size("font_size")).x
 			assert_true(wide <= button.size.x - 24.0, "%s: the label %s fits (%.0f of %.0f px)" % [tag, button.text, wide, button.size.x])
@@ -156,7 +159,9 @@ func test_menu_buttons_are_the_four_in_focus_order_and_nothing_else() -> bool:
 	# SOU-179 (m4 3.2): the Aquarium button joins the row (this file, lines 152 to 159
 	# before the edit: names[3] was Settings and the visible count was 5).
 	assert_true(names[3] == "Aquarium" or names[3] == "Tank", "then the Aquarium")
-	assert_eq(names[4], "Settings", "then Settings")
+	# SOU-210 (m6 3.2): Skins joins the row (names[4] was Settings, the visible count was 7).
+	assert_eq(names[4], "Skins", "then Skins")
+	assert_eq(names[5], "Settings", "then Settings")
 	var visible_buttons: int = 0
 	var all: Array[Node] = menu.find_children("*", "BaseButton", true, false)
 	for node: Node in all:
@@ -167,7 +172,7 @@ func test_menu_buttons_are_the_four_in_focus_order_and_nothing_else() -> bool:
 	# available and the switch is on (a debug run has the stub). Before the edit this
 	# line was: assert_eq(visible_buttons, 6, "no other button on the menu than Levels
 	# and the five: no daily chest, no ad, no Continue")
-	assert_eq(visible_buttons, 7, "no other button on the menu than Levels, the five and the leaderboard: no daily chest, no ad, no Continue")
+	assert_eq(visible_buttons, 8, "no other button on the menu than Levels, Play, the row of five and the leaderboard: no daily chest, no ad, no Continue")
 	var buttons: Array[Button] = menu.focus_order()
 	assert_eq(buttons[0].text, "Levels", "Levels first in the focus order")
 	for index: int in range(buttons.size()):

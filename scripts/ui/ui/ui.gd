@@ -28,6 +28,9 @@ signal menu_book_pressed
 ## The menu's Aquarium button (m4-design.md 3.2), re-emitted while the menu accepts
 ## input; `UiRoot` itself opens My Aquarium (`open_aquarium`).
 signal menu_aquarium_pressed
+## The menu's Skins button (m6-design.md 3.2), re-emitted while the menu accepts
+## input; `UiRoot` itself opens the Skins screen (`open_skins`).
+signal menu_skins_pressed
 ## The menu's Levels button (m3-design.md 7.1), re-emitted while the menu accepts input;
 ## `UiRoot` itself opens the level map (`open_levels`).
 signal menu_levels_pressed
@@ -73,6 +76,7 @@ const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 @onready var shop_screen: ShopScreen = %Shop
 @onready var book_screen: OceanBookScreen = %OceanBook
 @onready var aquarium_screen: AquariumScreen = %Aquarium
+@onready var skins_screen: SkinsScreen = %Skins
 @onready var ranking_screen: RankingScreen = %Ranking
 @onready var level_map_screen: LevelMapScreen = %LevelMap
 @onready var level_start_screen: LevelStartCard = %LevelStart
@@ -141,6 +145,7 @@ func _ready() -> void:
 	shop_screen.close()
 	book_screen.close()
 	aquarium_screen.close()
+	skins_screen.close()
 	ranking_screen.close()
 	level_map_screen.close()
 	level_start_screen.close()
@@ -149,7 +154,9 @@ func _ready() -> void:
 	menu_screen.close()
 	menu_screen.levels_pressed.connect(_on_menu_levels_pressed)
 	menu_screen.aquarium_pressed.connect(_on_menu_aquarium_pressed)
+	menu_screen.skins_pressed.connect(_on_menu_skins_pressed)
 	aquarium_screen.back_pressed.connect(close_aquarium)
+	skins_screen.back_pressed.connect(close_skins)
 	level_win_screen.next_level.connect(func() -> void: level_next_pressed.emit())
 	level_win_screen.try_again.connect(func() -> void: level_retry_pressed.emit())
 	level_win_screen.levels.connect(func() -> void: levels_pressed.emit())
@@ -204,6 +211,9 @@ func show_menu(best: int, fade: bool) -> void:
 	menu_screen.set_best_score(best)
 	_refresh_book_dot()
 	_refresh_aquarium_dot()
+	_refresh_skins_dot()
+	# The menu creatures draw the equipped creature set, read when the menu opens (m6 6.2).
+	menu_screen.refresh_skin()
 	_refresh_star_total()
 	# The menu opening is a leaderboard retry (5.2); the button follows the switch.
 	_refresh_leaderboard_button()
@@ -276,7 +286,8 @@ func menu_open() -> bool:
 func menu_accepts_input() -> bool:
 	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open() \
 			and not shop_screen.is_open() and not book_screen.is_open() and not level_map_screen.is_open() \
-			and not aquarium_screen.is_open() and not ranking_screen.is_open() and not leaderboard_window_open()
+			and not aquarium_screen.is_open() and not skins_screen.is_open() and not ranking_screen.is_open() \
+			and not leaderboard_window_open()
 
 
 ## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
@@ -318,6 +329,12 @@ func _on_menu_aquarium_pressed() -> void:
 	if menu_accepts_input():
 		menu_aquarium_pressed.emit()
 		open_aquarium()
+
+
+func _on_menu_skins_pressed() -> void:
+	if menu_accepts_input():
+		menu_skins_pressed.emit()
+		open_skins()
 
 
 func _on_menu_levels_pressed() -> void:
@@ -399,6 +416,9 @@ func handle_back() -> bool:
 	# My Aquarium (m4 4.5): an item selected deselects first, then it leaves.
 	if aquarium_screen.is_open():
 		return aquarium_screen.step_back()
+	# Skins (m6 3.3): one press, one step, back to the menu.
+	if skins_screen.is_open():
+		return skins_screen.step_back()
 	# The Ranking screen (m4 5.8.12): one step back to the menu, in any state.
 	if ranking_screen.is_open():
 		close_ranking()
@@ -466,6 +486,39 @@ func aquarium_open() -> bool:
 ## The gold dot on the Aquarium button while an earned trophy was never seen (2.5).
 func _refresh_aquarium_dot() -> void:
 	menu_screen.set_aquarium_new(Aquarium.new(economy()).has_unseen_trophy())
+
+
+# --- Skins (m6-design.md 3, 6) ---------------------------------------------------
+
+## The Skins screen over the menu (the menu's lock applies: not during the entry). It is
+## reached only from the menu (3.1): not from Pause, Game Over, the map or the Shop. It is
+## a screen like My Aquarium: no game, no clock, no log line.
+func open_skins() -> void:
+	if skins_screen.is_open():
+		return
+	skins_screen.setup(economy(), _settings)
+	skins_screen.open()
+	_refresh_skins_dot()
+
+
+## Leaves Skins (Back, Android Back): the menu's gold dot follows whether an earned skin is
+## still unseen, and its creatures draw the set that is equipped now.
+func close_skins() -> void:
+	if not skins_screen.is_open():
+		return
+	skins_screen.close()
+	_refresh_skins_dot()
+	menu_screen.refresh_skin()
+
+
+func skins_open() -> bool:
+	return skins_screen.is_open()
+
+
+## The gold dot on the Skins button while an earned skin is unlocked and the screen has
+## not been opened since (3.2). A skin becoming affordable never lights it.
+func _refresh_skins_dot() -> void:
+	menu_screen.set_skins_new(Skins.new(economy().store).has_unseen_earned())
 
 
 # --- Leaderboard (m4-design.md 5; SOU-181) ---------------------------------------
@@ -554,7 +607,7 @@ func _input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo or OS.has_feature("android"):
 		return
 	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and (shop_screen.is_open() or book_screen.is_open() \
-			or level_map_screen.is_open() or aquarium_screen.is_open() or ranking_screen.is_open()):
+			or level_map_screen.is_open() or aquarium_screen.is_open() or skins_screen.is_open() or ranking_screen.is_open()):
 		get_viewport().set_input_as_handled()
 		_take_back()
 
@@ -735,6 +788,7 @@ func _close_overlays() -> void:
 	_shop_origin = ShopOrigin.NONE
 	book_screen.close()
 	aquarium_screen.close()
+	skins_screen.close()
 	ranking_screen.close()
 	level_map_screen.close()
 	level_start_screen.close()
@@ -756,6 +810,8 @@ func _on_score_changed(_score: int, best: int) -> void:
 
 func _on_game_started(variant: String, tilt_control: String) -> void:
 	_close_overlays()
+	# The equipped creature set is read at every game and level start (m6 6.2).
+	hud.refresh_skin()
 	var tilt_on: bool = variant == SettingsStore.VARIANT_TILT or variant == SettingsStore.VARIANT_BOTH
 	hud.show_tilt_buttons(tilt_on and tilt_control == SettingsStore.TILT_BUTTONS)
 	pause_screen.show_recalibrate(tilt_on and tilt_control == SettingsStore.TILT_MOTION)
@@ -807,5 +863,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, aquarium_screen, ranking_screen, level_map_screen, level_start_screen, level_win_screen, level_fail_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, aquarium_screen, skins_screen, ranking_screen, level_map_screen, level_start_screen, level_win_screen, level_fail_screen]:
 		screen.set_insets(top, bottom)

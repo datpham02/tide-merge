@@ -176,7 +176,7 @@ var _next_special: PieceVisual = null
 
 func _ready() -> void:
 	_balance = Balance.load_default()
-	_textures = CreatureTextures.new()
+	_textures = SkinTextures.equipped()
 	_pause_button.pressed.connect(GameEvents.request_pause)
 	# The score sits under the Best pill; the refit waits until the layout has
 	# settled (a container moves a child without always resizing it).
@@ -431,6 +431,14 @@ func _on_power_button_tapped() -> void:
 
 
 ## Fans the three slots out above the button. Nothing while the tray is off.
+## Reads the equipped creature set again (a game or level start, m6 6.2 step 8,
+## 7.2): the Next porthole and the goal pill draw it from the next update on.
+func refresh_skin() -> void:
+	_textures = SkinTextures.equipped()
+	if _goal_creature != null and _goal_creature.shown_size > 0:
+		_goal_creature.show_creature(_goal_creature.shown_size, _balance, _textures, GOAL_CREATURE_RADIUS)
+
+
 func open_fan() -> void:
 	if _fan_open or _power_ups == null or not _power_ups.is_enabled():
 		return

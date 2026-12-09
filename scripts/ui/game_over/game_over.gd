@@ -112,6 +112,8 @@ func _ready() -> void:
 ## row and the book row stay hidden until `show_coins` / `show_book_unlocks`.
 func show_result(score: int, best: int, largest_size: int, is_new_best: bool) -> void:
 	_stop_coin_countup()
+	# The largest creature is drawn in the equipped set (m6 7.2).
+	_textures = SkinTextures.equipped()
 	_coin_box.visible = false
 	_book_row.visible = false
 	_best_label.text = "Best %s" % UiFormat.score(best)

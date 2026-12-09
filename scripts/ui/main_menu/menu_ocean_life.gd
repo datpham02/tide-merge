@@ -21,13 +21,7 @@ var _bubbles: Array[Vector4] = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var balance: Balance = Balance.load_default()
-	var textures: CreatureTextures = CreatureTextures.new()
-	for index: int in range(CREATURE_SIZES.size()):
-		var view: PieceVisual = PieceVisual.new()
-		view.setup(CREATURE_SIZES[index], balance, textures, RADIUS_MIN)
-		add_child(view)
-		_views.append(view)
+	_build_views()
 	# x fraction, speed (px/s), radius, phase: fixed numbers, so every launch looks the same.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 122
@@ -35,6 +29,28 @@ func _ready() -> void:
 		_bubbles.append(Vector4(rng.randf(), rng.randf_range(40.0, 110.0), rng.randf_range(8.0, 26.0), rng.randf() * TAU))
 	visibility_changed.connect(_update_processing)
 	_update_processing()
+	_place()
+
+
+## The three creatures in the equipped creature set (m6 7.2): read when the menu
+## opens (`refresh_skin`), never while it shows.
+func _build_views() -> void:
+	var balance: Balance = Balance.load_default()
+	var textures: CreatureTextures = SkinTextures.equipped()
+	for view: PieceVisual in _views:
+		remove_child(view)
+		view.queue_free()
+	_views.clear()
+	for index: int in range(CREATURE_SIZES.size()):
+		var view: PieceVisual = PieceVisual.new()
+		view.setup(CREATURE_SIZES[index], balance, textures, RADIUS_MIN)
+		add_child(view)
+		_views.append(view)
+
+
+## Draws the creatures again in the set that is equipped now.
+func refresh_skin() -> void:
+	_build_views()
 	_place()
 
 

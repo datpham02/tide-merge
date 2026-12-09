@@ -100,6 +100,8 @@ func setup(store: ProgressStore, book: LevelBook, balance: Balance) -> void:
 	_store = store
 	_book = book
 	_balance = balance
+	# The goal creature is drawn in the equipped set (m6 7.2), read at each open.
+	_textures = SkinTextures.equipped(store)
 
 
 ## Shows the card of `level_id`. Does nothing for an unknown or locked level. The rule of
