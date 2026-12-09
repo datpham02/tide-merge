@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 1 Shallows, far layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent. Bright, sunlit sand floor seen far away:
+       dunes  two long sand dunes SAND #F3D690 at 18 % (top y 1110..1180) and 26 % (top y 1220..1284)
+       grass  far sea-grass strokes #1F8FB8 at 25 %, width 14, at both walls (x 80..140, 860..910), to y 1150
+     Quiet: no outline, nothing above y 1110 except the grass at the walls.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <path d="M 0 1150 C 150 1110, 300 1120, 450 1150 C 600 1180, 760 1130, 1000 1120 V 1500 H 0 Z" fill="#F3D690" fill-opacity="0.18"/>
+  <g fill="none" stroke="#1F8FB8" stroke-opacity="0.25" stroke-width="14" stroke-linecap="round">
+    <path d="M 90 1250 C 84 1210, 100 1180, 92 1150"/>
+    <path d="M 112 1248 C 120 1220, 134 1200, 130 1170"/>
+    <path d="M 870 1244 C 864 1210, 878 1186, 872 1156"/>
+    <path d="M 892 1242 C 900 1216, 912 1200, 908 1176"/>
+  </g>
+  <path d="M 0 1250 C 180 1220, 360 1236, 520 1260 C 680 1284, 840 1240, 1000 1236 V 1500 H 0 Z" fill="#F3D690" fill-opacity="0.26"/>
+</svg>

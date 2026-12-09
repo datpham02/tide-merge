@@ -984,3 +984,110 @@ The round power-up button under Next (m2-design §6.4 and §8.2) currently draws
 - **Engine note for the follow-up Task:** load the chosen SVG as a texture drawn centred at 104 × 104 in place of `_draw_sparkle`. Dimming and the grey tint already apply to the whole body. No palette additions; every colour is an existing token.
 
 UNVERIFIED until the Board runs `art_src/icons/powerup_button/tools/render_review.gd`: the look at 132 px and at 48 px on the sky, and the dark-shape test (`art_src/icons/powerup_button/review_sheet.png`).
+
+## 25. Living pool background (SOU-193, PROPOSED until `director` and the Board approve the render)
+
+Board decision 2026-12-09: the pool background has to feel alive. It gets four elements: light (rays and caustics), far swimmers, swaying floor plants in near and far layers, and one scene per climb tier. The endless game keeps the standard scene. This section covers the **art**. A follow-up Task animates the layers and wires them in place of the code-drawn water, rays, fish and floor in `scripts/game/pool_view.gd`. Sources are in `art_src/pool_bg/`, and `art_src/pool_bg/README.md` lists every file. Exports are byte copies in `assets/pool_bg/` with Godot `.import` sidecars, the same as §21 and §23. All art is hand-authored SVG, with no image model and nothing copied or traced (§13). Each file's header gives its geometry, colours and pivot.
+
+### 25.1 Family rule: the background never competes with a piece
+
+| Rule | Value |
+|---|---|
+| **Outline** | **No navy `#2B2D42` anywhere in the background.** Only pieces and UI carry it. Near pieces have a thin edge (4–5) in a darker shade of their own colour. Far and mid layers have no edge |
+| **Far** | flat tints at 15–45 % opacity, no outline, no detail; nothing above y 900 (pool-local) except at the walls |
+| **Mid** | the §22.7 decor tokens mixed 40–45 % toward the water at the floor, static, at most 216 px above the floor at the walls and 90 px in the middle (x 330–680) |
+| **Near** | full tokens, two tones, only in the side bands (x 0–260 and 740–1000), each plant its own sprite |
+| **Busy and bright** | only near the floor and the walls: glows, caustics, near plants. The play area (x 200–800, y 0–1150) holds only the water gradient, the rays, specks and the swimmers |
+| **Readability floor** | no tier's water is darker than the standard pool floor `#1257B3` (2.0 : 1 to the navy outline) in the play area. The Deep, Storm Shelf and Abyss Gate are dark at the **walls** (vignettes) and on the floor, never behind the pile |
+| **Not a piece** | no swimmer, plant or glow has a bubble, a face or a navy outline. Swimmers are flat and tinted toward the water |
+
+### 25.2 Layers and draw order (back to front)
+
+Pool-local coordinates: the water rect is 1000 × 1500 at the 1080 × 1920 base. x 0 is `left_x` 40, y 0 is `wall_top_y` 360, y 1500 is `floor_y` 1860, and the floor corners have r 36. The engine clips the layers to the water body, extends the top row when the surface tilts, and scales everything with `pixels_per_unit`.
+
+| # | Layer | File(s) | Canvas, place | Per scene |
+|---|---|---|---|---|
+| 1 | water | `<scene>/water.svg` | 1000 × 1500, opaque, at (0, 0) | yes |
+| 2 | far | `<scene>/far.svg` | 1000 × 1500, transparent, at (0, 0) | yes |
+| 3 | swimmers | `swimmers/*.svg` | own canvas, pivot = centre; the engine moves them across slowly, ≤ 2 on screen | tint (25.6) |
+| 4 | rays | `light/sun_rays.svg` | 1024 × 1536, tiles in x; slow slide in x and alpha pulse | tint (25.6) |
+| 5 | mid | `<scene>/mid.svg` | 1000 × 1500, transparent, base lines at y 1470 | yes |
+| 6 | sand | `shared/sand.svg` | 1000 × 72, bottom-left on (0, 1500); the body is the bottom 56 px (`SAND_HEIGHT`) | tint (25.6) |
+| 7 | caustics | `light/caustics.svg` | 512 tile, tiles in x and y; on the sand and the water below y 1180, faded in over 140 px; two copies scrolling apart | tint (25.6) |
+| 8 | near | `near/*.svg` | own canvas, **pivot = bottom centre**, base at y 1468; sway about the pivot | placement (25.4) |
+| — | *pieces, effects, HUD* | | | |
+| 9 | frame | `shared/frame.svg` | 1088 × 1564, top-left at (−44, −12); the glass exactly as `pool_view.gd` draws it | never tinted |
+
+`<scene>` is `standard/` or `tiers/<n>_<name>/` (`1_shallows`, `2_sandbar`, `3_tide_pools`, `4_open_water`, `5_kelp_reef`, `6_the_deep`, `7_storm_shelf`, `8_abyss_gate`). Rays, caustics and swimmers are **white sources** (swimmers use one second tone, `#D5DFE8`). The engine sets their colour and alpha with `modulate`.
+
+### 25.3 Scenes
+
+| Scene | Water (top → 40 % → floor) | Far | Mid | Light |
+|---|---|---|---|---|
+| Standard (endless) | `#8BEAF5` → `#2DB4E6` → `#1257B3` (today's in-game stops) | reef ridge with two spires at the walls, haze, far fan and stalks `#0B4E97` 20–30 % (candidate A) | rocks, coral mounds, branch coral, mid seaweed | sun glow 12 %, rays full |
+| 1 Shallows | `#BFF3FA` → `#6FD6F0` → `#2E9BD6` | pale sand dunes `SAND` 18–26 %, far grass | sand mound, starfish, pale rock, shell | brightest: glow 18 %, rays and caustics strongest |
+| 2 Sandbar | `#CDF3EA` → `#82D8D4` → `#3FA6C0` | three flat sandbars `#F6DDA8` 24–36 %, three old pilings | sand ridge with ripples, half-buried driftwood, shells | warm |
+| 3 Tide Pools | `#A9EEF0` → `#4FC6D8` → `#2389B0` | flat-topped rock shelf with two far pools | rocks with rock pools and small anemones | clear |
+| 4 Open Water | `#8FDDF8` → `#2AA6E0` → `#1660B8` | two shelves falling away to a deep gap, marine snow | sparse: one low rock per wall | the whale swims here |
+| 5 Kelp Reef | `#B4EBC9` → `#57C3A6` → `#1F7F86` | far kelp stalks at both walls (middle kept clear), reef ridge | rocks with short kelp | green-gold, rays 0.6 |
+| 6 The Deep | `#3A8FD0` → `#1B6BC0` → `#1257B3`, wall vignette `#0A2E70` 30 % | dark ridges, cyan glow points, marine snow | dark rocks, glowing pods, tube worms | dim: rays 0.3 cyan, glows |
+| 7 Storm Shelf | `#8FBFCC` → `#4D8EAA` → `#2A5F86`, overcast `#2B3F55` 18 % at the top | broken shelf, churn streaks white 8 %, churned silt | tilted slabs, grass leaning right, debris | rays 0.15 grey, caustics faint |
+| 8 Abyss Gate | `#4C80CC` → `#2C62BA` → `#1A55B0`, wall vignette `#0A1E50` 35 % | trench, a far stone gate (echoes trophy 8) with a violet-cyan doorway glow, bioluminescent motes | dark rocks, cyan strands, violet pods | no rays; light from glows |
+
+Measured against the navy outline (WCAG luminance, by hand): the darkest floor stop is 2.0 : 1 (standard, The Deep, Storm Shelf), 1.95 : 1 (Abyss Gate), 2.4–4.4 : 1 elsewhere, and the darkest top is 3.4 : 1 (Abyss Gate). Pieces read by their fills and their white bubble rims, as at the bottom of today's pool.
+
+### 25.4 Near pieces (sway sprites) and placement
+
+| Piece | Canvas | Look |
+|---|---|---|
+| `seaweed_tall` | 120 × 340 | two blades `SEAWEED` / `SOFT_GREEN_DARK`, edge `#1F7A4C`, light vein |
+| `seaweed_short` | 100 × 200 | three blades `SOFT_GREEN`, edge `SOFT_GREEN_DARK` |
+| `kelp_ribbon` | 140 × 460 | wavy stalk, seven almond leaves, two float bulbs, `KELP` family (new, 25.7) |
+| `grass_tuft` | 120 × 110 | five tapered blades |
+| `coral_fan` | 180 × 180 | `CORAL_PINK` fan with lattice; slow lean only |
+| `coral_branch` | 140 × 170 | `CORAL_PURPLE` stroke-built branches (§4 W + 10 under W); tiny lean |
+| `glow_anemone` | 140 × 130 | cyan body and tentacles with `SKY_LIGHT` beads and its own halo; alpha pulse; never tinted |
+| `tube_sponge` | 120 × 160 | three `STARFISH` tubes; static |
+
+The pivot of every piece is the bottom centre of its canvas. The engine sinks the base into the sand and draws pieces at 0.45–0.85 scale, with a sway of ±4–8°, 2.5–4 s per cycle and phases offset. The placement of each scene (x of the pivot, scale, flip) is in `_scenes()` of `art_src/pool_bg/tools/render_review.gd` and in the README. For example, the standard scene uses seaweed_tall 36 / 0.62, coral_fan 100 / 0.5, seaweed_short 152 / 0.7, grass_tuft 250 / 0.6, then grass_tuft 740 / 0.5 flipped, seaweed_short 836 / 0.6 flipped, coral_branch 900 / 0.55 and seaweed_tall 964 / 0.7 flipped. No near piece stands in x 260–740.
+
+### 25.5 Swimmers
+
+`fish_school` (4 fish, 220 × 120), `turtle` (side view, 160 × 110), `jellyfish` (90 × 150), `ray` (manta from above, 240 × 120) and `whale` (420 × 140). All face right, are white with one second tone `#D5DFE8`, flat, and have no eye, mouth, bubble or outline. They are told apart from the pieces by view (side view turtle against the top-view Turtle piece; a slim far whale against the chubby Whale and Blue whale) and by tint (always toward the water, at 14–28 % alpha).
+
+### 25.6 Engine tints per scene (`modulate`; white = none)
+
+| Scene | Near | Sand | Swimmers (colour, alpha) | Rays (colour, alpha) | Caustics (colour, alpha) |
+|---|---|---|---|---|---|
+| Standard | white | white | `#0B3D7E`, 0.16 | white, 1.0 | white, 0.35 |
+| 1 Shallows | white | white | `#1A6FA8`, 0.16 | white, 1.0 | white, 0.45 |
+| 2 Sandbar | white | white | `#2A7F94`, 0.16 | `#FFF6E0`, 0.9 | white, 0.45 |
+| 3 Tide Pools | white | `#E8F0F0` | `#1F5F80`, 0.16 | white, 0.8 | white, 0.4 |
+| 4 Open Water | white | `#E0ECF4` | `#0B4E97`, 0.2 | white, 0.8 | white, 0.3 |
+| 5 Kelp Reef | white | `#E0F0D8` | `#1F5F50`, 0.18 | `#F2FFE0`, 0.6 | `#F2FFE0`, 0.3 |
+| 6 The Deep | `#8FB0D8` (not the anemone) | `#8FA8CC` | `#6FE3EF`, 0.22 | `#9FD8FF`, 0.3 | `#6FE3EF`, 0.12 |
+| 7 Storm Shelf | `#B8C8CC` | `#B0BCC0` | `#1E3F5C`, 0.2 | `#D8E4EA`, 0.15 | white, 0.1 |
+| 8 Abyss Gate | `#7F90C8` (not the anemone) | `#7F8EC0` | `#8FD8FF`, 0.24 | none | `#B48CFF`, 0.1 |
+
+Swimmer sets: the standard scene uses all five. Tier 1 uses fish and turtle, 2 fish and ray, 3 fish and jellyfish, 4 whale, ray and fish, 5 fish and turtle, 6 jellyfish and whale, 7 fish and ray, 8 two jellyfish and the whale. **Reduce Motion:** the layers stay, the sway, drift and scroll stop, and the rays and caustics hold still at the alpha above.
+
+### 25.7 Palette additions
+
+| Use | Hex |
+|---|---|
+| Kelp (new) | `KELP` `#8DB43A`, `KELP_SHADE` `#6E8C2C`, `KELP_DARK` `#5E7A24`, `KELP_LIGHT` `#B5D26A` |
+| Abyss glow (new) | `ABYSS_VIOLET` `#B48CFF`, pod core `#E6D8FF` |
+| Swimmer second tone (new) | `#D5DFE8` |
+| Tier water stops, mid-layer mixes, vignettes (new, used only here) | 25.3 and each file header |
+| Everything else | existing tokens (§7, §20.4, §21.5, §22.7) |
+
+### 25.8 Review evidence
+
+`art_src/pool_bg/tools/render_review.gd` (task-local, deterministic) renders `art_src/pool_bg/review/review_sheet.png`. The sheet holds the 9 scenes at 1080 × 1920 behind eight real pieces (blue whale, dolphin, puffer, clownfish, turtle, shark, shrimp, crab), the standard scene with candidate B, the layer breakdown, the near pieces and swimmers at 1:1, and the caustics tile 2 × 2. The script also writes `scene_<id>_1080.png` for each scene. The permission layer refuses `godot --script` for `game-artist`, so the Board runs it.
+
+**UNVERIFIED until it is rendered:**
+- the look at target size;
+- piece readability over every scene, especially the blue whale on The Deep and Abyss Gate, the shark on Storm Shelf and the turtle on Kelp Reef;
+- the caustics and ray seams.
+
+The Godot import of all 44 exports ran with no error or warning.

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 6 The Deep, far layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent.
+       ridges  two dark ridges DEEP_OCEAN_DARK #0A2E70 at 35 % (tops y 1090..1170, a spire at the left wall to
+               y 960) and 45 % (tops y 1230..1280)
+       glows   four far glow points: radial OCEAN_CYAN #6FE3EF 45 % -> 0, r 18..26, on the ridges (the engine may
+               pulse this layer's alpha 0.8..1)
+       snow    twenty marine-snow specks, white 22 %, r 2..3, spread through the water (the engine may drift the
+               layer down slowly)
+     Quiet: no outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <radialGradient id="t6f_glow">
+      <stop offset="0" stop-color="#6FE3EF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#6FE3EF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="#FFFFFF" fill-opacity="0.22">
+    <circle cx="90" cy="180" r="2"/><circle cx="240" cy="320" r="3"/><circle cx="420" cy="140" r="2"/>
+    <circle cx="610" cy="260" r="2"/><circle cx="820" cy="200" r="3"/><circle cx="930" cy="380" r="2"/>
+    <circle cx="150" cy="520" r="3"/><circle cx="360" cy="600" r="2"/><circle cx="540" cy="480" r="2"/>
+    <circle cx="720" cy="580" r="3"/><circle cx="880" cy="660" r="2"/><circle cx="60" cy="760" r="2"/>
+    <circle cx="280" cy="840" r="2"/><circle cx="470" cy="760" r="3"/><circle cx="660" cy="880" r="2"/>
+    <circle cx="840" cy="960" r="2"/><circle cx="200" cy="1020" r="3"/><circle cx="400" cy="1080" r="2"/>
+    <circle cx="600" cy="1040" r="2"/><circle cx="760" cy="1110" r="3"/>
+  </g>
+  <path d="M 0 1130 C 30 1110, 50 1000, 80 966 C 100 946, 124 958, 132 990 C 140 1030, 150 1080, 200 1094 C 280 1114, 340 1160, 440 1168 C 540 1176, 620 1140, 700 1120 C 790 1098, 880 1090, 1000 1110 V 1500 H 0 Z" fill="#0A2E70" fill-opacity="0.35"/>
+  <circle cx="104" cy="976" r="22" fill="url(#t6f_glow)"/>
+  <circle cx="560" cy="1166" r="18" fill="url(#t6f_glow)"/>
+  <circle cx="860" cy="1094" r="26" fill="url(#t6f_glow)"/>
+  <path d="M 0 1260 C 120 1236, 240 1240, 360 1258 C 480 1276, 600 1282, 720 1264 C 840 1246, 920 1232, 1000 1240 V 1500 H 0 Z" fill="#0A2E70" fill-opacity="0.45"/>
+  <circle cx="300" cy="1252" r="20" fill="url(#t6f_glow)"/>
+</svg>

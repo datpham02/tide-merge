@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, light: sun rays (SOU-193, style sheet 25). Shared; the engine tints and fades
+     it per tier (style sheet 25.6 table) and slides it slowly in x (it tiles in x) while pulsing its alpha.
+     Canvas 1024 x 1536, transparent, TILEABLE IN X (period 1024): ray 3 leaves the right edge and re-enters at the
+     left (its copy at x - 1024). Below y 1400 it is empty, so it never needs to tile in y.
+     Three rays slanting down to the right (light from the top left), each moving 300 px right over 1400 px and
+     widening with depth; each ray is three nested soft layers (wide, mid, core) of white whose opacity fades
+     0.05 (top) -> 0.03 (60 %) -> 0 (y 1400). Peak at a ray core, top: white 15 %.
+       ray 1  top centre x 190, half-widths 110 / 70 / 40 -> bottom 150 / 100 / 60
+       ray 2  top centre x 470, half-widths 80 / 50 / 26 -> bottom 120 / 76 / 40 (the narrow one)
+       ray 3  top centre x 790, half-widths 96 / 60 / 34 -> bottom 136 / 90 / 50 (wraps)
+     Place: top-left on (left_x, top of the water); scale 1 at the 1080 base; the engine clips to the water body.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536">
+  <defs>
+    <linearGradient id="lr_fade" x1="0" y1="0" x2="0" y2="1400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#lr_fade)">
+    <path d="M 80 0 H 300 L 640 1400 H 340 Z"/>
+    <path d="M 120 0 H 260 L 590 1400 H 390 Z"/>
+    <path d="M 150 0 H 230 L 550 1400 H 430 Z"/>
+    <path d="M 390 0 H 550 L 890 1400 H 650 Z"/>
+    <path d="M 420 0 H 520 L 846 1400 H 694 Z"/>
+    <path d="M 444 0 H 496 L 810 1400 H 730 Z"/>
+    <path d="M 694 0 H 886 L 1226 1400 H 954 Z"/>
+    <path d="M 730 0 H 850 L 1180 1400 H 1000 Z"/>
+    <path d="M 756 0 H 824 L 1140 1400 H 1040 Z"/>
+    <path d="M -330 0 H -138 L 202 1400 H -70 Z"/>
+    <path d="M -294 0 H -174 L 156 1400 H -24 Z"/>
+    <path d="M -268 0 H -200 L 116 1400 H 16 Z"/>
+  </g>
+</svg>

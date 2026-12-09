@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 1 Shallows, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470 (the sand covers them). Light, warm, low:
+       sand mound   #E9D7A0, shade #D2C08C (left, to y 1388); a low lump in the middle (to y 1448)
+       rock         #8CB9D6, shade #76A3C2, highlight #B0D4EA 70 % (right, to y 1356)
+       starfish     #E6A27A (STARFISH mixed toward the light water), on the left mound, r 22
+       shell        #E8B0B0, ribs #CC9494 width 3 (right)
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <path d="M 0 1470 C 10 1420, 80 1380, 170 1390 C 240 1398, 280 1440, 290 1470 Z" fill="#E9D7A0"/>
+  <path d="M 170 1470 C 220 1458, 260 1446, 278 1440 C 284 1450, 288 1460, 290 1470 Z" fill="#D2C08C"/>
+  <path d="M 120 1390 L 125.9 1403.9 L 140.9 1405.2 L 129.5 1415.1 L 132.9 1429.8 L 120 1422 L 107.1 1429.8 L 110.5 1415.1 L 99.1 1405.2 L 114.1 1403.9 Z" fill="#E6A27A" stroke="#E6A27A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 380 1470 C 420 1448, 520 1442, 600 1470 Z" fill="#E9D7A0"/>
+  <path d="M 780 1470 C 780 1420, 820 1370, 880 1360 C 940 1352, 990 1380, 1000 1400 V 1470 Z" fill="#8CB9D6"/>
+  <path d="M 900 1470 C 950 1446, 986 1424, 1000 1400 V 1470 Z" fill="#76A3C2"/>
+  <ellipse cx="862" cy="1380" rx="34" ry="12" transform="rotate(-18 862 1380)" fill="#B0D4EA" fill-opacity="0.7"/>
+  <path d="M 700 1462 C 700 1436, 744 1436, 744 1462 Z" fill="#E8B0B0"/>
+  <path d="M 722 1462 V 1442 M 722 1462 L 710 1446 M 722 1462 L 734 1446" fill="none" stroke="#CC9494" stroke-width="3" stroke-linecap="round"/>
+</svg>

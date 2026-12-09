@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, far SWIMMER: manta ray (SOU-193, style sheet 25.5).
+     WHITE source, tinted by the engine (25.6). Seen from above, gliding to the RIGHT: wide wings (top and bottom of
+     the canvas), two small head lobes at the right, a thin tail to the left. No eye, no outline, flat.
+     Canvas 240 x 120, transparent. PIVOT (120, 60) = centre. The engine may flap it by scaling y 0.85..1.
+     Body white; head lobes, tail (width 6) and a centre band (ellipse) #D5DFE8.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+  <path d="M 36 60 C 24 60, 14 58, 4 55" fill="none" stroke="#D5DFE8" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#D5DFE8">
+    <path d="M 192 50 C 202 44, 210 46, 214 52 C 206 52, 200 54, 194 56 Z"/>
+    <path d="M 192 70 C 202 76, 210 74, 214 68 C 206 68, 200 66, 194 64 Z"/>
+  </g>
+  <path d="M 198 60 C 188 40, 150 20, 116 4 C 112 26, 100 42, 70 52 C 54 56, 40 58, 30 60 C 40 62, 54 64, 70 68 C 100 78, 112 94, 116 116 C 150 100, 188 80, 198 60 Z" fill="#FFFFFF"/>
+  <ellipse cx="150" cy="60" rx="34" ry="11" fill="#D5DFE8"/>
+</svg>

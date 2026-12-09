@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 3 Tide Pools, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470.
+       rocks        #7E9FB5, shade #6A8BA2 (left to y 1306, right to y 1336; two boulders in the middle to y 1428)
+       rock pools   one on each big rock: water #2389B0 ellipse with a light rim #B0D8E8 width 3
+       anemones     small dots #E88AA0 r 8 and #F4B860 r 6 on the rock faces (muted; the near layer has the bright ones)
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <path d="M 0 1470 V 1330 C 40 1310, 140 1306, 200 1320 C 240 1330, 260 1380, 262 1470 Z" fill="#7E9FB5"/>
+  <path d="M 170 1470 C 220 1430, 246 1380, 236 1338 C 252 1370, 262 1420, 262 1470 Z" fill="#6A8BA2"/>
+  <ellipse cx="108" cy="1324" rx="68" ry="10" fill="#2389B0" stroke="#B0D8E8" stroke-width="3"/>
+  <g>
+    <circle cx="60" cy="1370" r="8" fill="#E88AA0"/>
+    <circle cx="80" cy="1384" r="6" fill="#E88AA0"/>
+    <circle cx="196" cy="1360" r="6" fill="#F4B860"/>
+  </g>
+  <path d="M 420 1470 C 424 1440, 450 1428, 480 1430 C 510 1432, 526 1450, 528 1470 Z" fill="#6A8BA2"/>
+  <path d="M 540 1470 C 544 1452, 560 1446, 576 1448 C 592 1450, 600 1460, 600 1470 Z" fill="#7E9FB5"/>
+  <path d="M 740 1470 C 744 1400, 770 1350, 830 1340 C 900 1330, 960 1336, 1000 1344 V 1470 Z" fill="#7E9FB5"/>
+  <path d="M 900 1470 C 950 1440, 990 1400, 1000 1370 V 1470 Z" fill="#6A8BA2"/>
+  <ellipse cx="880" cy="1344" rx="62" ry="9" fill="#2389B0" stroke="#B0D8E8" stroke-width="3"/>
+  <g>
+    <circle cx="790" cy="1390" r="8" fill="#E88AA0"/>
+    <circle cx="950" cy="1380" r="6" fill="#F4B860"/>
+  </g>
+</svg>

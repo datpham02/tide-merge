@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 2 Sandbar, far layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent.
+       sandbars  three long, flat sandbars #F6DDA8 at 24 % / 30 % / 36 % (tops y 1120, 1200, 1270)
+       pilings   three old wooden posts #3A7F94 at 25 %, 20 wide with round tops, at the right (x 820..920, tops
+                 y 940..1000), half-sunk in the far bar
+     Quiet: no outline; the middle stays below y 1120.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="#3A7F94" fill-opacity="0.25">
+    <rect x="820" y="940" width="20" height="260" rx="10"/>
+    <rect x="862" y="972" width="20" height="228" rx="10"/>
+    <rect x="904" y="1000" width="20" height="200" rx="10"/>
+  </g>
+  <path d="M 0 1140 C 200 1116, 420 1112, 620 1124 C 780 1134, 900 1126, 1000 1118 V 1500 H 0 Z" fill="#F6DDA8" fill-opacity="0.24"/>
+  <path d="M 0 1212 C 160 1196, 340 1196, 520 1206 C 700 1216, 860 1200, 1000 1196 V 1500 H 0 Z" fill="#F6DDA8" fill-opacity="0.3"/>
+  <path d="M 0 1280 C 220 1266, 420 1270, 600 1280 C 780 1290, 900 1276, 1000 1272 V 1500 H 0 Z" fill="#F6DDA8" fill-opacity="0.36"/>
+</svg>

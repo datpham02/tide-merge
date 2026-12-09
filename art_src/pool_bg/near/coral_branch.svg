@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, NEAR piece: branch coral (SOU-193, style sheet 25.4). Static or a tiny lean.
+     Canvas 140 x 170, transparent. PIVOT (70, 170) = bottom centre = the base.
+     Six branches as stroke-built limbs (style sheet 4): edge CORAL_PURPLE_DARK #8556B3 width 30 under CORAL_PURPLE
+     #A66BE0 width 20, round caps and joins; tip highlights #C8A6F1 r 5. No navy.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="170" viewBox="0 0 140 170">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 70 155 V 110 M 70 130 C 50 120, 36 100, 32 70 M 70 116 C 92 104, 104 84, 106 50 M 70 110 C 66 80, 72 50, 70 24 M 40 92 C 26 84, 16 70, 16 56 M 100 76 C 112 68, 122 56, 124 44" stroke="#8556B3" stroke-width="30"/>
+    <path d="M 70 155 V 110 M 70 130 C 50 120, 36 100, 32 70 M 70 116 C 92 104, 104 84, 106 50 M 70 110 C 66 80, 72 50, 70 24 M 40 92 C 26 84, 16 70, 16 56 M 100 76 C 112 68, 122 56, 124 44" stroke="#A66BE0" stroke-width="20"/>
+  </g>
+  <g fill="#C8A6F1">
+    <circle cx="30" cy="72" r="5"/>
+    <circle cx="104" cy="52" r="5"/>
+    <circle cx="68" cy="26" r="5"/>
+    <circle cx="15" cy="58" r="4"/>
+    <circle cx="122" cy="46" r="4"/>
+  </g>
+</svg>

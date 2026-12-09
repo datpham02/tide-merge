@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, NEAR piece: fan coral (SOU-193, style sheet 25.4). Sways very little (a slow lean).
+     Canvas 180 x 180, transparent. PIVOT (90, 180) = bottom centre = the base of the short stalk.
+     A wide fan on a stalk 12 wide, CORAL_PINK #FF7A8A, edge #D9586A width 5 (no navy); lattice #FFB3BC at 80 %,
+     width 4 (five ribs from the stalk top, two cross arcs); one highlight #FFB3BC 50 % at the upper left.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <path d="M 84 180 V 150 C 40 150, 10 120, 12 80 C 14 40, 50 12, 90 12 C 130 12, 166 40, 168 80 C 170 120, 140 150, 96 150 V 180 Z" fill="#FF7A8A" stroke="#D9586A" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 100 146 C 136 140, 160 116, 163 84 C 166 120, 140 146, 100 146 Z" fill="#D9586A"/>
+  <g fill="none" stroke="#FFB3BC" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round">
+    <path d="M 90 146 L 32 104 M 90 146 L 42 52 M 90 146 V 26 M 90 146 L 138 52 M 90 146 L 148 104"/>
+    <path d="M 38 112 Q 90 72 142 112"/>
+    <path d="M 30 72 Q 90 30 150 72"/>
+  </g>
+  <ellipse cx="54" cy="46" rx="22" ry="10" transform="rotate(-35 54 46)" fill="#FFB3BC" fill-opacity="0.5"/>
+</svg>

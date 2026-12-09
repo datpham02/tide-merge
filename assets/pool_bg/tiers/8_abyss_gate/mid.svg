@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 8 Abyss Gate, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470.
+       rocks      #22468A, shade #1A3870 (left to y 1310, right to y 1300, a low middle rock to y 1446)
+       strands    bioluminescent strands on the rocks: OCEAN_CYAN #6FE3EF at 70 %, width 6, round caps, each with a
+                  SKY_LIGHT #D6F4FF bead r 4 at its tip
+       pods       four glowing pods: radial ABYSS_VIOLET #B48CFF 60 % -> 0 (r 18..24) around a #E6D8FF core r 5..7
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <radialGradient id="t8m_pod">
+      <stop offset="0" stop-color="#B48CFF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#B48CFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M 0 1470 V 1330 C 50 1306, 130 1302, 190 1326 C 236 1346, 254 1410, 254 1470 Z" fill="#22468A"/>
+  <path d="M 170 1470 C 216 1440, 244 1394, 236 1356 C 250 1390, 254 1430, 254 1470 Z" fill="#1A3870"/>
+  <path d="M 450 1470 C 460 1450, 510 1440, 552 1456 C 566 1462, 572 1466, 574 1470 Z" fill="#1A3870"/>
+  <path d="M 750 1470 C 756 1390, 800 1328, 870 1312 C 930 1300, 976 1306, 1000 1316 V 1470 Z" fill="#22468A"/>
+  <path d="M 910 1470 C 960 1440, 990 1392, 1000 1350 V 1470 Z" fill="#1A3870"/>
+  <g fill="none" stroke="#6FE3EF" stroke-opacity="0.7" stroke-width="6" stroke-linecap="round">
+    <path d="M 80 1312 C 74 1290, 86 1272, 80 1250"/>
+    <path d="M 110 1310 C 118 1290, 112 1276, 122 1260"/>
+    <path d="M 860 1316 C 852 1294, 864 1276, 856 1256"/>
+    <path d="M 890 1310 C 898 1292, 894 1278, 904 1266"/>
+  </g>
+  <g fill="#D6F4FF">
+    <circle cx="80" cy="1250" r="4"/><circle cx="122" cy="1260" r="4"/>
+    <circle cx="856" cy="1256" r="4"/><circle cx="904" cy="1266" r="4"/>
+  </g>
+  <g>
+    <circle cx="170" cy="1380" r="24" fill="url(#t8m_pod)"/><circle cx="170" cy="1380" r="7" fill="#E6D8FF"/>
+    <circle cx="40" cy="1420" r="18" fill="url(#t8m_pod)"/><circle cx="40" cy="1420" r="5" fill="#E6D8FF"/>
+    <circle cx="820" cy="1380" r="22" fill="url(#t8m_pod)"/><circle cx="820" cy="1380" r="6" fill="#E6D8FF"/>
+    <circle cx="960" cy="1420" r="18" fill="url(#t8m_pod)"/><circle cx="960" cy="1420" r="5" fill="#E6D8FF"/>
+  </g>
+</svg>
