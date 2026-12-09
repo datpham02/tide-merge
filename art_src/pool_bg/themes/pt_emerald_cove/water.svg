@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool THEME Emerald Cove (pt_emerald_cove), layer 1: water (SOU-204, m6-design 4.4, style sheet 25).
+     Canvas as standard/water.svg: 1000 x 1500 pool-local, opaque.
+       water     #BEF4E8 (top, pale sea-glass, HSV hue 167) -> #63C3BB (40 %, green-teal, hue 175) -> #3C948C (floor,
+                 hue 174); relative luminance 0.815 -> 0.452 -> 0.239; CIE L* 92.3 -> 73.0 -> 56.0
+                 Paler and bluer-green than Kelp Reef (#B4EBC9 hue 143 -> #57C3A6 hue 164 -> #1F7F86, floor L* 48.5)
+       vignette  deep cove teal #0E5E58 at 18 % on both walls -> 0 at x 200 and x 800 (outside the play area): the
+                 cove's sheltered sides
+       light     a warm glow at the upper left (golden light, as the #FFF6E0 rays): #FFF6E0 10 % -> 0, r 760
+     Readability (hand-computed, WCAG / CIE76; the Board's render measures them in preflight.txt):
+       P2  play area: darkest point y 1150, about #4BA69E, luminance 0.31 (>= 0.10); hue 167..175; brightest point
+           the top at x 200 under the glow, luminance about 0.83 (<= 0.85)
+       floor stop luminance 0.239 = 3.7 : 1 to the navy outline (standard floor 2.0 : 1)
+       P3  closest creature pairs: the 40 % stop vs the Candy Shore turtle #7ACCAA, dE about 14.7, and the top vs the
+           Candy Shore dolphin #A1DAE6, dE about 15.3 (>= 12)
+       P4  no red, orange or pink anywhere
+     Quiet: no shape, no outline, no navy. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-204. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="ec_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BEF4E8"/>
+      <stop offset="0.4" stop-color="#63C3BB"/>
+      <stop offset="1" stop-color="#3C948C"/>
+    </linearGradient>
+    <linearGradient id="ec_vig" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E5E58" stop-opacity="0.18"/>
+      <stop offset="0.2" stop-color="#0E5E58" stop-opacity="0"/>
+      <stop offset="0.8" stop-color="#0E5E58" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0E5E58" stop-opacity="0.18"/>
+    </linearGradient>
+    <radialGradient id="ec_sun" cx="160" cy="-80" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6E0" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#FFF6E0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#ec_water)"/>
+  <rect width="1000" height="1500" fill="url(#ec_vig)"/>
+  <rect width="1000" height="1500" fill="url(#ec_sun)"/>
+</svg>
