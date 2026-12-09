@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, far SWIMMER: far whale (SOU-193, style sheet 25.5).
+     WHITE source, tinted by the engine (25.6) at the LOWEST alpha of all swimmers (it is the farthest). A long, slim
+     side-view silhouette with a forked fluke, a small dorsal and a pectoral fin; the Whale and Blue whale pieces are
+     chubby, in bubbles, with faces, so this flat far shape never reads as either. No eye, no mouth, no outline.
+     Canvas 420 x 140, transparent, faces RIGHT. PIVOT (210, 70) = centre. Drawn at 0.6..1.0 scale.
+     Body and dorsal white; pectoral fin and one throat band (width 5) #D5DFE8.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="140" viewBox="0 0 420 140">
+  <path d="M 150 48 C 158 38, 166 34, 174 36 C 168 40, 166 44, 168 50 Z" fill="#FFFFFF"/>
+  <path d="M 404 72 C 404 46, 380 30, 330 28 C 260 24, 190 34, 130 50 C 96 60, 64 66, 38 68 L 10 46 Q 20 70 10 96 L 38 76 C 80 80, 150 96, 230 104 C 300 110, 362 106, 388 96 C 400 90, 404 82, 404 72 Z" fill="#FFFFFF"/>
+  <path d="M 300 98 C 292 110, 276 122, 258 128 C 266 116, 276 104, 286 97 Z" fill="#D5DFE8"/>
+  <path d="M 330 96 C 350 98, 372 94, 388 88" fill="none" stroke="#D5DFE8" stroke-width="5" stroke-linecap="round"/>
+</svg>

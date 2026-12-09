@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 5 Kelp Reef, far layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent.
+       far kelp  six tall wavy stalks #1F6F5E at 18 %, width 18, round caps: three at each wall (x 30..170 and
+                 830..970), tops y 480..1120; six small far leaves (ellipses, same tint). The MIDDLE x 200..800 is
+                 kept clear of kelp: it is the play area
+       ridge     a far reef ridge #1F6F5E at 26 % (tops y 1220..1280)
+     Quiet: no outline; the tallest shapes are only at the walls.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="none" stroke="#1F6F5E" stroke-opacity="0.18" stroke-width="18" stroke-linecap="round">
+    <path d="M 40 1500 C 30 1300, 60 1100, 44 900 C 30 760, 56 620, 48 500"/>
+    <path d="M 96 1500 C 104 1320, 84 1140, 100 960 C 110 820, 92 700, 104 600"/>
+    <path d="M 156 1500 C 148 1360, 166 1240, 156 1120"/>
+    <path d="M 958 1500 C 968 1300, 940 1100, 956 900 C 970 760, 944 620, 952 480"/>
+    <path d="M 902 1500 C 894 1320, 916 1140, 900 960 C 890 820, 908 720, 896 620"/>
+    <path d="M 846 1500 C 854 1360, 836 1240, 846 1120"/>
+  </g>
+  <g fill="#1F6F5E" fill-opacity="0.18">
+    <ellipse cx="62" cy="880" rx="22" ry="8" transform="rotate(-30 62 880)"/>
+    <ellipse cx="28" cy="700" rx="20" ry="7" transform="rotate(30 28 700)"/>
+    <ellipse cx="118" cy="940" rx="20" ry="7" transform="rotate(-30 118 940)"/>
+    <ellipse cx="938" cy="860" rx="22" ry="8" transform="rotate(30 938 860)"/>
+    <ellipse cx="972" cy="700" rx="20" ry="7" transform="rotate(-30 972 700)"/>
+    <ellipse cx="882" cy="940" rx="20" ry="7" transform="rotate(30 882 940)"/>
+  </g>
+  <path d="M 0 1250 C 150 1220, 300 1240, 500 1260 C 700 1280, 850 1230, 1000 1230 V 1500 H 0 Z" fill="#1F6F5E" fill-opacity="0.26"/>
+</svg>

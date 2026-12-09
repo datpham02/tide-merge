@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, STANDARD far layer, L1 candidate B "dunes" (SOU-193; NOT exported).
+     Same canvas and tint rules as standard/far.svg (candidate A). Here the floor is three long, smooth dune lines
+     with a small far rock arch at the right.
+     Why it is rejected (written before the render; the review sheet shows A and B side by side): with no vertical
+     shape the floor reads flat and empty, the "alive" brief is weaker. The arch is the only focal point and it sits
+     where the tallest pieces pile up (right side), so it hides there. Candidate A keeps the two spires at the edges
+     where pieces cover them least.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="#0B4E97">
+    <path fill-opacity="0.16" d="M 0 1130 C 200 1090, 400 1110, 560 1130 C 720 1150, 860 1110, 1000 1100 V 1500 H 0 Z"/>
+    <path fill-opacity="0.2" d="M 720 1140 C 724 1060, 760 1020, 810 1018 C 860 1016, 896 1060, 900 1140 H 870 C 868 1090, 846 1062, 810 1062 C 774 1062, 752 1090, 750 1140 Z"/>
+    <path fill-opacity="0.22" d="M 0 1200 C 160 1170, 330 1190, 500 1210 C 680 1230, 840 1190, 1000 1180 V 1500 H 0 Z"/>
+    <path fill-opacity="0.28" d="M 0 1270 C 200 1250, 380 1262, 560 1276 C 740 1290, 880 1262, 1000 1256 V 1500 H 0 Z"/>
+  </g>
+</svg>

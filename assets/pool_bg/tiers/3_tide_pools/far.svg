@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 3 Tide Pools, far layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent.
+       shelf 1  a flat-topped rock shelf #1F5F80 at 22 %: high at both walls (tops y 1050..1084), low in the middle
+                (y 1170..1190)
+       pools    two shallow far pools on the shelf tops: white 10 % ellipses (ry 6)
+       shelf 2  nearer shelf #1F5F80 at 30 % (tops y 1214..1270)
+     Quiet: no outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <path d="M 0 1080 C 60 1070, 140 1070, 186 1082 C 214 1090, 232 1120, 244 1160 C 300 1170, 380 1172, 440 1180 C 520 1190, 600 1186, 660 1176 C 720 1166, 760 1130, 790 1060 C 840 1050, 940 1050, 1000 1056 V 1500 H 0 Z" fill="#1F5F80" fill-opacity="0.22"/>
+  <g fill="#FFFFFF" fill-opacity="0.1">
+    <ellipse cx="100" cy="1078" rx="50" ry="6"/>
+    <ellipse cx="892" cy="1056" rx="60" ry="6"/>
+  </g>
+  <path d="M 0 1240 C 100 1220, 180 1226, 240 1240 C 300 1254, 400 1270, 500 1270 C 600 1270, 700 1250, 780 1232 C 860 1214, 940 1214, 1000 1224 V 1500 H 0 Z" fill="#1F5F80" fill-opacity="0.3"/>
+</svg>

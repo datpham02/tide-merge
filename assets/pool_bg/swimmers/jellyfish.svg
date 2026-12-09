@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, far SWIMMER: jellyfish (SOU-193, style sheet 25.5).
+     WHITE source, tinted by the engine (25.6; in The Deep and Abyss Gate it is tinted cyan and may pulse). The
+     Jellyfish special piece (style sheet 19.6) is pink, asleep, in no bubble but with a face and four long curled
+     tentacles at piece size; this one is a flat far shape, no face, four straight wavy strands, tinted, small.
+     Canvas 90 x 150, transparent. PIVOT (45, 30) = bell centre (it drifts up and down).
+     Bell white with a scalloped rim; one bell band and four strands #D5DFE8 width 6, round caps.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="150" viewBox="0 0 90 150">
+  <g fill="none" stroke="#D5DFE8" stroke-width="6" stroke-linecap="round">
+    <path d="M 24 52 C 20 80, 30 100, 24 130"/>
+    <path d="M 38 54 C 36 86, 44 110, 40 144"/>
+    <path d="M 52 54 C 54 84, 46 106, 52 138"/>
+    <path d="M 66 52 C 70 78, 62 100, 66 124"/>
+  </g>
+  <path d="M 10 50 C 10 20, 26 6, 45 6 C 64 6, 80 20, 80 50 C 72 46, 64 54, 56 50 C 50 55, 40 55, 34 50 C 26 54, 18 46, 10 50 Z" fill="#FFFFFF"/>
+  <path d="M 18 42 C 32 37, 58 37, 72 42" fill="none" stroke="#D5DFE8" stroke-width="6" stroke-linecap="round"/>
+</svg>

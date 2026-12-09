@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 5 Kelp Reef, mid layer (SOU-193, style sheet 25). Canvas 1000 x 1500
+     pool-local, transparent; base lines at y 1470.
+       rocks      #5E8F86, shade #4E7B73 (left to y 1316, right to y 1324, one low middle rock to y 1440)
+       mid kelp   short static kelp on the rock tops: stalks #6E9A4A width 14 and leaves #6E9A4A (KELP mixed 40 %
+                  toward the water), to y 1190
+     No outline. Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <g fill="none" stroke="#6E9A4A" stroke-width="14" stroke-linecap="round">
+    <path d="M 120 1330 C 112 1280, 130 1240, 118 1190"/>
+    <path d="M 880 1336 C 890 1286, 872 1256, 884 1206"/>
+  </g>
+  <g fill="#6E9A4A">
+    <ellipse cx="102" cy="1250" rx="18" ry="7" transform="rotate(30 102 1250)"/>
+    <ellipse cx="136" cy="1214" rx="18" ry="7" transform="rotate(-30 136 1214)"/>
+    <ellipse cx="898" cy="1262" rx="18" ry="7" transform="rotate(-30 898 1262)"/>
+    <ellipse cx="866" cy="1226" rx="18" ry="7" transform="rotate(30 866 1226)"/>
+  </g>
+  <path d="M 0 1470 V 1350 C 50 1320, 130 1316, 180 1340 C 220 1360, 236 1420, 236 1470 Z" fill="#5E8F86"/>
+  <path d="M 150 1470 C 200 1440, 226 1400, 222 1370 C 232 1400, 236 1440, 236 1470 Z" fill="#4E7B73"/>
+  <path d="M 770 1470 C 772 1400, 810 1340, 880 1326 C 930 1318, 980 1330, 1000 1342 V 1470 Z" fill="#5E8F86"/>
+  <path d="M 920 1470 C 960 1440, 990 1400, 1000 1370 V 1470 Z" fill="#4E7B73"/>
+  <path d="M 440 1470 C 450 1446, 520 1434, 560 1470 Z" fill="#4E7B73"/>
+</svg>

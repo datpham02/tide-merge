@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - pool background, TIER 4 Open Water, water (SOU-193, style sheet 25). Canvas as standard/water.svg.
+       water  #8FDDF8 -> #2AA6E0 (40 %) -> #1660B8: open blue (the OCEAN_BLUE tint, style sheet 21.5); the floor
+              stop is the standard one (#1257B3) lifted a little, so it is never darker than the endless pool
+       light  sun glow at the upper left, white 10 % -> 0, r 760
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-193. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <defs>
+    <linearGradient id="t4w_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FDDF8"/>
+      <stop offset="0.4" stop-color="#2AA6E0"/>
+      <stop offset="1" stop-color="#1660B8"/>
+    </linearGradient>
+    <radialGradient id="t4w_sun" cx="160" cy="-80" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#t4w_water)"/>
+  <rect width="1000" height="1500" fill="url(#t4w_sun)"/>
+</svg>
