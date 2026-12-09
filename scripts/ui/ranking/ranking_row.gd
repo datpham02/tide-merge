@@ -73,7 +73,9 @@ func _init() -> void:
 	_star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_star.visible = false
 	_value_box.add_child(_star)
-	resized.connect(_layout_rank_cell)
+	# The cell, not the row: the row's `resized` fires before the HBox sizes the
+	# cell, so its height is still 0 there and the medal would sit half a disc high.
+	_rank_cell.resized.connect(_layout_rank_cell)
 
 
 func _label(label_name: String, align: HorizontalAlignment) -> Label:

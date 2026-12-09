@@ -343,6 +343,34 @@ func test_the_rows_medals_names_values_and_scroll() -> bool:
 	return true
 
 
+## Board pass 2026-12-09: the medals sat about half a row above their rows and the
+## rank-1 medal was cut off by the top of the list.
+func test_each_medal_is_centred_on_its_row_and_inside_the_list_at_scroll_0() -> bool:
+	var stub: LeaderboardServiceStub = _stub()
+	await _start(stub, true)
+	for size: Vector2i in PHONE_SIZES:
+		await _resize(size)
+		var tag: String = "%dx%d" % [size.x, size.y]
+		await _open_menu(1000)
+		var screen: RankingScreen = await _open_ranking()
+		await _frames(3)
+		var list: ScrollContainer = screen.list()
+		list.scroll_vertical = 0
+		await _frames(2)
+		var rows: Array[RankingRow] = screen.list_rows()
+		for index: int in range(3):
+			var medal: Rect2 = _rect(rows[index].medal())
+			var row: Rect2 = _rect(rows[index])
+			assert_true(medal.size.y > 0.0, "%s: medal %d has a size" % [tag, index + 1])
+			assert_true(absf(medal.get_center().y - row.get_center().y) < 0.5, "%s: medal %d centre y %.1f equals its row centre y %.1f" % [tag, index + 1, medal.get_center().y, row.get_center().y])
+			assert_true(row.grow(0.5).encloses(medal), "%s: medal %d inside its row" % [tag, index + 1])
+			assert_true(_rect(list).grow(0.5).encloses(medal), "%s: medal %d fully inside the list at scroll 0" % [tag, index + 1])
+		screen.back_button().pressed.emit()
+		await _frames(2)
+	await _stop()
+	return true
+
+
 func test_the_own_row_is_pinned_and_follows_the_answer() -> bool:
 	var stub: LeaderboardServiceStub = _stub()
 	await _start(stub, true)
