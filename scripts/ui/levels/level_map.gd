@@ -23,7 +23,20 @@ extends UiScreen
 signal level_chosen(level_id: String)
 signal back_pressed
 signal daily_play_pressed(level_id: String)
+## A tap on an Event Map node (m5 6.3); the owner opens the start card.
+signal map_chosen(map_id: String)
+## The tab changed (user tap or `show_tab`).
+signal tab_changed(tab: Tab)
 
+## The two tabs of the Levels screen (m5 6.3). The screen opens on Climb.
+enum Tab { CLIMB, EVENTS }
+
+const EVENTS_PANEL_SCENE: PackedScene = preload("res://scenes/ui/levels/events_panel.tscn")
+const LOCK_ICON: Texture2D = preload("res://assets/ui/icons/m2/lock.svg")
+const TAB_WIDTH: int = 468
+const TAB_HEIGHT: int = 136
+const TAB_GAP: int = 16
+const NEW_DOT: int = 28
 const SECONDARY_BUTTON: PackedScene = preload("res://scenes/ui/components/secondary_button.tscn")
 const PANEL_SCENE: PackedScene = preload("res://scenes/ui/levels/tier_panel.tscn")
 const STAR_ICON: Texture2D = preload("res://assets/ui/art/star.svg")
@@ -43,6 +56,14 @@ var _panels: Array[TierPanel] = []
 var _today: TodayCard = null
 var _nodes: Dictionary = {}
 var _settle_frames: int = 0
+var _tab: Tab = Tab.CLIMB
+var _events: EventsPanel = null
+var _tab_strip: HBoxContainer = null
+var _climb_tab: Button = null
+var _events_tab: Button = null
+var _events_dot: Panel = null
+var _lock_line: Label = null
+var _star_icon: TextureRect = null
 
 
 func _ready() -> void:
@@ -64,7 +85,17 @@ func setup(store: ProgressStore, book: LevelBook) -> void:
 
 ## Opens the map as it is now, scrolled to the first uncleared level.
 func open() -> void:
+	open_on(Tab.CLIMB)
+
+
+## Opens on `tab` (m5 6.3: Climb by default, Events when coming back from a map).
+## Events falls back to Climb while it is locked.
+func open_on(tab: Tab) -> void:
+	_tab = Tab.CLIMB
 	refresh()
+	show_tab(tab)
+	if tab == Tab.EVENTS and _tab != Tab.EVENTS:
+		_tab = Tab.CLIMB
 	super.open()
 	_queue_scroll()
 
@@ -99,6 +130,7 @@ func _build() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.add_child(row)
 	var star: TextureRect = TextureRect.new()
+	_star_icon = star
 	star.texture = STAR_ICON
 	star.custom_minimum_size = Vector2.ONE * float(UiTokens.ICON_S)
 	star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -125,12 +157,138 @@ func _build() -> void:
 	_content.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_content.add_theme_constant_override("separation", UiTokens.LEVEL_PANEL_GAP)
 	_scroll.add_child(_content)
+	_events = EVENTS_PANEL_SCENE.instantiate() as EventsPanel
+	_events.name = "EventsPanel"
+	_events.visible = false
+	_events.map_chosen.connect(func(map_id: String) -> void: map_chosen.emit(map_id))
+	layout.add_child(_events)
+	_build_tab_strip(layout)
 	_back = SECONDARY_BUTTON.instantiate() as Button
 	_back.name = "BackButton"
 	_back.text = "Back"
 	_back.custom_minimum_size = Vector2(0.0, float(UiTokens.LEVEL_BACK_HEIGHT))
 	_back.pressed.connect(func() -> void: back_pressed.emit())
 	layout.add_child(_back)
+
+
+## "Clear 3-5 to open" under the tab strip's reason, then the Climb | Events strip
+## (two 468 x 136 buttons, directly above Back so it is in thumb reach, m5 6.3).
+func _build_tab_strip(layout: VBoxContainer) -> void:
+	_lock_line = Label.new()
+	_lock_line.name = "EventsLockLine"
+	_lock_line.theme_type_variation = &"CaptionLabel"
+	_lock_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lock_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lock_line.visible = false
+	layout.add_child(_lock_line)
+	_tab_strip = HBoxContainer.new()
+	_tab_strip.name = "TabStrip"
+	_tab_strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tab_strip.add_theme_constant_override("separation", TAB_GAP)
+	layout.add_child(_tab_strip)
+	_climb_tab = _tab_button("ClimbTab", "Climb")
+	_climb_tab.pressed.connect(func() -> void: show_tab(Tab.CLIMB))
+	_events_tab = _tab_button("EventsTab", "Events")
+	_events_tab.pressed.connect(_on_events_tab_pressed)
+	_events_dot = Panel.new()
+	_events_dot.name = "NewDot"
+	_events_dot.custom_minimum_size = Vector2.ONE * float(NEW_DOT)
+	_events_dot.size = Vector2.ONE * float(NEW_DOT)
+	_events_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_events_dot.position = Vector2(TAB_WIDTH - NEW_DOT - 20, 14)
+	_events_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dot_style: StyleBoxFlat = StyleBoxFlat.new()
+	dot_style.bg_color = UiTokens.GOLD
+	dot_style.set_border_width_all(UiTokens.BORDER_THIN)
+	dot_style.border_color = UiTokens.NAVY
+	dot_style.set_corner_radius_all(UiTokens.RADIUS_PILL)
+	_events_dot.add_theme_stylebox_override("panel", dot_style)
+	_events_dot.visible = false
+	_events_tab.add_child(_events_dot)
+	_style_tabs()
+
+
+func _tab_button(button_name: String, words: String) -> Button:
+	var button: Button = Button.new()
+	button.name = button_name
+	button.text = words
+	button.focus_mode = Control.FOCUS_ALL
+	button.custom_minimum_size = Vector2(float(TAB_WIDTH), float(TAB_HEIGHT))
+	button.add_theme_font_size_override("font_size", UiTokens.LEVEL_NAME_FONT)
+	_tab_strip.add_child(button)
+	# `UiRoot` wires the press scale of every button already in its tree.
+	return button
+
+
+## The active tab is a filled gold plate, the other a glass button (m5 6.3).
+func _style_tabs() -> void:
+	_climb_tab.theme_type_variation = &"PrimaryButton" if _tab == Tab.CLIMB else &"SecondaryButton"
+	_events_tab.theme_type_variation = &"PrimaryButton" if _tab == Tab.EVENTS else &"SecondaryButton"
+	_climb_tab.add_theme_font_size_override("font_size", UiTokens.LEVEL_NAME_FONT)
+	_events_tab.add_theme_font_size_override("font_size", UiTokens.LEVEL_NAME_FONT)
+	var locked: bool = _store != null and not _store.events_unlocked()
+	_events_tab.icon = LOCK_ICON if locked else null
+	_events_tab.accessibility_name = "Events, locked" if locked else "Events"
+	_events_dot.visible = _store != null and _store.has_new_events()
+
+
+## Switches tab. Events while locked shakes the tab and shows the reason instead.
+## Returns false when the switch did not happen.
+func show_tab(tab: Tab) -> bool:
+	if tab == Tab.EVENTS and (_store == null or not _store.events_unlocked()):
+		_show_locked_reason()
+		return false
+	var changed: bool = tab != _tab
+	_tab = tab
+	_lock_line.visible = false
+	var on_events: bool = tab == Tab.EVENTS
+	_scroll.visible = not on_events
+	_events.visible = on_events
+	if _today != null:
+		_today.visible = not on_events
+	_title.text = "Events" if on_events else "Levels"
+	_star_icon.visible = not on_events
+	if on_events and _store != null:
+		if _store.mark_events_seen():
+			_store.save()
+		_events.queue_scroll()
+	_refresh_count()
+	_style_tabs()
+	if on_events:
+		_queue_scroll()
+	if changed:
+		tab_changed.emit(tab)
+	return true
+
+
+func current_tab() -> Tab:
+	return _tab
+
+
+func _on_events_tab_pressed() -> void:
+	show_tab(Tab.EVENTS)
+
+
+## A locked tab shakes for `LEVEL_SHAKE_S` and the line "Clear 3-5 to open" shows.
+func _show_locked_reason() -> void:
+	var level_name: String = Balance.load_default().get_string("event_unlock_level")
+	_lock_line.text = "Clear %s to open" % level_name
+	_lock_line.visible = true
+	var tween: Tween = create_tween()
+	var step: float = UiTokens.LEVEL_SHAKE_S / 4.0
+	tween.tween_property(_events_tab, "position:x", UiTokens.LEVEL_SHAKE_PX, step)
+	tween.tween_property(_events_tab, "position:x", -UiTokens.LEVEL_SHAKE_PX, step * 2.0)
+	tween.tween_property(_events_tab, "position:x", 0.0, step)
+
+
+## The header count: "n / 120" stars on Climb, "n / 12" maps cleared on Events.
+func _refresh_count() -> void:
+	if _store == null or _book == null:
+		return
+	if _tab == Tab.EVENTS:
+		_star_label.text = "%d / %d" % [_store.events_cleared_count(), _book.map_ids().size()]
+	else:
+		_star_label.text = "%d / %d" % [_store.total_stars(), _star_max()]
 
 
 # --- Data ----------------------------------------------------------------------------------
@@ -145,7 +303,12 @@ func refresh() -> void:
 	_panels.clear()
 	_nodes.clear()
 	_refresh_today()
-	_star_label.text = "%d / %d" % [_store.total_stars(), _star_max()]
+	_events.setup(_store, _book)
+	_events.refresh()
+	_refresh_count()
+	_style_tabs()
+	if _today != null:
+		_today.visible = _tab == Tab.CLIMB
 	var unlocked_index: int = clampi(_store.unlocked, 1, maxi(_book.level_count(), 1))
 	var next_id: String = current_level_id()
 	# The top tier first (tier 8 with the M5 data): the climb goes up.
@@ -217,6 +380,31 @@ func current_level_id() -> String:
 	if _store == null or _book == null:
 		return ""
 	return _book.id_at(clampi(_store.unlocked, 1, maxi(_book.level_count(), 1)))
+
+
+## The Events panel (tests).
+func events_panel() -> EventsPanel:
+	return _events
+
+
+func climb_tab_button() -> Button:
+	return _climb_tab
+
+
+func events_tab_button() -> Button:
+	return _events_tab
+
+
+func tab_strip() -> Control:
+	return _tab_strip
+
+
+func events_dot_visible() -> bool:
+	return _events_dot.visible
+
+
+func lock_line_text() -> String:
+	return _lock_line.text if _lock_line.visible else ""
 
 
 func _on_node_pressed(node: LevelNode) -> void:

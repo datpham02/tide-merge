@@ -33,6 +33,10 @@ signal menu_aquarium_pressed
 signal menu_levels_pressed
 ## A node of the map was chosen (an open or cleared level): the start card opens.
 signal level_chosen(level_id: String)
+## A node of the Events tab was chosen (an Event Map id "E-01", m5 6.3). The flow owner
+## starts it in level mode with that id (`level_start_pressed` carries the same id from
+## the start card once the card shows maps); no climb star is involved.
+signal event_map_chosen(map_id: String)
 ## Start on the start card. The flow owner (`main.gd`, M3-10) starts the level
 ## (`start_level`): the map and the card close when the level's game starts.
 signal level_start_pressed(level_id: String)
@@ -83,6 +87,7 @@ var _economy: Economy
 ## The levels of the map and the start card, loaded on first use.
 var _level_book: LevelBook
 var _shop_origin: ShopOrigin = ShopOrigin.NONE
+var _levels_return_tab: LevelMapScreen.Tab = LevelMapScreen.Tab.CLIMB
 ## Process frame of the last Back this node handled (one press, one step).
 var _last_back_frame: int = -1
 ## Settings was opened from the menu (Back returns there), not from Pause.
@@ -153,6 +158,7 @@ func _ready() -> void:
 	level_fail_screen.shop.connect(func() -> void: level_shop_pressed.emit())
 	level_map_screen.back_pressed.connect(close_levels)
 	level_map_screen.level_chosen.connect(_on_level_chosen)
+	level_map_screen.map_chosen.connect(_on_map_chosen)
 	level_start_screen.back_pressed.connect(close_level_card)
 	level_start_screen.start_pressed.connect(func(level_id: String) -> void: level_start_pressed.emit(level_id))
 	pause_screen.levels_pressed.connect(func() -> void: levels_pressed.emit())
@@ -561,7 +567,16 @@ func open_levels() -> void:
 	if level_map_screen.is_open():
 		return
 	level_map_screen.setup(economy().store, level_book())
-	level_map_screen.open()
+	# The map opens on Climb, except right after a map was played (m5 6.3).
+	var tab: LevelMapScreen.Tab = _levels_return_tab
+	_levels_return_tab = LevelMapScreen.Tab.CLIMB
+	level_map_screen.open_on(tab)
+
+
+## The tab the next `open_levels` opens on, once: the owner sets Events when it starts an
+## Event Map so that Levels (overlays, Pause) and Android Back return there.
+func set_levels_return_tab(tab: LevelMapScreen.Tab) -> void:
+	_levels_return_tab = tab
 
 
 ## Back from the map (its Back button, Android Back): leaves the map for the screen
@@ -593,6 +608,13 @@ func level_card_open() -> bool:
 	return level_start_screen.is_open()
 
 
+func _on_map_chosen(map_id: String) -> void:
+	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
+	if audio != null:
+		audio.play_ui_tap()
+	event_map_chosen.emit(map_id)
+
+
 func _on_level_chosen(level_id: String) -> void:
 	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
 	if audio != null:
@@ -606,6 +628,9 @@ func _on_level_chosen(level_id: String) -> void:
 func _refresh_star_total() -> void:
 	var book: LevelBook = level_book()
 	menu_screen.set_star_total(economy().store.total_stars(), 3 * book.level_count())
+	# The Events "new" dot is a second reason for the Levels button's daily dot (m5 6.3).
+	var store: ProgressStore = economy().store
+	menu_screen.set_daily_dot(store.has_new_events() or Daily.dot_visible(book, store, Daily.today()))
 
 
 ## Level mode for Pause (7.8: Levels instead of Home) and the HUD (7.4: the goal pill and

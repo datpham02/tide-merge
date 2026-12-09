@@ -58,6 +58,10 @@ const SECTION_LEVELS: String = "levels"
 const SECTION_CLIMB: String = "climb"
 const SECTION_RULES_SEEN: String = "rules_seen"
 const SECTION_DAILY: String = "daily"
+const SECTION_EVENTS: String = "events"
+const KEY_SEEN: String = "seen"
+## The id prefix of an Event Map ("E-01", m5 6.4).
+const EVENT_PREFIX: String = "E-"
 const KEY_STARS_PREFIX: String = "c_"
 const KEY_ATTEMPTS_PREFIX: String = "t_"
 const KEY_FAILS_PREFIX: String = "f_"
@@ -155,6 +159,12 @@ var tiers_paid: int = 0
 var rules_seen: Dictionary = {}
 ## ISO local date of the last cleared daily challenge, "" when none.
 var daily_last_cleared: String = ""
+## Event Maps (m5 6.4, 7.1): cleared flag, attempts and fails in a row by id ("E-01").
+var event_cleared: Dictionary = {}
+var event_attempts: Dictionary = {}
+var event_fails: Dictionary = {}
+## The Events tab has been opened since it unlocked (the "new" dot, m5 6.3).
+var events_seen: bool = false
 ## Id of the active backdrop; always an owned one (the default when unsure).
 var aquarium_backdrop: String = ""
 ## Bit mask of the trophies auto-placed once (bit n - 1 = trophy_n, 2.5).
@@ -178,6 +188,9 @@ var _max_held: int = 0
 var _sizes: int = 0
 var _tiers: int = 0
 var _per_tier: int = 0
+var _event_count: int = 0
+var _event_unlock_index: int = 0
+var _event_coins: PackedInt32Array = PackedInt32Array()
 var _max_placed: int = 0
 ## Daily cap per ad placement id, and the global one (m4 section 9).
 var _ad_caps: Dictionary = {}
@@ -217,6 +230,12 @@ func _init(balance: Balance = null, file_path: String = SAVE_PATH, catalogue_pat
 	_tiers = maxi(balance.get_int("level_tiers"), 0)
 	_per_tier = maxi(balance.get_int("levels_per_tier"), 0)
 	_max_placed = maxi(balance.get_int("aquarium_max_placed"), 0)
+	if balance.has("event_per_band") and balance.has("event_hazard_cap"):
+		_event_count = maxi(balance.get_int("event_per_band"), 0) * balance.get_int_array("event_hazard_cap").size()
+	if balance.has("event_clear_coins"):
+		_event_coins = balance.get_int_array("event_clear_coins")
+	if balance.has("event_unlock_level"):
+		_event_unlock_index = _climb_index(balance.get_string("event_unlock_level"))
 	_ads_per_day_max = maxi(balance.get_int("ads_per_day_max"), 0)
 	_ad_caps = {
 		AD_REVIVE: maxi(balance.get_int("revive_per_day"), 0),
@@ -358,6 +377,105 @@ func clear_level_progress() -> void:
 ## (no stars, no coins). The caller saves.
 func unlock_all_levels() -> void:
 	unlocked = maxi(level_count(), 1)
+
+
+# --- [events] (m5 6.2, 6.5, 7.1, 7.2) ----------------------------------------
+
+## The Event Map ids in number order ("E-01" first).
+func event_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for number: int in range(1, _event_count + 1):
+		ids.append("%s%02d" % [EVENT_PREFIX, number])
+	return ids
+
+
+func has_event(event_id: String) -> bool:
+	return event_cleared.has(event_id)
+
+
+func event_count() -> int:
+	return _event_count
+
+
+## The Events tab is open once the unlock level is cleared: `unlocked` is above
+## its index (m5 6.2). Nothing is saved for it; "Unlock all levels" opens it too.
+func events_unlocked() -> bool:
+	return _event_unlock_index > 0 and unlocked > _event_unlock_index
+
+
+func is_event_cleared(event_id: String) -> bool:
+	return bool(event_cleared.get(event_id, false))
+
+
+## Maps cleared (the n of "n / 12").
+func events_cleared_count() -> int:
+	var total: int = 0
+	for value: Variant in event_cleared.values():
+		if bool(value):
+			total += 1
+	return total
+
+
+func event_attempts_of(event_id: String) -> int:
+	return int(event_attempts.get(event_id, 0))
+
+
+func event_fails_in_a_row(event_id: String) -> int:
+	return int(event_fails.get(event_id, 0))
+
+
+## The first-clear coins of a map (`event_clear_coins[number - 1]`), 0 for an unknown id.
+func event_clear_coins(event_id: String) -> int:
+	var index: int = event_ids().find(event_id)
+	return _event_coins[index] if index >= 0 and index < _event_coins.size() else 0
+
+
+## The "new" dot of the Events tab and the menu Levels button: the tab is open
+## and has not been opened yet (m5 6.3).
+func has_new_events() -> bool:
+	return events_unlocked() and not events_seen
+
+
+## Opening the Events tab the first time; true when that changed it. The caller saves.
+func mark_events_seen() -> bool:
+	if not events_unlocked() or events_seen:
+		return false
+	events_seen = true
+	return true
+
+
+## A map attempt starts: `t_E_nn` + 1. The caller saves.
+func record_event_start(event_id: String) -> void:
+	if has_event(event_id):
+		event_attempts[event_id] = mini(event_attempts_of(event_id) + 1, COUNT_MAX)
+
+
+## A map attempt failed: `f_E_nn` + 1. The caller saves.
+func record_event_fail(event_id: String) -> void:
+	if has_event(event_id):
+		event_fails[event_id] = mini(event_fails_in_a_row(event_id) + 1, COUNT_MAX)
+
+
+## A map is cleared (m5 7.2): the flag, `f_E_nn` = 0 and the first-clear coins in
+## one write. A flag that is already set pays 0. Adds no star, trophy or `unlocked`.
+## Returns the coins paid.
+func record_event_clear(event_id: String) -> int:
+	if not has_event(event_id):
+		return 0
+	var paid: int = 0
+	if not is_event_cleared(event_id):
+		paid = event_clear_coins(event_id)
+		coins = clampi(coins + paid, 0, _coins_max)
+		lifetime_coins += paid
+	event_cleared[event_id] = true
+	event_fails[event_id] = 0
+	save()
+	return paid
+
+
+## The level index (1-based) of a climb id such as "3-5", 0 when it is not one.
+func _climb_index(level_id: String) -> int:
+	return level_ids().find(level_id) + 1
 
 
 # --- [aquarium] (m4 sections 2.2 to 2.6, 8.1) --------------------------------
@@ -645,6 +763,12 @@ func save() -> Error:
 	for rule: String in RULES:
 		config.set_value(SECTION_RULES_SEEN, rule, is_rule_seen(rule))
 	config.set_value(SECTION_DAILY, KEY_LAST_CLEARED, daily_last_cleared)
+	config.set_value(SECTION_EVENTS, KEY_SEEN, events_seen)
+	for event_id: String in event_ids():
+		var event_key: String = level_key(event_id)
+		config.set_value(SECTION_EVENTS, KEY_STARS_PREFIX + event_key, is_event_cleared(event_id))
+		config.set_value(SECTION_EVENTS, KEY_ATTEMPTS_PREFIX + event_key, clampi(event_attempts_of(event_id), 0, COUNT_MAX))
+		config.set_value(SECTION_EVENTS, KEY_FAILS_PREFIX + event_key, clampi(event_fails_in_a_row(event_id), 0, COUNT_MAX))
 	_write_m4_sections(config)
 	var tmp_path: String = path + TMP_SUFFIX
 	var err: Error = config.save(tmp_path)
@@ -767,6 +891,14 @@ func _reset_level_values() -> void:
 	for rule: String in RULES:
 		rules_seen[rule] = false
 	daily_last_cleared = ""
+	event_cleared = {}
+	event_attempts = {}
+	event_fails = {}
+	events_seen = false
+	for event_id: String in event_ids():
+		event_cleared[event_id] = false
+		event_attempts[event_id] = 0
+		event_fails[event_id] = 0
 
 
 ## The id as it appears in a key: "3-2" becomes "3_2" (9.1).
@@ -829,6 +961,12 @@ func _read(file_path: String) -> bool:
 		rules_seen[rule] = _to_bool(config.get_value(SECTION_RULES_SEEN, rule, false), false)
 	var date: Variant = config.get_value(SECTION_DAILY, KEY_LAST_CLEARED, "")
 	daily_last_cleared = date if date is String else ""
+	events_seen = _to_bool(config.get_value(SECTION_EVENTS, KEY_SEEN, false), false)
+	for event_id: String in event_ids():
+		var event_key: String = level_key(event_id)
+		event_cleared[event_id] = _to_bool(config.get_value(SECTION_EVENTS, KEY_STARS_PREFIX + event_key, false), false)
+		event_attempts[event_id] = clampi(_to_int(config.get_value(SECTION_EVENTS, KEY_ATTEMPTS_PREFIX + event_key, 0), 0), 0, COUNT_MAX)
+		event_fails[event_id] = clampi(_to_int(config.get_value(SECTION_EVENTS, KEY_FAILS_PREFIX + event_key, 0), 0), 0, COUNT_MAX)
 	# Version 3 sections (m4 8.1). A version 1 or 2 file has none of them, so
 	# the aquarium is empty with the default backdrop, no ad counted, not
 	# opted in. Read after `[climb]`: trophy ownership comes from `tiers_paid`.
