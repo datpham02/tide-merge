@@ -1,4 +1,4 @@
-# App icon v2: round 3, one icon (SOU-196)
+# App icon v2: round 4, the Board's own icon art (SOU-196)
 
 Board, 2026-12-09: redesign the Android launcher icon of "Splash Merge: Ocean Animals". The current icon is the M1
 whale on water (SOU-109, `art_src/icons/app_icon_*.svg`, used through the copies in `assets/app_icon/`). Switching
@@ -9,77 +9,73 @@ the export preset to the new icon is a follow-up Task. This Task does not touch 
 - **Round 1** (`a_spout`, `b_merge`, `c_pile`, built from the creatures; commit `21b98fc`): the Board sent it back
   and asked for marks without creatures.
 - **Round 2** (`a_bubble`, `b_splash`, `c_merge`, no creatures; commit `3395eda`): the Board first picked A, then
-  sent the task back ("round 2 not right"). The Board gave a reference image for one icon.
-- **Round 3** (this folder, `whale_bubble/`): **one icon** following the Board's reference and notes. Rounds 1 and 2
-  stay in git history only.
+  sent the task back ("round 2 not right").
+- **Round 3** (`whale_bubble`, one hand-authored icon to the Board's written brief; commit `3d9eee6`): the Board
+  sent it back ("the current icon is too ugly").
+- **Round 4** (this folder, `board_final/`): **the Board supplied the final art** and asked for it to be used as the
+  icon, not redrawn. Rounds 1 to 3 stay in git history only.
 
-## The icon: `whale_bubble/`
+## Source: Board-supplied art
 
-The **blue whale** (our size-11 production creature) sits in a big glossy bubble as the hero, centred and large. A
-water spout of three teardrop spikes, in the main-menu logo's splash language, rises from its head into the upper
-half of the bubble. Two small bubbles overlap the hero's lower rim: our **clownfish** (lower left) and our
-**turtle** (lower right). Behind them is bright water with slanted light rays, a soft glow and tiny bubbles.
-
-The Board's changes to the reference are applied: **no text** on the icon (the title belongs to the store art), and
-**no coral, sand, rocks or background fish silhouettes**. The reference was direction only. The game-artist could
-not open it, because it is outside the Task Workspace, so the icon follows the Board's written description and
-nothing was copied from it.
-
-| Read at 48 px | Value structure |
-|---|---|
-| One big light disc in a navy rim, with a blue whale face and two eyes, a cyan spout on top, and an orange dot and a green dot at its lower corners | A light bubble interior (white to `SKY_LIGHT`) with an azure whale and navy outlines, on mid-to-deep blue water |
+`board_final/board_icon_final.png` is **Board-supplied art**, 1254 x 1254, square, full bleed. Its sha256 is
+`aa9845bff492355a8e59ae6e2c60c10c5d9da68f5f0f12e7f43225cf7944cbcf`. The Board copied it into the Task Workspace
+from `game-studio-workspace/handoff/tide-merge-icon-ref/` on 2026-12-09. **The game-artist did not make it** and
+records no provenance for it beyond "Board-supplied". Its origin and licence are the Board's to record. It shows a
+smiling blue whale in a big glossy bubble with a white spout, with smaller bubbles holding a clownfish, a jellyfish
+and a turtle. Behind them are bright water with light rays, fish silhouettes, coral, seaweed, a starfish and sand.
 
 ## Files
 
 | File | Size | What it is |
 |---|---|---|
-| `whale_bubble/background.svg` | 432 x 432 | Adaptive icon background layer (108 dp), full bleed, opaque: water, rays, glow, tiny bubbles |
-| `whale_bubble/foreground.svg` | 432 x 432 | Adaptive icon foreground layer, transparent: the hero bubble, the whale and its spout, and the two small bubbles. Everything that matters lies inside the safe zone (circle r 132 around (216,216), 264 x 264 = 66 dp); the farthest points are the small bubbles' rims at 130.9 and the hero's top at 128 |
-| `whale_bubble/monochrome.svg` | 432 x 432 | Monochrome layer for Android 13+ themed icons: white on transparent. The hero ring is broken around the two small discs. Inside it are the whale silhouette, with the eyes cut out as holes, and the spout. Separate parts keep gaps of 8 px or more |
-| `whale_bubble/store_512.svg` | 512 x 512 | Google Play store icon, **no text**: the two layers drawn together in the layers' coordinates, framed on the centre 80 dp (viewBox `56 56 320 320`, scale 1.6) |
-| `whale_bubble/store_512.png` | 512 x 512 | The PNG to upload to Play. The renderer below writes it (**not in this commit**: the Board runs it) |
+| `board_final/board_icon_final.png` | 1254 x 1254 | The Board's source art, unchanged |
+| `board_final/background_432.png` | 432 x 432 | Adaptive icon background layer (108 dp), opaque: the Board's image fitted so the whole whale lies inside the safe circle (see below) |
+| `board_final/foreground.svg` | 432 x 432 | Adaptive icon foreground layer: empty and transparent, as the Board asked |
+| `board_final/monochrome.svg` | 432 x 432 | Monochrome layer for Android 13+ themed icons: white on transparent, hand-authored. A simple whale silhouette with a two-lobed spout, at the same place, size and pose as the whale in the background. The eye and the open mouth are cut out as even-odd holes. The header lists the geometry |
+| `board_final/store_512.png` | 512 x 512 | Google Play store icon: the whole image scaled down (Lanczos), full bleed |
+| `board_final/legacy_192.png` | 192 x 192 | Legacy launcher icon (`main_192x192`): the whole image scaled down (Lanczos), full bleed |
 
-Each SVG's header comment gives its geometry: placements, the distance of every extreme point from the centre, and
-the clearances. `store_512.svg` contains the defs and content of the two layers unchanged, so if a layer changes,
-rebuild it from the two layers.
+The exports in `assets/app_icon_v2/board_final/` are byte copies of the five layer and icon files. Their `.import`
+sidecars were written by `godot --headless --path . --import`. The follow-up Task wires `foreground.svg`,
+`background_432.png` and `monochrome.svg` to the export preset keys `launcher_icons/adaptive_foreground_432x432`,
+`adaptive_background_432x432` and `adaptive_monochrome_432x432`, and `legacy_192.png` to `main_192x192` (see
+`docs/build/android.md`, "App icon").
 
-The exports in `assets/app_icon_v2/whale_bubble/` are byte copies of the four SVGs. Their `.import` sidecars were
-written by `godot --headless --path . --import`. The follow-up Task wires `foreground.svg`, `background.svg` and
-`monochrome.svg` to the export preset keys `launcher_icons/adaptive_foreground_432x432`,
-`adaptive_background_432x432` and `adaptive_monochrome_432x432` (see `docs/build/android.md`, "App icon"). For
-`main_192x192` (the legacy icon) it can use `store_512.svg`, which the exporter scales.
+## How the 432 background is made
 
-**Not made:** the optional 1024 x 500 feature graphic. The Board asked for it "with the title logo in the
-reference's layout", and the game-artist could not open the reference. It can follow once the reference is placed
-in the worktree.
+All steps use `art-ops.py`, run from the repository root. The intermediate files are working files and are not
+committed.
 
-## How it is built
+1. **Scale.** The whale's farthest points in the source (mouth front, fluke tip, spout top, belly, fin) lie within
+   about 452 px of a centre at (785, 690). For them to fit in r 132, the scale must be 0.287. So:
+   `resize --size 360 360` (Lanczos).
+2. **Place.** The whale's centre lands at (216, 216) when the 360 image is at (-9, 18). The image is cropped by 9 px
+   on the left (`crop --box 9 0 351 360`) and placed at (0, 18). It covers x 0 to 351 and y 18 to 378.
+3. **Fill the margins from the image's own colours.** The whale's fluke is only 19 source px from the image's right
+   edge, so no placement that keeps the whale in the safe circle can cover the right side of the visible window.
+   - The outermost 2 px column and rows are stretched outward (`crop`, then `resize --fit stretch`).
+   - That band fades (a 12 px feathered `mask`) into an 8 x 8 average of the result, scaled back to 432.
+   - The image goes on top through a 2 px feathered mask, so the seam does not show.
+4. **Result.** Inside the visible 72 dp window (x and y 72 to 360), the fill shows only along the right edge, at
+   x 351 to 360, as a continuation of the water colour at the image's edge. The streaks and the blurred field lie in
+   the margin outside the window. Launchers show that margin only in motion effects.
 
-- **Creatures:** verbatim `<symbol>` copies of the production v7 files `art_src/creatures/blue_whale.svg`,
-  `clownfish.svg` and `turtle.svg`. Each copy takes the layers `details_back`, `body`, `details` and `eyes_open`;
-  the in-game bubble, closed eyes and collider are left out. The icon never redraws a creature. There is no
-  jellyfish creature file (the jellyfish is a special piece), so the two small bubbles hold the clownfish and the
-  turtle.
-- **Bubbles:** the style sheet section 2a look at icon weight. Each has a white gloss arc at 10 o'clock with a dot
-  (the hero), a soft reflection, and a light interior. Unlike the in-game bubble, the icon bubbles have a **navy
-  rim** (12 px on the hero, 6 on the small ones), so that they hold their shape at 48 px on any wallpaper.
-- **Spout:** the logo's teardrop spikes with round joins, `#6FE3EF` to `#2AA6E0`, a navy outline, white highlight
-  strokes and two round droplets. The whale's own two spout drops stay in front as spray.
-- **Colours:** UI tokens only (`scripts/ui/ui_tokens.gd`): `SKY`, `SKY_LIGHT`, `OCEAN_CYAN`, `OCEAN_BLUE`,
-  `DEEP_OCEAN`, plus the creatures' own section 16.5 rows. Navy `#2B2D42` is the only outline colour. There is no
-  text and there are no filters, masks or embedded images in any file.
+**What the masks keep.** The whale and its bubble fill the launcher icon. The clownfish, jellyfish and turtle bubbles
+lie at the image's corners, so the launcher masks cut them off; they show in full only on the store and legacy
+icons.
 
 ## Review sheet
 
-`tools/render_review.gd` writes `review/review_sheet.png` and `whale_bubble/store_512.png`. Run it from the
-repository root:
+`tools/render_review.gd` writes `review/review_sheet.png`. Since round 4 it reads the bitmap background
+(`board_final/background_432.png`, which must be exactly 432 x 432) with the empty foreground and `monochrome.svg`.
+It no longer writes a store PNG. Run it from the repository root:
 
 ```
 godot --headless --path . --script res://art_src/app_icon_v2/tools/render_review.gd
 ```
 
-**`game-artist` cannot run this command**, because it is not in the role's allowed commands. The Board runs it and
-then commits the PNGs or attaches them to SOU-196. The script exits with code 1 on any error.
+**`game-artist` cannot run this command**, because it is not in the role's allowed commands. The Board runs it. The
+script exits with code 1 on any error.
 
 The sheet has no text, because Godot's image API cannot draw fonts. Read it like this:
 
@@ -87,26 +83,30 @@ The sheet has no text, because Godot's image API cannot draw fonts. Read it like
    dark one. Each row has three groups, left to right: **circle, squircle, rounded square**. In each group the icon
    is shown at **512, 192, 96 and 48 px**.
 2. **Band 2: on a home screen, for scale.** Light wallpaper, then dark. Each mask group has a row at 96 px with a
-   row at 48 px under it. Left to right: **P1**, **CURRENT** (the SOU-109 whale), **NEW** (`whale_bubble`) and
+   row at 48 px under it. Left to right: **P1**, **CURRENT** (the SOU-109 whale), **NEW** (`board_final`) and
    **P2**. P1 (red, white die) and P2 (purple, cyan gem) are placeholders that stand in for two common game icons.
    They are neutral drawings, not any real brand.
 3. **Band 3: themed icons (Android 13+).** The monochrome layer is tinted with a neutral tonal pair: light theme,
    then dark. Each mask group shows it at 96 px, with the 48 px version underneath.
 
-**How an icon is made.** A launcher shows the centre 72 dp of the 108 dp layers. The renderer rasterises every layer
-at 432 px or a whole multiple of it, never smaller. Round 1 asked for smaller sizes, and its background layers came
-out only partly drawn. The renderer then lays the foreground over the background at that resolution, keeps the
-centre two thirds, and applies the mask, which is rasterised at the same resolution. Only then does it scale the
-icon down to 192, 96 or 48 px (Lanczos). If an SVG comes back at an unexpected size, the renderer counts it as an
-error instead of resizing it silently. The Board ran it on the round-2 commit with 0 errors.
+**How an icon is made.** A launcher shows the centre 72 dp of the 108 dp layers. The renderer rasterises every SVG
+layer at 432 px or a whole multiple of it, never smaller, and scales the bitmap background up to the same size. It
+then lays the foreground over the background, keeps the centre two thirds, and applies the mask at that resolution.
+Only then does it scale the icon down to 192, 96 or 48 px (Lanczos).
 
-The masks are a circle, a squircle (four cubics, corner handles at 8 % of the side) and a rounded square (corner
-radius 22 %).
+**Game-artist evidence (round 4)**, made with `art-ops.py`:
+- `review/board_final_safe_zone.png`: the 432 background, darkened outside the safe circle r 132.
+- `review/board_final_preview_light.png` and `review/board_final_preview_dark.png`, left to right:
+  - the store icon, shown at 200;
+  - the circle-masked launcher icon at 192, 96 and 48 px;
+  - the legacy 192 below.
 
 ## Provenance
 
-The four SVGs, this README and the renderer are original, hand-authored text by game-artist for SOU-196 (round 3,
-2026-12-09). No image model was used and nothing was traced. The Board's reference image was used as written
-direction only; its pixels were not opened or copied. The creatures are the game's own production art. The splash
-language comes from the game's own logo (SOU-122), and the bubble look is the game's own (style sheet section 2a).
-The placeholders in the renderer are generic shapes (a die and a gem) on flat colours.
+- `board_icon_final.png`: Board-supplied (see above).
+- `background_432.png`, `store_512.png` and `legacy_192.png`: derived from it by game-artist with `art-ops.py`
+  (`resize`, `crop`, `mask`, `compose`, as listed above). No image model was used, and nothing was added to the
+  picture.
+- `monochrome.svg`, `foreground.svg`, this README and the renderer are original, hand-authored text by game-artist
+  for SOU-196 (2026-12-09).
+- The placeholders in the renderer are generic shapes (a die and a gem) on flat colours.
