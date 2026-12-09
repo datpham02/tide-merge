@@ -109,11 +109,16 @@ func _special_heavy_balance() -> Balance:
 func test_the_levels_file_passes_every_check() -> bool:
 	var book: LevelBook = LevelBook.load_default()
 	assert_true(book.is_valid(), "data/levels.json passes 3.5 (errors: %s)" % book.errors)
-	assert_eq(book.level_count(), 30, "30 levels")
-	assert_eq(book.ids().size(), 30, "30 accepted levels")
+	# SOU-185 (m5 2.1): was `assert_eq(book.level_count(), 30, "30 levels")`,
+	# `assert_eq(book.ids().size(), 30, "30 accepted levels")`,
+	# `assert_eq(book.ids()[29], "6-5", "last level")` and `range(1, 7)`.
+	assert_eq(book.level_count(), 40, "40 levels")
+	assert_eq(book.ids().size(), 40, "40 accepted levels")
 	assert_eq(book.ids()[0], "1-1", "first level")
-	assert_eq(book.ids()[29], "6-5", "last level")
-	for tier: int in range(1, 7):
+	assert_eq(book.ids()[39], "8-5", "last level")
+	assert_eq(book.tier_name(7), "Storm Shelf", "tier 7 name")
+	assert_eq(book.tier_name(8), "Abyss Gate", "tier 8 name")
+	for tier: int in range(1, 9):
 		assert_eq(book.tier_ids(tier).size(), 5, "tier %d has 5 levels" % tier)
 		assert_true(not book.tier_name(tier).is_empty(), "tier %d has a name" % tier)
 	assert_eq(book.tier_name(3), "Tide Pools", "tier 3 name")
@@ -123,7 +128,166 @@ func test_the_levels_file_passes_every_check() -> bool:
 		assert_eq(book.id_at(book.level_index(level_id)), level_id, "%s index round trip" % level_id)
 	assert_eq(book.level_index("3-2"), 12, "3-2 is index 12 (12.1)")
 	assert_eq(book.level_index("6-5"), 30, "6-5 is index 30")
-	assert_eq(book.level_index("7-1"), 0, "7-1 is not a level")
+	# SOU-185 (m5 2.1): was `assert_eq(book.level_index("7-1"), 0, "7-1 is not a level")`.
+	assert_eq(book.level_index("7-1"), 31, "7-1 is index 31")
+	assert_eq(book.level_index("8-5"), 40, "8-5 is index 40")
+	assert_eq(book.level_index("9-1"), 0, "9-1 is not a level")
+	# m5 9.2 and check 17: the 12 Event Maps are loaded apart and never count as levels.
+	assert_eq(book.map_ids().size(), 12, "12 Event Maps")
+	assert_eq(book.map_ids()[0], "E-01", "first map")
+	assert_eq(book.map_ids()[11], "E-12", "last map")
+	assert_true(not book.ids().has("E-01") and book.level_index("E-01") == 0, "a map is not a climb level")
+	assert_eq(book.band_names.get(3, ""), "Riptide", "band 3 name")
+	return true
+
+
+## m5 2.4 (M5-AC-2, AC-4): the ten new rows carry their hazards, bloom and slack.
+func test_the_rows_of_tiers_7_and_8() -> bool:
+	var book: LevelBook = LevelBook.load_default()
+	var hazards: Dictionary = {"7-1": 1, "7-2": 2, "7-3": 2, "7-4": 2, "7-5": 3, "8-1": 2, "8-2": 2, "8-3": 2, "8-4": 3, "8-5": 4}
+	for level_id: String in hazards.keys():
+		var row: Dictionary = book.level(level_id)
+		assert_true(not row.is_empty(), "%s is accepted" % level_id)
+		assert_eq(LevelBook.hazard_count(row), int(hazards[level_id]), "%s hazards" % level_id)
+		assert_true(LevelBook.has_tilt(row), "%s has tilt" % level_id)
+		assert_eq(int(row["seed"]), 1000 * int(row["tier"]) + 10 * int(row["number"]), "%s seed" % level_id)
+	for level_id: String in ["7-1", "7-3", "7-5", "8-2", "8-5"]:
+		assert_true(book.level(level_id).get("bloom") is Dictionary, "%s has a bloom" % level_id)
+	for level_id: String in ["8-1", "8-3", "8-4", "8-5"]:
+		assert_true(book.level(level_id).get("slack") is Dictionary, "%s has a slack" % level_id)
+	return true
+
+
+## m5 2.5: the bloom credit. Worked example 7-5: T = 210 s, 6 windows, coverage
+## 60 / 210, m = 1.229, cap 3.4 × 5.40 × 100 × m = 2,256.
+func test_the_bloom_credit_of_2_5() -> bool:
+	var book: LevelBook = LevelBook.load_default()
+	assert_true(absf(book.bloom_multiplier(book.level("7-5")) - (1.0 + 0.8 * 60.0 / 210.0)) < 0.0001, "7-5: m = 1.229 (%.4f)" % book.bloom_multiplier(book.level("7-5")))
+	assert_true(absf(book.bloom_multiplier(book.level("7-1")) - 1.272) < 0.001, "7-1: m = 1.272 (%.4f)" % book.bloom_multiplier(book.level("7-1")))
+	assert_true(absf(book.bloom_multiplier(book.level("8-5")) - 1.173) < 0.001, "8-5: m = 1.173 (%.4f)" % book.bloom_multiplier(book.level("8-5")))
+	assert_eq(book.bloom_multiplier(book.level("6-5")), 1.0, "no bloom: m = 1")
+	# A short level fits no window: no credit.
+	assert_eq(book.bloom_multiplier({"drops_max": 10, "bloom": {"first_s": 15, "interval_s": 30}}), 1.0, "T under first_s + 10: m = 1")
+	# Check 2 with the credit (M5-AC-3): 7-5 at the cap passes, one above fails.
+	var cap: int = floori(3.4 * book.mean_mass("crowded") * 100.0 * book.bloom_multiplier(book.level("7-5")))
+	var root: Dictionary = _raw()
+	(_row(root, "7-5")["goal"] as Dictionary)["score"] = cap
+	assert_true(LevelBook.from_data(root).has_level("7-5"), "7-5 at the credited cap %d passes" % cap)
+	root = _raw()
+	(_row(root, "7-5")["goal"] as Dictionary)["score"] = cap + 1
+	_assert_rejected(LevelBook.from_data(root), "7-5", 2, "7-5 above the credited cap")
+	# Without its bloom the same goal is over the M3 cap.
+	root = _raw()
+	_row(root, "7-5")["bloom"] = null
+	_assert_rejected(LevelBook.from_data(root), "7-5", 2, "7-5 without its bloom credit")
+	return true
+
+
+func test_check_4_hazard_cap_of_tiers_7_and_8() -> bool:
+	var root: Dictionary = _raw()
+	# 7-4 has a current and a shark; a tide and a timer make four.
+	_row(root, "7-4")["tide"] = "gentle"
+	_row(root, "7-4")["drop_timer_s"] = 7.0
+	_assert_rejected(LevelBook.from_data(root), "7-4", 4, "4 hazards in tier 7 (cap 3)")
+	return true
+
+
+func test_check_12_bloom() -> bool:
+	var root: Dictionary = _raw()
+	_row(root, "7-2")["bloom"] = { "first_s": 15, "interval_s": 30 }
+	_assert_rejected(LevelBook.from_data(root), "7-2", 12, "bloom on a Make goal (M5-AC-21)")
+	root = _raw()
+	_row(root, "7-4")["bloom"] = { "first_s": 15, "interval_s": 30 }
+	_assert_rejected(LevelBook.from_data(root), "7-4", 12, "bloom on a Survive goal")
+	root = _raw()
+	_row(root, "7-1")["bloom"] = { "first_s": 14, "interval_s": 30 }
+	_assert_rejected(LevelBook.from_data(root), "7-1", 12, "bloom before 15 s")
+	root = _raw()
+	_row(root, "7-1")["bloom"] = { "first_s": 15, "interval_s": 24 }
+	_assert_rejected(LevelBook.from_data(root), "7-1", 12, "bloom interval under 25 s")
+	root = _raw()
+	_row(root, "7-1")["bloom"] = 5
+	_assert_rejected(LevelBook.from_data(root), "7-1", 12, "bloom not an object")
+	return true
+
+
+func test_check_13_slack() -> bool:
+	var root: Dictionary = _raw()
+	_row(root, "1-2")["slack"] = { "first_s": 24, "interval_s": 45 }
+	_assert_rejected(LevelBook.from_data(root), "1-2", 13, "slack with no tide, current or shark (M5-AC-29)")
+	root = _raw()
+	_row(root, "8-1")["slack"] = { "first_s": 24, "interval_s": 39 }
+	_assert_rejected(LevelBook.from_data(root), "8-1", 13, "slack interval under 40 s")
+	root = _raw()
+	_row(root, "8-1")["slack"] = { "first_s": 19, "interval_s": 45 }
+	_assert_rejected(LevelBook.from_data(root), "8-1", 13, "slack before 20 s")
+	return true
+
+
+func test_check_14_duty() -> bool:
+	var book: LevelBook = LevelBook.load_default()
+	# m5 5.4: 8-5 is 4 / 12 + 3.95 / 25 + 2 / 40 = 0.541.
+	assert_true(absf(book.event_duty(book.level("8-5")) - (4.0 / 12.0 + 3.95 / 25.0 + 2.0 / 40.0)) < 0.0001, "8-5 duty 0.54")
+	assert_eq(book.event_duty(book.level("1-1")), 0.0, "no event: no duty")
+	var root: Dictionary = _raw()
+	(_row(root, "8-5")["current"] as Dictionary)["interval_s"] = 10
+	_assert_rejected(LevelBook.from_data(root), "8-5", 14, "8-5 with a gust every 10 s is over 0.55")
+	return true
+
+
+func test_check_15_event_maps() -> bool:
+	var root: Dictionary = _raw()
+	(root["events"] as Array)[4]["band"] = 1
+	var book: LevelBook = LevelBook.from_data(root)
+	assert_true(_has_error(book, "E-05", 15) and book.map("E-05").is_empty(), "a wrong band is rejected")
+	root = _raw()
+	(root["events"] as Array)[0]["seed"] = 9011
+	assert_true(_has_error(LevelBook.from_data(root), "E-01", 15), "a seed off the formula is rejected")
+	root = _raw()
+	(root["events"] as Array)[1]["tide"] = "gentle"
+	(root["events"] as Array)[1]["drop_timer_s"] = 7.0
+	assert_true(_has_error(LevelBook.from_data(root), "E-02", 15), "3 hazards in band 1 (cap 2)")
+	root = _raw()
+	(root["events"] as Array)[0]["tilt"] = true
+	assert_true(_has_error(LevelBook.from_data(root), "E-01", 15), "tilt without a current")
+	root = _raw()
+	(root["events"] as Array)[3]["name"] = ""
+	assert_true(_has_error(LevelBook.from_data(root), "E-04", 15), "a map with no name")
+	root = _raw()
+	(root["events"] as Array).remove_at(11)
+	book = LevelBook.from_data(root)
+	assert_true(_has_error(book, "E-12", 15) and book.map_ids().size() == 11, "a missing map is named")
+	assert_eq(book.ids().size(), 40, "the climb is untouched by a map error")
+	# A map is checked as a level too (check 12 here), and shares the seed space (check 1).
+	root = _raw()
+	(root["events"] as Array)[1]["bloom"] = { "first_s": 15, "interval_s": 30 }
+	assert_true(_has_error(LevelBook.from_data(root), "E-02", 12), "bloom on a Make map")
+	root = _raw()
+	_row(root, "1-1")["seed"] = 9010
+	book = LevelBook.from_data(root)
+	assert_true(_has_error(book, "1-1", 1) and _has_error(book, "E-01", 1), "a level and a map share a seed")
+	return true
+
+
+func test_check_16_coins_and_caps() -> bool:
+	var short: Balance = Balance.load_default()
+	short.values["tier_clear_coins"] = [25, 30, 40, 50, 60, 100]
+	var book: LevelBook = LevelBook.from_data(_raw(), short)
+	assert_true(_has_error(book, "balance", 16), "tier_clear_coins with 6 entries for 8 tiers")
+	assert_eq(book.ids().size(), 40, "and no level is rejected for it")
+	var maps_short: Balance = Balance.load_default()
+	maps_short.values["event_clear_coins"] = [40, 40]
+	assert_true(_has_error(LevelBook.from_data(_raw(), maps_short), "balance", 16), "event_clear_coins with 2 entries for 12 maps")
+	return true
+
+
+func test_check_17_count() -> bool:
+	var root: Dictionary = _raw()
+	(root["levels"] as Array).append((root["events"] as Array)[0])
+	var book: LevelBook = LevelBook.from_data(root)
+	assert_true(_has_error(book, "levels", 17), "41 rows in the levels list")
+	assert_true(_has_error(book, "E-01", 17), "a map in the levels list is named")
+	assert_eq(book.level_count(), 40, "level_count() stays tiers × per tier")
 	return true
 
 
@@ -276,10 +440,12 @@ func test_check_9_gifts() -> bool:
 
 func test_checks_10_and_11_daily_list() -> bool:
 	var root: Dictionary = _raw()
-	(root["daily"] as Array).append("7-1")
+	# SOU-185 (m5 2.1): was `append("7-1")`, `_has_error(book, "7-1", 10)` and
+	# `assert_eq(book.ids().size(), 30, ...)`; 7-1 is a level now, 9-1 is not.
+	(root["daily"] as Array).append("9-1")
 	var book: LevelBook = LevelBook.from_data(root)
-	assert_true(_has_error(book, "7-1", 10), "a daily id that is not a level is named")
-	assert_eq(book.ids().size(), 30, "no level is rejected for the daily list")
+	assert_true(_has_error(book, "9-1", 10), "a daily id that is not a level is named")
+	assert_eq(book.ids().size(), 40, "no level is rejected for the daily list")
 	root = _raw()
 	(root["daily"] as Array).append("2-1")
 	assert_true(_has_error(LevelBook.from_data(root), "3-2", 11), "the first daily id must have the lowest index")
