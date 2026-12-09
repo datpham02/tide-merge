@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 2 of 2 (SOU-205, M6-05, m6-design 4.5,
+     13.1 item 4). 64 x 64, transparent, white and greys only (tinted by modulate).
+       long    four-point star, tips at r 20 on the axes: (32, 12) (52, 32) (32, 52) (12, 32), concave sides
+               (controls 2 units off the axes)
+       short   four-point star on the diagonals, tips at r 11: (39.8, 24.2) (39.8, 39.8) (24.2, 39.8) (24.2, 24.2),
+               concave sides through 3.6 units of the centre
+       core    circle r 4 at the centre
+               Radial fill on all three: #FFFFFF to 0.3, #CFCFCF at r 20.
+       opacity one group opacity 0.9 over opaque children (E2)
+     Painted x 12..52, y 12..52: smaller than sparkle_star, so a ring of mixed textures has two sizes of glint.
+     Unequal arms (20 and 11) keep it a twinkle, never the even eight-spike burst of the Pop power-up.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sparkle_twinkle_fill" gradientUnits="userSpaceOnUse" cx="32" cy="32" r="20">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.3" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#CFCFCF"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.9" fill="url(#sparkle_twinkle_fill)">
+    <path d="M 32 12 Q 34 30 52 32 Q 34 34 32 52 Q 30 34 12 32 Q 30 30 32 12 Z"/>
+    <path d="M 39.8 24.2 Q 32.6 32 39.8 39.8 Q 32 32.6 24.2 39.8 Q 31.4 32 24.2 24.2 Q 32 31.4 39.8 24.2 Z"/>
+    <circle cx="32" cy="32" r="4"/>
+  </g>
+</svg>

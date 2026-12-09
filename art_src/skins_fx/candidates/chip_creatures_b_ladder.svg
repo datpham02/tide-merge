@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CANDIDATE B (rejected) for chip_creatures (SOU-205). 128, navy only. The size ladder: three filled discs of
+     growing size, (22, 88) r 8, (48, 78) r 14, (88, 64) r 22 (5.9 and 6.4 clear), each with an eye cut out.
+     Rejected: without a body or a tail the discs read as bubbles, which is the Effects chip's subject (a splash),
+     so two of the three chips would show round blobs.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="b_ladder_eyes" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <circle cx="25" cy="86" r="2.5" fill="#000000"/>
+      <circle cx="53" cy="75" r="4" fill="#000000"/>
+      <circle cx="96" cy="59" r="6" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#b_ladder_eyes)" fill="#2B2D42">
+    <circle cx="22" cy="88" r="8"/>
+    <circle cx="48" cy="78" r="14"/>
+    <circle cx="88" cy="64" r="22"/>
+  </g>
+</svg>

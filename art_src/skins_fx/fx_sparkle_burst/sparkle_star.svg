@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 1 of 2 (SOU-205, M6-05, m6-design 4.5,
+     13.1 item 4). 64 x 64, transparent. White and greys only: the engine multiplies it by a tint of data/skins.json
+     (modulate), so white takes the tint exactly and the grey tips take a darker tone of it.
+       star    a tall four-point sparkle, tips at (32, 4) (54, 32) (32, 60) (10, 32), concave sides (quadratics with
+               controls 3 units off the axes), waist about 11 from the centre on the diagonals.
+               Radial fill: #FFFFFF to 0.35, #C8C8C8 at the tips.
+       opacity one group opacity 0.9 over opaque children (E2: painted alpha at most 0.9, never stacked)
+     Painted x 10..54, y 4..60. No outline (I6: navy only on things you act on), no text, no number (E4).
+     Why this shape: a thin four-point sparkle is not a round bubble (Classic, the bloom golden pop), not an even
+     eight-spike burst (the Pop power-up) and not a five-point star (the level and Best star).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sparkle_star_fill" gradientUnits="userSpaceOnUse" cx="32" cy="32" r="28">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C8C8C8"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.9">
+    <path d="M 32 4 Q 35 29 54 32 Q 35 35 32 60 Q 29 35 10 32 Q 29 29 32 4 Z" fill="url(#sparkle_star_fill)"/>
+  </g>
+</svg>

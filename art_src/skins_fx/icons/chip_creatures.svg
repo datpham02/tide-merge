@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 Skins screen category chip: Creatures (SOU-205, M6-05, m6-design 3.3, 13.1 item 5). 128 x 128,
+     one colour #2B2D42 (style sheet 11, 20.1, 22.5): a fish in its bubble, the game's own sign for a piece.
+       bubble  circle (64, 64) r 44, stroke 8 -> r 40..48 (x 16..112, the live area)
+       body    ellipse (70, 66) rx 22 ry 16, filled -> x 48..92, y 50..82 (12 clear of the ring's inner edge)
+       tail    M 54 66 L 36 54 L 36 78 Z, filled, stroke 6 round join -> x 33..57; tips 33.6 from the centre
+               (6.4 clear of the ring's inner edge); overlaps the body, so body and tail are one shape
+       eye     circle (80, 62) r 5 cut out by a mask (transparent); 5.25 of navy above it, 6.3 in front of it
+     Faces right, as the creatures do in the pool. Painted x 16..112, y 16..112.
+     Apart from menu_aquarium (a fish in a closed tank) by the round bubble and the solid fish.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="chip_creatures_eye" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <circle cx="80" cy="62" r="5" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#2B2D42" stroke-width="8"/>
+  <g mask="url(#chip_creatures_eye)" fill="#2B2D42">
+    <ellipse cx="70" cy="66" rx="22" ry="16"/>
+    <path d="M 54 66 L 36 54 L 36 78 Z" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>

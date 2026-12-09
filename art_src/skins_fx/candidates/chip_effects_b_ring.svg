@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CANDIDATE B (rejected) for chip_effects (SOU-205). 128, navy only. The Classic splash as it is drawn: eight
+     dots r 7 on a ring r 38 around a disc r 14 (dots 15 apart, 17 clear of the disc).
+     Rejected: an even ring of dots reads as a loading spinner, and its symmetry around a centre is the Shrink
+     power-up's silhouette (style sheet 20.3: "symmetric dot in a frame").
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="#2B2D42">
+    <circle cx="64" cy="64" r="14"/>
+    <circle cx="102" cy="64" r="7"/>
+    <circle cx="90.87" cy="90.87" r="7"/>
+    <circle cx="64" cy="102" r="7"/>
+    <circle cx="37.13" cy="90.87" r="7"/>
+    <circle cx="26" cy="64" r="7"/>
+    <circle cx="37.13" cy="37.13" r="7"/>
+    <circle cx="64" cy="26" r="7"/>
+    <circle cx="90.87" cy="37.13" r="7"/>
+  </g>
+</svg>

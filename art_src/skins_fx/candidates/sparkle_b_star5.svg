@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CANDIDATE B (rejected) for fx_sparkle_burst (SOU-205). 64, white, group opacity 0.9. A rounded five-point star
+     (outer r 26, inner r 11, white stroke 3 round join).
+     Rejected: a five-point star is the game's reward sign (assets/ui/art/star.svg: the level stars and the Best
+     pill); a gold five-point star flying off every merge would read as stars being earned.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g opacity="0.9">
+    <path d="M 32 6 L 38.47 23.10 L 56.73 23.97 L 42.47 35.40 L 47.28 53.03 L 32 43 L 16.72 53.03 L 21.53 35.40 L 7.27 23.97 L 25.53 23.10 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+</svg>
