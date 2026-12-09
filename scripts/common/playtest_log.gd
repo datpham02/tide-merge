@@ -32,6 +32,13 @@ extends RefCounted
 ## gains `event` for an Event Map attempt (`level_id` `E-01` to `E-12`, `stars`
 ## 0); the `rules` column already lists `bloom` and `slack`.
 ##
+## M6 (m6-design.md 10, SOU-203): the three M6_COLUMNS come after the 43
+## (`skin_set`, `skin_pool`, `skin_fx`), the equipped skin ids of the game or
+## attempt. A caller may pass them by name; a missing one is read from the
+## saved equipped skins (`Skins.from_saved_progress`). A skin never changes
+## during a game (the Skins screen is menu-only, m6 6.2), so the ids read when
+## the line is written are the ids at its start.
+##
 ## Test isolation (SOU-144): under the headless test runner the player's real
 ## file is never written or read. A log whose path is DEFAULT_PATH then uses
 ## TEST_RUN_PATH instead (`resolved_path()`), so a test that forgets to give
@@ -70,6 +77,8 @@ const COLUMNS: PackedStringArray = [
 	"revives", "extra_drops", "ad_offers", "ad_taps", "ad_rewards",
 	# M5 (m5-design.md 10.1), after the 38: the same names as M5_COLUMNS.
 	"blooms", "bloom_merges", "bloom_bonus", "slacks", "events_skipped",
+	# M6 (m6-design.md 10), after the 43: the same names as M6_COLUMNS.
+	"skin_set", "skin_pool", "skin_fx",
 ]
 ## The M2 columns (section 12) in file order, each an integer of the game:
 ## `coins_earned` is the 2.1 value paid for it (0 when nothing was paid: the
@@ -107,6 +116,10 @@ const M4_COLUMNS: PackedStringArray = [
 const M5_COLUMNS: PackedStringArray = [
 	"blooms", "bloom_merges", "bloom_bonus", "slacks", "events_skipped",
 ]
+## The M6 columns (m6-design.md 10) in file order: the equipped creature set,
+## pool theme and merge effect ids (`cs_classic`, `pt_classic`, `fx_classic`
+## on a new install).
+const M6_COLUMNS: PackedStringArray = ["skin_set", "skin_pool", "skin_fx"]
 
 ## Writes the test runner redirected away from a player file (for the proof test).
 static var redirected_writes: int = 0
@@ -161,6 +174,11 @@ func append_game(
 		fields.append(str(int(values[column])) if values.has(column) else "")
 	for column: String in M5_COLUMNS:
 		fields.append(str(int(values[column])) if values.has(column) else "")
+	var skins: Dictionary = {}
+	for column: String in M6_COLUMNS:
+		if not values.has(column) and skins.is_empty():
+			skins = Skins.from_saved_progress().log_values()
+		fields.append(str(values[column]) if values.has(column) else str(skins.get(column, "")))
 	return append_fields(fields)
 
 

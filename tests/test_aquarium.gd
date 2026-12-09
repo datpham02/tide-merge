@@ -316,7 +316,8 @@ func test_a_save_from_before_m4_with_cleared_tiers_shows_those_trophies_on_the_f
 	assert_eq(saved.placement_count(), 3, "saved")
 	var config: ConfigFile = ConfigFile.new()
 	config.load(PROGRESS_PATH)
-	assert_eq(int(config.get_value("meta", "version", 0)), 3, "the next write saves version 3")
+	# SOU-203 (m6 8.1): was version 3.
+	assert_eq(int(config.get_value("meta", "version", 0)), 5, "the next write saves version 5")
 	return _finish()
 
 

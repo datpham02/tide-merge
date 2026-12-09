@@ -508,7 +508,8 @@ func test_specials_and_shrink_never_unlock_or_count() -> bool:
 
 func test_the_log_has_the_ten_m2_columns_with_the_games_values() -> bool:
 	# SOU-189 (m5 10.1): was `assert_eq(PlaytestLog.COLUMNS.size(), 38, ...)`.
-	assert_eq(PlaytestLog.COLUMNS.size(), 43, "12 M1 columns, 10 M2 columns, 11 M3 columns, 5 M4 columns and 5 M5 columns")
+	# SOU-203 (m6 10): was 43.
+	assert_eq(PlaytestLog.COLUMNS.size(), 46, "12 M1 columns, 10 M2 columns, 11 M3 columns, 5 M4 columns, 5 M5 columns and 3 M6 columns")
 	assert_eq(PlaytestLog.COLUMNS[11], "ended", "the M1 columns come first, unchanged")
 	assert_eq(PlaytestLog.COLUMNS.slice(12, 22), PlaytestLog.M2_COLUMNS, "then the M2 columns")
 	assert_eq(PlaytestLog.M2_COLUMNS, PackedStringArray(["coins_earned", "book_unlocks", "pops", "shrinks", "waves_meter", "waves_bought", "specials_buoy", "specials_pearl", "specials_jellyfish", "arms_cancelled"]), "the section 12 names in order")
@@ -532,7 +533,8 @@ func test_the_log_has_the_ten_m2_columns_with_the_games_values() -> bool:
 	assert_eq(lines[0], ",".join(PlaytestLog.COLUMNS), "the header has every column")
 	var fields: PackedStringArray = _log_fields(game, 1)
 	# SOU-189: was `assert_eq(fields.size(), 38, ...)`.
-	assert_eq(fields.size(), 43, "the game line has 43 fields")
+	# SOU-203: was 43.
+	assert_eq(fields.size(), 46, "the game line has 46 fields")
 	var expected: Dictionary = {
 		"coins_earned": str(economy.coins_for_game(400, 5, 0)), "book_unlocks": "0",
 		"pops": "2", "shrinks": "1", "waves_meter": "1", "waves_bought": "1",

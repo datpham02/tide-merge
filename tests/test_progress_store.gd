@@ -441,7 +441,8 @@ func test_a_version_2_file_loads_unchanged_and_gains_empty_m4_sections() -> bool
 	assert_eq(store.save(), OK, "save")
 	var config: ConfigFile = ConfigFile.new()
 	config.load(PATH)
-	assert_eq(config.get_value("meta", "version"), 3, "the next write is version 3")
+	# SOU-203 (m6 8.1): was version 3; the next write is now version 5.
+	assert_eq(config.get_value("meta", "version"), 5, "the next write is version 5")
 	assert_eq(config.get_value("coins", "balance"), 640, "coins written back")
 	assert_eq(config.get_value("climb", "tiers_paid"), 3, "climb written back")
 	assert_eq(config.get_value("daily", "last_cleared"), "2026-12-06", "daily written back")
@@ -482,7 +483,8 @@ func test_a_version_1_file_gains_empty_m4_sections_too() -> bool:
 	assert_eq(store.save(), OK, "save")
 	var config: ConfigFile = ConfigFile.new()
 	config.load(PATH)
-	assert_eq(config.get_value("meta", "version"), 3, "written as version 3")
+	# SOU-203 (m6 8.1): was version 3.
+	assert_eq(config.get_value("meta", "version"), 5, "written as version 5")
 	assert_true(config.has_section("aquarium") and config.has_section("ads") and config.has_section("leaderboard"), "the three M4 sections")
 	_clean()
 	return true
@@ -839,3 +841,264 @@ func test_unknown_aquarium_keys_survive_a_save() -> bool:
 	assert_eq(config.get_value("ads", "future_slot", 0), 1, "unknown ads key kept")
 	_clean()
 	return true
+
+
+# --- Version 5 (m6-design.md section 8, M6-AC-5, 12, 14, 15) ------------------
+
+const COIN_SKINS: Array[String] = [
+	"cs_candy_shore", "cs_neon_reef", "pt_twilight_reef", "pt_emerald_cove", "fx_sparkle_burst", "fx_confetti_pop",
+]
+const EARNED_SKINS: Array[String] = ["fx_pearl_shimmer", "fx_tide_ribbons"]
+const DEFAULT_SKINS: Dictionary = {"creature_set": "cs_classic", "pool_theme": "pt_classic", "merge_effect": "fx_classic"}
+
+
+func _assert_default_skins(store: ProgressStore, label: String) -> void:
+	for category: String in DEFAULT_SKINS:
+		assert_eq(store.equipped_skin(category), DEFAULT_SKINS[category], "%s: %s equips its default" % [label, category])
+		assert_true(store.is_skin_owned(DEFAULT_SKINS[category]), "%s: %s owned" % [label, DEFAULT_SKINS[category]])
+	for skin_id: String in COIN_SKINS + EARNED_SKINS:
+		assert_true(not store.is_skin_owned(skin_id), "%s: %s not owned" % [label, skin_id])
+
+
+## The [skins] section of m6 8.1 as written: 6 own_, 3 eq_, 2 seen_.
+func _assert_skins_layout(config: ConfigFile, label: String) -> void:
+	assert_true(config.has_section("skins"), "%s: [skins] written" % label)
+	if not config.has_section("skins"):
+		return
+	for skin_id: String in COIN_SKINS:
+		assert_eq(config.get_value("skins", "own_" + skin_id), false, "%s: skins/own_%s" % [label, skin_id])
+	assert_eq(config.get_value("skins", "eq_cs"), "cs_classic", "%s: skins/eq_cs" % label)
+	assert_eq(config.get_value("skins", "eq_pt"), "pt_classic", "%s: skins/eq_pt" % label)
+	assert_eq(config.get_value("skins", "eq_fx"), "fx_classic", "%s: skins/eq_fx" % label)
+	for skin_id: String in EARNED_SKINS:
+		assert_eq(config.get_value("skins", "seen_" + skin_id), false, "%s: skins/seen_%s" % [label, skin_id])
+	assert_eq(config.get_section_keys("skins").size(), 6 + 3 + 2, "%s: 11 skin keys" % label)
+	assert_true(not config.has_section_key("skins", "own_cs_classic"), "%s: a default needs no own key" % label)
+	assert_true(not config.has_section_key("skins", "own_fx_pearl_shimmer"), "%s: an earned skin is never stored as owned" % label)
+
+
+## M6-AC-5: a new install owns exactly the three defaults and equips them.
+func test_a_new_install_owns_and_equips_the_three_default_skins() -> bool:
+	_clean()
+	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
+	_assert_default_skins(store, "new install")
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("meta", "version"), 5, "written as version 5")
+	_assert_skins_layout(config, "new install")
+	_clean()
+	return true
+
+
+## M6-AC-14: a version 3 file (the M5 build wrote 3 with `[events]` in it) and a
+## version 4 file load with everything kept and the defaults equipped; the
+## next write is version 5 and keeps every section.
+func test_version_3_and_4_files_keep_everything_and_gain_skins() -> bool:
+	var balance: Balance = _balance()
+	for version: int in [3, 4]:
+		_clean()
+		_write(PATH, "\n".join([
+			"[meta]", "version=%d" % version, "starter_granted=true",
+			"[coins]", "balance=2345", "lifetime=9000",
+			"[powerups]", "pop=2", "shrink=1", "wave=3",
+			"[book]", "date_5=\"2026-12-01\"", "count_5=9", "seen_5=true",
+			"[levels]", "c_7_3=5", "t_7_3=4", "f_7_3=2",
+			"[climb]", "unlocked=34", "tiers_paid=63",
+			"[rules_seen]", "shark=true",
+			"[daily]", "last_cleared=\"2026-12-08\"",
+			"[events]", "seen=true", "c_E_03=true", "t_E_03=6", "f_E_04=2",
+			"[aquarium]", "backdrop=\"sunset_reef\"", "backdrop_sunset_reef=true", "own_pebbles=2",
+			"placed_count=1", "p_1=\"pebbles,300,950\"", "trophy_seen=3", "tab=2",
+			"[ads]", "day=\"2026-12-08\"", "total=3", "chest=1", "lifetime=40",
+			"[leaderboard]", "opted_in=true", "submitted_best=8800", "submitted_stars=71",
+		]))
+		var label: String = "version %d" % version
+		var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+		assert_eq(store.source, ProgressStore.SOURCE_FILE, "%s loads" % label)
+		assert_eq([store.coins, store.lifetime_coins], [2345, 9000], "%s: coins kept" % label)
+		assert_eq([store.power_up_count("pop"), store.power_up_count("shrink"), store.power_up_count("wave")], [2, 1, 3], "%s: power-ups kept" % label)
+		assert_true(store.is_unlocked(5) and store.book_count(5) == 9 and store.is_seen(5), "%s: book kept" % label)
+		assert_eq([store.stars_mask("7-3"), store.attempts("7-3"), store.fails_in_a_row("7-3")], [5, 4, 2], "%s: level kept" % label)
+		assert_eq([store.unlocked, store.tiers_paid], [34, 63], "%s: climb kept" % label)
+		assert_true(store.is_rule_seen(ProgressStore.RULE_SHARK), "%s: rules kept" % label)
+		assert_eq(store.daily_last_cleared, "2026-12-08", "%s: daily kept" % label)
+		assert_true(store.events_seen and store.is_event_cleared("E-03"), "%s: events kept" % label)
+		assert_eq([store.event_attempts_of("E-03"), store.event_fails_in_a_row("E-04")], [6, 2], "%s: event counters kept" % label)
+		assert_eq(store.aquarium_backdrop, "sunset_reef", "%s: backdrop kept" % label)
+		assert_eq([store.owned_count("pebbles"), store.placement_count(), store.trophy_seen, store.aquarium_tab], [2, 1, 3, 2], "%s: aquarium kept" % label)
+		assert_eq([store.ads_total_on("2026-12-08"), store.ads_granted_on("chest", "2026-12-08"), store.ads_lifetime], [3, 1, 40], "%s: ads kept" % label)
+		assert_true(store.leaderboard_opted_in, "%s: opt-in kept" % label)
+		assert_eq([store.submitted_value("best"), store.submitted_value("stars")], [8800, 71], "%s: submissions kept" % label)
+		_assert_default_skins(store, label)
+		assert_eq(store.save(), OK, "%s: save" % label)
+		var config: ConfigFile = ConfigFile.new()
+		config.load(PATH)
+		assert_eq(config.get_value("meta", "version"), 5, "%s: the next write is version 5" % label)
+		_assert_skins_layout(config, label)
+		var again: ProgressStore = ProgressStore.load_from(balance, PATH)
+		assert_eq([again.coins, again.unlocked, again.tiers_paid, again.events_cleared_count()], [2345, 34, 63, 1], "%s: kept after the version 5 write" % label)
+		assert_eq([again.owned_count("pebbles"), again.placement_count(), again.submitted_value("best")], [2, 1, 8800], "%s: M4 kept after the write" % label)
+	_clean()
+	return true
+
+
+## M6-AC-14: owned skins and the equipped ids survive a restart.
+func test_owned_and_equipped_skins_survive_a_reload() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_true(store.set_skin_owned("cs_neon_reef", true), "own Neon Reef")
+	assert_true(store.set_skin_owned("fx_confetti_pop", true), "own Confetti Pop")
+	assert_true(store.equip_skin("cs_neon_reef"), "equip Neon Reef")
+	assert_true(store.equip_skin("fx_confetti_pop"), "equip Confetti Pop")
+	assert_true(not store.equip_skin("pt_twilight_reef"), "an unowned theme cannot be equipped")
+	assert_true(not store.equip_skin("no_such_skin"), "an unknown id cannot be equipped")
+	assert_true(not store.set_skin_owned("cs_classic", false), "a default is not a coin skin")
+	assert_true(not store.set_skin_owned("fx_pearl_shimmer", true), "an earned skin cannot be set owned")
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("skins", "own_cs_neon_reef"), true, "own flag written")
+	assert_eq(config.get_value("skins", "eq_cs"), "cs_neon_reef", "eq_cs written")
+	assert_eq(config.get_value("skins", "eq_fx"), "fx_confetti_pop", "eq_fx written")
+	var again: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_true(again.is_skin_owned("cs_neon_reef") and again.is_skin_owned("fx_confetti_pop"), "owned after a reload")
+	assert_true(not again.is_skin_owned("cs_candy_shore"), "Candy Shore still not owned")
+	assert_eq(again.equipped_skin("creature_set"), "cs_neon_reef", "set equipped after a reload")
+	assert_eq(again.equipped_skin("pool_theme"), "pt_classic", "theme still Classic")
+	assert_eq(again.equipped_skin("merge_effect"), "fx_confetti_pop", "effect equipped after a reload")
+	# Equipping Classic is the unequip (6.2 step 5).
+	assert_true(again.equip_skin("cs_classic"), "equip Classic")
+	assert_eq(again.equipped_skin("creature_set"), "cs_classic", "Classic equipped")
+	assert_true(again.is_skin_owned("cs_neon_reef"), "Neon Reef stays owned")
+	_clean()
+	return true
+
+
+## m6 8.2 and M6-AC-14: a bad `eq_` (unknown, another category, not owned) is
+## replaced by the default silently; booleans are clamped; keys of unknown ids
+## are kept in the file but ignored.
+func test_bad_skin_keys_are_clamped_and_unknown_ones_kept() -> bool:
+	_clean()
+	_write(PATH, "\n".join([
+		"[meta]", "version=5",
+		"[skins]", "own_cs_candy_shore=\"yes\"", "own_pt_emerald_cove=true", "own_cs_future_set=true",
+		"eq_cs=\"cs_future_set\"", "eq_pt=\"fx_sparkle_burst\"", "eq_fx=\"fx_sparkle_burst\"",
+		"seen_fx_pearl_shimmer=7", "eq_tr=\"tr_comet\"",
+	]))
+	var store: ProgressStore = ProgressStore.load_from(_balance(), PATH)
+	assert_true(not store.is_skin_owned("cs_candy_shore"), "a non-boolean own flag is false")
+	assert_true(store.is_skin_owned("pt_emerald_cove"), "a real own flag is read")
+	assert_true(not store.is_skin_owned("cs_future_set"), "an unknown id is not owned")
+	assert_eq(store.equipped_skin("creature_set"), "cs_classic", "an unknown eq_cs falls back")
+	assert_eq(store.equipped_skin("pool_theme"), "pt_classic", "an eq_pt of another category falls back")
+	assert_eq(store.equipped_skin("merge_effect"), "fx_classic", "an unowned eq_fx falls back")
+	assert_true(not store.is_skin_seen("fx_pearl_shimmer"), "a non-boolean seen flag is false")
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("skins", "own_cs_candy_shore"), false, "clamped own flag written")
+	assert_eq(config.get_value("skins", "eq_pt"), "pt_classic", "eq_pt written as the default")
+	assert_eq(config.get_value("skins", "eq_fx"), "fx_classic", "eq_fx written as the default")
+	assert_eq(config.get_value("skins", "own_cs_future_set", false), true, "an unknown own key is kept")
+	assert_eq(config.get_value("skins", "eq_tr", ""), "tr_comet", "an unknown category key is kept")
+	_clean()
+	return true
+
+
+## m6 5.3, 8.2, M6-AC-12: earned skins are owned if and only if their condition
+## holds and are never stored as owned; Clear level progress un-owns Tide
+## Ribbons and, if equipped, `eq_fx` is the default on the next load.
+func test_earned_skins_follow_the_book_and_the_event_maps() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(store.skin_earn_progress("fx_pearl_shimmer"), Vector2i(0, 11), "book 0 / 11")
+	assert_eq(store.skin_earn_progress("fx_tide_ribbons"), Vector2i(0, 12), "events 0 / 12")
+	assert_eq(store.skin_earn_progress("cs_candy_shore"), Vector2i.ZERO, "a coin skin has no progress")
+	for size: int in range(1, 11):
+		store.book_dates[size - 1] = "2026-12-09"
+	assert_eq(store.skin_earn_progress("fx_pearl_shimmer"), Vector2i(10, 11), "book 10 / 11")
+	assert_true(not store.is_skin_owned("fx_pearl_shimmer"), "10 of 11 is not enough")
+	assert_true(not store.equip_skin("fx_pearl_shimmer"), "a locked earned skin cannot be equipped")
+	store.book_dates[10] = "2026-12-09"
+	assert_true(store.is_skin_owned("fx_pearl_shimmer"), "the book complete gives Pearl Shimmer")
+	var ids: Array[String] = store.event_ids()
+	for index: int in 11:
+		store.event_cleared[ids[index]] = true
+	assert_eq(store.skin_earn_progress("fx_tide_ribbons"), Vector2i(11, 12), "events 11 / 12")
+	assert_true(not store.is_skin_owned("fx_tide_ribbons"), "11 maps are not enough")
+	store.event_cleared[ids[11]] = true
+	assert_true(store.is_skin_owned("fx_tide_ribbons"), "12 maps give Tide Ribbons")
+	assert_true(store.equip_skin("fx_tide_ribbons"), "an earned skin can be equipped")
+	assert_true(store.mark_skin_seen("fx_tide_ribbons"), "its new mark clears")
+	assert_true(not store.mark_skin_seen("fx_tide_ribbons"), "only once")
+	assert_eq(store.save(), OK, "save")
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_true(not config.has_section_key("skins", "own_fx_tide_ribbons"), "never stored as owned")
+	assert_eq(config.get_value("skins", "eq_fx"), "fx_tide_ribbons", "eq_fx written")
+	assert_eq(config.get_value("skins", "seen_fx_tide_ribbons"), true, "seen written")
+	# Clear level progress (m3 9.3) clears `[events]` too: Tide Ribbons goes.
+	var reloaded: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(reloaded.equipped_skin("merge_effect"), "fx_tide_ribbons", "still equipped after a reload")
+	reloaded.clear_level_progress()
+	assert_true(not reloaded.is_skin_owned("fx_tide_ribbons"), "un-owned with the maps cleared")
+	assert_true(reloaded.is_skin_owned("fx_pearl_shimmer"), "the book is kept, so Pearl Shimmer stays")
+	reloaded.save()
+	var after: ProgressStore = ProgressStore.load_from(balance, PATH)
+	assert_eq(after.equipped_skin("merge_effect"), "fx_classic", "eq_fx falls back to Classic on the next load")
+	# A file that names an earned skin whose condition does not hold falls back too.
+	_write(PATH, "[meta]\nversion=5\n[skins]\neq_fx=\"fx_pearl_shimmer\"\n")
+	assert_eq(ProgressStore.load_from(balance, PATH).equipped_skin("merge_effect"), "fx_classic", "an unearned eq_fx falls back")
+	_clean()
+	return true
+
+
+## m6 8.2, M6-AC-15: the developer buttons and "Reset progress".
+func test_skin_developer_buttons_and_reset_progress() -> bool:
+	_clean()
+	var balance: Balance = _balance()
+	var store: ProgressStore = ProgressStore.load_from(balance, PATH)
+	store.coins = 77
+	store.own_all_skins()
+	for skin_id: String in COIN_SKINS:
+		assert_true(store.is_skin_owned(skin_id), "own all: %s" % skin_id)
+	for skin_id: String in EARNED_SKINS:
+		assert_true(not store.is_skin_owned(skin_id), "own all does not touch earned: %s" % skin_id)
+	store.unlock_all_earned_skins("2026-12-09")
+	for skin_id: String in EARNED_SKINS:
+		assert_true(store.is_skin_owned(skin_id), "unlock all earned: %s" % skin_id)
+	assert_eq(store.coins, 77, "no coins paid by the developer buttons")
+	assert_eq(store.book_count(1), 0, "no book count added")
+	store.equip_skin("cs_candy_shore")
+	store.mark_skin_seen("fx_pearl_shimmer")
+	store.save()
+	store.reset_skins()
+	_assert_default_skins_owned_coins_off(store)
+	assert_true(store.is_skin_owned("fx_pearl_shimmer"), "reset skins keeps the book (the condition)")
+	assert_true(not store.is_skin_seen("fx_pearl_shimmer"), "reset skins clears seen")
+	assert_eq(store.coins, 77, "reset skins keeps the coins")
+	store.save()
+	var config: ConfigFile = ConfigFile.new()
+	config.load(PATH)
+	assert_eq(config.get_value("skins", "eq_cs"), "cs_classic", "eq_cs reset in the file")
+	assert_eq(config.get_value("skins", "own_cs_candy_shore"), false, "own reset in the file")
+	# "Reset progress" deletes the file: everything with it.
+	store.set_skin_owned("cs_neon_reef", true)
+	store.equip_skin("cs_neon_reef")
+	store.save()
+	store.delete_files()
+	assert_eq(store.equipped_skin("creature_set"), "cs_classic", "reset progress: Classic")
+	assert_true(not store.is_skin_owned("cs_neon_reef"), "reset progress: nothing owned")
+	assert_true(not FileAccess.file_exists(PATH), "file gone")
+	_clean()
+	return true
+
+
+func _assert_default_skins_owned_coins_off(store: ProgressStore) -> void:
+	for skin_id: String in COIN_SKINS:
+		assert_true(not store.is_skin_owned(skin_id), "reset skins: %s not owned" % skin_id)
+	for category: String in DEFAULT_SKINS:
+		assert_eq(store.equipped_skin(category), DEFAULT_SKINS[category], "reset skins: %s default" % category)

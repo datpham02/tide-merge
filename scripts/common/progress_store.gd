@@ -26,6 +26,17 @@ extends RefCounted
 ## 1 or 2 file loads unchanged with empty M4 sections; the next save writes
 ## version 3.
 ##
+## Layout version 5 (m6-design.md section 8) adds `[skins]`: `own_<id>` for
+## every coin skin of `data/skins.json`, `eq_<prefix>` (`eq_cs`, `eq_pt`,
+## `eq_fx`) for the equipped skin of each category and `seen_<id>` for every
+## earned skin. Earned skins are never stored as owned: they are owned while
+## their condition holds (the Ocean Book complete, the Event Maps cleared,
+## 5.3). An equipped id that is unknown, of another category or not owned is
+## replaced by the category's default, silently. (The M5 build kept writing
+## version 3 with the `[events]` section in it.) A version 1 to 4 file loads
+## unchanged with the defaults equipped; the next save writes version 5. The
+## skin rules (buy, equip, the write of each) are in `Skins`.
+##
 ## Loading never fails: a missing or unreadable file, or one without
 ## `[meta] version`, falls back to `progress.cfg.bak`, then to the first-launch
 ## state (`source == SOURCE_NEW`). Values outside their range are clamped.
@@ -39,8 +50,12 @@ const SAVE_PATH: String = "user://progress.cfg"
 const TMP_SUFFIX: String = ".tmp"
 const BAK_SUFFIX: String = ".bak"
 ## Layout version written by this build (m2 section 10.1, m3 section 9.1,
-## m4 section 8.1).
-const VERSION: int = 3
+## m4 section 8.1, m6 section 8.1).
+const VERSION: int = 5
+## The progress file the game uses under the headless test runner (the
+## stand-in of `_isolate_progress_in_tests` in `game.gd`), so a test that
+## reads the equipped skins never reads the player's file.
+const TEST_RUN_PATH: String = "user://test_run_progress.cfg"
 
 const SECTION_META: String = "meta"
 const SECTION_COINS: String = "coins"
@@ -84,6 +99,9 @@ const KEY_DAY: String = "day"
 const KEY_TOTAL: String = "total"
 const KEY_OPTED_IN: String = "opted_in"
 const KEY_SUBMITTED_PREFIX: String = "submitted_"
+## Version 5 (m6 section 8.1); its keys use `own_`, `seen_` and the catalogue's
+## `eq_<prefix>`.
+const SECTION_SKINS: String = "skins"
 
 ## The catalogue the `[aquarium]` keys are checked against (m4 section 9).
 const CATALOGUE_PATH: String = "res://data/aquarium.json"
@@ -179,6 +197,12 @@ var ads_total: int = 0
 var ads_lifetime: int = 0
 ## True once the player has signed in to the leaderboard (m4 5.3).
 var leaderboard_opted_in: bool = false
+## The `[skins]` section (m6 8.1): owned flag per coin skin id, equipped id per
+## category id, "new" mark cleared per earned skin id.
+var _skins_owned: Dictionary = {}
+var _skins_equipped: Dictionary = {}
+var _skins_seen: Dictionary = {}
+var _skin_catalog: SkinCatalog = null
 var path: String = SAVE_PATH
 ## SOURCE_NEW, SOURCE_FILE or SOURCE_BACKUP.
 var source: String = SOURCE_NEW
@@ -220,8 +244,9 @@ var _config: ConfigFile = ConfigFile.new()
 var _version: int = VERSION
 
 
-func _init(balance: Balance = null, file_path: String = SAVE_PATH, catalogue_path: String = CATALOGUE_PATH) -> void:
+func _init(balance: Balance = null, file_path: String = SAVE_PATH, catalogue_path: String = CATALOGUE_PATH, skins_path: String = SkinCatalog.PATH) -> void:
 	path = file_path
+	_skin_catalog = SkinCatalog.load_default() if skins_path == SkinCatalog.PATH else SkinCatalog.load_from(skins_path)
 	if balance == null:
 		balance = Balance.load_default()
 	_coins_max = balance.get_int("coins_max")
@@ -247,8 +272,8 @@ func _init(balance: Balance = null, file_path: String = SAVE_PATH, catalogue_pat
 
 
 ## Loads `file_path` (or its backup), or returns the first-launch state.
-static func load_from(balance: Balance, file_path: String = SAVE_PATH, catalogue_path: String = CATALOGUE_PATH) -> ProgressStore:
-	var store: ProgressStore = ProgressStore.new(balance, file_path, catalogue_path)
+static func load_from(balance: Balance, file_path: String = SAVE_PATH, catalogue_path: String = CATALOGUE_PATH, skins_path: String = SkinCatalog.PATH) -> ProgressStore:
+	var store: ProgressStore = ProgressStore.new(balance, file_path, catalogue_path, skins_path)
 	if store._read(file_path):
 		store.source = SOURCE_FILE
 	elif store._read(file_path + BAK_SUFFIX):
@@ -739,6 +764,174 @@ func set_submitted_value(board: String, value: int) -> bool:
 	return true
 
 
+# --- [skins] (m6 sections 5.3, 6.2, 8.1, 8.2) --------------------------------
+
+## The skin catalogue the `[skins]` keys are checked against.
+func skin_catalog() -> SkinCatalog:
+	return _skin_catalog
+
+
+## A default skin is always owned; a coin skin once bought (`own_<id>`); an
+## earned skin while its condition holds (5.3). False for an unknown id.
+func is_skin_owned(skin_id: String) -> bool:
+	if not _skin_catalog.has(skin_id):
+		return false
+	match _skin_catalog.sold_for(skin_id):
+		SkinCatalog.SOLD_DEFAULT:
+			return true
+		SkinCatalog.SOLD_COINS:
+			return bool(_skins_owned.get(skin_id, false))
+		SkinCatalog.SOLD_EARNED:
+			return is_skin_earned(skin_id)
+	return false
+
+
+## Marks a coin skin owned or not (a purchase, the developer buttons). Losing the
+## equipped one equips the default of its category. False (nothing changed) for
+## an id that is not a coin skin. The caller saves.
+func set_skin_owned(skin_id: String, owned: bool) -> bool:
+	if not _skin_catalog.is_coin(skin_id):
+		return false
+	_skins_owned[skin_id] = owned
+	return true
+
+
+## True when an earned skin's condition holds, from the saves the game already
+## keeps (5.3): `book_complete` = all book entries unlocked; `events_cleared` =
+## at least `count` Event Maps cleared. False for any other id or rule.
+func is_skin_earned(skin_id: String) -> bool:
+	var progress: Vector2i = skin_earn_progress(skin_id)
+	return progress.y > 0 and progress.x >= progress.y
+
+
+## The progress of an earned skin's condition as (done, needed): (7, 11) for the
+## book, (5, 12) for the Event Maps (6.1, "7 / 11"). (0, 0) for anything else.
+func skin_earn_progress(skin_id: String) -> Vector2i:
+	if not _skin_catalog.is_earned(skin_id):
+		return Vector2i.ZERO
+	match _skin_catalog.earn_rule(skin_id):
+		SkinCatalog.RULE_BOOK_COMPLETE:
+			return Vector2i(unlocked_count(), _sizes)
+		SkinCatalog.RULE_EVENTS_CLEARED:
+			var needed: int = _skin_catalog.earn_count(skin_id)
+			return Vector2i(mini(events_cleared_count(), needed), needed)
+	return Vector2i.ZERO
+
+
+## The equipped skin of a category: the saved id while it is known, of this
+## category and owned; the category's default otherwise (8.2). So an earned
+## skin that stopped being owned (Clear level progress) is never returned.
+## "" for an unknown category.
+func equipped_skin(category: String) -> String:
+	var skin_id: String = str(_skins_equipped.get(category, ""))
+	if _is_equippable(skin_id, category):
+		return skin_id
+	return _skin_catalog.default_of(category)
+
+
+## Equips an owned skin in its category; false (nothing changed) for an
+## unknown or unowned id. Equipping the default is the unequip (6.2). The
+## caller saves.
+func equip_skin(skin_id: String) -> bool:
+	var category: String = _skin_catalog.category_of(skin_id)
+	if not _is_equippable(skin_id, category):
+		return false
+	_skins_equipped[category] = skin_id
+	return true
+
+
+## True once the "new" mark of an earned skin has been cleared (8.1 `seen_<id>`).
+func is_skin_seen(skin_id: String) -> bool:
+	return bool(_skins_seen.get(skin_id, false))
+
+
+## Clears the "new" mark of an earned skin that is owned; true when that changed
+## it. The caller saves.
+func mark_skin_seen(skin_id: String) -> bool:
+	if not _skin_catalog.is_earned(skin_id) or not is_skin_owned(skin_id) or is_skin_seen(skin_id):
+		return false
+	_skins_seen[skin_id] = true
+	return true
+
+
+## The developer "Own all skins" (8.2): every `own_` set; earned conditions are
+## not touched. The caller saves.
+func own_all_skins() -> void:
+	for skin_id: String in _skin_catalog.coin_ids():
+		_skins_owned[skin_id] = true
+
+
+## The developer "Unlock all earned skins" (8.2): makes the saves' conditions
+## hold, as "Unlock all levels" does, for the skins only: every locked book
+## entry is unlocked on `date` (no coins, no count) and the Event Maps an
+## `events_cleared` rule needs are cleared (no coins). The caller saves.
+func unlock_all_earned_skins(date: String = "") -> void:
+	if date.is_empty():
+		date = Time.get_date_string_from_system()
+	for skin_id: String in _skin_catalog.earned_ids():
+		match _skin_catalog.earn_rule(skin_id):
+			SkinCatalog.RULE_BOOK_COMPLETE:
+				for index: int in _sizes:
+					if book_dates[index].is_empty():
+						book_dates[index] = date
+			SkinCatalog.RULE_EVENTS_CLEARED:
+				var ids: Array[String] = event_ids()
+				var index: int = 0
+				while events_cleared_count() < _skin_catalog.earn_count(skin_id) and index < ids.size():
+					event_cleared[ids[index]] = true
+					index += 1
+
+
+## The developer "Reset skins" (8.2): `[skins]` only, back to the first-launch
+## state (keys of unknown ids go too). The caller saves.
+func reset_skins() -> void:
+	if _config.has_section(SECTION_SKINS):
+		_config.erase_section(SECTION_SKINS)
+	_reset_skin_values()
+
+
+func _is_equippable(skin_id: String, category: String) -> bool:
+	return not skin_id.is_empty() and _skin_catalog.has(skin_id) \
+			and _skin_catalog.category_of(skin_id) == category and is_skin_owned(skin_id)
+
+
+func _reset_skin_values() -> void:
+	_skins_owned = {}
+	for skin_id: String in _skin_catalog.coin_ids():
+		_skins_owned[skin_id] = false
+	_skins_equipped = {}
+	for category: String in _skin_catalog.category_ids():
+		_skins_equipped[category] = _skin_catalog.default_of(category)
+	_skins_seen = {}
+	for skin_id: String in _skin_catalog.earned_ids():
+		_skins_seen[skin_id] = false
+
+
+## `[skins]` with the clamps of m6 8.2: booleans clamped, an `eq_` that names an
+## unknown id, a skin of another category or one that is not owned becomes the
+## default. Keys of ids this build does not know stay in the file, ignored.
+func _read_skins(config: ConfigFile) -> void:
+	for skin_id: String in _skin_catalog.coin_ids():
+		_skins_owned[skin_id] = _to_bool(config.get_value(SECTION_SKINS, KEY_OWN_PREFIX + skin_id, false), false)
+	for skin_id: String in _skin_catalog.earned_ids():
+		_skins_seen[skin_id] = _to_bool(config.get_value(SECTION_SKINS, KEY_SEEN_PREFIX + skin_id, false), false)
+	for category: String in _skin_catalog.category_ids():
+		var value: Variant = config.get_value(SECTION_SKINS, _skin_catalog.equip_key(category), "")
+		var skin_id: String = value if value is String else ""
+		_skins_equipped[category] = skin_id if _is_equippable(skin_id, category) else _skin_catalog.default_of(category)
+
+
+## The version 5 section (m6 8.1): one `own_` per coin skin, one `eq_` per
+## category (always a valid, owned id), one `seen_` per earned skin.
+func _write_skins_section(config: ConfigFile) -> void:
+	for skin_id: String in _skin_catalog.coin_ids():
+		config.set_value(SECTION_SKINS, KEY_OWN_PREFIX + skin_id, bool(_skins_owned.get(skin_id, false)))
+	for category: String in _skin_catalog.category_ids():
+		config.set_value(SECTION_SKINS, _skin_catalog.equip_key(category), equipped_skin(category))
+	for skin_id: String in _skin_catalog.earned_ids():
+		config.set_value(SECTION_SKINS, KEY_SEEN_PREFIX + skin_id, is_skin_seen(skin_id))
+
+
 ## Writes the progress atomically (tmp file, backup, rename).
 func save() -> Error:
 	var config: ConfigFile = _config
@@ -770,6 +963,7 @@ func save() -> Error:
 		config.set_value(SECTION_EVENTS, KEY_ATTEMPTS_PREFIX + event_key, clampi(event_attempts_of(event_id), 0, COUNT_MAX))
 		config.set_value(SECTION_EVENTS, KEY_FAILS_PREFIX + event_key, clampi(event_fails_in_a_row(event_id), 0, COUNT_MAX))
 	_write_m4_sections(config)
+	_write_skins_section(config)
 	var tmp_path: String = path + TMP_SUFFIX
 	var err: Error = config.save(tmp_path)
 	if err != OK:
@@ -852,6 +1046,7 @@ func _reset_values() -> void:
 		book_seen[index] = false
 	_reset_level_values()
 	_reset_m4_values()
+	_reset_skin_values()
 
 
 func _reset_m4_values() -> void:
@@ -981,6 +1176,10 @@ func _read(file_path: String) -> bool:
 	leaderboard_opted_in = _to_bool(config.get_value(SECTION_LEADERBOARD, KEY_OPTED_IN, false), false)
 	for board: String in BOARDS:
 		_submitted[board] = clampi(_to_int(config.get_value(SECTION_LEADERBOARD, KEY_SUBMITTED_PREFIX + board, 0), 0), 0, INT32_MAX)
+	# Version 5 (m6 8.1). Read last: an earned skin's ownership comes from the
+	# book and `[events]`. A version 1 to 4 file has no `[skins]`: the defaults.
+	_reset_skin_values()
+	_read_skins(config)
 	return true
 
 
