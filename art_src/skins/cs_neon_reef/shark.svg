@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Neon Reef (cs_neon_reef). Creature: shark (size 9 of 11).
+  SOU-202 (M6-04). Format and edge rule: see art_src/skins/cs_neon_reef/plankton.svg and style sheet 27.
+  Skin base #969BD6 (Classic #8E9AAF): hue 235 (+17, a cool steel violet), S 0.30 (x 1.58), V 0.84. The shark
+  is the grey creature of C4: its saturation stays under 0.35, so the light edge carries the neon look.
+  Edge: the last Classic body curve reversed, from the nose (446,262) to 6 o'clock (256,424); it passes under
+  the smile and the teeth and at least 79 cu from the eyes.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="shark" data-classic-base="#8E9AAF" data-skin-base="#969BD6" data-tint-mix="0.6">
+  <defs>
+    <linearGradient id="shark_neon_edge" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF00F1" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#shark_body_clip)">
+      <path d="M 446 262 C 446 296, 380 424, 256 424" fill="none" stroke="url(#shark_neon_edge)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>

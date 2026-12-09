@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Candy Shore (cs_candy_shore). Creature: whale (size 10 of 11).
+  SOU-202 (M6-04). Format and recolour rule: see art_src/skins/cs_candy_shore/plankton.svg and style sheet 27.
+  Skin base #8189CC (Classic #6577D8): hue 234 (+3, periwinkle), S 0.37 (x 0.69), V 0.80. Kept the darkest of
+  the set (as Classic) so it stays apart from the shark and the blue whale in colour and in greyscale.
+  Dots (skin_under_shade: above the belly and the grooves, under the ambient shade): 10, r 9 / r 11 cu, on the
+  back, the flank and the belly; clear of the eye rings, the blush, the smile, the grooves and the flipper.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="whale" data-classic-base="#6577D8" data-skin-base="#8189CC" data-tint-mix="0.5">
+  <g id="skin_under_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <circle cx="204" cy="132" r="9" fill="#FF00F1"/>
+    <circle cx="264" cy="140" r="9" fill="#FF00F1"/>
+    <circle cx="330" cy="130" r="11" fill="#FF00F1"/>
+    <circle cx="388" cy="158" r="9" fill="#FF00F1"/>
+    <circle cx="150" cy="178" r="11" fill="#FF00F1"/>
+    <circle cx="130" cy="260" r="9" fill="#FF00F1"/>
+    <circle cx="142" cy="328" r="9" fill="#FF00F1"/>
+    <circle cx="232" cy="350" r="11" fill="#FF00F1"/>
+    <circle cx="398" cy="354" r="9" fill="#FF00F1"/>
+    <circle cx="252" cy="410" r="9" fill="#FF00F1"/>
+  </g>
+</svg>

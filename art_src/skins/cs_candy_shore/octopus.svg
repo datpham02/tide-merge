@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Candy Shore (cs_candy_shore). Creature: octopus (size 7 of 11).
+  SOU-202 (M6-04). Format and recolour rule: see art_src/skins/cs_candy_shore/plankton.svg and style sheet 27.
+  Skin base #B980D6 (Classic #9B5DE5): hue 280 (+12, lilac toward orchid pink), S 0.40 (x 0.68), V 0.84.
+  Luminance +0.10 only: a lighter lilac would pass C4's 0.15.
+  Dots (skin_under_shade, under the ambient shade): 10, r 9 / r 11 cu, on the head around the eyes, clear of
+  the eye rings, the blush and the smile; the arms (behind the head) carry none.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="octopus" data-classic-base="#9B5DE5" data-skin-base="#B980D6" data-tint-mix="0.5">
+  <g id="skin_under_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <circle cx="256" cy="118" r="11" fill="#FF00F1"/>
+    <circle cx="190" cy="120" r="9" fill="#FF00F1"/>
+    <circle cx="322" cy="120" r="9" fill="#FF00F1"/>
+    <circle cx="256" cy="166" r="9" fill="#FF00F1"/>
+    <circle cx="118" cy="190" r="11" fill="#FF00F1"/>
+    <circle cx="394" cy="188" r="9" fill="#FF00F1"/>
+    <circle cx="124" cy="252" r="9" fill="#FF00F1"/>
+    <circle cx="388" cy="252" r="11" fill="#FF00F1"/>
+    <circle cx="208" cy="312" r="9" fill="#FF00F1"/>
+    <circle cx="304" cy="314" r="9" fill="#FF00F1"/>
+  </g>
+</svg>

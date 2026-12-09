@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Neon Reef (cs_neon_reef). Creature: octopus (size 7 of 11).
+  SOU-202 (M6-04). Format and edge rule: see art_src/skins/cs_neon_reef/plankton.svg and style sheet 27.
+  Skin base #BE3DFF (Classic #9B5DE5): hue 280 (+12, electric violet), S 0.76 (x 1.28), V 1.0 (x 1.11).
+  Luminance +0.01; contrast to the outline 3.4:1 (Classic 3.3:1). Purer violet with less luminance would
+  fall under the 3:1 rule, so this is the limit of "electric" for the octopus.
+  Edge: the head ellipse (256,214) 172 x 130 from 3 o'clock to 6 o'clock; at least 105 cu from the eyes.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="octopus" data-classic-base="#9B5DE5" data-skin-base="#BE3DFF" data-tint-mix="0.6">
+  <defs>
+    <linearGradient id="octopus_neon_edge" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF00F1" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#octopus_body_clip)">
+      <path d="M 428 214 A 172 130 0 0 1 256 344" fill="none" stroke="url(#octopus_neon_edge)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>

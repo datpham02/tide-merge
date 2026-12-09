@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Neon Reef (cs_neon_reef). Creature: dolphin (size 8 of 11).
+  SOU-202 (M6-04). Format and edge rule: see art_src/skins/cs_neon_reef/plankton.svg and style sheet 27.
+  Skin base #40CFFF (Classic #86C5F0): hue 195 (-9, electric cyan-blue), S 0.75 (x 1.69), V 1.0. Luminance
+  +0.02.
+  Edge: the chin and the front half of the belly, i.e. the lower right of the slim body: the second half of
+  the chin curve (split at t 0.5) and the first half of the belly curve (split at t 0.5), both copied from
+  the Classic path by de Casteljau. The eyes sit low on this body, so the segment is the part that keeps the
+  band's inner edge at least 49 cu from either eye centre (C8 needs 42.5 + 2.35 = 44.85).
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="dolphin" data-classic-base="#86C5F0" data-skin-base="#40CFFF" data-tint-mix="0.6">
+  <defs>
+    <linearGradient id="dolphin_neon_edge" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF00F1" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#dolphin_body_clip)">
+      <path d="M 379.25 286 C 374.5 298.5, 367 306, 356 306 C 323 306, 276.5 312.5, 229.5 318.25" fill="none" stroke="url(#dolphin_neon_edge)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>

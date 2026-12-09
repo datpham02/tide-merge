@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Candy Shore (cs_candy_shore). Creature: puffer (size 5 of 11).
+  SOU-202 (M6-04). Format and recolour rule: see art_src/skins/cs_candy_shore/plankton.svg and style sheet 27.
+  Skin base #FFE97A (Classic #FFD23F): hue 50 (+4, lemon), S 0.52 (x 0.69), V 1.0. Luminance +0.13 (C4 0.15);
+  saturation 0.52 keeps it far from a near-white sphere (C7: the Pearl).
+  Dots (skin_under_shade, under the ambient shade): 10, r 9 / r 11 cu, all within r 154 of the ball centre
+  (outline at r 176), clear of the eye rings, the blush and the mouth.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="puffer" data-classic-base="#FFD23F" data-skin-base="#FFE97A" data-tint-mix="0.5">
+  <g id="skin_under_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <circle cx="256" cy="124" r="11" fill="#FF00F1"/>
+    <circle cx="186" cy="142" r="9" fill="#FF00F1"/>
+    <circle cx="330" cy="140" r="9" fill="#FF00F1"/>
+    <circle cx="256" cy="180" r="9" fill="#FF00F1"/>
+    <circle cx="118" cy="214" r="11" fill="#FF00F1"/>
+    <circle cx="394" cy="222" r="9" fill="#FF00F1"/>
+    <circle cx="128" cy="340" r="9" fill="#FF00F1"/>
+    <circle cx="384" cy="336" r="11" fill="#FF00F1"/>
+    <circle cx="204" cy="382" r="9" fill="#FF00F1"/>
+    <circle cx="306" cy="386" r="9" fill="#FF00F1"/>
+  </g>
+</svg>

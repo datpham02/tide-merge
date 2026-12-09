@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Neon Reef (cs_neon_reef). Creature: plankton (size 1 of 11).
+  SOU-202 (M6-04). Rules: docs/design/m6-design.md 4.2 (C1 to C9), style sheet section 27.
+
+  This file is not a drawing on its own. tools/export_skins.gd reads the Classic source
+  art_src/creatures/plankton.svg, recolours it and inserts the parts below:
+  - Recolour: every body colour gets the HSV change that takes data-classic-base to data-skin-base (hue added,
+    saturation and value scaled). Outline #2B2D42, white, the eye, blush and tongue colours are kept.
+  - Skin base #A0F224 (Classic #9BE564): hue 84 (-10, toward lime), S 0.85 (x 1.51), V 0.95.
+  - defs: the edge gradient, appended to the Classic defs. #FF00F1 is a token: the exporter replaces it with
+    the skin base mixed data-tint-mix toward white (a bright, tinted light).
+  - skin_over_shade: the light edge, inserted just before the body outline (over the shade and the
+    highlight). It is a 34 cu stroke of the body's own lower-right outline segment (copied from the Classic
+    path), clipped to the body: the clip keeps the inner 17 cu, the outline covers the inner 8, so the band is
+    9 cu = 7.65 final units wide (design: 6 to 10), just inside the outline. The gradient fades it in and out
+    at both ends (opacity 0 / 0.9 / 0.9 / 0). A highlight shape, not a pattern.
+  Segment: 3 o'clock to 6 o'clock of the blob; at least 115 cu from either eye centre (C8 needs 50 + 2.35 +
+  17), clear of the mouth; the blush is drawn over it.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="plankton" data-classic-base="#9BE564" data-skin-base="#A0F224" data-tint-mix="0.6">
+  <defs>
+    <linearGradient id="plankton_neon_edge" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF00F1" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#plankton_body_clip)">
+      <path d="M 428 246 C 428 342, 333 412, 256 412" fill="none" stroke="url(#plankton_neon_edge)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>

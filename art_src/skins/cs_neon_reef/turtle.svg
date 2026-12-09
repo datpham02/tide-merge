@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Neon Reef (cs_neon_reef). Creature: turtle (size 6 of 11).
+  SOU-202 (M6-04). Format and edge rule: see art_src/skins/cs_neon_reef/plankton.svg and style sheet 27.
+  Skin base #21D94F (Classic #4CBB6C): hue 135 (-2, electric green), S 0.85 (x 1.43), V 0.85 (x 1.16).
+  Luminance +0.12.
+  Edge: the shell circle (246,256) r 172 from 30 deg (394.95,342), below the head, to 6 o'clock. The head
+  (in front of the shell, with the eyes) is never touched; the lower-right flipper lies behind the shell.
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="turtle" data-classic-base="#4CBB6C" data-skin-base="#21D94F" data-tint-mix="0.6">
+  <defs>
+    <linearGradient id="turtle_neon_edge" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF00F1" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <g clip-path="url(#turtle_body_clip)">
+      <path d="M 394.95 342 A 172 172 0 0 1 246 428" fill="none" stroke="url(#turtle_neon_edge)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>
