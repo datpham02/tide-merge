@@ -1,0 +1,1671 @@
+extends SceneTree
+## The skin check tool (task M6-09; docs/design/m6-design.md 4.8, AC-22): the headless checks S1 to S7, S9, S13,
+## S15 and S17 to S19 of the per-skin checklist, run on every item of `data/skins.json` (Classic included), plus
+## the standard scene and the 8 tier scenes of the pool redo. It prints one report and exits 1 if any check fails.
+##
+##   godot --headless --path . --script res://tools/check_skin.gd
+##
+## Every rule number comes from `data/balance.json`, group `skins`. Where m6-design.md says a threshold is
+## "calibrated by M6-09" (C5, P3), the tool measures Classic first and, when Classic's own minimum is below the
+## file's number, uses 0.8 x Classic's minimum. For the P2 water floor (4.4: "Classic's own scene and all 8 tier
+## scenes must pass; if one does not, the number is wrong and M6-09 corrects it") it uses the darkest play-area
+## colour the redo's own scenes draw when that is darker than the file. Every calibration is printed with the value
+## the file should read; the file is updated by its owner, `game-designer`. The other constants below are
+## measurement settings of this tool (how a pixel is classed), not design tunables; each says why it has its value.
+##
+## What each check measures (512 x 512 creature canvas: 1 px = 1 canvas unit; pool scenes: 1000 x 1500
+## pool-local px, 10 px per pool unit):
+##   S1  silhouette: alpha masks (alpha > 127) of the set's base layer and Classic's, symmetric difference over
+##       Classic's area, at most skin_silhouette_xor_max (C1). A missing file fails here (C9).
+## The base colour of a creature is the one its art declares (declared_bases): for Classic the middle stop of the
+## body gradient, for a set its `data-skin-base`. A wave-1 set is the Classic drawing recoloured to that base plus
+## one overlay (decision D3), so the tool re-renders the declared recolour with no overlay (expected_for) and the
+## overlay is exactly where the shipped PNG differs from it.
+##   S2  reach: no pixel with alpha > 8 beyond r skin_reach_max of the pivot (256, 256) (C2); eyes: no overlay
+##       pixel within skin_eye_clearance_units of Classic's open-eye layer, the eye ring (C8).
+##   S3  outline: the navy pixels (dE <= NAVY_DE to #2B2D42) of the base layer, symmetric difference with
+##       Classic's navy pixels over Classic's navy area, at most OUTLINE_XOR_MAX; and the ring just inside the
+##       silhouette edge (OUTLINE_RING px) is as navy as Classic's (colour, width, no glow, no double, C3).
+##   S4  colour family (C4): the declared base keeps the hue within skin_hue_shift_max, the relative luminance
+##       within skin_lum_shift_max, a grey creature's saturation at most skin_grey_sat_max, and
+##       skin_outline_contrast_min to the outline; and the PNG is that recolour (at least EXPLAINED_MIN of the body
+##       is not overlay), so a declaration cannot pass for art that does not carry it.
+##   S5  chain (C5): CIE76 dE of the base colours, adjacent sizes and all pairs, against the calibrated minimums.
+##   S6  pattern (C6): overlay parts within EDGE_BAND px of an outline are a light edge ("just inside the
+##       outline", 4.2), not a pattern. The rest are pattern marks: one tint (the marks' colour shifts point the
+##       same way, PATTERN_ANGLE), each mark within skin_pattern_delta_e_max of the body under it, each mark not
+##       clipped by an outline, the outside or another shape at least skin_pattern_mark_min_units across, no
+##       straight band across the body, and no speckle (specks under NOISE_PX at most SPECK_SHARE_MAX of the body).
+##   S7  not a special (C7): no red-and-white banding (Buoy), no near-white body (Pearl), no translucent body
+##       (Jellyfish: no pixel inside the silhouette edge less opaque than Classic's).
+##   S9  silhouette test: the 11 filled black at 64 px equal Classic's (holes filled, SILHOUETTE_64_MAX).
+##   S13 water (P2, P3): the scene's water + far + mid layers as drawn, sampled every WATER_STEP px over
+##       skin_water_play_area: never darker than the floor (skin_water_floor_color, calibrated on the redo's own
+##       scenes), hue within skin_water_hue_min..max where the saturation is at least WATER_SAT_FOR_HUE,
+##       luminance at most skin_water_lum_max; and every creature base colour of every set differs by
+##       skin_water_creature_delta_e_min (calibrated) from the water at the top, the 40 % stop, y 1150 and the
+##       floor (the water layer's row average over the play area). The 8 tier scenes are the redo's own: S13 runs
+##       on them with P3 binding Classic (the sets' minimum on them is printed for QA).
+##   S15 quiet background (P4, P5, themes and the standard scene): no red, orange or pink shape wider or taller
+##       than skin_limit_band_warm_px_max in the limit-line band (the theme as composed: water, far, mid, the
+##       tinted sand and near plants as placed); no navy #2B2D42 in the three SVGs; every far.svg tint opacity
+##       within skin_far_opacity_min..max; swimmers: one on screen at a time (PoolBackground) and for a theme at
+##       most skin_swimmers_on_screen_max kinds, alpha skin_swimmer_alpha_min..max; ray and caustic alpha no
+##       higher than the redo's own rows; at most skin_near_count_max near plants, none with x inside
+##       skin_near_clear_x.
+##   S17 effect numbers (E1, E2, E5): an effect item carries no field that could change a number or a time (only
+##       the schema's fields), its folder holds 1 or 2 PNGs of at most skin_particle_texture_max_px a side, and a
+##       texture drawn in Classic's bubble box covers no more area than Classic's bubble.
+##   S18 effect signals (E4): 1 to 3 valid tints, each at least SIGNAL_DE_MIN from the limit-line red and the
+##       bloom wash; no texture pixel above skin_particle_alpha_max (no flash).
+##   S19 Reduce Motion (E6): an effect item has no field that could change what Reduce Motion shows, so the
+##       Classic fade holds. The runtime behaviour itself is tested where the effect is wired (task M6-08).
+##
+## A skin whose art is not in the build yet (an effect folder that does not exist) is reported SKIP, never PASS.
+
+## The checks this tool runs, in report order.
+const CHECKS: Array[String] = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9", "S13", "S15", "S17", "S18", "S19"]
+
+
+func _initialize() -> void:
+	var checker: Checker = Checker.new()
+	var results: Array[Dictionary] = checker.run_all()
+	print(Checker.format_report(results, checker.calibration_lines()))
+	quit(1 if Checker.count_status(results, Checker.FAIL) > 0 else 0)
+
+
+## All the checks, usable by tests without the SceneTree: `Checker.new()`, then `run_all()` or one family.
+class Checker:
+	extends RefCounted
+
+	const PASS: String = "PASS"
+	const FAIL: String = "FAIL"
+	const SKIP: String = "SKIP"
+
+	const SKINS_PATH: String = "res://data/skins.json"
+	const CLASSIC_PNG: String = "res://assets/creatures/"
+	const POOL_ART: String = "res://assets/pool_bg/"
+	const CLASSIC_SET: String = "cs_classic"
+	const CLASSIC_SRC: String = "res://art_src/creatures/"
+	const SKIN_SRC: String = "res://art_src/skins/"
+	const CANVAS: int = 512
+	const PIVOT: float = 256.0
+	const BASE_SUFFIX: String = "_base.png"
+	## C8 is measured to the eye ring: the open-eye layer (the closed lid is drawn inside it).
+	const EYE_LAYERS: Array[String] = ["eyes_open"]
+	const THEME_FILES: Array[String] = ["water.svg", "far.svg", "mid.svg"]
+	const POOL_W: int = 1000
+	const POOL_H: int = 1500
+	## Pool-local px per pool unit (the 1000 px water spans pool_width units).
+	const NEAR_BASE_Y: float = 1468.0
+	const SAND_HEIGHT: int = 72
+
+	## Measurement settings (not design tunables).
+	## Alpha above this is "in the silhouette" (as tools/export_skins.gd).
+	const ALPHA_IN: int = 127
+	## Any visible pixel counts for reach (as tools/export_skins.gd).
+	const REACH_ALPHA: int = 8
+	## A pixel within this dE of #2B2D42 is outline navy (antialiased outline edges blend toward the fill).
+	const NAVY_DE: float = 10.0
+	## The outline's pixels may move this much between Classic and a set (antialiasing next to a new fill).
+	const OUTLINE_XOR_MAX: float = 0.05
+	## The ring checked for the outline colour: px 2 to 6 inside the silhouette edge (the 13.6-unit outline
+	## covers it on every creature), and how much of it may stop being navy.
+	const OUTLINE_RING_MIN: float = 2.0
+	const OUTLINE_RING_MAX: float = 6.0
+	const OUTLINE_RING_LOSS_MAX: float = 0.03
+	## Overlay (pattern or light edge): a body pixel more than OVERLAY_DE from the declared recolour rendered
+	## with no overlay (expected_for). Both are rasterised by the same engine from the same paths, so anything
+	## else differs by rounding only.
+	const OVERLAY_DE: float = 6.0
+	## A part grows from its overlay pixels into touching pixels more than OVERLAY_LOW_DE off: the rest of a mark
+	## seen through a soft, semi-transparent shape drawn over it (a body highlight).
+	const OVERLAY_LOW_DE: float = 3.0
+	## S4 holds the PNG to its declared base: at least EXPLAINED_MIN of the body must be the declared recolour
+	## (a pattern is a minority), or the declared base colour does not describe the PNG.
+	const EXPLAINED_MIN: float = 0.5
+	## The recolour of tools/export_skins.gd, repeated here so the check does not depend on the exporter: colours
+	## kept as they are (the outline, white, the tongue and every colour of the face gradients), the hex pattern,
+	## and the layer groups (the base layer is details_back + body + details).
+	const KEEP_COLOURS: Array[String] = ["#2B2D42", "#FFFFFF", "#FF8FA3"]
+	const HEX_PATTERN: String = "#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])"
+	const FACE_BLOCK_PATTERN: String = '<(linearGradient|radialGradient)\\b[^>]*id="[a-z_]+_(?:blush|sclera|iris|lid_shine)"[\\s\\S]*?</\\1>'
+	const LAYER_GROUPS: Array[String] = [
+		"bubble_back", "details_back", "body", "details", "bubble_front", "eyes_open", "eyes_closed", "collider",
+	]
+	const BASE_GROUPS: Array[String] = ["details_back", "body", "details"]
+	const HIDDEN_STYLE: String = ' style="display:none"'
+	## Overlay specks smaller than this (px, about 4 units across; 0.2 px at the 64 px game size) are not marks;
+	## all specks together may cover at most SPECK_SHARE_MAX of the body (a speckle pattern fails S6).
+	const NOISE_PX: int = 12
+	const SPECK_SHARE_MAX: float = 0.01
+	## A mark is clipped (exempt from the size rule) where it borders a Classic colour region this far (dE) from
+	## the one under it: another shape drawn over the pattern (a belly, a fin, a highlight).
+	const REGION_DE: float = 15.0
+	## Overlay pixels this close (px) belong to one part: a mark crossed by an overlying shape's antialiased
+	## edge (a highlight drawn over a dot) stays one mark.
+	const LINK_PX: int = 2
+	## An overlay part with OVERLAY_EDGE_SHARE of its pixels within EDGE_BAND px of an outline (Classic's navy)
+	## is a light edge "just inside the outline" (the 6 to 10-unit highlight band of 4.2), not a pattern.
+	const EDGE_BAND: float = 10.0
+	const OVERLAY_EDGE_SHARE: float = 0.8
+	## A mark within this many px of an outline or of the outside is clipped by it (exempt from the size rule).
+	const CLIP_PX: float = 3.0
+	## Marks of one pattern share a tint: their colour shift (Lab of the mark minus Lab of the body under it)
+	## points within this angle (degrees) of the largest mark's. The direction, not the size: the body's shading
+	## over a mark scales its shift.
+	const PATTERN_ANGLE: float = 45.0
+	## A straight band: a mark at least STRAIGHT_SPAN of the body's extent long and at least STRAIGHT_ELONGATION
+	## times longer than wide.
+	const STRAIGHT_SPAN: float = 0.5
+	const STRAIGHT_ELONGATION: float = 4.0
+	## Buoy banding: red (hue within RED_HUE of 0, saturation and value at least RED_SV) and white (saturation
+	## under WHITE_SAT, value at least WHITE_VALUE) each over BAND_SHARE of the body.
+	const RED_HUE: float = 12.0
+	const RED_SV: float = 0.55
+	const WHITE_SAT: float = 0.12
+	const WHITE_VALUE: float = 0.92
+	const BAND_SHARE: float = 0.12
+	## Pearl: luminance and saturation of a near-white pixel (m6-design 4.2 C7), over half the body.
+	const PEARL_LUM: float = 0.85
+	const PEARL_SAT: float = 0.10
+	const PEARL_SHARE: float = 0.5
+	## Jellyfish: pixels deeper than this inside the silhouette must be fully opaque.
+	const OPAQUE_DEPTH: float = 2.0
+	## Grey creature: Classic saturation under this (m6-design 4.2 C4: "Classic saturation under 0.25").
+	const GREY_CLASSIC_SAT: float = 0.25
+	## C5 and P3 calibration factor (m6-design 4.2 C5).
+	const CALIBRATION: float = 0.8
+	## S9: the 64 px silhouette (filled) may differ by this share of Classic's at rounding.
+	const SILHOUETTE_64: int = 64
+	const SILHOUETTE_64_MAX: float = 0.02
+	## S13: the sampling grid step (px), the saturation from which hue counts, and a rounding allowance for the
+	## floor luminance (an SVG gradient rasterised to 8 bits).
+	const WATER_STEP: int = 10
+	const WATER_SAT_FOR_HUE: float = 0.12
+	const WATER_LUM_EPS: float = 0.002
+	## P3: the rows of the water gradient (top, the 40 % stop, y 1150, floor).
+	const WATER_ROWS: Array[float] = [0.0, 0.4, -1150.0, 1.0]
+	## P4: a warm pixel (red, orange or pink): hue from WARM_HUE_FROM through 360 to WARM_HUE_TO, saturation and
+	## value at least WARM_SAT / WARM_VALUE (pale pink sand tints and the white haze are not shapes of colour).
+	const WARM_HUE_FROM: float = 330.0
+	const WARM_HUE_TO: float = 45.0
+	const WARM_SAT: float = 0.35
+	const WARM_VALUE: float = 0.45
+	## P5: a far.svg tint opacity is read from these attributes. A gradient's stop-opacity is a haze, not a tint
+	## (the standard scene's white haze runs 0 to 6 %), and two tints overlapping are drawn darker than either,
+	## as the redo's own scenes do: the rule is on each tint.
+	const FAR_OPACITY_ATTRS: Array[String] = ["opacity", "fill-opacity", "stroke-opacity"]
+	## A particle texture's alpha may exceed the max by one 8-bit step (0.9 x 255 is not a whole number).
+	const ALPHA_EPS: float = 1.5 / 255.0
+	## S18: a tint this close (dE) to a signal colour reads as that signal.
+	const SIGNAL_DE_MIN: float = 15.0
+	## S17/S19: the fields an effect item may carry (m6-design 9.2); anything else could change a number.
+	const EFFECT_FIELDS: Array[String] = [
+		"id", "category", "name", "sold_for", "price", "wave", "art", "tints", "earn", "unlock_text", "preview",
+	]
+
+	var balance: Balance = null
+	var species: Array[String] = []
+	var thresholds: Dictionary = {}
+	## Classic measurements and calibrated thresholds (filled by calibrate()).
+	var classic: Dictionary = {}
+	var calibrated: Dictionary = {}
+
+	var _lab_cache: Dictionary = {}
+	var _svg_cache: Dictionary = {}
+	var _items: Array = []
+
+
+	func _init(balance_override: Balance = null) -> void:
+		balance = balance_override if balance_override != null else Balance.load_default()
+		for i: int in balance.max_size():
+			species.append(balance.creature_id(i + 1))
+		for key: String in [
+			"skin_silhouette_xor_max", "skin_reach_max", "skin_hue_shift_max", "skin_lum_shift_max",
+			"skin_grey_sat_max", "skin_outline_contrast_min", "skin_adjacent_delta_e_min", "skin_pair_delta_e_min",
+			"skin_pattern_delta_e_max", "skin_pattern_mark_min_units", "skin_eye_clearance_units",
+			"skin_water_hue_min", "skin_water_hue_max", "skin_water_lum_max", "skin_water_creature_delta_e_min",
+			"skin_limit_band_warm_px_max", "skin_far_opacity_min", "skin_far_opacity_max",
+			"skin_swimmers_on_screen_max", "skin_swimmer_alpha_min", "skin_swimmer_alpha_max", "skin_near_count_max",
+			"skin_particle_texture_max_px", "skin_particle_alpha_max", "merge_particles", "merge_particle_lifetime",
+			"merge_particle_speed",
+		]:
+			thresholds[key] = balance.get_float(key)
+		thresholds["skin_water_floor_color"] = Color(balance.get_string("skin_water_floor_color"))
+		thresholds["skin_near_clear_x"] = balance.get_float_array("skin_near_clear_x")
+		var area: Dictionary = balance.values.get("skin_water_play_area", {})
+		thresholds["skin_water_play_area"] = Rect2i(int(area.get("x_min", 0)), int(area.get("y_min", 0)),
+			int(area.get("x_max", 0)) - int(area.get("x_min", 0)), int(area.get("y_max", 0)) - int(area.get("y_min", 0)))
+		var root: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKINS_PATH))
+		if root is Dictionary:
+			_items = (root as Dictionary).get("items", [])
+
+
+	# ------------------------------------------------------------------------------------------------ run
+
+	## Every check on every item of data/skins.json, the standard scene and the 8 tier scenes.
+	func run_all() -> Array[Dictionary]:
+		var results: Array[Dictionary] = []
+		calibrate()
+		var sets: Dictionary = {}
+		for item: Dictionary in _items_of("creature_set"):
+			var set_id: String = str(item["id"])
+			var bases: Dictionary = classic["bases"] if set_id == CLASSIC_SET else load_set(_res(str(item["art"])))
+			results.append_array(check_creature_set(set_id, bases, declared_bases(set_id)))
+			sets[set_id] = last_colours
+		for tier: int in range(0, PoolBackground.TIER_COUNT + 1):
+			var row: Dictionary = PoolBackground.scene_data(tier)
+			var scene_id: String = "pt_classic (standard scene)" if tier == 0 else "tier %d (%s)" % [tier, row["id"]]
+			# The tier scenes are the redo's own (not a theme): P2 and Classic's P3 bind them (AC-22); P5 binds themes.
+			results.append_array(check_scene(scene_id, POOL_ART + str(row["dir"]), scene_row_from_redo(row), sets,
+				tier != 0))
+		for item: Dictionary in _items_of("pool_theme"):
+			if item.get("scene") == null:
+				continue
+			results.append_array(check_scene(str(item["id"]), _res(str(item["art"])),
+				scene_row_from_theme(item["scene"] as Dictionary), sets))
+		for item: Dictionary in _items_of("merge_effect"):
+			results.append_array(check_effect(item))
+		return results
+
+
+	## Measures Classic: its layers, base colours, chain minimums and its minimum dE to the water of the standard
+	## and tier scenes; sets the calibrated thresholds.
+	func calibrate() -> void:
+		var bases: Dictionary = load_set(CLASSIC_PNG)
+		var eyes: Dictionary = {}
+		for sp: String in species:
+			var eye: Image = null
+			for layer: String in EYE_LAYERS:
+				var img: Image = _load_png(CLASSIC_PNG + sp + "_" + layer + ".png")
+				if img == null:
+					continue
+				if eye == null:
+					eye = img.duplicate() as Image
+				else:
+					eye.blend_rect(img, Rect2i(0, 0, CANVAS, CANVAS), Vector2i.ZERO)
+			eyes[sp] = eye
+		classic = {"bases": bases, "eyes": eyes, "analysis": {}}
+		var declared: Dictionary = declared_bases(CLASSIC_SET)
+		var cols: Array[Color] = []
+		for sp: String in species:
+			if bases.has(sp) and declared.has(sp):
+				classic["analysis"][sp] = analyse(bases[sp], declared[sp])
+				cols.append(declared[sp])
+			else:
+				cols.append(Color(0, 0, 0, 0))
+		classic["colours"] = cols
+		var adj: float = min_adjacent(cols)
+		var pair: float = min_pair(cols)
+		calibrated["classic_adjacent"] = adj
+		calibrated["classic_pair"] = pair
+		calibrated["adjacent_min"] = _calibrate(thresholds["skin_adjacent_delta_e_min"], adj)
+		calibrated["pair_min"] = _calibrate(thresholds["skin_pair_delta_e_min"], pair)
+		var water_min: float = INF
+		var water_where: String = ""
+		var floor_col: Color = thresholds["skin_water_floor_color"]
+		var darkest: Color = floor_col
+		var darkest_where: String = "the file"
+		for tier: int in range(0, PoolBackground.TIER_COUNT + 1):
+			var row: Dictionary = PoolBackground.scene_data(tier)
+			var water: Image = render_svg(POOL_ART + str(row["dir"]) + "water.svg")
+			if water == null:
+				continue
+			var composite: Image = scene_composite(POOL_ART + str(row["dir"]))
+			if composite != null:
+				var dark: Color = play_area_darkest(composite)
+				if lum(dark) < lum(darkest):
+					darkest = dark
+					darkest_where = str(row["id"])
+			for stop: Color in water_stops(water):
+				for i: int in cols.size():
+					var de: float = delta_e(cols[i], stop)
+					if de < water_min:
+						water_min = de
+						water_where = "%s on %s" % [species[i], row["id"]]
+		calibrated["classic_water"] = water_min
+		calibrated["classic_water_where"] = water_where
+		calibrated["water_creature_min"] = _calibrate(thresholds["skin_water_creature_delta_e_min"], water_min)
+		# P2: "Classic's own scene and all 8 tier scenes must pass; if one does not, the number is wrong and M6-09
+		# corrects it" (4.4). The floor becomes the darkest play-area colour the redo's own scenes draw.
+		calibrated["floor_color"] = darkest
+		calibrated["floor_where"] = darkest_where
+
+
+	func calibration_lines() -> PackedStringArray:
+		var lines: PackedStringArray = []
+		if calibrated.is_empty():
+			return lines
+		lines.append("Calibration on Classic (m6-design 4.2 C5, 4.4 P3; 0.8 x Classic's minimum when it is below the file):")
+		lines.append("  C5 adjacent dE: Classic min %.1f, file %.1f -> threshold %.1f%s" % [calibrated["classic_adjacent"],
+			thresholds["skin_adjacent_delta_e_min"], calibrated["adjacent_min"], _calibration_note("skin_adjacent_delta_e_min", "adjacent_min")])
+		lines.append("  C5 all-pairs dE: Classic min %.1f, file %.1f -> threshold %.1f%s" % [calibrated["classic_pair"],
+			thresholds["skin_pair_delta_e_min"], calibrated["pair_min"], _calibration_note("skin_pair_delta_e_min", "pair_min")])
+		lines.append("  P3 creature-water dE: Classic min %.1f (%s), file %.1f -> threshold %.1f%s" % [calibrated["classic_water"],
+			calibrated["classic_water_where"], thresholds["skin_water_creature_delta_e_min"], calibrated["water_creature_min"],
+			_calibration_note("skin_water_creature_delta_e_min", "water_creature_min")])
+		var floor_file: Color = thresholds["skin_water_floor_color"]
+		var floor_cal: Color = calibrated["floor_color"]
+		if floor_cal == floor_file:
+			lines.append("  P2 water floor: file %s (luminance %.3f) holds on the standard and the 8 tier scenes" % [
+				hex(floor_file), lum(floor_file)])
+		else:
+			lines.append(("  P2 water floor: file %s (luminance %.3f); the darkest play-area colour of the redo's own scenes is"
+				+ " %s (luminance %.3f, %s) -> floor %s (CALIBRATED: data/balance.json skin_water_floor_color should read %s)") % [
+				hex(floor_file), lum(floor_file), hex(floor_cal), lum(floor_cal), calibrated["floor_where"], hex(floor_cal),
+				hex(floor_cal)])
+		return lines
+
+
+	func _calibration_note(key: String, cal_key: String) -> String:
+		if is_equal_approx(float(thresholds[key]), float(calibrated[cal_key])):
+			return " (file value holds)"
+		return " (CALIBRATED: data/balance.json %s should read %.1f)" % [key, calibrated[cal_key]]
+
+
+	static func _calibrate(file_value: float, classic_min: float) -> float:
+		return file_value if classic_min >= file_value else snappedf(CALIBRATION * classic_min, 0.1)
+
+
+	# ------------------------------------------------------------------------------------------ creature sets
+
+	## The base colour of each creature of a set, as its art declares it (species -> Color; absent when not
+	## declared). Classic: the middle stop of `<species>_body_grad` in `art_src/creatures/<species>.svg` (the body
+	## gradient's base tone). A set: `data-skin-base` of its overlay source `art_src/skins/<set_id>/<species>.svg`.
+	## The PNG is then held to it: S4 fails when the declared recolour does not explain most of the body.
+	func declared_bases(set_id: String) -> Dictionary:
+		var result: Dictionary = {}
+		var stop_re: RegEx = RegEx.create_from_string('stop-color="(#[0-9A-Fa-f]{6})"')
+		var attr_re: RegEx = RegEx.create_from_string('data-skin-base="(#[0-9A-Fa-f]{6})"')
+		for sp: String in species:
+			if set_id == CLASSIC_SET:
+				var text: String = FileAccess.get_file_as_string(CLASSIC_SRC + sp + ".svg")
+				var start: int = text.find('id="%s_body_grad"' % sp)
+				if start < 0:
+					continue
+				var block: String = text.substr(start, maxi(text.find("Gradient>", start) - start, 0))
+				var stops: Array[RegExMatch] = stop_re.search_all(block)
+				if stops.size() >= 1:
+					result[sp] = Color(stops[stops.size() / 2].get_string(1))
+			else:
+				var m: RegExMatch = attr_re.search(FileAccess.get_file_as_string("%s%s/%s.svg" % [SKIN_SRC, set_id, sp]))
+				if m != null:
+					result[sp] = Color(m.get_string(1))
+		return result
+
+
+	## species -> Image for every `<species>_base.png` present in `folder` (a missing file is simply absent).
+	func load_set(folder: String) -> Dictionary:
+		var result: Dictionary = {}
+		var dir: String = folder if folder.ends_with("/") else folder + "/"
+		for sp: String in species:
+			var img: Image = _load_png(dir + sp + BASE_SUFFIX)
+			if img != null:
+				result[sp] = img
+		return result
+
+
+	## The base colours of the last set checked by check_creature_set, in chain order (alpha 0 where missing).
+	var last_colours: Array[Color] = []
+
+
+	## The per-creature checks S1, S2, S3, S4, S6, S7, S9 of one base layer against Classic's `sp`:
+	## check -> {species, ok, detail, value}; plus "base" -> the base colour. `base` is the declared base colour of
+	## this layer (declared_bases). Empty when Classic lacks `sp`.
+	func check_creature(sp: String, img: Image, base: Color) -> Dictionary:
+		var c: Dictionary = classic["analysis"].get(sp, {})
+		if c.is_empty():
+			return {}
+		var s: Dictionary = analyse(img, base)
+		var overlay: Dictionary = overlay_parts(c, s, expected_for(sp, base))
+		return {
+			"S1": _s1(sp, c, s), "S2": _s2(sp, s, overlay), "S3": _s3(sp, c, s), "S4": _s4(sp, c, s, overlay),
+			"S6": _s6(sp, s, overlay), "S7": _s7(sp, c, s), "S9": _s9(sp, c, s), "base": base,
+		}
+
+
+	## S1 to S7 and S9 for one set (`bases`: species -> 512 px base layer; `declared`: species -> declared base
+	## colour). calibrate() must have run.
+	func check_creature_set(set_id: String, bases: Dictionary, declared: Dictionary) -> Array[Dictionary]:
+		var per: Dictionary = {}
+		for check: String in ["S1", "S2", "S3", "S4", "S6", "S7", "S9"]:
+			per[check] = []
+		var missing: PackedStringArray = []
+		last_colours = []
+		for sp: String in species:
+			var one: Dictionary = {}
+			if bases.has(sp) and declared.has(sp):
+				one = check_creature(sp, bases[sp], declared[sp])
+			if one.is_empty():
+				if not bases.has(sp):
+					missing.append(sp)
+				elif not declared.has(sp):
+					missing.append(sp + " (no declared base colour in its source)")
+				else:
+					missing.append(sp + " (Classic)")
+				last_colours.append(Color(0, 0, 0, 0))
+				continue
+			last_colours.append(one["base"])
+			for check: String in per:
+				per[check].append(one[check])
+		var results: Array[Dictionary] = []
+		var labels: Dictionary = {
+			"S1": "silhouette XOR to Classic", "S2": "reach and eye clearance", "S3": "outline colour and width",
+			"S4": "hue, luminance, grey, contrast", "S6": "pattern", "S7": "not a special",
+			"S9": "filled silhouette at 64 px",
+		}
+		for check: String in ["S1", "S2", "S3", "S4"]:
+			results.append(_summary(check, set_id, labels[check], per[check], missing))
+		results.append(chain_check(set_id, last_colours, missing))
+		for check: String in ["S6", "S7", "S9"]:
+			results.append(_summary(check, set_id, labels[check], per[check], missing))
+		return results
+
+
+	## Per-image measurements of a 512 px base layer whose declared base colour is `base`.
+	func analyse(img: Image, base: Color) -> Dictionary:
+		var data: PackedByteArray = _rgba(img).get_data()
+		var n: int = CANVAS * CANVAS
+		var mask: PackedByteArray = PackedByteArray()
+		mask.resize(n)
+		var navy: PackedByteArray = PackedByteArray()
+		navy.resize(n)
+		var area: int = 0
+		var navy_area: int = 0
+		var reach_px: int = 0
+		var reach_lim: float = float(thresholds["skin_reach_max"]) ** 2
+		var navy_lab: Vector3 = lab(Color("#2B2D42"))
+		var navy_keys: Dictionary = {}
+		var min_x: int = CANVAS
+		var max_x: int = -1
+		var min_y: int = CANVAS
+		var max_y: int = -1
+		for i: int in n:
+			var a: int = data[i * 4 + 3]
+			if a > REACH_ALPHA:
+				var dx: float = float(i % CANVAS) + 0.5 - PIVOT
+				var dy: float = float(i / CANVAS) + 0.5 - PIVOT
+				if dx * dx + dy * dy > reach_lim:
+					reach_px += 1
+			if a <= ALPHA_IN:
+				continue
+			mask[i] = 1
+			area += 1
+			var x: int = i % CANVAS
+			var y: int = i / CANVAS
+			min_x = mini(min_x, x)
+			max_x = maxi(max_x, x)
+			min_y = mini(min_y, y)
+			max_y = maxi(max_y, y)
+			var key: int = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]
+			if a >= 200:
+				if not navy_keys.has(key):
+					navy_keys[key] = _lab_key(key).distance_to(navy_lab) <= NAVY_DE
+				if navy_keys[key]:
+					navy[i] = 1
+					navy_area += 1
+		var outside: PackedByteArray = PackedByteArray()
+		outside.resize(n)
+		for i: int in n:
+			outside[i] = 1 - mask[i]
+		return {
+			"data": data, "mask": mask, "navy": navy, "area": area, "navy_area": navy_area, "reach_px": reach_px,
+			"base": base, "depth": _distance_to(outside, true), "navy_dist": _distance_to(navy, false),
+			"bbox": Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1),
+		}
+
+
+	## Distance (chamfer 3-4, in px) from each pixel to the nearest pixel with `sources[i] == 1`. With
+	## `border_is_source`, the canvas border counts as one (outside the canvas is outside the creature).
+	static func _distance_to(sources: PackedByteArray, border_is_source: bool) -> PackedFloat32Array:
+		var n: int = CANVAS * CANVAS
+		var d: PackedFloat32Array = PackedFloat32Array()
+		d.resize(n)
+		var big: float = 1.0e9
+		for i: int in n:
+			d[i] = 0.0 if sources[i] == 1 else big
+		for y: int in CANVAS:
+			for x: int in CANVAS:
+				var i: int = y * CANVAS + x
+				if d[i] == 0.0:
+					continue
+				var v: float = d[i]
+				if x > 0:
+					v = minf(v, d[i - 1] + 3.0)
+				if y > 0:
+					v = minf(v, d[i - CANVAS] + 3.0)
+					if x > 0:
+						v = minf(v, d[i - CANVAS - 1] + 4.0)
+					if x < CANVAS - 1:
+						v = minf(v, d[i - CANVAS + 1] + 4.0)
+				if border_is_source and (x == 0 or y == 0 or x == CANVAS - 1 or y == CANVAS - 1):
+					v = minf(v, 3.0)
+				d[i] = v
+		for y: int in range(CANVAS - 1, -1, -1):
+			for x: int in range(CANVAS - 1, -1, -1):
+				var i: int = y * CANVAS + x
+				if d[i] == 0.0:
+					continue
+				var v: float = d[i]
+				if x < CANVAS - 1:
+					v = minf(v, d[i + 1] + 3.0)
+				if y < CANVAS - 1:
+					v = minf(v, d[i + CANVAS] + 3.0)
+					if x < CANVAS - 1:
+						v = minf(v, d[i + CANVAS + 1] + 4.0)
+					if x > 0:
+						v = minf(v, d[i + CANVAS - 1] + 4.0)
+				d[i] = v
+		for i: int in n:
+			d[i] = d[i] / 3.0
+		return d
+
+
+	## The overlay of a set's layer `s` over Classic's `c`: connected parts (8-neighbour) of opaque pixels the
+	## recolour does not explain. Each part: {pixels, edge (bool), touches_edge (bool), lab_shift (Vector3)}.
+	func overlay_parts(c: Dictionary, s: Dictionary, expected: Image) -> Dictionary:
+		var cd: PackedByteArray = c["data"]
+		var sd: PackedByteArray = s["data"]
+		var ed: PackedByteArray = _rgba(expected).get_data()
+		var n: int = CANVAS * CANVAS
+		var over: PackedByteArray = PackedByteArray()
+		over.resize(n)
+		var dev: PackedFloat32Array = PackedFloat32Array()
+		dev.resize(n)
+		var body_px: int = 0
+		var over_px: int = 0
+		var snavy: PackedByteArray = s["navy"]
+		var identical: bool = sd == ed
+		# A body pixel's distance (dE) from the declared recolour rendered with no overlay.
+		for i: int in n:
+			if sd[i * 4 + 3] != 255 or snavy[i] == 1:
+				continue
+			body_px += 1
+			if identical:
+				continue
+			if ed[i * 4 + 3] != 255:
+				dev[i] = 100.0
+			else:
+				var sk: int = _key_at(sd, i)
+				var ek: int = _key_at(ed, i)
+				if sk != ek:
+					dev[i] = _lab_key(sk).distance_to(_lab_key(ek))
+			if dev[i] > OVERLAY_DE:
+				over[i] = 1
+				over_px += 1
+		var parts: Array[Dictionary] = []
+		var specks: int = 0
+		var depth: PackedFloat32Array = s["depth"]
+		var navy_dist: PackedFloat32Array = c["navy_dist"]
+		var seen: PackedByteArray = PackedByteArray()
+		seen.resize(n)
+		for start: int in n:
+			if over[start] == 0 or seen[start] == 1:
+				continue
+			var pixels: PackedInt32Array = PackedInt32Array([start])
+			seen[start] = 1
+			var head: int = 0
+			var near_edge: int = 0
+			var touches: bool = false
+			var shift: Vector3 = Vector3.ZERO
+			while head < pixels.size():
+				var p: int = pixels[head]
+				head += 1
+				if navy_dist[p] <= EDGE_BAND:
+					near_edge += 1
+				if navy_dist[p] <= CLIP_PX or depth[p] <= CLIP_PX:
+					touches = true
+				shift += _lab_at(sd, p) - _lab_at(ed, p)
+				var px: int = p % CANVAS
+				var py: int = p / CANVAS
+				for oy: int in range(-LINK_PX, LINK_PX + 1):
+					for ox: int in range(-LINK_PX, LINK_PX + 1):
+						var qx: int = px + ox
+						var qy: int = py + oy
+						if qx < 0 or qy < 0 or qx >= CANVAS or qy >= CANVAS:
+							continue
+						var q: int = qy * CANVAS + qx
+						if over[q] == 1 or (absi(ox) + absi(oy) == 1 and dev[q] > OVERLAY_LOW_DE):
+							if seen[q] == 0:
+								seen[q] = 1
+								pixels.append(q)
+						elif not touches and absi(ox) + absi(oy) == 1 \
+								and _lab_at(cd, q).distance_to(_lab_at(cd, p)) > REGION_DE:
+							touches = true
+			if pixels.size() < NOISE_PX:
+				specks += pixels.size()
+				continue
+			parts.append({
+				"pixels": pixels, "edge": float(near_edge) >= OVERLAY_EDGE_SHARE * float(pixels.size()),
+				"touches_edge": touches, "lab_shift": shift / float(pixels.size()),
+			})
+		return {"parts": parts, "mask": over, "body_px": body_px, "overlay_px": over_px, "specks": specks}
+
+
+	## The base layer of `sp` recoloured to the declared base `base` with no overlay: what a set's PNG is apart
+	## from its pattern or light edge (decision D3: a wave-1 set is a recolour of the Classic drawing plus one
+	## overlay). The Classic SVG text gets the HSV change that takes Classic's base to `base` (hue added,
+	## saturation and value scaled, clamped), keeping the outline, white, the tongue and the face gradients, as
+	## tools/export_skins.gd does; then only its base groups are rasterised. Classic's own base: its PNG.
+	func expected_for(sp: String, base: Color) -> Image:
+		var classic_base: Color = classic["colours"][species.find(sp)]
+		if hex(base) == hex(classic_base):
+			return classic["bases"][sp]
+		var key: String = "expected:%s:%s" % [sp, hex(base)]
+		if _svg_cache.has(key):
+			return _svg_cache[key]
+		var text: String = FileAccess.get_file_as_string(CLASSIC_SRC + sp + ".svg")
+		var hex_re: RegEx = RegEx.create_from_string(HEX_PATTERN)
+		var keep: Dictionary = {}
+		for k: String in KEEP_COLOURS:
+			keep[k] = true
+		for block: RegExMatch in RegEx.create_from_string(FACE_BLOCK_PATTERN).search_all(text):
+			for m: RegExMatch in hex_re.search_all(block.get_string()):
+				keep[m.get_string().to_upper()] = true
+		var dh: float = hue_delta(classic_base.h, base.h)
+		var rs: float = base.s / maxf(classic_base.s, 0.0001)
+		var rv: float = base.v / maxf(classic_base.v, 0.0001)
+		var out: String = ""
+		var last: int = 0
+		for m: RegExMatch in hex_re.search_all(text):
+			var h: String = m.get_string().to_upper()
+			var repl: String = h
+			if h == hex(classic_base):
+				repl = hex(base)
+			elif not keep.has(h):
+				var c: Color = Color(h)
+				repl = hex(Color.from_hsv(fposmod(c.h + dh, 1.0), clampf(c.s * rs, 0.0, 1.0), clampf(c.v * rv, 0.0, 1.0)))
+			out += text.substr(last, m.get_start() - last) + repl
+			last = m.get_end()
+		out += text.substr(last)
+		for group: String in LAYER_GROUPS:
+			var at: int = out.find('<g id="%s"' % group)
+			if at < 0:
+				continue
+			var end: int = out.find(">", at)
+			var tag: String = out.substr(at, end - at + 1).replace(HIDDEN_STYLE, "")
+			if not BASE_GROUPS.has(group):
+				tag = tag.insert(tag.length() - 1, HIDDEN_STYLE)
+			out = out.substr(0, at) + tag + out.substr(end + 1)
+		var img: Image = Image.new()
+		if img.load_svg_from_string(out, 1.0) != OK:
+			img = Image.create(CANVAS, CANVAS, false, Image.FORMAT_RGBA8)
+		img = _rgba(img)
+		_svg_cache[key] = img
+		return img
+
+
+	static func _key_at(data: PackedByteArray, p: int) -> int:
+		return (data[p * 4] << 16) | (data[p * 4 + 1] << 8) | data[p * 4 + 2]
+
+
+	func _lab_at(data: PackedByteArray, p: int) -> Vector3:
+		return _lab_key((data[p * 4] << 16) | (data[p * 4 + 1] << 8) | data[p * 4 + 2])
+
+
+	func _s1(sp: String, c: Dictionary, s: Dictionary) -> Dictionary:
+		var xor: int = _xor_count(c["mask"], s["mask"])
+		var share: float = float(xor) / float(maxi(int(c["area"]), 1))
+		var ok: bool = share <= float(thresholds["skin_silhouette_xor_max"])
+		return _sub(sp, ok, "xor %.4f" % share, share)
+
+
+	func _s2(sp: String, s: Dictionary, overlay: Dictionary) -> Dictionary:
+		var problems: PackedStringArray = []
+		if int(s["reach_px"]) > 0:
+			problems.append("%d px beyond r %d" % [s["reach_px"], thresholds["skin_reach_max"]])
+		var eye: Image = classic["eyes"].get(sp, null)
+		var under: int = 0
+		var first_hit: Vector2i = Vector2i.ZERO
+		if eye != null:
+			var clearance: float = float(thresholds["skin_eye_clearance_units"])
+			var ed: PackedByteArray = _rgba(eye).get_data()
+			var r: int = ceili(clearance)
+			var strict: PackedByteArray = overlay["mask"]
+			for part: Dictionary in overlay["parts"]:
+				for p: int in (part["pixels"] as PackedInt32Array):
+					if strict[p] == 0:
+						continue
+					var px: int = p % CANVAS
+					var py: int = p / CANVAS
+					var hit: bool = false
+					for oy: int in range(-r, r + 1):
+						for ox: int in range(-r, r + 1):
+							if ox * ox + oy * oy > clearance * clearance:
+								continue
+							var qx: int = px + ox
+							var qy: int = py + oy
+							if qx < 0 or qy < 0 or qx >= CANVAS or qy >= CANVAS:
+								continue
+							if ed[(qy * CANVAS + qx) * 4 + 3] > ALPHA_IN:
+								hit = true
+								break
+						if hit:
+							break
+					if hit:
+						if under == 0:
+							first_hit = Vector2i(px, py)
+						under += 1
+		if under > 0:
+			problems.append("%d overlay px within %s units of an eye, first at (%d, %d)" % [under,
+				thresholds["skin_eye_clearance_units"], first_hit.x, first_hit.y])
+		var detail: String = "beyond r %d: %d px, overlay near eyes: %d px" % [thresholds["skin_reach_max"], s["reach_px"], under]
+		return _sub(sp, problems.is_empty(), detail if problems.is_empty() else ", ".join(problems),
+			float(int(s["reach_px"]) + under))
+
+
+	func _s3(sp: String, c: Dictionary, s: Dictionary) -> Dictionary:
+		var xor: int = _xor_count(c["navy"], s["navy"])
+		var share: float = float(xor) / float(maxi(int(c["navy_area"]), 1))
+		var c_ring: float = _ring_navy(c)
+		var s_ring: float = _ring_navy(s)
+		var ok: bool = share <= OUTLINE_XOR_MAX and s_ring >= c_ring - OUTLINE_RING_LOSS_MAX
+		return _sub(sp, ok, "navy xor %.4f, edge ring navy %.3f (Classic %.3f)" % [share, s_ring, c_ring], share)
+
+
+	## Share of the ring OUTLINE_RING_MIN..MAX px inside the silhouette that is outline navy.
+	static func _ring_navy(a: Dictionary) -> float:
+		var depth: PackedFloat32Array = a["depth"]
+		var navy: PackedByteArray = a["navy"]
+		var ring: int = 0
+		var hit: int = 0
+		for i: int in depth.size():
+			var d: float = depth[i]
+			if d >= OUTLINE_RING_MIN and d <= OUTLINE_RING_MAX:
+				ring += 1
+				hit += navy[i]
+		return float(hit) / float(maxi(ring, 1))
+
+
+	func _s4(sp: String, c: Dictionary, s: Dictionary, overlay: Dictionary) -> Dictionary:
+		var cb: Color = c["base"]
+		var sb: Color = s["base"]
+		var dh: float = hue_delta(cb.h, sb.h) * 360.0
+		var dl: float = lum(sb) - lum(cb)
+		var contrast: float = contrast_ratio(sb, Color("#2B2D42"))
+		var explained: float = 1.0 - float(overlay["overlay_px"]) / float(maxi(int(overlay["body_px"]), 1))
+		var problems: PackedStringArray = []
+		if explained < EXPLAINED_MIN:
+			problems.append("only %.2f of the body is the declared recolour (base %s)" % [explained, hex(sb)])
+		if absf(dh) > float(thresholds["skin_hue_shift_max"]):
+			problems.append("hue %+.1f" % dh)
+		if absf(dl) > float(thresholds["skin_lum_shift_max"]):
+			problems.append("luminance %+.3f" % dl)
+		if cb.s < GREY_CLASSIC_SAT and sb.s > float(thresholds["skin_grey_sat_max"]):
+			problems.append("grey creature saturation %.2f" % sb.s)
+		if contrast < float(thresholds["skin_outline_contrast_min"]):
+			problems.append("outline contrast %.2f:1" % contrast)
+		var detail: String = "base %s (Classic %s) hue %+.1f lum %+.3f S %.2f contrast %.1f:1, recolour explains %.2f" % [
+			hex(sb), hex(cb), dh, dl, sb.s, contrast, explained]
+		return _sub(sp, problems.is_empty(), detail if problems.is_empty() else detail + ": " + ", ".join(problems),
+			absf(dh))
+
+
+	## S5 on the base colours of a set, in chain order.
+	func chain_check(set_id: String, cols: Array[Color], missing: PackedStringArray = []) -> Dictionary:
+		if not missing.is_empty():
+			return _result("S5", set_id, FAIL, "chain dE: missing %s" % ", ".join(missing))
+		var adj: float = min_adjacent(cols)
+		var pair: float = min_pair(cols)
+		var ok: bool = adj >= float(calibrated["adjacent_min"]) and pair >= float(calibrated["pair_min"])
+		var steps: PackedStringArray = []
+		for i: int in cols.size() - 1:
+			steps.append("%.1f" % delta_e(cols[i], cols[i + 1]))
+		return _result("S5", set_id, PASS if ok else FAIL,
+			"chain dE: adjacent min %.1f (>= %.1f), all pairs min %.1f (>= %.1f); steps %s" % [
+				adj, calibrated["adjacent_min"], pair, calibrated["pair_min"], " ".join(steps)])
+
+
+	func _s6(sp: String, s: Dictionary, overlay: Dictionary) -> Dictionary:
+		var marks: Array[Dictionary] = []
+		var edges: int = 0
+		for part: Dictionary in overlay["parts"]:
+			if part["edge"]:
+				edges += 1
+			else:
+				marks.append(part)
+		var problems: PackedStringArray = []
+		var tint: Vector3 = Vector3.ZERO
+		var largest: int = 0
+		for mark: Dictionary in marks:
+			if (mark["pixels"] as PackedInt32Array).size() > largest:
+				largest = (mark["pixels"] as PackedInt32Array).size()
+				tint = mark["lab_shift"]
+		var off_tint: int = 0
+		var worst_de: float = 0.0
+		var smallest: float = INF
+		var smallest_at: Vector2i = Vector2i.ZERO
+		var body: Rect2i = s["bbox"]
+		var body_len: float = float(maxi(body.size.x, body.size.y))
+		for mark: Dictionary in marks:
+			var shift: Vector3 = mark["lab_shift"]
+			worst_de = maxf(worst_de, shift.length())
+			if shift.length() > 0.0 and tint.length() > 0.0 \
+					and rad_to_deg(shift.angle_to(tint)) > PATTERN_ANGLE:
+				off_tint += 1
+			var pixels: PackedInt32Array = mark["pixels"]
+			var across: float = 2.0 * sqrt(float(pixels.size()) / PI)
+			if not mark["touches_edge"] and across < smallest:
+				smallest = across
+				smallest_at = Vector2i(pixels[0] % CANVAS, pixels[0] / CANVAS)
+			var shape: Vector2 = _shape(pixels)
+			if shape.x >= STRAIGHT_SPAN * body_len and shape.x >= STRAIGHT_ELONGATION * maxf(shape.y, 1.0):
+				problems.append("straight band %.0f x %.0f" % [shape.x, shape.y])
+		if off_tint > 0:
+			problems.append("%d mark(s) in a second tint" % off_tint)
+		var speck_share: float = float(overlay["specks"]) / float(maxi(int(overlay["body_px"]), 1))
+		if speck_share > SPECK_SHARE_MAX:
+			problems.append("specks under %d px cover %.3f of the body" % [NOISE_PX, speck_share])
+		if worst_de > float(thresholds["skin_pattern_delta_e_max"]):
+			problems.append("mark dE %.1f" % worst_de)
+		if smallest < float(thresholds["skin_pattern_mark_min_units"]):
+			problems.append("mark %.1f units across at (%d, %d)" % [smallest, smallest_at.x, smallest_at.y])
+		var detail: String = "%d mark(s), %d light-edge part(s), max mark dE %.1f, smallest free mark %s, specks %.3f" % [
+			marks.size(), edges, worst_de, "-" if smallest == INF else "%.1f" % smallest, speck_share]
+		return _sub(sp, problems.is_empty(), detail if problems.is_empty() else detail + ": " + ", ".join(problems),
+			worst_de)
+
+
+	## Length and width (px) of a set of pixels along its principal axes (4 standard deviations each).
+	static func _shape(pixels: PackedInt32Array) -> Vector2:
+		var n: float = float(pixels.size())
+		var mx: float = 0.0
+		var my: float = 0.0
+		for p: int in pixels:
+			mx += float(p % CANVAS)
+			my += float(p / CANVAS)
+		mx /= n
+		my /= n
+		var sxx: float = 0.0
+		var syy: float = 0.0
+		var sxy: float = 0.0
+		for p: int in pixels:
+			var dx: float = float(p % CANVAS) - mx
+			var dy: float = float(p / CANVAS) - my
+			sxx += dx * dx
+			syy += dy * dy
+			sxy += dx * dy
+		sxx /= n
+		syy /= n
+		sxy /= n
+		var tr: float = sxx + syy
+		var det: float = sxx * syy - sxy * sxy
+		var disc: float = sqrt(maxf(tr * tr / 4.0 - det, 0.0))
+		var l1: float = tr / 2.0 + disc
+		var l2: float = maxf(tr / 2.0 - disc, 0.0)
+		return Vector2(4.0 * sqrt(l1), 4.0 * sqrt(l2))
+
+
+	## Jellyfish: a body pixel deeper than OPAQUE_DEPTH that is less opaque than Classic's at the same place
+	## (Classic's own thin interior gaps are its silhouette, not translucency).
+	func _s7(sp: String, c: Dictionary, s: Dictionary) -> Dictionary:
+		var data: PackedByteArray = s["data"]
+		var cdata: PackedByteArray = c["data"]
+		var depth: PackedFloat32Array = s["depth"]
+		var mask: PackedByteArray = s["mask"]
+		var body: int = 0
+		var red: int = 0
+		var white: int = 0
+		var pearl: int = 0
+		var translucent: int = 0
+		var cache: Dictionary = {}
+		for i: int in mask.size():
+			if mask[i] == 0:
+				continue
+			body += 1
+			if depth[i] > OPAQUE_DEPTH and data[i * 4 + 3] < cdata[i * 4 + 3]:
+				translucent += 1
+			var key: int = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]
+			if not cache.has(key):
+				var col: Color = Color8((key >> 16) & 255, (key >> 8) & 255, key & 255)
+				var hue: float = col.h * 360.0
+				var flags: int = 0
+				if minf(hue, 360.0 - hue) <= RED_HUE and col.s >= RED_SV and col.v >= RED_SV:
+					flags |= 1
+				if col.s < WHITE_SAT and col.v >= WHITE_VALUE:
+					flags |= 2
+				if lum(col) >= PEARL_LUM and col.s < PEARL_SAT:
+					flags |= 4
+				cache[key] = flags
+			var f: int = cache[key]
+			red += f & 1
+			white += (f >> 1) & 1
+			pearl += (f >> 2) & 1
+		var b: float = float(maxi(body, 1))
+		var problems: PackedStringArray = []
+		if float(red) / b > BAND_SHARE and float(white) / b > BAND_SHARE:
+			problems.append("red-and-white (Buoy)")
+		if float(pearl) / b > PEARL_SHARE:
+			problems.append("near-white body (Pearl)")
+		if translucent > 0:
+			problems.append("%d translucent px (Jellyfish)" % translucent)
+		var detail: String = "red %.2f white %.2f near-white %.2f translucent %d" % [
+			float(red) / b, float(white) / b, float(pearl) / b, translucent]
+		return _sub(sp, problems.is_empty(), detail if problems.is_empty() else detail + ": " + ", ".join(problems),
+			float(pearl) / b)
+
+
+	func _s9(sp: String, c: Dictionary, s: Dictionary) -> Dictionary:
+		var a: PackedByteArray = _small_silhouette(c["mask"])
+		var b: PackedByteArray = _small_silhouette(s["mask"])
+		var area: int = 0
+		for v: int in a:
+			area += v
+		var share: float = float(_xor_count(a, b)) / float(maxi(area, 1))
+		return _sub(sp, share <= SILHOUETTE_64_MAX, "64 px filled xor %.4f" % share, share)
+
+
+	## The mask with its holes filled, at SILHOUETTE_64 px (a cell is in when half of it is).
+	static func _small_silhouette(mask: PackedByteArray) -> PackedByteArray:
+		var n: int = CANVAS * CANVAS
+		var outside: PackedByteArray = PackedByteArray()
+		outside.resize(n)
+		var stack: PackedInt32Array = PackedInt32Array()
+		for k: int in CANVAS:
+			for p: int in [k, (CANVAS - 1) * CANVAS + k, k * CANVAS, k * CANVAS + CANVAS - 1]:
+				if mask[p] == 0 and outside[p] == 0:
+					outside[p] = 1
+					stack.append(p)
+		while not stack.is_empty():
+			var p: int = stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			var x: int = p % CANVAS
+			var y: int = p / CANVAS
+			for q: int in [p - 1 if x > 0 else -1, p + 1 if x < CANVAS - 1 else -1,
+					p - CANVAS if y > 0 else -1, p + CANVAS if y < CANVAS - 1 else -1]:
+				if q >= 0 and mask[q] == 0 and outside[q] == 0:
+					outside[q] = 1
+					stack.append(q)
+		var cell: int = CANVAS / SILHOUETTE_64
+		var result: PackedByteArray = PackedByteArray()
+		result.resize(SILHOUETTE_64 * SILHOUETTE_64)
+		for cy: int in SILHOUETTE_64:
+			for cx: int in SILHOUETTE_64:
+				var inside: int = 0
+				for y: int in range(cy * cell, cy * cell + cell):
+					for x: int in range(cx * cell, cx * cell + cell):
+						inside += 1 - outside[y * CANVAS + x]
+				result[cy * SILHOUETTE_64 + cx] = 1 if inside * 2 >= cell * cell else 0
+		return result
+
+
+	static func _xor_count(a: PackedByteArray, b: PackedByteArray) -> int:
+		var count: int = 0
+		for i: int in a.size():
+			if a[i] != b[i]:
+				count += 1
+		return count
+
+
+	# -------------------------------------------------------------------------------------------- pool scenes
+
+	## A redo scene row (PoolBackground.scene_data) in the tool's form.
+	static func scene_row_from_redo(row: Dictionary) -> Dictionary:
+		return {
+			"near": row["near"], "swimmer_kinds": -1, "near_tint": row["near_tint"], "sand_tint": row["sand_tint"],
+			"swim_alpha": float(row["swim_alpha"]), "ray_alpha": float(row["ray_alpha"]),
+			"caustic_alpha": float(row["caustic_alpha"]), "valid": true,
+		}
+
+
+	## A theme's `scene` from data/skins.json in the tool's form (`valid` false on a malformed row).
+	static func scene_row_from_theme(scene: Dictionary) -> Dictionary:
+		var tint: Dictionary = scene.get("tint", {})
+		var near: Array = []
+		for entry: Variant in scene.get("near", []):
+			var e: Dictionary = entry if entry is Dictionary else {}
+			near.append([str(e.get("piece", "")), float(e.get("x", -1.0)), float(e.get("scale", 1.0)), bool(e.get("flip", false))])
+		var valid: bool = true
+		for key: String in ["near", "sand"]:
+			valid = valid and Color.html_is_valid(str(tint.get(key, "")))
+		for key: String in ["swimmers", "rays", "caustics"]:
+			var pair: Variant = tint.get(key, [])
+			valid = valid and pair is Array and (pair as Array).size() == 2 and Color.html_is_valid(str((pair as Array)[0]))
+		if not valid:
+			return {"valid": false, "near": near, "swimmer_kinds": (scene.get("swimmers", []) as Array).size()}
+		return {
+			"near": near, "swimmer_kinds": (scene.get("swimmers", []) as Array).size(),
+			"near_tint": Color(str(tint["near"])), "sand_tint": Color(str(tint["sand"])),
+			"swim_alpha": float(tint["swimmers"][1]), "ray_alpha": float(tint["rays"][1]),
+			"caustic_alpha": float(tint["caustics"][1]), "valid": true,
+		}
+
+
+	## S13 and S15 for one scene folder (`water.svg`, `far.svg`, `mid.svg`). `sets`: set id -> base colours.
+	## `tier_scene`: a redo tier scene (not a theme): only S13 runs, and its P3 binds Classic (the other sets'
+	## minimum is reported for QA; the tier looks are wave 2).
+	func check_scene(scene_id: String, folder: String, row: Dictionary, sets: Dictionary,
+			tier_scene: bool = false) -> Array[Dictionary]:
+		var dir: String = folder if folder.ends_with("/") else folder + "/"
+		var layers: Dictionary = {}
+		var missing: PackedStringArray = []
+		for file: String in THEME_FILES:
+			var img: Image = render_svg(dir + file)
+			if img == null:
+				missing.append(file)
+			else:
+				layers[file] = img
+		if not missing.is_empty():
+			var why: String = "cannot render %s in %s" % [", ".join(missing), dir]
+			if tier_scene:
+				return [_result("S13", scene_id, FAIL, why)]
+			return [_result("S13", scene_id, FAIL, why), _result("S15", scene_id, FAIL, why)]
+		var composite: Image = scene_composite(dir)
+		var s13: Dictionary = _s13(scene_id, layers["water.svg"], composite, sets, tier_scene)
+		if tier_scene:
+			return [s13]
+		return [s13, _s15(scene_id, dir, composite, row)]
+
+
+	## The water as drawn: water.svg, then far.svg, then mid.svg of a scene folder (cached); null if one is missing.
+	func scene_composite(dir: String) -> Image:
+		var key: String = "composite:" + dir
+		if _svg_cache.has(key):
+			return _svg_cache[key]
+		var result: Image = null
+		var water: Image = render_svg(dir + "water.svg")
+		var far: Image = render_svg(dir + "far.svg")
+		var mid: Image = render_svg(dir + "mid.svg")
+		if water != null and far != null and mid != null:
+			result = water.duplicate() as Image
+			result.blend_rect(far, Rect2i(0, 0, POOL_W, POOL_H), Vector2i.ZERO)
+			result.blend_rect(mid, Rect2i(0, 0, POOL_W, POOL_H), Vector2i.ZERO)
+		_svg_cache[key] = result
+		return result
+
+
+	## The darkest sample (lowest luminance) of the P2 grid over the play area.
+	func play_area_darkest(composite: Image) -> Color:
+		var area: Rect2i = thresholds["skin_water_play_area"]
+		var darkest: Color = Color.WHITE
+		for y: int in range(area.position.y, mini(area.end.y, POOL_H - 1) + 1, WATER_STEP):
+			for x: int in range(area.position.x, mini(area.end.x, POOL_W - 1) + 1, WATER_STEP):
+				var col: Color = composite.get_pixel(x, y)
+				if lum(col) < lum(darkest):
+					darkest = col
+		return Color(darkest.r, darkest.g, darkest.b)
+
+
+	func _s13(scene_id: String, water: Image, composite: Image, sets: Dictionary, tier_scene: bool = false) -> Dictionary:
+		var area: Rect2i = thresholds["skin_water_play_area"]
+		var floor_colour: Color = calibrated.get("floor_color", thresholds["skin_water_floor_color"])
+		var floor_lum: float = lum(floor_colour) - WATER_LUM_EPS
+		var hue_min: float = thresholds["skin_water_hue_min"]
+		var hue_max: float = thresholds["skin_water_hue_max"]
+		var lum_max: float = thresholds["skin_water_lum_max"]
+		var darkest: float = INF
+		var darkest_at: Vector2i = Vector2i.ZERO
+		var brightest: float = -INF
+		var hue_out: int = 0
+		var hue_seen: Vector2 = Vector2(INF, -INF)
+		var dark: int = 0
+		var dark_box: Rect2i = Rect2i()
+		var bright: int = 0
+		var samples: int = 0
+		for y: int in range(area.position.y, mini(area.end.y, POOL_H - 1) + 1, WATER_STEP):
+			for x: int in range(area.position.x, mini(area.end.x, POOL_W - 1) + 1, WATER_STEP):
+				var col: Color = composite.get_pixel(x, y)
+				var l: float = lum(col)
+				samples += 1
+				if l < darkest:
+					darkest = l
+					darkest_at = Vector2i(x, y)
+				brightest = maxf(brightest, l)
+				if l < floor_lum:
+					dark += 1
+					dark_box = Rect2i(x, y, 1, 1) if dark == 1 else dark_box.expand(Vector2i(x, y))
+				if l > lum_max:
+					bright += 1
+				if col.s >= WATER_SAT_FOR_HUE:
+					var h: float = col.h * 360.0
+					hue_seen = Vector2(minf(hue_seen.x, h), maxf(hue_seen.y, h))
+					if h < hue_min or h > hue_max:
+						hue_out += 1
+		var problems: PackedStringArray = []
+		if dark > 0:
+			problems.append("%d samples darker than %s, within x %d..%d y %d..%d" % [dark,
+				hex(floor_colour), dark_box.position.x, dark_box.end.x - 1, dark_box.position.y,
+				dark_box.end.y - 1])
+		if bright > 0:
+			problems.append("%d samples above luminance %.2f" % [bright, lum_max])
+		if hue_out > 0:
+			problems.append("%d samples outside hue %d..%d" % [hue_out, hue_min, hue_max])
+		var stops: Array[Color] = water_stops(water)
+		var de_min: float = INF
+		var de_where: String = ""
+		var info_min: float = INF
+		var info_where: String = ""
+		for set_id: String in sets:
+			var binding: bool = not tier_scene or set_id == CLASSIC_SET
+			var cols: Array[Color] = sets[set_id]
+			for i: int in cols.size():
+				if cols[i].a == 0.0:
+					continue
+				for k: int in stops.size():
+					var de: float = delta_e(cols[i], stops[k])
+					var where: String = "%s %s at %s" % [set_id, species[i], ["top", "40 %", "y 1150", "floor"][k]]
+					if binding and de < de_min:
+						de_min = de
+						de_where = where
+					elif not binding and de < info_min:
+						info_min = de
+						info_where = where
+		if de_min < float(calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"])):
+			problems.append("creature dE %.1f (%s)" % [de_min, de_where])
+		var stop_hex: PackedStringArray = []
+		for stop: Color in stops:
+			stop_hex.append(hex(stop))
+		var detail: String = ("P2 %d samples: darkest lum %.3f at %s (floor %.3f), brightest %.3f (max %.2f), hue %.0f..%.0f; "
+			+ "P3 water %s, creature dE min %.1f (%s, >= %.1f)") % [samples, darkest, darkest_at, floor_lum + WATER_LUM_EPS,
+			brightest, lum_max, hue_seen.x, hue_seen.y, " ".join(stop_hex), de_min, de_where,
+			calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"])]
+		if info_min < INF:
+			detail += "; for QA, the sets on this tier scene: dE min %.1f (%s)" % [info_min, info_where]
+		return _result("S13", scene_id, PASS if problems.is_empty() else FAIL,
+			detail if problems.is_empty() else detail + ": " + ", ".join(problems))
+
+
+	## The water layer's colour at the top, the 40 % stop, y 1150 and the floor (row average over the play area).
+	func water_stops(water: Image) -> Array[Color]:
+		var area: Rect2i = thresholds["skin_water_play_area"]
+		var result: Array[Color] = []
+		for r: float in WATER_ROWS:
+			var y: int = int(-r) if r < 0.0 else roundi(r * float(POOL_H - 1))
+			var sum: Color = Color(0, 0, 0, 0)
+			var count: int = 0
+			for x: int in range(area.position.x, area.end.x):
+				sum += water.get_pixel(x, y)
+				count += 1
+			result.append(Color(sum.r / count, sum.g / count, sum.b / count))
+		return result
+
+
+	func _s15(scene_id: String, dir: String, composite: Image, row: Dictionary) -> Dictionary:
+		var problems: PackedStringArray = []
+		var notes: PackedStringArray = []
+		if not row.get("valid", false):
+			return _result("S15", scene_id, FAIL, "the scene row (tint, swimmers, near) is malformed")
+		# P4: warm shapes in the limit-line band, on the theme as composed.
+		var composed: Image = composite.duplicate() as Image
+		_compose_floor(composed, row)
+		var band: Vector2i = limit_band()
+		var warm: Vector2i = _largest_warm(composed, band)
+		var warm_max: float = thresholds["skin_limit_band_warm_px_max"]
+		notes.append("P4 band y %d..%d: largest warm shape %d x %d px" % [band.x, band.y, warm.x, warm.y])
+		if float(maxi(warm.x, warm.y)) > warm_max:
+			problems.append("warm shape %d x %d px in the limit-line band (max %d)" % [warm.x, warm.y, warm_max])
+		# P5: no navy in the three SVGs.
+		for file: String in THEME_FILES:
+			if FileAccess.get_file_as_string(dir + file).to_upper().contains("#2B2D42"):
+				problems.append("navy #2B2D42 in %s" % file)
+		# P5: far tints.
+		var far_text: String = FileAccess.get_file_as_string(dir + "far.svg")
+		var far_lo: float = thresholds["skin_far_opacity_min"]
+		var far_hi: float = thresholds["skin_far_opacity_max"]
+		var opacities: PackedFloat64Array = svg_opacities(far_text)
+		for o: float in opacities:
+			if o < far_lo - 0.001 or o > far_hi + 0.001:
+				problems.append("far.svg opacity %.2f outside %.2f..%.2f" % [o, far_lo, far_hi])
+		notes.append("far tints %s" % _join_floats(opacities))
+		if opacities.is_empty():
+			problems.append("far.svg has no tint opacity (flat tints at %.2f..%.2f expected)" % [far_lo, far_hi])
+		# P5: swimmers (PoolBackground draws one at a time; a theme lists at most the max kinds).
+		var swim_max: int = int(thresholds["skin_swimmers_on_screen_max"])
+		var kinds: int = int(row.get("swimmer_kinds", -1))
+		if kinds == 0 or kinds > swim_max:
+			problems.append("%d swimmer kinds (1..%d)" % [kinds, swim_max])
+		var swim_alpha: float = row["swim_alpha"]
+		if swim_alpha < float(thresholds["skin_swimmer_alpha_min"]) - 0.001 or swim_alpha > float(thresholds["skin_swimmer_alpha_max"]) + 0.001:
+			problems.append("swimmer alpha %.2f" % swim_alpha)
+		var redo_max: Vector2 = redo_light_max()
+		if float(row["ray_alpha"]) > redo_max.x + 0.001:
+			problems.append("ray alpha %.2f above %.2f" % [row["ray_alpha"], redo_max.x])
+		if float(row["caustic_alpha"]) > redo_max.y + 0.001:
+			problems.append("caustic alpha %.2f above %.2f" % [row["caustic_alpha"], redo_max.y])
+		notes.append("swimmers 1 on screen%s at %.2f, rays %.2f, caustics %.2f" % [
+			"" if kinds < 0 else " (%d kinds)" % kinds, swim_alpha, row["ray_alpha"], row["caustic_alpha"]])
+		# P5: near plants.
+		var near: Array = row["near"]
+		var clear: PackedFloat64Array = thresholds["skin_near_clear_x"]
+		if near.size() > int(thresholds["skin_near_count_max"]):
+			problems.append("%d near plants (max %d)" % [near.size(), thresholds["skin_near_count_max"]])
+		for entry: Array in near:
+			var x: float = float(entry[1])
+			if clear.size() == 2 and x > clear[0] and x < clear[1]:
+				problems.append("near %s at x %.0f in the clear band" % [entry[0], x])
+		notes.append("%d near plants" % near.size())
+		var detail: String = "; ".join(notes)
+		return _result("S15", scene_id, PASS if problems.is_empty() else FAIL,
+			detail if problems.is_empty() else detail + ": " + ", ".join(problems))
+
+
+	## Pool-local y range of the limit line: every height it can take (the base line, every tide preset's low and
+	## high, the endless tide), 10 px per unit up from the floor.
+	func limit_band() -> Vector2i:
+		var heights: PackedFloat64Array = [balance.get_float("limit_line_height"), balance.get_float("tide_low"),
+			balance.get_float("tide_high")]
+		var presets: Variant = balance.values.get("tide_presets", {})
+		if presets is Dictionary:
+			for name: Variant in presets:
+				var p: Dictionary = presets[name]
+				heights.append(float(p.get("tide_low", heights[0])))
+				heights.append(float(p.get("tide_high", heights[0])))
+		var lo: float = INF
+		var hi: float = -INF
+		for h: float in heights:
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+		var ppu: float = float(POOL_W) / balance.get_float("pool_width")
+		var wall: float = balance.get_float("pool_wall_height") * ppu
+		return Vector2i(floori(wall - hi * ppu), ceili(wall - lo * ppu))
+
+
+	## The highest ray and caustic alpha of the redo's own rows (standard and tiers).
+	static func redo_light_max() -> Vector2:
+		var result: Vector2 = Vector2.ZERO
+		for tier: int in range(0, PoolBackground.TIER_COUNT + 1):
+			var row: Dictionary = PoolBackground.scene_data(tier)
+			result = Vector2(maxf(result.x, float(row["ray_alpha"])), maxf(result.y, float(row["caustic_alpha"])))
+		return result
+
+
+	## Draws the tinted sand and near plants as placed (PoolBackground's geometry) onto `img`.
+	func _compose_floor(img: Image, row: Dictionary) -> void:
+		var sand: Image = render_svg(POOL_ART + "shared/sand.svg")
+		if sand != null:
+			img.blend_rect(_tinted(sand, row["sand_tint"]), Rect2i(Vector2i.ZERO, sand.get_size()),
+				Vector2i(0, POOL_H - SAND_HEIGHT))
+		for entry: Array in row["near"]:
+			var piece: String = str(entry[0])
+			var sprite: Image = render_svg(POOL_ART + "near/" + piece + ".svg", float(entry[2]))
+			if sprite == null:
+				continue
+			if bool(entry[3]):
+				sprite.flip_x()
+			var tint: Color = Color.WHITE if piece == PoolBackground.GLOW_PIECE else row["near_tint"]
+			var at: Vector2i = Vector2i(roundi(float(entry[1]) - sprite.get_width() * 0.5), roundi(NEAR_BASE_Y - sprite.get_height()))
+			img.blend_rect(_tinted(sprite, tint), Rect2i(Vector2i.ZERO, sprite.get_size()), at)
+
+
+	static func _tinted(img: Image, tint: Color) -> Image:
+		if tint == Color.WHITE:
+			return img
+		var out: Image = img.duplicate() as Image
+		var data: PackedByteArray = out.get_data()
+		for i: int in range(0, data.size(), 4):
+			data[i] = roundi(data[i] * tint.r)
+			data[i + 1] = roundi(data[i + 1] * tint.g)
+			data[i + 2] = roundi(data[i + 2] * tint.b)
+		out.set_data(out.get_width(), out.get_height(), false, Image.FORMAT_RGBA8, data)
+		return out
+
+
+	## The largest warm shape (bounding box, px) inside the band of rows `band` (x..y).
+	static func _largest_warm(img: Image, band: Vector2i) -> Vector2i:
+		var w: int = img.get_width()
+		var top: int = clampi(band.x, 0, img.get_height() - 1)
+		var bottom: int = clampi(band.y, 0, img.get_height() - 1)
+		var h: int = bottom - top + 1
+		var warm: PackedByteArray = PackedByteArray()
+		warm.resize(w * h)
+		var cache: Dictionary = {}
+		for y: int in h:
+			for x: int in w:
+				var col: Color = img.get_pixel(x, top + y)
+				var key: int = col.to_rgba32()
+				if not cache.has(key):
+					var hue: float = col.h * 360.0
+					cache[key] = (hue >= WARM_HUE_FROM or hue <= WARM_HUE_TO) and col.s >= WARM_SAT and col.v >= WARM_VALUE
+				if cache[key]:
+					warm[y * w + x] = 1
+		var best: Vector2i = Vector2i.ZERO
+		var seen: PackedByteArray = PackedByteArray()
+		seen.resize(w * h)
+		for start: int in w * h:
+			if warm[start] == 0 or seen[start] == 1:
+				continue
+			seen[start] = 1
+			var stack: PackedInt32Array = PackedInt32Array([start])
+			var box: Rect2i = Rect2i(start % w, start / w, 1, 1)
+			while not stack.is_empty():
+				var p: int = stack[stack.size() - 1]
+				stack.resize(stack.size() - 1)
+				var px: int = p % w
+				var py: int = p / w
+				box = box.expand(Vector2i(px, py))
+				for oy: int in range(-1, 2):
+					for ox: int in range(-1, 2):
+						var qx: int = px + ox
+						var qy: int = py + oy
+						if qx < 0 or qy < 0 or qx >= w or qy >= h:
+							continue
+						var q: int = qy * w + qx
+						if warm[q] == 1 and seen[q] == 0:
+							seen[q] = 1
+							stack.append(q)
+			var size: Vector2i = box.size + Vector2i.ONE
+			if maxi(size.x, size.y) > maxi(best.x, best.y):
+				best = size
+		return best
+
+
+	## Every element opacity of an SVG (opacity, fill-opacity, stroke-opacity attributes and style properties),
+	## gradient stops excepted.
+	static func svg_opacities(text: String) -> PackedFloat64Array:
+		var result: PackedFloat64Array = []
+		var tags: RegEx = RegEx.create_from_string("<(?!stop\\b)[a-zA-Z][^>]*>")
+		for tag: RegExMatch in tags.search_all(text):
+			for attr: String in FAR_OPACITY_ATTRS:
+				var re: RegEx = RegEx.create_from_string("(?:^|[\\s;\"])" + attr + "\\s*[=:]\\s*\"?([0-9.]+)")
+				for m: RegExMatch in re.search_all(tag.get_string()):
+					var v: float = m.get_string(1).to_float()
+					if not result.has(v):
+						result.append(v)
+		result.sort()
+		return result
+
+
+	static func _max_alpha(img: Image) -> float:
+		var data: PackedByteArray = img.get_data()
+		var top: int = 0
+		for i: int in range(3, data.size(), 4):
+			top = maxi(top, data[i])
+		return float(top) / 255.0
+
+
+	static func _join_floats(values: PackedFloat64Array) -> String:
+		var parts: PackedStringArray = []
+		for v: float in values:
+			parts.append("%.2f" % v)
+		return "[" + " ".join(parts) + "]"
+
+
+	# ----------------------------------------------------------------------------------------- merge effects
+
+	## S17 to S19 for one merge_effect item of data/skins.json. `textures` overrides the art folder (tests).
+	func check_effect(item: Dictionary, textures: Variant = null) -> Array[Dictionary]:
+		var id: String = str(item.get("id", "?"))
+		var extra: PackedStringArray = []
+		for key: Variant in item:
+			if not EFFECT_FIELDS.has(str(key)):
+				extra.append(str(key))
+		var art: String = str(item.get("art", ""))
+		var classic_effect: bool = str(item.get("sold_for", "")) == "default"
+		var reference: Dictionary = classic_particle()
+		var e1: String = "merge_particles %d, lifetime %.2f s, speed %.0f from balance.json" % [
+			thresholds["merge_particles"], thresholds["merge_particle_lifetime"], thresholds["merge_particle_speed"]]
+		var images: Array[Image] = []
+		var art_state: String = ""
+		if textures is Array:
+			for t: Variant in textures:
+				images.append(t as Image)
+		elif classic_effect and art.is_empty():
+			art_state = "classic"
+		else:
+			var folder: String = _res(art)
+			if not DirAccess.dir_exists_absolute(folder):
+				art_state = "missing"
+			else:
+				for file: String in DirAccess.get_files_at(folder):
+					if file.get_extension().to_lower() == "png":
+						var img: Image = _load_png(folder.path_join(file))
+						if img != null:
+							images.append(img)
+		var results: Array[Dictionary] = []
+		# S17
+		var s17: PackedStringArray = []
+		if not extra.is_empty():
+			s17.append("fields that could change a number: %s" % ", ".join(extra))
+		for key: String in ["merge_particles", "merge_particle_lifetime", "merge_particle_speed"]:
+			if float(thresholds[key]) <= 0.0:
+				s17.append("%s is not positive" % key)
+		var size_max: int = int(thresholds["skin_particle_texture_max_px"])
+		var area_note: String = ""
+		if art_state == "classic":
+			area_note = "Classic splash (effects.gd bubble %d px, drawn area %.0f px2)" % [reference["size"], reference["area"]]
+		elif art_state == "missing":
+			pass
+		else:
+			if images.size() < 1 or images.size() > 2:
+				s17.append("%d textures (1 or 2)" % images.size())
+			var worst_area: float = 0.0
+			for img: Image in images:
+				if img.get_width() > size_max or img.get_height() > size_max:
+					s17.append("texture %dx%d over %d px" % [img.get_width(), img.get_height(), size_max])
+				worst_area = maxf(worst_area, particle_area(img, reference["size"]))
+			area_note = "textures %d, drawn area %.0f px2 (Classic %.0f)" % [images.size(), worst_area, reference["area"]]
+			if worst_area > float(reference["area"]) + 0.5:
+				s17.append("particle area %.0f above Classic's %.0f" % [worst_area, reference["area"]])
+		if art_state == "missing" and s17.is_empty():
+			results.append(_result("S17", id, SKIP, "art %s is not in the build yet; %s" % [art, e1]))
+		else:
+			var d17: String = e1 + ("; " + area_note if not area_note.is_empty() else "")
+			results.append(_result("S17", id, PASS if s17.is_empty() else FAIL, d17 if s17.is_empty() else d17 + ": " + ", ".join(s17)))
+		# S18
+		var s18: PackedStringArray = []
+		var tints: Array = item.get("tints", []) if item.get("tints") is Array else []
+		var signals: Dictionary = {"limit-line red": LimitLineView.LINE_COLOUR, "bloom wash": BloomView.GLOW_COLOUR}
+		var closest: float = INF
+		if not classic_effect and (tints.size() < 1 or tints.size() > 3):
+			s18.append("%d tints (1 to 3)" % tints.size())
+		for t: Variant in tints:
+			if not Color.html_is_valid(str(t)):
+				s18.append("tint %s is not a hex colour" % t)
+				continue
+			for name: String in signals:
+				var de: float = delta_e(Color(str(t)), signals[name])
+				closest = minf(closest, de)
+				if de < SIGNAL_DE_MIN:
+					s18.append("tint %s is %.1f from the %s" % [t, de, name])
+		var alpha_max: float = 0.0
+		for img: Image in images:
+			alpha_max = maxf(alpha_max, _max_alpha(_rgba(img)))
+		if alpha_max > float(thresholds["skin_particle_alpha_max"]) + ALPHA_EPS:
+			s18.append("texture alpha %.2f above %.2f" % [alpha_max, thresholds["skin_particle_alpha_max"]])
+		var d18: String = "tints %s, closest signal dE %s" % [str(tints), "-" if closest == INF else "%.1f" % closest]
+		if not images.is_empty():
+			d18 += ", texture alpha max %.2f" % alpha_max
+		if art_state == "classic":
+			d18 = "Classic splash: white bubbles at alpha %.2f" % reference["alpha"]
+		if art_state == "missing" and s18.is_empty():
+			results.append(_result("S18", id, SKIP, d18 + "; textures not in the build yet"))
+		else:
+			results.append(_result("S18", id, PASS if s18.is_empty() else FAIL, d18 if s18.is_empty() else d18 + ": " + ", ".join(s18)))
+		# S19
+		var d19: String = "no field can change Reduce Motion (runtime: the effect wiring's test, M6-08)"
+		results.append(_result("S19", id, PASS if extra.is_empty() else FAIL,
+			d19 if extra.is_empty() else "fields outside the schema: %s" % ", ".join(extra)))
+		return results
+
+
+	## Classic's merge particle: the effects.gd bubble texture, its side, its drawn area (sum of alpha x the
+	## bubble modulate) and its peak alpha.
+	static func classic_particle() -> Dictionary:
+		var fx: Effects = Effects.new()
+		var tex: Texture2D = fx._make_bubble_texture()
+		fx.free()
+		var img: Image = tex.get_image() if tex != null else null
+		var size: int = Effects.BUBBLE_TEXTURE_SIZE
+		if img == null:
+			return {"size": size, "area": 0.0, "alpha": Effects.BUBBLE_COLOUR.a}
+		return {
+			"size": size, "area": particle_area(img, size) * Effects.BUBBLE_COLOUR.a,
+			"alpha": _max_alpha(_rgba(img)) * Effects.BUBBLE_COLOUR.a,
+		}
+
+
+	## Drawn area (sum of alpha, px2) of a particle texture fitted into Classic's `box` px bubble box.
+	static func particle_area(img: Image, box: int) -> float:
+		var data: PackedByteArray = _rgba(img).get_data()
+		var sum: float = 0.0
+		for i: int in range(3, data.size(), 4):
+			sum += float(data[i]) / 255.0
+		var k: float = float(box) / float(maxi(img.get_width(), img.get_height()))
+		return sum * k * k
+
+
+	# ---------------------------------------------------------------------------------------------- report
+
+	static func _result(check: String, subject: String, status: String, detail: String) -> Dictionary:
+		return {"check": check, "subject": subject, "status": status, "detail": detail}
+
+
+	static func _sub(sp: String, ok: bool, detail: String, value: float) -> Dictionary:
+		return {"species": sp, "ok": ok, "detail": detail, "value": value}
+
+
+	## One result per check per set: PASS when all 11 pass; the worst creature's measure and every failure.
+	func _summary(check: String, set_id: String, label: String, subs: Array, missing: PackedStringArray) -> Dictionary:
+		var fails: PackedStringArray = []
+		var worst: Dictionary = {}
+		var passed: int = 0
+		for sub: Dictionary in subs:
+			if sub["ok"]:
+				passed += 1
+			else:
+				fails.append("%s %s" % [sub["species"], sub["detail"]])
+			if worst.is_empty() or float(sub["value"]) > float(worst["value"]):
+				worst = sub
+		if not missing.is_empty():
+			fails.append("missing base layer: %s (C9)" % ", ".join(missing))
+		var detail: String = "%s: %d of %d pass" % [label, passed, species.size()]
+		if not worst.is_empty():
+			detail += "; worst %s: %s" % [worst["species"], worst["detail"]]
+		if not fails.is_empty():
+			detail += "\n        FAIL " + "\n        FAIL ".join(fails)
+		return _result(check, set_id, PASS if fails.is_empty() else FAIL, detail)
+
+
+	static func count_status(results: Array[Dictionary], status: String) -> int:
+		var n: int = 0
+		for r: Dictionary in results:
+			if r["status"] == status:
+				n += 1
+		return n
+
+
+	static func format_report(results: Array[Dictionary], calibration: PackedStringArray) -> String:
+		var lines: PackedStringArray = ["check_skin: m6-design.md 4.8 checks S1-S7, S9, S13, S15, S17-S19 (tools/check_skin.gd, M6-09)"]
+		lines.append_array(calibration)
+		var subject: String = ""
+		for r: Dictionary in results:
+			if r["subject"] != subject:
+				subject = r["subject"]
+				lines.append("")
+				lines.append("== " + subject)
+			lines.append("  %-4s %s  %s" % [r["check"], r["status"], r["detail"]])
+		lines.append("")
+		lines.append("check_skin: %d PASS, %d FAIL, %d SKIP" % [count_status(results, PASS), count_status(results, FAIL),
+			count_status(results, SKIP)])
+		return "\n".join(lines)
+
+
+	# ---------------------------------------------------------------------------------------------- helpers
+
+	func _items_of(category: String) -> Array[Dictionary]:
+		var result: Array[Dictionary] = []
+		for entry: Variant in _items:
+			if entry is Dictionary and (entry as Dictionary).get("category", "") == category:
+				result.append(entry)
+		return result
+
+
+	static func _res(path: String) -> String:
+		return path if path.contains("://") else "res://" + path
+
+
+	static func _rgba(img: Image) -> Image:
+		if img.get_format() == Image.FORMAT_RGBA8:
+			return img
+		var copy: Image = img.duplicate() as Image
+		copy.convert(Image.FORMAT_RGBA8)
+		return copy
+
+
+	static func _load_png(path: String) -> Image:
+		var global: String = ProjectSettings.globalize_path(path)
+		if not FileAccess.file_exists(path):
+			return null
+		var img: Image = Image.load_from_file(global)
+		if img == null or img.is_empty():
+			return null
+		return _rgba(img)
+
+
+	## An SVG rasterised at `scale` (cached), RGBA8; null when missing or unreadable.
+	func render_svg(path: String, scale: float = 1.0) -> Image:
+		var key: String = "%s@%.3f" % [path, scale]
+		if _svg_cache.has(key):
+			return _svg_cache[key]
+		var text: String = FileAccess.get_file_as_string(path)
+		var img: Image = null
+		if not text.is_empty():
+			img = Image.new()
+			if img.load_svg_from_string(text, scale) != OK:
+				img = null
+			else:
+				img = _rgba(img)
+		_svg_cache[key] = img
+		return img
+
+
+	func _lab_key(key: int) -> Vector3:
+		if not _lab_cache.has(key):
+			_lab_cache[key] = lab(Color8((key >> 16) & 255, (key >> 8) & 255, key & 255))
+		return _lab_cache[key]
+
+
+	static func hue_delta(from_h: float, to_h: float) -> float:
+		return fposmod(to_h - from_h + 0.5, 1.0) - 0.5
+
+
+	static func lum(c: Color) -> float:
+		var l: Color = c.srgb_to_linear()
+		return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+
+
+	static func contrast_ratio(a: Color, b: Color) -> float:
+		var la: float = lum(a)
+		var lb: float = lum(b)
+		return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+	## CIE L*a*b* (D65).
+	static func lab(c: Color) -> Vector3:
+		var l: Color = c.srgb_to_linear()
+		var x: float = (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047
+		var y: float = 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+		var z: float = (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883
+		var fx: float = _lab_f(x)
+		var fy: float = _lab_f(y)
+		var fz: float = _lab_f(z)
+		return Vector3(116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
+	static func _lab_f(t: float) -> float:
+		return pow(t, 1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16.0 / 116.0
+
+
+	## CIE76.
+	static func delta_e(a: Color, b: Color) -> float:
+		return lab(a).distance_to(lab(b))
+
+
+	static func min_adjacent(cols: Array[Color]) -> float:
+		var m: float = INF
+		for i: int in cols.size() - 1:
+			m = minf(m, delta_e(cols[i], cols[i + 1]))
+		return m
+
+
+	static func min_pair(cols: Array[Color]) -> float:
+		var m: float = INF
+		for i: int in cols.size():
+			for j: int in range(i + 1, cols.size()):
+				m = minf(m, delta_e(cols[i], cols[j]))
+		return m
+
+
+	static func hex(c: Color) -> String:
+		return "#" + c.to_html(false).to_upper()
