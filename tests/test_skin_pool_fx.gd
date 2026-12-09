@@ -500,6 +500,28 @@ func test_the_pop_power_up_stays_classic_in_play() -> bool:
 	return true
 
 
+## The skin check tool run on its own (`godot --headless --script
+## res://tools/check_skin.gd`) has no autoloads; pool_background.gd and
+## effects.gd, which it loads, must still compile there (no bare `GameEvents`).
+## Runs it as a child process and reads its report.
+func test_the_standalone_skin_check_tool_still_compiles_and_passes() -> bool:
+	var output: Array = []
+	var args: PackedStringArray = ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tools/check_skin.gd"]
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	var text: String = "\n".join(output)
+	assert_true(not text.contains("Compile Error"), "no compile error in the standalone tool")
+	assert_true(not text.contains("Identifier not found"), "no missing identifier (an autoload) in the standalone tool")
+	var summary: RegExMatch = RegEx.create_from_string("check_skin: (\\d+) PASS, (\\d+) FAIL, (\\d+) SKIP").search(text)
+	assert_not_null(summary, "the tool prints its report")
+	if summary != null:
+		assert_true(int(summary.get_string(1)) >= 45, "at least 45 checks pass (got %s)" % summary.get_string(1))
+		assert_eq(int(summary.get_string(2)), 0, "no check fails")
+	assert_eq(code, 0, "the tool exits 0")
+	if code != 0 or summary == null:
+		print(text.right(4000))
+	return true
+
+
 func test_a_player_merge_in_play_shows_the_equipped_splash() -> bool:
 	var game: Node2D = await _boot([FX_ID])
 	var effects: Effects = _effects(game)

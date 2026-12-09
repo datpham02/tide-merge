@@ -47,7 +47,12 @@ var _fx_tints: Array[Color] = []
 func _ready() -> void:
 	# AC-13: the equipped effect is read at every game and level start, never
 	# during a game (the Skins screen is menu-only).
-	GameEvents.game_started.connect(_on_game_started)
+	# The autoload is reached through the tree, not its bare name, so this
+	# script also compiles where autoloads do not exist (tools/check_skin.gd
+	# run standalone).
+	var events: Node = get_node_or_null("/root/GameEvents")
+	if events != null:
+		events.connect(&"game_started", _on_game_started)
 
 
 func setup(balance: Balance, layout: PoolLayout) -> void:

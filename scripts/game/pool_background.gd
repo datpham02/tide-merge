@@ -173,7 +173,12 @@ func _ready() -> void:
 	_caustics.texture = _texture("light/caustics.svg")
 	if _tier < 0:
 		set_tier(STANDARD)
-	GameEvents.game_started.connect(_on_game_started)
+	# The autoload is reached through the tree, not its bare name, so this
+	# script also compiles where autoloads do not exist (tools/check_skin.gd
+	# run standalone).
+	var events: Node = get_node_or_null("/root/GameEvents")
+	if events != null:
+		events.connect(&"game_started", _on_game_started)
 
 
 ## Places the layers on the water of `layout` (pool-local px × the layout's
