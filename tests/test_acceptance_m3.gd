@@ -301,6 +301,12 @@ func test_every_level_loads_starts_and_applies_its_rules() -> bool:
 				await step_physics(1)
 				await _drop_into_empty_pool(game, opening)
 				await _wait_until(func() -> bool: return game._held != null, 120)
+			# SOU-184 (m5 5.1): a bloom glow due before the visit holds the
+			# scheduler (M5-AC-31), so it is left off the clock here, as the
+			# Current is above; test_bloom_event.gd covers that deferral.
+			if row.get("bloom") is Dictionary:
+				game.events.clear()
+				game.shark.schedule_on(game.events)
 			_clear_pool(game)
 			var plankton: Piece = _on_floor(game, 1, 20.0)
 			await _wait_until(func() -> bool: return plankton.has_landed, 120)
