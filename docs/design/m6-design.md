@@ -50,7 +50,7 @@ A skin changes **art and colour only**, in places where the art does not carry a
 | # | Category | What it changes | Where it shows | Art kind | Ships |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Creature set** (`cs_`) | The body art of **all 11 creatures as one themed set** (4.2). The eyes, the bubble and the outline colour are shared. | Every place a creature is drawn: pool, Next, Game Over, goals, Ocean Book, aquarium residents, menu creatures (7) | 11 PNGs per set (the `base` layer) | **Wave 1** |
-| 2 | **Pool theme** (`pt_`) | The colours and decoration of the endless pool: **frame** (glass rim), **water** (gradient, rays, faint life, bubbles), **floor** (sand, coral, weeds) (4.4) | The endless game; the preview (7.1) | A palette (about 10 colours) on the existing drawn pool; no image in wave 1 | **Wave 1** |
+| 2 | **Pool theme** (`pt_`) | A **scene** of the living pool (style sheet §25): its own **water**, **far** and **mid** layers, plus a tint row for the shared light, sand and swimmers, a swimmer set and the placement of the near plants (4.4). **The glass frame is not themed.** | The endless game; the preview (7.1) | **Three SVGs** (`water.svg`, `far.svg`, `mid.svg`) and a data row; the sand, near plants, swimmers, rays and caustics are the redo's shared art | **Wave 1** |
 | 3 | **Merge effect** (`fx_`) | The look of the merge splash: the particle shape and tint (4.5) | Every merge in a game and the preview | One or two small particle textures and up to 3 tints | **Wave 1** |
 | 4 | **Drop trail** (`tr_`) | A short trail behind a falling piece | A game | A particle texture and a tint | Wave 2 |
 | 5 | **Power-up button** (`pb_`) | The plate colour and the icon of the round button under Next (SOU-192 icon B, the shell basket) | A game | One icon and a plate tint | Wave 2 |
@@ -61,9 +61,9 @@ A skin changes **art and colour only**, in places where the art does not carry a
 **Wave 1 = creature sets, pool themes, merge effects**, in that order of value. **Recommended.**
 
 - **Creature sets** are what the player sees every second and the strongest reason to buy. Their art is a **recolour and one pattern on the existing creature drawings** (same paths, new gradient stops, one clipped pattern; 4.2), so every silhouette is identical by construction, the readability risk is the lowest of any skin, and the art cost is far below a redraw.
-- **Pool themes** are the second most seen thing. Wave 1 themes are **colour sets on the pool the game already draws** (`scripts/game/pool_view.gd` draws water, rays, faint fish, bubbles, sand, coral and weeds in code), so they cost no image and no memory. **They depend on the pool redo (SOU-193 and SOU-194): the redo must read its colours from one palette, not from literals, so a theme can replace the palette** (14, task M6-08; a fact the Board and `director` should confirm, D5).
+- **Pool themes** are the second most seen thing. The pool redo ([SOU-193](/SOU/issues/SOU-193), style sheet §25, on branch `SOU-193-tide-merge-living-pool-background-art`, not yet merged) replaces the code-drawn pool with **image layers**: each scene has its own `water.svg`, `far.svg` and `mid.svg`, and all scenes share `sand`, `near/*`, `swimmers/*`, `sun_rays` and `caustics`, tinted per scene with `modulate` (§25.6). **A pool theme is a scene in that model**: three new SVGs and one tint row, reusing the shared art, so a theme costs three small vector files and no code beyond the redo's own scene loader. **They depend on SOU-193 being approved and on its wiring follow-up Task being merged** (the Task that replaces the code-drawn water, rays, fish and floor in `scripts/game/pool_view.gd` with the §25 layers; D5, task M6-08).
 - **Merge effects** are cheap (a particle shape and tints), safe (4.5 keeps every number), and give the first affordable skin (150 coins).
-- **Wave 2** (a Board go-ahead after the phone test): the **drop trail** (new particle code and the most obstructive of the six, so it waits), the **power-up button** (small and seen in a corner, so low value for its Task), the **menu theme** (seen at launch only) and the **earned tier looks** (pool themes earned by clearing a tier, 5.3, which need the pool redo to be finished).
+- **Wave 2** (a Board go-ahead after the phone test): the **drop trail** (new particle code and the most obstructive of the six, so it waits), the **power-up button** (small and seen in a corner, so low value for its Task), the **menu theme** (seen at launch only) and the **earned tier looks** (pool themes earned by clearing a tier, 5.3). The tier looks are **very cheap**: they reuse the 8 tier scenes of the redo as they are (their SVGs, tint rows, swimmer sets and near placements, §25.3 to §25.6), so they need no new art, only data rows and the earn rule. They stay in wave 2 because the Board wants the wave-1 phone test first, not because of cost.
 
 ### 2.4 What is deliberately not skinned or not offered
 
@@ -161,27 +161,36 @@ A set has **11 base layers**, one per creature (`assets/skins/<set_id>/<creature
 
 ### 4.4 Pool themes
 
-A pool theme is a set of colours and decoration for **the endless pool**. It has three parts, each a colour set on the pool the game already draws:
+A pool theme is a **scene** of the living pool (style sheet §25) for **the endless pool**. It uses the layer model of §25.2 (back to front: water, far, swimmers, rays, mid, sand, caustics, near, pieces, frame). **Classic is the standard scene** (§25.3). A theme owns the five things below and nothing else:
 
-| Part | What the theme may set |
-| --- | --- |
-| **Frame** | The glass rim colour and glint. The tank outline stays navy and the same width; the walls and the floor line are where Classic has them. |
-| **Water** | The gradient top and bottom, the light-ray tint, the faint-fish tint and the rising-bubble tint. |
-| **Floor** | The sand band colour, the coral colour and the weed colour (the shapes are the pool's own). |
+| Part | Layer (§25.2) | What the theme sets | Art |
+| --- | --- | --- | --- |
+| **Water** | 1 | An opaque gradient, 1000 × 1500 at (0, 0) (top, 40 % and floor stops, with an optional wall vignette) | Its own `water.svg` |
+| **Far** | 2 | Flat tints at 15 to 45 % opacity, nothing above y 900 except at the walls (§25.1) | Its own `far.svg` |
+| **Mid** | 5 | The decor tokens mixed 40 to 45 % toward the water at the floor, static, at most 216 px above the floor at the walls and 90 px in the middle (§25.1) | Its own `mid.svg` |
+| **Tint row** | 3, 4, 6, 7, 8 | One row of §25.6: the `modulate` colour of the **near** plants and the **sand**, and the colour and alpha of the **swimmers**, the **rays** and the **caustics** | Data only |
+| **Choices** | 3 and 8 | A **swimmer set** (a subset of the 5 swimmers, at most 2 on screen) and the **near placement** (which of the 8 near plants, at which x, scale and flip, none in x 260 to 740, §25.4) | Data only |
+
+**The theme reuses** the shared `sand.svg`, the 8 `near/*` plants, the 5 `swimmers/*`, `sun_rays.svg` and `caustics.svg`: it tints and arranges them and never redraws them. **The frame is not themed.** `shared/frame.svg` (layer 9) is drawn above the pieces exactly as in Classic and is never tinted (§25.2 row 9); the walls, the floor line and the tank outline are Classic's. (A themed frame would be a separate decision; none is proposed.)
 
 | # | Rule | Value (starting) | How it is checked |
 | --- | --- | --- | --- |
 | P1 | **Layout is fixed.** The playfield numbers (`pool_width`, margins, `limit_line_height`, wall height) and the position of the walls, the floor and the water surface are Classic's. A theme changes colours and decoration, never geometry. **What you see is what collides.** | | Tool and eye check |
-| P2 | **Water palette.** Every point of the gradient has a **hue in 150° to 270°** (`skin_water_hue_min` / `skin_water_hue_max`, from green-teal through blue to violet), a **relative luminance between 0.18 and 0.70** (`skin_water_lum_min` / `skin_water_lum_max`), a **top-to-bottom luminance difference of at most 0.45** (`skin_water_lum_span_max`), and **at least 3:1 contrast against the navy outline** (`skin_water_outline_contrast_min`; 0.18 is the luminance at which the outline just reads). | see column | Tool |
-| P3 | **Pieces do not melt into the water.** At the top, middle and bottom of the gradient, the base colour of each of the 11 creatures, **in Classic and in each owned set, checked in all of them**, differs from the water by CIE76 ΔE at least `skin_water_creature_delta_e_min` = **12** (calibrated against Classic's own minimum the same way as C5). | 12 | Tool |
-| P4 | **The limit line is untouched.** `#FF5C5C`, dashed, its warning pulse, drawn above everything. Water hue stays at least 60° from red (P2 gives 150° and more). The theme draws **no red, orange or pink shape of more than 12 px** within the band where the limit line can be (the whole water between the lowest and the highest tide, and any level line). | 12 px | Tool (colour scan of the band) and screenshot |
-| P5 | **Backgrounds are quiet.** Rays, faint life and bubbles are at most **35 % opacity** and **never use the navy outline** (I6). The theme has no moving thing the Classic pool does not have, and **no more** of each than Classic (rays, fish, bubbles counts ≤ Classic's). | 35 % | Eye check and count |
-| P6 | **Floor decoration is behind the pieces and in the sand band**, never above the band the Classic pool draws, and it **never looks like a special** (no round red-and-white ring, no white sphere, no dome with tentacles). | | Eye check |
+| P2 | **Water readability floor (the §25.1 rule).** In the **play area** (pool-local x 200 to 800, y 0 to 1150, `skin_water_play_area`), the water as drawn (the composite of the theme's `water`, `far` and `mid` layers, with no swimmer, ray, piece or effect) is **nowhere darker than `#1257B3`** (`skin_water_floor_color`, the floor stop of the standard scene, relative luminance 0.10, about **2.0 : 1** to the navy outline). **Darker is allowed only at the walls (vignettes) and below y 1150**, never behind the pile, as The Deep, Storm Shelf and Abyss Gate do. Two further limits: **hue 135° to 270°** where saturation is 0.12 or more (`skin_water_hue_min` / `skin_water_hue_max`: green-teal through blue to violet; 135° so that Kelp Reef's top stop `#B4EBC9`, about 143°, passes), and **relative luminance at most 0.85** (`skin_water_lum_max`; Classic's top is 0.71 and the Shallows' top 0.82). **Classic's own scene and all 8 tier scenes must pass the tool** (AC-22); if one does not, the number is wrong and M6-09 corrects it, as it does for C5. | see column | Tool (samples a grid over the play area) |
+| P3 | **Pieces do not melt into the water.** At the top, the 40 % stop, y 1150 and the floor stop of the water, the base colour of each of the 11 creatures, **in Classic and in each owned set, checked in all of them**, differs from the water by CIE76 ΔE at least `skin_water_creature_delta_e_min` = **12** (calibrated against Classic's own minimum the same way as C5). | 12 | Tool |
+| P4 | **The limit line is untouched.** `#FF5C5C`, dashed, its warning pulse, drawn above everything. Water hue stays at least 60° from red (P2 gives 135° and more). The theme draws **no red, orange or pink shape of more than 12 px** within the band where the limit line can be (the whole water between the lowest and the highest tide, and any level line). The scan runs on the theme **as composed** (its three SVGs plus the tinted shared art as placed); a pink near plant such as `coral_fan` stands within about 200 px of the floor and so is outside the band, and the tool checks that by position. | 12 px | Tool (colour scan of the band) and screenshot |
+| P5 | **Backgrounds are quiet (the §25.1 and §25.2 bands).** **No navy `#2B2D42` anywhere** in the theme's three SVGs (I6). `far.svg` is flat tints at **15 to 45 % opacity** (`skin_far_opacity_min` / `skin_far_opacity_max`). **At most 2 swimmers on screen** (`skin_swimmers_on_screen_max`), each tinted toward the water at **0.14 to 0.28 alpha** (`skin_swimmer_alpha_min` / `skin_swimmer_alpha_max`; §25.6 uses 0.16 to 0.24). The tint row never sets a ray or caustic alpha above the standard scene's own (rays 1.0, caustics 0.45, §25.6). **At most 8 near plants** (the standard scene's count), only in the side bands (x 0 to 260 and 740 to 1000, none in x 260 to 740, `skin_near_clear_x`). The play area holds only the water gradient, rays, specks and swimmers: no glow, caustic or plant, which are busy and bright only near the floor and the walls. A theme has **no moving thing the standard scene does not have** (the layers sway, drift and scroll as §25.6 says, nothing more). | 2; 15 to 45 %; 0.14 to 0.28; 8 | Tool (counts, tint row) and eye check |
+| P6 | **Floor decoration is behind the pieces and low.** The theme's `mid.svg` stays within §25.1 (at most 216 px above the floor at the walls, 90 px in the middle x 330 to 680, base lines at y 1470, static) and its near plants stay in the side bands. Nothing it draws **looks like a special** (no round red-and-white ring, no white sphere, no dome with hanging tentacles). The shared near plants are the redo's art and are checked once there; a theme's own `mid.svg` and `far.svg` are checked here. | | Eye check |
 | P7 | **Overlays stay visible on it.** At least these are checked by screenshot on every theme: the limit line at the lowest and the highest tide, the tide indicator, a Current chevron row, the shark marker, the **bloom glow** (it must still read as a gold-green wash at 25 %), the **slack calm** (the pale wash and the flat surface), the timer ring and the wave meter ring. | | Screenshot (4.8) |
-| P8 | **Endless only (decision D5).** The equipped theme is used in the **endless game** and in the preview. **The Climb levels, the Event Maps and the Daily challenge keep their tier scene** (the pool redo, SOU-193 and SOU-194). A tier scene is a level's identity and its hazards are tuned and checked against it. **Alternative:** apply only the *frame* part of the theme in levels (the tier scene keeps water and floor). Recommended against for wave 1: it doubles the checks and the tier scenes are still being redone. | | AC |
-| P9 | **Size.** A wave-1 theme is a palette in `data/skins.json`: no image, under 1 KB. A later theme with images is at most 1 MB (13.1). | 1 MB | Data check |
+| P8 | **Endless only (decision D5).** The equipped theme is used in the **endless game** and in the preview. **The Climb levels, the Event Maps and the Daily challenge keep their tier scene** (the redo's 8 tier scenes, SOU-193, §25.3). A tier scene is a level's identity and its hazards are tuned and checked against it. **No cheap alternative exists:** the frame is not themed (4.4), so no part of a theme is separable from the scene, and a whole theme in levels would replace the tier scene and double the checks. Not proposed. | | AC |
+| P9 | **Size.** A theme is **three SVGs** (`water.svg`, `far.svg`, `mid.svg`) of at most **60 KB each and 150 KB in all** (`skin_theme_svg_kb_max` = 60, `skin_theme_total_kb_max` = 150), plus a data row of under 1 KB. These are starting values: the redo's own file sizes were not visible to this design, so M6-09 reads the standard scene's three files and, if its largest is above 40 KB, sets the limits to 1.5 × the largest. An equipped theme **replaces** the standard scene's three layers in memory, it does not add to them. | 60 / 150 KB | Data check |
+| P10 | **The frame, the shared art and the draw order are fixed.** A theme cannot tint or replace `frame.svg`, `sand.svg`, a near plant, a swimmer, `sun_rays.svg` or `caustics.svg`, and cannot change the layer order of §25.2. It may only tint (the row of 4.4) and choose (swimmers, placement). A tint is a `modulate`, so it can darken or colour a white source and never add a shape. | | Data check and eye check |
 
-The two wave-1 themes (the artist fixes the exact colours inside P2 and P3): **Twilight Reef**: blue-violet water (hue about 240°), a warm coral floor and rim, soft violet rays. **Emerald Cove**: green-teal water (hue about 165°), a pale sand floor and sea-green weeds, soft golden rays. Neither is dark: both are at luminance 0.18 or more everywhere.
+The two wave-1 themes (the artist fixes the exact colours and shapes inside P2, P3 and P5; the tint row, swimmer set and placement here are proposals):
+- **Twilight Reef**: blue-violet water (hue about 240° at the top, lighter than the standard so that P2 holds), far coral spires and a mid layer of coral mounds in warm coral. Tint row: sand `#F0E0E8`, swimmers deep violet at 0.18, soft violet rays. Swimmers: jellyfish and ray. Near plants: `coral_fan`, `coral_branch`, `seaweed_short` at the walls.
+- **Emerald Cove**: green-teal water (hue about 165°), far dunes, a mid layer of pale sandy mounds and sea-green weeds. Tint row: sand white, swimmers deep teal at 0.16, rays `#FFF6E0` (soft golden). Swimmers: fish and turtle. Near plants: `grass_tuft`, `seaweed_tall`, `seaweed_short`. It must **look different from the tier-5 Kelp Reef scene** (paler and bluer-green, no kelp stalks), so the wave-2 earned Kelp Reef look is not a copy of a bought theme.
+
+Neither is dark: both pass P2 everywhere in the play area, and their only dark parts are wall vignettes.
 
 ### 4.5 Merge effects
 
@@ -226,10 +235,10 @@ A skin is **not merged** until its Task shows this table filled, with the screen
 | S10 | **Size ladder** at game size: all 11 in one row pair, in order, bubbles touching as in the mock; a **greyscale copy** of the ladder: the size order is still plain | Creature set | Eye | pass |
 | S11 | **Pile test**: the mock pile of seven resting pieces plus Buoy, Pearl and Jellyfish, in this skin, at 1080 × 1920, 2400 and 2640: every piece and every special is findable | Creature set, pool theme | Eye | pass |
 | S12 | **Human test**: five testers see the pile for five seconds; each names the largest piece and the Buoy | Creature set (first set only) and each theme | Eye | 5 of 5 (the vision's own bar) |
-| S13 | Water palette rules P2 and P3 on the theme's top, middle and bottom | Pool theme | Tool | pass |
+| S13 | Water rules P2 (play-area floor `#1257B3`, hue, luminance) and P3 on the theme's top, 40 % stop, y 1150 and floor stop | Pool theme | Tool | pass |
 | S14 | Limit line, tide indicator, current, shark marker, bloom, slack, timer ring and meter ring visible on the theme (P7) at the lowest and highest tide | Pool theme | Eye | pass |
-| S15 | No red / orange / pink shape over 12 px in the limit-line band (P4); backgrounds at most 35 % and without the navy outline (P5) | Pool theme | Tool + eye | pass |
-| S16 | Floor and background art does not look like a special (P6) | Pool theme | Eye | pass |
+| S15 | No red / orange / pink shape over 12 px in the limit-line band (P4); no navy in the three SVGs, far at 15 to 45 %, at most 2 swimmers at 0.14 to 0.28, at most 8 near plants outside x 260 to 740 (P5) | Pool theme | Tool + eye | pass |
+| S16 | The theme's `mid.svg` and `far.svg` do not look like a special and stay within the §25.1 heights (P6); the frame, shared art and layer order are unchanged (P10) | Pool theme | Eye + data check | pass |
 | S17 | Counts, area, lifetime, speed equal Classic's (E1, E2); first frame on the same frame (E5) | Merge effect | Test | pass |
 | S18 | Tints avoid `#FF5C5C` and the bloom wash; no number, no "×2", no flash (E4) | Merge effect | Test + eye | pass |
 | S19 | Reduce Motion shows Classic's fade (E6) | Merge effect, trail | Test | pass |
@@ -283,7 +292,7 @@ An earned skin is **owned if and only if its condition holds**, derived from sav
 - The **unlock moment** is silent in a game (no toast during play, pillar 4). The Skins button on the menu gets the **gold dot** (3.2); on the Skins screen the new card has a small "new" mark until it is selected once (`seen_*`).
 - The locked card shows the **condition in one line of at most 24 characters** ("Finish the Ocean Book", "Clear all 12 Event Maps") and, where it is a count, a small progress ("7 / 11", "5 / 12") (6.1).
 - "Clear level progress" (M3 9.3, debug) can make an earned skin unowned again; if it was equipped it falls back to the default of its category on the next load (8.2). "Reset progress" removes everything.
-- **Tier looks (wave 2)** reuse the per-tier pool scenes of the redo as earned pool themes for the endless game. They need no new art but need the redo (SOU-193 and SOU-194) merged and its colours in a palette (2.3), so they are wave 2 (decision D1).
+- **Tier looks (wave 2)** reuse the per-tier pool scenes of the redo as earned pool themes for the endless game. They need no new art (their SVGs, tint rows, swimmer sets and near placements are the redo's, §25.3 to §25.6) but need SOU-193 approved and its wiring follow-up merged (2.3), so they are wave 2 (decision D1). Each tier look must pass the same tool as a bought theme (P2: Kelp Reef passes with the 135° hue limit, and the dark tiers are dark only at the walls and the floor).
 
 ### 5.4 No skin for an ad, no skin from the chest
 
@@ -333,7 +342,7 @@ The panel is **not physics** (no engine run, no random number): it draws a fixed
 | Category | The preview shows |
 | --- | --- |
 | **Creature set** | The **size ladder**: all 11 creatures of the selected set at their true relative sizes on two rows (sizes 1 to 7 above, 8 to 11 below), scaled so the wider row fits the panel (the ratio of the style-sheet table 8), bubbles included. A tap on a creature squashes it (`land_squash`). The player sees the whole chain in the skin before buying. |
-| **Pool theme** | The pool with the selected theme drawn (frame, water, rays, floor) at the panel's width, with the **limit line**, the tide indicator, **seven resting pieces** (equipped set) and **one Buoy, one Pearl and one Jellyfish**. So readability is visible before purchase. |
+| **Pool theme** | The pool with the selected theme's scene drawn (its water, far, mid, swimmers, rays, sand, caustics and near plants, under Classic's frame) at the panel's width, with the **limit line**, the tide indicator, **seven resting pieces** (equipped set) and **one Buoy, one Pearl and one Jellyfish**. So readability is visible before purchase. |
 | **Merge effect** | The same pool (equipped theme) with two resting crabs; **a tap anywhere in the panel merges them into a clownfish with the selected effect** and resets them after 1.2 s. Under Reduce Motion the fade of E6 plays. |
 
 ### 7.2 Where the creature set applies
@@ -403,12 +412,17 @@ seen_fx_tide_ribbons=false
 | `skin_adjacent_delta_e_min` / `skin_pair_delta_e_min` | 20 / 12 | 4.2 C5, calibrated by M6-09 |
 | `skin_pattern_delta_e_max` / `skin_pattern_mark_min_units` | 30 / 10 | 4.2 C6 |
 | `skin_eye_clearance_units` | 2 | 4.2 C8 |
-| `skin_water_hue_min` / `skin_water_hue_max` | 150 / 270 | 4.4 P2 |
-| `skin_water_lum_min` / `skin_water_lum_max` / `skin_water_lum_span_max` | 0.18 / 0.70 / 0.45 | 4.4 P2 |
-| `skin_water_outline_contrast_min` | 3.0 | 4.4 P2 |
+| `skin_water_floor_color` | `#1257B3` | 4.4 P2 (the §25.1 readability floor, about 2.0 : 1 to the navy outline) |
+| `skin_water_play_area` | x 200 to 800, y 0 to 1150 (pool-local) | 4.4 P2 (§25.1) |
+| `skin_water_hue_min` / `skin_water_hue_max` | 135 / 270 | 4.4 P2 (135 admits Kelp Reef's top, about 143) |
+| `skin_water_lum_max` | 0.85 | 4.4 P2 (Classic's top 0.71, Shallows 0.82), calibrated by M6-09 |
 | `skin_water_creature_delta_e_min` | 12 | 4.4 P3, calibrated by M6-09 |
 | `skin_limit_band_warm_px_max` | 12 | 4.4 P4 |
-| `skin_background_opacity_max` | 0.35 | 4.4 P5 |
+| `skin_far_opacity_min` / `skin_far_opacity_max` | 0.15 / 0.45 | 4.4 P5 (§25.1) |
+| `skin_swimmers_on_screen_max` | 2 | 4.4 P5 (§25.2) |
+| `skin_swimmer_alpha_min` / `skin_swimmer_alpha_max` | 0.14 / 0.28 | 4.4 P5 (§25.5, §25.6) |
+| `skin_near_count_max` / `skin_near_clear_x` | 8 / 260 to 740 | 4.4 P5 (§25.4) |
+| `skin_theme_svg_kb_max` / `skin_theme_total_kb_max` | 60 / 150 | 4.4 P9, calibrated by M6-09 |
 | `skin_particle_texture_max_px` / `skin_particle_alpha_max` | 64 / 0.9 | 4.5 E2 |
 | `skin_preview_replay_reset_s` | 1.2 | 7.1 |
 
@@ -416,9 +430,9 @@ seen_fx_tide_ribbons=false
 
 ### 9.2 `data/skins.json` (a new file, written by task M6-02)
 
-A list of items with: `id`, `category` (`creature_set`, `pool_theme`, `merge_effect`; later `drop_trail`, `power_button`, `menu_theme`), `name`, `sold_for` (`default`, `coins`, `earned`; `money` is **reserved and refused by the data check**), `price` (coins; 0 for default and earned), `earn` (for `earned`: a rule id and a parameter, for example `{"rule":"book_complete"}`, `{"rule":"events_cleared","count":12}`, later `{"rule":"stars","count":120}`, `{"rule":"tier","tier":3}`), `wave` (1 or 2), `art` (a folder for a set; a path for an effect texture; none for a palette-only theme), `palette` (for a pool theme: `rim`, `water_top`, `water_bottom`, `ray`, `fish`, `bubble`, `sand`, `coral`, `weed`; hex strings), `tints` (for an effect: up to 3 hex strings), `unlock_text` (the one-line condition, at most 24 characters), and, per category, the `preview` list. The 11 items of 5.2 are its first content. Prices live here; every rule threshold lives in `balance.json`.
+A list of items with: `id`, `category` (`creature_set`, `pool_theme`, `merge_effect`; later `drop_trail`, `power_button`, `menu_theme`), `name`, `sold_for` (`default`, `coins`, `earned`; `money` is **reserved and refused by the data check**), `price` (coins; 0 for default and earned), `earn` (for `earned`: a rule id and a parameter, for example `{"rule":"book_complete"}`, `{"rule":"events_cleared","count":12}`, later `{"rule":"stars","count":120}`, `{"rule":"tier","tier":3}`), `wave` (1 or 2), `art` (a folder for a set; a path for an effect texture; for a pool theme the scene folder holding its three SVGs, `assets/pool_bg/themes/<id>/`), `scene` (for a pool theme, the §25.6 row and the choices of 4.4: `tint` = `{near, sand, swimmers: [colour, alpha], rays: [colour, alpha], caustics: [colour, alpha]}` with hex colours and alphas 0 to 1, `swimmers` = a list of swimmer ids from `fish_school`, `turtle`, `jellyfish`, `ray`, `whale`, and `near` = a list of `{piece, x, scale, flip}` over the 8 near plants; a tier look copies the redo's row for its tier as it is), `tints` (for an effect: up to 3 hex strings), `unlock_text` (the one-line condition, at most 24 characters), and, per category, the `preview` list. The 11 items of 5.2 are its first content. Prices live here; every rule threshold lives in `balance.json`.
 
-**Data checks (a test, M6-AC-25 to M6-AC-27):** ids are unique; each category has exactly one `default`; every coin item has a price of 1 or more; every earned item names a known rule; the coin prices sum to **2,700** in wave 1; no item has `sold_for` `money`; every set folder holds all 11 `base` PNGs; every `palette` colour is a valid hex; `unlock_text` is at most 24 characters.
+**Data checks (a test, M6-AC-25 to M6-AC-27):** ids are unique; each category has exactly one `default`; every coin item has a price of 1 or more; every earned item names a known rule; the coin prices sum to **2,700** in wave 1; no item has `sold_for` `money`; every set folder holds all 11 `base` PNGs; every theme folder holds exactly `water.svg`, `far.svg` and `mid.svg`, each within P9; every `scene.tint` colour is a valid hex and every alpha is in 0 to 1 (swimmer alpha within P5); every `scene.swimmers` id is a known swimmer and there are at least 1; every `scene.near` piece is one of the 8 plants, there are at most 8 and no `x` lies in 260 to 740; `unlock_text` is at most 24 characters.
 
 ---
 
@@ -508,7 +522,8 @@ Four tiers, in US dollars as the anchor; Google Play converts to local prices an
 | **Buy** | The card pops (0.25 s), the coin pill counts down in 0.3 s, `coin` at pitch 1.25 (the Shop's purchase), `decor_place` for the pop; no haptic |
 | **Equip** | The gold ring moves to the card; `ui_tap` |
 | **Replay on the merge-effect preview** | The pair merges with the effect; `merge` (the existing merge cue); no new sound |
-| **Locked earned card tapped** | A 0.15 s shake of the action button; nothing else |
+| **Locked earned card tapped** | It is selected and previewed like any card (6.1); nothing else |
+| **Disabled action button of a locked earned card tapped** | A 0.15 s shake of the action button; nothing else |
 | **Under Reduce Motion** | The pop and the cross-fade are plain fades; the replay shows Classic's fade (E6) |
 
 ### 12.2 Audio
@@ -551,11 +566,11 @@ Numbered M6-AC-n. "Dev" means the developer section of Settings (Own all skins, 
 **Where the skin shows**
 - AC-18. With `cs_candy_shore` equipped, the pool pieces, Next, the waiting piece, the Game Over "largest creature", the goal pills, the Ocean Book (unlocked pages and list cards), the aquarium residents and the menu creatures all draw the Candy Shore base layers; the bubbles and the eyes are Classic's. A locked Book page still shows the Classic silhouette tinted `#2B2D42`. The fan slots, the specials, the shark event art and the Skins UI icons are unchanged.
 - AC-19. Buoy, Pearl and Jellyfish are pixel-identical in every skin (a screenshot diff of the specials with Classic and with each set and theme equipped).
-- AC-20. A theme equipped in the endless game shows its palette in frame, water, rays, faint life, bubbles, sand, coral and weeds; the walls, floor and surface are where Classic's are; the limit line, the tide indicator and the timer ring are unchanged. **In a Climb level, an Event Map and the Daily challenge the tier scene is shown, not the theme.**
+- AC-20. A theme equipped in the endless game shows **its own water, far and mid layers**, its swimmer set (at most 2 on screen) and near placement, and its tint row on the shared near plants, sand, swimmers, rays and caustics (the layers of §25.2); **the frame, the walls, the floor and the surface are Classic's, and the frame is never tinted**; the limit line, the tide indicator and the timer ring are unchanged. The play area (x 200 to 800, y 0 to 1150) is nowhere darker than `#1257B3` (P2). Under Reduce Motion the layers stay and the sway, drift and scroll stop (§25.6). **In a Climb level, an Event Map and the Daily challenge the tier scene is shown, not the theme.**
 - AC-21. A merge effect equipped changes only the particle texture and tints of the merge splash; the count, lifetime, speed and ring radius equal Classic's for every merge size; the score pop, the shake, the blue whale celebration, the wave sweep, the revive pop, the bloom pop and the Pop effect are unchanged. Under Reduce Motion the Classic fade shows.
 
 **Readability (the rules of section 4)**
-- AC-22. The skin check tool (`tools/check_skin.gd`) passes on **Classic itself** (so thresholds are calibrated, M6-09) and on every shipped set and theme: checks S1 to S7, S9, S13, S15, S17 to S19.
+- AC-22. The skin check tool (`tools/check_skin.gd`) passes on **Classic itself** (the Classic creature art and the standard scene, so thresholds are calibrated, M6-09), on **all 8 tier scenes of the redo** (so the P2 readability floor is shown to be the redo's own rule: its darkest allowed water is the standard floor stop `#1257B3`) and on every shipped set and theme: checks S1 to S7, S9, S13, S15, S17 to S19.
 - AC-23. The shipped data holds a filled checklist (4.8) for each skin in `art_src/review/<TASK-KEY>/` with the screenshots of S8, S10, S11 and S14 at 1080 × 1920, 2400 and 2640, and the human test S12 recorded as five of five.
 - AC-24. In every wave-1 set, no two neighbouring creatures have a base-colour ΔE under the threshold of C5, and the greyscale ladder keeps the size order plain.
 
@@ -571,7 +586,7 @@ Numbered M6-AC-n. "Dev" means the developer section of Settings (Own all skins, 
 - AC-31. Debug-only: the playtest log gets `skin_set`, `skin_pool`, `skin_fx` after the existing columns; older files with fewer columns are read without error.
 
 **Performance and size**
-- AC-32. Equipping a set loads at most its 11 `base` textures once and caches them; starting a game with a non-Classic set adds no frame over 50 ms on the Board's phone (needs device); the wave-1 skins add at most **9 MB** to the Android package (13.1: 3 MB per set, 1 MB per theme, 0.2 MB per effect).
+- AC-32. Equipping a set loads at most its 11 `base` textures once and caches them; starting a game with a non-Classic set adds no frame over 50 ms on the Board's phone (needs device); the wave-1 skins add at most **9 MB** to the Android package (13.1: 3 MB per set, 150 KB per theme, 0.2 MB per effect; the sum of the wave-1 budgets is 6 + 0.3 + 0.8 = 7.1 MB). Equipping a theme loads its three SVG layers in place of the standard scene's three, so texture memory in a game is no more than Classic's; starting a game with a theme adds no frame over 50 ms (needs device).
 
 ---
 
@@ -583,13 +598,13 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector with the v7 p
 | --- | --- | --- |
 | 1 | **Creature set Candy Shore**: 11 `base` PNGs | 4.2, the pastel set. At most 3 MB. |
 | 2 | **Creature set Neon Reef**: 11 `base` PNGs | 4.2, the saturated set with the light edge. At most 3 MB. |
-| 3 | **Pool theme palettes**: Twilight Reef, Emerald Cove | A palette in `data/skins.json` (the artist supplies the hex values and a mock screenshot of each at the three screen sizes); **no image in wave 1**; per 4.4 P2 to P6 |
+| 3 | **Pool theme scenes**: Twilight Reef, Emerald Cove | **Three SVGs each** (`water.svg`, `far.svg`, `mid.svg`, §25.2 canvas 1000 × 1500, in the redo's style and header format, at most 60 KB each and 150 KB per theme, P9), the proposed tint row, swimmer set and near placement (4.4) as data for `game-designer` to enter, and a mock screenshot of each at the three screen sizes behind a mock pile. Per 4.4 P2 to P10 and style sheet §25.1. They reuse the shared sand, near plants, swimmers, rays and caustics; no frame art. Exports go to `assets/pool_bg/themes/<theme_id>/` (the redo's layout, §25) |
 | 4 | **Merge effect textures**: Sparkle Burst, Confetti Pop, Pearl Shimmer, Tide Ribbons | One or two particle textures each, at most 64 × 64 px, and up to 3 tints; at most 0.2 MB each |
 | 5 | **Category chip icons** (3: Creatures, Pools, Effects) and the **Skins menu icon** | One-colour navy icon rule of M1; the menu icon is a small hanger or a shell with a star (the artist chooses; no brand mark) |
 | 6 | **Card parts** | "new" mark, lock and equipped ring: the lock and the tinted silhouette are no new art (as the book and M4 4.3); a ring and a check |
 | 7 | **Skins preview mock** | A review page in `art_src/review/` with the 64 px species ladder, the greyscale ladder and the pile mock (checks S8, S10, S11) for each set |
 | 8 | **Style-sheet section "Skins"** | The rules of 4.2 as the art standard, the file layout, the export step, the per-skin checklist |
-| 9 | *Wave 2, not now:* Golden Tide set, drop trail textures, power-up button icons (2), menu theme backdrops (2), tier-look palettes (8) | Briefed in 4.6 and 5.3 |
+| 9 | *Wave 2, not now:* Golden Tide set, drop trail textures, power-up button icons (2), menu theme backdrops (2). **No art for the tier looks:** they reuse the redo's 8 tier scenes (data rows only) | Briefed in 4.6 and 5.3 |
 
 ### 13.2 UI list (for `ui-designer`)
 
@@ -598,7 +613,7 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector with the v7 p
 | 1 | **Skins screen** (`scenes/ui/skins/`) | Header with the coin pill, the preview panel, the chips, the card strip, the bottom bar with Back and the action button (3.3, 6) |
 | 2 | **Preview component** | The three previews of 7.1 (ladder, pool tableau, effect replay), no physics, a fixed position list |
 | 3 | **Skin card component** | The states of 6.1; reuse the aquarium's card (`m4-design.md` 4.3) |
-| 4 | **Action button** | Equip / Equipped / Buy ◉ price / locked, one component, five states |
+| 4 | **Action button** | Equip / Equipped / Buy ◉ price / can't afford (greyed, 6.2) / locked (earned, disabled), one component, five states |
 | 5 | **Menu row of five** and the **Skins button** | 168 × 140 px, the dot (3.2) |
 | 6 | **Ocean Book, aquarium, goal pills, menu creatures** | Take the equipped set through `CreatureTextures` (7.2); no layout change |
 | 7 | **Settings (debug)** | The three developer buttons of 8.2 |
@@ -614,21 +629,22 @@ In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** t
 | # | Task | Owner | After | Rough write set |
 | --- | --- | --- | --- | --- |
 | M6-01 | This design | `game-designer` | none | `docs/design/m6-design.md` |
-| M6-02 | **Data:** the `skins` group in `data/balance.json` (9.1) and `data/skins.json` (the 11 items, palettes, tints, previews) with the data checks (AC-25 to AC-27) as a specification | `game-designer` | M6-01 approved | `data/balance.json`, `data/skins.json` (new) |
+| M6-02 | **Data:** the `skins` group in `data/balance.json` (9.1) and `data/skins.json` (the 11 items, theme scene rows, tints, previews) with the data checks (AC-25 to AC-27) as a specification | `game-designer` | M6-01 approved | `data/balance.json`, `data/skins.json` (new) |
 | M6-03 | Wording-only update: `docs/vision.md` (M6 row, the cosmetics line), `m2-design.md` (Book picture), `m4-design.md` (menu row of five) | `game-designer` | M6-01 approved. **Parallel** with M6-02 | `docs/vision.md`, `docs/design/m2-design.md`, `m4-design.md` |
 | M6-04 | **Art: the two creature sets** (13.1 items 1, 2, 7 for sets, 8) and the skin variant of the exporter | `game-artist` | M6-01 approved. **Parallel** | `art_src/skins/**`, `assets/skins/**`, `tools/export_skins.gd` (new), `docs/art/style-sheet.md`, `art_src/review/**` |
-| M6-05 | **Art: merge effect textures, chip and menu icons, card parts, the two theme palettes with their mock screenshots** (13.1 items 3 to 6, 7 for themes) | `game-artist` | M6-01 approved. **Parallel** | `assets/skins/fx/**`, `assets/ui/art/**`, `art_src/**`, `art_src/review/**` |
+| M6-05 | **Art: merge effect textures, chip and menu icons, card parts** (13.1 items 4 to 6, 7 for effects) | `game-artist` | M6-01 approved. **Parallel** | `assets/skins/fx/**`, `assets/ui/art/**`, `art_src/**`, `art_src/review/**` |
+| M6-05b | **Art: the two pool theme scenes** (3 SVGs each, with mock screenshots; 13.1 items 3, 7 for themes) in the redo's style and layout | `game-artist` | M6-01 approved and **SOU-193 approved** (the style sheet §25 is its rule, and the shared art it reuses is its art). **Parallel** with M6-04 | `art_src/pool_bg/themes/**`, `assets/pool_bg/themes/**`, `art_src/review/**` |
 | M6-06 | **Progress store v5:** `[skins]`, the clamps, the migration, the API (own, equip, earned derivation), tests. Pure script, no scene | `gameplay-programmer` | M6-02 | `scripts/common/progress_store.gd`, `tests/test_progress_store.gd` |
 | M6-07 | **Skin core, no scene:** `SkinCatalog` (the data loader and the data checks), `Skins` (own, buy, equip, earn rules of 5.3), `CreatureTextures` takes the set id with the Classic fallback, the playtest log columns, tests (AC-5, AC-10 to AC-17, AC-25 to AC-27, AC-30, AC-31) | `gameplay-programmer` | M6-06 | `scripts/common/skins.gd` (new), `scripts/common/skin_catalog.gd` (new), `scripts/game/creature_textures.gd`, `scripts/common/playtest_log.gd`, `tests/test_skins.gd` (new) |
-| M6-08 | **Pool themes and merge effects in the game:** the pool palette override (4.4), the effect texture and tints (4.5), endless only (P8), the Reduce Motion rule, tests (AC-13, AC-20, AC-21). **Depends on the pool redo SOU-193 and SOU-194 being merged and reading its colours from one palette (decision D5)** | `gameplay-programmer` | M6-07, **SOU-193, SOU-194 merged** | `scripts/game/pool_view.gd`, `scripts/game/effects.gd`, `tests/test_skin_pool_fx.gd` (new) |
+| M6-08 | **Pool themes and merge effects in the game:** the scene choice for the endless game (a theme's three SVGs and tint row passed to the redo's scene loader in place of the standard scene, 4.4), the effect texture and tints (4.5), endless only (P8), the Reduce Motion rule, tests (AC-13, AC-20, AC-21). **Depends on SOU-193 approved and merged and on its wiring follow-up Task (the one that replaces the code-drawn layers in `scripts/game/pool_view.gd` with the §25 layers) merged (decision D5)** | `gameplay-programmer` | M6-07, M6-05b, **SOU-193 and its wiring follow-up merged** | `scripts/game/pool_view.gd`, `scripts/game/effects.gd`, `tests/test_skin_pool_fx.gd` (new) |
 | M6-09 | **Skin check tool** `tools/check_skin.gd` for checks S1 to S7, S9, S13, S15, S17 to S19, calibrated on Classic (AC-22), and the QA checklist document | `gameplay-programmer` for the tool; `qa` for the checklist | M6-02. **Parallel** with M6-04 | `tools/check_skin.gd` (new), `tests/test_check_skin.gd` (new), `docs/qa/skin-checklist.md` (new) |
-| M6-10 | **Skins screen and the menu row of five:** the screen, preview component, cards, action button, the toast reuse, the dot, the Book / aquarium / goal pills / menu creatures taking the equipped set (7.2) | `ui-designer` | M6-07, M6-04, M6-05, M6-08 (the preview draws a theme and an effect); shared `ui.tscn`, tokens, menu | `scenes/ui/skins/*` (new), `scripts/ui/skins/*`, `scenes/ui/main_menu/*`, `scenes/ui/ocean_book/*`, `scenes/ui/aquarium/*`, `scripts/ui/ui_tokens.gd`, `scenes/ui/ui/ui.tscn` |
+| M6-10 | **Skins screen and the menu row of five:** the screen, preview component, cards, action button, the toast reuse, the dot, the Book / aquarium / goal pills / menu creatures taking the equipped set (7.2) | `ui-designer` | M6-07, M6-04, M6-05, M6-05b, M6-08 (the preview draws a theme and an effect); shared `ui.tscn`, tokens, menu | `scenes/ui/skins/*` (new), `scripts/ui/skins/*`, `scenes/ui/main_menu/*`, `scenes/ui/ocean_book/*`, `scenes/ui/aquarium/*`, `scripts/ui/ui_tokens.gd`, `scenes/ui/ui/ui.tscn` |
 | M6-11 | **Settings developer buttons** of 8.2 | `ui-designer` | M6-10 (shared `settings`) | `scenes/ui/settings/*`, `scripts/ui/settings/*` |
 | M6-12 | **QA pass** on section 13 and the checklist of 4.8 for every shipped skin, with `docs/qa/m6-acceptance.md`; the human test S12 | `qa` | M6-09, M6-10, M6-11 | `docs/qa/**` |
 | M6-13 | Balance pass on `data/skins.json` and `data/balance.json` from the phone test | `game-designer` | M6-12 | `data/skins.json`, `data/balance.json` |
 | **Wave 2** | | | | **Only after the Board's go-ahead from the phone test** |
-| M6-W1 | Art and data: drop trail textures, power-up button icons, menu theme backdrops, **Golden Tide** set, **tier-look palettes** | `game-artist`, `game-designer` | M6-13 | `art_src/**`, `assets/**`, `data/skins.json` |
-| M6-W2 | Code and UI: drop trail, power-up button skin, menu theme, the earned rules `stars` and `tier`, the chips | `gameplay-programmer`, `ui-designer` | M6-W1 and **the pool redo merged** for the tier looks | `scripts/game/*`, `scenes/ui/*`, `scripts/ui/*` |
+| M6-W1 | Art and data: drop trail textures, power-up button icons, menu theme backdrops, **Golden Tide** set (art); **tier-look data rows** (data only: the 8 tier scenes of the redo as they are, with their §25.6 rows, swimmer sets and placements) | `game-artist`, `game-designer` | M6-13 | `art_src/**`, `assets/**`, `data/skins.json` |
+| M6-W2 | Code and UI: drop trail, power-up button skin, menu theme, the earned rules `stars` and `tier`, the chips | `gameplay-programmer`, `ui-designer` | M6-W1 and **M6-08 (so SOU-193 and its wiring follow-up are merged)** for the tier looks | `scripts/game/*`, `scenes/ui/*`, `scripts/ui/*` |
 
 **Section 11's R-tasks are not in this table and not scheduled** (11.6).
 
@@ -648,7 +664,7 @@ Each has a proposal written into this file; change it and only the cited place c
 | D2 | **One set for all 11; no single-creature skins, no mixing, no accessories in wave 1 (2.4).** A mixed pile breaks "same size, same look" | Approve | M6-04, M6-07 |
 | D3 | **A wave-1 set is a recolour and one pattern on the existing creature drawings (4.2),** so the silhouette is identical by construction; a Pirate set is not in the first plan | Approve | M6-04 |
 | D4 | **The readability rules and the checklist of section 4 are hard:** a skin that fails one does not ship; no dark skin because of the navy outline (C4); the invariants I1 to I8 | Approve | M6-04, M6-05, M6-09, M6-12 |
-| D5 | **Pool themes apply to the endless game only; levels, events and the daily keep the tier scene (P8).** And: the **pool redo (SOU-193, SOU-194) must read its colours from one palette** so a theme can replace it; if it does not, M6-08 waits. Alternative: apply only the theme's frame in levels | Approve; `director` to confirm the palette with the SOU-193 and SOU-194 authors | M6-08 |
+| D5 | **Pool themes are scenes of the living pool (4.4), and apply to the endless game only; levels, events and the daily keep the tier scene (P8).** The dependency (answered by `director`'s review of this file): a theme is three SVGs plus a tint row on the redo's layer model (style sheet §25, [SOU-193](/SOU/issues/SOU-193), still PROPOSED), so **M6-05b needs SOU-193 approved, and M6-08 needs SOU-193 and its wiring follow-up Task (the one that replaces the code-drawn layers in `pool_view.gd`) merged.** The frame is not themed; there is no frame-only alternative | Approve; `producer` to link the wiring follow-up Task as a blocker of M6-08 once it exists | M6-05b, M6-08 |
 | D6 | **A screen of its own, opened from a fifth menu button (168 × 140 px, 3.2).** Not a Shop tab (the Shop is full at 1920). Alternative: open it from the Aquarium's bottom bar | Approve | M6-10 |
 | D7 | **Tap a card to preview, a separate action button to buy or equip; the equip comes with the purchase; no confirm, no refund (6.2).** A one-tap buy like the aquarium's would risk an 800-coin mistake | Approve | M6-10 |
 | D8 | **Coin prices: set 800, theme 400, effect 150; wave 1 totals 2,700 (5.2).** Checked in Appendix A | Approve; reviewed after the phone test | M6-02 |
@@ -715,8 +731,8 @@ With 40 % of income going to power-ups (the share M4 7.3 assumed): wave 1 alone 
 
 ## 16. Open questions
 
-1. **The pool redo's palette (D5).** The design assumes the redo (SOU-193, SOU-194) draws from one palette. If it bakes colours into per-tier scenes as images, a theme cannot replace them and wave-1 pool themes become image themes (a 1 MB budget each and more art). The Board or `director` should ask the redo's authors before M6-08 is written.
-2. **Themes in levels.** Endless-only is the safe choice (P8). If testers want their theme in the climb, the cheaper step is the frame only. Decide on the phone test.
+1. **The pool redo's state (D5).** The themes follow the redo as written in style sheet §25 on the SOU-193 branch (not merged, PROPOSED). If the Board changes the layer model at SOU-193's review (different layers, a different tint table, a different frame rule), 4.4, P5, P9, the `scene` schema of 9.2 and the art list 13.1 item 3 change with it, and these are the only places. The key of the wiring follow-up Task is not known to this design (D5).
+2. **Themes in levels.** Endless-only is the safe choice (P8). The frame is not themed, so there is no cheaper partial step: a theme in levels would replace the tier scene. Decide on the phone test whether testers ask for it; if so it is a new decision with the tier scenes' own hazards checked against each theme.
 3. **A try-in-game.** Preview inside the Skins screen is the whole try. A "play one game with it" is a new ad placement or a free trial; not designed (5.4).
 4. **A colour-blind pass.** C5 and the greyscale ladder (S10) cover the main risk; a real colour-vision-deficiency simulation of the ladder is a later checklist item if a tester reports a confusion.
 5. **A fourth wave-1 category.** If the Board wants the power-up button in wave 1 (it is cheap), the rules are already in 4.6; it adds a chip, an icon and a hotspot Task on the HUD.
