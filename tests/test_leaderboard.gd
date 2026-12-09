@@ -1,7 +1,8 @@
 extends TestCase
-## M4 leaderboard core (m4-design.md 5.2, 5.3, 5.6; AC-47, AC-49 to AC-55 and the
-## stub half of AC-58; SOU-181): the factory, the debug stub and its four modes,
-## the none service, the sync's start, tap and submission rules (opt-in, the
+## M4 leaderboard core (m4-design.md 5.2, 5.3, 5.6, 5.8.8; AC-47, AC-51 to AC-55,
+## AC-69 and the stub half of AC-58; SOU-181, SOU-199): the factory, the debug
+## stub and its account modes, the none service, the sync's start, Sign in (the
+## Ranking screen's button) and submission rules (opt-in, the
 ## minimum, above `submitted_*`, the cooldown, the retry moments, the switch),
 ## and the two `GameEvents` signals the game now emits (`best_saved` with the
 ## revive rule of AC-51, `level_won`). Every save and log is a per-process test
@@ -208,34 +209,34 @@ func test_nothing_starts_or_submits_before_the_first_tap_while_not_opted_in() ->
 	return true
 
 
-# --- AC-49, AC-50: the tap ----------------------------------------------------------------
+# --- AC-69 (was AC-49, AC-50): Sign in on the Ranking screen ------------------------------
 
-func test_a_tap_when_not_signed_in_signs_in_saves_submits_both_and_opens_the_boards() -> bool:
+func test_sign_in_when_not_signed_in_signs_in_saves_and_submits_both() -> bool:
 	var store: ProgressStore = _store(false, 5)
 	var stub: LeaderboardServiceStub = _stub()
 	var sync: LeaderboardSync = _sync(store, stub)
 	sync.on_menu_opened(1200)
-	sync.tap()
+	sync.sign_in_from_screen()
 	await _answer()
-	assert_eq(stub.starts, 1, "the first tap starts the service")
+	assert_eq(stub.starts, 1, "the first Sign in starts the service")
 	assert_true(_saved().leaderboard_opted_in, "opted_in is saved")
 	assert_eq(_values(stub, LeaderboardService.BOARD_BEST), [1200] as Array[int], "the best is submitted")
 	assert_eq(_values(stub, LeaderboardService.BOARD_STARS), [5] as Array[int], "the star total is submitted at once (no cooldown at sign-in)")
-	assert_eq(stub.shows, 1, "the boards open")
+	assert_eq(stub.shows, 0, "the system window never opens")
 	await _answer()
 	assert_eq(_saved().submitted_value(LeaderboardService.BOARD_BEST), 1200, "submitted_best saved on the success callback")
 	assert_eq(_saved().submitted_value(LeaderboardService.BOARD_STARS), 5, "submitted_stars saved on the success callback")
 	_free(sync)
-	# With 0 best and 0 stars: signed in and opened, nothing submitted.
+	# With 0 best and 0 stars: signed in, nothing submitted.
 	store = _store(false, 0)
 	stub = _stub()
 	sync = _sync(store, stub)
 	sync.on_menu_opened(0)
-	sync.tap()
+	sync.sign_in_from_screen()
 	await _answer()
 	assert_true(_saved().leaderboard_opted_in, "opted in")
 	assert_eq(stub.submissions.size(), 0, "0 is not submitted")
-	assert_eq(stub.shows, 1, "the boards open")
+	assert_eq(stub.shows, 0, "no system window")
 	_free(sync)
 	return true
 
@@ -249,18 +250,20 @@ func test_a_declined_or_failed_sign_in_shows_not_signed_in_and_saves_nothing() -
 		var messages: Array[String] = []
 		sync.message_requested.connect(func(text: String) -> void: messages.append(text))
 		sync.on_menu_opened(800)
-		sync.tap()
+		sync.sign_in_from_screen()
+		await _answer()
 		await _answer()
 		assert_eq(messages, ["Not signed in"] as Array[String], "%s: the toast Not signed in" % tag)
 		assert_true(not store.leaderboard_opted_in and not _saved().leaderboard_opted_in, "%s: nothing saved" % tag)
 		assert_eq(stub.submissions.size(), 0, "%s: nothing submitted" % tag)
 		assert_eq(stub.shows, 0, "%s: no boards" % tag)
 		assert_true(sync.button_visible(), "%s: the button stays as it was" % tag)
+		assert_true(not sync.sign_in_pending(), "%s: Sign in is enabled again" % tag)
 		_free(sync)
 	return true
 
 
-func test_a_tap_signed_in_opens_the_boards_and_offline_shows_no_connection() -> bool:
+func test_signed_in_the_screen_loads_and_offline_sign_in_shows_no_connection() -> bool:
 	var store: ProgressStore = _store(true, 0)
 	var stub: LeaderboardServiceStub = _stub()
 	var sync: LeaderboardSync = _sync(store, stub)
@@ -268,23 +271,21 @@ func test_a_tap_signed_in_opens_the_boards_and_offline_shows_no_connection() -> 
 	sync.message_requested.connect(func(text: String) -> void: messages.append(text))
 	sync.begin()
 	await _answer()
-	sync.tap()
-	assert_eq(stub.shows, 1, "signed in: the boards open")
+	sync.open_ranking()
+	assert_eq(stub.loads.size(), 1, "signed in: the screen loads its list")
+	assert_eq(stub.shows, 0, "no system window")
 	assert_eq(stub.sign_ins, 0, "no sign-in prompt")
-	stub.set_mode(LeaderboardServiceStub.Mode.OFFLINE)
-	sync.tap()
-	assert_eq(messages, ["No connection"] as Array[String], "offline: No connection")
-	assert_eq(stub.shows, 1, "and nothing else")
+	sync.close_ranking()
 	_free(sync)
-	# Offline before ever signing in: the same toast, no start.
+	# Offline before ever signing in: the toast, no start.
 	store = _store(false, 0)
 	stub = _stub(LeaderboardServiceStub.Mode.OFFLINE)
 	sync = _sync(store, stub)
 	messages.clear()
 	sync.message_requested.connect(func(text: String) -> void: messages.append(text))
-	sync.tap()
-	assert_eq(messages, ["No connection"] as Array[String], "offline first tap: No connection")
-	assert_eq(stub.sign_ins, 0, "no sign-in started")
+	sync.sign_in_from_screen()
+	assert_eq(messages, ["No connection"] as Array[String], "offline Sign in: No connection")
+	assert_eq(stub.starts + stub.sign_ins, 0, "no sign-in started")
 	_free(sync)
 	return true
 
@@ -422,12 +423,12 @@ func test_the_switch_off_starts_nothing_sends_nothing_and_hides_the_button() -> 
 	sync.begin()
 	sync.on_menu_opened(3000)
 	GameEvents.best_saved.emit(3000)
-	sync.tap()
+	sync.sign_in_from_screen()
 	await _answer()
 	assert_true(not sync.button_visible(), "no button")
 	assert_eq(stub.starts, 0, "no start")
 	assert_eq(stub.submissions.size(), 0, "no submission")
-	assert_eq(stub.shows + stub.sign_ins, 0, "a tap does nothing")
+	assert_eq(stub.shows + stub.sign_ins, 0, "Sign in does nothing")
 	settings.set_leaderboard_enabled(true)
 	sync.on_switch_changed()
 	await _answer()
