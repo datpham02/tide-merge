@@ -65,7 +65,7 @@ Not in: a new creature, power-up or special piece; a new goal type (no whale goa
 
 **One new thing per tier.** Tier 7 teaches the bloom; tier 8 the slack. Tilt is on in every level of tiers 5 to 8. **Bloom is authored only in Score levels** (it only changes the score; data check 12), and **Slack only in levels with a tide, a current or a shark** (it has nothing to calm otherwise; data check 13). The level that teaches an event is the first one with it in its tier and the easiest of the tier on goal ratio (`7-1`, `8-1`).
 
-Tier 7 is not "tier 6 plus bloom": its levels use **two hazards** (and one three), where tier 6 used three and four, so the new event is learned in a lighter pool. Tier 8 returns to the tier 6 weight and adds the breather.
+Tier 7 is not "tier 6 plus bloom": its levels use **one or two hazards** (the finale three), where tier 6 used three and four, so the new event is learned in a lighter pool. Tier 8 returns to the tier 6 weight and adds the breather.
 
 ### 2.3 The numbers that rise
 
@@ -110,6 +110,7 @@ The M3 floor on Score goals assumed no bonus (`m3-design.md` 2.3). Bloom adds on
 - **Level time estimate** T = `drops_max` × `level_est_s_per_drop` (2.1).
 - **Bloom windows that fit**: n = floor((T − `first_s` − `bloom_duration_s`) / `interval_s`) + 1 (0 when T is under `first_s` + 10).
 - **Coverage** = min(1, n × `bloom_duration_s` / T). **Multiplier** m = 1 + `level_bloom_credit` (0.8) × coverage. A level with no bloom has m = 1, so every old level passes unchanged.
+- **Every grid slot is counted.** A bloom glow is never skipped by a slack (5.2: a slack blocks only hazards), so a bloom and a slack may overlap and every credited window can fire. A bloom slot that a hazard's telegraph defers (at most `event_defer_max_s` = 6.0 s) is still counted, since deferral only shifts it; a slot skipped after 6.0 s would remove it, so the credit is an upper bound in that rare case.
 - **Credit 0.8, not 1.0:** if merges were spread evenly the bonus would be the full coverage; a player who times a big merge into a bloom does better, a player who is busy with a hazard does worse; 0.8 is a cautious middle until the playtest (open question 1).
 - **Data check:** `score` ≤ `level_max_score_per_unit` (3.4) × mean mass × `drops_max` × m. **Target:** `score` = ratio × 2.96 × mean mass × `drops_max` × m, with the ratios of 2.4.
 - Worked example, `7-5`: T = 210 s, n = floor((210 − 24 − 10) / 33) + 1 = 6, coverage = 60 / 210 = 0.286, m = 1.229; check cap 3.4 × 5.40 × 100 × 1.229 = 2,256; target 1.06 × 2.96 × 5.40 × 100 × 1.229 = 2,082, written 2,080.
@@ -188,7 +189,7 @@ For 10 seconds the sea goes **slack**: the **tide holds** where it is and the su
 | Level data | `slack`: `{ "first_s": N, "interval_s": N }` (null or absent: none). `first_s` is the level time at which the **effect starts**. |
 | Grid | Effect k starts at `first_s` + k × `interval_s`. Its flat-water telegraph starts `slack_warn_s` = 2.0 s earlier. |
 | Telegraph | The surface line calms to flat over the 2.0 s, the **Slack chip** (a flat-wave icon) appears with a 2.0 s ring, in a Tide level the tide indicator shows a pause mark, cue `slack_warn`. The tide still moves during the telegraph. |
-| Effect | Lasts `slack_duration_s` = 10.0 s. **The tide clock is frozen:** the limit line holds the height it had at the start of the effect (no jump, no easing). **No telegraph of any other event starts** during the whole slack, glow plus effect (12.0 s). |
+| Effect | Lasts `slack_duration_s` = 10.0 s. **The tide clock is frozen:** the limit line holds the height it had at the start of the effect (no jump, no easing). **No telegraph of any other hazard event (gust, shark visit) starts** during the whole slack, glow plus effect (12.0 s). A bloom glow may start in it (both are boons, 5.2). |
 | After | The tide resumes from the held phase, with no jump. The hazard events resume on their grid from the first slot due after the slack ends, after the normal `event_gap_s` = 1.0 s. |
 | What it does not pause | Physics, the loss timer and the loss rule, **the drop timer** (a Timer level stays a Timer level), power-ups, the drop budget and the end window, bloom, merges and the wave meter. Slack calms the **water**, not the player's clock. |
 | The grid slots inside a slack | A gust or visit whose grid time falls inside the 12.0 s is **skipped**, never deferred to the end of the slack, so a slack is never followed by a pent-up gust or visit (5.2). |
@@ -211,7 +212,7 @@ For 10 seconds the sea goes **slack**: the **tide holds** where it is and the su
 | **Tide** | The tide clock freezes for the 10.0 s and goes on from the same phase. The tide indicator shows the pause. |
 | **Current and shark** | Nothing new starts for 12.0 s; slots inside are skipped (4.2). An event already running is finished first. |
 | **Drop timer** | Keeps running (4.2). The timer chip and ring are unchanged. |
-| **Bloom** | May overlap a slack: both are boons, so a bloom effect and a slack together are allowed and are not a bug. The data Task avoids needless overlap when it picks first times, but the scheduler does not forbid it. |
+| **Bloom** | May overlap a slack, glow and effect alike: both are boons, so a bloom glow may start during a slack and a bloom effect and a slack together are allowed and are not a bug. A slack blocks only hazards (5.2). The authored times of `8-5`, `E-09` and `E-12` overlap on purpose in places. |
 | **Gifts, specials, power-ups, stars, coins, book** | Nothing. |
 | **Reduce Motion** | The flat surface is a plain fade to flat; the chip stays; no ripple on the way out. |
 
@@ -228,11 +229,11 @@ For 10 seconds the sea goes **slack**: the **tide holds** where it is and the su
 | Current gust | `gust` | 4.0 s (2.0 s arrow + 2.0 s gust) | M3, unchanged |
 | Hungry shark | `visit` | 3.95 s (3.0 warning + 0.35 bite or arrival + 0.6 leave) | M3, unchanged |
 | **Plankton bloom** | `bloom` | **2.0 s (the glow only)** | The effect is a boon and must be able to overlap a hazard; only the telegraph needs the player's full attention |
-| **Slack water** | `slack` | **12.0 s (glow + effect)** | The slack **is** the quiet: nothing else may start in it |
+| **Slack water** | `slack` | **12.0 s (glow + effect)** | The slack **is** the quiet: it holds the scheduler **against hazards** (gust, visit) for its whole length; a bloom glow may still start in it (5.2) |
 
 ### 5.2 The two additions
 
-1. **Slots inside a slack are skipped, not deferred.** While a `slack` is the active kind, every grid slot of another kind whose time falls inside the slack (telegraph start to end) is dropped and counted in `skipped` for that kind. This replaces the "delay then skip after `event_defer_max_s`" rule for that case only. The reason: the Board's text, "the tide and the current pause", must not turn into a gust that arrives the moment the pause ends.
+1. **Hazard slots inside a slack are skipped, not deferred.** While a `slack` is the active kind, every grid slot of the **hazard** kinds (`gust`, `visit`) whose time falls inside the slack (telegraph start to end) is dropped and counted in `skipped` for that kind. **A `bloom` slot is not affected:** its glow may start during a slack (it holds the scheduler for its own 2.0 s inside the slack's hold, and no hazard could start then anyway), so every bloom window of a level fires. This replaces the "delay then skip after `event_defer_max_s`" rule for that case only. The reason: the Board's text, "the tide and the current pause", must not turn into a gust that arrives the moment the pause ends.
 2. **Boons are never cancelled by the whale celebration or a revive.** `cancel_active` (M3 5.4, `m4-design.md` 6.5) ends only `gust` and `visit`. A `bloom` or `slack` already holding the scheduler, or running as an effect, waits on the frozen level clock and goes on. After the last drop (the end window) `may_start` is false for **every** kind, as today: no new glow or flat-water cue starts, an effect in progress continues.
 
 Everything else is `m3-design.md` 5.4: the k-th slot keeps its grid time even if an earlier one was late; at most `event_defer_max_s` = 6.0 s of deferral, then skipped; never shown late and never doubled; no event moves a falling piece, the waiting piece or Next; a tap lands where it is tapped in every level; telegraph shapes are not colours.
@@ -589,10 +590,10 @@ Numbered M5-AC-n. Values are read from the data files (a change in the file chan
 **E5 Slack water**
 - M5-AC-23. In `8-1` the first slack telegraph starts at 22 s of level time (effect at 24 s); the surface calms over 2.0 s, the Slack chip shows, `slack_warn` plays; the effect lasts 10.0 s; effects start every 45 s.
 - M5-AC-24. During the 10.0 s the tide line holds the height it had at the effect start (no change in the limit line height over the whole window, tolerance 0.01 unit); after it the tide resumes from the same phase with no jump; in a level with no tide the slack changes nothing but the quiet.
-- M5-AC-25. During the 12.0 s (glow plus effect) **no gust arrow and no shark marker starts**; a gust or visit **in progress** when the slack is due finishes first and the slack starts after the scheduler is free plus 1.0 s; a slot inside the slack is **skipped** (counted in `events_skipped`) and not shown after it.
+- M5-AC-25. During the 12.0 s (glow plus effect) **no gust arrow and no shark marker starts**; a gust or visit **in progress** when the slack is due finishes first and the slack starts after the scheduler is free plus 1.0 s; a gust or visit slot inside the slack is **skipped** (counted in `events_skipped`) and not shown after it. A **bloom glow due inside the slack does start** on time (it is not skipped or deferred).
 - M5-AC-26. During a slack the drop timer, the loss timer and rule, power-ups, merges, the wave meter and the drop budget run as usual; a Timer level shows its ring and auto-drops during the slack.
 - M5-AC-27. Pause freezes the slack's glow and effect; the blue whale celebration and a Revive do not cancel it.
-- M5-AC-28. A bloom effect and a slack effect may overlap: both chips show, both rules apply, nothing breaks.
+- M5-AC-28. A bloom and a slack may overlap, glow or effect: in `8-5` the bloom glow due at 182 s (inside the slack hold 180 to 192 s) and the one due at 142 s (inside 132 to 144 s) both start on time; both chips show, both rules apply, nothing breaks, and `events_skipped` does not count a bloom slot.
 - M5-AC-29. A `slack` entry on a row with no tide, no current and no shark fails check 13; an interval under 40 s fails check 13.
 - M5-AC-30. With Reduce Motion on the surface fades to flat and back with no ripple and the chip shows; with Sound off the surface and chip still show.
 
