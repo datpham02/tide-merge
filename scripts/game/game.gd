@@ -432,6 +432,8 @@ func _apply_layout() -> void:
 func _build_layout(viewport_size: Vector2) -> void:
 	layout = PoolLayout.new(balance, viewport_size)
 	_pool_background.setup(layout)
+	_pool_background.surface_source = _pool_view.surface_angle_deg
+	_pool_view.draws_scene = false
 	_pool_view.setup(layout, balance)
 	_limit_line.setup(layout, balance)
 	_timer_ring.setup(drop_timer, balance, layout)

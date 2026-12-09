@@ -129,6 +129,8 @@ var _swim_wait: float = 0.0
 var _last_swimmer: String = ""
 var _mid_material: ShaderMaterial = null
 var _caustics_material: ShaderMaterial = null
+## The surface line the water was last drawn under (Reduce Motion redraws on change).
+var _drawn_surface: Vector2 = Vector2.ZERO
 
 @onready var _layers: Node2D = $Layers
 @onready var _water_far: Node2D = $Layers/WaterFar
@@ -256,7 +258,15 @@ func spawn_swimmer_now() -> void:
 
 
 func _process(delta: float) -> void:
-	if reduce_motion or not is_visible_in_tree():
+	if not is_visible_in_tree():
+		return
+	if reduce_motion:
+		# Still light, but the water keeps following the Tilt surface.
+		var surface: Vector2 = _surface()
+		if surface != _drawn_surface:
+			_drawn_surface = surface
+			_water_far.queue_redraw()
+			_rays.queue_redraw()
 		return
 	_time += delta
 	_step_swimmer(delta)

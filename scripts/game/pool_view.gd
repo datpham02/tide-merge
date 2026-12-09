@@ -55,6 +55,11 @@ const CALM_SHEEN_HEIGHT: float = 34.0
 ## Reduce Motion: the calm has no fade; it is full whenever the slack shows.
 var reduce_motion: bool = false
 
+## False when a `PoolBackground` paints the scene behind this view (SOU-194):
+## the water fill, rays, fish and floor are then left out, and only the
+## bubbles, slack wash, surface and glass are drawn here, over the background.
+var draws_scene: bool = true
+
 var _layout: PoolLayout
 var _surface_angle_deg: float = 0.0
 var _max_surface_deg: float = 0.0
@@ -95,11 +100,13 @@ func _draw() -> void:
 	var shadow_path: PackedVector2Array = _tank_path(RIM_WIDTH + OUTLINE_WIDTH * 0.5, SHADOW_OFFSET)
 	draw_polyline(shadow_path, SHADOW, OUTLINE_WIDTH * 2.0, true)
 	# Water, light and life inside it.
-	_draw_water(surface_left, surface_right)
-	_draw_rays(top_y)
-	_draw_fish(top_y)
+	if draws_scene:
+		_draw_water(surface_left, surface_right)
+		_draw_rays(top_y)
+		_draw_fish(top_y)
 	_draw_bubbles(top_y)
-	_draw_floor()
+	if draws_scene:
+		_draw_floor()
 	_draw_calm_tint(surface_left, surface_right)
 	# The wavy surface with foam.
 	_draw_surface(surface_left, surface_right)
@@ -281,6 +288,12 @@ func _draw_surface(surface_left: float, surface_right: float) -> void:
 			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * amplitude))
 			x += 14.0
 		draw_polyline(points, FOAM if line == 0 else Color(1, 1, 1, 0.35), 6.0 if line == 0 else 4.0, true)
+
+
+## The Tilt surface angle in degrees, as drawn here (the background clips its
+## water to the same line).
+func surface_angle_deg() -> float:
+	return _surface_angle_deg
 
 
 ## The slack's pale wash over the whole water body (behind the pieces), at

@@ -146,6 +146,27 @@ func test_background_sits_behind_the_pool_and_pieces() -> bool:
 	return true
 
 
+func test_pool_view_leaves_the_scene_to_the_background_and_shares_the_tilt() -> bool:
+	var bare: PoolView = PoolView.new()
+	assert_true(bare.draws_scene, "a bare PoolView still draws its own water")
+	bare.free()
+	var game: Node2D = await _boot()
+	var bg: PoolBackground = _background(game)
+	var view: PoolView = game.get_node("%PoolView") as PoolView
+	assert_true(not view.draws_scene, "in the game the old water, rays, fish and floor are off")
+	assert_true(bg.surface_source.is_valid(), "the background reads the pool's surface")
+	view.set_tilt(0.0)
+	assert_true(bg._surface().is_equal_approx(Vector2.ZERO), "level surface")
+	view.set_tilt(1.0)
+	var degrees: float = view.surface_angle_deg()
+	assert_true(degrees > 0.0, "the surface tilts")
+	var rise: float = tan(deg_to_rad(degrees)) * PoolBackground.POOL_W * 0.5
+	assert_true(bg._surface().is_equal_approx(Vector2(rise, -rise)), "the background water follows the tilted surface")
+	view.set_tilt(0.0)
+	await _shut_down(game)
+	return true
+
+
 # --- Motion ------------------------------------------------------------------
 
 func test_swimmers_cross_inside_the_water_one_at_a_time() -> bool:
