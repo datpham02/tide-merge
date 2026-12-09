@@ -68,9 +68,21 @@ const CUE_DECOR_PLACE: String = "decor_place"
 const CUE_REVIVE: String = "revive"
 const M4_CUES: Array[String] = [CUE_DECOR_PLACE, CUE_REVIVE]
 const M4_UI_CUES: Array[String] = [CUE_DECOR_PLACE]
+## M5 cues (docs/design/m5-design.md 8.3): the bloom glow appears; a merge
+## during a bloom (layered on `merge`, at most one per 0.1 s, the game's
+## rule); the slack telegraph appears. Ordinary game effects on `SFX`: 1 voice
+## each, not taken first, no duck, cut by going to the menu. With a file
+## missing, the reuse fallback of 8.3 plays (cue, pitch, volume in dB).
+const CUE_BLOOM_WARN: String = "bloom_warn"
+const CUE_BLOOM_MERGE: String = "bloom_merge"
+const CUE_SLACK_WARN: String = "slack_warn"
+const M5_CUES: Array[String] = [CUE_BLOOM_WARN, CUE_BLOOM_MERGE, CUE_SLACK_WARN]
 const FALLBACKS: Dictionary = {
 	CUE_DECOR_PLACE: [CUE_DROP_SWAP, 1.1],
 	CUE_REVIVE: [CUE_WAVE_SWEEP, 0.9],
+	CUE_BLOOM_WARN: [CUE_BOOK_UNLOCK, 1.2, -4.0],
+	CUE_BLOOM_MERGE: [CUE_COIN, 1.5, -6.0],
+	CUE_SLACK_WARN: [CUE_TIDE_TURN, 0.9, -3.0],
 }
 
 const SFX_DIR: String = "res://assets/audio/sfx/"
@@ -99,6 +111,9 @@ const VOICE_LIMITS: Dictionary = {
 	CUE_LEVEL_CLEAR: 1,
 	CUE_DECOR_PLACE: 2,
 	CUE_REVIVE: 1,
+	CUE_BLOOM_WARN: 1,
+	CUE_BLOOM_MERGE: 1,
+	CUE_SLACK_WARN: 1,
 }
 ## At most this many effect players exist, so at most this many play at once.
 const TOTAL_VOICES: int = 12
@@ -157,8 +172,10 @@ var _merge_sizes: Array[int] = []
 var _book_unlock_waiting: bool = false
 ## A rewarded ad is on screen: both buses are held muted (m4 audio spec 6.1).
 var _ad_mute: bool = false
-## M4 cues playing their fallback file (spec 3.3): cue -> pitch factor.
+## M4 and M5 cues playing their fallback file (m4 spec 3.3, m5-design 8.3):
+## cue -> pitch factor, and cue -> volume in dB (M5 only).
 var _fallback_pitch: Dictionary = {}
+var _fallback_db: Dictionary = {}
 
 
 ## Optional: tests bind a store and their own streams before adding the node.
@@ -175,7 +192,7 @@ func _ready() -> void:
 	for cue: String in CUES + CURRENT_CUES + SHARK_CUES + LEVEL_CUES:
 		if not _streams.has(cue):
 			_streams[cue] = _load_stream(SFX_DIR + cue + ".ogg")
-	for cue: String in M4_CUES:
+	for cue: String in M4_CUES + M5_CUES:
 		if _streams.has(cue):
 			continue
 		var path: String = SFX_DIR + cue + ".ogg"
@@ -185,6 +202,8 @@ func _ready() -> void:
 			var fallback: Array = FALLBACKS[cue]
 			_streams[cue] = _streams.get(str(fallback[0]))
 			_fallback_pitch[cue] = float(fallback[1])
+			if fallback.size() > 2:
+				_fallback_db[cue] = float(fallback[2])
 	if not _streams.has("music"):
 		_streams["music"] = _load_stream(MUSIC_PATH)
 	for index: int in TOTAL_VOICES:
@@ -297,7 +316,7 @@ func _start(voice: Voice, cue: String, stream: AudioStream, pitch: float, size: 
 	voice.player.stop()
 	voice.player.stream = stream
 	voice.player.pitch_scale = pitch
-	voice.player.volume_db = 0.0
+	voice.player.volume_db = float(_fallback_db.get(cue, 0.0))
 	voice.cue = cue
 	voice.size = size
 	_order += 1

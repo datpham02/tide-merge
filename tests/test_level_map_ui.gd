@@ -354,6 +354,8 @@ func test_the_start_card_shows_tier_level_goal_drops_chips_and_star_slots() -> b
 		var rule_chips: int = 0
 		for rule: String in LevelBook.rules(book.level(id)):
 			rule_chips += int(rule != ProgressStore.RULE_GIFT)
+		# SOU-184 (m5 8.1): plus one calm chip per boon (Bloom, Slack).
+		rule_chips += LevelStartCard.boon_rules(book.level(id)).size()
 		assert_eq(card.chips().size(), maxi(rule_chips, 1), "%s: one chip per rule" % id)
 	_stop()
 	return true

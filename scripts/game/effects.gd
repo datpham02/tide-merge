@@ -11,6 +11,13 @@ const SCORE_COLOUR: Color = Color("#FFF8EA")
 const SCORE_OUTLINE: Color = Color("#2B2D42")
 const WAVE_COLOUR: Color = Color("#7EE0DB", 0.55)
 const BUBBLE_TEXTURE_SIZE: int = 32
+## The bloom's doubled score pop and golden pop (m5-design.md 8.1).
+const BLOOM_GOLD: Color = Color("#FFD35C")
+const BLOOM_MARK: String = "×2"
+## Tags for tests and QA: a score pop (true when a bloom pop) and a golden
+## pop bubble.
+const META_BLOOM_POP: StringName = &"bloom_pop"
+const META_GOLDEN_POP: StringName = &"golden_pop"
 
 var _balance: Balance
 var _layout: PoolLayout
@@ -74,12 +81,14 @@ func sink_bubble(at: Vector2, radius_px: float) -> void:
 	tween.chain().tween_callback(bubble.queue_free)
 
 
-## Floating "+N" text.
-func score_pop(at: Vector2, points: int) -> void:
+## Floating "+N" text. A bloom merge (m5-design.md 3.2, 8.1) is `doubled`:
+## gold, with a small "×2" mark after the (already doubled) number.
+func score_pop(at: Vector2, points: int, doubled: bool = false) -> Label:
 	var label: Label = Label.new()
-	label.text = "+%d" % points
+	label.set_meta(META_BLOOM_POP, doubled)
+	label.text = ("+%d " + BLOOM_MARK) % points if doubled else "+%d" % points
 	label.add_theme_font_size_override("font_size", 44)
-	label.add_theme_color_override("font_color", SCORE_COLOUR)
+	label.add_theme_color_override("font_color", BLOOM_GOLD if doubled else SCORE_COLOUR)
 	label.add_theme_color_override("font_outline_color", SCORE_OUTLINE)
 	label.add_theme_constant_override("outline_size", 8)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -93,6 +102,19 @@ func score_pop(at: Vector2, points: int) -> void:
 	tween.tween_property(label, "position:y", label.position.y - rise, seconds).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate:a", 0.0, seconds).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(label.queue_free)
+	return label
+
+
+## The golden pop of a bloom merge (m5-design.md 8.1): one extra ring of
+## gold bubbles, at most one per merge. Cut with Reduce Motion by the caller.
+func golden_pop(at: Vector2, radius_px: float) -> void:
+	var before: int = get_child_count()
+	bubble_ring(at, radius_px, _balance.get_int("merge_particles"))
+	for index: int in range(before, get_child_count()):
+		var bubble: Sprite2D = get_child(index) as Sprite2D
+		if bubble != null:
+			bubble.set_meta(META_GOLDEN_POP, true)
+			bubble.modulate = BLOOM_GOLD
 
 
 ## Detaches a piece's visual so it can shrink after the body is freed.

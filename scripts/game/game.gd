@@ -72,6 +72,22 @@ signal shark_bit(at: Vector2)
 signal shark_denied(at: Vector2)
 signal shark_left
 signal shark_cancelled
+## E4 Plankton bloom (m5-design.md 3; SOU-184), for the chip, the glow and the
+## cues (M5-11, M5-12): the glow starts (the effect in `seconds` of level
+## time), the effect starts (for `seconds`), its last second begins, it ends.
+## A merge scored the multiple: `points` (already multiplied) at `at`.
+signal bloom_warning(seconds: float)
+signal bloom_started(seconds: float)
+signal bloom_ending(seconds: float)
+signal bloom_ended
+signal bloom_merge_scored(at: Vector2, points: int)
+## E5 Slack water (m5-design.md 4; SOU-184), for the chip, the flat surface
+## and the cue: the same four moments as the bloom. The tide line simply stops
+## (no pause mark, Board 2026-12-09).
+signal slack_warning(seconds: float)
+signal slack_started(seconds: float)
+signal slack_ending(seconds: float)
+signal slack_ended
 
 const FAIL_PILE: String = "pile"
 const FAIL_OUT_OF_DROPS: String = "out_of_drops"
@@ -237,6 +253,18 @@ var current_view: CurrentView = null
 ## without one, and its silhouette, marker and bite on screen.
 var shark: SharkEvent
 var shark_view: SharkView = null
+## The level's Plankton bloom and Slack water (m5-design.md 3 to 5), off in
+## the endless game and in a level without them. `_bloom_doubles` is the
+## bloom effect as it was at the start of this physics frame (the state of
+## the previous events step): the merges resolved in the frame use it (3.2).
+var bloom: BloomEvent
+var slack: SlackEvent
+var _bloom_doubles: bool = false
+## The bloom glow and motes on screen (8.1), under the pieces; the slack's
+## flat surface and calm wash are drawn by the pool view.
+var bloom_view: BloomView = null
+## Level time of the last `bloom_merge` cue: at most one per 0.1 s (8.3).
+var _bloom_merge_cue_at: float = -INF
 
 ## Limit-line warnings that started in this game or attempt (m3 11.1).
 var warnings: int = 0
@@ -315,6 +343,17 @@ func _ready() -> void:
 	shark = SharkEvent.new(balance)
 	shark.is_claimed = func(piece: Piece) -> bool: return merge_rules.is_consumed(piece.get_instance_id())
 	_add_shark_view()
+	bloom = BloomEvent.new(balance)
+	bloom.bloom_warning.connect(_on_bloom_warning)
+	bloom.bloom_started.connect(bloom_started.emit)
+	bloom.bloom_ending.connect(bloom_ending.emit)
+	bloom.bloom_ended.connect(bloom_ended.emit)
+	slack = SlackEvent.new(balance)
+	_add_m5_views()
+	slack.slack_warning.connect(_on_slack_warning)
+	slack.slack_started.connect(slack_started.emit)
+	slack.slack_ending.connect(slack_ending.emit)
+	slack.slack_ended.connect(slack_ended.emit)
 	wave = WaveMeter.shared()
 	wave.wave_requested.connect(request_wave)
 	power_ups = PowerUps.shared()
@@ -397,6 +436,8 @@ func _build_layout(viewport_size: Vector2) -> void:
 		current_view.setup(layout, balance)
 	if shark_view != null:
 		shark_view.setup(layout, balance)
+	if bloom_view != null:
+		bloom_view.setup(layout, balance)
 	for child: Node in _pool_body.get_children():
 		child.queue_free()
 	var width: float = layout.right_x - layout.left_x
@@ -508,6 +549,8 @@ func prepare_level(id: String) -> bool:
 	_tide_enabled = LevelBook.has_tide(row)
 	current.configure(row.get("current"))
 	shark.configure(row.get("shark"))
+	bloom.configure(row.get("bloom"))
+	slack.configure(row.get("slack"))
 	_reset_game(level_variant())
 	runner.start()
 	level_started.emit(id)
@@ -569,6 +612,9 @@ func _leave_level_mode() -> void:
 	_cancel_events()
 	current.configure(null)
 	shark.configure(null)
+	bloom.configure(null)
+	slack.configure(null)
+	_bloom_doubles = false
 	events.clear()
 	tide.configure()
 	queue.clear_level_stream()
@@ -626,9 +672,16 @@ func _reset_game(variant: String) -> void:
 	current_view.clear()
 	shark.reset()
 	shark_view.clear()
+	# A bloom or slack of the previous attempt ends with no signal (m5 3.3).
+	bloom.reset()
+	slack.reset()
+	_bloom_doubles = false
+	_bloom_merge_cue_at = -INF
 	events.clear()
 	current.schedule_on(events)
 	shark.schedule_on(events)
+	bloom.schedule_on(events)
+	slack.schedule_on(events)
 	merges = 0
 	drops = 0
 	auto_drops = 0
@@ -838,6 +891,8 @@ func _physics_process(delta: float) -> void:
 	# A win's `level_clear` waiting for `whale_chord` to stop (m3-audio-spec 4.3).
 	if _level_clear_cue_pending:
 		_play_level_clear_when_free()
+	# The merges of this frame double when it starts with the effect on (m5 3.2).
+	_bloom_doubles = bloom.is_active()
 	if state == State.PLAYING:
 		play_time += delta
 		# The level clock runs in play only (4.3).
@@ -911,8 +966,11 @@ func _set_lateral(lateral_g: float) -> void:
 	PhysicsServer2D.area_set_param(space, PhysicsServer2D.AREA_PARAM_GRAVITY, _default_gravity * direction.length())
 
 
+## The tide clock runs in play, except during a Slack water effect (m5 4.2):
+## the line then holds the height it had at the effect's start and goes on
+## from the same phase after it, with no jump.
 func _update_tide(delta: float) -> void:
-	if not _tide_enabled:
+	if not _tide_enabled or slack.holds_tide():
 		return
 	var previous: float = tide_time
 	tide_time += delta
@@ -1232,13 +1290,18 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	wave.record_merge()
 	var piece: Piece = _create_pool_piece(new_size, at, velocity)
 	piece.visual.play_pop()
-	var points: int = merge_rules.score_for(new_size)
+	# A merge in a frame that started with the bloom on scores the multiple
+	# (m5 3.2); a merge by a Pearl too (3.4).
+	var points: int = bloom.merge_points(merge_rules.score_for(new_size), _bloom_doubles)
 	score.record_size(new_size)
 	score.add(points)
 	_effects.merge_burst(at, piece.radius_px)
+	var bloom_merge: bool = _bloom_doubles and points > 0
 	if points > 0:
-		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points)
+		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points, bloom_merge)
 	sound.play_merge(new_size, balance.max_size())
+	if bloom_merge:
+		_on_bloom_merge(at, piece.radius_px, points)
 	# The created creature enters the pool (a merge or a Pearl, 4.3), after its
 	# merge cue, so the unlock's toast and cue follow it.
 	_enter_pool(new_size)
@@ -1877,14 +1940,21 @@ func _step_level(delta: float) -> void:
 ## pieces are dropped, never after the last drop; a shark with no eligible
 ## target retries after `shark_retry_s`), and the gust's push is set on
 ## every free pool piece. Pause, the celebrations and the sinks never reach
-## this, so all of it freezes there.
+## this, so all of it freezes there. M5 (SOU-184): a bloom glow or effect and
+## a slack telegraph or effect advance here too; the scheduler starts their
+## telegraphs by the same rules (m5 5.1, 5.2), and the end window stops new
+## ones while an effect in progress goes on.
 func _update_events(delta: float) -> void:
-	if not current.enabled and not shark.enabled:
+	if not current.enabled and not shark.enabled and not bloom.enabled and not slack.enabled:
 		return
 	if current.enabled:
 		current.step(delta)
 	if shark.enabled:
 		shark.step(delta)
+	if bloom.enabled:
+		bloom.step(delta)
+	if slack.enabled:
+		slack.step(delta)
 	var opening_done: bool = drops >= balance.get_int_array("opening_sequence").size()
 	var may_start: bool = opening_done and not level_runner.is_out_of_drops()
 	var started: Dictionary = events.step(level_time, may_start)
@@ -1893,6 +1963,10 @@ func _update_events(delta: float) -> void:
 		current.start_warning(int(started["index"]))
 	elif kind == SharkEvent.KIND and not shark.start_visit(_pool_pieces()):
 		events.retry_active(level_time, shark.retry_s)
+	elif kind == BloomEvent.KIND:
+		bloom.start_warning()
+	elif kind == SlackEvent.KIND:
+		slack.start_warning()
 	if current.enabled:
 		_apply_current_push()
 
@@ -1960,6 +2034,48 @@ func _cancel_events() -> void:
 	for piece: Piece in _pool_pieces():
 		piece.set_current_push(0.0)
 	_current_pushing = false
+
+
+## The Plankton bloom and Slack water on screen and their sound (m5-design.md
+## 8.1 to 8.3): the glow view sits in the world just above the pool drawing,
+## under the pieces and the current's band; the pool view reads the slack for
+## its flat surface. Both read the events' `presence()` every frame, so they
+## freeze with the level clock and are gone after any reset. No haptic (8.4).
+func _add_m5_views() -> void:
+	bloom_view = BloomView.new()
+	bloom_view.name = "BloomView"
+	_world.add_child(bloom_view)
+	_world.move_child(bloom_view, _pool_view.get_index() + 1)
+	bloom_view.reduce_motion = CurrentView.system_reduce_motion()
+	bloom_view.presence_source = bloom.presence
+	_pool_view.calm_source = slack.presence
+	# Reduce Motion (Board, 2026-12-09): no fade; the calm and its tint are on
+	# for the whole telegraph and effect.
+	_pool_view.reduce_motion = CurrentView.system_reduce_motion()
+
+
+## The glow appears: `bloom_warn` (8.3); the view fades in by itself.
+func _on_bloom_warning(seconds: float) -> void:
+	sound.play(SoundStub.CUE_BLOOM_WARN)
+	bloom_warning.emit(seconds)
+
+
+## The slack telegraph appears: `slack_warn` (8.3); the surface calms by itself.
+func _on_slack_warning(seconds: float) -> void:
+	sound.play(SoundStub.CUE_SLACK_WARN)
+	slack_warning.emit(seconds)
+
+
+## A merge scored the bloom multiple (3.2, 8.1, 8.2): the golden pop (cut with
+## Reduce Motion) and `bloom_merge` layered on the merge cue, at most once per
+## BLOOM_MERGE_MIN_GAP_S of level time (8.3), so a chain plays it once.
+func _on_bloom_merge(at: Vector2, radius_px: float, points: int) -> void:
+	if not bloom_view.reduce_motion:
+		_effects.golden_pop(at, radius_px)
+	if level_time - _bloom_merge_cue_at >= SoundStub.BLOOM_MERGE_MIN_GAP_S:
+		_bloom_merge_cue_at = level_time
+		sound.play(SoundStub.CUE_BLOOM_MERGE)
+	bloom_merge_scored.emit(at, points)
 
 
 ## The hungry shark on screen and its sound (5.2, 7.4, 8.1, m3-audio-spec
@@ -2696,6 +2812,11 @@ func m3_log_values() -> Dictionary:
 	for rule: String in LevelBook.rules(row):
 		if LOG_RULES.has(rule):
 			rule_names.append(rule)
+	# m5 10.1: the `rules` column gets the words `bloom` and `slack`.
+	if bloom.enabled:
+		rule_names.append(BloomEvent.KIND)
+	if slack.enabled:
+		rule_names.append(SlackEvent.KIND)
 	return {
 		"mode": PlaytestLog.MODE_LEVEL,
 		"level_id": level_runner.level_id,
@@ -2724,6 +2845,21 @@ func m4_log_values() -> Dictionary:
 	if in_level_mode():
 		values["extra_drops"] = extra_drops_used
 	return values
+
+
+## The m5 10.1 counters of the game or attempt so far, by their column name:
+## bloom effects started, merges that scored the multiple, the extra points
+## it added, slack effects started, and every grid slot the scheduler skipped
+## (all kinds). All 0 in the endless game. The five log columns themselves
+## come with the Events track (m5 13, M5-09); this is the source they read.
+func m5_log_values() -> Dictionary:
+	return {
+		"blooms": bloom.blooms,
+		"bloom_merges": bloom.bloom_merges,
+		"bloom_bonus": bloom.bloom_bonus,
+		"slacks": slack.slacks,
+		"events_skipped": events.skipped_total(),
+	}
 
 
 ## The section 12 columns of the game so far, by `PlaytestLog.M2_COLUMNS` name.

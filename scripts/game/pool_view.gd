@@ -36,10 +36,31 @@ const BUBBLES: Array[Vector4] = [
 	Vector4(0.68, 40.0, 6.0, 0.65), Vector4(0.58, 32.0, 10.0, 0.20),
 ]
 
+## Slack water (m5-design.md 4.2, 8.1): returns how calm the surface is, 0
+## (the normal ripple) to 1 (a straight line). The game binds
+## `SlackEvent.presence`; unbound, the surface always ripples. The calm only
+## scales the ripple: the surface line keeps its place and its tilt.
+var calm_source: Callable = Callable()
+
+## Slack made plain (Board, 2026-12-09): as the water calms, the surface waves
+## and the rising bubbles slow to a stop (their clock runs at 1 − calm), the
+## surface becomes one bright straight line with a soft sheen under it, and a
+## pale, desaturated blue wash of up to CALM_TINT_ALPHA covers the water.
+const CALM_TINT: Color = Color("#DDEBF2")
+const CALM_TINT_ALPHA: float = 0.18
+const CALM_LINE: Color = Color(1, 1, 1, 0.95)
+const CALM_LINE_WIDTH: float = 9.0
+const CALM_SHEEN_HEIGHT: float = 34.0
+
+## Reduce Motion: the calm has no fade; it is full whenever the slack shows.
+var reduce_motion: bool = false
+
 var _layout: PoolLayout
 var _surface_angle_deg: float = 0.0
 var _max_surface_deg: float = 0.0
 var _time: float = 0.0
+## The clock of the surface waves and the bubbles: it slows and stops in a slack.
+var _water_time: float = 0.0
 
 
 func setup(layout: PoolLayout, balance: Balance) -> void:
@@ -50,6 +71,7 @@ func setup(layout: PoolLayout, balance: Balance) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_water_time += delta * (1.0 - calm())
 	queue_redraw()
 
 
@@ -78,6 +100,7 @@ func _draw() -> void:
 	_draw_fish(top_y)
 	_draw_bubbles(top_y)
 	_draw_floor()
+	_draw_calm_tint(surface_left, surface_right)
 	# The wavy surface with foam.
 	_draw_surface(surface_left, surface_right)
 	# Glass: pale rim, then the single dark outline outside it.
@@ -193,7 +216,7 @@ func _draw_bubbles(top_y: float) -> void:
 	var width: float = _layout.right_x - _layout.left_x
 	var travel: float = maxf(_layout.floor_y - SAND_HEIGHT - top_y - 24.0, 1.0)
 	for bubble: Vector4 in BUBBLES:
-		var progress: float = fposmod(bubble.w * travel + _time * bubble.y, travel)
+		var progress: float = fposmod(bubble.w * travel + _water_time * bubble.y, travel)
 		var y: float = _layout.floor_y - SAND_HEIGHT - progress
 		var x: float = _layout.left_x + width * bubble.x + sin(progress * 0.03 + bubble.w * 6.0) * 8.0
 		draw_circle(Vector2(x, y), bubble.z, BUBBLE)
@@ -236,7 +259,18 @@ func _draw_floor() -> void:
 func _draw_surface(surface_left: float, surface_right: float) -> void:
 	var left: float = _layout.left_x
 	var right: float = _layout.right_x
-	var phase: float = _time * 1.2
+	var phase: float = _water_time * 1.2
+	var amplitude: float = surface_amplitude()
+	var still: float = calm()
+	if still > 0.0:
+		# The calm surface: a bright straight line and a soft sheen under it.
+		var sheen: PackedVector2Array = PackedVector2Array([
+			Vector2(left, surface_left), Vector2(right, surface_right),
+			Vector2(right, surface_right + CALM_SHEEN_HEIGHT), Vector2(left, surface_left + CALM_SHEEN_HEIGHT),
+		])
+		var white: Color = Color(1, 1, 1, 0.3 * still)
+		draw_polygon(sheen, PackedColorArray([white, white, Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0)]))
+		draw_line(Vector2(left, surface_left), Vector2(right, surface_right), Color(CALM_LINE, CALM_LINE.a * still), CALM_LINE_WIDTH, true)
 	for line: int in range(2):
 		var points: PackedVector2Array = PackedVector2Array()
 		var x: float = left
@@ -244,6 +278,42 @@ func _draw_surface(surface_left: float, surface_right: float) -> void:
 			var clamped: float = minf(x, right)
 			var t: float = (clamped - left) / maxf(right - left, 1.0)
 			var base_y: float = lerpf(surface_left, surface_right, t) + float(line) * 18.0
-			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * WAVE_AMPLITUDE))
+			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * amplitude))
 			x += 14.0
 		draw_polyline(points, FOAM if line == 0 else Color(1, 1, 1, 0.35), 6.0 if line == 0 else 4.0, true)
+
+
+## The slack's pale wash over the whole water body (behind the pieces), at
+## CALM_TINT_ALPHA × calm.
+func _draw_calm_tint(surface_left: float, surface_right: float) -> void:
+	var alpha: float = calm_tint_alpha()
+	if alpha <= 0.0:
+		return
+	var body: PackedVector2Array = PackedVector2Array([Vector2(_layout.left_x, surface_left), Vector2(_layout.right_x, surface_right)])
+	body.append_array(_bottom_arcs())
+	draw_colored_polygon(body, Color(CALM_TINT, alpha))
+
+
+## The wash's opacity now (tests, QA): 0 with no slack, CALM_TINT_ALPHA when calm.
+func calm_tint_alpha() -> float:
+	return CALM_TINT_ALPHA * calm()
+
+
+## True while the surface waves and bubbles are stopped (a full calm).
+func water_still() -> bool:
+	return calm() >= 1.0
+
+
+## How calm the surface is now, 0 (ripple) to 1 (flat).
+func calm() -> float:
+	if not calm_source.is_valid():
+		return 0.0
+	var value: float = clampf(float(calm_source.call()), 0.0, 1.0)
+	if reduce_motion:
+		return 1.0 if value > 0.0 else 0.0
+	return value
+
+
+## The surface ripple's amplitude now, in pixels (tests, QA).
+func surface_amplitude() -> float:
+	return WAVE_AMPLITUDE * (1.0 - calm())
