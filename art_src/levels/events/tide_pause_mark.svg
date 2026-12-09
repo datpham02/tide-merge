@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - tide pause mark (SOU-187, m5-design 4.2 and 12.1 item 6: "a small pause mark for the tide
+     indicator", shown in a Tide level during a slack). Colour glyph family (style sheet 20.1), canvas 48 x 48:
+       badge   circle (24, 24) r 20, CREAM #FFF3D6, navy 4
+       bars    two navy bars x 16.5..21.5 and 26.5..31.5, y 15..33, rx 2.5 (gap 5 units, 1 px more than the
+               badge outline)
+     No highlight (at 48 a highlight would touch the bars). Not the HUD Pause button: that one is a 136 px gold
+     square plate with chunky bars; this is a small cream disc that sits on the tide indicator and is never a
+     button (it catches no touch).
+     Painted x 2..46, y 2..46.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="20" fill="#FFF3D6" stroke="#2B2D42" stroke-width="4"/>
+  <rect x="16.5" y="15" width="5" height="18" rx="2.5" fill="#2B2D42"/>
+  <rect x="26.5" y="15" width="5" height="18" rx="2.5" fill="#2B2D42"/>
+</svg>

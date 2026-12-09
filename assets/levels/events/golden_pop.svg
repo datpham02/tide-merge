@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - golden pop for a merge during a bloom (SOU-187, m5-design 3.2, 8.2 and 12.1 item 5).
+     Canvas 256 x 256, centre (128, 128). One still frame; the engine scales it 0.4 -> 1.1 and fades it out
+     (gameplay-programmer / ui-designer decide the curve; cut with Reduce Motion).
+       glow    radial GOLD_LIGHT #FFE27A 70 % -> 0, r 64
+       ring    circle r 58: GOLD_DARK #D98A0C 16 under GOLD_LIGHT 8 (the dark edge keeps it readable on the
+               light pool water, where plain gold is low in contrast)
+       rays    eight rounded rays from r 78 to r 112 at 0, 45, ... 315 degrees (the diagonals 78 to 102):
+               GOLD_DARK 20 under GOLD #FFC531 12
+       sparks  four white 90 % dots r 4 between the rays at 22.5 + 90 k degrees, r 92
+     No navy outline (an effect, not an object), no text. Not the Pop power-up (a bubble with a coral burst
+     at one corner) and not the star burst of the win ribbon (a solid star): an open ring with separate rays.
+     Painted x 6..250, y 6..250.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="gp_glow" cx="128" cy="128" r="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE27A" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFE27A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="64" fill="url(#gp_glow)"/>
+  <circle cx="128" cy="128" r="58" fill="none" stroke="#D98A0C" stroke-width="16"/>
+  <circle cx="128" cy="128" r="58" fill="none" stroke="#FFE27A" stroke-width="8"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M 128 50 V 16 M 128 206 V 240 M 50 128 H 16 M 206 128 H 240 M 183.2 72.8 L 200.1 55.9 M 72.8 183.2 L 55.9 200.1 M 72.8 72.8 L 55.9 55.9 M 183.2 183.2 L 200.1 200.1" stroke="#D98A0C" stroke-width="20"/>
+    <path d="M 128 50 V 16 M 128 206 V 240 M 50 128 H 16 M 206 128 H 240 M 183.2 72.8 L 200.1 55.9 M 72.8 183.2 L 55.9 200.1 M 72.8 72.8 L 55.9 55.9 M 183.2 183.2 L 200.1 200.1" stroke="#FFC531" stroke-width="12"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.9">
+    <circle cx="213" cy="92.8" r="4"/>
+    <circle cx="163.2" cy="213" r="4"/>
+    <circle cx="43" cy="163.2" r="4"/>
+    <circle cx="92.8" cy="43" r="4"/>
+  </g>
+</svg>

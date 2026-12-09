@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - Slack water flat surface (SOU-187, m5-design 4.2, 8.1 and 12.1: the flat-water cue).
+     Water language (style sheet 21.1): white at set opacities, no outline. Canvas 128 x 32, **tiled
+     horizontally** (import with repeat on): nothing in it changes along x, so the tiles join with no seam.
+       surface line  y 8, full width, white 85 %, width 4 (dead straight: the calm surface)
+       sheen         y 10..32, a vertical gradient white 22 % -> 0 (still water catching light under the line)
+     The engine shows it at the water's surface line: it fades in while the moving surface calms to flat over
+     the 2.0 s telegraph, holds 10.0 s, and fades out over the last 1.0 s as the ripple returns. It is **not
+     the limit line** (red #FF5C5C, dashed) and must never be drawn at the limit line's height or in red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="32" viewBox="0 0 128 32">
+  <defs>
+    <linearGradient id="ss_sheen" x1="0" y1="10" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="10" width="128" height="22" fill="url(#ss_sheen)"/>
+  <rect x="0" y="6" width="128" height="4" fill="#FFFFFF" fill-opacity="0.85"/>
+</svg>
