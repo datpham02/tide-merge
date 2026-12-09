@@ -810,8 +810,6 @@ func _on_score_changed(_score: int, best: int) -> void:
 
 func _on_game_started(variant: String, tilt_control: String) -> void:
 	_close_overlays()
-	# The equipped creature set is read at every game and level start (m6 6.2).
-	hud.refresh_skin()
 	var tilt_on: bool = variant == SettingsStore.VARIANT_TILT or variant == SettingsStore.VARIANT_BOTH
 	hud.show_tilt_buttons(tilt_on and tilt_control == SettingsStore.TILT_BUTTONS)
 	pause_screen.show_recalibrate(tilt_on and tilt_control == SettingsStore.TILT_MOTION)
