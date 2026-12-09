@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 skin card part: the equipped check (SOU-205, M6-05, m6-design 6.1 "Equipped: gold ring on the
+     card, a small check", 13.1 item 6). 128 x 128, colour glyph family (style sheet 20.1): token fills, navy
+     outline 6, one white highlight at the upper left, no text.
+       disc    circle (64, 64) r 40, GOLD #FFC531, navy #2B2D42 stroke 6 -> r 43
+       check   M 44 66 L 58 80 L 86 50, navy stroke 14, round caps and join -> x 37..93, y 43..87
+       gloss   arc r 31 from 200 to 240 degrees (34.87, 53.40) to (48.50, 37.15), white 70 %, width 5, round caps;
+               6.1 clear of the check's cap (a highlight inside one filled shape, exempt from the gap rule, 20.2)
+     Painted x 21..107, y 21..107. Shown at the card's top-right corner, about 48 to 56 px.
+     Told from the "new" mark (tag_new: a ten-scallop gold seal with a white sparkle) by a smooth rim and a navy
+     check. A card is never Equipped and New at once (6.1: the mark clears when selected).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="40" fill="#FFC531" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 34.87 53.40 A 31 31 0 0 1 48.50 37.15" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 44 66 L 58 80 L 86 50" fill="none" stroke="#2B2D42" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

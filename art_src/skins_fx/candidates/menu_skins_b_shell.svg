@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CANDIDATE B (rejected) for menu_skins (SOU-205). 128, navy only. A scallop shell (fan M 64 104 L 24 62 Q 24 26
+     64 24 Q 104 26 104 62 Z, filled, stroke 6 round join) with three rib cuts in the lower half and a four-point
+     star cut out above them (by a mask).
+     Rejected: the scallop shell is the coin's motif (style sheet 20.3), so on the menu row next to the Shop bag it
+     reads as coins or the Shop, not as looks.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <mask id="b_shell_cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <path d="M 64 96 L 64 74 M 58 94 L 46 74 M 70 94 L 82 74" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 64 34 Q 66 46 76 48 Q 66 50 64 62 Q 62 50 52 48 Q 62 46 64 34 Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <path mask="url(#b_shell_cuts)" d="M 64 104 L 24 62 Q 24 26 64 24 Q 104 26 104 62 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+</svg>

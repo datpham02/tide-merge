@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 Skins screen category chip: Effects (SOU-205, M6-05, m6-design 3.3, 13.1 item 5). 128 x 128,
+     one colour #2B2D42 (style sheet 11, 20.1, 22.5). A splash crown: what a merge effect changes.
+       puddle  ellipse (64, 96) rx 32 ry 7, filled, stroke 4 round join -> x 30..98, y 87..105
+       drops   four teardrops thrown outward from (64, 82) at -150, -110, -70 and -30 degrees. Each: tail point at
+               r 16, head centre at r 34, head r 5 (outer pair) or 7 (inner pair); local path
+               M 0 0 Q 9 -h 18 -h A h h 0 0 1 18 h Q 9 h 0 0 Z, filled, stroke 4 round join.
+               Clear between heads: 5.3 (inner pair), 7.3 (inner to outer); tails 10 above the puddle
+     Painted x 25..103, y 41..105.
+     Not the Pop power-up (a bubble with a burst), not the bloom chip (a four-point sparkle), not the Wave (a curl):
+     separate drops over a flat puddle.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round">
+    <ellipse cx="64" cy="96" rx="32" ry="7"/>
+    <path transform="translate(64 82) rotate(-150) translate(16 0)" d="M 0 0 Q 9 -5 18 -5 A 5 5 0 0 1 18 5 Q 9 5 0 0 Z"/>
+    <path transform="translate(64 82) rotate(-110) translate(16 0)" d="M 0 0 Q 9 -7 18 -7 A 7 7 0 0 1 18 7 Q 9 7 0 0 Z"/>
+    <path transform="translate(64 82) rotate(-70) translate(16 0)" d="M 0 0 Q 9 -7 18 -7 A 7 7 0 0 1 18 7 Q 9 7 0 0 Z"/>
+    <path transform="translate(64 82) rotate(-30) translate(16 0)" d="M 0 0 Q 9 -5 18 -5 A 5 5 0 0 1 18 5 Q 9 5 0 0 Z"/>
+  </g>
+</svg>

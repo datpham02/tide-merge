@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Confetti Pop (fx_confetti_pop), texture 1 of 2 (SOU-205, M6-05, m6-design 4.5,
+     13.1 item 4). 64 x 64, transparent. It is nearly flat white, so the three bright tints of data/skins.json show
+     exactly.
+       disc    a round paper dot seen at a slant: ellipse (32, 32) rx 20 ry 13, rotated -20 degrees, #E2E2E2
+       face    the same ellipse moved up 4 units, #FFFFFF, clipped to the disc. What is left of the grey is a 4-unit
+               crescent on the lower rim (the paper's thickness as it tumbles)
+       opacity one group opacity 0.88 over opaque children (E2 cap 0.9; 0.88 = 8-bit 224 = 0.878)
+     Painted about x 12..52, y 18..46. It is solid and flat, so it is never the Classic ring bubble (a bright rim and a
+     faint centre) and never a pearl (a shaded sphere).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="confetti_disc_clip">
+      <ellipse cx="32" cy="32" rx="20" ry="13" transform="rotate(-20 32 32)"/>
+    </clipPath>
+  </defs>
+  <g opacity="0.88">
+    <ellipse cx="32" cy="32" rx="20" ry="13" transform="rotate(-20 32 32)" fill="#E2E2E2"/>
+    <g clip-path="url(#confetti_disc_clip)">
+      <ellipse cx="32" cy="28" rx="20" ry="13" transform="rotate(-20 32 28)" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>
