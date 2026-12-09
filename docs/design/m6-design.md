@@ -1,0 +1,726 @@
+# Tide Merge: M6 design (skins: creature sets, pool themes, merge effects, and the coin shop for them)
+
+Status: draft for `director` review, then Board approval. Task SOU-198 (2026-12-09). Follows the Board request of 2026-12-09 ("add skins to sell: skins for the creatures, skins for the pool, and other things that can be skinned") and `docs/vision.md`. Owner: `game-designer`.
+
+**What this file is.** The one design reference for **cosmetics**: what can be skinned, the rules that keep play readable, how a player gets, previews and equips a skin, the coin prices checked against the coin income, the save, the first content plan, the art and UI lists, acceptance criteria, a task split and the decisions for the Board. The programmer, UI and art Tasks are written from it (section 14). Numbers are starting values and are expected to change after the phone test, like M1 to M5. This Task is design only: no code, no art, no data change.
+
+**Real money is not in this round.** The Board said "ranking first, shop later". Everything in sections 1 to 14 is **for coins**, earned by playing, and works with no real money anywhere. Section 11 is a separate, clearly marked section: how the same skins **would** be sold for money **if** the Board decides, and the outside steps that would need. **Nothing in section 11 is built, scheduled or required until the Board decides** (decision D11).
+
+**What it overrides.** No earlier file is edited by this Task. Where this file differs from them, **this file wins** for the items below, and the earlier files are brought in line by a wording-only Task (M6-03, section 14):
+- `docs/design/m4-design.md` 3.2 and AC-1 (the menu row of four): becomes a row of **five** (3.2 here), Skins being the new button. The Aquarium keeps its place and size rules otherwise.
+- `docs/design/m2-design.md` 4.2 and 8.4 (the Ocean Book picture "in full art"): the picture is the creature **in the equipped creature set** (7.3 here). The locked silhouette is unchanged.
+- `docs/vision.md`: the roadmap gets an M6 row, and the "What the game is not" line about cosmetics is widened from "My Aquarium decoration" to "cosmetics (aquarium decor and skins)" (M6-03). **Pillar 4 and the "In-app purchases: none in v1" row are not touched by this round** (they would be by section 11).
+
+**Rules for this round (Board decisions already taken, kept).**
+- **Cosmetic only.** A skin changes how things look. It changes no rule, no score, no physics, no coin income, no difficulty, no drop, no creature size (AC-20 of M4 applies to skins: a seeded level played with the same taps gives the same result in every skin, M6-AC-30).
+- **No gacha, no random item, no energy, no lives** (`docs/vision.md`). Every skin has a fixed, visible price or a visible way to earn it. Nothing is random.
+- **Coins are earned by playing.** M6 adds **no coin source**; it only adds a second place to spend coins (the first is the aquarium, M4). The daily chest and the ad rules are unchanged (M4 6). **No skin is given for an ad** (decision D10).
+- **Rewarded ads only; no purchase of anything for money** (`docs/vision.md`, `AGENTS.md` product rules).
+- **One thumb, portrait.** Every control is a tap or a swipe of one finger and sits in the lower half or at a read-only place.
+- **No copy of a commercial game.** Set names, themes and looks are our own (Candy Shore, Neon Reef, Twilight Reef, Emerald Cove): no borrowed names, no mascot, no recognisable existing look. The audience is 13 and older, not child-directed (M4 D13): no violence and no weapon cue in any skin, which is also why a "Pirate" set is not in the first plan (3.3).
+
+**Pillar check.** The four pillars are unchanged.
+1. *One thumb, instantly readable.* This is the pillar skins can break, so section 4 exists: a skin must keep the size order, the species, the specials, the limit line and the telegraphs readable, and **every skin passes a written checklist with a tool before it ships** (4.8). The Skins screen is one screen with a preview panel, a card strip and one primary button at the thumb. Pillar 1 holds.
+2. *Merges feel like a splash.* A merge effect skin may change the look of the splash, never its size, count, length, sound or the blue whale's celebration (4.5). Pillar 2 holds.
+3. *The water moves, the player answers.* Not touched: the tide, the current, the shark, bloom and slack are drawn above every theme and are never skinned (4.4).
+4. *Respect the session.* Skins are reached only from the menu, never during a game and never from Game Over, with no pop-up, no "new skin!" interruption, no timer and no limited-time offer. The only prompt is a quiet gold dot on a menu button for a skin the player earned (3.3). Nothing is sold for money in this round.
+
+---
+
+## 1. Scope of this round
+
+In: what can be skinned and what ships first (2), the entry and the screen (3), the readability rules and the test checklist (4), how a skin is got, previewed, bought and equipped (5 to 6), where the equipped skin shows (7), save data (8), tunables and data (9), log (10), the real-money option kept apart (11), feel and sound (12), acceptance criteria (13), the art list and UI list (13.1, 13.2), the task split (14), Board decisions and outside steps (15), open questions (16), and the coin economy check (Appendix A).
+
+Not in: real-money purchases (section 11 only), a skin for an ad, trading or gifting, a random or "mystery" skin, per-creature mixing of two sets, single-creature skins (2.4), seasonal or timed skins, skin-specific sounds or music, an in-game "try it for one game", sharing, ratings, and any change to the pillars. **Not built in the first release but designed here as later waves:** the drop trail, the power-up button skin, the menu theme and the earned "tier looks" (2.3, 14).
+
+---
+
+## 2. What can be skinned
+
+### 2.1 The rule of what a skin may touch
+
+A skin changes **art and colour only**, in places where the art does not carry a rule. The test is one sentence: *if a player must read it to play, it is not skinned, or it is skinned inside strict limits (section 4).* Three things are **never** skinned, in any skin, at any price:
+
+1. **The physics and the sizes.** The bubble (the collider, drawn as a ring, style sheet 2a), the radius and the size chain of `data/balance.json` are fixed. A skin cannot make a creature look bigger or smaller than its size.
+2. **The specials and their marks.** Buoy, Pearl and Jellyfish (M2 5) look the same in every skin, so a player can always find the tool in the pile. The same holds for the gift marks, the sparkle ring around Next and every armed-target ring.
+3. **The rule signals.** The limit line and its warning pulse, the tide indicator, the current chevrons and streaks, the hungry shark and its marker, the bloom glow and chip, the slack calm, the drop timer ring, the wave meter ring, the goal pill, the blue whale celebration and the wave sweep. A theme or effect is drawn **under** these and never changes them.
+
+### 2.2 The categories
+
+| # | Category | What it changes | Where it shows | Art kind | Ships |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Creature set** (`cs_`) | The body art of **all 11 creatures as one themed set** (4.2). The eyes, the bubble and the outline colour are shared. | Every place a creature is drawn: pool, Next, Game Over, goals, Ocean Book, aquarium residents, menu creatures (7) | 11 PNGs per set (the `base` layer) | **Wave 1** |
+| 2 | **Pool theme** (`pt_`) | The colours and decoration of the endless pool: **frame** (glass rim), **water** (gradient, rays, faint life, bubbles), **floor** (sand, coral, weeds) (4.4) | The endless game; the preview (7.1) | A palette (about 10 colours) on the existing drawn pool; no image in wave 1 | **Wave 1** |
+| 3 | **Merge effect** (`fx_`) | The look of the merge splash: the particle shape and tint (4.5) | Every merge in a game and the preview | One or two small particle textures and up to 3 tints | **Wave 1** |
+| 4 | **Drop trail** (`tr_`) | A short trail behind a falling piece | A game | A particle texture and a tint | Wave 2 |
+| 5 | **Power-up button** (`pb_`) | The plate colour and the icon of the round button under Next (SOU-192 icon B, the shell basket) | A game | One icon and a plate tint | Wave 2 |
+| 6 | **Menu theme** (`mt_`) | The background and the logo frame of the main menu | The main menu only | One backdrop panel | Wave 2 |
+
+### 2.3 What ships first, and why
+
+**Wave 1 = creature sets, pool themes, merge effects**, in that order of value. **Recommended.**
+
+- **Creature sets** are what the player sees every second and the strongest reason to buy. Their art is a **recolour and one pattern on the existing creature drawings** (same paths, new gradient stops, one clipped pattern; 4.2), so every silhouette is identical by construction, the readability risk is the lowest of any skin, and the art cost is far below a redraw.
+- **Pool themes** are the second most seen thing. Wave 1 themes are **colour sets on the pool the game already draws** (`scripts/game/pool_view.gd` draws water, rays, faint fish, bubbles, sand, coral and weeds in code), so they cost no image and no memory. **They depend on the pool redo (SOU-193 and SOU-194): the redo must read its colours from one palette, not from literals, so a theme can replace the palette** (14, task M6-08; a fact the Board and `director` should confirm, D5).
+- **Merge effects** are cheap (a particle shape and tints), safe (4.5 keeps every number), and give the first affordable skin (150 coins).
+- **Wave 2** (a Board go-ahead after the phone test): the **drop trail** (new particle code and the most obstructive of the six, so it waits), the **power-up button** (small and seen in a corner, so low value for its Task), the **menu theme** (seen at launch only) and the **earned tier looks** (pool themes earned by clearing a tier, 5.3, which need the pool redo to be finished).
+
+### 2.4 What is deliberately not skinned or not offered
+
+- **Single-creature skins** (one fish alone): **not offered** (decision D2). A mixed pile (one creature in Candy, ten in Classic) breaks the first readability rule of section 4: two pieces of the same size must look the same and two pieces of different sizes must not. One set for all 11, always.
+- **Mixing sets** (pick a set per creature): not offered, same reason. It would also need eleven pickers on one thumb-reach screen.
+- **Accessories** (hats, glasses, crowns) and a **Pirate** set: not in wave 1. They change the silhouette, which is the thing the species and silhouette tests protect (style sheet 1), and a pirate theme tends toward weapon cues the 13+ audience rule avoids. They are possible later under the silhouette limit of 4.2 (C1) and are not designed here.
+- **The creature eyes, the bubble and the creature outline colour** are shared by all sets (4.2): the blink, the eye shift in tilt and the "what you see is the collider" rule are untouched.
+- **The Shop, Pause, Game Over, Settings and Levels screens, the HUD, the coin pill and the fan slot icons (Pop, Shrink, Wave)** are never skinned; they are functional UI.
+- **Sounds and music**: not skinned.
+
+---
+
+## 3. Where skins are reached
+
+### 3.1 Screen flow
+
+```
+Main menu --Skins (row, fifth button)--> Skins --Back--> Main menu
+Ocean Book, aquarium and the game show the equipped skin (no button)
+```
+
+Skins opens **only from the menu**: not from Pause, Game Over, the map or the Shop. Same reason as the aquarium (M4 3.1): a skin is a place to relax in, not a step of a run, and the Game Over screen is full (revive row, Play again, Home, Shop). The Shop (power-ups, daily chest) is unchanged.
+
+**Why not a tab in the Shop (decision D6).** The Shop screen is full at 1920 (header, chest strip, three 270 px cards, Back; M2 8.3, M4 6.7) and has no room for a tab strip or a Skins row in thumb reach. A Skins screen needs a preview panel as large as the aquarium's tank. A screen of its own, built from the Aquarium's components, is the smaller change. The alternative of a "Skins" button inside the Shop would add a second entry and no room for it.
+
+### 3.2 The menu row grows from four to five buttons
+
+M4 3.2 has four 220 × 140 px buttons (Shop, Book, Aquarium, Settings, gaps 24 px). Five buttons in the same row, so nothing else moves:
+
+- Order: **Shop, Book, Aquarium, Skins, Settings**. Each **168 × 140 px**, gaps 28 px (5 × 168 + 4 × 28 = 952 content width). Icon above a short label. Touch minimum stays 136 px tall (and 168 px wide is above 48 dp). The label is "Skins". The fallback label of the Aquarium is "Tank" (already allowed, M4 3.2); if "Settings" does not fit at the label size, `ui-designer` may use the label size one step smaller on all five, never a different row.
+- A **gold dot** on the Skins button while an **earned** skin (5.3) has been unlocked and the Skins screen has not been opened since (`[skins] seen_*`, 8.1). **Only an earned skin gives a dot.** A skin becoming affordable gives none (no pressure to spend; pillar 4).
+- Focus order of the whole menu: Levels, Play, Shop, Book, Aquarium, Skins, Settings. Play stays the default focus. The row still enters as one element, so the entry step count, the 0.49 s total and the input locks of M3 7.1 do not change. The menu runs nothing: opening Skins starts no game and no clock.
+- **Alternative (decision D6):** keep four buttons and open Skins from the Aquarium screen's bottom bar. Rejected as the recommendation because it hides the one feature the Board wants to sell behind another screen. The cost of the five-button row is a re-check of M4 AC-1 (M6-AC-1).
+
+### 3.3 The Skins screen
+
+All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designer`**, who fixes exact sizes within them. Every screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640 with the safe-area insets; the extra height of a taller screen goes to the preview panel; the chips, the strip and the bar stay anchored to the bottom. **The layout is the Aquarium screen's (M4 4.1), so the components are reused.**
+
+1. **Header** (y 0 to 150): the title "Skins" and the coin pill (the M2 component) at the top right.
+2. **The preview panel** (x 64 to 1016, about y 170 to 1300, a rounded glass panel, the Aquarium tank's frame): shows the selected card, not the equipped one (7.1). It ignores everything but one tap (the replay of 7.1).
+3. **Category chips** (about y 1320 to 1416): round chips of at least 96 px, icon only, **one for each category that has content**: in wave 1, **Creatures, Pools, Effects** (three chips). The first is selected on opening; the selected chip is remembered while the screen is open.
+4. **Card strip** (about y 1430 to 1710): one row of cards, each about 232 × 280 px with 24 px gaps, scrolling sideways by a swipe (the swipe is the only scroll, as in the aquarium). A card shows the skin's small picture, its name (one line) and its **state** (6.1). The default ("Classic") is the first card of every chip.
+5. **Bottom bar** (about y 1730 to 1866, 136 px tall): **Back** (secondary, left) and **one action button** (right, primary size, gold) whose label depends on the selected card (6.2): "Equip", "Equipped" (disabled), "Buy" with the coin icon and the price, or a locked state with the reason.
+
+Cards, chips and the bar are in the lower 30% of the screen (y 1344 and below at 1920), except the chips just above that line (about 69% to 74% of the height, still in the lower third), as in M4 4.1. The preview panel is where nothing but a replay tap lands.
+
+**Android Back:** Skins returns to the menu. One press, one step.
+
+The message toast of M4 4.4 is reused for the one message this screen has, "Not enough coins" (at most 24 characters), shown instead of a shake when the player taps a disabled Buy (6.2).
+
+---
+
+## 4. Readability rules (a must)
+
+These rules are **hard**: a skin that fails one does not ship. They are written so a tool or a QA tester can check each one. The numbers are starting values in `data/balance.json`, group `skins` (9.1). Where a threshold depends on how the Classic art measures, task M6-09 measures Classic first and records the final number in the file (stated per rule).
+
+### 4.1 The invariants (what must always be true on screen)
+
+| # | Invariant | Why |
+| --- | --- | --- |
+| I1 | **Same size, same look.** Two pieces of the same size always look the same (one set is equipped for all pieces). | The merge rule is "two of a kind". |
+| I2 | **Different size, different look.** No two sizes look alike at game size: the bubble size already differs by about 1.3 × per step, and the colours of two neighbouring sizes differ by a measurable amount (C5). | The chain is read by size first and colour second. |
+| I3 | **The size order is the bubble.** Every piece has the same bubble ring, drawn at its collider radius. A skin never changes a bubble or a radius. | What you see is what collides. |
+| I4 | **The species is recognisable** at 64 px, and the silhouette filled black is the Classic silhouette. | Style sheet section 1, the species and silhouette tests. |
+| I5 | **A special is always findable.** Buoy, Pearl and Jellyfish are drawn unchanged, with their own outline, over any skin. No creature skin or theme looks like one (C7, P6). | Players use specials as tools. |
+| I6 | **A thing with the thick navy outline is a thing you can act on or that acts on you.** The navy outline `#2B2D42` is used only on pieces, specials, UI controls, and the tank wall. A background never carries it above the sand band (P5). | It keeps the pile readable against the water. |
+| I7 | **The rule signals are on top.** Limit line, tide, current, shark, bloom, slack, timer ring: never under, never recoloured (2.1). | They are the water that moves (pillar 3). |
+| I8 | **Reduce Motion is honoured** by every skin as by Classic (12.1). | Accessibility rule of M3. |
+
+### 4.2 Creature sets
+
+A set has **11 base layers**, one per creature (`assets/skins/<set_id>/<creature_id>_base.png`, same 512 × 512 canvas, same pivot (256, 256), facing right). **The five layers of a creature stay five**: `bubble_back`, `bubble_front`, `eyes_open`, `eyes_closed` are **shared** with Classic and never skinned; only `base` (body, fins, tail, details) is replaced. So the blink, the eye shift in tilt, the bubble wobble and the squash tweens work unchanged, and **the eyes always sit on top and never run under art** (style sheet 5).
+
+| # | Rule | Value (starting) | How it is checked |
+| --- | --- | --- | --- |
+| C1 | **Silhouette.** The skin's `base` alpha mask differs from Classic's by at most `skin_silhouette_xor_max` = **0.12** of Classic's mask area (symmetric difference). Wave 1 sets are recolours of the same paths, so the difference is 0 by construction. | 0.12 | Tool (4.8) |
+| C2 | **Reach.** Nothing of the skin lies beyond **r 190** of the 512 canvas (style sheet 2a, the creature limit inside the bubble rim). | 190 | Tool |
+| C3 | **Outline.** Colour `#2B2D42`, the same width on every creature (13.6 final units, 3.4 % of the collider diameter, style sheet 2a), round joins and caps, one outline per shape. The outline colour is never changed, glowed or doubled. | | Tool (colour on the outer edge) and eye check |
+| C4 | **Colour family.** The skin's base colour of each creature keeps its **hue within ±`skin_hue_shift_max` = 25°** of Classic's (hue of HSV), and its **relative luminance within ±`skin_lum_shift_max` = 0.15** of Classic's. A grey creature (Classic saturation under 0.25: the shark) keeps saturation at or under `skin_grey_sat_max` = 0.35. The base keeps **at least 3:1 contrast against the outline** (the existing rule of style sheet 7). **Consequence: no dark or black skin exists in M6** (the navy outline would vanish into it); a "night" look is made with saturation and a light edge, not with a dark body. | 25°, 0.15, 0.35, 3:1 | Tool |
+| C5 | **Chain order by colour.** For every pair of **adjacent sizes** the CIE76 colour difference (ΔE) between the two base colours is at least `skin_adjacent_delta_e_min` = **20**, and for **every pair of the 11** at least `skin_pair_delta_e_min` = **12**. M6-09 measures Classic first; if Classic's own minimum is below these numbers the thresholds become 0.8 × Classic's minimum and are written into the file. A skin is never allowed to be **less** distinguishable than 0.8 × Classic. | 20, 12 | Tool |
+| C6 | **Pattern.** At most **one pattern** per creature, inside the body outline, whose colour is within ΔE `skin_pattern_delta_e_max` = **30** of the base (it reads as texture, not as a second colour), with marks at least `skin_pattern_mark_min_units` = **10 units** across (smaller marks turn to noise at 64 px) and **never a straight band across the body** (bands are the Buoy's and the clownfish's marks). | 30, 10 | Tool and eye check |
+| C7 | **Never a special.** No creature base looks like a special: no **red-and-white banding** (Buoy), no **near-white uniform sphere** (relative luminance 0.85 or more with saturation under 0.10 over more than half the body: Pearl), no **translucent body** (every pixel of the body has alpha 1: Jellyfish) and no dome with hanging tentacles. | | Tool and eye check |
+| C8 | **Nothing under the eyes.** No pattern mark, highlight or shade comes within 2 final units of an eye ring (the existing rule of style sheet 5). | 2 units | Tool |
+| C9 | **Complete.** A set is **all 11 or nothing** (data check, M6-AC-25). A missing file in a set falls back to the Classic file with no error (`CreatureTextures`), so the game never breaks, and the data check fails the build for the missing file. | | Data check |
+| C10 | **Accessories (later waves only).** A part that is not the body (a hat) counts into C1's 0.12 and may not cross C8 or C2. | | Tool |
+
+**The two wave-1 sets (art direction, the `game-artist` fixes the look inside the rules).**
+- **Candy Shore.** Pastel: saturation reduced to about 55 to 70 % of Classic's, luminance raised by at most 0.15 (still C4), hue shifted by at most 25° toward warm pink and mint where the species allows, with **one pattern of round "sprinkle" dots** in a lighter tone (C6). Soft, sweet, bright.
+- **Neon Reef.** Saturated: saturation raised to near full, luminance unchanged or up by at most 0.15, hues shifted by at most 25° toward electric blue, violet and lime, with a **light edge** (a bright highlight band 6 to 10 units wide just inside the outline on the lower right, a highlight shape and not a pattern) giving the glow. Never darker than C4 allows.
+
+### 4.3 What a set's creatures must not look like (checked by eye, listed for QA)
+
+- A creature that reads as a **different species** (a crab that looks like a puffer) or **another size** (a blob that looks like the next creature up): fails I2/I4.
+- Two neighbours whose bodies, with the bubble and outline removed, look identical in greyscale: fails the greyscale item of 4.8 (the size ladder in greyscale: sizes still order by bubble size, and the checklist item records the pairs that are close).
+
+### 4.4 Pool themes
+
+A pool theme is a set of colours and decoration for **the endless pool**. It has three parts, each a colour set on the pool the game already draws:
+
+| Part | What the theme may set |
+| --- | --- |
+| **Frame** | The glass rim colour and glint. The tank outline stays navy and the same width; the walls and the floor line are where Classic has them. |
+| **Water** | The gradient top and bottom, the light-ray tint, the faint-fish tint and the rising-bubble tint. |
+| **Floor** | The sand band colour, the coral colour and the weed colour (the shapes are the pool's own). |
+
+| # | Rule | Value (starting) | How it is checked |
+| --- | --- | --- | --- |
+| P1 | **Layout is fixed.** The playfield numbers (`pool_width`, margins, `limit_line_height`, wall height) and the position of the walls, the floor and the water surface are Classic's. A theme changes colours and decoration, never geometry. **What you see is what collides.** | | Tool and eye check |
+| P2 | **Water palette.** Every point of the gradient has a **hue in 150° to 270°** (`skin_water_hue_min` / `skin_water_hue_max`, from green-teal through blue to violet), a **relative luminance between 0.18 and 0.70** (`skin_water_lum_min` / `skin_water_lum_max`), a **top-to-bottom luminance difference of at most 0.45** (`skin_water_lum_span_max`), and **at least 3:1 contrast against the navy outline** (`skin_water_outline_contrast_min`; 0.18 is the luminance at which the outline just reads). | see column | Tool |
+| P3 | **Pieces do not melt into the water.** At the top, middle and bottom of the gradient, the base colour of each of the 11 creatures, **in Classic and in each owned set, checked in all of them**, differs from the water by CIE76 ΔE at least `skin_water_creature_delta_e_min` = **12** (calibrated against Classic's own minimum the same way as C5). | 12 | Tool |
+| P4 | **The limit line is untouched.** `#FF5C5C`, dashed, its warning pulse, drawn above everything. Water hue stays at least 60° from red (P2 gives 150° and more). The theme draws **no red, orange or pink shape of more than 12 px** within the band where the limit line can be (the whole water between the lowest and the highest tide, and any level line). | 12 px | Tool (colour scan of the band) and screenshot |
+| P5 | **Backgrounds are quiet.** Rays, faint life and bubbles are at most **35 % opacity** and **never use the navy outline** (I6). The theme has no moving thing the Classic pool does not have, and **no more** of each than Classic (rays, fish, bubbles counts ≤ Classic's). | 35 % | Eye check and count |
+| P6 | **Floor decoration is behind the pieces and in the sand band**, never above the band the Classic pool draws, and it **never looks like a special** (no round red-and-white ring, no white sphere, no dome with tentacles). | | Eye check |
+| P7 | **Overlays stay visible on it.** At least these are checked by screenshot on every theme: the limit line at the lowest and the highest tide, the tide indicator, a Current chevron row, the shark marker, the **bloom glow** (it must still read as a gold-green wash at 25 %), the **slack calm** (the pale wash and the flat surface), the timer ring and the wave meter ring. | | Screenshot (4.8) |
+| P8 | **Endless only (decision D5).** The equipped theme is used in the **endless game** and in the preview. **The Climb levels, the Event Maps and the Daily challenge keep their tier scene** (the pool redo, SOU-193 and SOU-194). A tier scene is a level's identity and its hazards are tuned and checked against it. **Alternative:** apply only the *frame* part of the theme in levels (the tier scene keeps water and floor). Recommended against for wave 1: it doubles the checks and the tier scenes are still being redone. | | AC |
+| P9 | **Size.** A wave-1 theme is a palette in `data/skins.json`: no image, under 1 KB. A later theme with images is at most 1 MB (13.1). | 1 MB | Data check |
+
+The two wave-1 themes (the artist fixes the exact colours inside P2 and P3): **Twilight Reef**: blue-violet water (hue about 240°), a warm coral floor and rim, soft violet rays. **Emerald Cove**: green-teal water (hue about 165°), a pale sand floor and sea-green weeds, soft golden rays. Neither is dark: both are at luminance 0.18 or more everywhere.
+
+### 4.5 Merge effects
+
+A merge effect changes the **look** of the splash a merge makes (`scripts/game/effects.gd`, `bubble_ring`): the particle shape and up to three tints. It changes **no number**.
+
+| # | Rule | Value | How it is checked |
+| --- | --- | --- | --- |
+| E1 | **Same numbers as Classic.** The particle count (`merge_particles` = 12, more for big merges exactly as Classic), the lifetime (`merge_particle_lifetime` = 0.6 s), the speed (`merge_particle_speed` = 18) and the ring radius are read from `balance.json` as now. The effect only supplies a texture and tints. | | Test |
+| E2 | **The splash stays a splash.** Total drawn area of the particles at any moment is at most Classic's. A particle texture is at most 64 × 64 px; alpha at most 0.9; no flash, no full-screen or full-pool effect, no light bloom, no screen shake change. | | Test and eye check |
+| E3 | **Bigger merges are bigger events.** The scaling with merge size (and the shake and chord at `big_merge_min_size` = 8) are Classic's; the effect cannot make a size-3 merge look bigger than a size-9 one. | | Eye check |
+| E4 | **Signals are not stolen.** Tints never use the limit-line red `#FF5C5C` or the bloom gold-green wash, and the effect never draws a "×2" mark or a number. The **score pop is not skinned**. The **blue whale celebration, the wave sweep, the revive pop, the bloom pop and the Pop power-up effect are not merge splashes and are never skinned** (they signal a rule). | | Test |
+| E5 | **Timing.** The first frame is on the same frame as Classic's, so the feedback is no later. | | Test |
+| E6 | **Reduce Motion.** An effect skin shows what Classic shows under Reduce Motion (a plain short fade), whatever skin is equipped. | | Test |
+
+Wave-1 effects: **Sparkle Burst** (star-shaped sparkles in warm gold and white), **Confetti Pop** (round and square confetti in three bright tints), both bought; **Pearl Shimmer** (soft pearl-white and pale pink bubbles, earned, 5.3) and **Tide Ribbons** (thin curling ribbons in sea blue and mint, earned, 5.3).
+
+### 4.6 Drop trail, power-up button, menu theme (wave 2, rules fixed now so the art is briefed once)
+
+- **Drop trail.** At most 8 particles live at once, alpha at most 0.5, lifetime at most 0.3 s, only while a piece is falling (from the drop to its first contact), **no more than the piece's own radius wide**, drawn **behind** every piece, never over the limit line's band at the top of the pile after the piece lands, no trail on a special, and no trail at all under Reduce Motion. A trail may never hide the next target spot: nothing is drawn below the falling piece.
+- **Power-up button.** Still one round 132 px button in its place; the wave-meter ring (12 px, gold, filling clockwise), the gold dot, the 40 % dim and the fan slots (**Pop, Shrink, Wave icons are never skinned**) are unchanged. The skin supplies a plate tint (plate opacity at most 70 %, M2 8.2) and the button icon. The icon keeps the **same silhouette class** as the SOU-192 icon (a container shape, not a star or a plus) and is **drawn from the same viewbox and weight** so a player still reads "power-ups".
+- **Menu theme.** One backdrop and a logo frame colour on the main menu. The title, the best score, Levels, Play and the five-button row keep their places, sizes, labels and contrast (text at least 4.5:1 against what is behind it); the menu creatures use the equipped creature set.
+
+### 4.7 What an equipped skin does to the screens that are not the game
+
+The Shop, Pause, Game Over, Settings, the Levels screen, the Ocean Book frame and the aquarium tank frame are unchanged. Only the **creature art inside them** follows the equipped creature set (7.2). The coin pill, the buttons and every text are never skinned.
+
+### 4.8 The checklist for every new skin (a must, QA and a tool)
+
+A skin is **not merged** until its Task shows this table filled, with the screenshot evidence in `art_src/review/<TASK-KEY>/`. "Tool" is the headless check of task M6-09 (`tools/check_skin.gd`); "Eye" is a screenshot at the stated size.
+
+| # | Check | Applies to | Method | Pass |
+| --- | --- | --- | --- | --- |
+| S1 | Silhouette XOR to Classic at most 0.12 for each of the 11 | Creature set | Tool | all 11 pass |
+| S2 | Reach inside r 190; nothing under an eye (2 units) | Creature set | Tool | all 11 pass |
+| S3 | Outline colour and width unchanged | Creature set | Tool + eye at 400 % | pass |
+| S4 | Hue ±25°, luminance ±0.15, grey stays grey, 3:1 to the outline | Creature set | Tool | all 11 pass |
+| S5 | Adjacent-size ΔE at least 20 and all-pairs ΔE at least 12 (or 0.8 × Classic) | Creature set | Tool | pass |
+| S6 | Pattern: one, ΔE ≤ 30, marks ≥ 10 units, no straight band | Creature set | Tool + eye | pass |
+| S7 | Not a special: no red-and-white banding, no white sphere, no translucent body | Creature set | Tool + eye | pass |
+| S8 | **Species test at 64 px** on the water of Classic and of every owned theme: each of the 11 is named correctly | Creature set | Eye (the 64 px ladder) | 11 of 11 |
+| S9 | **Silhouette test**: the 11 filled black equal Classic's silhouettes | Creature set | Tool | pass |
+| S10 | **Size ladder** at game size: all 11 in one row pair, in order, bubbles touching as in the mock; a **greyscale copy** of the ladder: the size order is still plain | Creature set | Eye | pass |
+| S11 | **Pile test**: the mock pile of seven resting pieces plus Buoy, Pearl and Jellyfish, in this skin, at 1080 × 1920, 2400 and 2640: every piece and every special is findable | Creature set, pool theme | Eye | pass |
+| S12 | **Human test**: five testers see the pile for five seconds; each names the largest piece and the Buoy | Creature set (first set only) and each theme | Eye | 5 of 5 (the vision's own bar) |
+| S13 | Water palette rules P2 and P3 on the theme's top, middle and bottom | Pool theme | Tool | pass |
+| S14 | Limit line, tide indicator, current, shark marker, bloom, slack, timer ring and meter ring visible on the theme (P7) at the lowest and highest tide | Pool theme | Eye | pass |
+| S15 | No red / orange / pink shape over 12 px in the limit-line band (P4); backgrounds at most 35 % and without the navy outline (P5) | Pool theme | Tool + eye | pass |
+| S16 | Floor and background art does not look like a special (P6) | Pool theme | Eye | pass |
+| S17 | Counts, area, lifetime, speed equal Classic's (E1, E2); first frame on the same frame (E5) | Merge effect | Test | pass |
+| S18 | Tints avoid `#FF5C5C` and the bloom wash; no number, no "×2", no flash (E4) | Merge effect | Test + eye | pass |
+| S19 | Reduce Motion shows Classic's fade (E6) | Merge effect, trail | Test | pass |
+| S20 | Equipped in a seeded level: the same result as Classic (M6-AC-30) | All | Test | pass |
+| S21 | Size on disk within the budget of 13.1 | All | Data check | pass |
+
+---
+
+## 5. How a player gets skins
+
+### 5.1 The three ways, and what each is
+
+| `sold_for` | Meaning | Example |
+| --- | --- | --- |
+| `default` | Free, owned from the first launch, the "Classic" of each category | Classic set, Classic pool, Classic splash |
+| `coins` | Bought with coins at a fixed visible price (5.2) | Candy Shore, Twilight Reef, Sparkle Burst |
+| `earned` | Unlocked by a visible achievement, never for sale (5.3) | Pearl Shimmer, Tide Ribbons |
+
+`sold_for` also has a reserved value `money` that **no M6 data may use** (a data check fails the build if it does, M6-AC-27) so nothing can be sold for money by accident before the Board decides (11).
+
+### 5.2 Coin prices (wave 1)
+
+| id | Name | Category | Price |
+| --- | --- | --- | --- |
+| `cs_classic` | Classic | Creature set | free (default) |
+| `cs_candy_shore` | Candy Shore | Creature set | **800** |
+| `cs_neon_reef` | Neon Reef | Creature set | **800** |
+| `pt_classic` | Classic | Pool theme | free (default) |
+| `pt_twilight_reef` | Twilight Reef | Pool theme | **400** |
+| `pt_emerald_cove` | Emerald Cove | Pool theme | **400** |
+| `fx_classic` | Classic | Merge effect | free (default) |
+| `fx_sparkle_burst` | Sparkle Burst | Merge effect | **150** |
+| `fx_confetti_pop` | Confetti Pop | Merge effect | **150** |
+| `fx_pearl_shimmer` | Pearl Shimmer | Merge effect | earned (5.3) |
+| `fx_tide_ribbons` | Tide Ribbons | Merge effect | earned (5.3) |
+
+**The price scale (one rule): a creature set is 800, a pool theme 400, a merge effect 150, a drop trail 120, a power-up button 120, a menu theme 300.** The order follows what the player sees: the creatures all game (800), the pool all game but only in the endless mode (400), a splash for a moment (150). A later set or theme is a data and art Task, priced by the same scale. The wave-1 coin total is **1,600 + 800 + 300 = 2,700 coins** (data check, M6-AC-26), about the size of the aquarium catalogue (2,800); Appendix A checks both against the income.
+
+### 5.3 Earned skins (achievements, tiers, events)
+
+An earned skin is **owned if and only if its condition holds**, derived from saves the game already keeps, so it can never disagree with them (the rule M4 2.5 uses for trophies). Nothing about ownership of an earned skin is saved; only the "seen" dot is.
+
+| Skin | Condition | Source of truth |
+| --- | --- | --- |
+| `fx_pearl_shimmer` | **Ocean Book complete**: all 11 entries unlocked (the player has made a blue whale) | the Ocean Book flags (`m2-design.md` 10.1) |
+| `fx_tide_ribbons` | **All 12 Event Maps cleared** | `[events] c_E_01` to `c_E_12` (`m5-design.md` 7.1) |
+| *Wave 2:* `cs_golden_tide` (a gold-edged creature set) | **All 120 climb stars** | the `[levels]` star masks |
+| *Wave 2:* `pt_tier_1` to `pt_tier_8` (tier looks) | **Clear all five levels of a tier** (the trophy bit, `tiers_paid`) | `[climb] tiers_paid` |
+
+- **Earned skins cannot be bought** with coins and (11) cannot be bought with money. That is the point: a mark of play that no spending gives.
+- The **unlock moment** is silent in a game (no toast during play, pillar 4). The Skins button on the menu gets the **gold dot** (3.2); on the Skins screen the new card has a small "new" mark until it is selected once (`seen_*`).
+- The locked card shows the **condition in one line of at most 24 characters** ("Finish the Ocean Book", "Clear all 12 Event Maps") and, where it is a count, a small progress ("7 / 11", "5 / 12") (6.1).
+- "Clear level progress" (M3 9.3, debug) can make an earned skin unowned again; if it was equipped it falls back to the default of its category on the next load (8.2). "Reset progress" removes everything.
+- **Tier looks (wave 2)** reuse the per-tier pool scenes of the redo as earned pool themes for the endless game. They need no new art but need the redo (SOU-193 and SOU-194) merged and its colours in a palette (2.3), so they are wave 2 (decision D1).
+
+### 5.4 No skin for an ad, no skin from the chest
+
+No skin is given, discounted or unlocked by a rewarded ad (decision D10). It would be a new ad placement, a new AdMob unit and a new Board approval (`AGENTS.md` rule 3), and "watch ads to unlock" turns the ad interface into a skin farm. The daily chest (40 coins) is the only ad-linked coin and is unchanged.
+
+---
+
+## 6. Buying, previewing and equipping
+
+### 6.1 Card states
+
+| State | Look | A tap does |
+| --- | --- | --- |
+| **Equipped** | Gold ring on the card, a small check | Selects it (the preview shows it); the action button reads "Equipped" (disabled) |
+| **Owned** (not equipped) | Normal | Selects it; the action button reads "Equip" |
+| **For sale, can afford** | The coin icon and the price | Selects it (preview only); the action button reads "Buy ◉ price" |
+| **For sale, can't afford** | Greyed, price in the "short" colour | Selects it (preview works); the action button is greyed and reads the price in the "short" colour |
+| **Earned, locked** | The silhouette (the picture tinted `#2B2D42`, as the book), a lock, the one-line condition and the progress | Selects it (a preview of a locked earned skin **is allowed**, so the player sees the prize); the action button is disabled and reads the condition |
+| **New** (earned, unseen) | A small gold "new" mark | As Owned; the mark clears when selected |
+
+**A tap on a card never buys.** Buying is always the action button.
+
+### 6.2 Preview, buy, equip (exact)
+
+1. **Preview.** A tap on a card selects it and the preview panel shows it at once (7.1). The equipped skin is not changed. Leaving the screen with something selected but not equipped changes nothing.
+2. **Buy** (`sold_for` coins, not owned, enough coins): the action button reads "Buy ◉ 800". One tap on it: the coins are subtracted and saved in **one write** with `own_<id>` and the equip (8.2), the card shows Equipped, the preview plays the pop (12), the coin pill counts down in 0.3 s. **No confirm dialog**: the preview-then-button is the two-step. **The skin is equipped on purchase** (the player has just looked at it).
+3. **Can't afford:** the button is greyed with the price in the short colour. A tap on it shows the toast "Not enough coins" and shakes the coin pill; nothing is spent.
+4. **Equip** (owned, not equipped): one tap on "Equip": `eq_<category>` is set and saved at once, the card shows Equipped.
+5. **Unequip.** There is no unequip button: **equipping the Classic card is the unequip** of that category. The default is always owned.
+6. **No refunds, no selling back, no trade**, as in the Shop and the aquarium.
+7. **One equipped skin per category** (one set, one theme, one effect, later one trail, one button, one menu theme). The four categories are independent: any set can be used with any theme and any effect, and the checklist (4.8) covers each alone, and "set × theme" is checked by P3.
+8. **When it takes effect.** The equipped ids are read when a game or level starts, and when the menu, the Book and the aquarium open. A skin **never changes during a game** (the Skins screen is menu-only, 3.1).
+9. **Max coins:** the balance is clamped 0 to 99,999 (M2 2.1), no change.
+
+### 6.3 Who can see what is locked
+
+The player always sees every skin that exists in the shipped data (no hidden catalogue). A skin whose art is missing from the build has no card (M4 AC-7's rule). Nothing is "coming soon": no card for a skin that is not in the build.
+
+---
+
+## 7. Where the equipped skin shows
+
+### 7.1 The preview panel
+
+The panel is **not physics** (no engine run, no random number): it draws a fixed picture from a list of positions in `data/skins.json` (`preview`, from `art_src/mockups/game-screen.svg`), so it is identical on every device and testable.
+
+| Category | The preview shows |
+| --- | --- |
+| **Creature set** | The **size ladder**: all 11 creatures of the selected set at their true relative sizes on two rows (sizes 1 to 7 above, 8 to 11 below), scaled so the wider row fits the panel (the ratio of the style-sheet table 8), bubbles included. A tap on a creature squashes it (`land_squash`). The player sees the whole chain in the skin before buying. |
+| **Pool theme** | The pool with the selected theme drawn (frame, water, rays, floor) at the panel's width, with the **limit line**, the tide indicator, **seven resting pieces** (equipped set) and **one Buoy, one Pearl and one Jellyfish**. So readability is visible before purchase. |
+| **Merge effect** | The same pool (equipped theme) with two resting crabs; **a tap anywhere in the panel merges them into a clownfish with the selected effect** and resets them after 1.2 s. Under Reduce Motion the fade of E6 plays. |
+
+### 7.2 Where the creature set applies
+
+**Everywhere a creature is drawn,** by one route (`CreatureTextures`, which takes the equipped set id): the pool pieces, the Next porthole, the waiting piece, the Game Over "largest creature", the goal pills ("Make a Turtle"), the level start card, the Ocean Book (7.3), the aquarium residents and the menu creatures, the Skins preview. **Not** the fan slots, the shark event art, the specials, or any other piece of UI art. The creature silhouettes on locked Book cards are Classic's (identical by C1).
+
+### 7.3 What the Ocean Book shows
+
+- Each **unlocked page** shows the creature **in the equipped creature set** (the picture and the list card), so the book is the player's own collection as they chose to see it.
+- **Locked pages** show the silhouette tinted `#2B2D42` exactly as now (the silhouette is Classic's by C1).
+- The book's numbers, rewards and facts do not change. **Completing the book earns Pearl Shimmer** (5.3): on the page header "11 / 11" nothing else is added; the player finds the skin by the gold dot on the menu button. The Book never shows a skin price.
+- **Optional, wave 2 (not wave 1):** a small row of "looks" chips under the fact on an unlocked page, one per owned set, that previews that set on this page's picture only (it equips nothing). Not specified further.
+
+### 7.4 The aquarium
+
+The residents (M4 2.3) swim in the **equipped creature set**. Decor, backdrops and trophies are unchanged. A pool theme does not affect the tank (the backdrop is the aquarium's own choice).
+
+---
+
+## 8. Save data
+
+### 8.1 `progress.cfg`, version 5
+
+`user://progress.cfg` (M2 10.1, M3 9.1, M4 8.1, M5 7.1) gets `version=5`. A version 1 to 4 file loads as it is: everything kept, the new section defaults, the next write saves version 5. Unknown keys are kept. The write, the `.bak`, the clamping and the "bad file" rules are unchanged.
+
+```ini
+[meta]
+version=5
+
+[skins]
+own_cs_candy_shore=false   ; one own_<id> per coin-priced skin in data/skins.json
+own_cs_neon_reef=false
+own_pt_twilight_reef=false
+own_pt_emerald_cove=false
+own_fx_sparkle_burst=false
+own_fx_confetti_pop=false
+eq_cs="cs_classic"         ; the equipped skin of each category (default = the category's "default" skin)
+eq_pt="pt_classic"
+eq_fx="fx_classic"
+seen_fx_pearl_shimmer=false   ; one seen_<id> per EARNED skin: has the "new" mark been cleared (3.2, 5.3)
+seen_fx_tide_ribbons=false
+```
+
+### 8.2 Rules
+
+- **Earned skins are not stored as owned** (5.3): ownership is derived from the Ocean Book flags, the `[events]` and `[levels]` keys and `[climb] tiers_paid`. Only `seen_*` is stored.
+- **Coin skins** are stored as `own_<id>`. A key for an unknown id is kept (a later build may know it) but ignored. A default skin needs no key.
+- **Clamping on load.** `eq_<category>` that names an unknown id, a skin of another category, or a skin that is **not owned** (a coin skin with `own_` false, an earned skin whose condition no longer holds) is **replaced by the default of that category, silently**. Booleans are clamped.
+- **Writes** (each one synchronous save): a purchase (coins, `own_<id>` and `eq_<category>` in **one** write), an equip, opening the Skins screen after an earned skin was unlocked (`seen_*`).
+- **Reset.** "Reset best score" touches none of this. The developer "Reset progress" deletes the file and its `.bak` (the skins with it). New developer buttons (debug builds only, with the others of M2 10.3, M3 9.3, M4 8.1): **Own all skins** (sets every `own_`; it does not touch earned conditions), **Unlock all earned skins** (sets the saves' conditions as "Unlock all levels" does, only for skins), **Reset skins** (`[skins]` only).
+- Nothing in this file is sent anywhere. The save is on the device only (no account, no cloud save; M4 6.11).
+
+---
+
+## 9. Tunables and data
+
+### 9.1 `data/balance.json`, group `skins` (added by task M6-02; this Task does not touch the data)
+
+| Key | Start | Reason |
+| --- | --- | --- |
+| `skin_silhouette_xor_max` | 0.12 | 4.2 C1 |
+| `skin_reach_max` | 190 | 4.2 C2 (canvas units) |
+| `skin_hue_shift_max` | 25 | 4.2 C4 (degrees) |
+| `skin_lum_shift_max` | 0.15 | 4.2 C4 |
+| `skin_grey_sat_max` | 0.35 | 4.2 C4 |
+| `skin_outline_contrast_min` | 3.0 | 4.2 C4 (style sheet 7) |
+| `skin_adjacent_delta_e_min` / `skin_pair_delta_e_min` | 20 / 12 | 4.2 C5, calibrated by M6-09 |
+| `skin_pattern_delta_e_max` / `skin_pattern_mark_min_units` | 30 / 10 | 4.2 C6 |
+| `skin_eye_clearance_units` | 2 | 4.2 C8 |
+| `skin_water_hue_min` / `skin_water_hue_max` | 150 / 270 | 4.4 P2 |
+| `skin_water_lum_min` / `skin_water_lum_max` / `skin_water_lum_span_max` | 0.18 / 0.70 / 0.45 | 4.4 P2 |
+| `skin_water_outline_contrast_min` | 3.0 | 4.4 P2 |
+| `skin_water_creature_delta_e_min` | 12 | 4.4 P3, calibrated by M6-09 |
+| `skin_limit_band_warm_px_max` | 12 | 4.4 P4 |
+| `skin_background_opacity_max` | 0.35 | 4.4 P5 |
+| `skin_particle_texture_max_px` / `skin_particle_alpha_max` | 64 / 0.9 | 4.5 E2 |
+| `skin_preview_replay_reset_s` | 1.2 | 7.1 |
+
+**UI constants not in the data** (feel only, as M4 does): the preview pop (0.25 s), the equip ring animation (0.15 s), the coin pill count-down (0.3 s, as M4 11.1).
+
+### 9.2 `data/skins.json` (a new file, written by task M6-02)
+
+A list of items with: `id`, `category` (`creature_set`, `pool_theme`, `merge_effect`; later `drop_trail`, `power_button`, `menu_theme`), `name`, `sold_for` (`default`, `coins`, `earned`; `money` is **reserved and refused by the data check**), `price` (coins; 0 for default and earned), `earn` (for `earned`: a rule id and a parameter, for example `{"rule":"book_complete"}`, `{"rule":"events_cleared","count":12}`, later `{"rule":"stars","count":120}`, `{"rule":"tier","tier":3}`), `wave` (1 or 2), `art` (a folder for a set; a path for an effect texture; none for a palette-only theme), `palette` (for a pool theme: `rim`, `water_top`, `water_bottom`, `ray`, `fish`, `bubble`, `sand`, `coral`, `weed`; hex strings), `tints` (for an effect: up to 3 hex strings), `unlock_text` (the one-line condition, at most 24 characters), and, per category, the `preview` list. The 11 items of 5.2 are its first content. Prices live here; every rule threshold lives in `balance.json`.
+
+**Data checks (a test, M6-AC-25 to M6-AC-27):** ids are unique; each category has exactly one `default`; every coin item has a price of 1 or more; every earned item names a known rule; the coin prices sum to **2,700** in wave 1; no item has `sold_for` `money`; every set folder holds all 11 `base` PNGs; every `palette` colour is a valid hex; `unlock_text` is at most 24 characters.
+
+---
+
+## 10. Playtest log additions
+
+Append these columns **after the existing ones** (older files have fewer; M5 10.1 has 43 columns): `skin_set`, `skin_pool`, `skin_fx` (the equipped ids at the start of the game or attempt). **Nothing else is logged**, no analytics SDK. The Board reads them after the phone test to tie a "can't tell the sizes apart" remark to a skin. The Skins screen is on the menu, so it adds no line.
+
+---
+
+## 11. The real-money option (separate; nothing here is built or required)
+
+**Status: not decided.** The Board said "ranking first, shop later". `docs/vision.md` says no in-app purchases in v1 and, in pillar 4, that the game "never sells anything". Real money needs outside steps the Board owns (11.5). **This section only shows how the same skins could be sold, so the Board can decide with the facts.** If the Board does not decide, sections 1 to 10 and 12 to 14 are the whole of M6 and nothing in this section is done.
+
+**Facts about Google Play and the law below are from the designer's knowledge and were not re-checked online in this Task. They are not legal advice. The Tasks R-02 to R-05 and a lawyer must check each against the current official documents before anything ships, and report any difference to the Board** (the same discipline as `m4-design.md` 6.9).
+
+### 11.1 What would change in the Board's own rules
+
+- `docs/vision.md` product-rule table, "In-app purchases | None in v1": needs a Board edit (to "skins only, see M6").
+- Pillar 4 ("never sells anything") would be reworded by the Board to something like "never sells anything **during play**: the shop is a place the player opens". A pillar change goes through `director` and the Board (the role's authority limits). **This is the one pillar-level change, and it is the Board's, not part of M6's coin round.**
+- `AGENTS.md` rule 3 already requires a Task naming each SDK or plugin and Board approval: the Google Play Billing plugin is one.
+- The privacy policy, the Data safety form and the store listing change (11.5).
+
+### 11.2 What would be sold (and what never)
+
+**Only cosmetic skins, only by direct purchase at a fixed price shown before the tap.** Never: coin packs, power-ups, "remove ads" (there are no unrequested ads to remove), a random or "mystery" box, a gacha, a loot box, a "season pass", a streak or login reward, a countdown or limited-time offer, anything that changes play. The reasons: coins buy power-ups, so selling coins is selling play help; and a timer or a daily pressure breaks pillar 4.
+
+- **Separate premium content, not the same skins.** Real-money skins are **new sets, themes and effects that are not for sale for coins** (an "exclusive"), and **coin skins are never sold for money**. So a player who never pays loses nothing they could have had, and a player who pays does not skip a grind (there is none: every skin is cosmetic). This also keeps the coin economy of Appendix A unchanged. *Alternative the Board may pick:* sell the coin skins for money too (a "skip the wait"). Not recommended: it makes the coin price a wall that money removes.
+- **A bundle** (a matching set, theme and effect) at a discount of about 30 % against buying the three separately. A bundle shows what is in it.
+- **Earned skins are never sold** (5.3).
+
+### 11.3 Price tiers
+
+Four tiers, in US dollars as the anchor; Google Play converts to local prices and the Board sets or adjusts the local price per country in the Play Console (the game **never hard-codes a price**: the button shows the price the store returns):
+
+| Tier | Item | Anchor price |
+| --- | --- | --- |
+| 1 | A premium merge effect (or later a trail or button) | USD 0.99 |
+| 2 | A premium pool theme | USD 1.99 |
+| 3 | A premium creature set | USD 2.99 |
+| 4 | A bundle (set + theme + effect) | USD 4.99 |
+
+**The highest price is USD 4.99.** The reasons: a casual game for 13+ players on Android in this market, an impulse price, no whale pricing, and "no unfair pressure" (pillar 4). These are the designer's proposals, to be checked against the market by the Board.
+
+### 11.4 How it would work in the game (if built)
+
+- **One screen.** The Skins screen (3.3) gets a fourth chip, **Premium**, only when the build has billing; nothing else changes. A premium card shows the **store's price** and a "Buy" button; a tap on a card still only previews (6.1). The action button opens **Google's own purchase sheet** (the confirmation and the payment are Google's). No card number, no account, no price field is ever in our code.
+- **Ownership.** One-time **non-consumable** products, one product id per premium skin or bundle (kept in `data/skins.json` as `product_id`, with `sold_for` = `money`). The game never grants a purchase until the store says it is **completed** (a **pending** purchase grants nothing until it completes). The purchase is **acknowledged** within the time the store requires (the designer's understanding: three days, after which the store refunds it; R-03 verifies). The save keeps `own_<id>` as a cache; the store is the truth.
+- **Restore purchases.** At every start (after the store connects) the game **queries the owned purchases** and re-grants every one in the save, so a reinstall or a new phone restores the skins with no action. Settings gets a **Restore purchases** button (shown only in a build with billing) that does the same on demand. **A restore never charges** and never needs a sign-in beyond the store's.
+- **Refunds.** If the store reports a purchase as refunded or revoked, the skin stops being owned at the next start; if it was equipped it falls back to the default of its category (8.2's rule); nothing else is punished.
+- **No server validation** (cosmetics only; a rooted phone could fake an unlock; accepted as the leaderboard cheat is, M4 D18). A server would be a cost, a privacy surface and a lawyer question.
+- **No purchase flow reads like an ad.** No pop-up, no "special offer", no banner on the menu; the only prompt remains the gold dot for an **earned** skin. A premium skin never gives a dot.
+- **Interface.** A `PurchaseService` behind one interface, with three implementations chosen by a factory, exactly as `AdService` and `LeaderboardService` are: a **debug stub** (debug builds only, settable to Success, Cancelled, Pending, Error, Refunded), a **Play Billing adapter** (release Android with the plugin, after Board approval) and **`PurchaseServiceNone`** (every other build: never available, the Premium chip is not drawn). A release build never contains the stub's fake purchases. Gameplay and UI never call the billing library.
+- **Audience.** The audience is 13 and older (M4 D13). The rules for 13 to 17 year olds buying (parental consent, regional limits) are a **lawyer's** check (11.5).
+
+### 11.5 Outside steps, only the Board can do (a prerequisite of each R-task, blocked until done)
+
+| # | Step | Needed by |
+| --- | --- | --- |
+| X1 | **The Board's decision to sell** (D11) and the vision / pillar 4 edit (11.1) | all R-tasks |
+| X2 | **A lawyer's opinion in Vietnam** on selling in-app items to players (the Board named a **game licence, G1**, as a required step; which licence class applies to a single-player game with a leaderboard and in-app sales, any registration or notification of the sale, tax and invoice duties, and what a 13 to 17 year old may buy); and on the privacy policy wording | R-01 to R-04, release |
+| X3 | **A payment provider.** On Android the in-game payment is **Google Play Billing**, with the Board's Play Console **payments (merchant) profile**, tax information and bank account; the **designer's understanding** is that Google is the seller of record to the player in most markets and pays out to the Board, which the lawyer verifies | R-03, R-04 |
+| X4 | **The Google Play Console app and products**: one in-app product per premium skin and bundle (product id, name, description, price per country), a license-tester list, an internal testing track | R-03, R-05 |
+| X5 | **The Google Play Billing plugin for Godot 4.6.3**, named by the Task R-03 (a community plugin; its Godot version support and licence are checked there; **Board approval of the plugin by name**, `AGENTS.md` rule 3) | R-03 |
+| X6 | **Android export**: the Billing library and its manifest entries are added by the plugin and the Gradle custom build already planned for the ad plugin (M4-X1); no further Android change is expected, but R-03 reports it | R-03 |
+| X7 | **Policy and store pages**: the privacy policy (purchase data, restore), the Play **Data safety** form (purchase history), the store listing's **"offers in-app purchases"** label and price range, a refund and support contact | R-05, release |
+| X8 | **Test accounts** and the Board's phone for a real purchase test with a test card | R-05 |
+
+### 11.6 If the Board decides: the R-tasks (written but not scheduled)
+
+| # | Task | Owner | After |
+| --- | --- | --- | --- |
+| R-01 | Wording and policy update (vision, pillar 4, `AGENTS.md`), `data/skins.json` gets `product_id` and the Premium catalogue (art list written separately) | `game-designer` | X1, X2, M6 wave 1 merged |
+| R-02 | `PurchaseService` core: interface, stub, none, factory, ownership and restore logic, tests | `gameplay-programmer` | R-01 |
+| R-03 | Play Billing adapter: names the plugin, Board approval, purchase, pending, acknowledge, query, refund; reports every fact of 11.4 it checked | `gameplay-programmer` | R-02, X3 to X6 |
+| R-04 | Premium chip, Restore purchases in Settings, the price button | `ui-designer` | R-02 |
+| R-05 | Real-device QA with test purchases, privacy and store forms | `qa` and the Board | R-03, R-04, X7, X8 |
+
+---
+
+## 12. Feel and sound
+
+### 12.1 Feedback
+
+| Event | Feedback |
+| --- | --- |
+| **Select a card** | The preview changes with a 0.15 s cross-fade and a small pop; no sound beyond `ui_tap` |
+| **Buy** | The card pops (0.25 s), the coin pill counts down in 0.3 s, `coin` at pitch 1.25 (the Shop's purchase), `decor_place` for the pop; no haptic |
+| **Equip** | The gold ring moves to the card; `ui_tap` |
+| **Replay on the merge-effect preview** | The pair merges with the effect; `merge` (the existing merge cue); no new sound |
+| **Locked earned card tapped** | A 0.15 s shake of the action button; nothing else |
+| **Under Reduce Motion** | The pop and the cross-fade are plain fades; the replay shows Classic's fade (E6) |
+
+### 12.2 Audio
+
+**No new audio file.** Reused: `ui_tap`, `coin`, `decor_place`, `merge`. **No audio Task** in M6 and so no ElevenLabs deadline. Skins have no sounds of their own (2.4).
+
+### 12.3 Haptics
+
+None.
+
+---
+
+## 13. Acceptance criteria (QA)
+
+Numbered M6-AC-n. "Dev" means the developer section of Settings (Own all skins, Unlock all earned skins, Reset skins, Grant 500 coins, Reset progress, Clear level progress) and the data files. Values are read from the data files: a change in the file changes the behaviour with no code change.
+
+**Entry and screen**
+- AC-1. The menu shows the row **Shop, Book, Aquarium, Skins, Settings**, each 168 × 140 px (at least 136 px tall, at least 48 dp wide), gaps 28 px, centre at about 82 % of the height; the focus order is Levels, Play, Shop, Book, Aquarium, Skins, Settings; nothing is under the gesture bar or the notch at 1080 × 1920, 2400 and 2640; the entry total (0.49 s) and the locks are unchanged. The Skins button has a gold dot only while an earned skin is unlocked and unseen.
+- AC-2. Skins opens over the menu with no game, no clock, no log line; Back (button or Android) returns to the menu. It is not reachable from Pause, Game Over, the map or the Shop.
+- AC-3. At 1080 × 1920, 2400 and 2640 the header, the preview panel, the chips, the card strip and the bottom bar are all on screen with no overlap; the chips, cards and bar sit in the lower third (the bar and cards in the lower 30 %); every control is at least 96 px (chips) or 136 px (buttons) and 48 dp.
+- AC-4. Every interaction is one finger (tap, one swipe on the strip). The chips show only the categories with content (three in wave 1).
+
+**Cards, preview, buy, equip**
+- AC-5. A new install owns exactly the three defaults, with `eq_cs`, `eq_pt`, `eq_fx` set to them; the game looks as before M6.
+- AC-6. A tap on any card only selects it and updates the preview; it never spends coins or changes the equipped skin. Leaving the screen with a skin selected but not equipped changes nothing.
+- AC-7. The preview of a creature set shows all 11 creatures of that set on two rows at relative sizes; of a pool theme shows the pool with the limit line, the tide indicator, seven pieces and one Buoy, Pearl and Jellyfish; of a merge effect shows two crabs that merge into a clownfish with the effect on a tap and reset after 1.2 s. The preview uses no physics and no random number: two runs show the same picture.
+- AC-8. With 800 coins, selecting Candy Shore and tapping "Buy ◉ 800" makes the balance 0, sets `own_cs_candy_shore`, equips it, plays `coin` at pitch 1.25, and the file shows the balance, the own flag and `eq_cs` in one write before the next frame. No confirm appears.
+- AC-9. With 799 coins the action button is greyed with the price in the short colour; a tap shows "Not enough coins", shakes the coin pill and spends nothing; the preview still works.
+- AC-10. Equipping an owned skin sets `eq_<category>` at once and saves it. Equipping Classic is the unequip. There is no refund and no sell-back button anywhere.
+- AC-11. An earned skin with its condition not met shows the silhouette, a lock, the condition in at most 24 characters and the progress ("7 / 11"), may be previewed, and cannot be equipped or bought. Meeting the condition (Dev) makes it Owned with the "new" mark and the menu dot.
+- AC-12. Pearl Shimmer is owned if and only if all 11 Ocean Book entries are unlocked; Tide Ribbons if and only if all 12 `c_E_nn` are true. Neither is ever for sale (no price, no Buy). Clearing level progress (Dev) un-owns Tide Ribbons and, if it was equipped, `eq_fx` falls back to `fx_classic` on the next load.
+- AC-13. A skin is never changed during a game; the equipped ids are read at game and level start and when the menu, the Book and the aquarium open.
+
+**Save, economy, isolation**
+- AC-14. A version 1 to 4 `progress.cfg` loads with everything kept and the defaults equipped; the next write saves `version=5`. Owned skins and the equipped ids survive an app restart. A bad `eq_` (unknown, another category, not owned) is replaced by the default silently; a corrupt file loads the `.bak`.
+- AC-15. "Reset best score" changes nothing in `[skins]`; Dev "Reset progress" clears it with the rest; Dev "Own all skins" sets every `own_`.
+- AC-16. The coin pill on Skins shows the balance and counts down on a purchase in 0.3 s; the balance never goes below 0 or above 99,999.
+- AC-17. The coin formula, the prices of power-ups and the aquarium, the drop weights and every number in play are unchanged by M6 (a test compares `Balance` values before and after the new keys, and the economy table of Appendix A by data).
+
+**Where the skin shows**
+- AC-18. With `cs_candy_shore` equipped, the pool pieces, Next, the waiting piece, the Game Over "largest creature", the goal pills, the Ocean Book (unlocked pages and list cards), the aquarium residents and the menu creatures all draw the Candy Shore base layers; the bubbles and the eyes are Classic's. A locked Book page still shows the Classic silhouette tinted `#2B2D42`. The fan slots, the specials, the shark event art and the Skins UI icons are unchanged.
+- AC-19. Buoy, Pearl and Jellyfish are pixel-identical in every skin (a screenshot diff of the specials with Classic and with each set and theme equipped).
+- AC-20. A theme equipped in the endless game shows its palette in frame, water, rays, faint life, bubbles, sand, coral and weeds; the walls, floor and surface are where Classic's are; the limit line, the tide indicator and the timer ring are unchanged. **In a Climb level, an Event Map and the Daily challenge the tier scene is shown, not the theme.**
+- AC-21. A merge effect equipped changes only the particle texture and tints of the merge splash; the count, lifetime, speed and ring radius equal Classic's for every merge size; the score pop, the shake, the blue whale celebration, the wave sweep, the revive pop, the bloom pop and the Pop effect are unchanged. Under Reduce Motion the Classic fade shows.
+
+**Readability (the rules of section 4)**
+- AC-22. The skin check tool (`tools/check_skin.gd`) passes on **Classic itself** (so thresholds are calibrated, M6-09) and on every shipped set and theme: checks S1 to S7, S9, S13, S15, S17 to S19.
+- AC-23. The shipped data holds a filled checklist (4.8) for each skin in `art_src/review/<TASK-KEY>/` with the screenshots of S8, S10, S11 and S14 at 1080 × 1920, 2400 and 2640, and the human test S12 recorded as five of five.
+- AC-24. In every wave-1 set, no two neighbouring creatures have a base-colour ΔE under the threshold of C5, and the greyscale ladder keeps the size order plain.
+
+**Data checks**
+- AC-25. Every set folder holds the 11 `base` PNGs; a set with a missing file fails the build; a missing file at run time falls back to Classic's with no error.
+- AC-26. The coin prices of the data file sum to **2,700** (1,600 + 800 + 300); changing a price changes the card and the charge with no code change.
+- AC-27. No item has `sold_for` `money`; ids are unique; each category has exactly one `default`; every earned item names a known rule; `unlock_text` is at most 24 characters.
+
+**No effect on play, no ads, no money**
+- AC-28. The Skins screen, its cards and its preview show no ad button, no real-money price and no text beyond names, prices, one condition line and "Not enough coins".
+- AC-29. No skin is unlocked, discounted or given by an ad or by the daily chest; no code path calls an ad function from the Skins screen (the AC-27 grep of M4 finds nothing new).
+- AC-30. **No effect on play.** The same seeded level, played with the same taps, gives the same result (score, merges, drops, loss) with Classic and with every set, theme and effect equipped; the colliders, radii and the size chain are the same (a test compares them and a scripted run).
+- AC-31. Debug-only: the playtest log gets `skin_set`, `skin_pool`, `skin_fx` after the existing columns; older files with fewer columns are read without error.
+
+**Performance and size**
+- AC-32. Equipping a set loads at most its 11 `base` textures once and caches them; starting a game with a non-Classic set adds no frame over 50 ms on the Board's phone (needs device); the wave-1 skins add at most **9 MB** to the Android package (13.1: 3 MB per set, 1 MB per theme, 0.2 MB per effect).
+
+---
+
+### 13.1 Art list (for `game-artist`)
+
+Style: the existing sheet (`docs/art/style-sheet.md`): flat vector with the v7 premium look (§16), thick navy `#2B2D42` outline, round, big eyes. **A skin set is built from the existing creature SVGs** (`art_src/creatures/*.svg`): the **same body, fin and detail paths, a new fill palette and at most one clipped pattern**, exported through a skin variant of the exporter into `assets/skins/<set_id>/<creature_id>_base.png` (512 × 512, the `base` layer only; the bubble and eye layers are Classic's, unchanged). A skin is judged by the checklist of 4.8, not by taste alone.
+
+| # | Asset | Notes |
+| --- | --- | --- |
+| 1 | **Creature set Candy Shore**: 11 `base` PNGs | 4.2, the pastel set. At most 3 MB. |
+| 2 | **Creature set Neon Reef**: 11 `base` PNGs | 4.2, the saturated set with the light edge. At most 3 MB. |
+| 3 | **Pool theme palettes**: Twilight Reef, Emerald Cove | A palette in `data/skins.json` (the artist supplies the hex values and a mock screenshot of each at the three screen sizes); **no image in wave 1**; per 4.4 P2 to P6 |
+| 4 | **Merge effect textures**: Sparkle Burst, Confetti Pop, Pearl Shimmer, Tide Ribbons | One or two particle textures each, at most 64 × 64 px, and up to 3 tints; at most 0.2 MB each |
+| 5 | **Category chip icons** (3: Creatures, Pools, Effects) and the **Skins menu icon** | One-colour navy icon rule of M1; the menu icon is a small hanger or a shell with a star (the artist chooses; no brand mark) |
+| 6 | **Card parts** | "new" mark, lock and equipped ring: the lock and the tinted silhouette are no new art (as the book and M4 4.3); a ring and a check |
+| 7 | **Skins preview mock** | A review page in `art_src/review/` with the 64 px species ladder, the greyscale ladder and the pile mock (checks S8, S10, S11) for each set |
+| 8 | **Style-sheet section "Skins"** | The rules of 4.2 as the art standard, the file layout, the export step, the per-skin checklist |
+| 9 | *Wave 2, not now:* Golden Tide set, drop trail textures, power-up button icons (2), menu theme backdrops (2), tier-look palettes (8) | Briefed in 4.6 and 5.3 |
+
+### 13.2 UI list (for `ui-designer`)
+
+| # | Item | Notes |
+| --- | --- | --- |
+| 1 | **Skins screen** (`scenes/ui/skins/`) | Header with the coin pill, the preview panel, the chips, the card strip, the bottom bar with Back and the action button (3.3, 6) |
+| 2 | **Preview component** | The three previews of 7.1 (ladder, pool tableau, effect replay), no physics, a fixed position list |
+| 3 | **Skin card component** | The states of 6.1; reuse the aquarium's card (`m4-design.md` 4.3) |
+| 4 | **Action button** | Equip / Equipped / Buy ◉ price / locked, one component, five states |
+| 5 | **Menu row of five** and the **Skins button** | 168 × 140 px, the dot (3.2) |
+| 6 | **Ocean Book, aquarium, goal pills, menu creatures** | Take the equipped set through `CreatureTextures` (7.2); no layout change |
+| 7 | **Settings (debug)** | The three developer buttons of 8.2 |
+
+**Existing components to reuse:** `SecondaryButton`, `PrimaryButton`, `IconButton`, `ModalPanel`, `SectionHeader`, the coin pill, the Aquarium's tab chips, card strip and bottom bar, `CreaturePreview`, the message toast (M4 4.4), `UiMotion` and the theme tokens.
+
+---
+
+## 14. Task split proposal
+
+In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** tasks do not share files. **Hotspots:** `scripts/common/progress_store.gd`, `scripts/game/creature_textures.gd`, `scripts/game/piece_visual.gd`, `scripts/game/pool_view.gd`, `scripts/game/effects.gd`, `scripts/game/game.gd`, `scenes/ui/ui/ui.tscn`, `scripts/ui/ui_tokens.gd`, `scenes/ui/main_menu/*`, `scripts/ui/settings/*`, `scripts/common/playtest_log.gd`. Tasks that touch the same hotspot go one after the other. **Each feature lands whole and is released together** (Board rule 2026-12-06): the screen, the art and the logic of wave 1 are scheduled together.
+
+| # | Task | Owner | After | Rough write set |
+| --- | --- | --- | --- | --- |
+| M6-01 | This design | `game-designer` | none | `docs/design/m6-design.md` |
+| M6-02 | **Data:** the `skins` group in `data/balance.json` (9.1) and `data/skins.json` (the 11 items, palettes, tints, previews) with the data checks (AC-25 to AC-27) as a specification | `game-designer` | M6-01 approved | `data/balance.json`, `data/skins.json` (new) |
+| M6-03 | Wording-only update: `docs/vision.md` (M6 row, the cosmetics line), `m2-design.md` (Book picture), `m4-design.md` (menu row of five) | `game-designer` | M6-01 approved. **Parallel** with M6-02 | `docs/vision.md`, `docs/design/m2-design.md`, `m4-design.md` |
+| M6-04 | **Art: the two creature sets** (13.1 items 1, 2, 7 for sets, 8) and the skin variant of the exporter | `game-artist` | M6-01 approved. **Parallel** | `art_src/skins/**`, `assets/skins/**`, `tools/export_skins.gd` (new), `docs/art/style-sheet.md`, `art_src/review/**` |
+| M6-05 | **Art: merge effect textures, chip and menu icons, card parts, the two theme palettes with their mock screenshots** (13.1 items 3 to 6, 7 for themes) | `game-artist` | M6-01 approved. **Parallel** | `assets/skins/fx/**`, `assets/ui/art/**`, `art_src/**`, `art_src/review/**` |
+| M6-06 | **Progress store v5:** `[skins]`, the clamps, the migration, the API (own, equip, earned derivation), tests. Pure script, no scene | `gameplay-programmer` | M6-02 | `scripts/common/progress_store.gd`, `tests/test_progress_store.gd` |
+| M6-07 | **Skin core, no scene:** `SkinCatalog` (the data loader and the data checks), `Skins` (own, buy, equip, earn rules of 5.3), `CreatureTextures` takes the set id with the Classic fallback, the playtest log columns, tests (AC-5, AC-10 to AC-17, AC-25 to AC-27, AC-30, AC-31) | `gameplay-programmer` | M6-06 | `scripts/common/skins.gd` (new), `scripts/common/skin_catalog.gd` (new), `scripts/game/creature_textures.gd`, `scripts/common/playtest_log.gd`, `tests/test_skins.gd` (new) |
+| M6-08 | **Pool themes and merge effects in the game:** the pool palette override (4.4), the effect texture and tints (4.5), endless only (P8), the Reduce Motion rule, tests (AC-13, AC-20, AC-21). **Depends on the pool redo SOU-193 and SOU-194 being merged and reading its colours from one palette (decision D5)** | `gameplay-programmer` | M6-07, **SOU-193, SOU-194 merged** | `scripts/game/pool_view.gd`, `scripts/game/effects.gd`, `tests/test_skin_pool_fx.gd` (new) |
+| M6-09 | **Skin check tool** `tools/check_skin.gd` for checks S1 to S7, S9, S13, S15, S17 to S19, calibrated on Classic (AC-22), and the QA checklist document | `gameplay-programmer` for the tool; `qa` for the checklist | M6-02. **Parallel** with M6-04 | `tools/check_skin.gd` (new), `tests/test_check_skin.gd` (new), `docs/qa/skin-checklist.md` (new) |
+| M6-10 | **Skins screen and the menu row of five:** the screen, preview component, cards, action button, the toast reuse, the dot, the Book / aquarium / goal pills / menu creatures taking the equipped set (7.2) | `ui-designer` | M6-07, M6-04, M6-05, M6-08 (the preview draws a theme and an effect); shared `ui.tscn`, tokens, menu | `scenes/ui/skins/*` (new), `scripts/ui/skins/*`, `scenes/ui/main_menu/*`, `scenes/ui/ocean_book/*`, `scenes/ui/aquarium/*`, `scripts/ui/ui_tokens.gd`, `scenes/ui/ui/ui.tscn` |
+| M6-11 | **Settings developer buttons** of 8.2 | `ui-designer` | M6-10 (shared `settings`) | `scenes/ui/settings/*`, `scripts/ui/settings/*` |
+| M6-12 | **QA pass** on section 13 and the checklist of 4.8 for every shipped skin, with `docs/qa/m6-acceptance.md`; the human test S12 | `qa` | M6-09, M6-10, M6-11 | `docs/qa/**` |
+| M6-13 | Balance pass on `data/skins.json` and `data/balance.json` from the phone test | `game-designer` | M6-12 | `data/skins.json`, `data/balance.json` |
+| **Wave 2** | | | | **Only after the Board's go-ahead from the phone test** |
+| M6-W1 | Art and data: drop trail textures, power-up button icons, menu theme backdrops, **Golden Tide** set, **tier-look palettes** | `game-artist`, `game-designer` | M6-13 | `art_src/**`, `assets/**`, `data/skins.json` |
+| M6-W2 | Code and UI: drop trail, power-up button skin, menu theme, the earned rules `stars` and `tier`, the chips | `gameplay-programmer`, `ui-designer` | M6-W1 and **the pool redo merged** for the tier looks | `scripts/game/*`, `scenes/ui/*`, `scripts/ui/*` |
+
+**Section 11's R-tasks are not in this table and not scheduled** (11.6).
+
+Why this order: the **data (M6-02)** and the **store (M6-06)** go first because everything reads them. **The art runs beside the code** (M6-04, M6-05) because a set is a recolour of art that exists. **The check tool (M6-09) is early** so that the art is measured as it is made, not after. **The pool and effect Task (M6-08) is the one with an outside dependency**: if the pool redo has not merged, the rest of wave 1 can still ship with the Pools and Effects chips hidden (the chips show only categories with content, so a build with only creature sets is valid), and the pool and effect code follows. `ui.tscn`, the tokens, the menu and Settings are touched only by M6-10 and M6-11, one after the other. `game.gd` is not touched by M6.
+
+---
+
+## 15. Decisions for the Board, and the outside steps
+
+### 15.1 Decisions
+
+Each has a proposal written into this file; change it and only the cited place changes. "Needed by" names the Task that cannot start or ship without it.
+
+| # | Decision | Recommendation | Needed by |
+| --- | --- | --- | --- |
+| D1 | **What ships first (2.3):** wave 1 = creature sets, pool themes, merge effects; wave 2 = drop trail, power-up button, menu theme, Golden Tide set, earned tier looks, only after the phone test | Approve | M6-02, M6-04, M6-05 |
+| D2 | **One set for all 11; no single-creature skins, no mixing, no accessories in wave 1 (2.4).** A mixed pile breaks "same size, same look" | Approve | M6-04, M6-07 |
+| D3 | **A wave-1 set is a recolour and one pattern on the existing creature drawings (4.2),** so the silhouette is identical by construction; a Pirate set is not in the first plan | Approve | M6-04 |
+| D4 | **The readability rules and the checklist of section 4 are hard:** a skin that fails one does not ship; no dark skin because of the navy outline (C4); the invariants I1 to I8 | Approve | M6-04, M6-05, M6-09, M6-12 |
+| D5 | **Pool themes apply to the endless game only; levels, events and the daily keep the tier scene (P8).** And: the **pool redo (SOU-193, SOU-194) must read its colours from one palette** so a theme can replace it; if it does not, M6-08 waits. Alternative: apply only the theme's frame in levels | Approve; `director` to confirm the palette with the SOU-193 and SOU-194 authors | M6-08 |
+| D6 | **A screen of its own, opened from a fifth menu button (168 × 140 px, 3.2).** Not a Shop tab (the Shop is full at 1920). Alternative: open it from the Aquarium's bottom bar | Approve | M6-10 |
+| D7 | **Tap a card to preview, a separate action button to buy or equip; the equip comes with the purchase; no confirm, no refund (6.2).** A one-tap buy like the aquarium's would risk an 800-coin mistake | Approve | M6-10 |
+| D8 | **Coin prices: set 800, theme 400, effect 150; wave 1 totals 2,700 (5.2).** Checked in Appendix A | Approve; reviewed after the phone test | M6-02 |
+| D9 | **Earned skins (5.3):** Pearl Shimmer (Ocean Book complete), Tide Ribbons (all 12 Event Maps); later Golden Tide (120 stars) and the tier looks. Earned skins are never sold, for coins or money | Approve | M6-02, M6-07 |
+| D10 | **No skin is given, discounted or unlocked by an ad or the chest (5.4)** | Approve | M6-07 |
+| D11 | **The real-money option (11) stays undecided and unbuilt.** If the Board wants it: premium-only content, four price tiers (USD 0.99, 1.99, 2.99, 4.99), no coin packs, no remove-ads, no timers, restore purchases, no gacha; it needs the pillar 4 edit of 11.1 and the outside steps X1 to X8 | **Do not decide now.** Decide after the coin round is tested. If decided, approve 11 as written | R-01 to R-05 |
+| D12 | **The Ocean Book and the aquarium residents show the equipped creature set (7.3, 7.4)** | Approve | M6-10 |
+| D13 | **The blue whale celebration, the wave sweep, the revive pop, the bloom pop and the Pop effect are never skinned (4.5 E4)** | Approve | M6-08 |
+| D14 | **Save version 5; earned skins derived, not stored (8)** | Approve | M6-06 |
+| D15 | **The set and theme names are the designer's proposals** (Candy Shore, Neon Reef, Twilight Reef, Emerald Cove, Sparkle Burst, Confetti Pop, Pearl Shimmer, Tide Ribbons); `game-artist` may refine the look inside the rules, and the Board the names | Approve | M6-02, M6-04 |
+
+### 15.2 Outside steps only the Board can do
+
+**For the coin round (sections 1 to 14): none.** No SDK, no plugin, no Android change, no store change, no account. M6 uses only what is in the repository.
+
+**For the real-money option:** X1 to X8 in 11.5, a prerequisite of each R-task. **Nothing in them is needed for M6 wave 1.**
+
+---
+
+## Appendix A. Economy check (the coin income against the coin catalogue)
+
+It is the M4 7.3 method with M5's numbers. M6 adds no coin source; it adds a second sink.
+
+### A.1 Income that exists after M5 (nothing is added by M6)
+
+| Source | Coins | How often |
+| --- | --- | --- |
+| Typical endless game (about 3.5 min) | 38 | each game |
+| Short endless game | 7 | each game |
+| Great endless game | 167 | rare |
+| Ocean Book | 328 in all | once |
+| The climb, 40 levels (M5 2.6) | 2,800 in all | once, over weeks |
+| Event Maps (M5 6.5) | 720 in all | once |
+| Daily challenge | 40 | once a day, after level 3-2 |
+| Daily chest (ad) | 40 | once a day |
+
+One-time money: Ocean Book 328 + climb 2,800 + events 720 = **3,848**. Ads add at most about 75 a day (M4 7.2, unchanged: M6 gives no ad a skin reward).
+
+**Spending that exists:** power-ups (585 to refill all nine), the aquarium (**2,800**), and now the skins (**2,700** in wave 1). Together the two catalogues are **5,500**.
+
+### A.2 Time to afford, no ads, all income to this one goal
+
+| Player | Coins a day | Effect (150) | Theme (400) | Set (800) | Wave 1 (2,700) | Wave 1 and the aquarium (5,500) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Casual: 2 typical games and the daily challenge | 116 | 1.3 days | 3.4 days | 6.9 days | 23 days | 47 days |
+| Regular: 4 typical games and the daily challenge | 192 | 0.8 day | 2.1 days | 4.2 days | 14 days | 29 days |
+| Short games only (7 a game, 4 games, no daily) | 28 | 5.4 days | 14 days | 29 days | 96 days | 196 days |
+
+In typical games (38 coins): an effect is **4 games**, a theme **11**, a set **22** (about 77 minutes of play).
+
+With 40 % of income going to power-ups (the share M4 7.3 assumed): wave 1 alone takes the casual player about **39 days** and the regular player about **23 days**.
+
+### A.3 Reading it
+
+- **The first skin comes early.** The first game pays about 38 coins and the first Ocean Book unlocks about 73 more, so an effect (150) is reached in game 2 to 4. A player is never asked to wait a week for anything.
+- **A set is a goal of days, not weeks,** for a player who plays: 4 days at 192 a day, and the climb and event money (3,848 once, 70 % of the two catalogues together) makes it sooner for a player who is progressing. A player who plays only short games reaches nothing big for weeks, as in the aquarium, and loses nothing else.
+- **Both catalogues together** are 29 days of the regular player's whole income and 47 of the casual's. That is the intended long-run goal for the finisher, a place for climb coins once the power-ups are stocked (the cap is 3 of each, 9 held). It is never needed to play.
+- **Does it starve the power-ups or the aquarium?** The skins are finite and optional; the Shop's prices did not change; a player who spends on skins buys fewer power-ups, which is their choice. Pop at 90 coins is still 2.4 typical games. The aquarium and the skins compete for the same coins; the Board's review after the phone test (below) watches the split.
+- **No coin loop and no farm.** M6 adds no coin source. The ad ceiling (about 75 a day) is unchanged and no skin is for an ad (5.4). The daily chest alone could pay a set in 20 days (800 / 40), a ceiling, not an expectation.
+- **Earned skins cost no coins** and need real progress: the whole Ocean Book (which needs a blue whale) and all 12 event maps.
+- **Review after the phone test (M6-13).** If testers buy a skin in their first session beyond one, raise the effect price; if the whole wave 1 is finished by the regular player in under two weeks, raise the sets, or (better) add a set, which is a data and art Task. Neither changes a rule.
+
+---
+
+## 16. Open questions
+
+1. **The pool redo's palette (D5).** The design assumes the redo (SOU-193, SOU-194) draws from one palette. If it bakes colours into per-tier scenes as images, a theme cannot replace them and wave-1 pool themes become image themes (a 1 MB budget each and more art). The Board or `director` should ask the redo's authors before M6-08 is written.
+2. **Themes in levels.** Endless-only is the safe choice (P8). If testers want their theme in the climb, the cheaper step is the frame only. Decide on the phone test.
+3. **A try-in-game.** Preview inside the Skins screen is the whole try. A "play one game with it" is a new ad placement or a free trial; not designed (5.4).
+4. **A colour-blind pass.** C5 and the greyscale ladder (S10) cover the main risk; a real colour-vision-deficiency simulation of the ladder is a later checklist item if a tester reports a confusion.
+5. **A fourth wave-1 category.** If the Board wants the power-up button in wave 1 (it is cheap), the rules are already in 4.6; it adds a chip, an icon and a hotspot Task on the HUD.
+6. **Set count.** Two sets and two themes may be too few for a store listing screenshot set. More sets are data plus art and do not change any rule; the readability tool makes each cheap to check.
+7. **Pillar 4 and the word "sells".** Coins buying skins already stays inside pillar 4 (it is not money). The sentence only becomes a problem with section 11.
+8. **The Book looks row (7.3, optional).** Whether the Ocean Book should preview other sets on a page; left out of wave 1.
+9. **Seasonal or limited sets** are a time pressure and are refused here; if the Board wants one, it must be earned, never timed.
