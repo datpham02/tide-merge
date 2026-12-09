@@ -181,53 +181,46 @@ func test_the_button_is_hidden_in_a_release_build_and_with_the_switch_off() -> b
 
 # --- AC-49, AC-50: the tap -----------------------------------------------------------------
 
-func test_a_tap_signs_in_and_opens_the_test_leaderboard_panel_which_back_closes() -> bool:
+## Amended for m4 5.7 / 5.8 (SOU-199): the tap opens the Ranking screen and
+## signs in nothing; the test panel is never opened.
+func test_a_tap_opens_the_ranking_screen_and_signs_in_nothing() -> bool:
 	var stub: LeaderboardServiceStub = _stub()
 	await _start(stub, false, 4)
 	await _open_menu(1200)
 	_ui.menu_screen.leaderboard_button().pressed.emit()
 	await _frames(3)
-	assert_true(_saved().leaderboard_opted_in, "opted_in saved")
-	var panel: TestLeaderboardPanel = stub.panel()
-	assert_not_null(panel, "the debug boards open: the Test leaderboard panel")
-	if panel != null:
-		assert_eq(panel.title_text(), "Test leaderboard", "titled Test leaderboard")
-		assert_eq(panel.best_text(), "1 200", "Best score: the accepted value")
-		assert_eq(panel.stars_text(), "4", "Total stars: the accepted value")
-		assert_true(not _ui.menu_accepts_input(), "the menu takes no input under it, so Back never leaves the app")
-		panel.get_tree().root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-		await _frames(3)
-		assert_true(stub.panel() == null, "Back closes it")
-		assert_true(_ui.menu_accepts_input(), "the menu takes input again")
-	# Tapped again while signed in: the boards, no sign-in.
-	var sign_ins: int = stub.sign_ins
-	_ui.menu_screen.leaderboard_button().pressed.emit()
-	await _frames(2)
-	assert_eq(stub.sign_ins, sign_ins, "signed in: no sign-in")
-	assert_not_null(stub.panel(), "the boards open again")
-	if stub.panel() != null:
-		stub.panel().close_button().pressed.emit()
-		await _frames(2)
-		assert_true(stub.panel() == null, "Close closes it")
+	assert_true(_ui.ranking_open(), "the Ranking screen opens")
+	assert_true(not _saved().leaderboard_opted_in, "no opt-in from the tap")
+	assert_eq(stub.starts + stub.sign_ins + stub.shows, 0, "no start, no sign-in, no system window")
+	assert_true(stub.panel() == null, "the test panel is not opened")
+	assert_true(not _ui.menu_accepts_input(), "the menu takes no input under it, so Back never leaves the app")
+	tree().root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(3)
+	assert_true(not _ui.ranking_open(), "Back closes it")
+	assert_true(_ui.menu_accepts_input(), "the menu takes input again")
 	assert_eq(_ui.menu_screen.last_message(), "", "no message")
 	await _stop()
 	return true
 
 
+## Amended for m4 5.8.8 (SOU-199): the toasts come from the Ranking screen's Sign in.
 func test_not_signed_in_and_no_connection_show_the_message_toast() -> bool:
 	var stub: LeaderboardServiceStub = _stub(LeaderboardServiceStub.Mode.SIGNED_OUT)
 	await _start(stub)
 	await _open_menu(800)
 	_ui.menu_screen.leaderboard_button().pressed.emit()
 	await _frames(3)
-	assert_eq(_ui.menu_screen.last_message(), "Not signed in", "declined: Not signed in")
-	assert_true(_toasts().has("Not signed in"), "the one-line toast is on the menu")
+	assert_eq(_ui.menu_screen.last_message(), "", "the cup tap shows no toast")
+	_ui.ranking_screen.sign_in_button().pressed.emit()
+	await _frames(6)
+	assert_eq(_ui.ranking_screen.last_message(), "Not signed in", "declined: Not signed in")
+	assert_true(_toasts().has("Not signed in"), "the one-line toast is on the Ranking screen")
 	assert_true(not _saved().leaderboard_opted_in, "nothing saved")
 	assert_true(_ui.menu_screen.leaderboard_button().visible, "the button stays")
 	stub.set_mode(LeaderboardServiceStub.Mode.OFFLINE)
-	_ui.menu_screen.leaderboard_button().pressed.emit()
+	_ui.ranking_screen.sign_in_button().pressed.emit()
 	await _frames(2)
-	assert_eq(_ui.menu_screen.last_message(), "No connection", "offline: No connection")
+	assert_eq(_ui.ranking_screen.last_message(), "No connection", "offline: No connection")
 	assert_true(_toasts().has("No connection"), "the toast shows it")
 	assert_true(stub.panel() == null, "and nothing else")
 	await _stop()
@@ -236,7 +229,7 @@ func test_not_signed_in_and_no_connection_show_the_message_toast() -> bool:
 
 func _toasts() -> Array[String]:
 	var out: Array[String] = []
-	for node: Node in _ui.menu_screen.find_children("*", "MessageToast", true, false):
+	for node: Node in _ui.ranking_screen.find_children("*", "MessageToast", true, false):
 		out.append((node as MessageToast).message())
 	return out
 
@@ -306,11 +299,14 @@ func test_the_toasts_and_the_settings_switch_are_on_screen_at_the_three_sizes() 
 		var tag: String = "%dx%d" % [size.x, size.y]
 		await _open_menu(4500)
 		var screen: Rect2 = _ui.menu_screen.get_viewport().get_visible_rect()
+		# Amended for m4 5.8.8 (SOU-199): the toasts come from the Ranking screen's Sign in.
+		_ui.menu_screen.leaderboard_button().pressed.emit()
+		await _frames(3)
 		for mode: LeaderboardServiceStub.Mode in [LeaderboardServiceStub.Mode.SIGNED_OUT, LeaderboardServiceStub.Mode.OFFLINE]:
 			stub.set_mode(mode)
-			_ui.menu_screen.leaderboard_button().pressed.emit()
-			await _frames(3)
-			var toasts: Array[Node] = _ui.menu_screen.find_children("*", "MessageToast", true, false)
+			_ui.ranking_screen.sign_in_button().pressed.emit()
+			await _frames(6)
+			var toasts: Array[Node] = _ui.ranking_screen.find_children("*", "MessageToast", true, false)
 			assert_true(not toasts.is_empty(), "%s %s: a toast shows" % [tag, LeaderboardServiceStub.MODE_LABELS[mode]])
 			for node: Node in toasts:
 				var toast: MessageToast = node as MessageToast
@@ -318,6 +314,7 @@ func test_the_toasts_and_the_settings_switch_are_on_screen_at_the_three_sizes() 
 				assert_true(toast.mouse_filter == Control.MOUSE_FILTER_IGNORE, "%s: it ignores touches" % tag)
 				toast.get_parent().remove_child(toast)
 				toast.queue_free()
+		_ui.close_ranking()
 		_ui.open_settings_from_menu()
 		await tree().create_timer(UiMotion.POP_TIME + 0.15).timeout
 		await _frames(2)
