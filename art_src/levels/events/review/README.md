@@ -6,8 +6,8 @@ Style sheet §23. Lane L1 (new assets in the approved §20, §21 and §22 famili
 
 | Source | Export | Size | What it is |
 | --- | --- | --- | --- |
-| `art_src/aquarium/trophies/trophy_7.svg` | `assets/aquarium/trophies/trophy_7.png` (**not yet rendered**, see below) | 512 | Storm bell, scale 1.25 |
-| `art_src/aquarium/trophies/trophy_8.svg` | `assets/aquarium/trophies/trophy_8.png` (**not yet rendered**) | 512 | Abyss pearl gate, scale 1.3, the largest |
+| `art_src/aquarium/trophies/trophy_7.svg` | `assets/aquarium/trophies/trophy_7.png` | 512 (alpha 153..359 × 206..488) | Storm bell, scale 1.25 |
+| `art_src/aquarium/trophies/trophy_8.svg` | `assets/aquarium/trophies/trophy_8.png` | 512 (alpha 149..363 × 126..488) | Abyss pearl gate, scale 1.3, the largest |
 | `art_src/levels/events/bloom_glow.svg` | `assets/levels/events/bloom_glow.svg` | 64 × 512, stretched | gold-green wash, 25 % cap baked in |
 | `art_src/levels/events/bloom_mote.svg` | `assets/levels/events/bloom_mote.svg` | 32 (drawn 10–24) | glowing mote |
 | `art_src/levels/events/golden_pop.svg` | `assets/levels/events/golden_pop.svg` | 256 | merge pop in a bloom |
@@ -30,9 +30,9 @@ The SVG exports are byte-identical copies of their sources (the M3 method, style
 | Bloom chip | sparkle with a small companion sparkle | `art_src/levels/events/candidates/chip_bloom_b_glow_dot.svg`: green disc with rays | sun / burst language of the Pop power-up and the win burst; a green disc can be read as the plankton piece |
 | Slack chip | water slab with a dead-flat top | `.../candidates/chip_slack_b_three_lines.svg`: three flat lines | the "menu" / "=" sign; the three lines merge at 48 px |
 
-## Rendering (Board action needed)
+## Rendering (run by the Board, 2026-12-09)
 
-`game-artist` has no SVG rasteriser that the permission layer allows (the same as SOU-156 and SOU-175). The two trophy PNGs and the two review PNGs are made by the task-local `art_src/levels/events/tools/export_m5.gd` (Godot `Image.load_svg_from_string`, deterministic, the `export_m4.gd` method). Please run, from the repository root:
+`game-artist` has no SVG rasteriser that the permission layer allows (the same as SOU-156 and SOU-175). The two trophy PNGs and the two review PNGs are made by the task-local `art_src/levels/events/tools/export_m5.gd` (Godot `Image.load_svg_from_string`, deterministic, the `export_m4.gd` method). The Board ran these on this branch on 2026-12-09 (4 PNGs written, 0 errors). Run them again after any source change:
 
 ```
 godot --headless --path . --script res://art_src/levels/events/tools/export_m5.gd
@@ -49,6 +49,20 @@ It writes `assets/aquarium/trophies/trophy_7.png`, `trophy_8.png`, and in this f
 - Glow ≤ 25 %: the file's strongest stop is 25 % (at the floor). PASS by construction.
 - No text, no Google or Play mark, no bubble on any VFX. PASS.
 - Write set: only files under the six write-set paths. PASS (`git status --short`).
-- UNVERIFIED — the look at target size (48–72 px chips, trophies at tank scale, glow over the pool): not rendered, no allowed rasteriser.
-- UNVERIFIED — the dark-shape test of trophies 7 and 8 against 1–6: needs `review_sheet.png`.
-- UNVERIFIED — the trophy PNGs: not yet written; the catalogue entries for 7 and 8 (`data/aquarium.json`, M5-02, `game-designer`) are not in this Task.
+## Critique round 1 (1 of 2; on the Board's render)
+
+Opened `review_sheet.png` and `bloom_slack_water_1080.png`, plus two enlarged crops made with `art-ops.py crop` in `round1/`: `chips_crop.png` (Bloom and Slack at 64 and 48 px, colour and one-colour, on cream and on deep water `#0E4FA0`) and `glow_marker_crop.png` (the glow at its cap over the shark marker and the golden pop).
+
+- Trophy PNGs: PASS. Both 512 × 512 RGBA, base on y 488 like trophy 6 (alpha bottom 488). 8 is the largest (214 × 362 px), 7 is 206 × 282, 6 is 190 × 356.
+- Dark-shape test of 7 and 8 among 1–6 (sheet row 3): PASS. 7 is the only open frame (yoke with a bell in it); 8 is the only full-width arch slab with a keystone nub. Neither one matches the star, lighthouse, bowl, wheel, crown or lantern. The rejected B shapes would have collided, as the cards show: the standing bell with trophy 2's dome, the ring gate with trophy 4.
+- Trophies at tank scale (sheet row 1): PASS. Same plinth, same gold, and the height steps up to 8. 7 is shorter than 6 (the lantern is tall and thin), but 7 is the wider, heavier trophy and 8 is clearly the largest.
+- Chips at 48 px on cream: PASS. The sparkle and the flat slab read by shape. The Bloom companion sparkle is about 8 px but still separate from the main one.
+- Chips at 48 px on deep water: PASS with a note. The navy outline disappears into `#0E4FA0`, but the green sparkle still reads, and the slab reads by its `#D6F4FF` top band. In the HUD the chips sit on the cream chip plate (as in the water render), so this is the worst case, not the shipped case.
+- One-colour rule icons at 48: PASS on cream. On deep water they are navy on navy-blue, the same as every earlier rule icon; they are meant for cream cards and panels.
+- Glow at its 25 % cap over the shark marker: PASS. The ring moves from `#D03FF0` to about `#C958D0` and stays clearly magenta against the green wash. The fin badge and the navy outline are unchanged. The gust chevrons stay white with a navy rim and read fully. The golden pop reads warm against green.
+- Motes: PASS. They have no rim (not bubbles) and are never brighter than the chevrons. One mote overlaps the marker ring in the render. Mote placement is runtime work (`gameplay-programmer`); I suggest keeping motes out of a marker's ring radius.
+- Slack surface: PASS. The flat white line at the top, against the normal wave, reads as "no tide". It is not red.
+
+No item failed, so nothing was changed or re-exported in round 1.
+
+Not in this Task: the catalogue entries for trophies 7 and 8 (`data/aquarium.json`, M5-02, `game-designer`).
