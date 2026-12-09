@@ -13,7 +13,7 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 | Sparkle Burst (`fx_sparkle_burst`, 150 coins) | `fx_sparkle_burst/sparkle_star.svg`, `sparkle_twinkle.svg` | `assets/skins/fx/fx_sparkle_burst/*.png` | tall four-point sparkle; smaller twinkle with unequal arms |
 | Confetti Pop (`fx_confetti_pop`, 150 coins) | `fx_confetti_pop/confetti_disc.svg`, `confetti_square.svg` | `assets/skins/fx/fx_confetti_pop/*.png` | slanted paper dot; tumbling paper square with a fold |
 | Pearl Shimmer (`fx_pearl_shimmer`, earned) | `fx_pearl_shimmer/pearl_bead.svg`, `pearl_pair.svg` | `assets/skins/fx/fx_pearl_shimmer/*.png` | shaded bead (light inside, nacre rim); two beads of a strand |
-| Tide Ribbons (`fx_tide_ribbons`, earned) | `fx_tide_ribbons/ribbon_s.svg`, `ribbon_curl.svg` | `assets/skins/fx/fx_tide_ribbons/*.png` | S ribbon with one twist; inward curl showing its back on the outer turn |
+| Tide Ribbons (`fx_tide_ribbons`, earned) | `fx_tide_ribbons/ribbon_s.svg`, `ribbon_curl.svg` | `assets/skins/fx/fx_tide_ribbons/*.png` | S ribbon with one twist; inward curl showing its back on the outer turn. Stroke 12 on both (round 2, see below) |
 | Creatures chip | `icons/chip_creatures.svg` | `assets/ui/art/m6/chip_creatures.svg` | a fish in its bubble |
 | Pools chip | `icons/chip_pools.svg` | `assets/ui/art/m6/chip_pools.svg` | open water: surface line, seabed, coral, weed; no frame |
 | Effects chip | `icons/chip_effects.svg` | `assets/ui/art/m6/chip_effects.svg` | splash crown: four drops over a puddle |
@@ -39,6 +39,12 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 | Outline | none: navy is only on things you act on (I6) |
 | Never | a number, "×2", a flash, a glow or bloom halo (E2, E4); a round gold bubble (the bloom golden pop); an even eight-spike burst (the Pop power-up); a five-point star (the level and Best star); a straight line or chevron (the Current); a wave band (the wave sweep) |
 | Size on disk | at most 0.2 MB per effect (13.1 item 4); checked by the exporter |
+| Line weight | line-shaped textures (the ribbons) use stroke 12, about 4.7 px at a clownfish merge. At stroke 8 (3 px) they faded out after the first frame on the blue and deep pools (`director` review, round 2) |
+
+**Tide Ribbons, round 2 (`director` review, 2026-12-09).** In the first render both ribbons almost disappeared after the first frame on the blue pool and the whale's deep pool, at 55 % and 93 % of Classic's coverage. The fix is geometry only; the shape language, the group opacity 0.88 and the tints are unchanged:
+- **`ribbon_s`:** stroke 8 -> 12, and the S scaled 1.15 about the centre: `M 11 53 C 41 55, 23 9, 53 11`. Its tightest bend has a centre-line radius of about 13, so the 12-wide stroke never folds over itself.
+- **`ribbon_curl`:** stroke 8 -> 12, including the `#CFCFCF` back segment. The curl is redrawn with arcs round (30, 32) so the inner turn stays open at stroke 12: an outer turn of radius 18.5 over 230°, then an inner half-turn of radius 8.5 ending just below the centre. Every clear gap between stroke edges is at least 5 (the header lists all three). The old curl could not keep a gap of 5 at stroke 12, because its loop was only about 34 across.
+- **Expected coverage**, estimated from the stroke length and to be confirmed by the Board's re-run: `ribbon_s` about 95 % of Classic, `ribbon_curl` about 140 %. Footprints about 32 % and 48 %, under the E2 limit of 100 %.
 
 **Engine notes for M6-08** (`gameplay-programmer` owns the integration; nothing here changes code):
 - **Textures and tints.** In `bubble_ring()`, particle `i` takes texture `i % textures` and tint `i % tints`. Everything else is unchanged: the count, lifetime, speed, travel, ease, fade and shrink stay Classic's (E1, E3, E5). The mock in `fx_splash.png` does exactly this.

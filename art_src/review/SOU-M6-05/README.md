@@ -36,7 +36,8 @@ Icons and card parts follow style sheet §11, §20.1 and §22.5. The SVG copies 
 
 - every number in `preflight.txt`, and that every file parses in ThorVG. That covers the group `opacity`, the `mask` cut-outs, the gradient on the `ribbon_s` stroke and the objectBoundingBox radial gradient of `pearl_pair`;
 - the look at target size:
-  - whether the thin sparkles and ribbons (about 3 px strokes at a clownfish merge) read on the light top water;
+  - whether the thin sparkles (about 3 px strokes at a clownfish merge) read on the light top water;
+  - whether the round-2 ribbons (stroke 12, about 4.7 px at a clownfish merge) read past the first frame on the blue and deep pools. At stroke 8 they did not (`director` review, 2026-12-09);
   - whether Pearl Shimmer's pale tints show against the top water at all;
 - whether Sparkle Burst reads apart from the bloom golden pop (it needs the engine with a bloom; M6-08 / M6-12);
 - the icons at 48 px and on the real Skins screen (M6-10);

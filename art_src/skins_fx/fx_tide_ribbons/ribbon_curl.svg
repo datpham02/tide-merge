@@ -1,19 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Tide Merge M6 merge effect Tide Ribbons (fx_tide_ribbons, earned), texture 2 of 2 (SOU-205, M6-05,
      m6-design 4.5, 13.1 item 4). 64 x 64, transparent, white and greys only (tinted by modulate).
-       ribbon  a curl that winds inward: M 14 42 C 14 22, 40 12, 49 26 C 56 38, 42 50, 33 42 C 27 36, 32 28, 39 31.
-               White stroke 8, round caps and joins
-       back    the middle cubic, (49, 26) to (33, 42), drawn again in #CFCFCF with butt caps: the ribbon shows its
-               back side on the outer turn
-       gap     the inner end (39, 31) is about 13 from the outer turn, which leaves about 5 clear between the stroke
-               edges, so the curl stays open at 32 px
+       ribbon  a curl that winds inward, clockwise, round O = (30, 32). Round 2 (director review): stroke 8 -> 12 and
+               the inner turn re-opened.
+                 outer turn  M 15.83 20.11 A 18.5 18.5 0 1 1 30 50.5: from the upper left (140 deg), over the top,
+                             down the right and round to the bottom; radius 18.5, 230 deg
+                 inner turn  A 8.5 8.5 0 0 1 30 33.5: a half turn of radius 8.5 that goes left and comes back up,
+                             ending just below O and heading right
+               White stroke 12, round caps and joins (4.7 px at a clownfish merge)
+       back    the outer turn's lower right quarter, (48.5, 32) to (30, 50.5), drawn again in #CFCFCF with butt caps:
+               the ribbon shows its back side on the outer turn
+       gaps    every clear gap between stroke edges is at least 5, so the curl stays open at 32 px:
+                 inner turn's two arms, 17 apart on the centre line: clear hole 5
+                 inner end (30, 33.5) to the outer turn: at least 18.5 - 1.5 = 17 on the centre line: clear 5
+                 start (15.83, 20.11) to the inner turn: 26.1 to its centre (30, 42), minus 8.5 = 17.6: clear 5.6
        opacity one group opacity 0.88 (E2 cap 0.9; 0.88 = 8-bit 224 = 0.878)
-     Painted about x 10..56, y 13..49. It is a curl, never a straight streak (the Current). It is a thin line, never
-     the Wave power-up's water mass (a filled curl with foam).
+     Painted about x 10..55, y 7..57 (margin at least 7). It is a curl, never a straight streak (the Current). It is
+     a line with an open centre, never the Wave power-up's water mass (a filled curl with foam), and it is not a
+     closed ring (the Classic bubble): the outer turn stops at 230 deg and the end turns inward.
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <g opacity="0.88" fill="none" stroke-width="8">
-    <path d="M 14 42 C 14 22 40 12 49 26 C 56 38 42 50 33 42 C 27 36 32 28 39 31" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 49 26 C 56 38 42 50 33 42" stroke="#CFCFCF" stroke-linecap="butt"/>
+  <g opacity="0.88" fill="none" stroke-width="12">
+    <path d="M 15.83 20.11 A 18.5 18.5 0 1 1 30 50.5 A 8.5 8.5 0 0 1 30 33.5" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 48.5 32 A 18.5 18.5 0 0 1 30 50.5" stroke="#CFCFCF" stroke-linecap="butt"/>
   </g>
 </svg>
