@@ -256,6 +256,13 @@ func test_the_button_ring_fills_in_twenty_steps_and_glows_gold_when_full() -> bo
 	return true
 
 
+func test_the_button_glyph_is_icon_b_the_shell_basket() -> bool:
+	assert_eq(PowerUpButton.ICON_PATH, "res://assets/icons/powerup_button/powerup_button_b_shell.svg", "icon B")
+	assert_eq(PowerUpButton.ICON.resource_path, PowerUpButton.ICON_PATH, "the button loads icon B")
+	assert_true(PowerUpButton.ICON.get_width() >= UiTokens.SLOT_ICON, "imported at least 104 px wide, sharp at 132")
+	return true
+
+
 func test_the_ring_follows_the_real_wave_meter() -> bool:
 	var meter: WaveMeter = WaveMeter.shared()
 	meter.reset()
