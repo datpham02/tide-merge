@@ -2,6 +2,8 @@
 
 Status: draft for `director` review, then Board approval. Task SOU-173 (2026-12-07). Follows the Board decision of 2026-12-07 ("finish the game first, then test": these three features are built before the phone test) and `docs/vision.md`. Owner: `game-designer`.
 
+**Amendment 2026-12-09 (Task SOU-195, Board decision "ranking first").** The game gets its own **in-game ranking screen**: section **5.8** (with 5.7, the list of what it changes), the acceptance criteria M4-AC-61 to M4-AC-78 (section 12), the rows M4-R1 to M4-R5 (section 14) and the decisions D21 to D24 (section 15). **D14 is amended**: the cup button now opens our screen, and the sign-in starts from a button on that screen. Until the Board approves the amendment, the text of 5.2 to 5.4 and AC-47 to AC-53 below stays as it was approved, with a marker where 5.8 replaces it. Real-money purchases (a Shop) are **not** part of this round (Board 2026-12-09).
+
 **What this file is.** The one design reference for the three M4 features: **My Aquarium** (cosmetic decor bought with coins), **rewarded ads with Revive** (and the other rewarded placements) and the **Google Play Games leaderboard**. The programmer, UI, art and audio Tasks are written from it (section 14). The numbers are starting values and are expected to change after the phone test, like the M1 to M3 numbers. This Task is design only: no code, no art, no data change.
 
 **What it overrides.** No earlier file is edited by this Task. Where this file differs from them, **this file wins** for the items below, and the earlier files are brought in line by a wording-only Task (section 14, M4-03):
@@ -32,7 +34,7 @@ Status: draft for `director` review, then Board approval. Task SOU-173 (2026-12-
 
 In: My Aquarium (2), its menu entry (3), its screen (4), its save (8), rewarded ads (6), the Play Games leaderboard (5), save data (8), tunables (9), log (10), acceptance criteria (12), art and audio lists (13), task split (14), Board decisions and outside steps (15).
 
-Not in: real-money purchases, interstitial or banner ads, a free (no-ad) daily gift, Skip tokens, double coins, a cheat check for leaderboard scores, a friends list, in-game ranking screens of our own (the system leaderboard window is used), cloud save, achievements, seasonal decor sets (the catalogue is data, so a later set is a data and art Task), and the daily challenge (M3-17, built in parallel; it shares only the `[daily]` save section, which M4 does not touch).
+Not in: real-money purchases, interstitial or banner ads, a free (no-ad) daily gift, Skip tokens, double coins, a cheat check for leaderboard scores, a friends list or friends-only ranking, chat, profiles or avatars on the ranking screen (5.8.9), a Shop with real-money purchases (Board 2026-12-09: not now), cloud save, achievements, seasonal decor sets (the catalogue is data, so a later set is a data and art Task), and the daily challenge (M3-17, built in parallel; it shares only the `[daily]` save section, which M4 does not touch).
 
 ---
 
@@ -223,7 +225,7 @@ A level's score, the daily challenge and the Aquarium are never ranked. Nothing 
 
 ### 5.2 When a score is submitted
 
-A submission only happens when the player has opted in (5.3) and the value is **higher than the last value that was accepted** (`[leaderboard] submitted_best`, `submitted_stars`) and at least `lb_min_submit_score` = 1.
+A submission only happens when the player has opted in (5.3) and the value is **higher than the last value that was accepted** (`[leaderboard] submitted_best`, `submitted_stars`) and at least `lb_min_submit_score` = 1. **[Amended 2026-12-09, 5.8.4 and D22: for the Best score board, with `lb_submit_every_game` = 1, every final endless score of at least 1 is submitted, not only a record, so that the This week and Today windows have data. The "higher than the last accepted" test then applies to the Total stars board, to the retry after a failure and to the sign-in submission.]**
 
 | Board | Submitted at | Not at |
 | --- | --- | --- |
@@ -238,8 +240,8 @@ A submission only happens when the player has opted in (5.3) and the value is **
 
 ### 5.3 Sign-in: optional, never blocking, and only on a tap
 
-- **The game never asks the player to sign in.** There is no sign-in prompt at launch, at game over, in a level or in Settings. The only way into sign-in is **the player's tap on the leaderboard button** (5.4).
-- **Lazy start (recommended, decision D14).** The Play Games plugin is not initialised (and so cannot sign in on its own or show the platform's sign-in banner) until `[leaderboard] opted_in` is true. The first tap on the leaderboard button initialises it and starts the sign-in; on success `opted_in` = true is saved, the two submissions "at sign-in" of 5.2 are made, and the system leaderboard window opens. From then on the plugin starts at launch (silently) and scores are submitted as 5.2 says.
+- **The game never asks the player to sign in.** There is no sign-in prompt at launch, at game over, in a level or in Settings. The only way into sign-in is **the player's tap on the leaderboard button** (5.4). **[Amended 2026-12-09, D14: the only way into sign-in is the player's tap on the Sign in button of the Ranking screen (5.8.8), which the player reaches by tapping the leaderboard button. Opening the screen starts nothing.]**
+- **Lazy start (recommended, decision D14, amended).** The Play Games plugin is not initialised (and so cannot sign in on its own or show the platform's sign-in banner) until `[leaderboard] opted_in` is true. The first tap on the leaderboard button initialises it and starts the sign-in; on success `opted_in` = true is saved, the two submissions "at sign-in" of 5.2 are made, and the system leaderboard window opens. From then on the plugin starts at launch (silently) and scores are submitted as 5.2 says. **[Amended: "the first tap on the leaderboard button" reads "the first tap on the Sign in button of the Ranking screen", and "the system leaderboard window opens" reads "the Ranking screen loads its list". The rest is unchanged.]**
 - **Declined or failed** sign-in: `opted_in` stays false, nothing is saved, the message toast "Not signed in" shows (4.4), and no nag follows: the button stays as it was and the player may tap again at any time.
 - **The switch.** Settings has a **Leaderboard** switch (default on). Off: no plugin start, no submissions, the leaderboard button hidden. `opted_in` is not cleared (turning it on again signs in without a prompt if the device is still signed in).
 - **Why lazy and not "sign in at launch".** Play Games v2 tries a silent sign-in when its client starts and the platform may show a small "playing as ..." banner. That is a popup the player did not ask for (pillar 4, "nothing pops up by itself"). Lazy start costs nothing: the local best is the truth, and the first sign-in submits it. **Task M4-C3 must report, in its hand-off, whether the plugin signs in or shows anything before the first tap when it is not initialised, and whether it does when initialised;** if the plugin cannot be kept silent before the first tap, decision D14 goes back to the Board with that fact (the alternative is "accept the platform banner").
@@ -248,15 +250,16 @@ A submission only happens when the player has opted in (5.3) and the value is **
 ### 5.4 What the player sees
 
 - **The leaderboard button** on the main menu: a round **136 px** button with a cup icon, **to the right of the best score**, vertically centred on it, at the content margin (x 884 to 1020 at 1080 wide). The best score stays centred under the logo and the widest full number (9 digits, `UiFormat.score`) must not meet the button: `ui-designer` checks it (AC-48). It is shown only when `LeaderboardService.is_available()` is true (5.6): a release Android build with the Play Games plugin, or a **debug** build with the stub. It is hidden in every other build (a desktop release build has `LeaderboardServiceNone`) and when the switch is off. It enters with the best score (one element), so the entry step count and the locks do not change.
-- **Tap, signed in:** the **system leaderboard window** of Google Play Games opens (it lists both boards). Our game draws no ranking screen, so no art and no layout for one. The window is the platform's: its Back returns to the menu.
-- **Tap, not signed in (or never opted in):** the sign-in of 5.3. On success the system window opens.
-- **Tap, offline:** the message toast "No connection" and nothing else. (Sign-in and the window need the network.)
-- **Signed out, declined or offline players see nothing else**: no badge on the button, no number, no banner, no error in Game Over, no change of any screen. The game is complete without it.
+- **[Amended 2026-12-09, 5.8: the three taps below are replaced by one. A tap on the leaderboard button opens the game's own Ranking screen (5.8), in every state: signed in, signed out, offline. The system window is no longer opened by the button. What the screen does in each state is in 5.8.6; the sign-in is 5.8.8.]**
+- **Tap, signed in:** the **system leaderboard window** of Google Play Games opens (it lists both boards). Our game draws no ranking screen, so no art and no layout for one. The window is the platform's: its Back returns to the menu. *(Replaced by 5.8.)*
+- **Tap, not signed in (or never opted in):** the sign-in of 5.3. On success the system window opens. *(Replaced by 5.8.8.)*
+- **Tap, offline:** the message toast "No connection" and nothing else. (Sign-in and the window need the network.) *(Replaced by 5.8.6.)*
+- **Signed out, declined or offline players see nothing else**: no badge on the button, no number, no banner, no error in Game Over, no change of any screen. The game is complete without it. *(Kept: the Ranking screen is reached only by the player's tap on the button.)*
 - The menu **Levels** button keeps showing "★ n / 90" as in M3 7.1; nothing about rank.
 
 ### 5.5 Message strings
 
-"Not signed in" (sign-in declined or failed), "No connection" (offline), "Tank is full" (4.4). English only, at most 24 characters, no other text for these cases.
+"Not signed in" (sign-in declined or failed), "No connection" (offline), "Tank is full" (4.4). English only, at most 24 characters, no other text for these cases. The Ranking screen's own texts are in 5.8.11.
 
 ### 5.6 The leaderboard service interface
 
@@ -279,8 +282,195 @@ func show_leaderboards() -> void       # opens the system window
   - **`LeaderboardServicePlayGames`**: release Android builds with the plugin (added by M4-C3 after Board approval).
   - **`LeaderboardServiceNone`**: every other build, that is, **any non-debug build without the plugin** (a desktop release build, an Android release build whose plugin is missing). `is_available()` is always false, every other call does nothing, no signal is ever emitted.
   A release build never contains or uses the stub's "signed in" fake (the same rule as AC-26 for ads).
+- **[Amended 2026-12-09, 5.8.7]** The interface gains one call, `load_scores(board, window, max_rows)`, and one signal, `scores_loaded`, that return the top rows and the player's own rank. `show_leaderboards()` stays in the interface but **no screen calls it any more**.
 - The board ids and the app id are in `data/play_games_config.json` (public identifiers, not secrets; values come from the Board's Play Console step P5, section 15).
 - A listener (`scripts/common/leaderboard_sync.gd`) subscribes to `GameEvents` (best score saved, level won) so **no change to `game.gd` is needed**.
+
+### 5.7 What the 2026-12-09 amendment changes in 5.1 to 5.6
+
+| Where | Was (approved 2026-12-07) | Now (this amendment, D21 to D24) |
+| --- | --- | --- |
+| 5.4 tap, signed in | The Play Games system window opens | The game's **Ranking screen** opens (5.8) |
+| 5.4 tap, not signed in | The sign-in starts at once | The Ranking screen opens in its signed-out state; the sign-in starts from its **Sign in** button (5.8.8) |
+| 5.4 tap, offline | The toast "No connection" | The Ranking screen opens and says so itself (5.8.6); the tap shows no toast |
+| 5.3 lazy start (D14) | The first tap on the cup starts the plugin | The first tap on **Sign in** starts it; opening the screen starts nothing |
+| 5.2 Best score board | Only a score above the last accepted one is sent | Every final endless score of at least 1 is sent (D22), so the weekly and daily windows have data |
+| 5.6 interface | Submit, sign-in, open the window | Adds `load_scores` and `scores_loaded` (5.8.7); no screen calls `show_leaderboards()` |
+| 1 "Not in" | In-game ranking screens | Removed from "Not in" |
+
+**Kept as approved:** the two boards (5.1), the submission moments and the 5 s cooldown (5.2), `opted_in`, the Settings switch, `is_available()` and the hidden button, "Not signed in" and "No connection" (5.5), the three implementations and the factory (5.6), no cheat check (D18), no friends list, no chat. The leaderboard remains the only network use of the game besides the ads.
+
+### 5.8 In-game ranking screen (Board 2026-12-09)
+
+#### 5.8.1 Goal, and the pillar check
+
+The player taps the cup and sees **where they stand**: the best players of the game, and their own place, for the Best score and Total stars boards, for all time, this week and today. The data is Google Play Games Services leaderboards (5.1); the game has no server and stores no ranking. The screen is built and tested first with the leaderboard stub (5.6), and shows real data when the adapter (M4-C3) lands, with no change of the screen.
+
+Pillars (unchanged): **1 one thumb, readable**: two rows of big tabs and Back at the thumb, one swipe for the list, one number per row. **4 respect the session**: the screen opens only by the player's tap, never shows itself, shows no badge or rank on the menu, asks nobody to sign in, and a player who never opens it loses nothing. Pillars 2 and 3 are not touched: the screen is not in a game.
+
+#### 5.8.2 Where it is, and how it opens
+
+```
+Main menu --cup button (5.4)--> Ranking --Back--> Main menu
+```
+
+- It opens over the menu, like the aquarium (3.1): no game, no clock, no log line, no save. It is **not** reachable from Pause, Game Over, the level screens, the aquarium or the shop (a ranking is looked at on purpose, not as a step of a run).
+- The cup button is drawn exactly as 5.4 says (`LeaderboardService.is_available()` and the Settings switch). So in a release build without Play Games (`LeaderboardServiceNone`) and with the switch off there is no button and **no way into the screen**: nothing is shown that cannot work.
+- The menu's input lock (M1 section 10) applies to the cup as to the other buttons. The screen opens on **Best score** and **All time** every time (the choice is not saved).
+
+#### 5.8.3 Layout, top to bottom
+
+All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designer`**, who fixes exact sizes within them. The screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640 with the safe-area insets. **On a taller screen the extra height goes to the list**; everything from the own row down stays anchored to the bottom, as 4.1 does for the aquarium.
+
+1. **Header** (y 0 to 150, below the top inset): the title "Ranking" (`FONT_TITLE`, the title banner or the `SectionHeader`). In a **debug** build a small gold chip "Test data" sits at its right, so fake rows are never mistaken for real ones.
+2. **Caption line** (y 150 to 210, `FONT_CAPTION`): left, what the board is ("Best endless score" or "Stars from all levels"); right, "Not up to date" only when an old list is shown (5.8.7). Read-only.
+3. **List panel** (x 64 to 1016, y 220 to about 1224, a cream `ModalPanel`-style plate with the navy border): the rows, or the message of a state. It is the one thing that scrolls.
+4. **Own row slot** (952 × 136, y about 1248 to 1384): the player's own row, pinned and never scrolled away. In an error or offline state the slot holds **Try again** (secondary button) instead.
+5. **Window chips** (952 wide, y about 1408 to 1544): three chips **All time | This week | Today**, each 304 × 136 with 20 px gaps. Shown only on the Best score tab (5.8.4).
+6. **Board tabs** (952 wide, y about 1568 to 1704): two tabs **Best score | Total stars**, each 468 × 136 with a 16 px gap. The selected tab, and the selected chip, is a filled gold plate; the other is a glass button (the Levels screen tabs of M5 6.3).
+7. **Back** (secondary, 952 × 136, y about 1728 to 1864, 56 px above the bottom edge, as the bottom bar of 4.1).
+
+Stack spacing is 24 px. Chips, tabs and Back are in the lower 30% of the screen (y 1344 and below at 1920). **Total stars tab:** the chip row is not drawn and the list panel and the own row slot move down by 160 px; the tabs and Back do not move. **Signed-out state:** chips, tabs and the own row slot are not drawn and a **Sign in** primary button (184 px tall, 952 wide) sits directly above Back; the panel fills the space above it. Every control is at least 136 px tall and 48 dp. Nothing outside the list needs a swipe, a long press or two fingers.
+
+#### 5.8.4 Boards and windows
+
+- **Two tabs:** **Best score** (the endless best, 5.1) and **Total stars** (the climb's number, 5.1).
+- **Three windows** on the Best score tab: **All time**, **This week**, **Today** (decision D22; with `rank_windows_enabled` = 0 the chip row is never drawn and only All time exists). The Play Games leaderboards have these three spans built in; no extra leaderboard is created in the Play Console. Where the week and the day start is the platform's rule; the screen does not state a reset time.
+- **Total stars is All time only.** A weekly "total stars" would rank only the players who earned a star this week, by their total, which is not what a player expects from "This week". A "stars earned this week" board needs a different number to submit and is **not** designed.
+- **The submission rule that makes the windows work (D22).** Play Games ranks a window by the scores submitted inside it. The approved rule of 5.2 sends only a score above the player's best, so a player who plays every day but does not beat their record would never appear on This week or Today. With `lb_submit_every_game` = 1 the Best score board gets **every final endless score of at least `lb_min_submit_score`** at the moments 5.2 already lists (Game Over, leaving the end screen, an abandoned game, the background). The all-time board keeps the player's best by itself, so a lower score cannot lower it. Everything else in 5.2 is unchanged (opt-in, revive rule, cooldown, "Reset best score never lowers the board", debug never submits, a failed send is not queued: the daily and weekly entry of a failed send is lost, the all-time best is still retried because the local best is above `submitted_best`). With `lb_submit_every_game` = 0 the old rule applies and the Today and This week chips should be switched off (`rank_windows_enabled` = 0).
+
+#### 5.8.5 The rows and the player's own row
+
+- **Rows.** The top **`rank_top_rows` = 20** of the public (all players) collection, in rank order, 120 px tall each. Columns: **rank** (170 px, right aligned, `UiFormat.score`, so "1 234"), **name** (the rest of the width, one line, ends with an ellipsis if too long), **value** (260 px, right aligned; the score as `UiFormat.score`, stars as the number and the small star icon). Even rows are tinted with `CREAM_SHADE` so a row reads across the width. Rank 1 to 3 show a **medal disc** (gold, silver, bronze) in the rank column with the number on it (the number is always there, so the medal is not the only cue). A value that does not fit its column shrinks its font down to `FONT_CAPTION` (the rule of the menu's best badge, AC-48); it is never clipped. A rank above 999 999 reads "1M+".
+- **A row is not a button.** A tap on a row does nothing: no profile, no player menu, no friend request, no share.
+- **The own row** (the slot of 5.8.3, 952 × 136, a gold-outlined `GOLD_LIGHT` plate): rank (same format), the word **"You"** where a name would be, the player's value. It is shown for every state that has data, scrolled or not. When the player is inside the 20 rows, that row in the list gets the same gold outline too (the pinned row still shows). The player's name is not shown anywhere (they know it; one less piece of personal data on screen).
+- **The player has no score there** (never played the endless mode, no stars, nothing submitted today): rank "–", value "–", the word "You". Nothing else, no hint text in the row.
+- **Names.** Only the Play Games **display name** the service returns for a row. A missing or empty name is shown as **"Player"**. No avatar is downloaded or drawn (5.8.9).
+
+#### 5.8.6 States
+
+Every state has a defined picture. The list panel shows the state; the tabs, chips and Back stay where they are unless the table says so. Texts are in 5.8.11.
+
+| State | When | List panel | Own row slot | Controls |
+| --- | --- | --- | --- | --- |
+| **Loading** | A request is on its way and there is no usable cached list | 8 skeleton rows (grey bars in the row layout); a soft pulse (Reduce Motion: still). No spinner, no text | Skeleton of the own row | Tabs, chips, Back work; a change of tab or chip starts a new request and the old answer is dropped |
+| **List** | The service answered with rows | The rows (5.8.5), fade in 0.15 s | The own row | Swipe the list; tabs, chips, Back |
+| **Empty** | The service answered, no rows (nobody scored in this window) | A creature picture (an existing one, no new art), "No scores yet", "Be the first!" | The own row ("–") | Tabs, chips, Back |
+| **Signed out** | The service is not signed in: the player never opted in, or declined, or the device account is signed out | A creature picture, "Sign in with Google Play Games to see the ranking.", and the caption "Signing in is optional." Nothing is loaded and nothing is started | Not drawn | **Sign in** (primary, above Back), Back. Tabs and chips are not drawn |
+| **Offline** | The device has no connection (`has_connection()` false) or the service answered `offline`, and no cached list exists | A creature picture, "No connection" | **Try again** | Try again, tabs, chips, Back |
+| **Error** | The service answered `error`, or no answer within `rank_load_timeout_s` = 8, and no cached list exists | A creature picture, "Can't load the ranking" | **Try again** | Try again, tabs, chips, Back |
+| **Not up to date** | A request failed or timed out but an older list of the same board and window exists in the cache | The old list, as shown before, with "Not up to date" in the caption line | The old own row | As List, and a tap on the same tab or chip tries again |
+
+Rules:
+- **Order of the checks on open:** the switch off or the service not available: the screen cannot be opened (5.8.2). Opted in and the silent sign-in of the start has not answered yet: **Loading** until it answers (no answer within `rank_load_timeout_s`: Signed out), so a player is never told they are signed out in the first seconds after launch. Not signed in: **Signed out**. Signed in but `has_connection()` false: **Offline**, with no request sent. Otherwise **Loading**, then List, Empty, Error or Offline by the answer.
+- **Signed out and offline together** show **Signed out**; the tap on Sign in then says "No connection" (5.8.8).
+- **Try again** repeats the request of the current board and window. It is dimmed for the 8 s of its own request, so a stray tap cannot start two.
+- **No state shows a message that blames the player,** no error code, no "retry in n seconds", no popup, no sound.
+
+#### 5.8.7 Data: what is loaded and when
+
+**What one request returns.** For one board and one window: the **top rows** (`rank_top_rows` = 20, public collection, rank order) and **the player's own entry** (their rank and value in that window, or none). Play Games Services offers both (top scores of a leaderboard and a time span, and the signed-in player's own score and rank for it); the "scores around the player" call exists too but is **not used** (an "around me" view is an open question, section 16). One page of 20 is below the plugin's per-page limit, so one request, no paging, no "load more".
+
+**The interface** (an extension of 5.6, `LeaderboardService`):
+
+```
+const WINDOW_ALL: String = "all"; WINDOW_WEEK: String = "week"; WINDOW_DAY: String = "day"
+const STATUS_OK, STATUS_OFFLINE, STATUS_SIGNED_OUT, STATUS_ERROR: String
+signal scores_loaded(request_id: int, board: String, window: String, result: Dictionary)
+func load_scores(board: String, window: String, max_rows: int) -> int   # returns a request id (1 or more)
+# result = {
+#   "status": STATUS_*,
+#   "rows":   [ {"rank": int, "name": String, "value": int, "is_player": bool}, ... ],   # at most max_rows, in rank order
+#   "player": {} (no entry)  or  {"rank": int, "value": int}
+# }
+```
+
+- The answer always comes **one frame or more later** through `scores_loaded` (deferred, like the platform's callbacks); `load_scores` never answers in the same call. `LeaderboardServiceNone` does nothing and never emits (the screen cannot be opened with it). A player who has no entry in the window is `player = {}`, which is **not** an error.
+- A **`RankingModel`** (a plain script in `scripts/common`, no scene) owns the state machine of 5.8.6, the cache, the request ids and the timeout. The screen only draws the model's state and forwards taps. This keeps the whole screen logic testable with the stub, without a scene.
+- **Request ids.** Only the answer to the **latest** request of the screen counts. An older answer (the player changed the tab meanwhile) is **not drawn** but is still stored in the cache.
+- **When a request is made.** (1) The screen opens and the player is signed in and online: Best score, All time. (2) A tab or a chip is selected and the cache has no usable entry for it. (3) The **Try again** button, or a tap on the selected tab or chip while Not up to date. (4) The sign-in of 5.8.8 succeeds. **Never** on a timer, never while the screen is closed, never during a game, never twice for the same selection while one is pending. There is no pull to refresh and no refresh button.
+- **The cache.** In memory only, one entry per (board, window): the result and the time it was loaded. An entry younger than **`rank_cache_s` = 120 s** is shown at once and **no request is made**. An older entry is not shown as fresh: the screen shows Loading and requests again; if that request fails the old entry is shown as **Not up to date** (5.8.6). The cache is **cleared** for a board when a submission to it is accepted (so the player sees their new score on the next open), for all boards when the sign-in succeeds, and when the Settings switch is turned off. It is **never saved**: the save file does not change (section 8).
+- **Timeout.** No answer within `rank_load_timeout_s` = 8 s counts as `STATUS_ERROR`. A late answer is dropped.
+
+**What the stub returns (the testing source, debug builds only).** It answers one frame after the call, from fixed fake data, so a test or a tester always sees the same list. The numbers are a **test specification**: `gameplay-programmer` may change them as long as the properties in the second column hold.
+
+| Item | Rule | What it lets a tester check |
+| --- | --- | --- |
+| Rows | 20 rows, names "Tester 01" to "Tester 20"; the row of rank 7 has an **empty name**, the row of rank 9 a **40-character name** | The "Player" fallback and the ellipsis |
+| Best score, All time | rank 1 = **999 999 999**, then 60 000 minus 2 900 per rank (rank 2 = 60 000, rank 20 = 4 900) | The widest value fits its column; the order |
+| Best score, This week and Today | The All time values times 0.5 and times 0.2, rounded to tens; so the lists differ | Switching a chip changes the list |
+| Total stars, All time | 90 minus 1 per rank (rank 1 = 90, rank 20 = 71) | The stars format |
+| The player | Their value is what the stub last **accepted** for the board (a game played in the same session counts; with nothing accepted the player has **no entry**). Value at or above the 20th row: they are inserted at their rank and the last row drops out, `is_player` true. Below it: the own entry only, with a rank of 21 + (the 20th row's value minus the value) / 10 for a score, or 21 + that difference for stars, at most 480 | The own row inside the list, outside it, and "–" |
+| Modes | The four of 5.6 (Signed in, Signed out, Offline, Error) and **two new**: **Empty** (status ok, no rows, no player) and **Slow** (the normal answer after 3 s, so Loading can be looked at) | Every state of 5.8.6 |
+| Test hooks | The stub records every `load_scores` call (board, window) in `loads` | Cache and request-count tests |
+
+The stub's "Test leaderboard" panel (SOU-181) is **retired** when the screen merges (task M4-R5): the screen replaces it as the way to see the values.
+
+**What happens in a release build without Play Games.** The service is `LeaderboardServiceNone` and `is_available()` is false: the cup button is not drawn, so the screen cannot be opened, there is no ranking request and no stub data. If the adapter exists but the device has no (or an outdated) Google Play services, the adapter reports `is_available()` false too (M4-C3, AC-77), so the cup is hidden rather than a screen that cannot work. If the plugin fails **after** the screen was opened, the player sees the Error state and Try again: never a dead end, never a crash, never an empty frame.
+
+#### 5.8.8 Sign-in on the screen
+
+- **Only the Sign in button starts a sign-in.** The button exists only in the Signed-out state. It is a primary button, so it is easy to see and easy to leave alone: Back is directly below it and the game needs nothing from it.
+- **What the tap does.** Offline (`has_connection()` false): the toast "No connection", nothing starts. Otherwise the button is dimmed and reads "Signing in…" while the service starts (if it was not started) and asks the platform to sign in; the platform may show its own sign-in sheet, which the player asked for.
+- **Success:** `opted_in` = true is saved (one save), the two "at sign-in" submissions of 5.2 are sent at once, the cache is cleared, and the screen goes to **Loading** and then to List for Best score, All time. **The system window is not opened.**
+- **Failure or decline:** the toast "Not signed in" (4.4 toast, same place and motion), `opted_in` stays false, nothing is saved, the button is enabled again, the screen stays on Signed out. No nag follows.
+- **Back during a pending sign-in** leaves the screen at once. If the sign-in later succeeds, the opt-in is saved and the submissions are sent as above and **nothing opens or shows**; if it fails, nothing shows.
+- **Opted in but not signed in** (the device account was signed out): the screen is Signed out too and the same button asks again. **Signed in by the silent start at launch:** the screen goes straight to Loading.
+- **The Settings switch** and "no sign-out call" are as in 5.3. The switch off hides the cup, so the screen cannot be opened.
+
+#### 5.8.9 Privacy and safety
+
+- **What is shown about other players:** the **Play Games display name** the service returns, the rank and the value. Nothing else. **No avatar or picture is requested** (no image download), no profile, no player id, no country, no level, no "last played".
+- **What our game adds:** nothing. It sends no name, never reads or stores a name: **names are not saved to any file, not logged and not kept after the screen closes** (the cache holds them in memory only, and is dropped with the process).
+- **No chat, no messages, no friend request, no invite, no share, no report button, no link to a profile or a web page** (the platform has its own tools for those; the game does not duplicate them). The collection is **public (all players)** only; the friends-only (social) list is not used.
+- **Optional, and only on a tap:** the screen is reached only by the player's tap, the sign-in is a button on it, and a signed-out player sees no names at all (the Signed-out state loads nothing).
+- **The 13+ audience (D13).** The game declares 13 and older. Other players' display names are text written by strangers; Play Games moderates names itself, and our screen adds no text input and no free text of its own. **The designer has not verified** whether Google Play's user-generated-content policy asks for more when an app shows other players' Play Games names (for example a way to report a name). The Board checks this before the release (step P11, decision D23). **If D13 is not approved** (children under 13 in the audience, 6.9) the Families policy applies and this screen, with the whole leaderboard, is **not designed for that release**: it would be hidden until re-checked.
+- **The privacy policy** (6.11) gets one more sentence (the 6.11 bullet): the game shows the display names and scores of other Play Games players, loaded from Google when the player opens the ranking.
+- **Cheating** is as D18: a forged score on a rooted phone can be on the list; the Play Console can remove an entry.
+
+#### 5.8.10 Look and feel
+
+- **Style.** The game's own: the cream panel with the navy border (`CREAM`, `NAVY`, `BORDER`, `RADIUS_L`), the soft shadow, Fredoka type with the tokens `FONT_TITLE`, `FONT_BODY` (names, ranks, values, button labels) and `FONT_CAPTION` (caption line, a shrunk value). Gold (`GOLD`, `GOLD_LIGHT`) marks the player and the selected tab or chip. **No colour, size or font is written into the screen** except through `UiTokens` (the rule of the tokens file; AC-73). Reuse `SecondaryButton`, `PrimaryButton`, `ModalPanel`, `SegmentedControl`-style tabs, the message toast of 4.4 and `UiMotion` buttons.
+- **Medals.** Rank 1 to 3: a round disc with a thick navy outline, `GOLD`, a light grey and `WOOD_LIGHT`, the number in navy. Three small art pieces (13.1 item 12); everything else is built from the tokens.
+- **Motion.** Rows fade in over 0.15 s, the first 8 staggered by 0.03 s; the skeleton pulses softly (alpha 0.4 to 0.7 over 1.2 s). **Reduce Motion:** no stagger and a still skeleton; the fade stays (a plain fade is allowed by every Reduce Motion rule in this file).
+- **Sound and haptics.** The tabs, chips, Back, Sign in and Try again use the existing button cue (`ui_tap`) as every button. Loading and the list make no sound and no haptic. No new audio file.
+- **One thumb.** The list scrolls with one finger vertically; every other control is a tap in the lower third. Landscape does not exist (portrait only). Keyboard and gamepad: focus starts on the selected board tab; left and right move over tabs and chips; up and down scroll the list when it has focus; the focus order is Sign in or Try again (when drawn), chips, tabs, Back.
+- **The text sizes are not a promise of fit:** `ui-designer` checks a long name, a nine-digit value and a six-digit rank at the three screen sizes (AC-64).
+
+#### 5.8.11 Texts (English only)
+
+| Place | Text |
+| --- | --- |
+| Title | Ranking |
+| Board tabs | Best score, Total stars |
+| Window chips | All time, This week, Today |
+| Caption (Best score, Total stars) | Best endless score, Stars from all levels |
+| Own row name | You |
+| A row with no name | Player |
+| An entry with no score | – (a dash) in rank and value |
+| Empty | No scores yet / Be the first! |
+| Signed out | Sign in with Google Play Games to see the ranking. / Signing in is optional. |
+| Sign in button | Sign in (pending: Signing in…) |
+| Offline | No connection |
+| Error | Can't load the ranking |
+| Try again button | Try again |
+| Stale caption | Not up to date |
+| Debug chip | Test data |
+| Toasts | Not signed in, No connection (5.5) |
+| Back | Back |
+
+#### 5.8.12 Android Back and focus
+
+| Where | Back does |
+| --- | --- |
+| Ranking screen, any state | Returns to the menu (one step). A pending request or sign-in is not cancelled (an answer is cached, 5.8.7; a sign-in's result is saved, 5.8.8) but shows nothing on the menu |
+| The menu | As before |
+
+The menu regains its focus on the cup button. The screen writes no log line and no save.
+
+#### 5.8.13 Where the rest of the amendment is
+
+Acceptance criteria: **M4-AC-61 to M4-AC-78** (section 12). Tunables: the keys of section 9 (`rank_top_rows`, `rank_cache_s`, `rank_load_timeout_s`, `rank_windows_enabled`, `lb_submit_every_game`). Art and UI items: 13.1 item 12 and 13.2 items 13 and 14. Tasks: **M4-R1 to M4-R5** and the amended M4-C3, M4-Q1, M4-Q2 (section 14). Decisions: **D14 amended, D21 to D24**, and step **P11** (section 15). Open questions 9 and 10 (section 16).
 
 ---
 
@@ -426,7 +616,7 @@ The Board publishes the policy (decision P7); the designer supplies the facts, *
 
 - **The game itself:** no account, no analytics, no personal data collected by us. The save (coins, progress, aquarium, settings) is on the device only.
 - **Advertising (AdMob):** the game shows rewarded ads through Google AdMob. Google may use the advertising ID, IP address and device and app information to serve and measure ads, and personalised ads depend on the player's consent where the law requires it. A link to how to change the choice (the in-game Privacy options button, and the device's ad settings).
-- **Google Play Games (only after the player signs in):** the player's Play Games profile (player id, display name), the submitted scores and their rank are processed by Google; data is deleted from the Play Games settings; nothing is shared with others except the leaderboard entries.
+- **Google Play Games (only after the player signs in):** the player's Play Games profile (player id, display name), the submitted scores and their rank are processed by Google; data is deleted from the Play Games settings; nothing is shared with others except the leaderboard entries. **[Added 2026-12-09, 5.8.9]** The game's ranking screen shows the display names, ranks and scores of other Play Games players, loaded from Google when the signed-in player opens it; the game does not save or send those names anywhere, and shows no pictures or profiles.
 - **Children:** the audience statement chosen in D13.
 - **Contact:** an address the Board chooses. **Where:** a public page; its URL is used in the Play Console, the store listing and the Settings button "Privacy policy" (opens the system browser; hidden while `data/ad_config.json` has no URL).
 - The Play Console **Data safety** form must match (advertising ID, the data shared with Google AdMob, optional account data for Play Games); the app also declares that it **contains ads**.
@@ -523,6 +713,7 @@ submitted_stars=0     ; the last star total the service accepted
 - **Counts are clamped** on load: `own_<id>` to 0 to the item's max, `total` to 0 to `ads_per_day_max`, `chest` to 0 or 1, `submitted_*` to 0 to 2,147,483,647. A `p_n` with an unknown id, an id not owned (and not a trophy that is owned), or a bad format is **dropped silently**; positions are clamped inside the tank; more than `aquarium_max_placed` purchased items keep the first 16.
 - **Writes** (each one synchronous save as before): a purchase (coins and `own_<id>` and the placement in one write), a placement, a put away, the end of a drag, a backdrop change, the aquarium closing, a granted ad reward (the counters, and for the chest the coins in the same write), an accepted leaderboard submission, the opt-in.
 - **Reset.** "Reset best score" touches none of this. The developer "Reset progress" deletes the file and its `.bak` (everything above, including the ad counters and `opted_in`). New developer buttons (debug builds only, with the others of M2 10.3 and M3 9.3): **Own all decor**, **Grant all trophies** (sets `tiers_paid` to 63), **Ad mode** (the stub of 6.8), **Reset ad counters** (`[ads]`), **Leaderboard mode** (the stub of 5.6).
+- **The ranking screen (5.8) adds no save data.** Its cache (5.8.7) is in memory only; the selected board and window are not saved; no name is saved. Viewing the ranking never writes `progress.cfg` or `settings.cfg` (AC-76); only a successful sign-in writes `opted_in`, as before.
 - Nothing in this file is sent anywhere.
 
 ---
@@ -553,7 +744,14 @@ New keys in `data/balance.json` (groups `aquarium`, `ads`, `leaderboard`, plus o
 | `ads` | `ad_reload_backoff_s` | [15, 30, 60] | 6.8 |
 | `leaderboard` | `lb_min_submit_score` | 1 | 5.2 |
 | `leaderboard` | `lb_submit_cooldown_s` | 5 | 5.2 |
+| `leaderboard` | `lb_submit_every_game` | 1 | 5.8.4, D22: 1 = every final endless score is submitted (the windows need it); 0 = the 5.2 rule (records only) |
+| `leaderboard` | `rank_windows_enabled` | 1 | 5.8.4, D22: 1 = the This week and Today chips on the Best score tab; 0 = All time only |
+| `leaderboard` | `rank_top_rows` | 20 | 5.8.5: rows loaded and shown, one request, within the plugin's page |
+| `leaderboard` | `rank_cache_s` | 120 | 5.8.7: a list younger than this is shown with no request |
+| `leaderboard` | `rank_load_timeout_s` | 8 | 5.8.7: no answer by then is an error |
 | `haptics` | `haptic_revive_ms` | 60 | Between the powerup (30) and the whale (120) |
+
+The five `leaderboard` keys added by the 2026-12-09 amendment (`lb_submit_every_game`, `rank_windows_enabled`, `rank_top_rows`, `rank_cache_s`, `rank_load_timeout_s`) are added to `data/balance.json` by task M4-R2 (section 14), not by this Task.
 
 `data/aquarium.json` holds, for each item: `id`, `name`, `kind` (`floor`, `water`, `backdrop`), `group` (the tab), `price`, `max_owned`, `width` (percent of the tank) and `art` (a path). The 15 decor items, the 3 paid backdrops, the default backdrop and the 6 trophies (price 0, `trophy` true, `tier` 1 to 6) of 2.4 are its first content. **UI constants that are not in the data** (feel only, as M3 does): the drag lift (60 px) and scale (1.08), the slide (0.2 s), the pop (0.25 s), the put-away shrink (0.15 s), the backdrop cross-fade (0.3 s), the toast timing (4.4).
 
@@ -584,7 +782,7 @@ Append these columns **after the existing ones** (older files simply have fewer)
 | **+5 drops** | The overlay fades out (0.3 s); the drops number grows to 5 with the amber pulse; cue `ui_tap` at pitch 1.4. |
 | **Chest** | The coin count-up of M2 9.1 (`coin` steps), the chest picture bounces once. |
 | **Ad button unlocks** (after the arm delay) | The button brightens over 0.15 s. No sound. |
-| **Leaderboard** | None: the platform window is the feedback; the toasts of 4.4 are silent. |
+| **Leaderboard** | The cup opens the Ranking screen (5.8); its buttons use the existing button cue `ui_tap`; rows fade in; loading and the list are silent; the toasts of 4.4 are silent. No haptic. |
 
 Under Reduce Motion: no pop scale (a plain fade), residents still, no bobbing, the revive's float-back is a plain 0.2 s fade.
 
@@ -678,22 +876,42 @@ Numbered M4-AC-n. "Dev" means the developer section of Settings (Own all decor, 
 - AC-46. The privacy policy page exists at a public URL and states the facts of 6.11; the Play Console Data safety form and the "contains ads" declaration match it (a Board check, P7 and P8).
 
 **Leaderboard**
-- AC-47. With no sign-in the game plays fully; no screen, Game Over, level or menu shows a prompt, badge, number or error about the leaderboard; the plugin is not initialised before the first tap while `opted_in` is false (the stub records that `start()` was not called).
+- AC-47. With no sign-in the game plays fully; no screen, Game Over, level or menu shows a prompt, badge, number or error about the leaderboard; the plugin is not initialised before the first tap **on the Sign in button of the Ranking screen** while `opted_in` is false, even after the Ranking screen has been opened (the stub records that `start()` was not called). *[Amended 2026-12-09, D14.]*
 - AC-48. The leaderboard button is a 136 px round button right of the best score on the menu, shown only when `LeaderboardService.is_available()` is true (release with Play Games, or a debug build with the stub), so it is hidden in a desktop release build and when the Settings switch is off; with a 9-digit best score the number does not meet it; the menu entry steps and locks are unchanged.
-- AC-49. Tap, not signed in: the sign-in is started; on success `opted_in` is saved, the best score (if above 0) and the star total (if above 0) are submitted and the system window opens; on a decline or failure the toast "Not signed in" shows and nothing is saved.
-- AC-50. Tap, signed in: the system window opens. Tap, offline: the toast "No connection".
-- AC-51. Submissions (opted in only): the best score at Game Over (at once when no Revive row is drawn, otherwise when the player leaves the screen; after a revive, only at the final end), an abandoned game, and the app going to the background; the star total at a level win write when it rose. Only a value above `submitted_*` and at least 1 is sent. A merge or a drop sends nothing. A level score, a daily challenge and the aquarium send nothing.
-- AC-52. "Reset best score" never lowers the board: after a reset a new best below `submitted_best` sends nothing.
-- AC-53. A failed submission, offline or signed-out state sends nothing now and shows nothing; the value is sent at the next app start, menu open or score event when the local value is above `submitted_*`; `submitted_*` is written only on a success callback. A second submission within 5 s waits.
+- AC-49. *[Replaced 2026-12-09 by AC-61 and AC-69.]* A tap on the cup opens the Ranking screen in every state and starts no sign-in; the sign-in is the button of AC-69.
+- AC-50. *[Replaced 2026-12-09 by AC-61 and AC-68.]* A tap on the cup opens the screen when signed in, signed out and offline; the cup tap itself shows no toast and does not open the system window; offline is the Offline state of 5.8.6.
+- AC-51. Submissions (opted in only): the best score at Game Over (at once when no Revive row is drawn, otherwise when the player leaves the screen; after a revive, only at the final end), an abandoned game, and the app going to the background; the star total at a level win write when it rose. Only a value of at least 1 is sent; **the star total is sent only when above `submitted_stars`, and the best score only when above `submitted_best` if `lb_submit_every_game` = 0 (with 1, every final endless score, AC-72)**. A merge or a drop sends nothing. A level score, a daily challenge and the aquarium send nothing. *[Amended 2026-12-09, D22.]*
+- AC-52. "Reset best score" never lowers the board: with `lb_submit_every_game` = 0 a new best below `submitted_best` after a reset sends nothing; with 1 it is sent, and the all-time board keeps the best ever submitted (checked on a device, AC-78). *[Amended 2026-12-09, D22.]*
+- AC-53. A failed submission, offline or signed-out state sends nothing now and shows nothing; the best (above `submitted_best`) and the star total (above `submitted_stars`) are sent at the next app start, menu open or score event; `submitted_*` is written only on a success callback. A second submission within 5 s waits. A failed per-game score that is not a new best is **not** retried (5.8.4). *[Amended 2026-12-09, D22.]*
 - AC-54. The Settings **Leaderboard** switch off: no plugin start, no submission, no button. On again: the button returns; with `opted_in` true no prompt is shown.
 - AC-55. A **debug** build never submits to the real service (the stub only), and the stub's modes (Signed in, Signed out, Offline, Error) each produce the behaviour above.
-- AC-56. The hand-off of M4-C3 states whether the plugin signs in or shows anything before the first tap, initialised or not (5.3); the Board has the answer before approving D14.
+- AC-56. The hand-off of M4-C3 states whether the plugin signs in or shows anything before the first tap (now: the first tap on the Sign in button of the Ranking screen), initialised or not (5.3); the Board has the answer before approving D14. *[Wording amended 2026-12-09.]*
 
 **Build, export and no gameplay leakage**
 - AC-57. After M4-X1: the release preset adds only the permissions and plugin entries the Board approved (INTERNET, ACCESS_NETWORK_STATE and the advertising ID permission, plus what the two plugins require); `docs/build/android.md` lists the new expected permissions and replaces the M1 "no INTERNET, no ads/gms entry" check with the new expected list; the debug APK builds and starts in portrait.
 - AC-58. The smoke check and the headless tests pass with the plugins absent (desktop): every call goes through the interfaces, and a missing plugin gives `AdServiceNone` and `LeaderboardServiceNone` (so no ad button and a hidden leaderboard button) in a non-debug build, and the debug stubs (`AdServiceDebugStub`, `LeaderboardServiceStub`) only in a debug build; a test builds the factory result for each of the three cases (release with plugin, release without, debug without) and checks `is_available()`.
 - AC-59. The endless game and the levels play exactly as in M3 when no ad is loaded and no one is signed in: the M3 acceptance checks still pass.
 - AC-60. The playtest log lines have the five new columns of section 10 after the old ones; no line is ever rewritten. Per game or attempt there is exactly one line, written by the rule of 6.4 and section 10: at the end when no Revive or +5 drops row was drawn, when the end screen is left when one was drawn and not taken, and at the final end after a revive or +5 drops (a level attempt that is revived and then fails again with a row drawn follows the same rule). A test covers the four cases (no row; row left; revive taken then final end; +5 drops taken then win) and checks the line count is 1 each time.
+
+**Ranking screen (amendment 2026-12-09, section 5.8).** "Stub" means the leaderboard stub with its modes (5.8.7). Values are read from the data files (`rank_*`, `lb_*`).
+- AC-61. **Entry.** The cup button is drawn exactly as AC-48 says. In every stub mode (Signed in, Signed out, Offline, Error, Empty, Slow) a tap opens the Ranking screen over the menu, with no game, no clock, no log line, no save write, no system window and no sign-in prompt. The screen is not reachable from Pause, Game Over, the level screens, the aquarium or the shop. Back (button or Android) returns to the menu with the focus on the cup. The menu's input lock applies to the cup.
+- AC-62. **Layout.** At 1080 × 1920, 2400 and 2640 with the safe-area insets: the title, the caption line, the list panel, the own row slot, the three chips, the two tabs and Back are all on screen with no overlap and no clipping; chips are 304 × 136, tabs 468 × 136 and Back 952 × 136 (heights at least 136 px and 48 dp); chips, tabs and Back are in the lower 30%; on the taller screens the extra height is in the list panel and nothing below it moves. On the Total stars tab the chip row is absent and the list and the own row slot sit 160 px lower. In the Signed-out state the chips, tabs and own row slot are absent and the Sign in button (184 px tall) is directly above Back.
+- AC-63. **Boards and windows.** The screen opens on Best score and All time every time. Selecting a tab or a chip changes the selection at once (the selected one is a gold plate) and the list follows (AC-67, AC-70); the choice is not saved. With `rank_windows_enabled` = 0 the chip row is never drawn. The Total stars tab has no windows.
+- AC-64. **Rows.** With the stub (Signed in) the list shows at most `rank_top_rows` rows in rank order, each with a rank, one line of name and a value; ranks 1 to 3 show a medal disc with the number; a 40-character name ends with an ellipsis; the name of rank 7 (empty) reads "Player"; the 9-digit value of rank 1 and a 6-digit rank are fully visible at the three screen sizes (the value font may shrink, it is never clipped); a rank above 999 999 reads "1M+". The list scrolls only by a one-finger vertical swipe and every row can be reached. A tap on a row does nothing.
+- AC-65. **Own row.** The own row is in its slot below the list, does not scroll away, reads "You", and shows the player's rank and value from the answer. When the player is within the rows, that list row also has the gold outline; the pinned row is still drawn. With no entry (`player` empty) it shows "–" in rank and value. The player's name is not drawn anywhere.
+- AC-66. **Names and privacy.** Only the display name of the answer is drawn for other players; no image or avatar is requested or drawn; no row, button or link opens a profile, chat, friend request, share or web page. A search of `scripts/` finds no call that saves or logs a name; `progress.cfg`, `settings.cfg` and the playtest log hold no player name after the screen has been used.
+- AC-67. **Loading.** Opening the screen and selecting an uncached tab or chip show the 8 skeleton rows (and the skeleton of the own row) within one frame, with no spinner and no text; a still skeleton under Reduce Motion. The answer replaces it. A second selection while a request is pending shows its own state and the first answer is **not** drawn (it is cached). A request with no answer after `rank_load_timeout_s` becomes the Error state, and a later answer is dropped (Slow mode with a timeout of 2 s in a test).
+- AC-68. **States.** Each stub mode gives the state of 5.8.6 with the texts of 5.8.11 and exactly the controls of its row: Signed in → List; Signed out → Signed out (message, "Signing in is optional.", Sign in, Back; no tabs, no chips, no request, `start()` not called); Offline → Offline with Try again and no request sent; Error → Error with Try again; Empty → Empty with "No scores yet" and "Be the first!" and the own row "–"; Slow → Loading for 3 s and then List. Signed out and offline together show Signed out. No state shows a code, a count-down, a popup or a sound.
+- AC-69. **Sign in.** The Sign in button is the only way into a sign-in. With `opted_in` false, opening the screen and switching nothing makes **0** calls to `start()`, `sign_in()` and `load_scores`. Tap: offline shows the toast "No connection" and starts nothing; otherwise the button is dimmed ("Signing in…"), the service starts and signs in. Success: `opted_in` is saved in one write, the best score and the star total (each if above 0) are submitted at once, the cache is cleared, the screen goes to Loading and then to the list of Best score, All time, and **the system window does not open** (`show_leaderboards()` is never called). Failure or decline: the toast "Not signed in", nothing saved, the button enabled again. Back while pending leaves the screen; a later success still saves the opt-in and submits, and opens or shows nothing.
+- AC-70. **Requests and cache.** A request is made only on: the open (signed in, online), a selection with no usable cache entry, Try again (or the selected tab or chip while Not up to date), and a successful sign-in. Opening the screen again within `rank_cache_s` for the same selection makes **0** `load_scores` calls and shows the list at once; after `rank_cache_s` it makes 1. An accepted submission to a board clears that board's cache. No request is made on a timer, with the screen closed or during a game. One request carries `rank_top_rows` rows, no paging. (The stub's `loads` list is the evidence.)
+- AC-71. **Stale list.** After a list was shown, a failed or timed-out reload of the same board and window shows the **old list** with "Not up to date" in the caption line and the old own row; with no earlier list it shows Offline or Error. Try again is dimmed while its request is pending.
+- AC-72. **Submission rule (D22).** With `lb_submit_every_game` = 1 and the player opted in, a final endless score of at least 1 is submitted at the moments of 5.2 even when it is below the best (the stub's `submissions` list shows 3 games of 500, 900 and 700 as 3 submissions, and a game of 0 as none); with 0 only a score above `submitted_best` is submitted (AC-51). The star total is submitted only when it rose. A failed submission is not queued. The revive rule, the 5 s cooldown, "Reset best score" and the debug-never-submits rule are unchanged.
+- AC-73. **Look.** No colour, size or font is a literal in the Ranking scripts or scene: a test searches them (the check of the token test) and finds only `UiTokens` and theme use; the panel is the cream panel with the navy border; the selected tab or chip is the gold plate; the own row is the gold-outlined plate. Under Reduce Motion there is no row stagger and no skeleton pulse. No new audio file; the buttons use `ui_tap`.
+- AC-74. **Stub data, debug only.** With the stub the lists are the fixed data of 5.8.7 (the same on every run), the player's row follows what the stub accepted (a game of 1,200 appears in the list or beside it with a rank, and with nothing accepted the player has no entry), and the debug chip "Test data" is drawn in a debug build. A release build never creates the stub, never draws the chip and never shows stub rows (the factory test of AC-58 covers the three cases).
+- AC-75. **Interface.** `load_scores` exists on the base class, the stub and `LeaderboardServiceNone`, answers through `scores_loaded` at least one frame later and never in the same call, and `None` never emits. No script under `scenes/` or `scripts/ui/` calls a Play Games method, and none calls `show_leaderboards()` (a search test).
+- AC-76. **No effect on play or on the save.** Opening, using and leaving the Ranking screen in any state changes no byte of `progress.cfg` and `settings.cfg` (apart from `opted_in` on a successful sign-in) and writes no log line; the screen makes no request during a game; the same seeded game gives the same result with and without a visit to the screen.
+- AC-77. **Adapter availability (M4-C3, needs device).** On a device with no Google Play services, or an outdated version, the Play Games adapter's `is_available()` is false and the cup is hidden; with the services present it is true. The hand-off says how the adapter detects it.
+- AC-78. **Real service (M4-Q2, needs device).** With the Board's test accounts and the two real leaderboards: the Ranking screen lists real rows for Best score (All time, This week, Today) and Total stars (All time); the own row's rank and value match the Play Games window; a new score submitted at Game Over shows after the next open (cache cleared); a lower score submitted after a higher one does not lower the all-time value; the display names shown are the Play Games names; a player with no entry in a window shows "–"; the hand-off states how the plugin returns the rank, the name when hidden, and where the week and day start.
 
 ---
 
@@ -716,6 +934,7 @@ Style: the existing sheet (`docs/art/style-sheet.md`): flat vector, thick navy `
 | 9 | **Revive icon, +5 drops icon, chest icon** | Revive: a bubble with an up arrow; +5 drops: the drop icon with a plus; chest: the treasure chest in small, for the Shop strip |
 | 10 | **Leaderboard icon** | A cup on a small podium, one-colour navy, 136 px round button |
 | 11 | **Trophy row picture** | Uses the trophy PNGs at small size; no extra art |
+| 12 | **Ranking medals** (amendment 2026-12-09, 5.8.10) | Three round discs, gold, silver, bronze, thick navy outline, an empty centre where the engine draws the number; about 96 px. The small star next to a Total stars value is the existing star icon (no new art). The state pictures (Empty, Signed out, Offline, Error) reuse existing creature PNGs; no new art |
 
 Do not use Google or Play Games logos or marks in the game's art; only our own cup icon (the platform's window carries its own branding).
 
@@ -735,6 +954,8 @@ Do not use Google or Play Games logos or marks in the game's art; only our own c
 | 10 | **Win overlay Trophy row** | Beside the tier row (2.5) |
 | 11 | **Settings** | Leaderboard switch, Privacy policy and Privacy options buttons (conditional), developer buttons of 8.1 (debug only) |
 | 12 | **Test ad panel** | The full-screen "Test ad" of the debug stub (3 s countdown, Close), debug builds only |
+| 13 | **Ranking screen** (`scenes/ui/ranking/`, amendment 2026-12-09, 5.8) | Header with the debug "Test data" chip, caption line, list panel, own row slot, window chips, board tabs, Back; the Sign in primary button in the Signed-out state; Try again in the slot; the toast of 4.4; the menu cup wired to open it; the test leaderboard panel (SOU-181) removed; the stub's two new modes (Empty, Slow) in the developer "Leaderboard mode" control of Settings |
+| 14 | **Ranking row, own row and skeleton components** | The row (rank or medal, name, value), the gold-outlined own row, the skeleton row; the value-shrink rule (5.8.5); built from `UiTokens` only |
 
 **Existing components to reuse:** `SecondaryButton` (row, Back, Put away, Watch), `PrimaryButton` (Done), `IconButton`, `ModalPanel`, `SectionHeader`, the coin pill, the Shop card, `CreaturePreview` (residents and book pictures), the book toast's motion, `UiMotion` and the theme tokens.
 
@@ -764,13 +985,19 @@ In order. "After" is a dependency (a Paperclip blocker relation). **Parallel** t
 | **Track C: leaderboard** | | | | |
 | M4-C1 | Art of 13.1 item 10 (the cup icon) | `game-artist` | M4-01 approved. **Parallel** (may be done with M4-B0 as one Task) | `art_src/icons/**`, `assets/ui/art/**` |
 | M4-C2 | **Leaderboard core, no SDK:** the `LeaderboardService` interface and its factory (5.6), `LeaderboardServiceStub` (debug only), `LeaderboardServiceNone` (never available), the sync listener on `GameEvents`, the submission rules of 5.2, tests (AC-47, AC-51 to AC-55, AC-58) | `gameplay-programmer` | M4-05. **Parallel** with M4-B1 and M4-A2 (no shared file) | `scripts/common/leaderboard_service.gd` (new), `scripts/common/leaderboard_service_stub.gd` (new), `scripts/common/leaderboard_service_none.gd` (new), `scripts/common/leaderboard_sync.gd` (new), `tests/test_leaderboard.gd` (new) |
-| M4-C3 | **Play Games adapter.** Names the Play Games plugin (for example `godot-sdk-integrations/godot-play-game-services`, to be confirmed for Godot 4.6.3), needs **Board approval and prerequisites P3, P4, P5 and X1**, and reports whether it signs in before the first tap (AC-56) | `gameplay-programmer` | M4-C2, M4-X1, Board approval | `scripts/common/leaderboard_service_play_games.gd` (new), `addons/<play games plugin>/**`, `data/play_games_config.json` (new) |
+| M4-C3 | **Play Games adapter.** Names the Play Games plugin (for example `godot-sdk-integrations/godot-play-game-services`, to be confirmed for Godot 4.6.3), needs **Board approval and prerequisites P3, P4, P5 and X1**, and reports whether it signs in before the first tap (AC-56). **Amendment 2026-12-09:** also implements `load_scores` (top rows and the player's own entry, for the three time spans, public collection), makes `is_available()` false without Google Play services (AC-77), and reports in its hand-off how the plugin returns the rank, a hidden name and the week and day boundaries (AC-78) | `gameplay-programmer` | M4-C2, **M4-R3**, M4-X1, Board approval | `scripts/common/leaderboard_service_play_games.gd` (new), `addons/<play games plugin>/**`, `data/play_games_config.json` (new) |
 | M4-C4 | **Leaderboard UI:** the menu button, the Settings switch, the toasts | `ui-designer` | M4-C2, M4-C1, M4-B4 (shared menu, settings, `ui.tscn`) | `scenes/ui/main_menu/*`, `scenes/ui/settings/*`, `scripts/ui/*`, `scenes/ui/ui/ui.tscn` |
+| **Track C, amendment 2026-12-09: the Ranking screen** (5.8; needs the Board's approval of D21 to D24; M4-C2 and M4-C4 are already merged, so these start from the stub) | | | | |
+| M4-R1 | This amendment (5.7, 5.8, AC-61 to AC-78, these rows, D14 amended, D21 to D24, P11) | `game-designer` | none (SOU-195) | `docs/design/m4-design.md` |
+| M4-R2 | Add the five `leaderboard` keys of section 9 to `data/balance.json` (`lb_submit_every_game`, `rank_windows_enabled`, `rank_top_rows`, `rank_cache_s`, `rank_load_timeout_s`) | `game-designer` | M4-R1 approved | `data/balance.json` |
+| M4-R3 | **Ranking core, no scene, no SDK:** `load_scores`, the window and status constants and `scores_loaded` on the interface, the stub's fixed data and its two new modes (Empty, Slow) and its `loads` record, `LeaderboardServiceNone`, the `RankingModel` (states, cache, request ids, timeout), the `LeaderboardSync` changes (the cup tap no longer signs in or opens the window; a sign-in entry for the screen's button; the every-game submission rule of D22; the cache cleared on an accepted submission), tests (AC-47, AC-51 to AC-53, AC-64 to AC-72, AC-74, AC-75) | `gameplay-programmer` | M4-R2 | `scripts/common/leaderboard_service.gd`, `scripts/common/leaderboard_service_stub.gd`, `scripts/common/leaderboard_service_none.gd`, `scripts/common/leaderboard_sync.gd`, `scripts/common/ranking_model.gd` (new), `tests/test_leaderboard.gd`, `tests/test_ranking.gd` (new) |
+| M4-R4 | Art of 13.1 item 12: the three medal discs | `game-artist` | M4-R1 approved. **Parallel** (may be done with another small art Task) | `art_src/icons/**`, `assets/ui/art/**` |
+| M4-R5 | **Ranking screen:** the screen, rows, tabs, chips, every state, the own row slot, the skeleton, the Sign in and Try again buttons, the cup wired to open it, the "Test data" chip, the two new modes in the Settings developer control, the test leaderboard panel removed, tests (AC-61 to AC-63, AC-73, AC-76) | `ui-designer` | M4-R3, M4-R4, and any Task running on the hotspots below | `scenes/ui/ranking/*` (new), `scripts/ui/ranking/*` (new), `scenes/ui/leaderboard/*` and `scripts/ui/leaderboard/*` (removed), `scripts/ui/ui/ui.gd`, `scenes/ui/ui/ui.tscn`, `scripts/ui/main_menu/*`, `scripts/ui/settings/*`, `scripts/ui/ui_tokens.gd`, `tests/test_ranking_ui.gd` (new), `tests/test_leaderboard_ui.gd` |
 | **Shared** | | | | |
 | M4-X1 | **Android release export preparation.** Names the Android Gradle custom build template, a release export preset, the permissions INTERNET, ACCESS_NETWORK_STATE and the advertising ID, and a release keystore **reference only** (the keystore stays with the Board); needs **Board approval and P6** | `gameplay-programmer` | M4-01 approved, Board approval. **Parallel** with the cores | `android/**`, `export_presets.cfg`, `docs/build/android.md` |
 | M4-S1 | Cue wiring: `decor_place`, `revive`, the mute during an ad, the fallbacks, and the files when they exist | `gameplay-programmer` | M4-A3, M4-B4, the Board's files (or the fallback) | `scripts/game/sound_stub.gd`, `scripts/common/audio_director.gd`, `assets/audio/**` |
-| M4-Q1 | QA pass on section 12 (stub builds; real-SDK checks marked **needs device**), with `docs/qa/m4-acceptance.md` | `qa` | M4-A3, M4-B4, M4-C4, M4-S1 | `docs/qa/**` |
-| M4-Q2 | Real-SDK QA on the Board's phone: AdMob test ads and consent, Play Games sign-in and boards with the Board's test accounts | `qa` with the Board's phone | M4-B2, M4-C3, M4-Q1, P1 to P8 | `docs/qa/**` |
+| M4-Q1 | QA pass on section 12 (stub builds; real-SDK checks marked **needs device**), with `docs/qa/m4-acceptance.md`. Includes AC-61 to AC-76 for the Ranking screen | `qa` | M4-A3, M4-B4, M4-C4, **M4-R5**, M4-S1 | `docs/qa/**` |
+| M4-Q2 | Real-SDK QA on the Board's phone: AdMob test ads and consent, Play Games sign-in and boards with the Board's test accounts. Includes AC-77 and AC-78 for the Ranking screen | `qa` with the Board's phone | M4-B2, M4-C3, M4-Q1, P1 to P8 | `docs/qa/**` |
 | M4-16 | Balance pass on `data/aquarium.json` and `data/balance.json` after the phone test | `game-designer` | M4-Q2 | `data/balance.json`, `data/aquarium.json` |
 
 Why this order: the **store (M4-05)** is a single file for three features and goes first so the tracks never write it. Each track's **core has no scene and no SDK** and runs beside the art and the audio spec, and is fully testable with the stubs, so the cores, the art and X1's paperwork all start at once. The ad and leaderboard **adapters** need the Board's outside steps and approval and sit last in their tracks; until then the game runs and tests with the stubs and `AdServiceNone`. `ui.tscn`, the tokens, the menu and Settings are touched by M4-A3, M4-B4 and M4-C4, so those go one after the other. `game.gd` is touched only by M4-B3. A feature is "done" when its logic, screen, art and cues are all merged; the Board test of 2026-12 waits for all three tracks and M4-Q2.
@@ -798,13 +1025,17 @@ Each has a proposal written into this file; change it and only the cited place c
 | D11 | **Caps and the clock (6.1):** 10 a day overall, caps reset by the device date, a changed clock accepted | Approve | M4-B1 |
 | D12 | **The consent form shown once before the menu where UMP requires it (6.9)** | Approve; it is the law's popup, not an ad | M4-B2 |
 | D13 | **The audience: 13 and older, not child-directed, `max_ad_content_rating` G (6.9).** **It changes `docs/vision.md`**, whose Target player line says "Age range: all ages"; approving D13 also approves that edit (M4-03). **Risk:** Google Play may still judge the cute sea-creature art as "appealing to children" whatever is declared and then require the Families-policy checks (6.9). The alternative (children under 13) is a different release | Approve the 13+ audience and the vision edit, knowing the store-review risk | M4-B2, M4-03, store listing |
-| D14 | **Leaderboard: lazy start, sign-in only after a tap on the menu button, two boards (5.1, 5.3)** | Approve; M4-C3 reports whether the plugin can stay silent, and the Board decides again only if it cannot | M4-C2, M4-C3 |
+| D14 | **Leaderboard: lazy start, sign-in only after a tap, two boards (5.1, 5.3). *Amended 2026-12-09:* the sign-in starts from the Sign in button of the Ranking screen (5.8.8), not from the cup tap; opening the screen starts nothing.** The earlier wording (the cup tap starts the sign-in) is replaced | Approve as amended (it is stricter: one more deliberate tap before anything starts); M4-C3 reports whether the plugin can stay silent, and the Board decides again only if it cannot | M4-C2, M4-C3, M4-R3 |
 | D15 | **Android export change (M4-X1):** the Gradle custom build template, a release preset, INTERNET, ACCESS_NETWORK_STATE and advertising ID permissions. Today the preset has `permissions/internet` off and M1's APK check expects none | Approve; it is the one change both SDKs need and the first Android change since M1 | M4-X1 |
 | D16 | **The two plugins (AdMob and Play Games), named in M4-B2 and M4-C3,** each approved by name after the Task confirms Godot 4.6.3 support and the licence. The designer did not verify either online (the web search was not available) | Approve per Task, after the Task's report | M4-B2, M4-C3 |
 | D17 | **Audio generation:** two prompts in 11.2; the ElevenLabs plan named in M2 and M3 ends 2026-12-09. If the Board cannot generate them in time, the reuse fallback ships and the files come later | Pass the two prompts before 2026-12-09 or accept the fallback | M4-04, M4-S1 |
 | D18 | **No cheat check for leaderboard scores.** A client-submitted score can be forged on a rooted phone. Accepted for a casual board; the Play Console can remove an entry | Approve | M4-C3 |
 | D19 | **The daily chest has no free version (6.7)** | Approve (a free gift is a login reward, refused in M3 12.1) | M4-B1 |
 | D20 | **`AGENTS.md` rule 2 wording:** it says the interface was "added in M2"; it is built in M4. A Board edit | Edit to "added in M4" when M4-B1 merges | M4-B1 |
+| D21 | **The game's own Ranking screen replaces the Play Games window as the cup button's target (5.8).** Public (all players) list only, no friends list, no chat, no profiles; the system window is not opened by the game any more. Built with the stub first, real data when M4-C3 lands | Approve; the screen is the Board's 2026-12-09 request, and the stub lets it be built and tested now | M4-R3, M4-R5 |
+| D22 | **Time windows and the submission rule (5.8.4).** Best score gets **All time, This week and Today**; Total stars is All time only. **This changes 5.2:** every final endless score of at least 1 is submitted (not only a record), so the windows have data; the all-time board keeps the best by itself. Cost: about one small request per game, inside the 5 s cooldown. Alternative: All time only, nothing in 5.2 changes (`rank_windows_enabled` = 0, `lb_submit_every_game` = 0) | Approve the windows and the rule (a casual player who cannot beat a record would otherwise never see their name on Today). The two flags make the alternative a data change | M4-R2, M4-R3 |
+| D23 | **Other players' Play Games display names are shown (5.8.9),** with no avatars or profiles, and "Player" for an empty name. They are text written by strangers, on a 13+ release (D13). The designer has **not verified** whether the Google Play user-generated-content policy asks for more for names shown from Play Games (for example a report option); P11 asks the Board to check | Approve with P11 done before the release. If Google asks for more, a later Task adds it; the alternative (hide every other name and show ranks only) removes most of the value of a ranking | M4-R5, release |
+| D24 | **Size and freshness (5.8.5, 5.8.7):** the top 20 rows and the own row in one request; a list is reused for 2 minutes; no refresh button and no timer; the own entry is shown pinned below the list | Approve; the numbers are in `data/balance.json` (`rank_top_rows`, `rank_cache_s`) and are changed after the phone test | M4-R2 |
 
 ### 15.2 Outside steps only the Board can do
 
@@ -822,6 +1053,7 @@ Each is a prerequisite of a named Task: the Task is `blocked` (type `dependency`
 | P8 | **The AdMob consent messages** (GDPR and US states) created in AdMob "Privacy and messaging", and the **test device** ids for the phone test | M4-B2, M4-Q2 |
 | P9 | **The store listing**: text, screenshots, icon, feature graphic, the content rating questionnaire, the target audience (D13), the "contains ads" declaration, the Data safety form (6.11). Needed for any Play testing track | release, M4-Q2 if a track is used |
 | P10 | **The Board's phone** with the debug or internal-test build, signed in to a test Play Games account, for M4-Q2 | M4-Q2 |
+| P11 | **Check Google Play's user-generated-content rules** (and the Play Games Services terms) for an app that shows other players' Play Games display names on its own screen (D23), and tell the designer if a report option, a block option or a wording in the policy is needed. The designer did not verify it | release, M4-R5 sign-off |
 
 ---
 
@@ -835,3 +1067,5 @@ Each is a prerequisite of a named Task: the Task is `blocked` (type `dependency`
 6. **Revive coin delta text.** Showing "+10" for the second Game Over of a revived game is exact, but a tester may expect the whole game's coins. Watch the phone test.
 7. **Leaderboard visibility.** The button appears for every Android player from the first launch, before they have a score worth sharing. If testers find a button for something they have not used distracting, show it only after the first completed endless game.
 8. **Ad frequency.** With three placements, a player sees an ad button on most Game Over screens. The arm delay and the per-day caps are the guard; if the phone test shows players closing ads early, lower `revive_per_day` first.
+9. **An "around me" view (amendment 2026-12-09).** A player at rank 3,400 sees the top 20 and their own row, but not who is just above or below. The Play Games service can return the scores around the player; a view of "five above, five below" would be a third list on the same screen. Not designed; decide after the phone test, if testers ask where they stand against close rivals.
+10. **Ranking screen: first-run emptiness.** With few players, This week and Today will often be Empty. If the Board's testers find the screen dead for a small player base, hide the two chips until All time has at least 20 rows (not designed; a data check in the model).
