@@ -74,7 +74,11 @@ var _book: LevelBook = null
 var _balance: Balance = null
 var _textures: CreatureTextures = CreatureTextures.new()
 var _level_id: String = ""
+## The card shows an Event Map (m5 6.3), not a climb level.
+var _is_map: bool = false
 var _explainer_rule: String = ""
+## The map card's "First clear +N" / "Cleared" chip, in the star row's place.
+var _first_clear_row: CenterContainer = null
 
 var _tier_label: Label = null
 var _goal_row: HBoxContainer = null
@@ -106,6 +110,21 @@ func show_level(level_id: String) -> void:
 	if _book.level_index(level_id) > _store.unlocked:
 		return
 	_level_id = level_id
+	_is_map = false
+	if is_node_ready():
+		_fill()
+	open()
+
+
+## Shows the card of Event Map `map_id` (m5 6.3): "Event · <name>" and "Map n", the goal,
+## drops, rule chips and first-time line as a level, no star row, and one calm chip
+## "First clear +N" (or "Cleared"). Start emits `start_pressed(map_id)`. Does nothing for
+## an unknown map or while the Events tab is locked.
+func show_map(map_id: String) -> void:
+	if _store == null or _book == null or _book.map(map_id).is_empty() or not _store.events_unlocked():
+		return
+	_level_id = map_id
+	_is_map = true
 	if is_node_ready():
 		_fill()
 	open()
@@ -113,6 +132,7 @@ func show_level(level_id: String) -> void:
 
 func close() -> void:
 	_level_id = ""
+	_is_map = false
 	super.close()
 
 
@@ -143,6 +163,12 @@ func _build() -> void:
 	_stars = LevelStars.new(UiTokens.LEVEL_CARD_STAR, true)
 	_stars.name = "Stars"
 	body.add_child(_stars)
+	_first_clear_row = CenterContainer.new()
+	# Not "Reward…": the no-ad guard (test_level_map_ui) bans that word in node names.
+	_first_clear_row.name = "FirstClearRow"
+	_first_clear_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_first_clear_row.visible = false
+	body.add_child(_first_clear_row)
 	_start = PRIMARY_BUTTON.instantiate() as Button
 	_start.name = "StartButton"
 	_start.text = "Start"
@@ -172,14 +198,43 @@ func _label(label_name: String, variation: StringName) -> Label:
 # --- Content -------------------------------------------------------------------------------
 
 func _fill() -> void:
+	if _is_map:
+		_fill_map()
+		return
 	var row: Dictionary = _book.level(_level_id)
 	var tier: int = int(row.get("tier", 0))
 	_panel.title = "Level %d" % int(row.get("number", 0))
 	_tier_label.text = "Tier %d · %s" % [tier, _book.tier_name(tier)]
 	_fill_goal(row)
 	_fill_rules(row)
+	_stars.visible = true
+	_first_clear_row.visible = false
 	_stars.show_mask(_store.stars_mask(_level_id))
 	_start.accessibility_name = "Start level %s" % _level_id
+
+
+## The map card (m5 6.3): the star row is replaced by the reward chip.
+func _fill_map() -> void:
+	var row: Dictionary = _book.map(_level_id)
+	_panel.title = "Map %d" % int(row.get("number", 0))
+	_tier_label.text = "Event · %s" % str(row.get("name", ""))
+	_fill_goal(row)
+	_fill_rules(row)
+	_stars.visible = false
+	_clear(_first_clear_row)
+	_first_clear_row.add_child(_chip(first_clear_words(), null, true))
+	_first_clear_row.visible = true
+	_start.accessibility_name = "Start map %s" % _level_id
+
+
+## The map card's reward line: "First clear +N", or "Cleared" once the map is cleared
+## ("" on a level card).
+func first_clear_words() -> String:
+	if not _is_map or _store == null:
+		return ""
+	if _store.is_event_cleared(_level_id):
+		return "Cleared"
+	return "First clear +%d" % _store.event_clear_coins(_level_id)
 
 
 func _clear(container: Node) -> void:
@@ -331,6 +386,16 @@ func _chip(words: String, icon: Texture2D, calm: bool) -> PanelContainer:
 
 func level_id() -> String:
 	return _level_id
+
+
+## True while the card shows an Event Map (m5 6.3).
+func is_map() -> bool:
+	return _is_map
+
+
+## True when the map card's reward chip shows.
+func first_clear_visible() -> bool:
+	return _first_clear_row != null and _first_clear_row.visible
 
 
 func start_button() -> Button:
