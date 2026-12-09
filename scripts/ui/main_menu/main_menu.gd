@@ -262,8 +262,10 @@ func _build_leaderboard_button() -> void:
 	for style: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
 	# Not in the focus chain: the focus order stays Levels, Play, Shop, Book,
-	# Aquarium, Settings (m4 3.2), as no focus test asks for the button.
-	button.focus_mode = Control.FOCUS_NONE
+	# Aquarium, Settings (m4 3.2), as no focus test asks for the button. It can
+	# still hold the focus: the menu regains it on the cup when the Ranking
+	# screen closes (m4 5.8.12).
+	button.focus_mode = Control.FOCUS_CLICK
 	button.visible = false
 	button.pressed.connect(func() -> void: leaderboard_pressed.emit())
 	add_child(button)
@@ -293,6 +295,12 @@ func set_leaderboard_visible(on: bool) -> void:
 
 func leaderboard_visible() -> bool:
 	return _leaderboard_button.visible
+
+
+## The Ranking screen closed: the focus goes back to the cup (m4 5.8.12).
+func focus_leaderboard_button() -> void:
+	if _leaderboard_button.is_visible_in_tree():
+		_leaderboard_button.grab_focus()
 
 
 ## The button's rectangle in the menu: 136 px, its right edge MENU_LEADERBOARD_RIGHT

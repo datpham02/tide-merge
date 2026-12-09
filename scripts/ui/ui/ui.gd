@@ -73,6 +73,7 @@ const MENU_ENTRY_S: float = UiMotion.MENU_ENTRY_TOTAL_S
 @onready var shop_screen: ShopScreen = %Shop
 @onready var book_screen: OceanBookScreen = %OceanBook
 @onready var aquarium_screen: AquariumScreen = %Aquarium
+@onready var ranking_screen: RankingScreen = %Ranking
 @onready var level_map_screen: LevelMapScreen = %LevelMap
 @onready var level_start_screen: LevelStartCard = %LevelStart
 @onready var level_win_screen: LevelWinScreen = %LevelWin
@@ -140,6 +141,7 @@ func _ready() -> void:
 	shop_screen.close()
 	book_screen.close()
 	aquarium_screen.close()
+	ranking_screen.close()
 	level_map_screen.close()
 	level_start_screen.close()
 	level_win_screen.close()
@@ -274,7 +276,7 @@ func menu_open() -> bool:
 func menu_accepts_input() -> bool:
 	return menu_screen.is_open() and not _menu_locked and not settings_screen.is_open() \
 			and not shop_screen.is_open() and not book_screen.is_open() and not level_map_screen.is_open() \
-			and not aquarium_screen.is_open() and not leaderboard_window_open()
+			and not aquarium_screen.is_open() and not ranking_screen.is_open() and not leaderboard_window_open()
 
 
 ## `ui_tap` on every button press of the screens (Board decision 2026-12-05).
@@ -397,6 +399,10 @@ func handle_back() -> bool:
 	# My Aquarium (m4 4.5): an item selected deselects first, then it leaves.
 	if aquarium_screen.is_open():
 		return aquarium_screen.step_back()
+	# The Ranking screen (m4 5.8.12): one step back to the menu, in any state.
+	if ranking_screen.is_open():
+		close_ranking()
+		return true
 	if not shop_screen.is_open():
 		return false
 	close_shop()
@@ -471,8 +477,10 @@ func _setup_leaderboard() -> void:
 	leaderboard.name = "LeaderboardSync"
 	leaderboard.setup(_settings, func() -> ProgressStore: return economy().store)
 	add_child(leaderboard)
-	leaderboard.message_requested.connect(menu_screen.show_message)
+	leaderboard.message_requested.connect(_on_leaderboard_message)
 	menu_screen.leaderboard_pressed.connect(_on_menu_leaderboard_pressed)
+	ranking_screen.setup(leaderboard)
+	ranking_screen.back_pressed.connect(close_ranking)
 	_settings.changed.connect(_on_setting_changed)
 	_refresh_leaderboard_button()
 	leaderboard.begin()
@@ -490,9 +498,38 @@ func leaderboard_window_open() -> bool:
 	return leaderboard != null and leaderboard.service().is_window_open()
 
 
+## The cup opens the Ranking screen in every state (m4 5.8.2; AC-61): no sign-in,
+## no toast, no system window.
 func _on_menu_leaderboard_pressed() -> void:
 	if menu_accepts_input():
-		leaderboard.tap()
+		open_ranking()
+
+
+## The Ranking screen over the menu (only while the cup is drawn: the service is
+## available and the switch on). No game, no clock, no log line, no save.
+func open_ranking() -> void:
+	if ranking_screen.is_open() or leaderboard == null or not leaderboard.button_visible():
+		return
+	ranking_screen.open()
+
+
+## Back from the Ranking screen (its Back, Android Back): the menu, focus on the cup.
+func close_ranking() -> void:
+	if not ranking_screen.is_open():
+		return
+	ranking_screen.close()
+	menu_screen.focus_leaderboard_button()
+
+
+func ranking_open() -> bool:
+	return ranking_screen.is_open()
+
+
+## "No connection" and "Not signed in" come from the Ranking screen's Sign in;
+## shown there, and nowhere when the player has left it (5.8.8).
+func _on_leaderboard_message(text: String) -> void:
+	if ranking_screen.is_open():
+		ranking_screen.show_message(text)
 
 
 func _on_setting_changed(key: String) -> void:
@@ -500,6 +537,8 @@ func _on_setting_changed(key: String) -> void:
 		return
 	_refresh_leaderboard_button()
 	leaderboard.on_switch_changed()
+	if not leaderboard.button_visible():
+		ranking_screen.close()
 
 
 func _notification(what: int) -> void:
@@ -515,7 +554,7 @@ func _input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo or OS.has_feature("android"):
 		return
 	if (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE) and (shop_screen.is_open() or book_screen.is_open() \
-			or level_map_screen.is_open() or aquarium_screen.is_open()):
+			or level_map_screen.is_open() or aquarium_screen.is_open() or ranking_screen.is_open()):
 		get_viewport().set_input_as_handled()
 		_take_back()
 
@@ -696,6 +735,7 @@ func _close_overlays() -> void:
 	_shop_origin = ShopOrigin.NONE
 	book_screen.close()
 	aquarium_screen.close()
+	ranking_screen.close()
 	level_map_screen.close()
 	level_start_screen.close()
 	# A win overlay left mid count-up stops its cues (nothing is paid here).
@@ -767,5 +807,5 @@ func _apply_safe_area() -> void:
 			var factor: float = viewport_size.x / window_size.x
 			top = maxf(safe.position.y, 0.0) * factor
 			bottom = maxf(screen_size.y - safe.end.y, 0.0) * factor
-	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, aquarium_screen, level_map_screen, level_start_screen, level_win_screen, level_fail_screen]:
+	for screen: UiScreen in [hud, menu_screen, pause_screen, game_over_screen, settings_screen, shop_screen, book_screen, aquarium_screen, ranking_screen, level_map_screen, level_start_screen, level_win_screen, level_fail_screen]:
 		screen.set_insets(top, bottom)
