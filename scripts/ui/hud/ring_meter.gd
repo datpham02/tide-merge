@@ -6,6 +6,8 @@ extends Control
 ## catches a touch.
 
 const EDGE_PX: float = 3.0
+## Segments for a full circle: enough that no corner shows on a 200 px ring.
+const RING_POINTS: int = 96
 
 @export var fraction: float = 1.0:
 	set(value):
@@ -39,12 +41,12 @@ func _draw() -> void:
 	var radius: float = minf(size.x, size.y) * 0.5 - ring_width * 0.5 - EDGE_PX
 	if radius <= 0.0:
 		return
-	draw_arc(centre, radius, 0.0, TAU, 48, track_color, ring_width, true)
+	draw_arc(centre, radius, 0.0, TAU, RING_POINTS, track_color, ring_width, true)
 	if fraction <= 0.0:
 		return
 	var from: float = -PI * 0.5
 	var to: float = from + TAU * fraction
-	var steps: int = maxi(int(ceil(48.0 * fraction)), 2)
+	var steps: int = maxi(int(ceil(float(RING_POINTS) * fraction)), 2)
 	if edged:
 		draw_arc(centre, radius, from, to, steps, UiTokens.NAVY, ring_width + 2.0 * EDGE_PX, true)
 	draw_arc(centre, radius, from, to, steps, sweep_color, ring_width, true)

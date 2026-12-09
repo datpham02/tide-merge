@@ -272,3 +272,40 @@ func test_an_older_file_loads_with_the_events_defaults_and_writes_the_events_sec
 	assert_eq(config.get_value("events", "c_E_01"), false, "[events] is written")
 	_remove_files()
 	return true
+
+
+# --- SOU-190: D1 the new dot and D2 the "Events open" row -------------------------------------
+
+func test_the_new_dot_sits_inside_the_events_tab_at_the_three_sizes() -> bool:
+	await _start(OPEN_EVENTS)
+	await _open_map()
+	var map: LevelMapScreen = _ui.level_map_screen
+	assert_true(map.events_dot_visible(), "the dot shows while Events is unseen")
+	var dot: Control = map.events_tab_button().get_node("NewDot") as Control
+	for size: Vector2i in SIZES:
+		tree().root.size = size
+		await _settle()
+		var tag: String = "%dx%d" % [size.x, size.y]
+		var tab: Rect2 = map.events_tab_button().get_global_rect()
+		var rect: Rect2 = dot.get_global_rect()
+		assert_true(rect.size.x > 0.0 and tab.encloses(rect), "%s: the dot %s is inside the tab %s" % [tag, rect, tab])
+		assert_true(Rect2(Vector2.ZERO, tree().root.get_visible_rect().size).encloses(rect), "%s: the dot is on screen" % tag)
+	_stop()
+	return true
+
+
+func test_the_3_5_win_shows_events_open_only_on_the_clearing_win() -> bool:
+	await _start(OPEN_EVENTS)
+	var win: LevelWinScreen = _ui.level_win_screen
+	win.show_win("3-5", 1, ProgressStore.STAR_CLEAR, 30, 0, ProgressStore.STAR_CLEAR, 100, false)
+	assert_true(win.events_open_visible(), "3-5 first clear: the row shows")
+	assert_eq(win.events_open_text(), "Events open", "its words")
+	win.show_win("3-5", 1, 0, 0, 0, ProgressStore.STAR_CLEAR, 100, false)
+	assert_true(not win.events_open_visible(), "a replay: no row")
+	win.show_win("3-4", 1, ProgressStore.STAR_CLEAR, 30, 0, ProgressStore.STAR_CLEAR, 100, false)
+	assert_true(not win.events_open_visible(), "another level: no row")
+	win.show_win("3-5", 1, ProgressStore.STAR_CLEAR, 30, 0, ProgressStore.STAR_CLEAR, 100, false)
+	win.show_daily_win("3-5", 40, 100, false)
+	assert_true(not win.events_open_visible(), "a daily win clears the row")
+	_stop()
+	return true

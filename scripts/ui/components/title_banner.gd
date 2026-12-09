@@ -84,8 +84,8 @@ func _draw_plank() -> void:
 			x += 16.0
 		draw_polyline(grain, Color(UiTokens.WOOD_DARK, 0.32), 4.0, true)
 	for knot: Vector2 in [Vector2(0.2, 0.62), Vector2(0.82, 0.45)]:
-		draw_circle(rect.position + rect.size * knot, 9.0, Color(UiTokens.WOOD_DARK, 0.4))
-		draw_arc(rect.position + rect.size * knot, 15.0, 0.0, TAU, 20, Color(UiTokens.WOOD_DARK, 0.3), 3.0, true)
+		draw_circle(rect.position + rect.size * knot, 9.0, Color(UiTokens.WOOD_DARK, 0.4), true, -1.0, true)
+		draw_arc(rect.position + rect.size * knot, 15.0, 0.0, TAU, 32, Color(UiTokens.WOOD_DARK, 0.3), 3.0, true)
 	# Two plank joints, kept well away from the title text.
 	for fraction: float in [0.1, 0.9]:
 		var x: float = rect.position.x + rect.size.x * fraction

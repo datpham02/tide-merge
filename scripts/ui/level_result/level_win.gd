@@ -72,6 +72,9 @@ const DAILY_WORD: String = "Daily"
 const TITLE_EVENT: String = "Event clear"
 const EVENT_REPLAY_WORD: String = "Cleared"
 const DAILY_WORD_FONT: int = 72
+## The "Events open" row of the clear that unlocks the Events tab (m5 6.3).
+const EVENTS_OPEN_TEXT: String = "Events open"
+const EVENTS_OPEN_ICON: Texture2D = preload("res://assets/ui/art/star.svg")
 ## "+0" on a replay: a dark grey that keeps 4.5:1 on the cream card.
 const REPLAY_GREY: Color = Color("#6B6D80")
 const COIN_CUE: String = "coin"
@@ -119,6 +122,7 @@ var _is_daily: bool = false
 var _daily_label: Label = null
 ## The shown win is an Event Map (m5 6.3); it shares the daily look.
 var _is_event: bool = false
+var _events_row: HBoxContainer = null
 
 
 func _ready() -> void:
@@ -126,6 +130,7 @@ func _ready() -> void:
 	_textures = CreatureTextures.new()
 	_build_star_slots()
 	_build_daily_word()
+	_build_events_row()
 	_next_button.pressed.connect(func() -> void: next_level.emit())
 	_try_again_button.pressed.connect(func() -> void: try_again.emit())
 	_levels_button.pressed.connect(func() -> void: levels.emit())
@@ -195,6 +200,8 @@ func show_win(level_id: String, stars: int, new_stars: int, coins: int, tier_coi
 	_tier_row.visible = tier > 0
 	_tier_coins.text = "+%s" % UiFormat.score(tier)
 	_show_trophy(level_id, tier > 0)
+	# The first clear of the unlock level opens the Events tab (m5 6.3); a replay does not.
+	_events_row.visible = (fresh & ProgressStore.STAR_CLEAR) != 0 and level_id == _balance.get_string("event_unlock_level")
 	_total_target = total
 	_total_row.visible = total >= 0
 	_start_coins(maxi(coins - tier, 0), animating)
@@ -290,6 +297,32 @@ func _show_trophy(level_id: String, tier_completed: bool) -> void:
 	_trophy_row.visible = true
 
 
+func _build_events_row() -> void:
+	_events_row = HBoxContainer.new()
+	_events_row.name = "EventsOpenRow"
+	_events_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_events_row.add_theme_constant_override("separation", 12)
+	_events_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_events_row.visible = false
+	var icon: TextureRect = TextureRect.new()
+	icon.custom_minimum_size = Vector2(48, 48)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture = EVENTS_OPEN_ICON
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_events_row.add_child(icon)
+	var caption: Label = Label.new()
+	caption.name = "EventsOpenCaption"
+	caption.text = EVENTS_OPEN_TEXT
+	caption.theme_type_variation = &"CaptionLabel"
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_events_row.add_child(caption)
+	var body: Node = _tier_row.get_parent()
+	body.add_child(_events_row)
+	body.move_child(_events_row, _trophy_row.get_index() + 1)
+
+
 func _build_daily_word() -> void:
 	_daily_label = Label.new()
 	_daily_label.name = "DailyWord"
@@ -312,6 +345,7 @@ func _build_daily_word() -> void:
 func _set_daily_look(daily: bool) -> void:
 	_is_daily = daily
 	_is_event = false
+	_events_row.visible = false
 	_stars_row.visible = not daily
 	_divider.visible = not daily
 	_daily_label.text = DAILY_WORD
@@ -581,6 +615,15 @@ func trophy_text() -> String:
 
 func trophy_picture() -> TextureRect:
 	return _trophy_picture
+
+
+## True when the "Events open" row shows (the clear that unlocks the Events tab).
+func events_open_visible() -> bool:
+	return _events_row.visible
+
+
+func events_open_text() -> String:
+	return EVENTS_OPEN_TEXT if _events_row.visible else ""
 
 
 func book_row() -> BookRowView:

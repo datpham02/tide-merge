@@ -75,8 +75,8 @@ func _draw() -> void:
 	var knob_x: float = lerpf(track.position.x + radius, track.end.x - radius, _knob)
 	var centre: Vector2 = Vector2(knob_x, track.position.y + radius)
 	# White knob with its own shadow.
-	draw_circle(centre + Vector2(0.0, 7.0), knob_radius + 2.0, Color(UiTokens.NAVY, 0.28))
-	draw_circle(centre, knob_radius, UiTokens.NAVY)
-	draw_circle(centre, knob_radius - UiTokens.BORDER_THIN, UiTokens.WHITE)
-	draw_circle(centre + Vector2(0.0, 5.0), knob_radius - UiTokens.BORDER_THIN - 6.0, Color(UiTokens.CREAM_SHADE, 0.55))
-	draw_circle(centre - Vector2(0.0, 3.0), knob_radius - UiTokens.BORDER_THIN - 7.0, UiTokens.WHITE)
+	draw_circle(centre + Vector2(0.0, 7.0), knob_radius + 2.0, Color(UiTokens.NAVY, 0.28), true, -1.0, true)
+	draw_circle(centre, knob_radius, UiTokens.NAVY, true, -1.0, true)
+	draw_circle(centre, knob_radius - UiTokens.BORDER_THIN, UiTokens.WHITE, true, -1.0, true)
+	draw_circle(centre + Vector2(0.0, 5.0), knob_radius - UiTokens.BORDER_THIN - 6.0, Color(UiTokens.CREAM_SHADE, 0.55), true, -1.0, true)
+	draw_circle(centre - Vector2(0.0, 3.0), knob_radius - UiTokens.BORDER_THIN - 7.0, UiTokens.WHITE, true, -1.0, true)

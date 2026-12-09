@@ -98,8 +98,8 @@ func _draw() -> void:
 		return
 	var colour: Color = UiTokens.NAVY if silhouette else PieceVisual.PLACEHOLDER_COLOURS.get(_creature_id, Color.WHITE)
 	var middle: Vector2 = size * 0.5
-	draw_circle(middle, radius_px, colour)
-	draw_arc(middle, radius_px - 2.0, 0.0, TAU, 48, UiTokens.NAVY, 4.0)
+	draw_circle(middle, radius_px, colour, true, -1.0, true)
+	draw_arc(middle, radius_px - 2.0, 0.0, TAU, 96, UiTokens.NAVY, 4.0, true)
 
 
 ## True when the base picture is the flat navy shape.

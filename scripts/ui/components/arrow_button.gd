@@ -31,4 +31,4 @@ func _draw() -> void:
 	]
 	draw_polyline(points, colour, CHEVRON_WIDTH, true)
 	for point: Vector2 in points:
-		draw_circle(point, CHEVRON_WIDTH * 0.5, colour)
+		draw_circle(point, CHEVRON_WIDTH * 0.5, colour, true, -1.0, true)
