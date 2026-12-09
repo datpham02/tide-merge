@@ -22,9 +22,26 @@ extends RefCounted
 ##   eligible target, 5.2): no gap follows, and the same kind tries again
 ##   `retry_s` later, with the same deferral limit. The kind's next grid slot
 ##   replaces a pending retry (never doubled).
+##
+## M5 (m5-design.md 5.1 and 5.2; SOU-184) adds two roles beside the M3
+## hazards (`Role.HAZARD`: the gust and the shark visit):
+## - `Role.BOON` (the Plankton bloom): holds the scheduler for its telegraph
+##   like a hazard, but `cancel_active` never ends it, and a quiet window does
+##   not hold it back or skip it.
+## - `Role.QUIET` (Slack water): it starts like any telegraph (the scheduler
+##   free, past the gap), then holds a quiet window of its `length_s` that is
+##   not the single active slot: during it no hazard telegraph starts, and
+##   every hazard slot (or retry) due before the window ends is skipped, not
+##   deferred, so no gust or visit is pent up behind it. Hazards may start
+##   again `event_gap_s` after the window. A boon telegraph may start inside
+##   the window. `cancel_active` never ends it.
+
+## What an event is to the scheduler (5.1, 5.2).
+enum Role { HAZARD, BOON, QUIET }
 
 ## A grid slot of an event: one dictionary per kind.
 const KEY_KIND: String = "kind"
+const KEY_ROLE: String = "role"
 const KEY_FIRST: String = "first"
 const KEY_INTERVAL: String = "interval"
 const KEY_LENGTH: String = "length"
@@ -41,13 +58,20 @@ var defer_max_s: float = 6.0
 var active_kind: String = ""
 var active_index: int = -1
 var active_until: float = 0.0
-## Grid slots skipped (past `defer_max_s`), by kind, for tests and the log.
+## Grid slots skipped (past `defer_max_s`, or a hazard inside a quiet window),
+## by kind, for tests and the log.
 var skipped: Dictionary = {}
+## The quiet kind of the last quiet window ("" when none yet) and the window
+## itself, in level time (from its telegraph's start to its end).
+var quiet_kind: String = ""
+var quiet_from: float = INF
+var quiet_until: float = -INF
 
 var _entries: Array[Dictionary] = []
 ## No telegraph starts before this level time (the end of the last event
 ## plus the gap).
 var _free_from: float = -INF
+var _active_role: Role = Role.HAZARD
 
 
 func _init(balance: Balance = null) -> void:
@@ -58,9 +82,10 @@ func _init(balance: Balance = null) -> void:
 
 ## Adds an event kind: its first telegraph at `first_s` of level time, then
 ## one every `interval_s`; each event lasts `length_s` from its telegraph's
-## start to its end (warning plus the event itself).
-func add(kind: String, first_s: float, interval_s: float, length_s: float) -> void:
-	_entries.append({KEY_KIND: kind, KEY_FIRST: first_s, KEY_INTERVAL: maxf(interval_s, 0.001), KEY_LENGTH: length_s, KEY_NEXT: 0, KEY_RETRY: INF, KEY_RETRY_INDEX: -1})
+## start to its end (warning plus the event itself). `role` says how it
+## shares the scheduler (see the class comment); M3 events are hazards.
+func add(kind: String, first_s: float, interval_s: float, length_s: float, role: Role = Role.HAZARD) -> void:
+	_entries.append({KEY_KIND: kind, KEY_ROLE: role, KEY_FIRST: first_s, KEY_INTERVAL: maxf(interval_s, 0.001), KEY_LENGTH: length_s, KEY_NEXT: 0, KEY_RETRY: INF, KEY_RETRY_INDEX: -1})
 	skipped[kind] = 0
 
 
@@ -70,7 +95,24 @@ func clear() -> void:
 	active_kind = ""
 	active_index = -1
 	active_until = 0.0
+	_active_role = Role.HAZARD
 	_free_from = -INF
+	quiet_kind = ""
+	quiet_from = INF
+	quiet_until = -INF
+
+
+## True while a quiet window (a slack's telegraph and effect) holds at `now`.
+func is_quiet(now: float) -> bool:
+	return now >= quiet_from and now < quiet_until
+
+
+## Every grid slot skipped so far, all kinds (the log's `events_skipped`).
+func skipped_total() -> int:
+	var total: int = 0
+	for kind: Variant in skipped:
+		total += int(skipped[kind])
+	return total
 
 
 func has_kind(kind: String) -> bool:
@@ -97,13 +139,20 @@ func next_due(kind: String) -> float:
 ## up, skips every slot now past its deferral limit, then starts at most one
 ## telegraph: the earliest due slot (ties: the kind added first). Returns
 ## `{"kind": String, "index": int, "due": float}` for a start, else {}.
+## A hazard slot due before the end of a quiet window that has begun is
+## skipped once its time comes; hazards start only `gap_s` after the window.
 func step(now: float, may_start: bool = true) -> Dictionary:
 	if is_busy() and now >= active_until:
 		_end_active(active_until)
 	for entry: Dictionary in _entries:
+		if int(entry[KEY_ROLE]) == Role.HAZARD and now >= quiet_from:
+			while _due(entry) < quiet_until and _due(entry) <= now:
+				_skip_slot(entry)
+			if float(entry[KEY_RETRY]) < quiet_until and float(entry[KEY_RETRY]) <= now:
+				_drop_retry(entry)
+				skipped[entry[KEY_KIND]] = int(skipped[entry[KEY_KIND]]) + 1
 		while now > _due(entry) + defer_max_s + 0.000001:
-			entry[KEY_NEXT] = int(entry[KEY_NEXT]) + 1
-			skipped[entry[KEY_KIND]] = int(skipped[entry[KEY_KIND]]) + 1
+			_skip_slot(entry)
 		if now > float(entry[KEY_RETRY]) + defer_max_s + 0.000001:
 			_drop_retry(entry)
 			skipped[entry[KEY_KIND]] = int(skipped[entry[KEY_KIND]]) + 1
@@ -113,6 +162,11 @@ func step(now: float, may_start: bool = true) -> Dictionary:
 	for entry: Dictionary in _entries:
 		var due: float = _pending(entry)
 		if now < due:
+			continue
+		var role: int = int(entry[KEY_ROLE])
+		if role == Role.HAZARD and now < quiet_until + gap_s:
+			continue
+		if role == Role.QUIET and now < quiet_until:
 			continue
 		if chosen.is_empty() or due < _pending(chosen):
 			chosen = entry
@@ -127,16 +181,25 @@ func step(now: float, may_start: bool = true) -> Dictionary:
 		index = int(chosen[KEY_NEXT])
 		chosen[KEY_NEXT] = index + 1
 	_drop_retry(chosen)
-	active_kind = chosen[KEY_KIND]
+	var kind: String = chosen[KEY_KIND]
+	if int(chosen[KEY_ROLE]) == Role.QUIET:
+		# The window holds hazards back; the single slot stays free (5.2).
+		quiet_kind = kind
+		quiet_from = now
+		quiet_until = now + float(chosen[KEY_LENGTH])
+		return {"kind": kind, "index": index, "due": due_at}
+	active_kind = kind
 	active_index = index
 	active_until = now + float(chosen[KEY_LENGTH])
+	_active_role = int(chosen[KEY_ROLE]) as Role
 	return {"kind": active_kind, "index": index, "due": due_at}
 
 
-## The event in progress ends now (blue whale celebration, 5.4); the next
-## telegraph waits the gap from `now`.
+## The hazard in progress ends now (blue whale celebration, 5.4); the next
+## telegraph waits the gap from `now`. A boon's telegraph and a quiet window
+## are never cancelled (m5 5.2): they wait on the frozen level clock.
 func cancel_active(now: float) -> void:
-	if is_busy():
+	if is_busy() and _active_role == Role.HAZARD:
 		_end_active(now)
 
 
@@ -157,7 +220,13 @@ func retry_active(now: float, retry_s: float) -> void:
 func _end_active(at: float) -> void:
 	active_kind = ""
 	active_index = -1
+	_active_role = Role.HAZARD
 	_free_from = at + gap_s
+
+
+func _skip_slot(entry: Dictionary) -> void:
+	entry[KEY_NEXT] = int(entry[KEY_NEXT]) + 1
+	skipped[entry[KEY_KIND]] = int(skipped[entry[KEY_KIND]]) + 1
 
 
 static func _drop_retry(entry: Dictionary) -> void:
