@@ -498,3 +498,19 @@ func test_the_pop_power_up_stays_classic_in_play() -> bool:
 	assert_eq(_skinned_count(effects), 0, "the Pop power-up's ring stays Classic (E4)")
 	await _shut_down(game)
 	return true
+
+
+func test_a_player_merge_in_play_shows_the_equipped_splash() -> bool:
+	var game: Node2D = await _boot([FX_ID])
+	var effects: Effects = _effects(game)
+	game.prepare_game()
+	game.begin_play()
+	effects.reduce_motion = false
+	assert_true(effects.is_skinned(), "an effect is equipped")
+	var layout: PoolLayout = game.layout
+	var a: Piece = game._create_pool_piece(2, Vector2(layout.units_to_x(15.0), layout.floor_y - 100.0), Vector2.ZERO)
+	var b: Piece = game._create_pool_piece(2, Vector2(layout.units_to_x(85.0), layout.floor_y - 100.0), Vector2.ZERO)
+	game._complete_merge(a, b, 3)
+	assert_eq(_skinned_count(effects), Balance.load_default().get_int("merge_particles"), "the merge draws the equipped splash")
+	await _shut_down(game)
+	return true

@@ -1304,7 +1304,7 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	var points: int = bloom.merge_points(merge_rules.score_for(new_size), _bloom_doubles)
 	score.record_size(new_size)
 	score.add(points)
-	_effects.merge_burst(at, piece.radius_px)
+	_effects.merge_splash(at, piece.radius_px)
 	var bloom_merge: bool = _bloom_doubles and points > 0
 	if points > 0:
 		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points, bloom_merge)
