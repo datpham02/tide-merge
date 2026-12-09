@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://b1tidegame02"]
+[gd_scene load_steps=8 format=3 uid="uid://b1tidegame02"]
 
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/game/pool_view.gd" id="2_pool"]
@@ -6,11 +6,15 @@
 [ext_resource type="Script" path="res://scripts/game/drop_timer_ring.gd" id="4_ring"]
 [ext_resource type="Script" path="res://scripts/game/effects.gd" id="5_effects"]
 [ext_resource type="Script" path="res://scripts/game/hud.gd" id="6_hud"]
+[ext_resource type="PackedScene" path="res://scenes/game/pool_background.tscn" id="7_bg"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
 
 [node name="World" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="PoolBackground" parent="World" instance=ExtResource("7_bg")]
 unique_name_in_owner = true
 
 [node name="PoolView" type="Node2D" parent="World"]
