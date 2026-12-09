@@ -81,8 +81,9 @@ signal bloom_started(seconds: float)
 signal bloom_ending(seconds: float)
 signal bloom_ended
 signal bloom_merge_scored(at: Vector2, points: int)
-## E5 Slack water (m5-design.md 4; SOU-184), for the chip, the flat surface,
-## the tide pause mark and the cue: the same four moments as the bloom.
+## E5 Slack water (m5-design.md 4; SOU-184), for the chip, the flat surface
+## and the cue: the same four moments as the bloom. The tide line simply stops
+## (no pause mark, Board 2026-12-09).
 signal slack_warning(seconds: float)
 signal slack_started(seconds: float)
 signal slack_ending(seconds: float)
@@ -260,7 +261,7 @@ var bloom: BloomEvent
 var slack: SlackEvent
 var _bloom_doubles: bool = false
 ## The bloom glow and motes on screen (8.1), under the pieces; the slack's
-## flat surface is drawn by the pool view and its pause mark by the limit line.
+## flat surface and calm wash are drawn by the pool view.
 var bloom_view: BloomView = null
 ## Level time of the last `bloom_merge` cue: at most one per 0.1 s (8.3).
 var _bloom_merge_cue_at: float = -INF
@@ -676,7 +677,6 @@ func _reset_game(variant: String) -> void:
 	slack.reset()
 	_bloom_doubles = false
 	_bloom_merge_cue_at = -INF
-	_limit_line.set_tide_hold(false)
 	events.clear()
 	current.schedule_on(events)
 	shark.schedule_on(events)
@@ -1955,7 +1955,6 @@ func _update_events(delta: float) -> void:
 		bloom.step(delta)
 	if slack.enabled:
 		slack.step(delta)
-		_limit_line.set_tide_hold(_tide_enabled and slack.holds_tide())
 	var opening_done: bool = drops >= balance.get_int_array("opening_sequence").size()
 	var may_start: bool = opening_done and not level_runner.is_out_of_drops()
 	var started: Dictionary = events.step(level_time, may_start)

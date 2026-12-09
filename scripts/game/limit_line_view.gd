@@ -9,9 +9,6 @@ const FLASH_COLOUR: Color = Color("#FFFFFF")
 const LINE_WIDTH: float = 4.0
 const DASH: float = 18.0
 const INDICATOR_INSET: float = 12.0
-## The held tide's pause mark (Slack water): navy bars on a cream disc.
-const HELD_DISC: Color = Color("#FFF3D6")
-const HELD_MARK: Color = Color("#2B2D42")
 
 var _layout: PoolLayout
 var _height_units: float = 0.0
@@ -22,7 +19,6 @@ var _show_indicator: bool = false
 var _tide_phase: float = 0.0
 var _tide_rising: bool = false
 var _indicator_radius: float = 0.0
-var _tide_held: bool = false
 ## Emitted on every warning pulse so a low sound can play.
 signal pulsed
 
@@ -55,19 +51,6 @@ func set_tide(show: bool, phase: float, rising: bool) -> void:
 	queue_redraw()
 
 
-## Slack water holds the tide (m5-design.md 4.2, 8.1): the indicator shows a
-## pause mark (two bars) in place of its direction arrow while `held`.
-func set_tide_hold(held: bool) -> void:
-	if held == _tide_held:
-		return
-	_tide_held = held
-	queue_redraw()
-
-
-func is_tide_held() -> bool:
-	return _tide_held
-
-
 func _process(delta: float) -> void:
 	if not _warning:
 		return
@@ -98,16 +81,6 @@ func _draw_indicator(line_y: float, colour: Color) -> void:
 	draw_arc(centre, _indicator_radius, 0.0, TAU, 32, Color(colour, 0.5), 3.0)
 	# Ring fill = tide phase (0 at high tide, full after a whole cycle).
 	draw_arc(centre, _indicator_radius, -PI * 0.5, -PI * 0.5 + TAU * _tide_phase, 32, colour, 6.0)
-	if _tide_held:
-		# Pause mark (Board 2026-12-09: plainly visible): a cream disc and two
-		# thick upright navy bars, so the stopped tide reads at a glance.
-		draw_circle(centre, _indicator_radius * 0.9, HELD_DISC)
-		draw_arc(centre, _indicator_radius * 0.9, 0.0, TAU, 32, HELD_MARK, 3.0)
-		var bar_half: float = _indicator_radius * 0.45
-		var gap: float = _indicator_radius * 0.24
-		draw_line(centre + Vector2(-gap, -bar_half), centre + Vector2(-gap, bar_half), HELD_MARK, 7.0)
-		draw_line(centre + Vector2(gap, -bar_half), centre + Vector2(gap, bar_half), HELD_MARK, 7.0)
-		return
 	# Direction arrow: up while rising, down while falling.
 	var tip: float = -_indicator_radius * 0.5 if _tide_rising else _indicator_radius * 0.5
 	var tail: float = -tip

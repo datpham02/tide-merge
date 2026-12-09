@@ -490,10 +490,10 @@ func test_rules_word() -> bool:
 # --- Sound and world visuals (8.1 to 8.3, M5-AC-23, M5-AC-53) -----------------
 
 ## M5-AC-23, 8.1: in `8-1` the telegraph plays `slack_warn` once, the surface
-## calms to flat over the 2.0 s, stays flat in the effect with the tide
-## indicator's pause mark, ripples again over the last 1.0 s, and after the
-## effect the mark is gone. Restart clears the calm at once.
-func test_slack_cue_surface_and_pause_mark() -> bool:
+## calms to flat over the 2.0 s, stays flat in the effect while the tide line
+## simply stops (no pause mark: Board 2026-12-09), ripples again over the last
+## 1.0 s, and the tide moves again after. Restart clears the calm at once.
+func test_slack_cue_surface_and_tide_stop() -> bool:
 	var game: Node2D = await _boot()
 	assert_true(await _start_level(game, "8-1"), "8-1 starts")
 	await _drop_opening(game)
@@ -501,14 +501,17 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	# Headless runs may read the system Reduce Motion as on; this test checks motion.
 	pool.reduce_motion = false
 	var line: LimitLineView = game._limit_line
+	# Board 2026-12-09: no pause mark (||) on the tide indicator at all.
+	assert_true(not line.has_method("set_tide_hold"), "the tide indicator has no pause mark")
 	assert_eq(pool.surface_amplitude(), PoolView.WAVE_AMPLITUDE, "the normal ripple before")
 	assert_eq(pool.calm_tint_alpha(), 0.0, "no calm wash before")
 	game.sound.reset_counts()
 	game.level_time = 21.8
 	await _wait_until(func() -> bool: return game.slack.is_warning(), 60)
 	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 1, "slack_warn with the telegraph")
-	assert_true(not line.is_tide_held(), "no pause mark in the telegraph (the tide still moves)")
+	var tide_at: float = game.tide_time
 	await step_physics(30)
+	assert_true(game.tide_time > tide_at, "the tide still moves in the telegraph")
 	var mid: float = pool.calm()
 	assert_true(mid > 0.1 and mid < 0.9, "calming over the telegraph (%.3f)" % mid)
 	assert_true(pool.calm_tint_alpha() > 0.0 and pool.calm_tint_alpha() < PoolView.CALM_TINT_ALPHA, "the wash fades in over the telegraph (%.3f)" % pool.calm_tint_alpha())
@@ -521,10 +524,11 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	var hue: Color = PoolView.CALM_TINT
 	assert_true(hue.b >= hue.r and hue.s < 0.2 and hue.v > 0.9, "a light, desaturated blue wash")
 	var water_clock: float = pool._water_time
+	var held_tide: float = game.tide_time
 	await step_physics(20)
 	await tree().process_frame
 	assert_eq(pool._water_time, water_clock, "the water clock is stopped in the effect")
-	assert_true(line.is_tide_held(), "the tide indicator shows the pause mark")
+	assert_eq(game.tide_time, held_tide, "the tide line stops in the effect")
 	game.slack.effect_left = 0.5
 	await step_physics(1)
 	assert_true(pool.calm() < 0.55, "the ripple returns over the last second (%.3f)" % pool.calm())
@@ -532,23 +536,25 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	await step_physics(1)
 	assert_eq(pool.surface_amplitude(), PoolView.WAVE_AMPLITUDE, "the normal ripple after")
 	assert_eq(pool.calm_tint_alpha(), 0.0, "the wash is gone after")
-	assert_true(not line.is_tide_held(), "no pause mark after")
+	var after_tide: float = game.tide_time
+	await step_physics(2)
+	assert_true(game.tide_time > after_tide, "the tide moves again after")
 	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 1, "no sound at the end")
 	# A new slack, then Restart: everything back at once.
 	game.slack.start_warning()
 	game.slack.warning_left = 0.0
 	await step_physics(2)
-	assert_true(line.is_tide_held(), "held again")
+	assert_true(game.slack.holds_tide(), "held again")
 	game.restart()
 	await step_physics(2)
 	assert_eq(pool.calm(), 0.0, "Restart: the ripple back")
-	assert_true(not line.is_tide_held(), "Restart: no pause mark")
+	assert_true(not game.slack.holds_tide(), "Restart: the tide is free")
 	await _shut_down(game)
 	return true
 
 
 ## Board 2026-12-09, item 3: in `8-5` (fast tide) a slack effect stops the tide
-## line, shows the pause mark and the wash, and the water is still.
+## line (no icon), shows the wash, and the water is still.
 func test_level_8_5_tide_stops_visibly() -> bool:
 	var game: Node2D = await _boot()
 	assert_true(await _start_level(game, "8-5"), "8-5 starts")
@@ -565,7 +571,6 @@ func test_level_8_5_tide_stops_visibly() -> bool:
 	await step_physics(30)
 	assert_eq(game.tide_time, held_time, "the tide clock stops")
 	assert_true(absf(game.line_height - held_height) <= 0.01, "the tide line stops")
-	assert_true(game._limit_line.is_tide_held(), "the indicator shows paused")
 	assert_true(pool.water_still(), "the water is still")
 	assert_true(pool.calm_tint_alpha() > 0.15, "the calm wash shows")
 	await _shut_down(game)
@@ -596,8 +601,8 @@ func test_slack_reduce_motion_keeps_the_tint() -> bool:
 	return true
 
 
-## 4.4: a slack in a level with no tide shows no pause mark (no indicator);
-## the surface still calms. Sound off: no `slack_warn`.
+## 4.4: a slack in a level with no tide still calms the surface. Sound off:
+## no `slack_warn`.
 func test_slack_without_tide_and_sound_off() -> bool:
 	var game: Node2D = await _boot()
 	assert_true(await _start_level(game, "8-1"), "8-1 starts")
@@ -612,7 +617,6 @@ func test_slack_without_tide_and_sound_off() -> bool:
 	await step_physics(2)
 	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 0, "Sound off: no slack_warn")
 	assert_eq(game._pool_view.surface_amplitude(), 0.0, "Sound off: the surface still flat")
-	assert_true(not game._limit_line.is_tide_held(), "no tide: no pause mark")
 	settings.sound = was_on
 	await _shut_down(game)
 	return true
