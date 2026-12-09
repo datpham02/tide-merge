@@ -1,17 +1,17 @@
 extends SceneTree
 ## SOU-196 (app icon redesign) task-local review renderer. Artwork production script (game-artist, kind 3), the
 ## same method as res://art_src/icons/powerup_button/tools/render_review.gd: deterministic (no random numbers, no
-## network), reads only the candidate SVGs in res://art_src/app_icon_v2/ and the current icon layers in
-## res://assets/app_icon/, and writes PNGs only into res://art_src/app_icon_v2/. Never loaded by the game
+## network), reads only the icon layers in res://art_src/app_icon_v2/ and the current icon layers in
+## res://assets/app_icon/, and writes PNGs only into res://art_src/app_icon_v2/review/. Never loaded by the game
 ## (art_src/ has a .gdignore).
 ##
 ## Run from the repository root:
 ##   godot --headless --path . --script res://art_src/app_icon_v2/tools/render_review.gd
 ##
 ## Writes:
-##   art_src/app_icon_v2/<candidate>/store_512.png   the Play Store icon (store_512.svg rendered at 512 x 512)
 ##   art_src/app_icon_v2/review/review_sheet.png     the review sheet (3120 wide), bands top to bottom:
-##   Band 1  one block per candidate (round 3: only whale_bubble), two rows each: light home-screen
+##   (Round 4: store_512.png and legacy_192.png are made from the Board's image with art-ops.py, not here.)
+##   Band 1  one block per candidate (round 4: only board_final), two rows each: light home-screen
 ##           wallpaper, then dark. Each row has three groups, left to right: circle, squircle, rounded-square
 ##           mask; each group shows the launcher icon at 512, 192, 96 and 48 px.
 ##   Band 2  home-screen rows (light wallpaper, then dark): in each mask group a row at 96 px and below it a row
@@ -27,13 +27,17 @@ extends SceneTree
 ## "cut off on one side" previews the Board saw at 192/96/48 px; the 512 px row, rasterised at 768, was clean).
 ## The foreground is laid over the background at that resolution, the centre two thirds are kept, the mask
 ## (rasterised at the same resolution) is applied, and only then is the icon scaled down to s x s (Lanczos).
+## A bitmap layer (round 4: board_final/background_432.png) must be exactly 432 x 432; it is scaled up to
+## k x 432 with Lanczos, as a launcher does on a dense screen.
 ## Exit code 1 on any error.
 
 const SRC: String = "res://art_src/app_icon_v2/"
 const OUT: String = "res://art_src/app_icon_v2/review/review_sheet.png"
-## Round 3 (Board, 2026-12-09): one icon. Round 1 (a_spout, b_merge, c_pile) is in git at 21b98fc, round 2
-## (a_bubble, b_splash, c_merge) at 3395eda.
-const CANDIDATES: Array[String] = ["whale_bubble"]
+## Round 4 (Board, 2026-12-09): the Board's own icon art. Round 1 (a_spout, b_merge, c_pile) is in git at
+## 21b98fc, round 2 (a_bubble, b_splash, c_merge) at 3395eda, round 3 (whale_bubble) at 3d9eee6.
+const CANDIDATES: Array[String] = ["board_final"]
+## Each candidate folder holds background_432.png (bitmap), foreground.svg and monochrome.svg.
+const BG_FILE: String = "/background_432.png"
 const CURRENT_BG: String = "res://assets/app_icon/app_icon_background.svg"
 const CURRENT_FG: String = "res://assets/app_icon/app_icon_foreground.svg"
 const SIZES: Array[int] = [512, 192, 96, 48]
@@ -66,15 +70,10 @@ var _cache: Dictionary = {}
 
 
 func _initialize() -> void:
-	# Store icons (512 x 512 is the file's own size).
-	for name: String in CANDIDATES:
-		var store: Image = _svg(_text(SRC + name + "/store_512.svg"), 1.0, 512)
-		_save(store, SRC + name + "/store_512.png")
-
-	# Layer pairs: [key, background, foreground] SVG text.
+	# Layer pairs: [key, background, foreground]; each layer is SVG text or a 432 x 432 Image.
 	var layers: Array = []
 	for name: String in CANDIDATES:
-		layers.append([name, _text(SRC + name + "/background.svg"), _text(SRC + name + "/foreground.svg")])
+		layers.append([name, _png(SRC + name + BG_FILE), _text(SRC + name + "/foreground.svg")])
 	var current: Array = ["current", _text(CURRENT_BG), _text(CURRENT_FG)]
 	var p1: Array = ["p1", _placeholder_die(), _empty_layer()]
 	var p2: Array = ["p2", _placeholder_gem(), _empty_layer()]
@@ -145,8 +144,8 @@ func _launcher(pair: Array, size: int, mask: String) -> Image:
 	if _cache.has(key):
 		return _cache[key]
 	var k: int = _factor(size)
-	var img: Image = _svg(pair[1], float(k), LAYER * k)
-	var fg: Image = _svg(pair[2], float(k), LAYER * k)
+	var img: Image = _layer(pair[1], k)
+	var fg: Image = _layer(pair[2], k)
 	img.blend_rect(fg, Rect2i(Vector2i.ZERO, fg.get_size()), Vector2i.ZERO)
 	var icon: Image = _finish(img, k, size, mask)
 	_cache[key] = icon
@@ -256,6 +255,31 @@ func _text(path: String) -> String:
 		push_error("render_review: cannot read %s" % path)
 		_errors += 1
 	return t
+
+
+## A 432 layer at k x 432: SVG text is rasterised at that scale; a bitmap is copied and scaled up (Lanczos).
+func _layer(src: Variant, k: int) -> Image:
+	if src is Image:
+		var img: Image = (src as Image).duplicate()
+		if k > 1:
+			img.resize(LAYER * k, LAYER * k, Image.INTERPOLATE_LANCZOS)
+		return img
+	return _svg(src, float(k), LAYER * k)
+
+
+## Loads a 432 x 432 PNG layer as RGBA8. A missing file or any other size is an error.
+func _png(path: String) -> Image:
+	var img: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null or img.is_empty():
+		push_error("render_review: cannot read %s" % path)
+		_errors += 1
+		img = Image.create(LAYER, LAYER, false, Image.FORMAT_RGBA8)
+	img.convert(Image.FORMAT_RGBA8)
+	if img.get_width() != LAYER or img.get_height() != LAYER:
+		push_error("render_review: %s is %dx%d, expected %d" % [path, img.get_width(), img.get_height(), LAYER])
+		_errors += 1
+		img.resize(LAYER, LAYER, Image.INTERPOLATE_LANCZOS)
+	return img
 
 
 ## Rasterises an SVG at `scale` (1.0 = the file's own width and height). `size` is the expected side; a result of
