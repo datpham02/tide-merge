@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tide Merge - creature skin overlay. Set: Candy Shore (cs_candy_shore). Creature: crab (size 3 of 11).
+  SOU-202 (M6-04). Format and recolour rule: see art_src/skins/cs_candy_shore/plankton.svg and style sheet 27.
+  Skin base #F2886D (Classic #F0533A): hue 12 (+4, kept coral so it stays apart from the pink shrimp),
+  S 0.55 (x 0.73), V 0.95. Luminance is held at +0.13 (C4 limit 0.15), so the crab stays darker than shrimp.
+  Dots (skin_under_shade, under the ambient shade): r 9 / r 11 cu, between and below the claws, at the sides
+  and under the blush line; clear of the eye rings, the claws, the blush and the grin.
+  Dot tint: mix 0.40 toward white (about #F7B8A7). The set default 0.5 gave #F9C4B6, dE 31.7, over C6's 30
+  (Board export run, 2026-12-09); 0.40 is expected near dE 25 (hand estimate, the exporter checks it).
+  Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+     data-species="crab" data-classic-base="#F0533A" data-skin-base="#F2886D" data-tint-mix="0.40">
+  <g id="skin_under_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
+    <circle cx="206" cy="196" r="9" fill="#FF00F1"/>
+    <circle cx="256" cy="180" r="11" fill="#FF00F1"/>
+    <circle cx="306" cy="198" r="9" fill="#FF00F1"/>
+    <circle cx="98" cy="252" r="11" fill="#FF00F1"/>
+    <circle cx="414" cy="248" r="9" fill="#FF00F1"/>
+    <circle cx="102" cy="302" r="9" fill="#FF00F1"/>
+    <circle cx="410" cy="304" r="11" fill="#FF00F1"/>
+    <circle cx="180" cy="362" r="9" fill="#FF00F1"/>
+    <circle cx="334" cy="360" r="9" fill="#FF00F1"/>
+  </g>
+</svg>
