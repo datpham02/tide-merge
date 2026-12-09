@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/pool_background.gd" id="1_bg"]
+
+[node name="PoolBackground" type="Node2D"]
+script = ExtResource("1_bg")
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="WaterFar" type="Node2D" parent="Layers"]
+
+[node name="Swimmers" type="Node2D" parent="Layers"]
+
+[node name="Rays" type="Node2D" parent="Layers"]
+texture_repeat = 2
+
+[node name="Mid" type="Sprite2D" parent="Layers"]
+centered = false
+region_enabled = true
+
+[node name="Sand" type="Sprite2D" parent="Layers"]
+centered = false
+
+[node name="Caustics" type="Sprite2D" parent="Layers"]
+texture_repeat = 2
+centered = false
+region_enabled = true
+
+[node name="Near" type="Node2D" parent="Layers"]
