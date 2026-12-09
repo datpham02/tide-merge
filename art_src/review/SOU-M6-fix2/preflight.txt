@@ -1,0 +1,78 @@
+SOU-205 (M6-05) preflight, re-run for SOU-209 (S17 drawn area). Numbers read from data/balance.json: merge_particles 12, lifetime 0.60 s, speed 18.0 units/s, 10.0 px per unit; skin_particle_texture_max_px 64, skin_particle_alpha_max 0.90.
+
+E2 reference, Classic bubble (32 px, modulate alpha 0.8): footprint 708 px, alpha-weighted coverage 208.2 px.
+A skin texture (64 px) is drawn at 0.5 x the Classic scale, so its on-screen footprint is footprint x 0.25.
+
+PASS fx_sparkle_burst/sparkle_star: 64 x 64, painted [P: (10, 4), S: (44, 56)], max alpha 0.878, white/grey only true
+    on screen: footprint 178 px (25 % of Classic); S17 drawn area 136.4 px2 (66 % of Classic's 208.2, limit here 90 %)
+PASS fx_sparkle_burst/sparkle_twinkle: 64 x 64, painted [P: (12, 12), S: (40, 40)], max alpha 0.878, white/grey only true
+    on screen: footprint 112 px (16 % of Classic); S17 drawn area 84.0 px2 (40 % of Classic's 208.2, limit here 90 %)
+PASS fx_sparkle_burst: 2 textures, 2.5 KB on disk (budget 200 KB, 13.1 item 4)
+PASS fx_sparkle_burst: skins.json 'art' is 'assets/skins/fx/fx_sparkle_burst/'
+INFO candidate sparkle_b_star5: 64 x 64, painted [P: (5, 4), S: (54, 51)], max alpha 0.878, white/grey only true
+    on screen: footprint 305 px (43 % of Classic); S17 drawn area 246.3 px2 (118 % of Classic's 208.2, limit here 90 %)
+
+PASS fx_confetti_pop/confetti_disc: 64 x 64, painted [P: (12, 18), S: (40, 28)], max alpha 0.878, white/grey only true
+    on screen: footprint 217 px (31 % of Classic); S17 drawn area 179.9 px2 (86 % of Classic's 208.2, limit here 90 %)
+PASS fx_confetti_pop/confetti_square: 64 x 64, painted [P: (16, 14), S: (31, 34)], max alpha 0.878, white/grey only true
+    on screen: footprint 207 px (29 % of Classic); S17 drawn area 170.3 px2 (82 % of Classic's 208.2, limit here 90 %)
+PASS fx_confetti_pop: 2 textures, 1.9 KB on disk (budget 200 KB, 13.1 item 4)
+PASS fx_confetti_pop: skins.json 'art' is 'assets/skins/fx/fx_confetti_pop/'
+INFO candidate confetti_b_strip: 64 x 64, painted [P: (12, 22), S: (40, 22)], max alpha 0.878, white/grey only true
+    on screen: footprint 92 px (13 % of Classic); S17 drawn area 68.3 px2 (33 % of Classic's 208.2, limit here 90 %)
+
+PASS fx_pearl_shimmer/pearl_bead: 64 x 64, painted [P: (16, 16), S: (32, 32)], max alpha 0.851, white/grey only true
+    on screen: footprint 214 px (30 % of Classic); S17 drawn area 170.1 px2 (82 % of Classic's 208.2, limit here 90 %)
+PASS fx_pearl_shimmer/pearl_pair: 64 x 64, painted [P: (11, 12), S: (43, 39)], max alpha 0.851, white/grey only true
+    on screen: footprint 209 px (30 % of Classic); S17 drawn area 166.0 px2 (80 % of Classic's 208.2, limit here 90 %)
+PASS fx_pearl_shimmer: 2 textures, 3.1 KB on disk (budget 200 KB, 13.1 item 4)
+PASS fx_pearl_shimmer: skins.json 'art' is 'assets/skins/fx/fx_pearl_shimmer/'
+INFO candidate pearl_b_ring: 64 x 64, painted [P: (17, 17), S: (30, 30)], max alpha 0.851, white/grey only true
+    on screen: footprint 177 px (25 % of Classic); S17 drawn area 78.0 px2 (37 % of Classic's 208.2, limit here 90 %)
+
+PASS fx_tide_ribbons/ribbon_s: 64 x 64, painted [P: (9, 9), S: (46, 46)], max alpha 0.878, white/grey only true
+    on screen: footprint 206 px (29 % of Classic); S17 drawn area 163.4 px2 (79 % of Classic's 208.2, limit here 90 %)
+PASS fx_tide_ribbons/ribbon_curl: 64 x 64, painted [P: (13, 17), S: (38, 30)], max alpha 0.878, white/grey only true
+    on screen: footprint 204 px (29 % of Classic); S17 drawn area 164.7 px2 (79 % of Classic's 208.2, limit here 90 %)
+PASS fx_tide_ribbons: 2 textures, 2.1 KB on disk (budget 200 KB, 13.1 item 4)
+PASS fx_tide_ribbons: skins.json 'art' is 'assets/skins/fx/fx_tide_ribbons/'
+INFO candidate ribbon_b_wave: 64 x 64, painted [P: (3, 25), S: (54, 14)], max alpha 0.878, white/grey only true
+    on screen: footprint 107 px (15 % of Classic); S17 drawn area 78.1 px2 (37 % of Classic's 208.2, limit here 90 %)
+
+SOU-209 before/after, S17 drawn area (px2 in Classic's 32 px box; Classic 208.2; tools/check_skin.gd fails above 100 %):
+    fx_confetti_pop/confetti_square: 275.2 (132 %) -> 170.3 (82 %)
+    fx_pearl_shimmer/pearl_bead: 321.6 (154 %) -> 170.1 (82 %)
+    fx_pearl_shimmer/pearl_pair: 215.8 (104 %) -> 166.0 (80 %)
+    fx_tide_ribbons/ribbon_s: 198.4 (95 %) -> 163.4 (79 %)
+    fx_tide_ribbons/ribbon_curl: 289.2 (139 %) -> 164.7 (79 %)
+
+E4 tints (data/skins.json; dE is CIE76; a tint must be at least 10 from the limit red and the bloom wash)
+PASS fx_sparkle_burst: 3 tint(s)
+PASS fx_sparkle_burst #FFC933: dE to limit red 73.1, to the bloom wash 40.5; INFO dE to the golden pop gold 13.4
+PASS fx_sparkle_burst #FFFFFF: dE to limit red 80.4, to the bloom wash 55.6; INFO dE to the golden pop gold 64.5
+PASS fx_sparkle_burst #FFE9A8: dE to limit red 70.8, to the bloom wash 26.9; INFO dE to the golden pop gold 29.7
+PASS fx_confetti_pop: 3 tint(s)
+PASS fx_confetti_pop #4FC3F7: dE to limit red 105.5, to the bloom wash 88.0; INFO dE to the golden pop gold 100.8
+PASS fx_confetti_pop #B388FF: dE to limit red 90.1, to the bloom wash 125.3; INFO dE to the golden pop gold 124.3
+PASS fx_confetti_pop #FFD166: dE to limit red 66.9, to the bloom wash 30.2; INFO dE to the golden pop gold 5.2
+PASS fx_pearl_shimmer: 2 tint(s)
+PASS fx_pearl_shimmer #F4F7FF: dE to limit red 80.7, to the bloom wash 59.4; INFO dE to the golden pop gold 68.1
+PASS fx_pearl_shimmer #FFD6E8: dE to limit red 64.7, to the bloom wash 67.4; INFO dE to the golden pop gold 68.1
+PASS fx_tide_ribbons: 2 tint(s)
+PASS fx_tide_ribbons #4DA6E8: dE to limit red 101.3, to the bloom wash 97.2; INFO dE to the golden pop gold 106.4
+PASS fx_tide_ribbons #7FE3C8: dE to limit red 104.4, to the bloom wash 48.9; INFO dE to the golden pop gold 70.4
+
+Icons (style sheet 11, 20.1): canvas, painted box (live area x and y 16..112 at 128), colours outside <defs>, byte copy in assets/ui/art/m6/
+PASS chip_creatures: 128 x 128, painted [P: (16, 16), S: (96, 96)], colours #2B2D42, copy in assets/ui/art/m6/ identical true
+PASS chip_pools: 128 x 128, painted [P: (17, 28), S: (94, 81)], colours #2B2D42, copy in assets/ui/art/m6/ identical true
+PASS chip_effects: 128 x 128, painted [P: (27, 41), S: (74, 64)], colours #2B2D42, copy in assets/ui/art/m6/ identical true
+PASS menu_skins: 128 x 128, painted [P: (18, 23), S: (92, 78)], colours #2B2D42, copy in assets/ui/art/m6/ identical true
+PASS card_equipped_check: 128 x 128, painted [P: (21, 21), S: (86, 86)], colours #FFC531, #2B2D42, #FFFFFF, copy in assets/ui/art/m6/ identical true
+PASS card_equipped_ring: 232 x 280, painted [P: (2, 2), S: (228, 276)], colours #2B2D42, #FFC531, #FFFFFF, copy in assets/ui/art/m6/ identical true
+INFO candidate chip_creatures_b_ladder: painted [P: (14, 42), S: (96, 54)]
+INFO candidate chip_pools_b_tank: painted [P: (17, 23), S: (94, 88)]
+INFO candidate chip_effects_b_ring: painted [P: (19, 19), S: (90, 90)]
+INFO candidate menu_skins_b_shell: painted [P: (21, 21), S: (86, 86)]
+
+
+RESULT: 0 failed check(s), 0 error(s), 14 PNG written
