@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Tide Merge M6 merge effect Pearl Shimmer (fx_pearl_shimmer, earned), texture 2 of 2 (SOU-205, M6-05,
-     m6-design 4.5, 13.1 item 4). 64 x 64, transparent, white and greys only (tinted by modulate).
-       large   circle (23, 39) r 15
-       small   circle (46, 20) r 10. The centres are 29.8 apart, so there is a 4.8-unit gap: they read as two beads of
-               a strand.
+     m6-design 4.5, 13.1 item 4; shrunk in SOU-209 for S17). 64 x 64, transparent, white and greys only (tinted by
+     modulate).
+       large   circle (24, 38) r 13
+       small   circle (45, 21) r 9. The centres are 27.0 apart, so there is a 5-unit gap: they read as two beads of a
+               strand.
                Each has the pearl_bead radial fill in object units, focus at the upper left (0.35, 0.3):
                #FFFFFF to 0.45, #EDEDED at 0.75, #BDBDBD at the rim
        opacity one group opacity 0.85 (E2 cap 0.9)
-     Painted x 8..56, y 10..54.
-     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+     SOU-209 (S17, m6-design 4.8): radii 15 and 10 -> 13 and 9, the centres moved together so the gap stays about 5
+     (SOU-205: (23, 39) and (46, 20), gap 4.8); gradient, colours and opacity unchanged. Drawn area 1021 -> 785 px2
+     at 64 (x 0.851 alpha, / 4 in Classic's 32 px box): 217 -> about 167 px2, against Classic's 208.
+     Painted x 11..54, y 12..51.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205,
+     SOU-209. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <defs>
     <radialGradient id="pearl_pair_fill" cx="0.5" cy="0.5" r="0.5" fx="0.35" fy="0.3">
@@ -19,7 +24,7 @@
     </radialGradient>
   </defs>
   <g opacity="0.85">
-    <circle cx="23" cy="39" r="15" fill="url(#pearl_pair_fill)"/>
-    <circle cx="46" cy="20" r="10" fill="url(#pearl_pair_fill)"/>
+    <circle cx="24" cy="38" r="13" fill="url(#pearl_pair_fill)"/>
+    <circle cx="45" cy="21" r="9" fill="url(#pearl_pair_fill)"/>
   </g>
 </svg>
