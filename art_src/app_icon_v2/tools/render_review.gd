@@ -11,15 +11,15 @@ extends SceneTree
 ## Writes:
 ##   art_src/app_icon_v2/<candidate>/store_512.png   the Play Store icon (store_512.svg rendered at 512 x 512)
 ##   art_src/app_icon_v2/review/review_sheet.png     the review sheet (3120 wide), bands top to bottom:
-##   Band 1  one block per candidate (A bubble, B splash, C merge), two rows each: light home-screen
+##   Band 1  one block per candidate (round 3: only whale_bubble), two rows each: light home-screen
 ##           wallpaper, then dark. Each row has three groups, left to right: circle, squircle, rounded-square
 ##           mask; each group shows the launcher icon at 512, 192, 96 and 48 px.
 ##   Band 2  home-screen rows (light wallpaper, then dark): in each mask group a row at 96 px and below it a row
 ##           at 48 px, icons left to right: placeholder P1 (red, white die), the CURRENT icon (SOU-109 whale),
-##           A, B, C, placeholder P2 (purple, cyan gem). The placeholders stand for two common game icons; they
-##           are neutral drawings, no real brand.
+##           the candidate(s), placeholder P2 (purple, cyan gem). The placeholders stand for two common game
+##           icons; they are neutral drawings, no real brand.
 ##   Band 3  Android 13+ themed icons from the monochrome layers (light theme, then dark): in each mask group
-##           A, B, C at 96 px and below at 48 px.
+##           the candidate(s) at 96 px and below at 48 px.
 ##
 ## How an icon of s px is made: a launcher shows the centre 72 dp of the 108 dp layers. Each layer is rasterised
 ## at its own size (432) or a whole multiple of it, NEVER smaller: round 1 asked the SVG rasteriser for the layers
@@ -31,7 +31,9 @@ extends SceneTree
 
 const SRC: String = "res://art_src/app_icon_v2/"
 const OUT: String = "res://art_src/app_icon_v2/review/review_sheet.png"
-const CANDIDATES: Array[String] = ["a_bubble", "b_splash", "c_merge"]
+## Round 3 (Board, 2026-12-09): one icon. Round 1 (a_spout, b_merge, c_pile) is in git at 21b98fc, round 2
+## (a_bubble, b_splash, c_merge) at 3395eda.
+const CANDIDATES: Array[String] = ["whale_bubble"]
 const CURRENT_BG: String = "res://assets/app_icon/app_icon_background.svg"
 const CURRENT_FG: String = "res://assets/app_icon/app_icon_foreground.svg"
 const SIZES: Array[int] = [512, 192, 96, 48]
@@ -80,7 +82,7 @@ func _initialize() -> void:
 	for name: String in CANDIDATES:
 		monos.append([name, _text(SRC + name + "/monochrome.svg")])
 
-	var h: int = 3 * 2 * ROW_H + 3 * 4 + 4 + 2 * STRIP_H + 4 + 2 * STRIP_H
+	var h: int = CANDIDATES.size() * (2 * ROW_H + 4) + 4 + 2 * STRIP_H + 4 + 2 * STRIP_H
 	var canvas: Image = Image.create(W, h, false, Image.FORMAT_RGBA8)
 	canvas.fill(LIGHT_TOP)
 	var y: int = 0
@@ -100,7 +102,9 @@ func _initialize() -> void:
 
 	# Band 2: home-screen rows with the placeholders and the current icon.
 	y = _rule(canvas, y)
-	var strip: Array = [p1, current, layers[0], layers[1], layers[2], p2]
+	var strip: Array = [p1, current]
+	strip.append_array(layers)
+	strip.append(p2)
 	for dark: bool in [false, true]:
 		_wallpaper(canvas, Rect2i(0, y, W, STRIP_H), dark)
 		for m: int in MASKS.size():

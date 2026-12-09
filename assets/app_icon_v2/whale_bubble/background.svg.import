@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dksrtmntu8srp"
-path="res://.godot/imported/foreground.svg-11b001723b4b1a8c76016707f0d38107.ctex"
+uid="uid://bmyw2iofxynw6"
+path="res://.godot/imported/background.svg-76598db04a2012d632f0bf14f987f4d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/app_icon_v2/c_merge/foreground.svg"
-dest_files=["res://.godot/imported/foreground.svg-11b001723b4b1a8c76016707f0d38107.ctex"]
+source_file="res://assets/app_icon_v2/whale_bubble/background.svg"
+dest_files=["res://.godot/imported/background.svg-76598db04a2012d632f0bf14f987f4d4.ctex"]
 
 [params]
 

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Splash Merge: Ocean Animals - app icon v2 (round 3), "whale bubble", adaptive BACKGROUND layer.
+  432 x 432 (108 dp), full bleed, opaque. Visible area: circle r 144 around (216,216); safe zone r 132.
+  Bright water (Board direction 2026-12-09): vertical gradient SKY #8EDBFF (top) -> OCEAN_BLUE #2AA6E0
+  (middle) -> DEEP_OCEAN #0E4FA6 (bottom); five light rays slanting from the upper left (the light of the
+  bubbles' 10 o'clock gloss), white 30 % fading to 0 downwards; a soft white glow (radial, 35 % to 0 at
+  r 160) behind the hero bubble (216,200); nine tiny bubbles (white 25 % fill, white 85 % rim 3).
+  No coral, sand, rocks, fish silhouettes or text (the Board's changes to the reference).
+  Tiny bubbles clear of the foreground's bubbles by 10 or more (painted): (88,170) r 6 (12 from the hero
+  rim), (336,146) r 6 (12), (112,326) r 5 (14 from the clownfish bubble), (320,326) r 5 (14 from the
+  turtle bubble), (216,330) r 6 (10 below the hero); (70,96), (356,90), (372,250) and (64,268) lie near
+  the edges, outside r 144 (shown only by the squircle and rounded-square masks and the store icon).
+  Rays are straight: light beams, not creature outlines (s16.2a does not apply to the background).
+  Provenance: original, hand-authored SVG text, no image model, no traced reference.
+  Colours: UI tokens (scripts/ui/ui_tokens.gd). Author: game-artist, SOU-196 round 3.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="bg_water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EDBFF"/>
+      <stop offset="0.5" stop-color="#2AA6E0"/>
+      <stop offset="1" stop-color="#0E4FA6"/>
+    </linearGradient>
+    <linearGradient id="bg_ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bg_glow" gradientUnits="userSpaceOnUse" cx="216" cy="200" r="160">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#bg_water)"/>
+  <g fill="url(#bg_ray)">
+    <polygon points="10,0 40,0 180,432 110,432"/>
+    <polygon points="110,0 130,0 260,432 210,432"/>
+    <polygon points="190,0 230,0 370,432 290,432"/>
+    <polygon points="290,0 310,0 440,432 390,432"/>
+    <polygon points="360,0 400,0 540,432 460,432"/>
+  </g>
+  <circle cx="216" cy="200" r="160" fill="url(#bg_glow)"/>
+  <g fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="3">
+    <circle cx="88" cy="170" r="6"/>
+    <circle cx="336" cy="146" r="6"/>
+    <circle cx="112" cy="326" r="5"/>
+    <circle cx="320" cy="326" r="5"/>
+    <circle cx="216" cy="330" r="6"/>
+    <circle cx="70" cy="96" r="8"/>
+    <circle cx="356" cy="90" r="6"/>
+    <circle cx="372" cy="250" r="8"/>
+    <circle cx="64" cy="268" r="6"/>
+  </g>
+</svg>
