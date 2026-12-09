@@ -7,9 +7,15 @@ extends SceneTree
 ##   - res://art_src/pool_bg/standard/water.svg;
 ##   - the Classic creature PNGs in res://assets/creatures/;
 ##   - res://assets/ui/art/m6/ (to check the byte copies);
-##   - res://data/skins.json and res://data/balance.json.
-## It writes only into res://assets/skins/fx/ and res://art_src/review/SOU-M6-05/. The game never loads it
-## (art_src/ has a .gdignore). It does not integrate the effects: M6-08 wires them into scripts/game/effects.gd.
+##   - res://data/skins.json and res://data/balance.json;
+##   - the SOU-205 sources of the textures SOU-209 shrank, kept in res://art_src/review/SOU-M6-fix2/before/.
+## It writes only into res://assets/skins/fx/ and res://art_src/review/SOU-M6-fix2/ (SOU-209 moved the review output
+## there from SOU-M6-05/). The game never loads it (art_src/ has a .gdignore). It does not integrate the effects:
+## M6-08 wires them into scripts/game/effects.gd.
+##
+## SOU-209 (S17 of tools/check_skin.gd, m6-design 4.8): each texture's drawn area (sum of alpha, fitted into
+## Classic's 32 px bubble box) must not exceed Classic's bubble. The exporter now fails a texture above
+## COVERAGE_SHARE_MAX of Classic, so every texture keeps a margin under the tool's limit.
 ##
 ## Run from the repository root, then import (the permission layer does not allow `godot --script` for game-artist,
 ## so the Board runs it):
@@ -19,26 +25,39 @@ extends SceneTree
 ## Writes:
 ##   assets/skins/fx/<fx_id>/<texture>.png
 ##       the 8 particle textures, 64 x 64, white and greys, alpha at most 0.9
-##   art_src/review/SOU-M6-05/fx_splash.png
+##   art_src/review/SOU-M6-fix2/fx_splash.png
 ##       rows Classic, Sparkle Burst, Confetti Pop, Pearl Shimmer and Tide Ribbons. Each row has 6 frames of 400:
 ##       a clownfish merge at 1:1 (radius 93 px) at t 0, 0.15, 0.3 and 0.45 s, then a whale merge (radius 243 px) at
 ##       t 0.15 and 0.3 s, scaled 0.4. All frames are on the standard water. The motion copies bubble_ring() of
 ##       scripts/game/effects.gd
-##   art_src/review/SOU-M6-05/fx_candidates.png
-##       the same frames for the four B candidates (one texture each, the effect's own tints)
-##   art_src/review/SOU-M6-05/fx_textures.png
+##   art_src/review/SOU-M6-fix2/fx_splash_before.png
+##       the same frames with the SOU-205 textures (before SOU-209), for the before/after comparison
+##   art_src/review/SOU-M6-fix2/before_after.png
+##       one row per texture SOU-209 changed: before and after at 2x nearest on grey, then before and after in the
+##       effect's first tint at 64 px and at the game sizes 25 px and 38 px on the water; the drawn area of each
+##       (S17, px2 in Classic's box) is in preflight.txt
+##   art_src/review/SOU-M6-fix2/fx_candidates.png
+##       the same frames as fx_splash for the four B candidates (one texture each, the effect's own tints)
+##   art_src/review/SOU-M6-fix2/fx_textures.png
 ##       one row per effect. Each texture (A1, A2, B) is shown at 2x nearest on grey. Each A texture is shown in
 ##       each tint at 64 px and at the game sizes 25 px and 38 px, on the water
-##   art_src/review/SOU-M6-05/icons_sheet.png
+##   art_src/review/SOU-M6-fix2/icons_sheet.png
 ##       each icon at 128, 96, 64, 48 and 32 on cream, on a 104 px chip, and its B candidate at 96 and 48. Then
 ##       the menu row of five (168 x 140), the three chips, and three skin cards (equipped, new, locked)
-##   art_src/review/SOU-M6-05/preflight.txt
+##   art_src/review/SOU-M6-fix2/preflight.txt
 ##       the measured numbers
 ## Exit code 1 on any read or write error or failed check. The images are written first.
 
 const SRC: String = "res://art_src/skins_fx/"
 const OUT_FX: String = "res://assets/skins/fx/"
-const REVIEW: String = "res://art_src/review/SOU-M6-05/"
+const REVIEW: String = "res://art_src/review/SOU-M6-fix2/"
+## SOU-209: the SOU-205 sources of the textures it shrank (byte copies), for the before/after sheet.
+const BEFORE: String = "res://art_src/review/SOU-M6-fix2/before/"
+const BEFORE_FX: Dictionary = {
+	"fx_confetti_pop": ["confetti_square"],
+	"fx_pearl_shimmer": ["pearl_bead", "pearl_pair"],
+	"fx_tide_ribbons": ["ribbon_s", "ribbon_curl"],
+}
 const UI_OUT: String = "res://assets/ui/art/m6/"
 const DATA: String = "res://data/skins.json"
 const BALANCE: String = "res://data/balance.json"
@@ -91,6 +110,9 @@ const CLASSIC_ALPHA: float = 0.8
 const SKIN_DRAW_FACTOR: float = 0.5
 ## The skin particles' modulate alpha in the mock (the texture carries the 0.9 cap; README, engine note).
 const SKIN_ALPHA: float = 1.0
+## SOU-209: a texture's drawn area (alpha-weighted coverage in Classic's box, as S17 of tools/check_skin.gd) may be at
+## most this share of Classic's bubble, so it keeps a 10 % margin under the tool's limit (100 %).
+const COVERAGE_SHARE_MAX: float = 0.9
 const FX_KB_MAX: float = 200.0
 const FRAME: int = 400
 
@@ -108,6 +130,8 @@ var _tex_max: int = 64
 var _alpha_max: float = 0.9
 var _water: Image = null
 var _classic_tex: Image = null
+## SOU-209: texture name -> its SOU-205 render (before), for the before/after sheet.
+var _before_imgs: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -118,12 +142,15 @@ func _initialize() -> void:
 		return
 	_water = _svg(WATER, 1.0)
 	_classic_tex = _classic_bubble()
-	_report.append("SOU-205 (M6-05) preflight. Numbers read from data/balance.json: merge_particles %d, lifetime %.2f s, speed %.1f units/s, %.1f px per unit; skin_particle_texture_max_px %d, skin_particle_alpha_max %.2f." % [_count, _lifetime, _speed, _px_per_unit, _tex_max, _alpha_max])
+	_report.append("SOU-205 (M6-05) preflight, re-run for SOU-209 (S17 drawn area). Numbers read from data/balance.json: merge_particles %d, lifetime %.2f s, speed %.1f units/s, %.1f px per unit; skin_particle_texture_max_px %d, skin_particle_alpha_max %.2f." % [_count, _lifetime, _speed, _px_per_unit, _tex_max, _alpha_max])
 	_report.append("")
 	var textures: Dictionary = _export_textures()
+	var before: Dictionary = _before_textures(textures)
 	_check_tints()
 	_check_icons()
 	_fx_splash_sheet(textures, false, REVIEW + "fx_splash.png")
+	_fx_splash_sheet(before, false, REVIEW + "fx_splash_before.png")
+	_before_after_sheet(textures)
 	_fx_splash_sheet(textures, true, REVIEW + "fx_candidates.png")
 	_fx_texture_sheet(textures)
 	_icons_sheet()
@@ -261,6 +288,77 @@ func _export_textures() -> Dictionary:
 	return out
 
 
+## SOU-209: the effects as they were before it (the SOU-205 sources in BEFORE for the textures it changed, the current
+## texture otherwise), keyed like _export_textures(). Reports each changed texture's drawn area before and after.
+## Never written to assets/.
+func _before_textures(textures: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var classic: Dictionary = _measure(_classic_tex, CLASSIC_ALPHA)
+	var k: float = SKIN_DRAW_FACTOR * SKIN_DRAW_FACTOR
+	_report.append("SOU-209 before/after, S17 drawn area (px2 in Classic's %d px box; Classic %.1f; tools/check_skin.gd fails above 100 %%):" % [CLASSIC_TEX, float(classic["coverage"])])
+	for fx_id: String in FX_ORDER:
+		var after: Array = textures.get(fx_id, [])
+		var images: Array[Image] = []
+		var names: Array = FX[fx_id]
+		for i: int in names.size():
+			var name: String = names[i]
+			var now: Image = after[i] if i < after.size() else null
+			if not BEFORE_FX.get(fx_id, []).has(name):
+				images.append(now)
+				continue
+			var old: Image = _svg(BEFORE + name + ".svg", 1.0)
+			images.append(old)
+			_before_imgs[name] = old
+			var a_old: float = float(_measure(old, 1.0)["coverage"]) * SKIN_ALPHA * k
+			var a_new: float = float(_measure(now, 1.0)["coverage"]) * SKIN_ALPHA * k if now != null else 0.0
+			_report.append("    %s/%s: %.1f (%.0f %%) -> %.1f (%.0f %%)" % [fx_id, name, a_old, 100.0 * a_old / float(classic["coverage"]), a_new, 100.0 * a_new / float(classic["coverage"])])
+		out[fx_id] = images
+	_report.append("")
+	return out
+
+
+## SOU-209: one row per changed texture: before | after at 2x nearest on grey, then before and after in the effect's
+## first tint at 64 px and at the clownfish and whale game sizes, on the standard water.
+func _before_after_sheet(textures: Dictionary) -> void:
+	var rows: Array[Array] = []
+	for fx_id: String in FX_ORDER:
+		for name: String in BEFORE_FX.get(fx_id, []):
+			rows.append([fx_id, name])
+	var row_h: int = 150
+	var canvas: Image = Image.create(980, row_h * rows.size() + 10, false, Image.FORMAT_RGBA8)
+	canvas.fill(SHEET_BG)
+	var sizes: Array[int] = [64, int(round(32.0 * clampf(_radius_px("whale") / 120.0, 0.35, 1.2))), int(round(32.0 * clampf(_radius_px("clownfish") / 120.0, 0.35, 1.2)))]
+	for r: int in rows.size():
+		var fx_id: String = rows[r][0]
+		var name: String = rows[r][1]
+		var y: int = 10 + r * row_h
+		var after_list: Array = textures.get(fx_id, [])
+		var idx: int = (FX[fx_id] as Array).find(name)
+		if not _before_imgs.has(name) or idx < 0 or idx >= after_list.size():
+			_error("before/after: no images for %s" % name)
+			continue
+		var pair: Array[Image] = [_before_imgs[name], after_list[idx]]
+		for i: int in 2:
+			canvas.fill_rect(Rect2i(10 + i * 135, y, 130, 130), GREY_PANEL)
+			var big: Image = pair[i].duplicate() as Image
+			big.resize(128, 128, Image.INTERPOLATE_NEAREST)
+			_put(canvas, big, Vector2i(11 + i * 135, y + 1))
+		var water: Image = Image.create(690, row_h - 20, false, Image.FORMAT_RGBA8)
+		water.blit_rect(_water, Rect2i(150, 600, 690, row_h - 20), Vector2i.ZERO)
+		_put(canvas, water, Vector2i(280, y))
+		var tint: Color = _tints(fx_id)[0]
+		var x: int = 295
+		for size: int in sizes:
+			for i: int in 2:
+				var s: Image = pair[i].duplicate() as Image
+				s.resize(size, size, Image.INTERPOLATE_BILINEAR)
+				_tint(s, tint, SKIN_ALPHA)
+				_put(canvas, s, Vector2i(x, y + (row_h - 20 - size) / 2))
+				x += size + 8
+			x += 40
+	_save(canvas, REVIEW + "before_after.png")
+
+
 func _measure(img: Image, alpha_mod: float) -> Dictionary:
 	var footprint: int = 0
 	var coverage: float = 0.0
@@ -286,7 +384,7 @@ func _check_texture(label: String, img: Image, classic: Dictionary, counts: bool
 	var cov: float = float(m["coverage"]) * SKIN_ALPHA * k
 	var lines: PackedStringArray = [
 		"%s: %d x %d, painted %s, max alpha %.3f, white/grey only %s" % [label, img.get_width(), img.get_height(), str(m["used"]), float(m["max_alpha"]), str(m["grey"])],
-		"    on screen: footprint %.0f px (%.0f %% of Classic), coverage %.1f px (%.0f %% of Classic, INFO)" % [fp, 100.0 * fp / maxf(float(classic["footprint"]), 1.0), cov, 100.0 * cov / maxf(float(classic["coverage"]), 0.001)],
+		"    on screen: footprint %.0f px (%.0f %% of Classic); S17 drawn area %.1f px2 (%.0f %% of Classic's %.1f, limit here %.0f %%)" % [fp, 100.0 * fp / maxf(float(classic["footprint"]), 1.0), cov, 100.0 * cov / maxf(float(classic["coverage"]), 0.001), float(classic["coverage"]), 100.0 * COVERAGE_SHARE_MAX],
 	]
 	if not counts:
 		_report.append("INFO " + "\n".join(lines))
@@ -295,6 +393,7 @@ func _check_texture(label: String, img: Image, classic: Dictionary, counts: bool
 	ok = ok and float(m["max_alpha"]) <= _alpha_max + 0.5 / 255.0
 	ok = ok and bool(m["grey"])
 	ok = ok and fp <= float(classic["footprint"])
+	ok = ok and cov <= float(classic["coverage"]) * COVERAGE_SHARE_MAX
 	_verdict(ok, "\n".join(lines))
 
 
