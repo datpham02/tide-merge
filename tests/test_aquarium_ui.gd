@@ -487,8 +487,9 @@ func test_a_locked_trophy_card_shows_the_silhouette_a_lock_and_the_tier_and_shak
 	_press(card)
 	assert_true(card.is_shaking(), "a tap shakes it")
 	assert_eq(screen.rules().placement_count(), 0, "and changes nothing")
-	assert_eq(screen.card_for("trophy_1").state, Aquarium.CardState.LOCKED_TROPHY, "all six are locked on a new install")
-	assert_eq(screen.cards().size(), 6, "six trophy cards")
+	assert_eq(screen.card_for("trophy_1").state, Aquarium.CardState.LOCKED_TROPHY, "all eight are locked on a new install")
+	# SOU-185: was assert_eq(screen.cards().size(), 6, "six trophy cards") (SOU-187 added trophy_7/8 art)
+	assert_eq(screen.cards().size(), 8, "eight trophy cards")
 	return _stop()
 
 
