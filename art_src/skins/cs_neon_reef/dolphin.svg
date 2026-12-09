@@ -6,8 +6,16 @@
   +0.02.
   Edge: the chin and the front half of the belly, i.e. the lower right of the slim body: the second half of
   the chin curve (split at t 0.5) and the first half of the belly curve (split at t 0.5), both copied from
-  the Classic path by de Casteljau. The eyes sit low on this body, so the segment is the part that keeps the
-  band's inner edge at least 49 cu from either eye centre (C8 needs 42.5 + 2.35 = 44.85).
+  the Classic path by de Casteljau.
+  SOU-208 (fix of the M6-09 S2 / C8 finding): the eyes sit low on this body. The right eye ring (centre
+  (326,247), outer radius (45 + 5) x 0.85 = 42.5 cu) comes to within 59 - 17 = 42 cu of the band's inner
+  edge where the belly passes under it, so the band touched the ring (the old note's "at least 49 cu" was
+  wrong). C8 needs 42.5 + 2.35 = 44.85 cu. The stroke, its width and its gradient are unchanged; the band is
+  now clipped to everything outside a disc of r 48 cu about the right eye centre (clip
+  dolphin_neon_eye_gap: one outer rectangle with a slit to the disc, traversed the other way, so the disc
+  is a hole under both fill rules). The band keeps 5.5 cu (4.7 px at 512) from the ring; under the eye it
+  narrows to the 3 to 4 cu between the disc and the outline, and the chin and rear-belly parts are as
+  before. The left eye (229,247) is 54 cu or more from the band and needs no clip.
   Provenance: original, hand-authored SVG text, no image model. Author: game-artist.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
@@ -19,10 +27,15 @@
       <stop offset="0.7" stop-color="#FF00F1" stop-opacity="0.9"/>
       <stop offset="1" stop-color="#FF00F1" stop-opacity="0"/>
     </linearGradient>
+    <clipPath id="dolphin_neon_eye_gap">
+      <path d="M 60 400 L 60 120 L 326 120 L 326 199 A 48 48 0 0 0 326 295 A 48 48 0 0 0 326 199 L 326 120 L 460 120 L 460 400 Z"/>
+    </clipPath>
   </defs>
   <g id="skin_over_shade" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <g clip-path="url(#dolphin_body_clip)">
-      <path d="M 379.25 286 C 374.5 298.5, 367 306, 356 306 C 323 306, 276.5 312.5, 229.5 318.25" fill="none" stroke="url(#dolphin_neon_edge)" stroke-width="34"/>
+      <g clip-path="url(#dolphin_neon_eye_gap)">
+        <path d="M 379.25 286 C 374.5 298.5, 367 306, 356 306 C 323 306, 276.5 312.5, 229.5 318.25" fill="none" stroke="url(#dolphin_neon_edge)" stroke-width="34"/>
+      </g>
     </g>
   </g>
 </svg>
