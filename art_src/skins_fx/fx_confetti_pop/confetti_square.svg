@@ -5,7 +5,7 @@
                white round-joined stroke 4 so every corner is rounded (r 2)
        fold    the lower-left triangle (18, 50) (49, 43) (31.5, 31) in #E2E2E2 (the far half of the paper turning
                away), clipped to the square
-       opacity one group opacity 0.9 over opaque children (E2)
+       opacity one group opacity 0.88 over opaque children (E2 cap 0.9; 0.88 = 8-bit 224 = 0.878)
      Painted x 12..51, y 10..52. It is angular, so it is never read as a bubble, a pearl or a ribbon.
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
@@ -14,7 +14,7 @@
       <path d="M 14 19 L 45 12 L 49 43 L 18 50 Z"/>
     </clipPath>
   </defs>
-  <g opacity="0.9">
+  <g opacity="0.88">
     <path d="M 14 19 L 45 12 L 49 43 L 18 50 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
     <path d="M 18 50 L 49 43 L 31.5 31 Z" fill="#E2E2E2" clip-path="url(#confetti_square_clip)"/>
   </g>

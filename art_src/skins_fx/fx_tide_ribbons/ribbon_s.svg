@@ -6,7 +6,7 @@
                again. Stroke 8, round caps (3.1 px wide at a clownfish merge)
        twist   the stroke's paint is a linear gradient along the S, from (14, 50) to (50, 14): white, white at 0.38,
                #C8C8C8 at 0.5, white at 0.62, white. The ribbon shows its back side once, in the middle
-       opacity one group opacity 0.9 (E2)
+       opacity one group opacity 0.88 (E2 cap 0.9; 0.88 = 8-bit 224 = 0.878)
      Painted about x 10..54, y 10..54. It is curled at both ends, never straight: a straight line or a chevron is the
      Current's sign (never skinned, m6-design 2.1). It is not a wave band either (the wave sweep).
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
@@ -20,7 +20,7 @@
       <stop offset="1" stop-color="#FFFFFF"/>
     </linearGradient>
   </defs>
-  <g opacity="0.9">
+  <g opacity="0.88">
     <path d="M 14 50 C 40 52 24 12 50 14" fill="none" stroke="url(#ribbon_s_twist)" stroke-width="8" stroke-linecap="round"/>
   </g>
 </svg>

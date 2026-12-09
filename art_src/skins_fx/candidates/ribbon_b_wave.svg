@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- CANDIDATE B (rejected) for fx_tide_ribbons (SOU-205). 64, white, group opacity 0.9. A straight wavy band
+<!-- CANDIDATE B (rejected) for fx_tide_ribbons (SOU-205). 64, white, group opacity 0.88. A straight wavy band
      (M 6 32 Q 14 24 22 32 T 38 32 T 54 32, stroke 6, round caps).
      Rejected: a horizontal wavy line reads as the Current's streak and as the surface line (rule signals that are
      never skinned, m6-design 2.1 and 4.5 E4).
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <g opacity="0.9">
+  <g opacity="0.88">
     <path d="M 6 32 Q 14 24 22 32 T 38 32 T 54 32" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
   </g>
 </svg>

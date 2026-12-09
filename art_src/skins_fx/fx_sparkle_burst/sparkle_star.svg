@@ -5,7 +5,8 @@
        star    a tall four-point sparkle, tips at (32, 4) (54, 32) (32, 60) (10, 32), concave sides (quadratics with
                controls 3 units off the axes), waist about 11 from the centre on the diagonals.
                Radial fill: #FFFFFF to 0.35, #C8C8C8 at the tips.
-       opacity one group opacity 0.9 over opaque children (E2: painted alpha at most 0.9, never stacked)
+       opacity one group opacity 0.88 over opaque children (E2: painted alpha at most 0.9, never stacked; 0.9 itself
+               rasterises to 8-bit 230 = 0.902, over the cap, so 0.88 = 224 = 0.878)
      Painted x 10..54, y 4..60. No outline (I6: navy only on things you act on), no text, no number (E4).
      Why this shape: a thin four-point sparkle is not a round bubble (Classic, the bloom golden pop), not an even
      eight-spike burst (the Pop power-up) and not a five-point star (the level and Best star).
@@ -18,7 +19,7 @@
       <stop offset="1" stop-color="#C8C8C8"/>
     </radialGradient>
   </defs>
-  <g opacity="0.9">
+  <g opacity="0.88">
     <path d="M 32 4 Q 35 29 54 32 Q 35 35 32 60 Q 29 35 10 32 Q 29 29 32 4 Z" fill="url(#sparkle_star_fill)"/>
   </g>
 </svg>

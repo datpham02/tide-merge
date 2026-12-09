@@ -34,7 +34,7 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 |---|---|
 | Canvas | 64 × 64, transparent (`skin_particle_texture_max_px` = 64) |
 | Colour | **white and greys only.** The engine multiplies the texture by a tint of `data/skins.json` (`modulate`): white takes the tint exactly, and a grey takes a darker tone of it (the tips, the fold, the twist, the nacre rim). No baked colour, so the tints stay data |
-| Alpha | each file wraps opaque children in **one group `opacity`** (0.9, or 0.85 for the pearls), so the painted alpha is never above 0.9 and overlapping parts never stack (E2, `skin_particle_alpha_max`) |
+| Alpha | each file wraps opaque children in **one group `opacity`** (0.88, or 0.85 for the pearls), so the painted alpha is never above 0.9 and overlapping parts never stack (E2, `skin_particle_alpha_max`). Never 0.9 itself: it rasterises to 8-bit alpha 230 = 0.902, over the cap (Board preflight run, 2026-12-09); 0.88 is 224 = 0.878 |
 | Size on screen | Classic draws its 32 px bubble at `clamp(r / 120, 0.35, 1.2)`. A skin texture is 64 px, so the engine draws it at **half that scale**: the same 32 px box (25 px at a clownfish merge, 38 px at a whale merge). Each shape's footprint stays below the Classic bubble's at the same scale (E2, measured in `preflight.txt`) |
 | Outline | none: navy is only on things you act on (I6) |
 | Never | a number, "×2", a flash, a glow or bloom halo (E2, E4); a round gold bubble (the bloom golden pop); an even eight-spike burst (the Pop power-up); a five-point star (the level and Best star); a straight line or chevron (the Current); a wave band (the wave sweep) |
@@ -42,7 +42,7 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 
 **Engine notes for M6-08** (`gameplay-programmer` owns the integration; nothing here changes code):
 - **Textures and tints.** In `bubble_ring()`, particle `i` takes texture `i % textures` and tint `i % tints`. Everything else is unchanged: the count, lifetime, speed, travel, ease, fade and shrink stay Classic's (E1, E3, E5). The mock in `fx_splash.png` does exactly this.
-- **Alpha.** The modulate alpha the mock uses is 1.0, because the texture already carries the 0.9 cap. If the engine keeps Classic's 0.8, the skins get dimmer than in the mock (peak 0.72).
+- **Alpha.** The modulate alpha the mock uses is 1.0, because the texture already carries the cap (0.88 painted, cap 0.9). If the engine keeps Classic's 0.8, the skins get dimmer than in the mock (peak 0.70).
 - **Orientation.** The mock draws the textures unrotated, as Classic is today. A fixed rotation per index (no random number) would make the confetti and the ribbons livelier. That is the engine's choice and not required.
 - **Reduce Motion.** Classic's fade, whatever skin is equipped (E6).
 - **Not skinned** (E4, D13): the swap burst (`swap_burst`), the sink bubble, the golden pop, the score pop, the wave sweep and the Pop power-up effect keep the Classic bubble.

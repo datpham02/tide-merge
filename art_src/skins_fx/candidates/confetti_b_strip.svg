@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- CANDIDATE B (rejected) for fx_confetti_pop (SOU-205). 64, white, group opacity 0.9. A curled paper strip
+<!-- CANDIDATE B (rejected) for fx_confetti_pop (SOU-205). 64, white, group opacity 0.88. A curled paper strip
      (M 16 40 C 24 22, 40 46, 48 26, stroke 7, round caps).
      Rejected: a curled strip is the Tide Ribbons language; two effects would differ only by tint.
      Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <g opacity="0.9">
+  <g opacity="0.88">
     <path d="M 16 40 C 24 22 40 46 48 26" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
   </g>
 </svg>
