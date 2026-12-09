@@ -138,6 +138,18 @@ func is_active() -> bool:
 	return phase == Phase.EFFECT
 
 
+## How strongly the glow shows now, 0 to 1 (8.1): it rises over the glow,
+## holds through the effect and falls over the last `end_warn_s`. The view
+## reads it, so it freezes with the level clock and is 0 after a reset.
+func presence() -> float:
+	match phase:
+		Phase.WARNING:
+			return clampf(1.0 - warning_left / maxf(warn_s, 0.001), 0.0, 1.0)
+		Phase.EFFECT:
+			return clampf(effect_left / maxf(end_warn_s, 0.001), 0.0, 1.0)
+	return 0.0
+
+
 ## The points a merge worth `points` scores now with `doubled` (the state at
 ## the start of its frame, 3.2), and the counters it adds to.
 func merge_points(points: int, doubled: bool) -> int:

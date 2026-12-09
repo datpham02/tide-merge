@@ -36,6 +36,12 @@ const BUBBLES: Array[Vector4] = [
 	Vector4(0.68, 40.0, 6.0, 0.65), Vector4(0.58, 32.0, 10.0, 0.20),
 ]
 
+## Slack water (m5-design.md 4.2, 8.1): returns how calm the surface is, 0
+## (the normal ripple) to 1 (a straight line). The game binds
+## `SlackEvent.presence`; unbound, the surface always ripples. The calm only
+## scales the ripple: the surface line keeps its place and its tilt.
+var calm_source: Callable = Callable()
+
 var _layout: PoolLayout
 var _surface_angle_deg: float = 0.0
 var _max_surface_deg: float = 0.0
@@ -237,6 +243,7 @@ func _draw_surface(surface_left: float, surface_right: float) -> void:
 	var left: float = _layout.left_x
 	var right: float = _layout.right_x
 	var phase: float = _time * 1.2
+	var amplitude: float = surface_amplitude()
 	for line: int in range(2):
 		var points: PackedVector2Array = PackedVector2Array()
 		var x: float = left
@@ -244,6 +251,18 @@ func _draw_surface(surface_left: float, surface_right: float) -> void:
 			var clamped: float = minf(x, right)
 			var t: float = (clamped - left) / maxf(right - left, 1.0)
 			var base_y: float = lerpf(surface_left, surface_right, t) + float(line) * 18.0
-			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * WAVE_AMPLITUDE))
+			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * amplitude))
 			x += 14.0
 		draw_polyline(points, FOAM if line == 0 else Color(1, 1, 1, 0.35), 6.0 if line == 0 else 4.0, true)
+
+
+## How calm the surface is now, 0 (ripple) to 1 (flat).
+func calm() -> float:
+	if not calm_source.is_valid():
+		return 0.0
+	return clampf(float(calm_source.call()), 0.0, 1.0)
+
+
+## The surface ripple's amplitude now, in pixels (tests, QA).
+func surface_amplitude() -> float:
+	return WAVE_AMPLITUDE * (1.0 - calm())

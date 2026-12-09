@@ -3,9 +3,10 @@ extends TestCase
 ## SOU-184): the grid and the 2.0 s glow, the 10.0 s effect on the level
 ## clock, the scheduler hold of the glow only, the boon never cancelled, the
 ## merge points ×2 by the frame-start rule, what does not double, Pause, the
-## opening and the end window, and levels with no bloom left alone. No
-## visuals are checked here (the chip and the glow are M5-11). Every wait is
-## bounded.
+## opening and the end window, and levels with no bloom left alone. The
+## sound (8.3, M5-AC-53) and the world visuals (the glow and motes, the gold
+## "×2" pop, the golden pop) are checked at the end; the chip is not built
+## here. Every wait is bounded.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
 const MAX_FRAMES: int = 600
@@ -536,3 +537,178 @@ func test_rules_word_and_log_values() -> bool:
 	assert_eq(game.m5_log_values()["bloom_merges"], 0, "a new attempt starts at 0")
 	await _shut_down(game)
 	return true
+
+
+# --- Sound and world visuals (8.1 to 8.3, M5-AC-53) ----------------------------
+
+## 8.3: the three cues are ordinary game effects (1 voice, not a UI cue, not
+## taken first, no duck), each with the reuse fallback of 8.3, and the Board's
+## files load (not the fallbacks).
+func test_m5_cue_table_and_files() -> bool:
+	for cue: String in AudioDirector.M5_CUES:
+		assert_eq(int(AudioDirector.VOICE_LIMITS.get(cue, 0)), 1, "%s: 1 voice" % cue)
+		assert_true(not AudioDirector.UI_CUES.has(cue) and not AudioDirector.M4_UI_CUES.has(cue), "%s is a game effect, cut by leaving" % cue)
+		assert_true(not AudioDirector.TAKEN_FIRST.has(cue) and not AudioDirector.DUCK_CUES.has(cue) and not AudioDirector.NEVER_TAKEN.has(cue), "%s: not taken first, no duck" % cue)
+		assert_true(ResourceLoader.exists(AudioDirector.SFX_DIR + cue + ".ogg"), "%s.ogg is in the project" % cue)
+	assert_eq(AudioDirector.FALLBACKS[AudioDirector.CUE_BLOOM_WARN], [AudioDirector.CUE_BOOK_UNLOCK, 1.2, -4.0], "bloom_warn falls back to book_unlock 1.2, -4 dB")
+	assert_eq(AudioDirector.FALLBACKS[AudioDirector.CUE_BLOOM_MERGE], [AudioDirector.CUE_COIN, 1.5, -6.0], "bloom_merge falls back to coin 1.5, -6 dB")
+	assert_eq(AudioDirector.FALLBACKS[AudioDirector.CUE_SLACK_WARN], [AudioDirector.CUE_TIDE_TURN, 0.9, -3.0], "slack_warn falls back to tide_turn 0.9, -3 dB")
+	var audio: AudioDirector = tree().root.get_node_or_null("Audio") as AudioDirector
+	if audio != null:
+		for cue: String in AudioDirector.M5_CUES:
+			assert_true(audio.stream_for(cue) != null and not audio.uses_fallback(cue), "the player has the real %s file" % cue)
+	return true
+
+
+## M5-AC-14, M5-AC-53: the glow plays `bloom_warn` once; with Sound off no
+## M5 cue plays and the glow still shows.
+func test_bloom_warn_cue_and_sound_off() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	game.sound.reset_counts()
+	game.bloom.start_warning()
+	assert_eq(game.sound.count(SoundStub.CUE_BLOOM_WARN), 1, "bloom_warn with the glow")
+	var settings: SettingsStore = SettingsStore.shared()
+	var was_on: bool = settings.sound
+	settings.sound = false
+	game.sound.reset_counts()
+	game.bloom.reset()
+	game.bloom.start_warning()
+	await step_physics(3)
+	assert_eq(game.sound.count(SoundStub.CUE_BLOOM_WARN), 0, "Sound off: no bloom_warn")
+	assert_true(game.bloom_view.presence() > 0.0, "Sound off: the glow still shows")
+	settings.sound = was_on
+	await _shut_down(game)
+	return true
+
+
+## 8.2, 8.3: a bloom merge plays `bloom_merge` with the merge cue, at most once
+## per 0.1 s of level time; a merge outside a bloom plays none.
+func test_bloom_merge_cue_once_per_tenth() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	game.sound.reset_counts()
+	_merge_two_shrimps(game, 30.0)
+	assert_eq(game.sound.count(SoundStub.CUE_BLOOM_MERGE), 0, "no bloom: no bloom_merge")
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 8.0
+	await step_physics(1)
+	game.sound.reset_counts()
+	_merge_two_shrimps(game, 30.0)
+	_merge_two_shrimps(game, 60.0)
+	assert_eq(game.sound.count(SoundStub.CUE_MERGE), 2, "both merges play the merge cue")
+	assert_eq(game.sound.count(SoundStub.CUE_BLOOM_MERGE), 1, "two bloom merges in one frame: one bloom_merge")
+	await _wait_until(func() -> bool: return game.level_time - game._bloom_merge_cue_at >= SoundStub.BLOOM_MERGE_MIN_GAP_S, 30)
+	_merge_two_shrimps(game, 30.0)
+	assert_eq(game.sound.count(SoundStub.CUE_BLOOM_MERGE), 2, "0.1 s later: another")
+	await _shut_down(game)
+	return true
+
+
+## 3.2, 8.1: a bloom merge's score pop is gold with "×2" over the doubled
+## number, plus one golden pop; a normal merge's pop is unchanged; Reduce
+## Motion keeps the "×2" pop and cuts the golden pop.
+func test_doubled_score_pop_and_golden_pop() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	await _drop_opening(game)
+	# The system's Reduce Motion may read on in a headless run: set it here.
+	game.bloom_view.reduce_motion = false
+	var effects: Effects = game._effects
+	_merge_two_shrimps(game, 30.0)
+	var plain: Label = _last_pop(effects, false)
+	assert_true(plain != null and plain.text == "+3", "a normal pop: +3")
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 8.0
+	await step_physics(1)
+	var golds_before: int = _count_golden(effects)
+	_merge_two_shrimps(game, 30.0)
+	var doubled: Label = _last_pop(effects, true)
+	assert_true(doubled != null, "a bloom pop")
+	if doubled != null:
+		assert_eq(doubled.text, "+6 ×2", "the doubled number with ×2")
+		assert_eq(doubled.get_theme_color("font_color"), Effects.BLOOM_GOLD, "in gold")
+	assert_eq(_count_golden(effects) - golds_before, game.balance.get_int("merge_particles"), "one golden ring")
+	game.bloom_view.reduce_motion = true
+	golds_before = _count_golden(effects)
+	var pops_before: int = _count_pops(effects, true)
+	_merge_two_shrimps(game, 60.0)
+	assert_eq(_count_golden(effects), golds_before, "Reduce Motion: no golden pop")
+	assert_eq(_count_pops(effects, true), pops_before + 1, "Reduce Motion: the ×2 pop stays")
+	await _shut_down(game)
+	return true
+
+
+## 8.1: the glow fades in over the 2.0 s glow, holds at most 25% opacity with
+## `bloom_mote_max` motes, fades over the last 1.0 s, sits under the pieces,
+## freezes in Pause and is gone after Restart. Reduce Motion: no motes.
+func test_glow_view_follows_the_bloom() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "7-1"), "7-1 starts")
+	var view: BloomView = game.bloom_view
+	assert_true(view != null, "the glow view exists")
+	assert_true(view.get_index() < game._pieces.get_index(), "under the pieces")
+	view.reduce_motion = false
+	await _drop_opening(game)
+	await step_physics(1)
+	assert_eq(view.presence(), 0.0, "hidden with no bloom")
+	game.bloom.start_warning()
+	await step_physics(1)
+	var early: float = view.presence()
+	assert_true(early > 0.0 and early < 0.2, "fading in at the glow's start (%.3f)" % early)
+	game.bloom.warning_left = 0.0
+	game.bloom.phase = BloomEvent.Phase.EFFECT
+	game.bloom.effect_left = 8.0
+	await step_physics(2)
+	assert_eq(view.presence(), 1.0, "full in the effect")
+	assert_true(view.floor_alpha() <= BloomView.MAX_ALPHA + EPS and BloomView.MAX_ALPHA <= 0.25, "at most 25% opacity")
+	assert_eq(view.mote_count(), game.balance.get_int("bloom_mote_max"), "bloom_mote_max motes")
+	view.reduce_motion = true
+	assert_eq(view.mote_count(), 0, "Reduce Motion: no motes")
+	view.reduce_motion = false
+	game.bloom.effect_left = 0.5
+	await step_physics(1)
+	assert_true(view.presence() < 0.55, "fading over the last second (%.3f)" % view.presence())
+	var held: float = view.presence()
+	GameEvents.pause_requested.emit()
+	await step_physics(10)
+	assert_eq(view.presence(), held, "frozen in Pause")
+	GameEvents.resume_requested.emit()
+	await step_physics(1)
+	game.restart()
+	await step_physics(2)
+	assert_eq(view.presence(), 0.0, "gone after Restart")
+	await _shut_down(game)
+	return true
+
+
+## Golden pop bubbles alive under `parent` (the effects layer).
+func _count_golden(parent: Node) -> int:
+	var count: int = 0
+	for child: Node in parent.get_children():
+		if child.has_meta(Effects.META_GOLDEN_POP) and not child.is_queued_for_deletion():
+			count += 1
+	return count
+
+
+func _is_pop(child: Node, bloom_pop: bool) -> bool:
+	return child.has_meta(Effects.META_BLOOM_POP) and bool(child.get_meta(Effects.META_BLOOM_POP)) == bloom_pop and not child.is_queued_for_deletion()
+
+
+## Score pops alive under `parent`: the bloom ones or the normal ones.
+func _count_pops(parent: Node, bloom_pop: bool) -> int:
+	var count: int = 0
+	for child: Node in parent.get_children():
+		if _is_pop(child, bloom_pop):
+			count += 1
+	return count
+
+
+func _last_pop(parent: Node, bloom_pop: bool) -> Label:
+	var found: Label = null
+	for child: Node in parent.get_children():
+		if _is_pop(child, bloom_pop):
+			found = child as Label
+	return found

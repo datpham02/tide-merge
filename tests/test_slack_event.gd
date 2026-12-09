@@ -485,3 +485,71 @@ func test_rules_word() -> bool:
 	assert_true(rules.has("slack") and rules.has("bloom"), "8-5: bloom and slack (%s)" % "+".join(rules))
 	await _shut_down(game)
 	return true
+
+
+# --- Sound and world visuals (8.1 to 8.3, M5-AC-23, M5-AC-53) -----------------
+
+## M5-AC-23, 8.1: in `8-1` the telegraph plays `slack_warn` once, the surface
+## calms to flat over the 2.0 s, stays flat in the effect with the tide
+## indicator's pause mark, ripples again over the last 1.0 s, and after the
+## effect the mark is gone. Restart clears the calm at once.
+func test_slack_cue_surface_and_pause_mark() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "8-1"), "8-1 starts")
+	await _drop_opening(game)
+	var pool: PoolView = game._pool_view
+	var line: LimitLineView = game._limit_line
+	assert_eq(pool.surface_amplitude(), PoolView.WAVE_AMPLITUDE, "the normal ripple before")
+	game.sound.reset_counts()
+	game.level_time = 21.8
+	await _wait_until(func() -> bool: return game.slack.is_warning(), 60)
+	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 1, "slack_warn with the telegraph")
+	assert_true(not line.is_tide_held(), "no pause mark in the telegraph (the tide still moves)")
+	await step_physics(30)
+	var mid: float = pool.calm()
+	assert_true(mid > 0.1 and mid < 0.9, "calming over the telegraph (%.3f)" % mid)
+	await _wait_until(func() -> bool: return game.slack.is_active(), 200)
+	await step_physics(1)
+	assert_eq(pool.surface_amplitude(), 0.0, "flat in the effect")
+	assert_true(line.is_tide_held(), "the tide indicator shows the pause mark")
+	game.slack.effect_left = 0.5
+	await step_physics(1)
+	assert_true(pool.calm() < 0.55, "the ripple returns over the last second (%.3f)" % pool.calm())
+	await _wait_until(func() -> bool: return not game.slack.is_active(), 60)
+	await step_physics(1)
+	assert_eq(pool.surface_amplitude(), PoolView.WAVE_AMPLITUDE, "the normal ripple after")
+	assert_true(not line.is_tide_held(), "no pause mark after")
+	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 1, "no sound at the end")
+	# A new slack, then Restart: everything back at once.
+	game.slack.start_warning()
+	game.slack.warning_left = 0.0
+	await step_physics(2)
+	assert_true(line.is_tide_held(), "held again")
+	game.restart()
+	await step_physics(2)
+	assert_eq(pool.calm(), 0.0, "Restart: the ripple back")
+	assert_true(not line.is_tide_held(), "Restart: no pause mark")
+	await _shut_down(game)
+	return true
+
+
+## 4.4: a slack in a level with no tide shows no pause mark (no indicator);
+## the surface still calms. Sound off: no `slack_warn`.
+func test_slack_without_tide_and_sound_off() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "8-1"), "8-1 starts")
+	await _drop_opening(game)
+	game._tide_enabled = false
+	var settings: SettingsStore = SettingsStore.shared()
+	var was_on: bool = settings.sound
+	settings.sound = false
+	game.sound.reset_counts()
+	game.slack.start_warning()
+	game.slack.warning_left = 0.0
+	await step_physics(2)
+	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 0, "Sound off: no slack_warn")
+	assert_eq(game._pool_view.surface_amplitude(), 0.0, "Sound off: the surface still flat")
+	assert_true(not game._limit_line.is_tide_held(), "no tide: no pause mark")
+	settings.sound = was_on
+	await _shut_down(game)
+	return true

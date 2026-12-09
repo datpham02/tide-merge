@@ -132,6 +132,18 @@ func is_active() -> bool:
 	return phase == Phase.EFFECT
 
 
+## How calm the surface is now, 0 (normal ripple) to 1 (flat) (8.1): it
+## calms over the telegraph, stays flat through the effect and ripples again
+## over the last `end_warn_s`. Read by the pool view; 0 after a reset.
+func presence() -> float:
+	match phase:
+		Phase.WARNING:
+			return clampf(1.0 - warning_left / maxf(warn_s, 0.001), 0.0, 1.0)
+		Phase.EFFECT:
+			return clampf(effect_left / maxf(end_warn_s, 0.001), 0.0, 1.0)
+	return 0.0
+
+
 ## The tide clock is frozen (4.2): during the effect only; the tide still
 ## moves during the telegraph.
 func holds_tide() -> bool:

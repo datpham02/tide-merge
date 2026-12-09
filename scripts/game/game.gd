@@ -259,6 +259,11 @@ var shark_view: SharkView = null
 var bloom: BloomEvent
 var slack: SlackEvent
 var _bloom_doubles: bool = false
+## The bloom glow and motes on screen (8.1), under the pieces; the slack's
+## flat surface is drawn by the pool view and its pause mark by the limit line.
+var bloom_view: BloomView = null
+## Level time of the last `bloom_merge` cue: at most one per 0.1 s (8.3).
+var _bloom_merge_cue_at: float = -INF
 
 ## Limit-line warnings that started in this game or attempt (m3 11.1).
 var warnings: int = 0
@@ -338,12 +343,13 @@ func _ready() -> void:
 	shark.is_claimed = func(piece: Piece) -> bool: return merge_rules.is_consumed(piece.get_instance_id())
 	_add_shark_view()
 	bloom = BloomEvent.new(balance)
-	bloom.bloom_warning.connect(bloom_warning.emit)
+	bloom.bloom_warning.connect(_on_bloom_warning)
 	bloom.bloom_started.connect(bloom_started.emit)
 	bloom.bloom_ending.connect(bloom_ending.emit)
 	bloom.bloom_ended.connect(bloom_ended.emit)
 	slack = SlackEvent.new(balance)
-	slack.slack_warning.connect(slack_warning.emit)
+	_add_m5_views()
+	slack.slack_warning.connect(_on_slack_warning)
 	slack.slack_started.connect(slack_started.emit)
 	slack.slack_ending.connect(slack_ending.emit)
 	slack.slack_ended.connect(slack_ended.emit)
@@ -429,6 +435,8 @@ func _build_layout(viewport_size: Vector2) -> void:
 		current_view.setup(layout, balance)
 	if shark_view != null:
 		shark_view.setup(layout, balance)
+	if bloom_view != null:
+		bloom_view.setup(layout, balance)
 	for child: Node in _pool_body.get_children():
 		child.queue_free()
 	var width: float = layout.right_x - layout.left_x
@@ -667,6 +675,8 @@ func _reset_game(variant: String) -> void:
 	bloom.reset()
 	slack.reset()
 	_bloom_doubles = false
+	_bloom_merge_cue_at = -INF
+	_limit_line.set_tide_hold(false)
 	events.clear()
 	current.schedule_on(events)
 	shark.schedule_on(events)
@@ -1286,11 +1296,12 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	score.record_size(new_size)
 	score.add(points)
 	_effects.merge_burst(at, piece.radius_px)
+	var bloom_merge: bool = _bloom_doubles and points > 0
 	if points > 0:
-		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points)
-		if _bloom_doubles:
-			bloom_merge_scored.emit(at, points)
+		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points, bloom_merge)
 	sound.play_merge(new_size, balance.max_size())
+	if bloom_merge:
+		_on_bloom_merge(at, piece.radius_px, points)
 	# The created creature enters the pool (a merge or a Pearl, 4.3), after its
 	# merge cue, so the unlock's toast and cue follow it.
 	_enter_pool(new_size)
@@ -1944,6 +1955,7 @@ func _update_events(delta: float) -> void:
 		bloom.step(delta)
 	if slack.enabled:
 		slack.step(delta)
+		_limit_line.set_tide_hold(_tide_enabled and slack.holds_tide())
 	var opening_done: bool = drops >= balance.get_int_array("opening_sequence").size()
 	var may_start: bool = opening_done and not level_runner.is_out_of_drops()
 	var started: Dictionary = events.step(level_time, may_start)
@@ -2023,6 +2035,45 @@ func _cancel_events() -> void:
 	for piece: Piece in _pool_pieces():
 		piece.set_current_push(0.0)
 	_current_pushing = false
+
+
+## The Plankton bloom and Slack water on screen and their sound (m5-design.md
+## 8.1 to 8.3): the glow view sits in the world just above the pool drawing,
+## under the pieces and the current's band; the pool view reads the slack for
+## its flat surface. Both read the events' `presence()` every frame, so they
+## freeze with the level clock and are gone after any reset. No haptic (8.4).
+func _add_m5_views() -> void:
+	bloom_view = BloomView.new()
+	bloom_view.name = "BloomView"
+	_world.add_child(bloom_view)
+	_world.move_child(bloom_view, _pool_view.get_index() + 1)
+	bloom_view.reduce_motion = CurrentView.system_reduce_motion()
+	bloom_view.presence_source = bloom.presence
+	_pool_view.calm_source = slack.presence
+
+
+## The glow appears: `bloom_warn` (8.3); the view fades in by itself.
+func _on_bloom_warning(seconds: float) -> void:
+	sound.play(SoundStub.CUE_BLOOM_WARN)
+	bloom_warning.emit(seconds)
+
+
+## The slack telegraph appears: `slack_warn` (8.3); the surface calms by itself.
+func _on_slack_warning(seconds: float) -> void:
+	sound.play(SoundStub.CUE_SLACK_WARN)
+	slack_warning.emit(seconds)
+
+
+## A merge scored the bloom multiple (3.2, 8.1, 8.2): the golden pop (cut with
+## Reduce Motion) and `bloom_merge` layered on the merge cue, at most once per
+## BLOOM_MERGE_MIN_GAP_S of level time (8.3), so a chain plays it once.
+func _on_bloom_merge(at: Vector2, radius_px: float, points: int) -> void:
+	if not bloom_view.reduce_motion:
+		_effects.golden_pop(at, radius_px)
+	if level_time - _bloom_merge_cue_at >= SoundStub.BLOOM_MERGE_MIN_GAP_S:
+		_bloom_merge_cue_at = level_time
+		sound.play(SoundStub.CUE_BLOOM_MERGE)
+	bloom_merge_scored.emit(at, points)
 
 
 ## The hungry shark on screen and its sound (5.2, 7.4, 8.1, m3-audio-spec
