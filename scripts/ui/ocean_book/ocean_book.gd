@@ -37,6 +37,7 @@ enum View { LIST, PAGE }
 var _economy: Economy = null
 var _store: ProgressStore = null
 var _balance: Balance = null
+## The equipped creature set (m6 7.3), read each time the book opens.
 var _textures: CreatureTextures = CreatureTextures.new()
 var _view: View = View.LIST
 var _page_size: int = 1
@@ -88,6 +89,7 @@ func setup(economy: Economy) -> void:
 	_economy = economy
 	_store = economy.store
 	_balance = economy.balance
+	_textures = SkinTextures.equipped(_store)
 	if is_node_ready():
 		refresh()
 
@@ -97,6 +99,7 @@ func open() -> void:
 	_view = View.LIST
 	_list_panel.visible = true
 	_page_panel.visible = false
+	_textures = SkinTextures.equipped(_store)
 	refresh()
 	super.open()
 

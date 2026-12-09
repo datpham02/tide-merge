@@ -13,6 +13,8 @@ signal shop_pressed
 signal book_pressed
 ## The Aquarium button of the row of four (m4-design.md 3.2).
 signal aquarium_pressed
+## The Skins button of the row of five (m6-design.md 3.2).
+signal skins_pressed
 ## The Levels button above Play (m3-design.md 7.1).
 signal levels_pressed
 ## The round leaderboard button right of the best score (m4-design.md 5.4).
@@ -29,6 +31,8 @@ signal entry_finished
 @onready var _settings_button: Button = %SettingsButton
 @onready var _aquarium_button: Button = %AquariumButton
 @onready var _aquarium_dot: Control = %AquariumDot
+@onready var _skins_button: Button = %SkinsButton
+@onready var _skins_dot: Control = %SkinsDot
 @onready var _row: Control = %Row
 @onready var _new_dot: Control = %NewDot
 @onready var _fill: Control = %Fill
@@ -90,17 +94,18 @@ func _ready() -> void:
 	_shop_button.pressed.connect(func() -> void: shop_pressed.emit())
 	_book_button.pressed.connect(func() -> void: book_pressed.emit())
 	_aquarium_button.pressed.connect(func() -> void: aquarium_pressed.emit())
+	_skins_button.pressed.connect(func() -> void: skins_pressed.emit())
 	_settings_button.pressed.connect(func() -> void: settings_pressed.emit())
-	# Focus order: Levels, Play, Shop, Book, Aquarium, Settings (m4 3.2). Play stays the
+	# Focus order: Levels, Play, Shop, Book, Aquarium, Skins, Settings (m6 3.2). Play stays the
 	# default focus.
 	var order: Array[Button] = focus_order()
 	for index: int in range(order.size()):
 		order[index].focus_next = order[(index + 1) % order.size()].get_path()
 		order[index].focus_previous = order[(index + order.size() - 1) % order.size()].get_path()
-	_book_button.resized.connect(_fit_book_label)
-	_aquarium_button.resized.connect(_fit_aquarium_label)
-	_fit_book_label()
-	_fit_aquarium_label()
+	# The five labels are fitted whenever any button of the row changes size (m6 3.2).
+	for button: Button in row_buttons():
+		button.resized.connect(_fit_row_labels)
+	_fit_row_labels()
 	_build_leaderboard_button()
 	_build_toast_layer()
 	# Play breathes while idle and holds still while it is pressed.
@@ -385,14 +390,42 @@ func aquarium_button() -> Button:
 	return _aquarium_button
 
 
-## Play and the row of four (Shop, Book, Aquarium, Settings).
+func skins_button() -> Button:
+	return _skins_button
+
+
+## Play and the row of five (Shop, Book, Aquarium, Skins, Settings).
 func buttons() -> Array[Button]:
-	return [_play_button, _shop_button, _book_button, _aquarium_button, _settings_button]
+	return [_play_button, _shop_button, _book_button, _aquarium_button, _skins_button, _settings_button]
 
 
-## Every button in on-screen and focus order (Levels, Play, Shop, Book, Aquarium, Settings).
+## The five buttons of the row, in on-screen order (m6 3.2).
+func row_buttons() -> Array[Button]:
+	return [_shop_button, _book_button, _aquarium_button, _skins_button, _settings_button]
+
+
+## Every button in on-screen and focus order (Levels, Play, Shop, Book, Aquarium,
+## Skins, Settings).
 func focus_order() -> Array[Button]:
-	return [_levels_button, _play_button, _shop_button, _book_button, _aquarium_button, _settings_button]
+	return [_levels_button, _play_button, _shop_button, _book_button, _aquarium_button, _skins_button, _settings_button]
+
+
+## The gold dot on the Skins button while an earned skin is unlocked and the
+## Skins screen has not been opened since (m6 3.2). `UiRoot` drives it from
+## `Skins.has_unseen_earned()`. A skin becoming affordable never lights it.
+func set_skins_new(visible_dot: bool) -> void:
+	_skins_dot.visible = visible_dot
+
+
+func skins_new_visible() -> bool:
+	return _skins_dot.visible
+
+
+## The three menu creatures draw the equipped creature set again (m6 7.2): the
+## menu reads it each time it opens.
+func refresh_skin() -> void:
+	if _life != null:
+		_life.refresh_skin()
 
 
 ## The gold dot on the Aquarium button while an earned trophy has not been seen
@@ -454,6 +487,11 @@ func book_new_visible() -> bool:
 	return _new_dot.visible
 
 
+func _fit_row_labels() -> void:
+	_fit_book_label()
+	_fit_aquarium_label()
+
+
 ## "Ocean Book" if it fits the button, else "Book" (8.1).
 func _fit_book_label() -> void:
 	var font: Font = _book_button.get_theme_font("font")
@@ -472,8 +510,7 @@ func _fit_aquarium_label() -> void:
 	var room: float = _label_room(_aquarium_button)
 	var wide: float = font.get_string_size(AQUARIUM_LABEL_FULL, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	_aquarium_button.text = AQUARIUM_LABEL_FULL if wide <= room else AQUARIUM_LABEL_SHORT
-	_fit_font(_settings_button)
-	_fit_font(_shop_button)
+	_fit_row_font()
 
 
 ## Width the label of `button` really has: its size less the theme's content margins.
@@ -483,14 +520,20 @@ func _label_room(button: Button) -> float:
 	return button.size.x - margins - 16.0
 
 
-## A label that cannot be shortened (Settings, Shop) shrinks until it fits its button.
-func _fit_font(button: Button) -> void:
-	var font: Font = button.get_theme_font("font")
+## The five labels of the row share one size (m6 3.2: one step smaller on all five,
+## never a different row): the longest label that cannot be shortened ("Settings",
+## "Shop", "Skins") shrinks until it fits its button, and every button takes that size.
+func _fit_row_font() -> void:
 	var fitted: int = UiTokens.MENU_ROW_FONT - 2
-	var room: float = _label_room(button)
-	while fitted > 26 and font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
-		fitted -= 2
-	button.add_theme_font_size_override("font_size", fitted)
+	for button: Button in [_settings_button, _shop_button, _skins_button]:
+		var font: Font = button.get_theme_font("font")
+		var room: float = _label_room(button)
+		var size_now: int = UiTokens.MENU_ROW_FONT - 2
+		while size_now > UiTokens.MENU_ROW_FONT_MIN and font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size_now).x > room:
+			size_now -= 2
+		fitted = mini(fitted, size_now)
+	for button: Button in row_buttons():
+		button.add_theme_font_size_override("font_size", fitted)
 
 
 ## Section 10: Play's centre sits at 70% of the height and Settings' centre 12% of

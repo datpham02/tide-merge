@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_book.svg" id="13_book"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/levels/menu_levels.svg" id="14_levels"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/m4/menu_aquarium.png" id="15_aquarium"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/m6/menu_skins.svg" id="16_skins"]
 
 [sub_resource type="StyleBoxFlat" id="new_dot"]
 bg_color = Color(1, 0.772549, 0.192157, 1)
@@ -315,11 +316,11 @@ offset_right = -64.0
 offset_bottom = 72.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 28
 
 [node name="ShopButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(168, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 6
@@ -334,7 +335,7 @@ expand_icon = true
 
 [node name="BookButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(168, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 6
@@ -364,7 +365,7 @@ theme_override_styles/panel = SubResource("new_dot")
 
 [node name="AquariumButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(168, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 6
@@ -392,9 +393,39 @@ grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("new_dot")
 
+[node name="SkinsButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 64
+clip_text = true
+theme_override_font_sizes/font_size = 38
+text = "Skins"
+icon = ExtResource("16_skins")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="SkinsDot" type="Panel" parent="Buttons/Row/SkinsButton"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -52.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 48.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("new_dot")
+
 [node name="SettingsButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(168, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 6

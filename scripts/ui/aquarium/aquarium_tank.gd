@@ -94,8 +94,8 @@ func _layer(layer_name: String) -> Control:
 func setup(rules: Aquarium) -> void:
 	aquarium = rules
 	_balance = rules.balance
-	if _textures == null:
-		_textures = CreatureTextures.new()
+	# The residents swim in the equipped creature set (m6 7.4), read at each open.
+	_textures = SkinTextures.equipped(rules.store)
 	_time = 0.0
 	_selected = -1
 	_backdrop.set_art(aquarium.texture(aquarium.active_backdrop()))

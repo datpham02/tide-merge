@@ -354,6 +354,8 @@ func _set_daily_look(daily: bool) -> void:
 
 ## The entries this attempt unlocked and the coins paid at the unlock.
 func show_book_unlocks(sizes: Array[int], book_coins: int) -> void:
+	# The unlocked creatures are drawn in the equipped set (m6 7.2).
+	_textures = SkinTextures.equipped()
 	_book_row.show_unlocks(sizes, book_coins, _balance, _textures)
 
 

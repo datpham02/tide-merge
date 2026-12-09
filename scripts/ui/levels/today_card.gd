@@ -164,8 +164,8 @@ func _fill_info(row: Dictionary) -> void:
 	var kind: String = LevelBook.goal_type(row)
 	var value: int = LevelBook.goal_value(row)
 	if kind == LevelBook.GOAL_MAKE:
-		if _textures == null:
-			_textures = CreatureTextures.new()
+		# The goal creature is drawn in the equipped set (m6 7.2).
+		_textures = SkinTextures.equipped()
 		var preview: CreaturePreview = CreaturePreview.new()
 		preview.name = "GoalCreature"
 		preview.custom_minimum_size = Vector2.ONE * float(INFO_ICON + 8)
