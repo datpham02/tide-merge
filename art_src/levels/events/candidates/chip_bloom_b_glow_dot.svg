@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - REJECTED candidate B for the Bloom chip glyph (SOU-187). Not exported.
+     A glowing plankton dot: a BLOOM_GREEN #C9F25C disc r 26 at the centre, navy 6, with eight short rays
+     (navy 8, r 36..48).
+     Why rejected: a disc with rays is the sun / a burst, the language of the Pop power-up's coral burst and of
+     the win star burst; the green disc is also the plankton piece's colour and size class, so on the HUD it
+     could be read as a piece. The sparkle of A says "special, sparkling", is not round, and is the same
+     sign the design text asks for ("a chip with a sparkle").
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-width="8" stroke-linecap="round">
+    <path d="M 64 28 V 16 M 64 100 V 112 M 28 64 H 16 M 100 64 H 112 M 89.5 38.5 L 97.9 30.1 M 38.5 89.5 L 30.1 97.9 M 38.5 38.5 L 30.1 30.1 M 89.5 89.5 L 97.9 97.9"/>
+  </g>
+  <circle cx="64" cy="64" r="26" fill="#C9F25C" stroke="#2B2D42" stroke-width="6"/>
+  <circle cx="55" cy="55" r="4" fill="#FFFFFF" fill-opacity="0.8"/>
+</svg>

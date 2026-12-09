@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - score "x2" badge plate (SOU-187, m5-design 3.2 and 12.1 item 5: "a small gold badge for
+     the score number"). Colour glyph family (style sheet 20.1): navy outline, token fills, one white highlight,
+     **no text**: the UI sets "x2" on it in navy (the same rule as the NEW seal and the chips).
+       plate      x 5..91, y 5..51 rx 23 (a pill), GOLD #FFC531, a GOLD_DARK #D98A0C lip y 41.. (clipped),
+                  navy 5
+       highlight  white 50 % pill x 16..34 on y 14
+     Canvas 96 x 56; text area x 22..74, y 12..40 (the lip and the highlight stay clear of it). Shown at
+     96 x 56 or 72 x 42 beside the HUD score while a bloom runs; it reads as "the score is doubled", not as a
+     timer (the timer ring is a ring, not a pill).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="56" viewBox="0 0 96 56">
+  <defs>
+    <clipPath id="x2_plate"><rect x="5" y="5" width="86" height="46" rx="23"/></clipPath>
+  </defs>
+  <rect x="5" y="5" width="86" height="46" rx="23" fill="#FFC531"/>
+  <g clip-path="url(#x2_plate)">
+    <rect x="0" y="41" width="96" height="12" fill="#D98A0C"/>
+  </g>
+  <path d="M 16 14 H 34" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+  <rect x="5" y="5" width="86" height="46" rx="23" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>

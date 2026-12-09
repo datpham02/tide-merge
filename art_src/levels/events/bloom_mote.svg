@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - Plankton bloom mote (SOU-187, m5-design 8.1 and 12.1 item 2: "a glowing mote sprite").
+     Water language (style sheet 21.1): no outline, no face, no bubble rim (a mote is light, not a piece and
+     not a bubble). Canvas 32 x 32, one radial gradient, centre (16, 16) r 16:
+       0     white 100 %
+       0.25  BLOOM_LIGHT #E4FA8C 95 %
+       0.55  BLOOM_GREEN #C9F25C 45 %
+       1     BLOOM_GREEN 0 %
+     Engine: at most `bloom_mote_max` = 24 live, drawn at 10-24 px, drift up, alpha faded in and out by the
+     particle system; cut with Reduce Motion (m5-design 3.4, 8.1, 8.2). Smaller and softer than the pool bubbles
+     (white rim, 35 %), so it is never read as a bubble or a piece.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <radialGradient id="bm_glow" cx="16" cy="16" r="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.25" stop-color="#E4FA8C" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#C9F25C" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#C9F25C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="16" cy="16" r="16" fill="url(#bm_glow)"/>
+</svg>

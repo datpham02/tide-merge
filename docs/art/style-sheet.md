@@ -922,3 +922,49 @@ What tells them apart: Trophies tab = a star on a plinth, leaderboard = a cup on
 ### 22.8 Review evidence
 
 `art_src/aquarium/review/`: `review_sheet.png` (every item at tank scale and on a card, the backdrops with the frame, every icon at 128 and 48, the Watch button and the leaderboard button, the L1 candidates), `mock_tank_1080.png` (the tank at 1080 px wide: Blue Lagoon, 5 items and a trophy, 3 residents), `mock_tank_deep_blue_1080.png` (the same on Deep Blue, round 1), `README.md` (files, candidates and why, self-check), `candidates/` (the rejected B options). Both PNGs and every export are made by `art_src/aquarium/tools/export_m4.gd` (Godot `Image.load_svg_from_string`, deterministic); the permission layer refused it for `game-artist` in SOU-175, so the Board runs it. UNVERIFIED until rendered: that every file parses in ThorVG, the look at card size and in the tank, Deep Blue readability, the mask cut-outs at 48 px.
+
+## 23. M5 art: trophies 7 and 8, Plankton bloom, Slack water (SOU-187, PROPOSED until `director` and the Board approve the render)
+
+Items 1 to 6 of `docs/design/m5-design.md` §12.1, plus the slack flat-surface tile. Items 7 to 10 (Events tab icon, band panel headers, event map node, tier headers 7 and 8) are not in SOU-187 and need their own Task. Hand-authored SVG, no image model, nothing copied or traced (§13); each file's header has its geometry and clearances. Review evidence and the A/B candidates: `art_src/levels/events/review/README.md`.
+
+### 23.1 Trophies 7 and 8 (the §22.1 and §22.4 rules, unchanged)
+
+| Trophy | Look | Scale | Painted (units) |
+|---|---|---|---|
+| 7 Storm Shelf: Storm bell | a ship's bell hanging from a gold yoke (two posts, a crossbar, a finial), clapper under the lip, a cyan wave band across the waist (navy 10 under `OCEAN_CYAN` 5) | **1.25** | 204 × 281 |
+| 8 Abyss Gate: Abyss pearl gate | two gold pillars and a round arch with `GOLD_LIGHT` imposts and keystone (cyan gem), the doorway `DEEP_OCEAN_DARK` `#0A2E70` with a white radial glow and three motes, the §19.7 nacre pearl floating in it, a `GOLD_DARK` sill | **1.3** (the largest: widest, tallest, most area) | 214 × 361 |
+
+Same plinth path, gold family, navy 8 scaled, one white highlight. The scale steps are now 1.0 (1–4), 1.1, 1.2, 1.25, 1.3. Trophy 8's pearl is told from trophy 3's by its setting: it floats in a dark doorway, not on a cup over a basin. Exports `assets/aquarium/trophies/trophy_7.png`, `trophy_8.png` (512, the catalogue's art path), made by `art_src/levels/events/tools/export_m5.gd`, which the Board runs.
+
+### 23.2 Bloom and Slack
+
+| Asset | Family | Rule |
+|---|---|---|
+| `chip_bloom` | colour glyph (§20.1) | four-point sparkle with a small companion sparkle, **`BLOOM_GREEN` `#C9F25C`** (new), a `GOLD_LIGHT` core, navy 6 |
+| `chip_slack` | colour glyph | a water slab with a **dead-flat** `SKY_LIGHT` surface band over `OCEAN_BLUE`, one `#2288B8` depth line, navy 6. No hump anywhere (`rule_tide` has three, the Wave power-up curls) |
+| `rule_bloom`, `rule_slack` | one-colour navy (§11) | the same two shapes in navy; the slack slab has a masked flat surface cut and a flat "calm" line above it |
+| `score_x2_badge` | colour glyph | a gold pill plate, `GOLD_DARK` lip, navy 5; **the UI sets "×2"** (no text in art) |
+| `tide_pause_mark` | colour glyph, 48 | cream disc, navy 4, two navy bars 5 apart; never a button |
+| `bloom_glow` | water language (§21.1) | vertical gradient only (stretch to the water rect); `#C9F25C` 25 % at the floor → `#E4FA8C` 14 % → 0 at the surface. **The 25 % cap is baked in:** the engine animates alpha 0 → 1 and never above |
+| `bloom_mote` | water language | 32 px radial glow, white core → `#C9F25C` → 0; no rim, so it is never a bubble |
+| `golden_pop` | effect | open ring and eight separate rays, `GOLD` / `GOLD_LIGHT` on a `GOLD_DARK` edge (gold alone is weak on the light pool water); no navy, no text |
+| `slack_surface` | water language | 128 × 32 tile, repeat in x: a straight white 85 % line and a white 22 % → 0 sheen. Not the limit line: never red, never at its height |
+
+Chip colour rule (m5-design §5.3): neither chip uses white, limit red `#FF5C5C`, timer gold `#FFC531`, warning orange `#FF7A00` or marker magenta `#D03FF0`; both read without colour by shape (a tall star vs. a wide flat slab). No VFX wears a bubble and none is a pool piece.
+
+### 23.3 Exports and engine notes
+
+- Game layer: `assets/levels/events/{bloom_glow,bloom_mote,golden_pop,slack_surface}.svg`. UI: `assets/ui/art/m5/{chip_bloom,chip_slack,rule_bloom,rule_slack,score_x2_badge,tide_pause_mark}.svg`. Byte copies of the sources, imported without error.
+- Draw order (for `ui-designer` / `gameplay-programmer`): glow and motes over the water and pieces, **under** every telegraph, the timer ring, the goal pill and Next; `slack_surface` with texture repeat on.
+- Reduce Motion: chips and the badge stay; glow becomes a still fade; motes and the pop are cut (m5-design §3.4, §8.2).
+
+### 23.4 Palette additions
+
+| Use | Hex |
+|---|---|
+| Bloom chip, glow floor, mote edge (new) | `#C9F25C` `BLOOM_GREEN` |
+| Glow middle, mote ring (new) | `#E4FA8C` `BLOOM_LIGHT` |
+| Abyss doorway | `#0A2E70` (`DEEP_OCEAN_DARK`) |
+| Everything else | existing tokens (§20.4, §21.5, §22.7) |
+
+UNVERIFIED until the Board renders `export_m5.gd`: the look at target size, the dark-shape test of 7 and 8 among 1–6, the glow over a marker and a gust arrow (`art_src/levels/events/review/bloom_slack_water_1080.png`).

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M5 - Plankton bloom glow wash (SOU-187, m5-design 3, 8.1 and 12.1 item 2). Water language
+     (style sheet 21.1): no outline, a tint at a set opacity.
+     Canvas 64 x 512, a vertical linear gradient only (no horizontal change), so the engine can stretch it to
+     the whole water rect (any width, any height) with no visible scaling. It rises from the floor:
+       y 512 (floor)   BLOOM_GREEN #C9F25C at 25 %
+       y 256 (middle)  BLOOM_LIGHT #E4FA8C at 14 %
+       y 128           #E4FA8C at 5 %
+       y 0 (surface)   0 %
+     **The 25 % cap of m5-design 8.1 is baked into the file:** drawn with modulate alpha 1.0 it is already at
+     the limit, so the engine animates alpha 0 -> 1 (fade in over the 2.0 s telegraph, hold 10.0 s, fade over
+     the last 1.0 s) and never above 1. It is drawn over the water and the pieces and under every telegraph
+     (arrow, shark marker), the timer ring, the goal pill and Next; it catches no touch.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-187. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="512" viewBox="0 0 64 512">
+  <defs>
+    <linearGradient id="bg_wash" x1="0" y1="512" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9F25C" stop-opacity="0.25"/>
+      <stop offset="0.5" stop-color="#E4FA8C" stop-opacity="0.14"/>
+      <stop offset="0.75" stop-color="#E4FA8C" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#E4FA8C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="512" fill="url(#bg_wash)"/>
+</svg>
