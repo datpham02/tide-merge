@@ -37,11 +37,16 @@ The first lines of the report are the **calibration on Classic**: where a thresh
 
 The floor calibration is the one to look at: it lets a theme be as dark as Abyss Gate's darkest play-area pixel. The alternative is to keep `#1257B3` and shrink `skin_water_play_area` (Abyss Gate's dark tints start at y 950). That is a design decision for `game-designer`.
 
-### Findings on the shipped skins (SOU-206 run)
+### Findings on the shipped skins
 
-- **Neon Reef dolphin, S2 (C8):** 16 px of the light edge lie within 2 units of the eye ring (Classic's `dolphin_eyes_open.png`), from (326, 284). The overlay header puts the band at least 49 units from the eye centres; the eye layer as drawn reaches further.
-- **Candy Shore blue whale, S13 (P3):** dE 7.3 to the standard water at the 40 % stop (`#2DB4E6`), under the calibrated 8.4 (file 12).
-- For QA (not a fail, tier scenes are not themes): on the tier scenes Candy Shore comes as close as dE 3.8 (blue whale on Shallows at y 1150), 7.9 (turtle on Kelp Reef) and 8.1 (dolphin on Open Water). A set is shown on the tier scenes in Climb levels (7.2), so S8 and S11 should look at those.
+The first run (SOU-206) found two failures, both fixed in the art by SOU-208:
+
+- **Neon Reef dolphin, S2 (C8):** 16 px of the light edge lay within 2 units of the eye ring (Classic's `dolphin_eyes_open.png`). After SOU-208: 0 px, S2 passes.
+- **Candy Shore blue whale, S13 (P3):** dE 7.3 to the standard water at the 40 % stop (`#2DB4E6`), under the calibrated 8.4. After SOU-208: dE 9.9, S13 passes.
+
+With SOU-208 on `main` the tool reports 45 PASS, 0 FAIL, 8 SKIP. The SKIPs are the four merge effects' S17 and S18: their textures are not exported to `assets/skins/fx/` yet.
+
+For QA (not a fail; tier scenes are not themes): on the tier scenes Candy Shore comes as close as dE 6.9 (blue whale on Shallows at y 1150), 7.9 (turtle on Kelp Reef) and 8.1 (dolphin on Open Water). A set is shown on the tier scenes in Climb levels (7.2), so S8 and S11 should look at those.
 
 The same checks run in the test suite (`tests/test_check_skin.gd`, `test_shipped_skins_pass`), so a skin that breaks a tool check also turns the build red.
 
