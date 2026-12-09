@@ -1,0 +1,249 @@
+{
+  "_doc": {
+    "about": "Tide Merge M6 skin catalogue (task M6-02). Owned and edited by game-designer. Transcribed from docs/design/m6-design.md sections 5.2 (the 11 wave-1 items and prices), 5.3 (earned skins), 4.4 (the two pool theme scenes), 4.5 (merge effect tints), 7.1 (the preview lists) and 9.2 (the schema). Every price lives here; every rule threshold of section 4 lives in data/balance.json, group skins. All values are starting values, reviewed after the phone test (m6-design.md Appendix A, task M6-13). Code reads this file through the skin catalogue loader (task M6-07) and keeps no literal. Wave-2 skins (drop trail, power-up button, menu theme, Golden Tide set, tier looks) are NOT in this file: a card exists only for a skin that is in the build (m6-design.md 6.3). The Ocean Book and aquarium need no row: they take the equipped creature set (7.2, 7.3, 7.4).",
+    "version": "Layout version of this file (m6-design.md 9.2).",
+    "categories": "The chips of the Skins screen in display order (3.3), one per category that has content. 'id' is what an item's 'category' refers to; 'prefix' is the id prefix of its items (cs_, pt_, fx_); 'preview' is the fixed picture of 7.1 (no physics, no random number). Positions: see 'preview_frame'.",
+    "preview_frame": "Pool tableau and effect previews use the coordinates of art_src/mockups/game-screen.svg (m6-design.md 7.1): a 1080 x 1920 frame, walls at x 70 and x 1010, floor at y 1820, x and y are the centre of a piece's bubble and r its bubble radius, all in pixels of that frame. The panel scales the whole tableau uniformly to its own width. The seven pieces are the mock's own placement (every piece rests on the floor or a lower bubble, no overlaps). The three specials are proposed here: scale 8 px per balance radius unit (the blue whale, radius 27.5, is r 220 in the mock), so buoy_radius 6 is r 48, pearl_radius 5 is r 40 and jellyfish_radius 8 is r 64; each is placed clear of every piece and the walls. The ladder previews take radii from the creatures group of data/balance.json.",
+    "id": "Unique snake_case id with the category prefix (cs_, pt_, fx_). The save keeps own_<id> for every item with sold_for 'coins' and seen_<id> for every item with sold_for 'earned' (m6-design.md 8.1).",
+    "category": "'creature_set', 'pool_theme' or 'merge_effect' (later 'drop_trail', 'power_button', 'menu_theme').",
+    "name": "The name on the card. One line. The names are the designer's proposals (decision D15).",
+    "sold_for": "'default' (owned from the first launch, the Classic of its category), 'coins' (bought at 'price') or 'earned' (owned if and only if its condition holds, never for sale). 'money' is RESERVED: the data check fails the build if any item uses it (M6-AC-27).",
+    "price": "Coins. 1 or more for 'coins'; 0 for 'default' and 'earned'.",
+    "earn": "For 'earned' only: { rule, ...parameter }. Known rules (5.3): 'book_complete' (all 11 Ocean Book entries unlocked), 'events_cleared' (count: that many of the 12 [events] c_E_nn flags are true). Wave 2 adds 'stars' (count) and 'tier' (tier).",
+    "wave": "1 or 2 (m6-design.md 2.3). Only wave 1 is in this file.",
+    "art": "Where the art is. Creature set: a folder holding <creature_id>_base.png for all 11 creatures (assets/creatures/ for Classic, whose files are <creature_id>_base.png beside the bubble and eye layers). Pool theme: the scene folder holding exactly water.svg, far.svg and mid.svg (assets/pool_bg/standard/ for Classic); Godot .import sidecars are not counted. Merge effect: a folder of one or two PNG particle textures of at most skin_particle_texture_max_px each (empty for Classic, which keeps the existing splash). The folder name is the item id.",
+    "scene": "Pool theme only. null = the standard scene (Classic), drawn by the pool redo's own loader (style sheet section 25.6 'Standard' row). Otherwise: 'tint' = { near, sand, swimmers: [colour, alpha], rays: [colour, alpha], caustics: [colour, alpha] } (hex colours, alphas 0 to 1, white = no tint, the rows of style sheet 25.6), 'swimmers' = swimmer ids from fish_school, turtle, jellyfish, ray, whale (at least 1, at most skin_swimmers_on_screen_max on screen), 'near' = a list of { piece, x, scale, flip } over the 8 near plants of assets/pool_bg/near/ (x is the pivot x in the 1000-wide pool, none in the clear band skin_near_clear_x, at most skin_near_count_max entries). The glass frame is never themed (4.4).",
+    "tints": "Merge effect only: up to 3 hex colours of the splash particles. Never the limit-line red #FF5C5C and never the bloom gold-green wash (4.5 E4).",
+    "unlock_text": "Earned only: the one-line condition on the locked card, at most checks.unlock_text_max_chars characters (3.3, 5.3). The progress ('7 / 11') is derived from the saves and is not data.",
+    "checks": "The data checks that task M6-07 turns into tests (m6-design.md 9.2, M6-AC-25 to AC-27), written here as a specification, plus the numbers they compare against. The test reads these numbers from this file; they are not repeated in code."
+  },
+
+  "version": 1,
+
+  "categories": [
+    {
+      "id": "creature_set",
+      "prefix": "cs_",
+      "name": "Creatures",
+      "wave": 1,
+      "preview": {
+        "kind": "ladder",
+        "rows": [[1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11]],
+        "fit": "wider_row",
+        "bubbles_touch": true,
+        "tap": "land_squash"
+      }
+    },
+    {
+      "id": "pool_theme",
+      "prefix": "pt_",
+      "name": "Pools",
+      "wave": 1,
+      "preview": {
+        "kind": "pool_tableau",
+        "pieces": [
+          { "id": "shark",      "x": 225.0, "y": 1665.0, "r": 155 },
+          { "id": "blue_whale", "x": 594.3, "y": 1600.0, "r": 220 },
+          { "id": "turtle",     "x": 867.8, "y": 1735.0, "r": 85 },
+          { "id": "clownfish",  "x": 342.5, "y": 1492.1, "r": 54 },
+          { "id": "crab",       "x": 112.0, "y": 1503.6, "r": 42 },
+          { "id": "puffer",     "x": 942.0, "y": 1601.2, "r": 68 },
+          { "id": "shrimp",     "x": 405.3, "y": 1433.4, "r": 32 }
+        ],
+        "specials": [
+          { "id": "buoy",      "x": 594.3, "y": 1332.0, "r": 48 },
+          { "id": "pearl",     "x": 225.0, "y": 1470.0, "r": 40 },
+          { "id": "jellyfish", "x": 840.0, "y": 1440.0, "r": 64 }
+        ],
+        "show": ["limit_line", "tide_indicator"]
+      }
+    },
+    {
+      "id": "merge_effect",
+      "prefix": "fx_",
+      "name": "Effects",
+      "wave": 1,
+      "preview": {
+        "kind": "effect_replay",
+        "pool": "equipped_theme",
+        "pieces": [
+          { "id": "crab", "x": 440.0, "y": 1778.0, "r": 42 },
+          { "id": "crab", "x": 524.0, "y": 1778.0, "r": 42 }
+        ],
+        "result": { "id": "clownfish", "x": 482.0, "y": 1766.0, "r": 54 },
+        "trigger": "tap_anywhere",
+        "reset_key": "skin_preview_replay_reset_s"
+      }
+    }
+  ],
+
+  "checks": {
+    "wave1_coin_total": 2700,
+    "unlock_text_max_chars": 24,
+    "defaults_per_category": 1,
+    "creature_ids": ["plankton", "shrimp", "crab", "clownfish", "puffer", "turtle", "octopus", "dolphin", "shark", "whale", "blue_whale"],
+    "swimmer_ids": ["fish_school", "turtle", "jellyfish", "ray", "whale"],
+    "near_ids": ["coral_branch", "coral_fan", "glow_anemone", "grass_tuft", "kelp_ribbon", "seaweed_short", "seaweed_tall", "tube_sponge"],
+    "earn_rules": ["book_complete", "events_cleared"],
+    "theme_files": ["water.svg", "far.svg", "mid.svg"],
+    "sold_for_values": ["default", "coins", "earned"],
+    "sold_for_reserved": ["money"],
+    "spec": [
+      "AC-25: for every item of category creature_set, the folder in 'art' holds <creature_id>_base.png for all 11 ids of creature_ids (all 11 or nothing). A missing file fails the build; at run time the game falls back to Classic's file with no error.",
+      "AC-26: the sum of 'price' over all items with sold_for 'coins' and wave 1 equals checks.wave1_coin_total (1,600 + 800 + 300). Changing a price in this file changes the card and the charge with no code change.",
+      "AC-27: no item has sold_for 'money'; every sold_for is in sold_for_values; ids are unique; each category has exactly checks.defaults_per_category item with sold_for 'default'; every 'earned' item has an 'earn' whose rule is in earn_rules (events_cleared needs count 1 to 12); unlock_text is present on every 'earned' item and has at most unlock_text_max_chars characters.",
+      "Prices: every 'coins' item has a price of 1 or more; 'default' and 'earned' items have price 0; every item's category is the id of a row of 'categories' and its id starts with that row's prefix.",
+      "Themes: every folder in 'art' of a pool_theme holds exactly theme_files (sidecars aside), each at most skin_theme_svg_kb_max KB and the three at most skin_theme_total_kb_max KB (P9); every scene.tint colour is a valid hex colour and every alpha is 0 to 1; the swimmer alpha is within skin_swimmer_alpha_min to skin_swimmer_alpha_max (P5); no ray alpha above 1.0 and no caustic alpha above 0.45 (P5); every scene.swimmers id is in swimmer_ids and there is at least 1 and at most skin_swimmers_on_screen_max kinds on screen; every scene.near piece is in near_ids, there are at most skin_near_count_max entries and no x lies in skin_near_clear_x (260 to 740). For a null scene the standard scene is drawn and these checks do not apply.",
+      "Effects: every tints entry is a valid hex colour, there are 1 to 3, none equals #FF5C5C (E4); every folder in 'art' of a merge_effect (not Classic) holds 1 or 2 PNG files of at most skin_particle_texture_max_px on each side (E2).",
+      "Order of the Skins screen: within a chip the cards follow the order of 'items' below, the default first (3.3)."
+    ]
+  },
+
+  "items": [
+    {
+      "id": "cs_classic",
+      "category": "creature_set",
+      "name": "Classic",
+      "sold_for": "default",
+      "price": 0,
+      "wave": 1,
+      "art": "assets/creatures/"
+    },
+    {
+      "id": "cs_candy_shore",
+      "category": "creature_set",
+      "name": "Candy Shore",
+      "sold_for": "coins",
+      "price": 800,
+      "wave": 1,
+      "art": "assets/skins/cs_candy_shore/"
+    },
+    {
+      "id": "cs_neon_reef",
+      "category": "creature_set",
+      "name": "Neon Reef",
+      "sold_for": "coins",
+      "price": 800,
+      "wave": 1,
+      "art": "assets/skins/cs_neon_reef/"
+    },
+
+    {
+      "id": "pt_classic",
+      "category": "pool_theme",
+      "name": "Classic",
+      "sold_for": "default",
+      "price": 0,
+      "wave": 1,
+      "art": "assets/pool_bg/standard/",
+      "scene": null
+    },
+    {
+      "id": "pt_twilight_reef",
+      "category": "pool_theme",
+      "name": "Twilight Reef",
+      "sold_for": "coins",
+      "price": 400,
+      "wave": 1,
+      "art": "assets/pool_bg/themes/pt_twilight_reef/",
+      "scene": {
+        "tint": {
+          "near": "#FFFFFF",
+          "sand": "#F0E0E8",
+          "swimmers": ["#3A2A7A", 0.18],
+          "rays": ["#E6D8FF", 0.9],
+          "caustics": ["#E6D8FF", 0.35]
+        },
+        "swimmers": ["jellyfish", "ray"],
+        "near": [
+          { "piece": "coral_fan",     "x": 90,  "scale": 0.8,  "flip": false },
+          { "piece": "coral_branch",  "x": 200, "scale": 0.7,  "flip": true },
+          { "piece": "seaweed_short", "x": 225, "scale": 0.6,  "flip": false },
+          { "piece": "coral_fan",     "x": 830, "scale": 0.65, "flip": true },
+          { "piece": "coral_branch",  "x": 940, "scale": 0.75, "flip": false }
+        ]
+      }
+    },
+    {
+      "id": "pt_emerald_cove",
+      "category": "pool_theme",
+      "name": "Emerald Cove",
+      "sold_for": "coins",
+      "price": 400,
+      "wave": 1,
+      "art": "assets/pool_bg/themes/pt_emerald_cove/",
+      "scene": {
+        "tint": {
+          "near": "#FFFFFF",
+          "sand": "#FFFFFF",
+          "swimmers": ["#0F5F5A", 0.16],
+          "rays": ["#FFF6E0", 0.9],
+          "caustics": ["#FFFFFF", 0.4]
+        },
+        "swimmers": ["fish_school", "turtle"],
+        "near": [
+          { "piece": "grass_tuft",    "x": 70,  "scale": 0.8,  "flip": false },
+          { "piece": "seaweed_tall",  "x": 170, "scale": 0.6,  "flip": false },
+          { "piece": "seaweed_short", "x": 215, "scale": 0.6,  "flip": true },
+          { "piece": "grass_tuft",    "x": 820, "scale": 0.75, "flip": true },
+          { "piece": "seaweed_tall",  "x": 900, "scale": 0.65, "flip": true },
+          { "piece": "seaweed_short", "x": 960, "scale": 0.7,  "flip": false }
+        ]
+      }
+    },
+
+    {
+      "id": "fx_classic",
+      "category": "merge_effect",
+      "name": "Classic",
+      "sold_for": "default",
+      "price": 0,
+      "wave": 1,
+      "art": ""
+    },
+    {
+      "id": "fx_sparkle_burst",
+      "category": "merge_effect",
+      "name": "Sparkle Burst",
+      "sold_for": "coins",
+      "price": 150,
+      "wave": 1,
+      "art": "assets/skins/fx/fx_sparkle_burst/",
+      "tints": ["#FFC933", "#FFFFFF", "#FFE9A8"]
+    },
+    {
+      "id": "fx_confetti_pop",
+      "category": "merge_effect",
+      "name": "Confetti Pop",
+      "sold_for": "coins",
+      "price": 150,
+      "wave": 1,
+      "art": "assets/skins/fx/fx_confetti_pop/",
+      "tints": ["#4FC3F7", "#B388FF", "#FFD166"]
+    },
+    {
+      "id": "fx_pearl_shimmer",
+      "category": "merge_effect",
+      "name": "Pearl Shimmer",
+      "sold_for": "earned",
+      "price": 0,
+      "earn": { "rule": "book_complete" },
+      "wave": 1,
+      "art": "assets/skins/fx/fx_pearl_shimmer/",
+      "tints": ["#F4F7FF", "#FFD6E8"],
+      "unlock_text": "Finish the Ocean Book"
+    },
+    {
+      "id": "fx_tide_ribbons",
+      "category": "merge_effect",
+      "name": "Tide Ribbons",
+      "sold_for": "earned",
+      "price": 0,
+      "earn": { "rule": "events_cleared", "count": 12 },
+      "wave": 1,
+      "art": "assets/skins/fx/fx_tide_ribbons/",
+      "tints": ["#4DA6E8", "#7FE3C8"],
+      "unlock_text": "Clear all 12 Event Maps"
+    }
+  ]
+}

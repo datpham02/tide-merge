@@ -236,7 +236,7 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 
 | | Locked | Unlocked |
 | --- | --- | --- |
-| Picture | The creature as a **flat silhouette** in the outline colour `#2B2D42`, inside its normal bubble (so the shape reads and the size ladder stays clear) | The creature in full art, in its bubble |
+| Picture | The creature as a **flat silhouette** in the outline colour `#2B2D42`, inside its normal bubble (so the shape reads and the size ladder stays clear) | The creature in full art, in its bubble **(M6: the creature in the equipped creature set, m6-design.md 7.3; Classic until a set is equipped. The locked silhouette is unchanged.)** |
 | Name | "???" | The creature's name |
 | Size | "Size 7 of 11" (always shown: it tells where the creature is in the chain) | "Size 7 of 11" |
 | Fact | A hint line instead: "Merge two Turtles." (the previous creature's name, only if that creature is unlocked; otherwise "Keep merging!") | The fact (4.5) |
@@ -469,7 +469,7 @@ Back returns to the screen that opened it (the menu, or Game Over with its count
 ### 8.4 Ocean Book
 
 - **List screen:** header "Ocean Book" and "n / 11". A 3-column grid of 296 × 296 px cards with 32 px gaps (3 + 3 + 3 + 2), scrolling vertically when the screen is short; Back at the bottom. The grid fits at 1920 without scrolling (4 rows = 1,280 px + header + Back).
-- **Page screen:** the picture at about 560 px, the name, "Size n of 11", the fact (two lines at most), "First reached" and "Made n times" (locked: the hint and the reward), the arrows left and right (each at least 136 px, in the lower half) and Back. A horizontal swipe changes page; the swipe is a convenience, the arrows are the complete control.
+- **Page screen:** the picture at about 560 px **(M6: an unlocked page and a list card draw the creature in the equipped creature set; a locked page keeps the silhouette, m6-design.md 7.3)**, the name, "Size n of 11", the fact (two lines at most), "First reached" and "Made n times" (locked: the hint and the reward), the arrows left and right (each at least 136 px, in the lower half) and Back. A horizontal swipe changes page; the swipe is a convenience, the arrows are the complete control.
 - Android Back: page to list, list to menu.
 
 ### 8.5 Android Back and input rules (additions to the M1 table)
