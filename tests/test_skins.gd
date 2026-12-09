@@ -79,6 +79,8 @@ func test_the_shipped_catalogue_passes_the_data_checks() -> bool:
 	var balance: Balance = Balance.load_default()
 	var catalog: SkinCatalog = SkinCatalog.load_default()
 	assert_true(catalog.is_loaded(), "data/skins.json loads")
+	var set_cards: Array[String] = ["cs_classic", "cs_candy_shore", "cs_neon_reef"]
+	assert_eq(Skins.new(ProgressStore.new(balance, PATH)).cards("creature_set"), set_cards, "three set cards")
 	var errors: PackedStringArray = catalog.data_errors(balance)
 	assert_eq(errors, PackedStringArray(), "no data error (AC-26, AC-27)")
 	var art: PackedStringArray = catalog.art_errors(balance)
@@ -103,8 +105,16 @@ func test_the_shipped_catalogue_passes_the_data_checks() -> bool:
 	assert_eq(catalog.creature_ids().size(), Balance.load_default().max_size(), "one creature per size")
 	for size: int in range(1, balance.max_size() + 1):
 		assert_eq(catalog.creature_ids()[size - 1], balance.creature_id(size), "creature_ids in size order (%d)" % size)
-	# The art of SOU-202 may not be in this build yet: those skins have no card
-	# and draw Classic (6.3, C9). Listed for the reviewer.
+	# The two wave-1 sets of SOU-202 are in the build: complete, with a card,
+	# and their own base layers drawn (bubbles and eyes stay Classic's).
+	for set_id: String in ["cs_candy_shore", "cs_neon_reef"]:
+		assert_eq(catalog.set_missing_files(set_id), [] as Array[String], "%s holds all 11 base layers" % set_id)
+		var textures: CreatureTextures = CreatureTextures.for_set(set_id, catalog)
+		for creature_id: String in catalog.creature_ids():
+			assert_true(textures.uses_set_file(creature_id), "%s draws its own %s" % [set_id, creature_id])
+		assert_eq(textures.get_layer("crab", CreatureTextures.LAYER_EYES_OPEN).resource_path, CreatureTextures.path_for("crab", "eyes_open"), "%s: Classic eyes" % set_id)
+	# Art that a later Task brings (themes, effects) has no card yet and draws
+	# Classic (6.3). Listed for the reviewer.
 	print("  Skin art not in this build yet (no card, Classic drawn): %s" % ", ".join(catalog.missing_art()))
 	return true
 
