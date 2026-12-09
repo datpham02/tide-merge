@@ -51,6 +51,21 @@ const EXPLAINERS: Dictionary = {
 	"gift": "A gift is coming: look at Next.",
 }
 const NO_RULES_WORDS: String = "No rules"
+## M5 (m5-design.md 8.1; SOU-184): the two boons get calm chips (not hazard chips)
+## with the SOU-187 rule icons, after the M3 rules, and their first-time lines. A
+## boon is the newest rule of a level, so its line wins when both are unseen.
+const BOON_ICONS: Dictionary = {
+	"bloom": preload("res://assets/ui/art/m5/rule_bloom.svg"),
+	"slack": preload("res://assets/ui/art/m5/rule_slack.svg"),
+}
+const BOON_WORDS: Dictionary = {
+	"bloom": "Bloom",
+	"slack": "Slack",
+}
+const BOON_EXPLAINERS: Dictionary = {
+	"bloom": "Bloom! Merges score double while it glows.",
+	"slack": "Slack water: the tide holds, nothing new starts.",
+}
 
 @onready var _panel: ModalPanel = %Panel
 
@@ -244,6 +259,11 @@ func _fill_rules(row: Dictionary) -> void:
 			words = "%s %s s" % [words, _seconds(LevelBook.timer_s(row))]
 		_rules_row.add_child(_chip(words, RULE_ICONS[rule], false))
 		chips += 1
+	# The boons (m5 8.1): calm chips, after the hazards.
+	for boon: String in boon_rules(row):
+		_rules_row.add_child(_chip(str(BOON_WORDS[boon]), BOON_ICONS[boon], true))
+		rules.append(boon)
+		chips += 1
 	if chips == 0:
 		_rules_row.add_child(_chip(NO_RULES_WORDS, null, true))
 	_explainer_rule = ""
@@ -254,11 +274,21 @@ func _fill_rules(row: Dictionary) -> void:
 	if _explainer_rule == "":
 		_explainer.text = ""
 		return
-	var line: String = str(EXPLAINERS[_explainer_rule])
+	var line: String = str(BOON_EXPLAINERS[_explainer_rule]) if BOON_EXPLAINERS.has(_explainer_rule) else str(EXPLAINERS[_explainer_rule])
 	_explainer.text = line % _seconds(LevelBook.timer_s(row)) if _explainer_rule == ProgressStore.RULE_TIMER else line
 	# The card has said it: once per rule per install.
 	_store.rules_seen[_explainer_rule] = true
 	_store.save()
+
+
+## The boons a level row has, in chip order: `bloom`, then `slack` (m5 3.2, 4.2;
+## null or absent: none).
+static func boon_rules(row: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for boon: String in ["bloom", "slack"]:
+		if row.get(boon) is Dictionary:
+			result.append(boon)
+	return result
 
 
 static func _seconds(value: float) -> String:

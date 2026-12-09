@@ -115,6 +115,24 @@ const GIFT_SPARKLE_MAX: float = 48.0
 const GIFT_SPARKLE_MIN: float = 24.0
 ## The assist Pop's slot in the fan: left of Pop, in the same row.
 const ASSIST_FAN_OFFSET: Vector2 = Vector2(-345.0, 0.0)
+## The boon chips (m5 8.1; SOU-184): the SOU-187 glyphs, the Bloom ring in the
+## plankton green (never white, the limit red, the timer gold or the marker
+## magenta; the Slack ring is ocean blue), and their place in HUD pixels.
+const BLOOM_CHIP_GLYPH: Texture2D = preload("res://assets/ui/art/m5/chip_bloom.svg")
+const SLACK_CHIP_GLYPH: Texture2D = preload("res://assets/ui/art/m5/chip_slack.svg")
+const BLOOM_RING: Color = Color("#7FB800")
+## Measured on the live HUD (SOU-184): at 1080 wide the score's digits end
+## above y 270, the waiting piece's timer ring (largest droppable piece, at
+## its pulse peak) starts at x 390, the arrow band is y 380 to 550 at 1920,
+## and the power button starts at x 886. Two 168 px chips with a 12 px gap
+## fill x 24 to 372 at y 278 to 374. The HUD is anchored to the top, so taller
+## phones keep the same place.
+const EVENT_CHIP_LEFT: float = 24.0
+const EVENT_CHIP_TOP: float = 278.0
+const EVENT_CHIP_GAP: float = 12.0
+
+var _bloom_chip: EventChip = null
+var _slack_chip: EventChip = null
 
 var _gift_left: float = 0.0
 var _gift_total: float = 0.0
@@ -169,6 +187,7 @@ func _ready() -> void:
 	_goal_panel.visibility_changed.connect(_queue_refit)
 	visibility_changed.connect(_queue_refit)
 	_setup_level_elements()
+	_setup_event_chips()
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
 	_next_view.resized.connect(_centre_next_special)
@@ -599,6 +618,7 @@ func _process(delta: float) -> void:
 	_sync_state()
 	if _level_mode:
 		_pulse_drops_chip(delta)
+	_update_event_chips()
 	if _assist_armed and _level_game != null and is_instance_valid(_level_game):
 		var pops: Array[Piece] = _level_game.call("power_up_targets", PowerUps.POP)
 		_set_targets(pops)
@@ -789,6 +809,72 @@ func _set_tilt(action: String, held: bool) -> void:
 		Input.action_press(action)
 	else:
 		Input.action_release(action)
+
+
+# --- Boon chips: Bloom and Slack (m5-design.md 5.3, 8.1; SOU-184) ----------------------
+
+func _setup_event_chips() -> void:
+	_bloom_chip = EventChip.new()
+	_bloom_chip.name = "BloomChip"
+	_bloom_chip.glyph = BLOOM_CHIP_GLYPH
+	_bloom_chip.text = EventChip.BLOOM_TEXT
+	_bloom_chip.ring_color = BLOOM_RING
+	add_child(_bloom_chip)
+	_slack_chip = EventChip.new()
+	_slack_chip.name = "SlackChip"
+	_slack_chip.glyph = SLACK_CHIP_GLYPH
+	_slack_chip.ring_color = UiTokens.OCEAN_BLUE
+	add_child(_slack_chip)
+
+
+## Each frame: the chips follow the bound game's `bloom` and `slack` (their
+## telegraph or effect), only in a level that is still running. When both show,
+## they sit side by side.
+func _update_event_chips() -> void:
+	var bloom: Variant = null
+	var slack: Variant = null
+	if _level_mode and not _level_over and _level_game != null and is_instance_valid(_level_game):
+		bloom = _level_game.get("bloom")
+		slack = _level_game.get("slack")
+	_drive_chip(_bloom_chip, bloom)
+	_drive_chip(_slack_chip, slack)
+	_place_event_chips()
+
+
+func _drive_chip(chip: EventChip, event: Variant) -> void:
+	if chip == null:
+		return
+	if event == null or not (event is Object) or not bool(event.get("enabled")):
+		chip.show_state(false, false, 0.0, 1.0, 1.0, 0.0)
+		return
+	var warning: bool = bool(event.call("is_warning"))
+	var active: bool = bool(event.call("is_active"))
+	var left: float = float(event.get("warning_left")) if warning else float(event.get("effect_left"))
+	chip.show_state(warning or active, warning, left, float(event.get("warn_s")), float(event.get("duration_s")), float(event.get("end_warn_s")))
+
+
+## The chips sit in the free strip right under the top bar, from the left safe
+## edge (m5 8.1 limits, see EVENT_CHIP_* above): below the score, the goal
+## pill and Pause, left of the waiting piece and its timer ring, above the
+## arrow band; the Bloom chip first, the Slack chip beside it.
+func _place_event_chips() -> void:
+	if _bloom_chip == null:
+		return
+	var x: float = EVENT_CHIP_LEFT
+	var y: float = EVENT_CHIP_TOP
+	for chip: EventChip in [_bloom_chip, _slack_chip]:
+		if not chip.visible:
+			continue
+		chip.position = Vector2(x, y)
+		x += EventChip.WIDTH + EVENT_CHIP_GAP
+
+
+func bloom_chip() -> EventChip:
+	return _bloom_chip
+
+
+func slack_chip() -> EventChip:
+	return _slack_chip
 
 
 # --- Level mode: goal pill and drops chip (m3-design.md 7.4) ------------------------------

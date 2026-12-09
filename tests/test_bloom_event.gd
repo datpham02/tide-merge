@@ -712,3 +712,221 @@ func _last_pop(parent: Node, bloom_pop: bool) -> Label:
 		if _is_pop(child, bloom_pop):
 			found = child as Label
 	return found
+
+
+# --- HUD chips and start-card chips (m5 5.3, 8.1, 6.4; SOU-184) ----------------
+
+const MAIN_SCENE: String = "res://scenes/main/main.tscn"
+const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+## Colours a chip must never use (m5 5.3, style sheet 23.2): white, the limit
+## red, the timer gold, the warning orange and the shark marker magenta.
+const BANNED_COLOURS: Array[String] = ["#FFFFFF", "#FF5C5C", "#FFC531", "#FF7A00", "#D03FF0"]
+
+
+func _touch(viewport: Viewport, at: Vector2, pressed: bool) -> void:
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.position = viewport.get_final_transform() * at
+	touch.index = 0
+	touch.pressed = pressed
+	Input.parse_input_event(touch)
+	await tree().process_frame
+	await tree().process_frame
+
+
+## The main scene with an endless game running (the menu's Play tapped).
+func _boot_main() -> Node:
+	_remove_files()
+	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
+	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
+	main.quits_app = false
+	tree().root.add_child(main)
+	var game: Node2D = main.get_node("Game") as Node2D
+	var ui: UiRoot = main.get_node("Ui") as UiRoot
+	game.playtest_log = PlaytestLog.new(_log_path)
+	game.score.path = _best_path
+	game.score.load_best()
+	ui.show_menu(game.best_score(), false)
+	await step_physics(2)
+	await _wait_until(func() -> bool: return ui.menu_accepts_input() and not main.transitioning(), 500)
+	await _touch(game.get_viewport(), ui.menu_screen.play_button().get_global_rect().get_center(), true)
+	await _touch(game.get_viewport(), ui.menu_screen.play_button().get_global_rect().get_center(), false)
+	await _wait_until(func() -> bool: return game.state == game.State.PLAYING and game._held != null, 500)
+	return main
+
+
+func _shut_down_main(main: Node, root_size: Vector2i) -> void:
+	await step_physics(2)
+	tree().paused = false
+	# Later files expect the headless window as it was.
+	tree().root.size = root_size
+	await step_physics(2)
+	tree().root.remove_child(main)
+	main.free()
+	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
+	_remove_files()
+
+
+## The outer rectangle of the waiting piece's timer ring at its pulse peak
+## (as test_hud_ring_clearance), the largest of the droppable sizes.
+func _ring_outer_rect(game: Node2D) -> Rect2:
+	var ring: DropTimerRing = game._timer_ring
+	var layout: PoolLayout = game.layout
+	var outer: float = 0.0
+	for piece_size: int in [1, 2, 3, 4, 5]:
+		var units: float = game.balance.radius_units(piece_size)
+		var peak_width: float = ring.width_for(units) * (1.0 + UiTokens.RING_PULSE_GROW)
+		var outline: float = float(UiTokens.RING_OUTLINE) * ring._px_scale
+		var centre_radius: float = layout.px(units) + ring.gap_for(units) + peak_width * 0.5
+		outer = maxf(outer, centre_radius + (peak_width + 2.0 * outline) * 0.5)
+	return Rect2(layout.centre_x - outer, layout.drop_y - outer, outer * 2.0, outer * 2.0)
+
+
+## The score's drawn digits at the peak of their bump (as test_hud_ring_clearance).
+func _score_peak_box(label: ScoreDisplay) -> Rect2:
+	var rect: Rect2 = label.get_global_rect()
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	var outline: float = float(label.get_theme_constant("outline_size"))
+	var line_top: float = rect.get_center().y - font.get_height(font_size) * 0.5
+	var baseline: float = line_top + font.get_ascent(font_size)
+	var width: float = label.visual_width()
+	var height: float = 0.75 * float(font_size) + outline
+	var box: Rect2 = Rect2(rect.get_center().x - width * 0.5, baseline - height + outline * 0.5, width, height)
+	var pivot: Vector2 = rect.get_center()
+	return Rect2(pivot + (box.position - pivot) * UiMotion.BUMP_PEAK, box.size * UiMotion.BUMP_PEAK)
+
+
+## M5-AC-50: in a level with a bloom glow and a slack effect at once, both chips
+## show side by side, at most 96 px tall with one fixed width, catch no touch,
+## sit above the arrow band (y 380 to 550 at 1920) and clear the score, Pause,
+## the goal pill, the hint pill, Next, the power button and the waiting piece's
+## timer ring at 1080 x 1920, 2400 and 2640. The ring fills in the telegraph
+## and drains in the effect; the chips hide with the events and in the endless
+## game.
+func test_hud_chips_place_and_state() -> bool:
+	var root_size: Vector2i = tree().root.size
+	var main: Node = await _boot_main()
+	var game: Node2D = main.get_node("Game") as Node2D
+	var ui: UiRoot = main.get_node("Ui") as UiRoot
+	var hud: HudScreen = ui.hud
+	var bloom_chip: EventChip = hud.bloom_chip()
+	var slack_chip: EventChip = hud.slack_chip()
+	assert_true(bloom_chip != null and slack_chip != null, "the HUD has both chips")
+	await tree().process_frame
+	assert_true(not bloom_chip.visible and not slack_chip.visible, "no chip in the endless game")
+	assert_true(game.prepare_level("8-5"), "8-5 starts")
+	game.begin_play()
+	await step_physics(2)
+	await tree().process_frame
+	assert_true(not bloom_chip.visible and not slack_chip.visible, "no chip before an event")
+	for chip: EventChip in [bloom_chip, slack_chip]:
+		assert_eq(chip.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s catches no touch" % chip.name)
+		for banned: String in BANNED_COLOURS:
+			assert_true(not chip.ring_color.is_equal_approx(Color(banned)), "%s ring is not %s" % [chip.name, banned])
+	for phone: Vector2i in PHONE_SIZES:
+		tree().root.size = phone
+		await step_physics(4)
+		# A bloom glow and a slack effect at once (m5 4.4: allowed).
+		game.bloom.phase = BloomEvent.Phase.WARNING
+		game.bloom.warning_left = 1.5
+		game.slack.phase = SlackEvent.Phase.EFFECT
+		game.slack.effect_left = 7.5
+		await tree().process_frame
+		await tree().process_frame
+		assert_true(bloom_chip.visible and slack_chip.visible, "%s: both chips show" % phone)
+		var band_top: float = game.layout.drop_y + 120.0
+		var others: Dictionary = {
+			"score": _score_peak_box(hud.get_node("%ScoreLabel") as ScoreDisplay),
+			"Pause": (hud.get_node("%PauseButton") as Control).get_global_rect(),
+			"goal pill": (hud.get_node("%GoalPanel") as Control).get_global_rect(),
+			"hint pill": (hud.get_node("%HintPill") as Control).get_global_rect(),
+			"Next": (hud.get_node("%NextHolder") as Control).get_global_rect(),
+			"power button": (hud.get_node("%PowerButton") as Control).get_global_rect(),
+			"timer ring": _ring_outer_rect(game),
+		}
+		var rects: Array[Rect2] = [bloom_chip.get_global_rect(), slack_chip.get_global_rect()]
+		assert_true(not rects[0].intersects(rects[1]), "%s: the chips do not overlap" % phone)
+		for index: int in 2:
+			var rect: Rect2 = rects[index]
+			var label: String = "%s %s" % [phone, ["Bloom", "Slack"][index]]
+			assert_true(rect.size.y <= 96.0 + EPS, "%s chip at most 96 px tall (%.0f)" % [label, rect.size.y])
+			assert_eq(rect.size.x, EventChip.WIDTH, "%s chip has the fixed width" % label)
+			assert_true(rect.end.y <= band_top + EPS, "%s chip above the arrow band (%.0f <= %.0f)" % [label, rect.end.y, band_top])
+			assert_true(rect.position.x >= 0.0 and rect.end.x <= float(phone.x), "%s chip on screen" % label)
+			for other: String in others:
+				assert_true(not rect.intersects(others[other]), "%s chip clears the %s (%s vs %s)" % [label, other, rect, others[other]])
+	tree().root.size = PHONE_SIZES[0]
+	await step_physics(2)
+	# The ring: fills during the telegraph, drains during the effect.
+	game.bloom.phase = BloomEvent.Phase.WARNING
+	game.bloom.warning_left = 1.5
+	game.slack.phase = SlackEvent.Phase.EFFECT
+	game.slack.effect_left = 7.5
+	await tree().process_frame
+	assert_true(absf(bloom_chip.fraction - 0.25) < 0.05, "the glow's ring is a quarter full (%.2f)" % bloom_chip.fraction)
+	assert_true(absf(slack_chip.fraction - 0.75) < 0.05, "the slack's ring has drained a quarter (%.2f)" % slack_chip.fraction)
+	game.bloom.phase = BloomEvent.Phase.IDLE
+	game.slack.phase = SlackEvent.Phase.IDLE
+	await tree().process_frame
+	assert_true(not bloom_chip.visible and not slack_chip.visible, "both hide after the events")
+	await _shut_down_main(main, root_size)
+	return true
+
+
+## m5 8.1: the chip blinks at 2 Hz in the last 1.0 s of the effect and not before.
+func test_chip_blinks_in_the_last_second() -> bool:
+	var chip: EventChip = EventChip.new()
+	tree().root.add_child(chip)
+	chip.show_state(true, true, 1.0, 2.0, 10.0, 1.0)
+	assert_true(chip.visible and not chip.is_blinking(), "no blink in the telegraph")
+	chip.show_state(true, false, 5.0, 2.0, 10.0, 1.0)
+	assert_true(not chip.is_blinking(), "no blink mid-effect")
+	var dims: int = 0
+	for index: int in 20:
+		chip.show_state(true, false, 1.0 - 0.05 * float(index), 2.0, 10.0, 1.0)
+		dims += int(chip.is_blinking())
+	assert_true(dims >= 8 and dims <= 12, "about half the last second is dim, at 2 Hz (%d of 20)" % dims)
+	chip.show_state(false, false, 0.0, 2.0, 10.0, 1.0)
+	assert_true(not chip.visible, "hidden at rest")
+	chip.free()
+	return true
+
+
+## m5 8.1, M5-AC-49, M5-AC-51: the start card of a bloom level has a calm Bloom
+## chip after its hazards; its first-time line shows once; a level with both
+## boons shows both chips and the newest rule's line; an old level has none.
+func test_start_card_bloom_chip_and_line() -> bool:
+	var path: String = "user://test_bloom_card_%d.cfg" % OS.get_process_id()
+	var balance: Balance = Balance.load_default()
+	var book: LevelBook = LevelBook.load_default(balance)
+	var store: ProgressStore = ProgressStore.load_from(balance, path)
+	store.unlocked = store.level_count()
+	for rule: String in ProgressStore.RULES:
+		store.rules_seen[rule] = true
+	var card: LevelStartCard = (load("res://scenes/ui/levels/level_start_card.tscn") as PackedScene).instantiate() as LevelStartCard
+	tree().root.add_child(card)
+	card.setup(store, book, balance)
+	card.show_level("7-1")
+	await step_physics(2)
+	var words: Array[String] = card.chip_words()
+	assert_eq(words[words.size() - 1], "Bloom", "7-1: the Bloom chip comes last (%s)" % str(words))
+	assert_true(not words.has("Slack"), "7-1: no Slack chip")
+	assert_eq(card.explainer_text(), "Bloom! Merges score double while it glows.", "the first-time line")
+	assert_eq(card.explainer_rule(), "bloom", "for the bloom")
+	card.show_level("7-1")
+	await step_physics(2)
+	assert_eq(card.explainer_text(), "", "said once")
+	card.show_level("8-5")
+	await step_physics(2)
+	words = card.chip_words()
+	assert_true(words.has("Bloom") and words.has("Slack"), "8-5: both chips (%s)" % str(words))
+	assert_eq(card.explainer_rule(), "slack", "8-5: the newest unseen rule's line")
+	assert_eq(card.explainer_text(), "Slack water: the tide holds, nothing new starts.", "the slack line")
+	card.show_level("6-5")
+	await step_physics(2)
+	assert_true(not card.chip_words().has("Bloom") and not card.chip_words().has("Slack"), "6-5: no boon chip")
+	tree().root.remove_child(card)
+	card.free()
+	for suffix: String in ["", ProgressStore.BAK_SUFFIX, ProgressStore.TMP_SUFFIX]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+	return true
