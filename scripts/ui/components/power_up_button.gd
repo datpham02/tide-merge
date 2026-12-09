@@ -14,6 +14,9 @@ const WOBBLE_RAD: float = 0.07
 const FLASH_S: float = 0.18
 const DOT_RADIUS: float = 15.0
 const GIFT_DOT_RADIUS: float = 22.0
+## The glyph: icon B, the shell basket (Board 2026-12-09, style sheet 24), drawn at SLOT_ICON.
+const ICON_PATH: String = "res://assets/icons/powerup_button/powerup_button_b_shell.svg"
+const ICON: Texture2D = preload(ICON_PATH)
 const GIFT_RIBBON: Texture2D = preload("res://assets/ui/art/levels/gift_ribbon.svg")
 
 var _body: Control
@@ -220,7 +223,8 @@ func _draw_body() -> void:
 		var colour: Color = (UiTokens.GOLD if full else UiTokens.OCEAN_BLUE).lerp(UiTokens.WHITE, _flash)
 		var sweep: float = TAU * float(steps) / float(UiTokens.SLOT_RING_STEPS)
 		_body.draw_arc(centre, ring_radius, -PI * 0.5, -PI * 0.5 + sweep, 64, colour, ring_width, true)
-	_draw_sparkle(centre, ring_radius - ring_width * 0.5 - 8.0)
+	var icon_side: float = float(UiTokens.SLOT_ICON)
+	_body.draw_texture_rect(ICON, Rect2(centre - Vector2(icon_side, icon_side) * 0.5, Vector2(icon_side, icon_side)), false)
 	if _owns_any:
 		var dot_centre: Vector2 = centre + Vector2(outer * 0.72, -outer * 0.72)
 		_body.draw_circle(dot_centre, DOT_RADIUS + 3.0, UiTokens.NAVY, true, -1.0, true)
@@ -232,15 +236,3 @@ func _draw_body() -> void:
 		var side: float = GIFT_DOT_RADIUS * 2.0 - 2.0
 		_body.draw_texture_rect(GIFT_RIBBON, Rect2(gift_centre - Vector2(side, side) * 0.5, Vector2(side, side)), false)
 
-
-## A four-point gold sparkle with a navy outline: "power-ups".
-func _draw_sparkle(centre: Vector2, radius: float) -> void:
-	var points: PackedVector2Array = PackedVector2Array()
-	for index: int in 8:
-		var angle: float = -PI * 0.5 + float(index) * PI * 0.25
-		var length: float = radius if index % 2 == 0 else radius * 0.38
-		points.append(centre + Vector2(cos(angle), sin(angle)) * length)
-	_body.draw_colored_polygon(points, UiTokens.GOLD)
-	var outline: PackedVector2Array = points.duplicate()
-	outline.append(points[0])
-	_body.draw_polyline(outline, UiTokens.NAVY, 5.0, true)
