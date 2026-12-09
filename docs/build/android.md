@@ -166,27 +166,35 @@ Board's keystore. Its SHA-1 (for Play Games, P4) comes from
 
 ## App icon
 
-The icon is the whale (SOU-109): adaptive foreground and background at
-432 × 432 px (108 dp) and a legacy icon that Godot scales to 192 px. The
-editable sources stay in `art_src/icons/`; the game and the exporter never
-load from `art_src/`, so the preset uses verbatim copies in `assets/app_icon/`
-(Board decision 2026-12-04: no rasteriser script, Godot imports the SVGs
-directly). Their `.import` sidecars are committed like every other asset.
+The icon is the Board's own art (SOU-196, approved 2026-12-09; switched in
+SOU-200): a smiling blue whale in a glossy bubble. The adaptive background is
+an opaque 432 × 432 px (108 dp) bitmap, the foreground is empty and
+transparent, and the monochrome layer for Android 13+ themed icons is a white
+whale silhouette. The sources and how the layers are made are in
+`art_src/app_icon_v2/README.md`; the game and the exporter never load from
+`art_src/`, so both Android presets and the project use the byte copies in
+`assets/app_icon_v2/board_final/`. Their `.import` sidecars are committed like
+every other asset.
 
-| Preset key | File |
+| Key | File |
 | --- | --- |
-| `launcher_icons/adaptive_foreground_432x432` | `res://assets/app_icon/app_icon_foreground.svg` (432 × 432) |
-| `launcher_icons/adaptive_background_432x432` | `res://assets/app_icon/app_icon_background.svg` (432 × 432) |
-| `launcher_icons/main_192x192` | `res://assets/app_icon/app_icon_legacy.svg` (512 × 512, scaled to 192 by the exporter) |
-| `launcher_icons/adaptive_monochrome_432x432` | empty: Godot derives the monochrome layer from the foreground |
+| `launcher_icons/adaptive_foreground_432x432` | `res://assets/app_icon_v2/board_final/foreground.svg` (432 × 432, empty) |
+| `launcher_icons/adaptive_background_432x432` | `res://assets/app_icon_v2/board_final/background_432.png` (432 × 432) |
+| `launcher_icons/main_192x192` | `res://assets/app_icon_v2/board_final/legacy_192.png` (192 × 192) |
+| `launcher_icons/adaptive_monochrome_432x432` | `res://assets/app_icon_v2/board_final/monochrome.svg` (432 × 432) |
+| `project.godot` `application/config/icon` | `res://assets/app_icon_v2/board_final/store_512.png` (512 × 512; desktop window icon) |
 
-The exporter rasterises them with its ThorVG loader and writes one WebP per
-density into `res/mipmap-*/` (`icon`, `icon_foreground`, `icon_background`,
-`icon_monochrome`); the export log lists every file it adds.
+`store_512.png` is also the Google Play store icon. The old whale icon
+(SOU-109) in `assets/app_icon/` is no longer used by either preset.
+`tests/test_app_icon.gd` checks that every icon path in both presets and
+`project.godot` exists and loads, and that the monochrome layer is set.
 
-When `game-artist` changes an icon source, copy the changed SVG over its twin
-in `assets/app_icon/` and run the import again; the `.import` sidecar does not
-change.
+The exporter rasterises the layers (the SVGs with its ThorVG loader) and
+writes one WebP per density into `res/mipmap-*/` (`icon`, `icon_foreground`,
+`icon_background`, `icon_monochrome`); the export log lists every file it adds.
+
+When `game-artist` changes an icon layer, copy the changed file over its twin
+in `assets/app_icon_v2/board_final/` and run the import again.
 
 ## Install and run on a phone
 
