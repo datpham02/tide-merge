@@ -96,12 +96,15 @@ var leaderboard_service_override: LeaderboardService = null
 const TOGGLE_SCENE: String = "res://scenes/ui/components/toggle_switch.tscn"
 const SEGMENTED_SCENE: String = "res://scenes/ui/components/segmented_control.tscn"
 const LEADERBOARD_ICON: String = "res://assets/ui/art/m4/leaderboard_cup.png"
-## The short labels of the developer Leaderboard mode (`LeaderboardServiceStub.MODE_IDS`).
-const LEADERBOARD_MODE_LABELS: Array[String] = ["In", "Out", "Offline", "Error"]
+## The developer Leaderboard mode in two rows of three (`LeaderboardServiceStub.MODE_IDS`):
+## the account modes, then Error and the Ranking screen's Empty and Slow (m4 5.8.7).
+const LEADERBOARD_MODE_ROWS: Array[Array] = [["signed_in", "signed_out", "offline"], ["error", "empty", "slow"]]
+const LEADERBOARD_MODE_LABELS: Array[Array] = [["In", "Out", "Offline"], ["Error", "Empty", "Slow"]]
 
 var _leaderboard_toggle: ToggleSwitch = null
 var _lb_mode_heading: Label = null
 var _lb_mode: SegmentedControl = null
+var _lb_mode_more: SegmentedControl = null
 
 
 func _ready() -> void:
@@ -459,18 +462,24 @@ func _build_leaderboard_rows() -> void:
 	var heading: Label = Label.new()
 	heading.name = "LeaderboardModeHeading"
 	heading.theme_type_variation = &"CaptionLabel"
-	heading.text = "Test leaderboard mode: In = signed in, Out = signed out, Offline, Error."
+	heading.text = "Test leaderboard mode: In = signed in, Out = signed out, Offline, Error, Empty (no rows), Slow (3 s)."
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_reset_ads_button.add_sibling(heading)
 	_lb_mode_heading = heading
 	var segmented_scene: PackedScene = load(SEGMENTED_SCENE) as PackedScene
-	var control: SegmentedControl = segmented_scene.instantiate() as SegmentedControl
-	control.name = "LeaderboardModeControl"
-	control.option_ids = PackedStringArray(LeaderboardServiceStub.MODE_IDS)
-	control.option_labels = PackedStringArray(LEADERBOARD_MODE_LABELS)
-	heading.add_sibling(control)
-	control.selection_changed.connect(_on_leaderboard_mode_changed)
-	_lb_mode = control
+	var after: Control = heading
+	for row: int in range(LEADERBOARD_MODE_ROWS.size()):
+		var control: SegmentedControl = segmented_scene.instantiate() as SegmentedControl
+		control.name = "LeaderboardModeControl" if row == 0 else "LeaderboardModeControl%d" % (row + 1)
+		control.option_ids = PackedStringArray(LEADERBOARD_MODE_ROWS[row])
+		control.option_labels = PackedStringArray(LEADERBOARD_MODE_LABELS[row])
+		after.add_sibling(control)
+		control.selection_changed.connect(_on_leaderboard_mode_changed)
+		after = control
+		if row == 0:
+			_lb_mode = control
+		else:
+			_lb_mode_more = control
 
 
 ## The switch only where the build has a leaderboard; the developer mode only in
@@ -483,11 +492,19 @@ func _refresh_leaderboard_rows() -> void:
 	var stub: LeaderboardServiceStub = _leaderboard_stub()
 	_lb_mode_heading.visible = stub != null
 	_lb_mode.visible = stub != null
+	_lb_mode_more.visible = stub != null
 	if stub != null:
-		var was_loading: bool = _loading
-		_loading = true
-		_lb_mode.select(stub.mode_id())
-		_loading = was_loading
+		_show_leaderboard_mode(stub.mode_id())
+
+
+## Selects `id` in its row and clears the other row (one mode across both), with
+## no signal.
+func _show_leaderboard_mode(id: String) -> void:
+	var was_loading: bool = _loading
+	_loading = true
+	for control: SegmentedControl in [_lb_mode, _lb_mode_more]:
+		control.select(id if control.option_ids.has(id) else "")
+	_loading = was_loading
 
 
 func leaderboard_toggle() -> ToggleSwitch:
@@ -496,6 +513,19 @@ func leaderboard_toggle() -> ToggleSwitch:
 
 func leaderboard_mode_control() -> SegmentedControl:
 	return _lb_mode
+
+
+## The second row of the developer Leaderboard mode: Error, Empty, Slow.
+func leaderboard_mode_control_more() -> SegmentedControl:
+	return _lb_mode_more
+
+
+## The control row holding the button of mode `id`.
+func leaderboard_mode_button(id: String) -> Button:
+	for control: SegmentedControl in [_lb_mode, _lb_mode_more]:
+		if control.option_ids.has(id):
+			return control.button_for(id)
+	return null
 
 
 func dev_leaderboard_visible() -> bool:
@@ -509,6 +539,7 @@ func _on_leaderboard_mode_changed(id: String) -> void:
 	if stub == null:
 		return
 	stub.set_mode_id(id)
+	_show_leaderboard_mode(id)
 	_set_status("Leaderboard mode: %s." % LeaderboardServiceStub.MODE_LABELS[LeaderboardServiceStub.MODE_IDS.find(id)])
 
 

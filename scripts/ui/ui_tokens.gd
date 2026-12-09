@@ -360,3 +360,63 @@ const MENU_LEADERBOARD_BUTTON: int = 136
 const MENU_LEADERBOARD_RIGHT: int = 60
 ## The least room kept between the best score badge and the button.
 const MENU_LEADERBOARD_GAP: int = 16
+
+# --- Ranking screen (M4-R5, SOU-199; m4-design.md 5.8.3, 5.8.5, 5.8.10) -----------------------
+## The column of the screen: 64 px each side (952 px at 1080 wide); Back ends this far
+## above the bottom edge (as the aquarium's bottom bar).
+const RANK_SIDE_MARGIN: int = 64
+const RANK_BOTTOM_GAP: int = 56
+## Header (y 0 to 150), caption line (150 to 210) and the gap to the list panel (220).
+const RANK_HEADER_HEIGHT: int = 150
+const RANK_CAPTION_HEIGHT: int = 60
+const RANK_CAPTION_GAP: int = 10
+## The stack below the panel: own row slot, chips, tabs and Back, 24 px apart.
+const RANK_STACK_GAP: int = 24
+## Every control of the stack (own row, chips, tabs, Back) is this tall.
+const RANK_CONTROL_HEIGHT: int = 136
+## Window chips: three of 304 px, 20 px apart. Board tabs: two of 468 px, 16 px apart.
+const RANK_CHIP_WIDTH: int = 304
+const RANK_CHIP_GAP: int = 20
+const RANK_TAB_WIDTH: int = 468
+const RANK_TAB_GAP: int = 16
+## Labels of the tabs and chips (smaller than FONT_BUTTON so "This week" fits 304 px).
+const RANK_TAB_FONT: int = 60
+const RANK_CHIP_FONT: int = 50
+## The Sign in primary button of the Signed-out state.
+const RANK_SIGN_IN_HEIGHT: int = 184
+## The list panel: inner padding round the rows.
+const RANK_PANEL_PAD: int = 16
+## A row: 120 px tall; rank 170 px, value 260 px (both right aligned), the name between.
+const RANK_ROW_HEIGHT: int = 120
+const RANK_RANK_COLUMN: int = 170
+const RANK_VALUE_COLUMN: int = 260
+const RANK_COLUMN_GAP: int = 24
+const RANK_ROW_PAD: int = 24
+const RANK_ROW_RADIUS: int = 24
+## The star icon after a Total stars value.
+const RANK_STAR_ICON: int = 48
+## Medal discs of ranks 1 to 3 (placeholders until the M4-R4 art): gold, a light grey,
+## bronze (WOOD_LIGHT), a thick navy outline and the number in navy.
+const RANK_MEDAL: int = 96
+const RANK_MEDAL_SILVER: Color = Color("#DADDE5")
+const RANK_MEDAL_FONT: int = 44
+## The player's row: a gold-outlined GOLD_LIGHT plate (pinned slot and list row).
+const RANK_PLAYER_BORDER: Color = Color("#D98A0C")
+## Skeleton (Loading): 8 grey bars rows pulsing softly, alpha 0.4 to 0.7 over 1.2 s;
+## still under Reduce Motion.
+const RANK_SKELETON_ROWS: int = 8
+const RANK_SKELETON_BAR: int = 40
+const RANK_SKELETON_ALPHA_MIN: float = 0.4
+const RANK_SKELETON_ALPHA_MAX: float = 0.7
+const RANK_SKELETON_ALPHA_STILL: float = 0.55
+const RANK_SKELETON_PULSE_S: float = 1.2
+## Rows fade in over 0.15 s, the first 8 staggered by 0.03 s (no stagger with Reduce Motion).
+const RANK_FADE_S: float = 0.15
+const RANK_STAGGER_S: float = 0.03
+const RANK_STAGGER_ROWS: int = 8
+## The creature picture of the Empty, Signed-out, Offline and Error states.
+const RANK_STATE_PICTURE: int = 260
+const RANK_STATE_GAP: int = 24
+## The debug "Test data" chip in the header.
+const RANK_TEST_CHIP_PAD_X: int = 20
+const RANK_TEST_CHIP_PAD_Y: int = 6

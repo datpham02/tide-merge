@@ -308,7 +308,12 @@
 
   "leaderboard": {
     "lb_min_submit_score": 1,
-    "lb_submit_cooldown_s": 5
+    "lb_submit_cooldown_s": 5,
+    "lb_submit_every_game": 1,
+    "rank_windows_enabled": 1,
+    "rank_top_rows": 20,
+    "rank_cache_s": 120,
+    "rank_load_timeout_s": 8
   },
 
   "haptics_m4": {
