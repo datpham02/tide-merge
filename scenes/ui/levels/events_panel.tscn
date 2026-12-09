@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/levels/events_panel.gd" id="1_events"]
+
+[node name="EventsPanel" type="ScrollContainer"]
+script = ExtResource("1_events")
