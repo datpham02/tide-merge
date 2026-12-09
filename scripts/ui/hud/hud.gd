@@ -190,6 +190,7 @@ func _ready() -> void:
 	_setup_event_chips()
 	GameEvents.score_changed.connect(on_score_changed)
 	GameEvents.next_changed.connect(on_next_changed)
+	GameEvents.game_started.connect(_on_game_started)
 	_next_view.resized.connect(_centre_next_special)
 	_target_rings.draw.connect(_draw_target_rings)
 	_gift_ring.draw.connect(_draw_gift_ring)
@@ -278,6 +279,21 @@ func _place_score() -> void:
 	var half_height: float = 90.0
 	_score_label.offset_top = centre - half_height
 	_score_label.offset_bottom = centre + half_height
+
+
+## The creature set of the game starting now (m6-design.md 7.2, AC-18): the
+## bound game's textures, which it reads from the equipped set at every game and
+## level start. The Next porthole redraws on the `next_changed` that follows;
+## a Make goal pill already shown redraws here.
+func _on_game_started(_variant: String, _tilt_control: String) -> void:
+	if _level_game == null or not is_instance_valid(_level_game):
+		return
+	var game_textures: CreatureTextures = _level_game.get("textures") as CreatureTextures
+	if game_textures == null or game_textures == _textures:
+		return
+	_textures = game_textures
+	if _goal_creature.shown_size > 0:
+		_goal_creature.show_creature(_goal_creature.shown_size, _balance, _textures, GOAL_CREATURE_RADIUS)
 
 
 ## `creature_size` is the size of the next piece, or a special's negative

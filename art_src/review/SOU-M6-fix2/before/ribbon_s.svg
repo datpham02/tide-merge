@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Tide Ribbons (fx_tide_ribbons, earned), texture 1 of 2 (SOU-205, M6-05,
+     m6-design 4.5, 13.1 item 4). 64 x 64, transparent, white and greys only (tinted by modulate: sea blue #4DA6E8
+     and mint #7FE3C8 in data/skins.json).
+       ribbon  one cubic M 11 53 C 41 55, 23 9, 53 11: an S that leaves to the right, turns up and leaves to the right
+               again. Point-symmetric about (32, 32). Stroke 12, round caps (4.7 px wide at a clownfish merge).
+               Round 2 (director review): stroke 8 -> 12 and the S scaled 1.15 about the centre, so it reads past
+               the first frame on the blue and deep pools. Tightest bend: centre-line radius about 13, more than the
+               half-width 6, so the inner edge never folds over itself
+       twist   the stroke's paint is a linear gradient along the S, from (11, 53) to (53, 11): white, white at 0.38,
+               #C8C8C8 at 0.5, white at 0.62, white. The ribbon shows its back side once, in the middle
+       opacity one group opacity 0.88 (E2 cap 0.9; 0.88 = 8-bit 224 = 0.878)
+     Painted about x 5..59, y 5..59 (margin at least 4). It is curled at both ends, never straight: a straight line
+     or a chevron is the Current's sign (never skinned, m6-design 2.1). It is not a wave band either (the wave sweep).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ribbon_s_twist" gradientUnits="userSpaceOnUse" x1="11" y1="53" x2="53" y2="11">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.38" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#C8C8C8"/>
+      <stop offset="0.62" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <g opacity="0.88">
+    <path d="M 11 53 C 41 55 23 9 53 11" fill="none" stroke="url(#ribbon_s_twist)" stroke-width="12" stroke-linecap="round"/>
+  </g>
+</svg>

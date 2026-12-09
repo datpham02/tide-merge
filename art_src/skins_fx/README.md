@@ -36,6 +36,7 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 | Colour | **white and greys only.** The engine multiplies the texture by a tint of `data/skins.json` (`modulate`): white takes the tint exactly, and a grey takes a darker tone of it (the tips, the fold, the twist, the nacre rim). No baked colour, so the tints stay data |
 | Alpha | each file wraps opaque children in **one group `opacity`** (0.88, or 0.85 for the pearls), so the painted alpha is never above 0.9 and overlapping parts never stack (E2, `skin_particle_alpha_max`). Never 0.9 itself: it rasterises to 8-bit alpha 230 = 0.902, over the cap (Board preflight run, 2026-12-09); 0.88 is 224 = 0.878 |
 | Size on screen | Classic draws its 32 px bubble at `clamp(r / 120, 0.35, 1.2)`. A skin texture is 64 px, so the engine draws it at **half that scale**: the same 32 px box (25 px at a clownfish merge, 38 px at a whale merge). Each shape's footprint stays below the Classic bubble's at the same scale (E2, measured in `preflight.txt`) |
+| Drawn area (S17) | the sum of a texture's alpha, fitted into Classic's 32 px box (÷ 4 for a 64 px texture), is **at most 90 % of Classic's bubble** (208 px², so about 187 px²). `tools/check_skin.gd` S17 fails above 100 % (m6-design 4.8). The exporter fails a texture above 90 %, so there is a margin. At 64 px that is about 750 alpha-weighted px: for example a solid disc of radius 16 at opacity 0.85, or a stroke-12 line about 53 long with round caps at 0.88 (SOU-209) |
 | Outline | none: navy is only on things you act on (I6) |
 | Never | a number, "×2", a flash, a glow or bloom halo (E2, E4); a round gold bubble (the bloom golden pop); an even eight-spike burst (the Pop power-up); a five-point star (the level and Best star); a straight line or chevron (the Current); a wave band (the wave sweep) |
 | Size on disk | at most 0.2 MB per effect (13.1 item 4); checked by the exporter |
@@ -45,6 +46,22 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 - **`ribbon_s`:** stroke 8 -> 12, and the S scaled 1.15 about the centre: `M 11 53 C 41 55, 23 9, 53 11`. Its tightest bend has a centre-line radius of about 13, so the 12-wide stroke never folds over itself.
 - **`ribbon_curl`:** stroke 8 -> 12, including the `#CFCFCF` back segment. The curl is redrawn with arcs round (30, 32) so the inner turn stays open at stroke 12: an outer turn of radius 18.5 over 230°, then an inner half-turn of radius 8.5 ending just below the centre. Every clear gap between stroke edges is at least 5 (the header lists all three). The old curl could not keep a gap of 5 at stroke 12, because its loop was only about 34 across.
 - **Expected coverage**, estimated from the stroke length and to be confirmed by the Board's re-run: `ribbon_s` about 95 % of Classic, `ribbon_curl` about 140 %. Footprints about 32 % and 48 %, under the E2 limit of 100 %.
+
+**S17 fix (SOU-209, 2026-12-10).** `tools/check_skin.gd` S17 (m6-design 4.8) caps a texture's drawn area at Classic's 208 px². The Board's run measured Confetti Pop at 275 (`confetti_square`), Pearl Shimmer at 322 (`pearl_bead`; `pearl_pair` was 217, also over) and Tide Ribbons at 289 (`ribbon_curl`; `ribbon_s` was about 200, under the cap by only 4 %). Only the geometry changed. The colours, greys, group opacities, gradients, tints and shape language stay as they were. Each changed texture now aims at about 80 % of Classic:
+
+| Texture | Change | Drawn area, px² (share of Classic) |
+|---|---|---|
+| `confetti_square` | quadrilateral scaled 0.76 about its centre (31.5, 31); stroke 4 (the round corners) and the fold kept | 275 → about 170 (82 %) |
+| `confetti_disc` | unchanged | about 179 (86 %) |
+| `pearl_bead` | radius 22 → 16, gradient scaled with it | 322 → about 171 (82 %) |
+| `pearl_pair` | radii 15 and 10 → 13 and 9; centres moved together, so the gap stays 5 | 217 → about 167 (80 %) |
+| `ribbon_s` | the S scaled 0.8 about the centre; **stroke 12 kept** | about 200 → 166 (80 %) |
+| `ribbon_curl` | outer turn cut from 230° to its last 90° (the quarter carrying the back side) and its radius 18.5 → 17; **stroke 12, inner turn and every gap of 5 kept** | 289 → about 166 (80 %) |
+| `sparkle_star`, `sparkle_twinkle` | unchanged | about 134 and less (passes) |
+
+The areas above are estimated from the geometry (area × group opacity ÷ 4). The SOU-205 numbers the Board measured agree with this method to within 1 px². The exporter's `preflight.txt` (`art_src/review/SOU-M6-fix2/`) gives the measured numbers.
+
+The ribbons keep stroke 12 because round 2 showed that line weight, not length, keeps them visible as the particle shrinks to 0.4. The curl now needs no outer turn over its inner end: its end sits exactly at the outer turn's centre, so every outer point is 17 away (clear gap 5).
 
 **Engine notes for M6-08** (`gameplay-programmer` owns the integration; nothing here changes code):
 - **Textures and tints.** In `bubble_ring()`, particle `i` takes texture `i % textures` and tint `i % tints`. Everything else is unchanged: the count, lifetime, speed, travel, ease, fade and shrink stay Classic's (E1, E3, E5). The mock in `fx_splash.png` does exactly this.
@@ -110,7 +127,7 @@ godot --headless --path . --import
 
 The first command:
 - writes the 8 PNGs into `assets/skins/fx/<fx_id>/`;
-- writes the review sheets and `preflight.txt` into `art_src/review/SOU-M6-05/`;
+- writes the review sheets and `preflight.txt` into `art_src/review/SOU-M6-fix2/` (`SOU-M6-05/` before SOU-209), including `before_after.png` and `fx_splash_before.png`, which render the SOU-205 sources kept in `art_src/review/SOU-M6-fix2/before/`;
 - exits 1 on any failed check.
 
 The second command creates the PNGs' `.import` sidecars.
@@ -119,7 +136,7 @@ The icons need no export: `assets/ui/art/m6/*.svg` are byte copies of `art_src/s
 
 ## 7. Provenance
 
-All files are original, written as SVG text by `game-artist` in SOU-205 on 2026-12-09:
+All files are original, written as SVG text by `game-artist` in SOU-205 on 2026-12-09. Five textures were edited by hand in SOU-209 on 2026-12-10 (S17 geometry only, see §2). The same rules apply to both:
 - no image model;
 - no input image;
 - no external library or font;
