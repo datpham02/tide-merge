@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CANDIDATE B (rejected) for fx_pearl_shimmer (SOU-205). 64, white, group opacity 0.85. A soap-bubble ring
+     (circle r 13, stroke 3) with a gloss arc at the upper left and a faint white fill at 25 %.
+     Rejected: it is the Classic bubble again; tinted pearl-white it cannot be told from the Classic splash, so the
+     earned skin would look like no skin.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g opacity="0.85">
+    <circle cx="32" cy="32" r="13" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M 23 28 A 10 10 0 0 1 29 22" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

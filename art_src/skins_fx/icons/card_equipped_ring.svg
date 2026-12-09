@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 skin card part: the equipped ring (SOU-205, M6-05, m6-design 6.1, 13.1 item 6). 232 x 280, the
+     skin card's size (m6-design 3.3; the aquarium card, m4-design 4.3, corner RADIUS_M 44). Transparent inside.
+       ring    rounded rect x 9 y 9 w 214 h 262 rx 38, drawn twice: navy #2B2D42 stroke 14, then GOLD #FFC531
+               stroke 8 -> a gold band 8 wide with a navy line 3 on each side; outer edge 2 from the canvas edge,
+               outer corner radius 45, inner edge 16 from the canvas edge
+       gloss   the top-left corner arc of the band, M 9 47 A 38 38 0 0 1 47 9, white 60 %, width 3, round caps
+     Nine-patch: margins 48 on all four sides (the corner and the band); the middle is transparent and stretches.
+     The navy-gold-navy band is the Watch plate's edge (style sheet 22.5), so it reads on the cream card and on the
+     water behind the strip. If `ui-designer` prefers the aquarium's gold stylebox border (Backdrop active), this
+     file is optional; the check (card_equipped_check) is the part that tells Equipped without colour.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="280" viewBox="0 0 232 280">
+  <rect x="9" y="9" width="214" height="262" rx="38" fill="none" stroke="#2B2D42" stroke-width="14"/>
+  <rect x="9" y="9" width="214" height="262" rx="38" fill="none" stroke="#FFC531" stroke-width="8"/>
+  <path d="M 9 47 A 38 38 0 0 1 47 9" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 Skins screen category chip: Pools (SOU-205, M6-05, m6-design 3.3, 13.1 item 5). 128 x 128,
+     one colour #2B2D42 (style sheet 11, 20.1, 22.5). A pool theme is a scene, so the icon is a scene with no frame:
+       surface M 24 36 Q 34 29 44 36 T 64 36 T 84 36 T 104 36, stroke 8, round caps -> x 20..108, y about 28..44
+       seabed  M 20 106 V 98 C 34 86, 50 84, 64 92 C 78 84, 96 84, 108 96 V 106 Z, filled, stroke 6 round join
+               -> x 17..111, y 82..109
+       coral   M 44 90 V 60 / M 44 76 Q 34 72 34 60 / M 44 70 Q 54 66 54 56, stroke 7, round caps and joins;
+               top 52.5 (9 clear of the surface line)
+       weed    M 86 90 C 78 78, 94 70, 86 56, stroke 7, round caps; top 52.5
+     Painted x 17..111, y 28..109.
+     No frame: menu_aquarium is a closed tank and tab_backdrops a framed picture; this one is open water.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g fill="none" stroke="#2B2D42" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24 36 Q 34 29 44 36 T 64 36 T 84 36 T 104 36" stroke-width="8"/>
+    <path d="M 44 90 V 60 M 44 76 Q 34 72 34 60 M 44 70 Q 54 66 54 56" stroke-width="7"/>
+    <path d="M 86 90 C 78 78 94 70 86 56" stroke-width="7"/>
+  </g>
+  <path d="M 20 106 V 98 C 34 86 50 84 64 92 C 78 84 96 84 108 96 V 106 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+</svg>

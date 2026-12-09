@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 menu icon: Skins (SOU-205, M6-05, m6-design 3.2, 13.1 item 5). 128 x 128, one colour #2B2D42
+     (style sheet 11, 20.1, 22.5); the fourth button of the menu row of five (Shop, Book, Aquarium, Skins,
+     Settings). A hanger (a new look) with a small sparkle:
+       hanger  one wire, stroke 10, round caps and joins:
+               hook   M 56 36 A 8 8 0 1 1 64 44 V 52 (a circle r 8 at (64, 36), open at the lower left)
+               body   L 26 88 Q 20 96 30 96 H 98 Q 108 96 102 88 L 64 52
+               -> x 18.75..109.25, y 23..101
+       sparkle four-point star at (96, 40), tips (96, 30) (104, 40) (96, 50) (88, 40), concave sides, filled, stroke 4
+               round join -> x 86..106, y 28..52; 9 clear of the hook, 15 clear of the shoulder
+     Painted x 18.75..109.25, y 23..101.
+     The brief allowed "a hanger or a shell with a star". The shell is candidate B and loses: the scallop shell is
+     the coin's motif (style sheet 20.3), so a shell would read as coins or the Shop. No brand mark.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M 56 36 A 8 8 0 1 1 64 44 V 52 L 26 88 Q 20 96 30 96 H 98 Q 108 96 102 88 L 64 52" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 96 30 Q 98 38 104 40 Q 98 42 96 50 Q 94 42 88 40 Q 94 38 96 30 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+</svg>
