@@ -819,6 +819,12 @@ func test_hud_chips_place_and_state() -> bool:
 	await step_physics(2)
 	await tree().process_frame
 	assert_true(not bloom_chip.visible and not slack_chip.visible, "no chip before an event")
+	# Board 2026-12-09: the Slack chip carries a short calm label, readable.
+	assert_eq(slack_chip.text, "Calm", "the Slack chip says Calm")
+	assert_eq(bloom_chip.text, "×2", "the Bloom chip says ×2")
+	for chip: EventChip in [bloom_chip, slack_chip]:
+		assert_true(chip.text_fits(), "%s text fits beside the glyph" % chip.name)
+		assert_true(chip.text_font_size() >= 36, "%s text is at least 36 px (%d)" % [chip.name, chip.text_font_size()])
 	for chip: EventChip in [bloom_chip, slack_chip]:
 		assert_eq(chip.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s catches no touch" % chip.name)
 		for banned: String in BANNED_COLOURS:
@@ -850,7 +856,7 @@ func test_hud_chips_place_and_state() -> bool:
 			var rect: Rect2 = rects[index]
 			var label: String = "%s %s" % [phone, ["Bloom", "Slack"][index]]
 			assert_true(rect.size.y <= 96.0 + EPS, "%s chip at most 96 px tall (%.0f)" % [label, rect.size.y])
-			assert_eq(rect.size.x, EventChip.WIDTH, "%s chip has the fixed width" % label)
+			assert_eq(rect.size.x, [EventChip.BLOOM_WIDTH, EventChip.SLACK_WIDTH][index], "%s chip has its fixed width" % label)
 			assert_true(rect.end.y <= band_top + EPS, "%s chip above the arrow band (%.0f <= %.0f)" % [label, rect.end.y, band_top])
 			assert_true(rect.position.x >= 0.0 and rect.end.x <= float(phone.x), "%s chip on screen" % label)
 			for other: String in others:
@@ -888,6 +894,13 @@ func test_chip_blinks_in_the_last_second() -> bool:
 	assert_true(dims >= 8 and dims <= 12, "about half the last second is dim, at 2 Hz (%d of 20)" % dims)
 	chip.show_state(false, false, 0.0, 2.0, 10.0, 1.0)
 	assert_true(not chip.visible, "hidden at rest")
+	# Reduce Motion (Board 2026-12-09): no blink, the chip stays steady.
+	chip.reduce_motion = true
+	dims = 0
+	for index: int in 20:
+		chip.show_state(true, false, 1.0 - 0.05 * float(index), 2.0, 10.0, 1.0)
+		dims += int(chip.is_blinking())
+	assert_eq(dims, 0, "Reduce Motion: no blink in the last second")
 	chip.free()
 	return true
 

@@ -124,12 +124,12 @@ const BLOOM_RING: Color = Color("#7FB800")
 ## Measured on the live HUD (SOU-184): at 1080 wide the score's digits end
 ## above y 270, the waiting piece's timer ring (largest droppable piece, at
 ## its pulse peak) starts at x 390, the arrow band is y 380 to 550 at 1920,
-## and the power button starts at x 886. Two 168 px chips with a 12 px gap
-## fill x 24 to 372 at y 278 to 374. The HUD is anchored to the top, so taller
-## phones keep the same place.
+## and the power button starts at x 886. The Bloom chip (152 px), a 10 px gap
+## and the Slack chip with its "Calm" label (200 px) fill x 24 to 386 at y 278
+## to 374. The HUD is anchored to the top, so taller phones keep the same place.
 const EVENT_CHIP_LEFT: float = 24.0
 const EVENT_CHIP_TOP: float = 278.0
-const EVENT_CHIP_GAP: float = 12.0
+const EVENT_CHIP_GAP: float = 10.0
 
 var _bloom_chip: EventChip = null
 var _slack_chip: EventChip = null
@@ -819,12 +819,18 @@ func _setup_event_chips() -> void:
 	_bloom_chip.glyph = BLOOM_CHIP_GLYPH
 	_bloom_chip.text = EventChip.BLOOM_TEXT
 	_bloom_chip.ring_color = BLOOM_RING
+	_bloom_chip.chip_width = EventChip.BLOOM_WIDTH
 	add_child(_bloom_chip)
 	_slack_chip = EventChip.new()
 	_slack_chip.name = "SlackChip"
 	_slack_chip.glyph = SLACK_CHIP_GLYPH
+	_slack_chip.text = EventChip.SLACK_TEXT
 	_slack_chip.ring_color = UiTokens.OCEAN_BLUE
+	_slack_chip.chip_width = EventChip.SLACK_WIDTH
 	add_child(_slack_chip)
+	var reduce: bool = CurrentView.system_reduce_motion()
+	_bloom_chip.reduce_motion = reduce
+	_slack_chip.reduce_motion = reduce
 
 
 ## Each frame: the chips follow the bound game's `bloom` and `slack` (their
@@ -866,7 +872,7 @@ func _place_event_chips() -> void:
 		if not chip.visible:
 			continue
 		chip.position = Vector2(x, y)
-		x += EventChip.WIDTH + EVENT_CHIP_GAP
+		x += chip.chip_width + EVENT_CHIP_GAP
 
 
 func bloom_chip() -> EventChip:

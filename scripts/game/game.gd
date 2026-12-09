@@ -2050,6 +2050,9 @@ func _add_m5_views() -> void:
 	bloom_view.reduce_motion = CurrentView.system_reduce_motion()
 	bloom_view.presence_source = bloom.presence
 	_pool_view.calm_source = slack.presence
+	# Reduce Motion (Board, 2026-12-09): no fade; the calm and its tint are on
+	# for the whole telegraph and effect.
+	_pool_view.reduce_motion = CurrentView.system_reduce_motion()
 
 
 ## The glow appears: `bloom_warn` (8.3); the view fades in by itself.

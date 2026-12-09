@@ -498,8 +498,11 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	assert_true(await _start_level(game, "8-1"), "8-1 starts")
 	await _drop_opening(game)
 	var pool: PoolView = game._pool_view
+	# Headless runs may read the system Reduce Motion as on; this test checks motion.
+	pool.reduce_motion = false
 	var line: LimitLineView = game._limit_line
 	assert_eq(pool.surface_amplitude(), PoolView.WAVE_AMPLITUDE, "the normal ripple before")
+	assert_eq(pool.calm_tint_alpha(), 0.0, "no calm wash before")
 	game.sound.reset_counts()
 	game.level_time = 21.8
 	await _wait_until(func() -> bool: return game.slack.is_warning(), 60)
@@ -508,9 +511,19 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	await step_physics(30)
 	var mid: float = pool.calm()
 	assert_true(mid > 0.1 and mid < 0.9, "calming over the telegraph (%.3f)" % mid)
+	assert_true(pool.calm_tint_alpha() > 0.0 and pool.calm_tint_alpha() < PoolView.CALM_TINT_ALPHA, "the wash fades in over the telegraph (%.3f)" % pool.calm_tint_alpha())
 	await _wait_until(func() -> bool: return game.slack.is_active(), 200)
 	await step_physics(1)
 	assert_eq(pool.surface_amplitude(), 0.0, "flat in the effect")
+	assert_true(pool.water_still(), "the surface waves and bubbles stop")
+	assert_true(absf(pool.calm_tint_alpha() - PoolView.CALM_TINT_ALPHA) < 0.0001, "the full wash in the effect")
+	assert_true(PoolView.CALM_TINT_ALPHA >= 0.15 and PoolView.CALM_TINT_ALPHA <= 0.2, "the wash is 15 to 20 % (Board)")
+	var hue: Color = PoolView.CALM_TINT
+	assert_true(hue.b >= hue.r and hue.s < 0.2 and hue.v > 0.9, "a light, desaturated blue wash")
+	var water_clock: float = pool._water_time
+	await step_physics(20)
+	await tree().process_frame
+	assert_eq(pool._water_time, water_clock, "the water clock is stopped in the effect")
 	assert_true(line.is_tide_held(), "the tide indicator shows the pause mark")
 	game.slack.effect_left = 0.5
 	await step_physics(1)
@@ -518,6 +531,7 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	await _wait_until(func() -> bool: return not game.slack.is_active(), 60)
 	await step_physics(1)
 	assert_eq(pool.surface_amplitude(), PoolView.WAVE_AMPLITUDE, "the normal ripple after")
+	assert_eq(pool.calm_tint_alpha(), 0.0, "the wash is gone after")
 	assert_true(not line.is_tide_held(), "no pause mark after")
 	assert_eq(game.sound.count(SoundStub.CUE_SLACK_WARN), 1, "no sound at the end")
 	# A new slack, then Restart: everything back at once.
@@ -529,6 +543,55 @@ func test_slack_cue_surface_and_pause_mark() -> bool:
 	await step_physics(2)
 	assert_eq(pool.calm(), 0.0, "Restart: the ripple back")
 	assert_true(not line.is_tide_held(), "Restart: no pause mark")
+	await _shut_down(game)
+	return true
+
+
+## Board 2026-12-09, item 3: in `8-5` (fast tide) a slack effect stops the tide
+## line, shows the pause mark and the wash, and the water is still.
+func test_level_8_5_tide_stops_visibly() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "8-5"), "8-5 starts")
+	assert_true(game._tide_enabled, "8-5 has a tide")
+	await _drop_opening(game)
+	var pool: PoolView = game._pool_view
+	pool.reduce_motion = false
+	game.slack.start_warning()
+	game.slack.warning_left = 0.0
+	await step_physics(2)
+	assert_true(game.slack.is_active(), "a slack effect runs")
+	var held_time: float = game.tide_time
+	var held_height: float = game.line_height
+	await step_physics(30)
+	assert_eq(game.tide_time, held_time, "the tide clock stops")
+	assert_true(absf(game.line_height - held_height) <= 0.01, "the tide line stops")
+	assert_true(game._limit_line.is_tide_held(), "the indicator shows paused")
+	assert_true(pool.water_still(), "the water is still")
+	assert_true(pool.calm_tint_alpha() > 0.15, "the calm wash shows")
+	await _shut_down(game)
+	return true
+
+
+## Board 2026-12-09, item 5: with Reduce Motion the calm has no fade; the wash
+## is full for the whole telegraph and effect, and gone at once after.
+func test_slack_reduce_motion_keeps_the_tint() -> bool:
+	var game: Node2D = await _boot()
+	assert_true(await _start_level(game, "8-1"), "8-1 starts")
+	await _drop_opening(game)
+	var pool: PoolView = game._pool_view
+	pool.reduce_motion = true
+	game.slack.start_warning()
+	await step_physics(2)
+	assert_eq(pool.calm_tint_alpha(), PoolView.CALM_TINT_ALPHA, "Reduce Motion: the full wash from the telegraph's start")
+	assert_true(pool.water_still(), "Reduce Motion: the water is still at once")
+	game.slack.warning_left = 0.0
+	await step_physics(2)
+	game.slack.effect_left = 0.4
+	await step_physics(2)
+	assert_eq(pool.calm_tint_alpha(), PoolView.CALM_TINT_ALPHA, "Reduce Motion: no fade in the last second")
+	await _wait_until(func() -> bool: return not game.slack.is_active(), 60)
+	await step_physics(1)
+	assert_eq(pool.calm_tint_alpha(), 0.0, "Reduce Motion: gone after")
 	await _shut_down(game)
 	return true
 
