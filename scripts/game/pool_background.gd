@@ -7,6 +7,11 @@ extends Node2D
 ## on the sand), small far swimmers now and then, plants swaying in a near and
 ## a far layer, and one scene per climb tier; the endless game and the menu
 ## keep the standard scene, an Event Map uses its band's tier (`tier_for`).
+## M6-08 (m6-design.md 4.4, P8): in the endless game the equipped pool theme
+## replaces the standard scene (its own water, far and mid, its tint row,
+## swimmers and near placement over the shared art); levels, Event Maps and
+## the Daily challenge keep their tier scene. The glass frame is the pool
+## view's and is never themed.
 ##
 ## Everything here is visual: no collider, no input, no link to the pieces.
 ## The layers live in pool-local coordinates (the 1000 × 1500 water rect of
@@ -22,6 +27,8 @@ extends Node2D
 ## still at the scene's alpha (style sheet 25.6).
 
 const ART: String = "res://assets/pool_bg/"
+## The three layers a pool theme owns (m6 4.4, P9): the rest is shared art.
+const THEME_LAYERS: Array[String] = ["water.svg", "far.svg", "mid.svg"]
 const SWAY_SHADER: Shader = preload("res://shaders/pool_sway.gdshader")
 const CAUSTICS_SHADER: Shader = preload("res://shaders/pool_caustics.gdshader")
 
@@ -166,6 +173,12 @@ func _ready() -> void:
 	_caustics.texture = _texture("light/caustics.svg")
 	if _tier < 0:
 		set_tier(STANDARD)
+	# The autoload is reached through the tree, not its bare name, so this
+	# script also compiles where autoloads do not exist (tools/check_skin.gd
+	# run standalone).
+	var events: Node = get_node_or_null("/root/GameEvents")
+	if events != null:
+		events.connect(&"game_started", _on_game_started)
 
 
 ## Places the layers on the water of `layout` (pool-local px × the layout's
@@ -187,13 +200,38 @@ static func tier_for(is_event: bool, tier: int, band: int) -> int:
 
 
 ## Shows the scene of `tier` (0 = standard, 1 to 8 = the climb tiers; any
-## other value is the standard scene). Same tier: nothing changes.
+## other value is the standard scene). Same scene: nothing changes. A pool
+## theme shown before is replaced by the standard scene.
 func set_tier(tier: int) -> void:
 	var wanted: int = tier if tier >= 1 and tier <= TIER_COUNT else STANDARD
-	if wanted == _tier:
+	_show(wanted, scene_data(wanted))
+
+
+## Shows pool theme `skin_id` of `catalog` in place of the standard scene (m6
+## 4.4; the endless game and the Skins preview). The Classic theme, an unknown
+## id or a theme whose art is not in the build shows the standard scene, with
+## no error (m6 C9). True when the theme itself is shown.
+func show_theme(skin_id: String, catalog: SkinCatalog) -> bool:
+	var themed: Dictionary = theme_scene_data(skin_id, catalog)
+	_show(STANDARD, themed if not themed.is_empty() else scene_data(STANDARD))
+	return not themed.is_empty()
+
+
+## True while a pool theme (not the standard or a tier scene) is shown.
+func is_theme() -> bool:
+	return bool(_scene.get("theme", false))
+
+
+func _show(tier: int, scene: Dictionary) -> void:
+	if tier == _tier and str(scene["id"]) == scene_id():
 		return
-	_tier = wanted
-	_scene = scene_data(wanted)
+	var old_dir: String = str(_scene.get("dir", ""))
+	_tier = tier
+	_scene = scene
+	# P9 / AC-32: a theme's three layers replace the standard scene's in memory.
+	if not old_dir.is_empty() and old_dir != str(_scene["dir"]):
+		for layer: String in THEME_LAYERS:
+			_textures.erase(old_dir + layer)
 	_mid.texture = _texture(str(_scene["dir"]) + "mid.svg")
 	_sand.texture = _texture("shared/sand.svg")
 	_sand.modulate = _scene["sand_tint"]
@@ -441,10 +479,86 @@ func _clear_swimmer() -> void:
 
 # --- Data --------------------------------------------------------------------
 
+## `rel` is under ART, or a full path (a pool theme's own folder).
 func _texture(rel: String) -> Texture2D:
 	if not _textures.has(rel):
-		_textures[rel] = load(ART + rel) as Texture2D
+		_textures[rel] = load(rel if rel.contains("://") else ART + rel) as Texture2D
 	return _textures[rel]
+
+
+# --- Pool themes (m6-design.md 4.4, P8; M6-08) --------------------------------
+
+## A game started (AC-13: the equipped theme is read at every game start). In
+## the endless game of the game that owns this node the equipped theme
+## replaces the standard scene; a Climb level, an Event Map and the Daily
+## challenge (level mode) keep their tier scene (P8), and the menu, which
+## calls `set_tier(STANDARD)`, keeps the standard scene.
+func _on_game_started(_variant: String, _tilt_control: String) -> void:
+	var game: Node = owner
+	if game == null or not game.has_method("in_level_mode") or bool(game.call("in_level_mode")):
+		return
+	if _tier != STANDARD:
+		return
+	var store: ProgressStore = Effects.game_progress(self)
+	show_theme(store.equipped_skin(SkinCatalog.CATEGORY_POOL_THEME), store.skin_catalog())
+
+
+## The scene of pool theme `skin_id` (m6 4.4) in the form of `scene_data`: its
+## own water, far and mid SVGs (`id` the theme id, `dir` its folder), its
+## swimmer set at the standard scene's depths and sizes, its near placement and
+## its tint row over the shared art. {} for the Classic theme (its scene is
+## `null`: the standard scene), an unknown or non-theme id, or a theme whose
+## three SVGs are not all in the build.
+static func theme_scene_data(skin_id: String, catalog: SkinCatalog) -> Dictionary:
+	if catalog == null or not catalog.has(skin_id) or catalog.category_of(skin_id) != SkinCatalog.CATEGORY_POOL_THEME:
+		return {}
+	var row: Dictionary = catalog.item(skin_id)
+	var scene: Variant = row.get("scene", null)
+	if not scene is Dictionary:
+		return {}
+	var dir: String = catalog.art_path(skin_id)
+	if dir.is_empty():
+		return {}
+	if not dir.ends_with("/"):
+		dir += "/"
+	for layer: String in THEME_LAYERS:
+		if not ResourceLoader.exists(dir + layer):
+			return {}
+	var standard: Dictionary = scene_data(STANDARD)
+	var swimmers: Array = []
+	for swimmer: Variant in (scene as Dictionary).get("swimmers", []):
+		for entry: Array in standard["swimmers"]:
+			if str(entry[0]) == str(swimmer):
+				swimmers.append(entry.duplicate())
+	var near: Array = []
+	for plant: Variant in (scene as Dictionary).get("near", []):
+		if not plant is Dictionary:
+			continue
+		var piece: String = str((plant as Dictionary).get("piece", ""))
+		if not ResourceLoader.exists(ART + "near/" + piece + ".svg"):
+			continue
+		near.append([piece, float((plant as Dictionary).get("x", 0.0)), float((plant as Dictionary).get("scale", 1.0)),
+			bool((plant as Dictionary).get("flip", false))])
+	var tint: Dictionary = (scene as Dictionary).get("tint", {}) if (scene as Dictionary).get("tint", {}) is Dictionary else {}
+	var swim: Array = _pair(tint.get("swimmers", null), float(standard["swim_alpha"]))
+	var rays: Array = _pair(tint.get("rays", null), float(standard["ray_alpha"]))
+	var caustics: Array = _pair(tint.get("caustics", null), float(standard["caustic_alpha"]))
+	var result: Dictionary = _entry(skin_id, dir, near, swimmers, _hex(tint.get("near", null)), _hex(tint.get("sand", null)),
+		swim[0], swim[1], rays[0], rays[1], caustics[0], caustics[1])
+	result["theme"] = true
+	return result
+
+
+## A hex colour of the data, white (no tint) when it is not one.
+static func _hex(value: Variant) -> Color:
+	return Color.html(str(value)) if value is String and Color.html_is_valid(value) else Color.WHITE
+
+
+## A [colour, alpha] pair of the data's tint row, [white, `alpha`] when it is not one.
+static func _pair(value: Variant, alpha: float) -> Array:
+	if value is Array and (value as Array).size() == 2 and ((value as Array)[1] is float or (value as Array)[1] is int):
+		return [_hex((value as Array)[0]), clampf(float((value as Array)[1]), 0.0, 1.0)]
+	return [Color.WHITE, alpha]
 
 
 ## One scene (style sheet 25.3 to 25.6; placements from SOU-193's
