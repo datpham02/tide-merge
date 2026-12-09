@@ -433,30 +433,35 @@ func test_meeting_the_condition_makes_the_skin_owned_with_a_new_mark() -> bool:
 
 # --- AC-7: the three previews ---------------------------------------------------------------------
 
-func test_the_creature_set_preview_is_the_size_ladder() -> bool:
+func test_the_creature_set_preview_is_a_same_size_4_4_3_grid() -> bool:
 	await _start(0)
+	await _resize(Vector2i(1080, 1920))
 	var screen: SkinsScreen = await _open()
 	var preview: SkinPreview = screen.preview()
 	_select(screen, SkinCatalog.CATEGORY_CREATURE_SET, CANDY)
-	assert_eq(preview.kind(), SkinPreview.KIND_LADDER, "the ladder")
+	assert_eq(preview.kind(), SkinPreview.KIND_LADDER, "the creature grid")
 	var views: Array[PieceVisual] = preview.ladder_views()
 	assert_eq(views.size(), 11, "all 11 creatures")
 	var balance: Balance = Balance.load_default()
 	for index: int in range(views.size()):
-		assert_eq(views[index].creature_id, balance.creature_id(index + 1), "creature %d" % (index + 1))
-	# True relative sizes: radius ratios equal the data's.
+		assert_eq(views[index].creature_id, balance.creature_id(index + 1), "creature %d, plankton to blue whale" % (index + 1))
+	# Board change (SOU-212): every creature at the same display size, 110 to 130 px at 1080 width.
+	var diameter: float = preview.ladder_radius(1) * 2.0
 	for size: int in range(2, 12):
-		var ratio: float = preview.ladder_radius(size) / preview.ladder_radius(1)
-		assert_true(absf(ratio - balance.radius_units(size) / balance.radius_units(1)) < 0.001, "size %d keeps its relative radius" % size)
-	# Two rows: sizes 1 to 7 above, 8 to 11 below.
-	assert_true(views[6].position.y < views[7].position.y and views[0].position.y < views[10].position.y, "sizes 1 to 7 are above 8 to 11")
-	assert_true(views[0].position.x < views[6].position.x and views[7].position.x < views[10].position.x, "each row grows to the right")
-	# Bubbles touch inside a row and the wider row fits the panel.
-	var gap: float = views[8].position.x - views[7].position.x - views[7].radius_px - views[8].radius_px
-	assert_true(absf(gap) < 0.5, "bubbles touch (%s)" % gap)
-	var left: float = views[7].position.x - views[7].radius_px
-	var right: float = views[10].position.x + views[10].radius_px
-	assert_true(left >= 0.0 and right <= preview.size.x, "the wider row fits the panel")
+		assert_true(is_equal_approx(preview.ladder_radius(size), preview.ladder_radius(1)), "size %d has the same display size" % size)
+	assert_true(diameter >= 110.0 and diameter <= 130.0, "the bubble is 110 to 130 px at 1080 x 1920 (%s)" % diameter)
+	# Rows of 4, 4 and 3, each in size order left to right, the 3 centred.
+	var rows: Array = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10]]
+	for row: Array in rows:
+		for index: int in row:
+			assert_true(is_equal_approx(views[index].position.y, views[row[0]].position.y), "creature %d is on its row" % (index + 1))
+		for at: int in range(1, row.size()):
+			assert_true(views[row[at]].position.x > views[row[at - 1]].position.x + diameter, "row grows to the right without overlap")
+	assert_true(views[0].position.y < views[4].position.y and views[4].position.y < views[8].position.y, "three rows, top to bottom")
+	assert_true(absf((views[8].position.x + views[10].position.x) * 0.5 - preview.size.x * 0.5) < 0.5, "the row of 3 is centred")
+	for view: PieceVisual in views:
+		var reach: float = view.radius_px * SkinPreview.GRID_ENLARGE
+		assert_true(view.position.x - reach >= 0.0 and view.position.x + reach <= preview.size.x and view.position.y - reach >= 0.0 and view.position.y + reach <= preview.size.y, "even enlarged, %s stays in the panel" % view.creature_id)
 	# The preview is the same twice (no random number).
 	var first: Array[Vector2] = []
 	for view: PieceVisual in views:
@@ -470,6 +475,14 @@ func test_the_creature_set_preview_is_the_size_ladder() -> bool:
 	preview.creature_tapped.connect(func(creature_size: int) -> void: tapped[0] = creature_size)
 	preview.tap_at(preview.ladder_views()[5].position)
 	assert_eq(tapped[0], 6, "a tap on the turtle reports size 6")
+	# The optional tap to enlarge: one creature at a time, a second tap sets it back.
+	assert_eq(preview.enlarged_size(), 6, "the tapped creature is enlarged")
+	preview.tap_at(preview.ladder_views()[0].position)
+	assert_eq(preview.enlarged_size(), 1, "a tap on another creature moves the enlargement")
+	preview.tap_at(preview.ladder_views()[0].position)
+	assert_eq(preview.enlarged_size(), 0, "a second tap sets it back")
+	preview.show_skin(NEON)
+	assert_eq(preview.enlarged_size(), 0, "a new set starts with none enlarged")
 	return _stop()
 
 

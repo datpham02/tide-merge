@@ -6,10 +6,11 @@ extends Control
 ## the position lists of `data/skins.json` (`preview`, the coordinates of
 ## `art_src/mockups/game-screen.svg`), so it is the same on every device.
 ##
-## - **Creature set:** the size ladder, all 11 creatures of the set at their true
-##   relative sizes on two rows (sizes 1 to 7 above, 8 to 11 below), scaled so
-##   the wider row fits the panel, bubbles touching. A tap on a creature squashes
-##   it (`land_squash`).
+## - **Creature set:** all 11 creatures of the set at the SAME display size, in
+##   bubbles, in a 4-4-3 grid in size order (plankton to blue whale), so the small
+##   ones read as well as the big ones (Board change, SOU-212, replacing the true
+##   relative size ladder of 7.1). A tap on a creature squashes it (`land_squash`)
+##   and enlarges it; a second tap, or a tap on another creature, sets it back.
 ## - **Pool theme:** the pool with the theme's scene (its water, far, mid,
 ##   swimmers, rays, sand, caustics and near plants) under Classic's glass frame,
 ##   the limit line and the tide indicator, seven resting pieces in the equipped
@@ -33,9 +34,17 @@ const KIND_POOL: String = "pool_tableau"
 const KIND_EFFECT: String = "effect_replay"
 const KEY_PREVIEW: String = "preview"
 const KEY_RESET: String = "reset_key"
-## The ladder: air round the picture, and between the two rows (base px).
-const LADDER_PAD: float = 36.0
-const LADDER_ROW_GAP: float = 28.0
+## The creature grid (SOU-212): rows of 4, 4 and 3, every creature the same size.
+const GRID_ROWS: Array[int] = [4, 4, 3]
+## Air round the grid (base px).
+const GRID_PAD: float = 32.0
+## The bubble diameter: at most this (base px, the Board's 110 to 130 px at 1080
+## width), smaller only when the panel is too short for three rows.
+const GRID_DIAMETER_MAX: float = 128.0
+## A tapped creature grows to this scale (it stays inside its cell).
+const GRID_ENLARGE: float = 1.6
+const GRID_ENLARGE_S: float = 0.18
+const META_ENLARGE_TWEEN: StringName = &"skin_preview_enlarge"
 ## The pool frame is drawn to the panel's width; its lowest drawn y (the glass
 ## outline under the floor).
 const FRAME_BOTTOM: float = 1858.0
@@ -61,6 +70,7 @@ var _result: PieceVisual = null
 var _replay: Tween = null
 var _merged: bool = false
 var _preview_rows: Dictionary = {}
+var _enlarged: PieceVisual = null
 
 
 func _init() -> void:
@@ -186,6 +196,11 @@ func ladder_radius(creature_size: int) -> float:
 	return _ladder[creature_size - 1].radius_px if creature_size >= 1 and creature_size <= _ladder.size() else 0.0
 
 
+## The enlarged creature of the grid (its size 1 to 11), or 0 when none is.
+func enlarged_size() -> int:
+	return _ladder.find(_enlarged) + 1 if _enlarged != null else 0
+
+
 # --- Building ----------------------------------------------------------------------
 
 func _clear() -> void:
@@ -194,6 +209,7 @@ func _clear() -> void:
 		_content.remove_child(child)
 		child.queue_free()
 	_ladder.clear()
+	_enlarged = null
 	_pieces.clear()
 	_crabs.clear()
 	_result = null
@@ -321,52 +337,34 @@ func _place() -> void:
 		_frame.position = Vector2(0.0, size.y - FRAME_BOTTOM * k)
 
 
-## Two rows on a shared base line each, the wider row (sizes 8 to 11) filling the
-## panel's width with the bubbles touching; one scale for both rows.
+## The 4-4-3 grid: equal cells (four columns, three rows, a cell never taller than
+## wide), the block centred in the panel; each creature sits at the centre of its
+## cell, the last row of three centred under the others. Every bubble has the same diameter: `GRID_DIAMETER_MAX`, or
+## less when the cells are smaller (with room left for the enlarged creature).
 func _place_ladder() -> void:
 	if _ladder.is_empty() or size.x < 8.0 or size.y < 8.0:
 		return
-	var rows: Array = (_row_of(SkinCatalog.CATEGORY_CREATURE_SET)).get("rows", [])
-	if rows.size() < 2:
-		return
-	var row_a: Array = rows[0]
-	var row_b: Array = rows[1]
-	var widest: float = 0.0
-	for line: Array in rows:
-		var sum: float = 0.0
-		for creature_size: Variant in line:
-			sum += _balance.radius_units(int(creature_size)) * 2.0
-		widest = maxf(widest, sum)
-	var tallest_a: float = _tallest(row_a)
-	var tallest_b: float = _tallest(row_b)
-	var by_width: float = (size.x - LADDER_PAD * 2.0) / widest
-	var by_height: float = (size.y - LADDER_PAD * 2.0 - LADDER_ROW_GAP) / (tallest_a + tallest_b)
-	var scale_px: float = minf(by_width, by_height)
-	var total: float = (tallest_a + tallest_b) * scale_px + LADDER_ROW_GAP
-	var top: float = (size.y - total) * 0.5
-	_place_row(row_a, scale_px, top + tallest_a * scale_px)
-	_place_row(row_b, scale_px, top + tallest_a * scale_px + LADDER_ROW_GAP + tallest_b * scale_px)
-
-
-## The tallest diameter (units) of a row.
-func _tallest(line: Array) -> float:
-	var tallest: float = 0.0
-	for creature_size: Variant in line:
-		tallest = maxf(tallest, _balance.radius_units(int(creature_size)) * 2.0)
-	return tallest
-
-
-func _place_row(line: Array, scale_px: float, base_y: float) -> void:
-	var width: float = 0.0
-	for creature_size: Variant in line:
-		width += _balance.radius_units(int(creature_size)) * 2.0 * scale_px
-	var cursor: float = (size.x - width) * 0.5
-	for creature_size: Variant in line:
-		var radius: float = _balance.radius_units(int(creature_size)) * scale_px
-		var view: PieceVisual = _ladder[int(creature_size) - 1]
-		view.set_radius(radius)
-		view.position = Vector2(cursor + radius, base_y - radius)
-		cursor += radius * 2.0
+	var columns: int = 0
+	for count: int in GRID_ROWS:
+		columns = maxi(columns, count)
+	var cell: Vector2 = Vector2(
+		(size.x - GRID_PAD * 2.0) / float(columns),
+		(size.y - GRID_PAD * 2.0) / float(GRID_ROWS.size()))
+	# A tall panel keeps the rows together (no taller than wide cells), centred.
+	cell.y = minf(cell.y, cell.x)
+	var top: float = (size.y - cell.y * float(GRID_ROWS.size())) * 0.5
+	var diameter: float = minf(GRID_DIAMETER_MAX, minf(cell.x, cell.y) / GRID_ENLARGE)
+	var index: int = 0
+	for row: int in range(GRID_ROWS.size()):
+		var count: int = GRID_ROWS[row]
+		var left: float = (size.x - cell.x * float(count)) * 0.5
+		for column: int in range(count):
+			if index >= _ladder.size():
+				return
+			var view: PieceVisual = _ladder[index]
+			view.set_radius(diameter * 0.5)
+			view.position = Vector2(left + cell.x * (float(column) + 0.5), top + cell.y * (float(row) + 0.5))
+			index += 1
 
 
 # --- Taps (the panel ignores everything but one tap) ------------------------------------
@@ -378,19 +376,50 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## A tap at `local_position` (the panel's own coordinates): the ladder squashes
-## the creature under it; the effect preview merges the two crabs.
+## A tap at `local_position` (the panel's own coordinates): the grid squashes and
+## enlarges the creature under it (a second tap sets it back); the effect preview
+## merges the two crabs.
 func tap_at(local_position: Vector2) -> void:
 	match _kind:
 		KIND_LADDER:
 			for index: int in range(_ladder.size() - 1, -1, -1):
 				var view: PieceVisual = _ladder[index]
-				if local_position.distance_to(view.position) <= view.radius_px:
+				if local_position.distance_to(view.position) <= view.radius_px * view.scale.x:
 					view.play_squash()
+					_toggle_enlarge(view)
 					creature_tapped.emit(index + 1)
 					return
 		KIND_EFFECT:
 			_merge()
+
+
+## Enlarges `view` (drawn above its neighbours) and sets the one enlarged before
+## back; a second tap on the enlarged creature sets it back. Under Reduce Motion
+## the size changes at once.
+func _toggle_enlarge(view: PieceVisual) -> void:
+	var previous: PieceVisual = _enlarged
+	_enlarged = null if previous == view else view
+	if previous != null:
+		_scale_view(previous, 1.0)
+		previous.z_index = 0
+	if _enlarged != null:
+		_enlarged.z_index = 1
+		_scale_view(_enlarged, GRID_ENLARGE)
+
+
+func _scale_view(view: PieceVisual, target: float) -> void:
+	# One size tween per creature: a quick second tap replaces the running one.
+	if view.has_meta(META_ENLARGE_TWEEN):
+		var running: Tween = view.get_meta(META_ENLARGE_TWEEN) as Tween
+		if running != null and running.is_valid():
+			running.kill()
+		view.remove_meta(META_ENLARGE_TWEEN)
+	if CurrentView.system_reduce_motion():
+		view.scale = Vector2(target, target)
+		return
+	var tween: Tween = view.create_tween()
+	view.set_meta(META_ENLARGE_TWEEN, tween)
+	tween.tween_property(view, "scale", Vector2(target, target), GRID_ENLARGE_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## The two crabs merge into the clownfish with the selected effect (once); they are
