@@ -27,6 +27,11 @@ extends RefCounted
 ## +5 drops row on its end screen the game writes it when the player leaves
 ## that screen, or at the final end of a revived game (the log rule of 6.4).
 ##
+## M5 (m5-design.md 10.1, SOU-189): the five M5_COLUMNS come after the 38
+## (`blooms`, `bloom_merges`, `bloom_bonus`, `slacks`, `events_skipped`). `mode`
+## gains `event` for an Event Map attempt (`level_id` `E-01` to `E-12`, `stars`
+## 0); the `rules` column already lists `bloom` and `slack`.
+##
 ## Test isolation (SOU-144): under the headless test runner the player's real
 ## file is never written or read. A log whose path is DEFAULT_PATH then uses
 ## TEST_RUN_PATH instead (`resolved_path()`), so a test that forgets to give
@@ -47,6 +52,8 @@ const END_OUT_OF_DROPS: String = "out_of_drops"
 const MODE_ENDLESS: String = "endless"
 const MODE_LEVEL: String = "level"
 const MODE_DAILY: String = "daily"
+## An Event Map attempt (m5 10.1).
+const MODE_EVENT: String = "event"
 
 const COLUMNS: PackedStringArray = [
 	"date_time", "variant", "tilt_control", "duration_s", "score",
@@ -61,6 +68,8 @@ const COLUMNS: PackedStringArray = [
 	"gusts", "shark_visits", "shark_bites", "shark_denied", "rules",
 	# M4 (m4-design.md 10), after the 33: the same names as M4_COLUMNS.
 	"revives", "extra_drops", "ad_offers", "ad_taps", "ad_rewards",
+	# M5 (m5-design.md 10.1), after the 38: the same names as M5_COLUMNS.
+	"blooms", "bloom_merges", "bloom_bonus", "slacks", "events_skipped",
 ]
 ## The M2 columns (section 12) in file order, each an integer of the game:
 ## `coins_earned` is the 2.1 value paid for it (0 when nothing was paid: the
@@ -90,6 +99,13 @@ const M3_COLUMNS: PackedStringArray = [
 ## A column with no value is written empty.
 const M4_COLUMNS: PackedStringArray = [
 	"revives", "extra_drops", "ad_offers", "ad_taps", "ad_rewards",
+]
+## The M5 columns (m5-design.md 10.1) in file order, integers of the game or
+## attempt: bloom effects that started, merges that scored double, the extra
+## points the doubling added, slack effects that started, and the scheduler's
+## skipped grid slots (all kinds). A column with no value is written empty.
+const M5_COLUMNS: PackedStringArray = [
+	"blooms", "bloom_merges", "bloom_bonus", "slacks", "events_skipped",
 ]
 
 ## Writes the test runner redirected away from a player file (for the proof test).
@@ -142,6 +158,8 @@ func append_game(
 	for column: String in M3_COLUMNS:
 		fields.append(str(values[column]) if values.has(column) else "")
 	for column: String in M4_COLUMNS:
+		fields.append(str(int(values[column])) if values.has(column) else "")
+	for column: String in M5_COLUMNS:
 		fields.append(str(int(values[column])) if values.has(column) else "")
 	return append_fields(fields)
 

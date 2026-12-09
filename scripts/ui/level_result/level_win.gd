@@ -68,6 +68,9 @@ const TITLE_CLIMB: String = "Climb complete"
 const TITLE_DAILY: String = "Daily clear"
 ## The word before the daily reward ("Daily +40").
 const DAILY_WORD: String = "Daily"
+## The Event Map win (m5 6.3): its ribbon, and the word before a replay's grey "+0".
+const TITLE_EVENT: String = "Event clear"
+const EVENT_REPLAY_WORD: String = "Cleared"
 const DAILY_WORD_FONT: int = 72
 ## "+0" on a replay: a dark grey that keeps 4.5:1 on the cream card.
 const REPLAY_GREY: Color = Color("#6B6D80")
@@ -114,6 +117,8 @@ var _coin_pending: bool = false
 ## The shown win is a daily (12.1); its "Daily" word in the coin row.
 var _is_daily: bool = false
 var _daily_label: Label = null
+## The shown win is an Event Map (m5 6.3); it shares the daily look.
+var _is_event: bool = false
 
 
 func _ready() -> void:
@@ -233,6 +238,39 @@ func show_daily_win(_level_id: String, coins: int, total: int = -1, animate: boo
 		_finish_coin_countup()
 
 
+## Fills the overlay for an Event Map win (m5 6.3, AC-43) and opens it: the ribbon
+## "Event clear", no star slots, the coin row (`coins` is the first-clear reward this
+## clear paid, counting up as M2; 0 on a replay: a grey "+0" and the word "Cleared"
+## before it), the balance `total` (-1 hides it), and Try again, Levels, Home. Next is
+## absent (SOU-189).
+func show_event_win(_map_id: String, coins: int, total: int = -1, animate: bool = true) -> void:
+	_stop_animation()
+	_set_daily_look(true)
+	_is_event = true
+	_daily_label.text = EVENT_REPLAY_WORD
+	_daily_label.visible = coins <= 0
+	_is_climb_complete = false
+	_ribbon_art.texture = RIBBON_CLEAR
+	_ribbon_label.text = TITLE_EVENT
+	_fit_ribbon_font()
+	_next_button.visible = false
+	var animating: bool = animate and is_inside_tree()
+	_pending_stars = []
+	for slot: int in range(3):
+		_set_star(slot, false)
+	_tier_row.visible = false
+	_trophy_row.visible = false
+	_total_target = total
+	_total_row.visible = total >= 0
+	_start_coins(maxi(coins, 0), animating)
+	_book_row.show_unlocks([] as Array[int], 0, _balance, _textures)
+	open()
+	if animating and _coin_pending:
+		_run_sequence()
+	else:
+		_finish_coin_countup()
+
+
 ## The Trophy row (m4-design.md 2.5), shown with the tier row of the clear that just
 ## finished a tier: the trophy's small picture and the word "Trophy". The tier is the
 ## first number of `level_id` ("3-5"). It plays no cue of its own: the win's existing
@@ -270,10 +308,13 @@ func _build_daily_word() -> void:
 
 ## The daily win has no star slots (and no divider under them) and the
 ## "Daily" word before its reward; a level win has the stars and no word.
+## The Event win (`show_event_win`) uses the same look, then sets its own word.
 func _set_daily_look(daily: bool) -> void:
 	_is_daily = daily
+	_is_event = false
 	_stars_row.visible = not daily
 	_divider.visible = not daily
+	_daily_label.text = DAILY_WORD
 	_daily_label.visible = daily
 
 
@@ -464,12 +505,22 @@ func climb_complete() -> bool:
 
 ## True while the shown win is a daily (12.1).
 func is_daily() -> bool:
-	return _is_daily
+	return _is_daily and not _is_event
+
+
+## True while the shown win is an Event Map (m5 6.3).
+func is_event() -> bool:
+	return _is_event
+
+
+## The Event win's "Cleared" word (a replay), "" when it does not show.
+func event_word() -> String:
+	return _daily_label.text if _is_event and _daily_label.visible else ""
 
 
 ## True when the daily reward row ("Daily +N") shows.
 func daily_row_visible() -> bool:
-	return _is_daily and _coin_box.visible and _daily_label.visible
+	return is_daily() and _coin_box.visible and _daily_label.visible
 
 
 ## The daily reward row as read: "Daily +40" ("" on a level win).

@@ -2181,6 +2181,9 @@ func _start_level_clear() -> void:
 	_clear_pieces()
 	state = State.GAME_OVER
 	level_won.emit(level_runner.level_id, level_runner.stars_earned, level_runner.new_stars, level_runner.coins_earned)
+	# A map clear feeds no leaderboard (m5 6.5, 7.4, AC-42).
+	if level_runner.is_event:
+		return
 	# The leaderboard's star total (m4 5.2): it submits only when stars were earned.
 	GameEvents.level_won.emit(level_runner.level_id, level_runner.stars_earned, level_runner.new_stars)
 
@@ -2208,7 +2211,9 @@ func level_clear_cue_pending() -> bool:
 ## `coins_clear`, `coins_stars`, `coins_tier`, `tier_completed` (the tier
 ## row), `tier`, `book_unlocks` (sizes, in order) and `book_coins`,
 ## `goal_type`, `goal_value`, `goal_target`, `drops`, `drops_max`, and
-## `next_level_id` ("" after the last level).
+## `next_level_id` ("" after the last level and for an Event Map); `event`
+## (an Event Map attempt, m5 6) and `coins_event` (its first-clear coins, 0
+## on a replay).
 func level_result() -> Dictionary:
 	return _level_result.duplicate(true)
 
@@ -2216,7 +2221,12 @@ func level_result() -> Dictionary:
 func _make_level_result(won: bool, reason: String) -> Dictionary:
 	var runner: LevelRunner = level_runner
 	var next_index: int = runner.index + 1
+	var next_id: String = ""
+	if not runner.is_event and next_index <= levels().level_count():
+		next_id = levels().id_at(next_index)
 	return {
+		"event": runner.is_event,
+		"coins_event": runner.coins_event,
 		"level_id": runner.level_id,
 		"won": won,
 		"reason": reason,
@@ -2236,7 +2246,7 @@ func _make_level_result(won: bool, reason: String) -> Dictionary:
 		"goal_target": runner.goal_value,
 		"drops": runner.drops,
 		"drops_max": runner.drops_max,
-		"next_level_id": levels().id_at(next_index) if next_index <= levels().level_count() else "",
+		"next_level_id": next_id,
 	}
 
 
@@ -2795,6 +2805,7 @@ func _log_game(ended: String) -> void:
 	# A level's `coins_earned` replaces the M2 one (11.1).
 	values.merge(m3_log_values(), true)
 	values.merge(m4_log_values(), true)
+	values.merge(m5_log_values(), true)
 	playtest_log.append_game(
 		Time.get_datetime_string_from_system(), variant, tilt_mode, play_time,
 		score.score, largest, merges, drops, auto_drops, tilt_seconds, whale_clears, ended,
@@ -2818,7 +2829,9 @@ func m3_log_values() -> Dictionary:
 	if slack.enabled:
 		rule_names.append(SlackEvent.KIND)
 	return {
-		"mode": PlaytestLog.MODE_LEVEL,
+		# `event` for an Event Map (m5 10.1); a level of the running daily
+		# becomes `daily` in `PlaytestLog.append_game`.
+		"mode": PlaytestLog.MODE_EVENT if level_runner.is_event else PlaytestLog.MODE_LEVEL,
 		"level_id": level_runner.level_id,
 		"attempt_no": level_runner.attempt_no,
 		"stars": level_runner.stars_earned,
@@ -2850,8 +2863,7 @@ func m4_log_values() -> Dictionary:
 ## The m5 10.1 counters of the game or attempt so far, by their column name:
 ## bloom effects started, merges that scored the multiple, the extra points
 ## it added, slack effects started, and every grid slot the scheduler skipped
-## (all kinds). All 0 in the endless game. The five log columns themselves
-## come with the Events track (m5 13, M5-09); this is the source they read.
+## (all kinds). All 0 in the endless game. They fill `PlaytestLog.M5_COLUMNS`.
 func m5_log_values() -> Dictionary:
 	return {
 		"blooms": bloom.blooms,

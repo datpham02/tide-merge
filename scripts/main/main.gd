@@ -160,7 +160,25 @@ func _wire_levels() -> void:
 	_ui.settings_screen.levels_changed.connect(refresh_daily_dot)
 	_ui.settings_screen.progress_changed.connect(refresh_daily_dot)
 	_ui.level_map_screen.daily_play_pressed.connect(func(_level_id: String) -> void: start_daily())
+	_ui.event_map_chosen.connect(open_event_card)
 	_wire_level_overlays()
+
+
+# --- Event Maps (m5-design.md 6; SOU-189) --------------------------------------------
+
+## A map node on the Events tab: the map's start card over the Levels screen (6.3).
+## Its Start comes back through `level_start_pressed` and `start_level`.
+func open_event_card(map_id: String) -> void:
+	var bank: Economy = _ui.economy()
+	if bank == null:
+		return
+	_ui.level_start_screen.setup(bank.store, _ui.level_book(), bank.balance)
+	_ui.level_start_screen.show_map(map_id)
+
+
+## True while the game is an Event Map attempt (also on its overlays).
+func in_event_map() -> bool:
+	return _game.in_level_mode() and _game.level_runner.is_event
 
 
 # --- Level HUD and overlays (m3-design.md 7.4 to 7.7; SOU-166) ---------------------
@@ -187,6 +205,12 @@ func _wire_level_overlays() -> void:
 ## balance, the tier row when this clear completed a tier, the book row.
 func _on_level_won(_level_id: String, _stars: int, _new_stars: int, _coins: int) -> void:
 	var result: Dictionary = _game.level_result()
+	if bool(result.get("event", false)):
+		# The Event win (m5 6.3): no stars, the first-clear coins (0 on a replay).
+		_tier_cue_pending = false
+		_ui.level_win_screen.show_event_win(str(result.get("level_id", "")), int(result.get("coins_event", 0)), _ui.economy().coins())
+		_ui.level_win_screen.show_book_unlocks(_sizes(result.get("book_unlocks", [])), int(result.get("book_coins", 0)))
+		return
 	if _game.level_runner != null and _game.level_runner.is_daily():
 		# The daily win (12.1): the daily reward row instead of stars and level coins.
 		_tier_cue_pending = false
@@ -239,8 +263,10 @@ static func _sizes(list: Variant) -> Array[int]:
 
 ## Starts an attempt of level `level_id` from the menu (the level start card's
 ## Start, M3-08): the same 0.2 s cross-fade as Play, the first waiting piece
-## at its end. Only an open level starts (2.1). False when nothing started
-## (a transition runs, a game exists, the level is locked, unknown or rejected).
+## at its end. Only an open level starts (2.1). An Event Map id ("E-01", from
+## its start card) starts the map the same way while the Events tab is open
+## (m5 6). False when nothing started (a transition runs, a game exists, the
+## level is locked, unknown or rejected).
 func start_level(level_id: String) -> bool:
 	if _transitioning or not _game.on_menu():
 		return false
@@ -297,11 +323,15 @@ func retry_level() -> bool:
 ## Levels (Pause in a level, or an overlay; Back on an overlay, 7.7): the
 ## attempt is abandoned (a running one logs `quit`, writes nothing and pays
 ## nothing), the endless values come back, and the menu cross-fades in with
-## the level map open over it, scrolled to the first uncleared level. False
-## when not in a level or a transition runs.
+## the level map open over it, scrolled to the first uncleared level. After an
+## Event Map it opens on the Events tab (m5 6.3), whose header and checks are
+## read again from the save. False when not in a level or a transition runs.
 func leave_level() -> bool:
+	var from_event: bool = in_event_map()
 	if not _leave_level_to_menu():
 		return false
+	if from_event:
+		_ui.set_levels_return_tab(LevelMapScreen.Tab.EVENTS)
 	_ui.open_levels()
 	return true
 

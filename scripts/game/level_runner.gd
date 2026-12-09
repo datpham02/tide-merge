@@ -27,6 +27,15 @@ extends RefCounted
 ## penalty, no assist); the start touches only the rule flags. `mode()` is the
 ## log's `mode` column.
 ##
+## An **Event Map** attempt (m5-design.md 6, 7.2; ids `E-01` to `E-12`) is a
+## runner made with a map id: the map's row from the `events` list, its seed,
+## rules, goal and drops, played like a level. Its writes go through the
+## `[events]` API of `ProgressStore`: the start raises `t_E_nn` (and the rule
+## flags), a fail raises `f_E_nn`, a clear sets `c_E_nn`, clears `f_E_nn` and
+## pays the band's first-clear coins once, in one write. No stars, no climb
+## coins, no `unlocked`, no `tiers_paid`. The assist uses `f_E_nn` as a level
+## uses `f_<id>`. `mode()` is `event`.
+##
 ## Every number comes from `data/levels.json` (through `LevelBook`) and
 ## `data/balance.json` (group `levels`).
 
@@ -95,6 +104,13 @@ var tier_completed: bool = false
 var daily_date: String = ""
 var coins_daily: int = 0
 
+## An Event Map attempt (m5 6): the map's number (1 to 12) and band; the
+## first-clear coins this win paid (0 on a replay).
+var is_event: bool = false
+var map_number: int = 0
+var band: int = 0
+var coins_event: int = 0
+
 
 func _init(levels: LevelBook, id: String, progress: ProgressStore, coins: Economy = null, tunables: Balance = null) -> void:
 	book = levels
@@ -102,8 +118,15 @@ func _init(levels: LevelBook, id: String, progress: ProgressStore, coins: Econom
 	balance = tunables if tunables != null else Balance.load_default()
 	economy = coins if coins != null else Economy.new(progress, balance)
 	level_id = id
-	row = book.level(id)
-	index = book.level_index(id)
+	is_event = is_map_id(id)
+	if is_event:
+		row = book.map(id)
+		index = 0
+		map_number = int(row.get("number", 0))
+		band = int(row.get("band", 0))
+	else:
+		row = book.level(id)
+		index = book.level_index(id)
 	tier = int(row.get("tier", 0))
 	goal_type = LevelBook.goal_type(row)
 	goal_value = LevelBook.goal_value(row)
@@ -117,8 +140,10 @@ func is_daily() -> bool:
 	return not daily_date.is_empty()
 
 
-## The log's `mode` column (11.1): `daily` or `level`.
+## The log's `mode` column (11.1, m5 10.1): `event`, `daily` or `level`.
 func mode() -> String:
+	if is_event:
+		return PlaytestLog.MODE_EVENT
 	return PlaytestLog.MODE_DAILY if is_daily() else PlaytestLog.MODE_LEVEL
 
 
@@ -127,14 +152,24 @@ func queue_seed() -> int:
 	return Daily.seed_for(daily_date) if is_daily() else int(row.get("seed", 0))
 
 
-## True when the level exists and passed the data checks.
+## True when the level (or map) exists and passed the data checks.
 func is_valid() -> bool:
+	if is_event:
+		return not row.is_empty() and map_number > 0
 	return not row.is_empty() and index > 0
 
 
+## True for an Event Map id ("E-01"), by its prefix.
+static func is_map_id(id: String) -> bool:
+	return id.begins_with(LevelBook.MAP_PREFIX)
+
+
 ## True when the level is open in `store` (2.1: its index is at most
-## `unlocked`), so the map lets it start.
+## `unlocked`), so the map lets it start. An Event Map is open when it exists
+## and the Events tab is open (m5 6.2: all 12 at once).
 static func is_level_open(levels: LevelBook, progress: ProgressStore, id: String) -> bool:
+	if is_map_id(id):
+		return not levels.map(id).is_empty() and progress.events_unlocked()
 	var at: int = levels.level_index(id)
 	return levels.has_level(id) and at >= 1 and at <= progress.unlocked
 
@@ -149,6 +184,12 @@ func start() -> void:
 		# A daily keeps the level's counts and fail streak as they are.
 		assist_active = false
 		attempt_no = Daily.note_attempt()
+	elif is_event:
+		# m5 7.2: `t_E_nn` + 1; the assist from `f_E_nn` (6.3).
+		var map_after_fails: int = balance.get_int("level_assist_after_fails")
+		assist_active = map_after_fails > 0 and store.event_fails_in_a_row(level_id) >= map_after_fails
+		store.record_event_start(level_id)
+		attempt_no = store.event_attempts_of(level_id)
 	else:
 		var after_fails: int = balance.get_int("level_assist_after_fails")
 		assist_active = after_fails > 0 and store.fails_in_a_row(level_id) >= after_fails
@@ -311,6 +352,9 @@ func _win() -> void:
 	if is_daily():
 		_win_daily()
 		return
+	if is_event:
+		_win_event()
+		return
 	stars_earned = stars_now()
 	var before: int = store.stars_mask(level_id)
 	new_stars = stars_earned & ~before
@@ -338,7 +382,10 @@ func _fail(kind: Outcome) -> void:
 		# No penalty in a daily (12.1): nothing is written.
 		return
 	fail_counted = true
-	store.level_fails[level_id] = mini(store.fails_in_a_row(level_id) + 1, ProgressStore.COUNT_MAX)
+	if is_event:
+		store.record_event_fail(level_id)
+	else:
+		store.level_fails[level_id] = mini(store.fails_in_a_row(level_id) + 1, ProgressStore.COUNT_MAX)
 	store.save()
 
 
@@ -383,6 +430,16 @@ func _win_daily() -> void:
 	coins_daily = Daily.pay_clear(store, economy, balance, daily_date)
 	coins_earned = coins_daily
 	store.save()
+
+
+## The map clear (m5 6.5, 7.2): `c_E_nn`, `f_E_nn` = 0 and the first-clear
+## coins in one write (`ProgressStore.record_event_clear` saves), at the start
+## of the celebration; a replay pays 0. No stars, climb coins or unlock.
+func _win_event() -> void:
+	stars_earned = 0
+	new_stars = 0
+	coins_event = store.record_event_clear(level_id)
+	coins_earned = coins_event
 
 
 func _tier_cleared() -> bool:
