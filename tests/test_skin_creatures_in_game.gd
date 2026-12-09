@@ -5,9 +5,11 @@ extends TestCase
 ## and the eyes stay Classic's. The set applies in every mode (endless, a Climb
 ## level, an Event Map, the Daily challenge; P8 is about pool themes only) and
 ## is read at game and level start, never during a game (AC-13). Classic
-## equipped draws Classic. Uses its own files in `user://`, never the player's.
+## equipped draws Classic. The HUD of main.tscn draws the set in the Next
+## porthole and the Make goal pill. Uses its own files in `user://`, never the player's.
 
 const GAME_SCENE: String = "res://scenes/game/game.tscn"
+const HUD_SCENE: String = "res://scenes/ui/hud/hud.tscn"
 const SET_ID: String = "cs_candy_shore"
 const OTHER_SET_ID: String = "cs_neon_reef"
 const CLASSIC_DIR: String = "res://assets/creatures/"
@@ -126,6 +128,51 @@ func test_endless_pieces_draw_the_equipped_set() -> bool:
 	await step_physics(2)
 	if held != null and not held.is_special():
 		_draws(held.visual, SET_DIR, "endless, dropped piece")
+	await _shut_down(game)
+	return true
+
+
+## The HUD of main.tscn (`HudScreen`), bound to the game as main.gd binds it.
+func _screen_hud(game: Node2D) -> HudScreen:
+	var hud: HudScreen = (load(HUD_SCENE) as PackedScene).instantiate() as HudScreen
+	tree().root.add_child(hud)
+	await tree().process_frame
+	hud.bind_game(game)
+	return hud
+
+
+func _free_screen_hud(hud: HudScreen) -> void:
+	hud.bind_game(null)
+	if hud.get_parent() != null:
+		hud.get_parent().remove_child(hud)
+	hud.free()
+
+
+func _porthole(hud: HudScreen) -> PieceVisual:
+	return hud._next_view._visual
+
+
+func test_the_screen_huds_next_porthole_and_goal_pill_draw_the_equipped_set() -> bool:
+	var game: Node2D = await _boot([SET_ID])
+	var hud: HudScreen = await _screen_hud(game)
+	game.prepare_game()
+	game.begin_play()
+	await step_physics(1)
+	_draws(_porthole(hud), SET_DIR, "endless, Next porthole")
+	assert_true(game.prepare_level("1-1"), "level 1-1 starts")
+	game.begin_play()
+	await step_physics(1)
+	_draws(_porthole(hud), SET_DIR, "level 1-1, Next porthole")
+	assert_eq(hud.goal_creature_size(), 4, "1-1 is Make the Clownfish")
+	_draws(hud._goal_creature._visual, SET_DIR, "level 1-1, goal pill")
+	# Classic equipped: the next start draws Classic again, pill included.
+	_store_of(game).equip_skin("cs_classic")
+	assert_true(game.prepare_level("1-1"), "level 1-1 starts again")
+	game.begin_play()
+	await step_physics(1)
+	_draws(_porthole(hud), CLASSIC_DIR, "Classic, Next porthole")
+	_draws(hud._goal_creature._visual, CLASSIC_DIR, "Classic, goal pill")
+	_free_screen_hud(hud)
 	await _shut_down(game)
 	return true
 
