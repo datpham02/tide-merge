@@ -4,6 +4,14 @@ extends RefCounted
 ## `assets/creatures/<id>_<layer>.png` (written by `tools/export_creatures.gd`).
 ## A missing file yields null without an error, so the game stays playable
 ## with the flat placeholder circle until the PNGs are exported.
+##
+## Creature sets (m6-design.md 4.2, 7.2, task M6-07): a loader made for a set
+## (`for_set`, or `new(set_id, folder)`) takes only the `base` layer from the
+## set's folder (`<folder>/<id>_base.png`); the bubble and eye layers are
+## always Classic's. A set file that is missing falls back to Classic's file
+## with no error (C9), so a set whose art is not in the build yet draws
+## Classic. Each texture is loaded once and cached (AC-32). The specials are
+## never skinned (I5).
 
 const DIRECTORY: String = "res://assets/creatures/"
 const LAYER_BUBBLE_BACK: String = "bubble_back"
@@ -23,23 +31,62 @@ const BUBBLE_RADIUS: float = 200.0
 ## creature, so `scale_for_radius` puts the disc's outline on the collider.
 const SPECIALS_DIRECTORY: String = "res://assets/specials/"
 
+## The creature set these textures draw; "" is Classic.
+var set_id: String = ""
+## The set's folder of `base` layers, "" for Classic.
+var _set_folder: String = ""
 var _cache: Dictionary = {}
+
+
+func _init(skin_set_id: String = "", set_folder: String = "") -> void:
+	if skin_set_id.is_empty() or set_folder.is_empty():
+		return
+	set_id = skin_set_id
+	_set_folder = set_folder if set_folder.ends_with("/") else set_folder + "/"
+
+
+## The textures of a creature set by id (`cs_candy_shore`). The default set,
+## an unknown id or one that is not a creature set give Classic.
+static func for_set(skin_set_id: String, catalog: SkinCatalog = null) -> CreatureTextures:
+	if catalog == null:
+		catalog = SkinCatalog.load_default()
+	if not catalog.has(skin_set_id) or catalog.is_default(skin_set_id) \
+			or catalog.category_of(skin_set_id) != SkinCatalog.CATEGORY_CREATURE_SET:
+		return CreatureTextures.new()
+	return CreatureTextures.new(skin_set_id, catalog.art_path(skin_set_id))
 
 
 static func path_for(creature_id: String, layer: String) -> String:
 	return "%s%s_%s.png" % [DIRECTORY, creature_id, layer]
 
 
+## Where this loader's set keeps a creature's `base` layer; the Classic path
+## for Classic.
+func base_path(creature_id: String) -> String:
+	if _set_folder.is_empty():
+		return path_for(creature_id, LAYER_BASE)
+	return "%s%s_%s.png" % [_set_folder, creature_id, LAYER_BASE]
+
+
+## True when the `base` layer of `creature_id` comes from the set's own file,
+## false when it is Classic's (Classic itself, or the fallback).
+func uses_set_file(creature_id: String) -> bool:
+	return not _set_folder.is_empty() \
+			and get_layer(creature_id, LAYER_BASE) != _classic(creature_id, LAYER_BASE)
+
+
+func is_classic() -> bool:
+	return _set_folder.is_empty()
+
+
 func get_layer(creature_id: String, layer: String) -> Texture2D:
-	var key: String = creature_id + "/" + layer
-	if _cache.has(key):
-		return _cache[key]
-	var texture: Texture2D = null
-	var path: String = path_for(creature_id, layer)
-	if ResourceLoader.exists(path):
-		texture = load(path) as Texture2D
-	_cache[key] = texture
-	return texture
+	if layer == LAYER_BASE and not _set_folder.is_empty():
+		var set_key: String = set_id + "/" + creature_id + "/" + layer
+		if not _cache.has(set_key):
+			var own: Texture2D = _load(base_path(creature_id))
+			_cache[set_key] = own if own != null else _classic(creature_id, layer)
+		return _cache[set_key]
+	return _classic(creature_id, layer)
 
 
 static func special_path(special_id: String) -> String:
@@ -70,3 +117,23 @@ func has_all_layers(creature_id: String) -> bool:
 ## Sprite scale that puts the bubble's outer edge at `radius_px`.
 static func scale_for_radius(radius_px: float) -> float:
 	return radius_px / BUBBLE_RADIUS
+
+
+func _classic(creature_id: String, layer: String) -> Texture2D:
+	var key: String = creature_id + "/" + layer
+	if _cache.has(key):
+		return _cache[key]
+	var texture: Texture2D = _load(path_for(creature_id, layer))
+	_cache[key] = texture
+	return texture
+
+
+## An imported texture by `res://` path; a plain PNG elsewhere (`user://`, the
+## tests' sets). Null, with no error, when the file is not there.
+static func _load(path: String) -> Texture2D:
+	if path.begins_with("res://"):
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if not FileAccess.file_exists(path):
+		return null
+	var image: Image = Image.load_from_file(path)
+	return ImageTexture.create_from_image(image) if image != null else null
