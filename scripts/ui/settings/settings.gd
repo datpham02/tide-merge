@@ -34,6 +34,14 @@ extends UiScreen
 ## leaderboard (`LeaderboardService.is_available()`); and the developer control
 ## "Leaderboard mode" (Signed in, Signed out, Offline, Error) in debug builds
 ## with the leaderboard stub only. Both are built here in code.
+##
+## M6 (m6-design.md 8.2, row M6-11; SOU-213): three skin developer buttons in
+## debug builds only, under the level buttons: "Own all skins"
+## (`Skins.own_all`), "Reset skins" (`Skins.reset`, `[skins]` only) and "Unlock
+## all earned skins" (`Skins.unlock_all_earned`). Each saves the progress once,
+## shows a status line like the other developer buttons, emits `skins_changed`
+## and refreshes the menu's Skins dot. A release build hides them and they do
+## nothing.
 
 signal back_pressed
 signal reset_best_requested
@@ -42,6 +50,8 @@ signal export_log_requested
 signal progress_changed
 ## A developer button changed the level progress (unlocks, stars, attempts).
 signal levels_changed
+## A developer button changed the `[skins]` section (owned, earned, equipped, seen).
+signal skins_changed
 
 ## Coins the developer "Grant" button adds (10.3).
 const DEV_GRANT_COINS: int = 500
@@ -76,6 +86,10 @@ var debug_build: bool = OS.is_debug_build()
 @onready var _level_confirm_box: Control = %LevelConfirmBox
 @onready var _level_cancel: Button = %LevelCancelButton
 @onready var _level_confirm: Button = %LevelConfirmButton
+@onready var _skin_box: Control = %SkinBox
+@onready var _own_all_skins_button: Button = %OwnAllSkinsButton
+@onready var _unlock_earned_skins_button: Button = %UnlockEarnedSkinsButton
+@onready var _reset_skins_button: Button = %ResetSkinsButton
 @onready var _privacy_card: Control = %PrivacyCard
 @onready var _privacy_policy: Button = %PrivacyPolicyButton
 @onready var _privacy_options: Button = %PrivacyOptionsButton
@@ -92,6 +106,9 @@ var ad_service_override: AdService = null
 var privacy_url: String = AdService.privacy_policy_url()
 ## Null: `LeaderboardService.shared()` (tests give their own).
 var leaderboard_service_override: LeaderboardService = null
+## The menu whose Skins dot the skin developer buttons refresh. Null: the
+## `MainMenu` next to this screen under the UI root (tests give their own).
+var menu_override: MainMenuScreen = null
 
 const TOGGLE_SCENE: String = "res://scenes/ui/components/toggle_switch.tscn"
 const SEGMENTED_SCENE: String = "res://scenes/ui/components/segmented_control.tscn"
@@ -123,6 +140,10 @@ func _ready() -> void:
 	_level_cancel.pressed.connect(_hide_level_confirm)
 	_level_confirm.pressed.connect(_on_clear_levels_confirmed)
 	_hide_level_confirm()
+	_own_all_skins_button.pressed.connect(_on_own_all_skins_pressed)
+	_unlock_earned_skins_button.pressed.connect(_on_unlock_earned_skins_pressed)
+	_reset_skins_button.pressed.connect(_on_reset_skins_pressed)
+	_skin_box.visible = debug_build
 	_sound.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_sound(on)))
 	_music.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_music(on)))
 	_haptics.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_haptics(on)))
@@ -344,6 +365,71 @@ func _on_clear_levels_confirmed() -> void:
 	store.save()
 	levels_changed.emit()
 	_set_status("Level progress cleared.")
+
+
+# --- Skins (m6 8.2, debug builds only) -----------------------------------------
+
+## True when the three skin developer buttons are on screen (debug builds).
+func dev_skins_visible() -> bool:
+	return _skin_box.visible
+
+
+func own_all_skins_button() -> Button:
+	return _own_all_skins_button
+
+
+func unlock_earned_skins_button() -> Button:
+	return _unlock_earned_skins_button
+
+
+func reset_skins_button() -> Button:
+	return _reset_skins_button
+
+
+## The skins of the economy the developer buttons change (one save per action).
+func _skins() -> Skins:
+	return Skins.new(economy().store)
+
+
+## "Own all skins" (8.2): every `own_` set; the earned conditions are not touched.
+func _on_own_all_skins_pressed() -> void:
+	if not debug_build:
+		return
+	_skins().own_all()
+	_after_skins_change("All skins owned.")
+
+
+## "Unlock all earned skins" (8.2): the saves' conditions hold, as "Unlock all
+## levels" does, for the skins only. The book entries it fills are progress too.
+func _on_unlock_earned_skins_pressed() -> void:
+	if not debug_build:
+		return
+	_skins().unlock_all_earned()
+	progress_changed.emit()
+	_after_skins_change("All earned skins unlocked.")
+
+
+## "Reset skins" (8.2): `[skins]` only; coins, levels and the book are kept.
+func _on_reset_skins_pressed() -> void:
+	if not debug_build:
+		return
+	_skins().reset()
+	_after_skins_change("Skins reset.")
+
+
+func _after_skins_change(status: String) -> void:
+	skins_changed.emit()
+	_refresh_menu_skins_dot()
+	_set_status(status)
+
+
+## The menu's gold Skins dot follows the save at once (3.2).
+func _refresh_menu_skins_dot() -> void:
+	var menu: MainMenuScreen = menu_override
+	if menu == null and get_parent() != null:
+		menu = get_parent().get_node_or_null(^"MainMenu") as MainMenuScreen
+	if menu != null:
+		menu.set_skins_new(_skins().has_unseen_earned())
 
 
 # --- Privacy and the test ads (m4 6.8, 6.9, 8.1) -------------------------------
