@@ -341,7 +341,7 @@ The panel is **not physics** (no engine run, no random number): it draws a fixed
 
 | Category | The preview shows |
 | --- | --- |
-| **Creature set** | The **size ladder**: all 11 creatures of the selected set at their true relative sizes on two rows (sizes 1 to 7 above, 8 to 11 below), scaled so the wider row fits the panel (the ratio of the style-sheet table 8), bubbles included. A tap on a creature squashes it (`land_squash`). The player sees the whole chain in the skin before buying. |
+| **Creature set** | The **creature grid** (Board change, SOU-212, replacing the true-relative-size ladder): all 11 creatures of the selected set at the **same size** (a bubble of 128 px at 1080 px panel width, smaller only when the panel is too short for three rows), in a **4-4-3 grid** in size order, plankton to blue whale, bubbles included, so the small ones read as well as the big ones. A tap on a creature squashes it (`land_squash`) and **enlarges it to 1.6x** inside its cell; a second tap, or a tap on another creature, sets it back. The player sees the whole chain in the skin before buying. The grid is fixed by the code (4, 4, 3), so `data/skins.json` holds no `rows` list for it. |
 | **Pool theme** | The pool with the selected theme's scene drawn (its water, far, mid, swimmers, rays, sand, caustics and near plants, under Classic's frame) at the panel's width, with the **limit line**, the tide indicator, **seven resting pieces** (equipped set) and **one Buoy, one Pearl and one Jellyfish**. So readability is visible before purchase. |
 | **Merge effect** | The same pool (equipped theme) with two resting crabs; **a tap anywhere in the panel merges them into a clownfish with the selected effect** and resets them after 1.2 s. Under Reduce Motion the fade of E6 plays. |
 
@@ -409,14 +409,14 @@ seen_fx_tide_ribbons=false
 | `skin_lum_shift_max` | 0.15 | 4.2 C4 |
 | `skin_grey_sat_max` | 0.35 | 4.2 C4 |
 | `skin_outline_contrast_min` | 3.0 | 4.2 C4 (style sheet 7) |
-| `skin_adjacent_delta_e_min` / `skin_pair_delta_e_min` | 20 / 12 | 4.2 C5, calibrated by M6-09 |
+| `skin_adjacent_delta_e_min` / `skin_pair_delta_e_min` | 13.0 / 12 | 4.2 C5, calibrated by M6-09 on Classic (adjacent was 20 at the start; pair kept at 12) |
 | `skin_pattern_delta_e_max` / `skin_pattern_mark_min_units` | 30 / 10 | 4.2 C6 |
 | `skin_eye_clearance_units` | 2 | 4.2 C8 |
-| `skin_water_floor_color` | `#1257B3` | 4.4 P2 (the §25.1 readability floor, about 2.0 : 1 to the navy outline) |
+| `skin_water_floor_color` | `#164695` | 4.4 P2 (the §25.1 readability floor, about 2.0 : 1 to the navy outline), calibrated by M6-09 on Classic (was `#1257B3` at the start) |
 | `skin_water_play_area` | x 200 to 800, y 0 to 1150 (pool-local) | 4.4 P2 (§25.1) |
 | `skin_water_hue_min` / `skin_water_hue_max` | 135 / 270 | 4.4 P2 (135 admits Kelp Reef's top, about 143) |
 | `skin_water_lum_max` | 0.85 | 4.4 P2 (Classic's top 0.71, Shallows 0.82), calibrated by M6-09 |
-| `skin_water_creature_delta_e_min` | 12 | 4.4 P3, calibrated by M6-09 |
+| `skin_water_creature_delta_e_min` | 8.4 | 4.4 P3, calibrated by M6-09 on Classic (was 12 at the start) |
 | `skin_limit_band_warm_px_max` | 12 | 4.4 P4 |
 | `skin_far_opacity_min` / `skin_far_opacity_max` | 0.15 / 0.45 | 4.4 P5 (§25.1) |
 | `skin_swimmers_on_screen_max` | 2 | 4.4 P5 (§25.2) |
