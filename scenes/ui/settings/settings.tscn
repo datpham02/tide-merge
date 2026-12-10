@@ -368,6 +368,38 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Clear"
 
+[node name="SkinBox" type="VBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SkinRow" type="HBoxContainer" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/SkinBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OwnAllSkinsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/SkinBox/SkinRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Own all skins"
+
+[node name="ResetSkinsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/SkinBox/SkinRow" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Reset skins"
+
+[node name="UnlockEarnedSkinsButton" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box/SkinBox" instance=ExtResource("5_secondary")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Unlock all earned skins"
+
 [node name="AdModeHeading" type="Label" parent="Safe/Panel/Card/Margin/Body/Scroll/Content/DevCard/Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
