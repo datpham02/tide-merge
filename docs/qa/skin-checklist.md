@@ -104,6 +104,12 @@ Skin: `<id>` · Category: `<creature_set | pool_theme | merge_effect>` · Task: 
 
 Result: PASS, FAIL or UNVERIFIED (with the reason). A row the tool reports SKIP is UNVERIFIED.
 
+## 3.1 State of the wave-1 skins (QA, SOU-215, 2026-12-10)
+
+Owner of this document is now `qa`. The filled tables for every wave-1 skin are in `docs/qa/m6-acceptance.md` section 4. Summary on `main` at 776c15e: the tool rows (S1 to S7, S9, S13, S15, S17 to S19) are PASS for all 3 sets, 2 themes and 4 effects plus Classic (`check_skin: 53 PASS, 0 FAIL, 0 SKIP`); S21 is PASS. Eye rows S8, S10, S11, S14, S16 are UNVERIFIED (missing evidence: no theme screenshots, no greyscale ladder, pile only at 1080 x 1920; defects D1 to D3); S12 is pending the Board phone test; S20 is partial (colliders only, defect D5).
+
+Reading note: the tool now reads the water floor from `data/balance.json` (`#164695`), so "P2 floor `#1257B3`" in the 4.8 text means that value (defect D6).
+
 ## 4. Screenshot sizes
 
 Eye checks are made at 1080 x 1920, 1080 x 2400 and 1080 x 2640 (S11, S14), at 64 px collider (S8) and at 400 % (S3). Every screenshot is committed under `art_src/review/<KEY>/` and cited by path; a check whose screenshot cannot be produced is UNVERIFIED, never passed.
