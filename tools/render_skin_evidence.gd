@@ -134,7 +134,10 @@ class Evidence:
 				push_error("render_skin_evidence: cannot make %s (%s)" % [out_dir, error_string(made)])
 				return 1
 		_stand_ins()
-		await _build_stage(Vector2i(WIDTH, HEIGHTS[0]))
+		if not await _build_stage(Vector2i(WIDTH, HEIGHTS[0])):
+			_tear_down()
+			print("render_skin_evidence: 0 PNG written to %s; the game or the HUD did not load (see the errors above)" % out_dir)
+			return 1
 		await _settle_pile()
 		await _small_ladders()
 		await _game_size_ladders()
@@ -147,8 +150,21 @@ class Evidence:
 				for high: bool in [false, true]:
 					await _overlay_shot(height, theme_id, high)
 		_tear_down()
-		print("render_skin_evidence: %d PNG written to %s, %d error(s)" % [written.size(), out_dir, errors])
+		# A shot that stops on a script error never reaches `_save`, so the
+		# count is checked too: any skipped shot fails the run.
+		var expected: int = expected_count()
+		if written.size() != expected:
+			push_error("render_skin_evidence: %d of %d PNG written; %d shot(s) skipped" % [written.size(), expected, expected - written.size()])
+			errors += 1
+		print("render_skin_evidence: %d of %d PNG written to %s, %d error(s)" % [written.size(), expected, out_dir, errors])
 		return 1 if errors > 0 else 0
+
+	## The PNG files a full run writes: the small ladders, the game-size ladders
+	## and their grey copies, then per height the piles and the overlay shots.
+	func expected_count() -> int:
+		var ladders: int = sets.size() * themes.size() + sets.size() * 2
+		var per_height: int = sets.size() * themes.size() + themes.size() * 2
+		return ladders + heights.size() * per_height
 
 	# --- Stand-ins: nothing the game reads or writes is the player's ----------
 
@@ -168,7 +184,9 @@ class Evidence:
 		else:
 			PowerUps._shared.economy = economy
 
-	func _build_stage(size: Vector2i) -> void:
+	## Builds the off-screen stage with the game and the HUD. False (with an
+	## error) when either scene does not load.
+	func _build_stage(size: Vector2i) -> bool:
 		_stage = SubViewport.new()
 		_stage.name = "EvidenceStage"
 		_stage.size = size
@@ -176,7 +194,12 @@ class Evidence:
 		_stage.transparent_bg = false
 		_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		tree.root.add_child(_stage)
-		_game = (load(GAME_SCENE) as PackedScene).instantiate() as Node2D
+		var game_scene: PackedScene = load(GAME_SCENE) as PackedScene
+		_game = game_scene.instantiate() as Node2D if game_scene != null else null
+		if _game == null:
+			push_error("render_skin_evidence: %s did not load" % GAME_SCENE)
+			errors += 1
+			return false
 		_game.set("autostart", false)
 		_stage.add_child(_game)
 		# The real HUD replaces the placeholder, as main.gd does.
@@ -187,11 +210,17 @@ class Evidence:
 		# Never saved: the game is never ended, and a save would find no file.
 		_game.score.path = ""
 		_game.score.best = 0
-		_hud = (load(HUD_SCENE) as PackedScene).instantiate() as HudScreen
+		var hud_scene: PackedScene = load(HUD_SCENE) as PackedScene
+		_hud = hud_scene.instantiate() as HudScreen if hud_scene != null else null
+		if _hud == null:
+			push_error("render_skin_evidence: %s did not load" % HUD_SCENE)
+			errors += 1
+			return false
 		_stage.add_child(_hud)
 		await tree.process_frame
 		_hud.bind_game(_game)
 		await _frames(SETTLE_FRAMES)
+		return true
 
 	func _tear_down() -> void:
 		if _hud != null:

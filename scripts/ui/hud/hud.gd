@@ -177,7 +177,12 @@ var _next_special: PieceVisual = null
 func _ready() -> void:
 	_balance = Balance.load_default()
 	_textures = CreatureTextures.new()
-	_pause_button.pressed.connect(GameEvents.request_pause)
+	# The autoload is reached through the tree, not its bare name, so this
+	# script also compiles where autoloads do not exist (a `--script` tool such
+	# as tools/render_skin_evidence.gd); it is connected only when present.
+	var events: Node = get_node_or_null("/root/GameEvents")
+	if events != null:
+		_pause_button.pressed.connect(Callable(events, &"request_pause"))
 	# The score sits under the Best pill; the refit waits until the layout has
 	# settled (a container moves a child without always resizing it).
 	_top_bar.sort_children.connect(_queue_refit)
@@ -188,9 +193,10 @@ func _ready() -> void:
 	visibility_changed.connect(_queue_refit)
 	_setup_level_elements()
 	_setup_event_chips()
-	GameEvents.score_changed.connect(on_score_changed)
-	GameEvents.next_changed.connect(on_next_changed)
-	GameEvents.game_started.connect(_on_game_started)
+	if events != null:
+		events.connect(&"score_changed", on_score_changed)
+		events.connect(&"next_changed", on_next_changed)
+		events.connect(&"game_started", _on_game_started)
 	_next_view.resized.connect(_centre_next_special)
 	_target_rings.draw.connect(_draw_target_rings)
 	_gift_ring.draw.connect(_draw_gift_ring)
