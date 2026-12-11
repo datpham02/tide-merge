@@ -6,7 +6,8 @@ extends UiScreen
 ## and writes a `SettingsStore` (the shared one in the game) and saves after
 ## every change. Reset best score and Export log are requests: the core has no
 ## `GameEvents` request for them, so `UiRoot` forwards them. Back returns to
-## Pause. The content scrolls when it is taller than the panel.
+## Pause. The content scrolls when it is taller than the panel, also under a
+## finger that starts on a card or a button (`DragScroll`, SOU-219).
 ##
 ## No "Tilt control" (Board 2026-12-06): Tilt is phone motion only.
 ##
@@ -122,10 +123,15 @@ var _leaderboard_toggle: ToggleSwitch = null
 var _lb_mode_heading: Label = null
 var _lb_mode: SegmentedControl = null
 var _lb_mode_more: SegmentedControl = null
+## Finger drag scrolling of the content (SOU-219): a swipe that starts on a card,
+## a switch or a button scrolls; a tap still presses.
+var _drag: DragScroll = null
 
 
 func _ready() -> void:
 	_build_leaderboard_rows()
+	_scroll.scroll_deadzone = DragScroll.TAP_DEADZONE
+	_drag = DragScroll.attach(_scroll)
 	_privacy_policy.pressed.connect(_on_privacy_policy_pressed)
 	_privacy_options.pressed.connect(_on_privacy_options_pressed)
 	_ad_mode.selection_changed.connect(_on_ad_mode_changed)
@@ -202,6 +208,7 @@ func open() -> void:
 	_hide_progress_confirm()
 	_hide_level_confirm()
 	_set_status("")
+	_drag.stop()
 	_scroll.scroll_vertical = 0
 	super.open()
 
@@ -266,6 +273,18 @@ func status_text() -> String:
 
 func confirm_visible() -> bool:
 	return _confirm_box.visible
+
+
+func scroll() -> ScrollContainer:
+	return _scroll
+
+
+func scroll_drag() -> DragScroll:
+	return _drag
+
+
+func reset_best_button() -> Button:
+	return _reset_button
 
 
 func _change(apply: Callable) -> void:

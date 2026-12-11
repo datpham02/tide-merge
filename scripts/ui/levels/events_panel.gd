@@ -22,17 +22,21 @@ var _content: VBoxContainer = null
 var _bands: Array[PanelContainer] = []
 var _nodes: Dictionary = {}
 var _settle: int = 0
+## Finger drag scrolling (SOU-219), as on the Climb list.
+var _drag: DragScroll = null
 
 
 func _init() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_deadzone = DragScroll.TAP_DEADZONE
 	_content = VBoxContainer.new()
 	_content.name = "Bands"
 	_content.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_content.add_theme_constant_override("separation", UiTokens.LEVEL_PANEL_GAP)
 	add_child(_content)
+	_drag = DragScroll.attach(self)
 	set_process(false)
 
 
@@ -72,6 +76,8 @@ func refresh() -> void:
 			(node.get_node("Face/Number") as Label).text = "%02d" % (index + 1)
 			node.pressed.connect(func() -> void: map_chosen.emit(id))
 			_nodes[id] = node
+	_drag.stop()
+	DragScroll.pass_drag(_content)
 	queue_scroll()
 
 
@@ -92,6 +98,8 @@ func queue_scroll() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _drag.is_dragging() or _drag.is_gliding():
+		_settle = 0
 	if _settle <= 0 or not is_visible_in_tree():
 		set_process(false)
 		return
@@ -182,6 +190,10 @@ func _dot() -> Control:
 
 func bands() -> Array[PanelContainer]:
 	return _bands
+
+
+func scroll_drag() -> DragScroll:
+	return _drag
 
 
 func node_for(map_id: String) -> LevelNode:

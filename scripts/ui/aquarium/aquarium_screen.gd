@@ -55,6 +55,7 @@ var _sound: SoundStub = null
 var _tab_buttons: Array[Button] = []
 var _tab: int = 0
 var _card_nodes: Array[DecorCard] = []
+var _drag: DragScroll = null
 
 
 func _ready() -> void:
@@ -68,6 +69,9 @@ func _ready() -> void:
 	# took that jitter for the start of a swipe and cancelled the card's press (a short
 	# tap on a decor card did nothing on a phone). A swipe still starts past 40 px.
 	_strip.scroll_deadzone = UiTokens.AQUA_SWIPE_DEADZONE
+	# Finger drag scrolling (SOU-219): the cards pass the drag to the strip, the
+	# content follows the finger 1:1 and glides per drawn frame.
+	_drag = DragScroll.attach(_strip)
 	_tank.selection_changed.connect(_on_selection_changed)
 	_tank.item_dropped.connect(_on_item_dropped)
 	_tank.resident_tapped.connect(_on_resident_tapped)
@@ -173,6 +177,7 @@ func select_tab(index: int) -> void:
 		_cards.add_child(card)
 		card.show_item(_rules, item_id)
 		_card_nodes.append(card)
+	_drag.stop()
 	_strip.scroll_horizontal = 0
 
 
@@ -325,6 +330,10 @@ func done_button() -> Button:
 
 func strip() -> ScrollContainer:
 	return _strip
+
+
+func strip_drag() -> DragScroll:
+	return _drag
 
 
 func tabs_row() -> HBoxContainer:

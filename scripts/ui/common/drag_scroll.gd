@@ -1,8 +1,9 @@
 class_name DragScroll
 extends Node
-## Finger drag scrolling for a `ScrollContainer`, as a native phone list (SOU-218):
-## the content follows the finger 1:1 and, on release, glides on with momentum
-## that slows down smoothly. Add it as a child of the container (`attach`).
+## Finger drag scrolling for a `ScrollContainer`, as a native phone list (SOU-218,
+## shared by every scrolling list since SOU-219): the content follows the finger
+## 1:1 and, on release, glides on with momentum that slows down smoothly. Add it
+## as a child of the container (`attach`).
 ##
 ## Why not the engine's own touch drag: `ScrollContainer` only drags when
 ## `DisplayServer.is_touchscreen_available()`, and it moves the fling on
@@ -14,13 +15,17 @@ extends Node
 ##
 ## It reads the left mouse button and mouse motion, which the engine emulates
 ## from a finger (`input_devices/pointing/emulate_mouse_from_touch`, on by
-## default), so a finger and a desktop mouse drag alike. Children that should
-## not block the drag (cards that are buttons) use `MOUSE_FILTER_PASS`; the
-## events then reach the container after the child. A move along the scroll
-## axis past the container's `scroll_deadzone` starts the drag and sends
-## `NOTIFICATION_SCROLL_BEGIN` to the content, so a card under the finger drops
-## its press (`SkinCard`): a swipe never selects, a short tap still does.
-## The mouse wheel and the keyboard are left to the container.
+## default), so a finger and a desktop mouse drag alike. The container only sees
+## a press that its content lets through: `pass_drag` turns every `STOP` control
+## of the content (rows, cards, buttons) into `PASS`, so the events reach the
+## container after the control. Call it again on content built later.
+##
+## A move along the scroll axis past the container's `scroll_deadzone` starts the
+## drag: the button under the finger drops its press (`_drop_press`) and the
+## content gets `NOTIFICATION_SCROLL_BEGIN`. A swipe never presses a button; a
+## short tap (finger jitter inside the dead zone) still does. Lists of buttons
+## therefore need a dead zone (`TAP_DEADZONE`). The mouse wheel and the keyboard
+## are left to the container.
 
 ## The drag passed the dead zone and the content started to follow the finger.
 signal drag_started
@@ -37,6 +42,9 @@ const GLIDE_MAX_SPEED: float = 9000.0
 const SAMPLE_WINDOW_S: float = 0.1
 ## A finger that rested this long before lifting does not fling.
 const REST_BEFORE_LIFT_S: float = 0.06
+## The dead zone (px) of a list whose rows are buttons: a finger always moves a
+## pixel or two during a tap, which must not start a scroll and drop the press.
+const TAP_DEADZONE: int = UiTokens.AQUA_SWIPE_DEADZONE
 
 var _container: ScrollContainer = null
 var _vertical: bool = true
@@ -45,6 +53,8 @@ var _dragging: bool = false
 ## Where the drag is measured from, on the scroll axis (container pixels).
 var _origin: float = 0.0
 var _origin_scroll: float = 0.0
+## Where the finger went down, in canvas pixels (to find the pressed button).
+var _press_point: Vector2 = Vector2.ZERO
 ## [msec since the press, pointer on the axis] pairs of the recent motion.
 var _samples: Array[Vector2] = []
 var _press_usec: int = 0
@@ -57,7 +67,8 @@ var _last_tick_usec: int = 0
 
 
 ## Makes `container` drag-scrollable along its one enabled axis (vertical unless
-## vertical scrolling is disabled). Returns the scroller (a child of `container`).
+## vertical scrolling is disabled), and lets its current content pass the drag
+## (`pass_drag`). Returns the scroller (a child of `container`).
 static func attach(container: ScrollContainer) -> DragScroll:
 	var scroller: DragScroll = DragScroll.new()
 	scroller.name = "DragScroll"
@@ -66,7 +77,30 @@ static func attach(container: ScrollContainer) -> DragScroll:
 	container.add_child(scroller, false, Node.INTERNAL_MODE_BACK)
 	container.gui_input.connect(scroller._on_gui_input)
 	scroller.set_process(false)
+	for child: Node in container.get_children():
+		pass_drag(child)
 	return scroller
+
+
+## `root` and every control under it that stops the mouse pass it on instead, so
+## a press on a row, a card or a button also reaches the scroll container.
+## Controls that ignore the mouse keep ignoring it.
+static func pass_drag(root: Node) -> void:
+	var control: Control = root as Control
+	if control != null and control.mouse_filter == Control.MOUSE_FILTER_STOP:
+		control.mouse_filter = Control.MOUSE_FILTER_PASS
+	for child: Node in root.get_children():
+		pass_drag(child)
+
+
+## The scroller attached to `container`, or null.
+static func of(container: ScrollContainer) -> DragScroll:
+	if container == null:
+		return null
+	for child: Node in container.get_children(true):
+		if child is DragScroll:
+			return child as DragScroll
+	return null
 
 
 func container() -> ScrollContainer:
@@ -119,6 +153,7 @@ func _on_gui_input(event: InputEvent) -> void:
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
 			_press(_axis(button.position))
+			_press_point = _container.get_global_transform() * button.position
 		else:
 			_release()
 		# The container's own touch drag never starts: it would scroll a second time.
@@ -150,6 +185,7 @@ func _move(at: float) -> void:
 		# the dead zone, and the move past it is not lost.
 		_origin += signf(at - _origin) * deadzone
 		_origin_scroll = _scroll_value()
+		_drop_press()
 		_container.propagate_notification(Control.NOTIFICATION_SCROLL_BEGIN)
 		drag_started.emit()
 	_set_scroll(_origin_scroll - (at - _origin))
@@ -157,6 +193,21 @@ func _move(at: float) -> void:
 	_samples.append(Vector2(now, at))
 	while _samples.size() > 2 and now - _samples[0].x > SAMPLE_WINDOW_S * 1000.0:
 		_samples.pop_front()
+
+
+## The button the finger went down on lets go of its press, so the lift does not
+## press it and it is not drawn pressed while the list moves. Briefly disabling a
+## button is how Godot ends a press; it emits nothing, and the button's
+## `button_up` still comes with the lift (the press scale springs back then).
+func _drop_press() -> void:
+	for node: Node in _container.find_children("*", "BaseButton", true, false):
+		var button: BaseButton = node as BaseButton
+		if button.disabled or not button.is_visible_in_tree():
+			continue
+		var local: Vector2 = button.get_global_transform().affine_inverse() * _press_point
+		if Rect2(Vector2.ZERO, button.size).has_point(local):
+			button.disabled = true
+			button.disabled = false
 
 
 func _release() -> void:
