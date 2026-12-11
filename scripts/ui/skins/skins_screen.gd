@@ -64,6 +64,7 @@ var _chip_categories: Array[String] = []
 var _card_nodes: Array[SkinCard] = []
 var _pill_tween: Tween = null
 var _last_message: String = ""
+var _drag: DragScroll = null
 
 
 func _ready() -> void:
@@ -76,6 +77,9 @@ func _ready() -> void:
 	# A finger moves a pixel or two during a tap: a swipe starts only past 40 px, so a
 	# short tap on a card is never taken for the start of a swipe.
 	_strip.scroll_deadzone = UiTokens.AQUA_SWIPE_DEADZONE
+	# The cards are buttons: they let the drag through (`SkinCard`) and the strip
+	# scrolls it itself, 1:1 with a glide (SOU-218).
+	_drag = DragScroll.attach(_strip)
 
 
 ## Binds the screen to the economy that owns the coins and the save. `settings`
@@ -115,6 +119,8 @@ func open() -> void:
 func close() -> void:
 	_preview.release()
 	_selected = ""
+	if _drag != null:
+		_drag.stop()
 	super.close()
 
 
@@ -171,6 +177,7 @@ func select_category(category: String) -> void:
 		card.pressed.connect(_on_card_pressed.bind(skin_id))
 		_cards.add_child(card)
 		_card_nodes.append(card)
+	_drag.stop()
 	_strip.scroll_horizontal = 0
 	select_skin(_skins.equipped(category))
 
@@ -302,6 +309,10 @@ func preview() -> SkinPreview:
 
 func strip() -> ScrollContainer:
 	return _strip
+
+
+func strip_drag() -> DragScroll:
+	return _drag
 
 
 func chips_row() -> HBoxContainer:
