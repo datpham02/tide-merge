@@ -53,6 +53,9 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	focus_mode = Control.FOCUS_ALL
+	# The press and the drag go on to the strip (a STOP button kept the strip from
+	# ever seeing a swipe, SOU-218); a swipe drops the press (`_notification`).
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	toggle_mode = false
 	clip_text = true
 	text = ""
@@ -148,6 +151,15 @@ func _init() -> void:
 	_progress.visible = false
 	_new_mark.visible = false
 	_condition.visible = false
+
+
+## The strip started to scroll under the finger: the press is dropped, so the
+## lift does not select this card (a swipe is not a tap) and the card does not
+## stay drawn pressed. Briefly disabling a button is how Godot ends a press.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN and not disabled:
+		disabled = true
+		disabled = false
 
 
 func _make_pill(pill_name: String, fill: Color, ink: Color) -> Label:

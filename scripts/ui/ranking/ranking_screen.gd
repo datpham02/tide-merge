@@ -59,6 +59,7 @@ var _caption: Label = null
 var _stale: Label = null
 var _panel: PanelContainer = null
 var _list: ScrollContainer = null
+var _drag: DragScroll = null
 var _rows_box: VBoxContainer = null
 var _skeleton: VBoxContainer = null
 var _state_box: VBoxContainer = null
@@ -245,6 +246,8 @@ func _build_panel(main: VBoxContainer) -> void:
 	_list.focus_mode = Control.FOCUS_ALL
 	_list.gui_input.connect(_on_list_input)
 	body.add_child(_list)
+	# A finger drag follows 1:1 and glides once per drawn frame (SOU-218).
+	_drag = DragScroll.attach(_list)
 	_list.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_rows_box = VBoxContainer.new()
 	_rows_box.name = "Rows"
@@ -398,6 +401,8 @@ func close() -> void:
 		_sync.close_ranking()
 	_stop_pulse()
 	_kill_fade()
+	if _drag != null:
+		_drag.stop()
 	set_process(false)
 	super.close()
 
@@ -550,6 +555,7 @@ func _show_rows(stars: bool) -> void:
 		_rows_box.add_child(view)
 		view.show_row(row, stars)
 		_rows.append(view)
+	_drag.stop()
 	_list.scroll_vertical = 0
 	_fade_in_rows()
 
@@ -713,6 +719,10 @@ func list_panel() -> PanelContainer:
 
 func list() -> ScrollContainer:
 	return _list
+
+
+func list_drag() -> DragScroll:
+	return _drag
 
 
 func skeleton() -> VBoxContainer:
