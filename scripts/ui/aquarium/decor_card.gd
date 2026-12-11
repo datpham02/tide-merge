@@ -39,6 +39,9 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	focus_mode = Control.FOCUS_ALL
+	# The press and the drag go on to the strip (a STOP button kept the strip from
+	# ever seeing a swipe, SOU-219); `DragScroll` drops the press when a swipe starts.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	clip_text = true
 	text = ""
 	_set_styles(UiTokens.NAVY)

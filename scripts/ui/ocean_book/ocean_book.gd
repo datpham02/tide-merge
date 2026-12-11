@@ -51,6 +51,7 @@ var _progress_label: Label = null
 var _scroll: ScrollContainer = null
 var _grid: GridContainer = null
 var _cards: Array[BookCard] = []
+var _drag: DragScroll = null
 var _list_back: Button = null
 # Page
 var _swipe_area: VBoxContainer = null
@@ -212,6 +213,10 @@ func _build_list() -> void:
 		entry_card.pressed.connect(show_page.bind(number))
 		_grid.add_child(entry_card)
 		_cards.append(entry_card)
+	# Finger drag scrolling (SOU-219) for a full book on a short screen: a swipe on
+	# the cards scrolls 1:1 and glides per drawn frame; a tap still opens a page.
+	_scroll.scroll_deadzone = DragScroll.TAP_DEADZONE
+	_drag = DragScroll.attach(_scroll)
 	_list_back = SECONDARY_BUTTON.instantiate() as Button
 	_list_back.name = "ListBack"
 	_list_back.text = "Back"
@@ -453,6 +458,10 @@ func grid() -> GridContainer:
 
 func scroll() -> ScrollContainer:
 	return _scroll
+
+
+func scroll_drag() -> DragScroll:
+	return _drag
 
 
 func list_panel() -> ModalPanel:

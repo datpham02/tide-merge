@@ -50,6 +50,7 @@ var _header: HBoxContainer = null
 var _title: Label = null
 var _star_label: Label = null
 var _scroll: ScrollContainer = null
+var _drag: DragScroll = null
 var _content: VBoxContainer = null
 var _back: Button = null
 var _panels: Array[TierPanel] = []
@@ -157,7 +158,12 @@ func _build() -> void:
 	_content.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_content.add_theme_constant_override("separation", UiTokens.LEVEL_PANEL_GAP)
 	_scroll.add_child(_content)
-	_events = EVENTS_PANEL_SCENE.instantiate() as EventsPanel
+	# Finger drag scrolling (SOU-219): 1:1 under the finger and a glide per drawn
+	# frame (the engine's own fling steps on physics ticks and stutters on 90 and
+	# 120 Hz phones). A swipe that starts on a node scrolls; a tap still opens it.
+	_scroll.scroll_deadzone = DragScroll.TAP_DEADZONE
+	_drag = DragScroll.attach(_scroll)
+	_events =EVENTS_PANEL_SCENE.instantiate() as EventsPanel
 	_events.name = "EventsPanel"
 	_events.visible = false
 	_events.map_chosen.connect(func(map_id: String) -> void: map_chosen.emit(map_id))
@@ -332,6 +338,8 @@ func refresh() -> void:
 				continue
 			node.pressed.connect(_on_node_pressed.bind(node))
 			_nodes[id] = node
+	_drag.stop()
+	DragScroll.pass_drag(_content)
 	_queue_scroll()
 
 
@@ -421,14 +429,16 @@ func _on_node_pressed(node: LevelNode) -> void:
 # --- Scrolling -----------------------------------------------------------------------------
 
 ## The containers lay the panels out over a few frames, so the target is applied again
-## for `SCROLL_SETTLE_FRAMES` frames after opening or refreshing (a touch drag that
-## starts that early is not a case worth a flag).
+## for `SCROLL_SETTLE_FRAMES` frames after opening or refreshing; a finger drag that
+## starts that early wins (the list stays under the finger).
 func _queue_scroll() -> void:
 	_settle_frames = SCROLL_SETTLE_FRAMES
 	set_process(true)
 
 
 func _process(_delta: float) -> void:
+	if _drag.is_dragging() or _drag.is_gliding():
+		_settle_frames = 0
 	if _settle_frames <= 0 or not is_visible_in_tree():
 		set_process(false)
 		return
@@ -450,6 +460,10 @@ func scroll_to_current() -> void:
 
 func scroll() -> ScrollContainer:
 	return _scroll
+
+
+func scroll_drag() -> DragScroll:
+	return _drag
 
 
 func header() -> Control:

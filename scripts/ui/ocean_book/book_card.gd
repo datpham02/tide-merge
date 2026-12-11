@@ -21,6 +21,9 @@ var _unlocked: bool = false
 func _init() -> void:
 	custom_minimum_size = Vector2.ONE * float(UiTokens.BOOK_CARD)
 	focus_mode = Control.FOCUS_ALL
+	# A swipe that starts on a card scrolls the list (SOU-219): the press and the drag
+	# go on to the list, and `DragScroll` drops the press when a swipe starts.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	clip_text = true
 	text = ""
 	_set_styles()
