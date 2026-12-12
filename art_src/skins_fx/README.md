@@ -1,6 +1,6 @@
-# M6 merge effects, Skins icons and card parts (SOU-205, M6-05; PROPOSED until `director` and the Board approve the render)
+# M6 merge effects, Skins icons and card parts (SOU-205, M6-05; effect textures redrawn in SOU-221; PROPOSED until `director` and the Board approve the render)
 
-This file covers items 4 to 6 of `docs/design/m6-design.md` §13.1, plus item 7 for effects. The rules are m6-design §4.5 (E1 to E6), §2.1, §3.2, §3.3 and §6.1.
+This file covers items 4 to 6 of `docs/design/m6-design.md` §13.1, plus item 7 for effects. The rules are m6-design §4.5 (E1 to E6), §2.1, §3.2, §3.3 and §6.1. For the effect textures, SOU-221 (Board feedback) adds a rule: particles are drawn at **28 to 64 px**. `game-designer` is writing that rule into m6-design the same day.
 
 Everything here is hand-authored SVG. No image model was used and nothing was traced or copied (style sheet §13). Each file's header comment gives its geometry, its clearances and the reason for its shape.
 
@@ -10,73 +10,77 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 
 | Item | Source (`art_src/skins_fx/`) | Export | Notes |
 |---|---|---|---|
-| Sparkle Burst (`fx_sparkle_burst`, 150 coins) | `fx_sparkle_burst/sparkle_star.svg`, `sparkle_twinkle.svg` | `assets/skins/fx/fx_sparkle_burst/*.png` | tall four-point sparkle; smaller twinkle with unequal arms |
-| Confetti Pop (`fx_confetti_pop`, 150 coins) | `fx_confetti_pop/confetti_disc.svg`, `confetti_square.svg` | `assets/skins/fx/fx_confetti_pop/*.png` | slanted paper dot; tumbling paper square with a fold |
-| Pearl Shimmer (`fx_pearl_shimmer`, earned) | `fx_pearl_shimmer/pearl_bead.svg`, `pearl_pair.svg` | `assets/skins/fx/fx_pearl_shimmer/*.png` | shaded bead (light inside, nacre rim); two beads of a strand |
-| Tide Ribbons (`fx_tide_ribbons`, earned) | `fx_tide_ribbons/ribbon_s.svg`, `ribbon_curl.svg` | `assets/skins/fx/fx_tide_ribbons/*.png` | S ribbon with one twist; inward curl showing its back on the outer turn. Stroke 12 on both (round 2, see below) |
+| Sparkle Burst (`fx_sparkle_burst`, 150 coins) | `fx_sparkle_burst/sparkle_star.svg`, `sparkle_twinkle.svg` | `assets/skins/fx/fx_sparkle_burst/*.png` | crisp four-point star; chubby five-point star |
+| Confetti Pop (`fx_confetti_pop`, 150 coins) | `fx_confetti_pop/confetti_square.svg`, `confetti_squiggle.svg` | `assets/skins/fx/fx_confetti_pop/*.png` | paper slip folded across the middle; crinkled zigzag streamer |
+| Pearl Shimmer (`fx_pearl_shimmer`, earned) | `fx_pearl_shimmer/pearl_bead.svg`, `pearl_pair.svg` | `assets/skins/fx/fx_pearl_shimmer/*.png` | glossy solid pearl; a big and a small pearl |
+| Tide Ribbons (`fx_tide_ribbons`, earned) | `fx_tide_ribbons/ribbon_curl.svg`, `ribbon_wave.svg` | `assets/skins/fx/fx_tide_ribbons/*.png` | compact spiral curl with foam; rising band breaking into a crest with foam |
 | Creatures chip | `icons/chip_creatures.svg` | `assets/ui/art/m6/chip_creatures.svg` | a fish in its bubble |
 | Pools chip | `icons/chip_pools.svg` | `assets/ui/art/m6/chip_pools.svg` | open water: surface line, seabed, coral, weed; no frame |
 | Effects chip | `icons/chip_effects.svg` | `assets/ui/art/m6/chip_effects.svg` | splash crown: four drops over a puddle |
 | Skins menu icon | `icons/menu_skins.svg` | `assets/ui/art/m6/menu_skins.svg` | hanger with a small sparkle |
 | Equipped check | `icons/card_equipped_check.svg` | `assets/ui/art/m6/card_equipped_check.svg` | gold disc, navy check (colour glyph) |
 | Equipped ring | `icons/card_equipped_ring.svg` | `assets/ui/art/m6/card_equipped_ring.svg` | 232 × 280 navy-gold-navy ring, nine-patch margins 48 |
-| B candidates | `candidates/*.svg` | none | rejected; see §5 |
-| Exporter and review renderer | `tools/export_fx.gd` | review folder | task-local, deterministic (kind 3) |
+| B candidates | `candidates/*.svg` (`fx2_*` for SOU-221) | none | rejected; see §5 |
+| Exporter and review renderer | `tools/export_fx.gd` | review folder `art_src/review/SOU-M6-fx2/` | task-local, deterministic (kind 3) |
+
+SOU-221 renamed two textures:
+- `confetti_disc` became `confetti_squiggle`, because a round dot reads as a bubble at game size.
+- `ribbon_s` became `ribbon_wave`, because a thin S reads as a dash.
+
+The exporter deletes the old PNGs and their `.import` files, so each effect folder holds exactly its two PNGs. The SOU-209 sources are kept in `art_src/review/SOU-M6-fx2/before/` for the before/after sheet.
 
 **No new art (m6-design 13.1 item 6):**
 - **Lock:** `assets/ui/icons/m2/lock.svg`, on the round lock plate that `DecorCard` already draws.
 - **Locked silhouette:** the creature base with its RGB set to navy and its alpha kept (style sheet §20.6).
 - **"new" mark:** the M2 `tag_new` seal (style sheet §20.3; on the Book list card it is already the gold "new" dot).
 
-## 2. Merge effect textures (E1 to E6)
+## 2. Merge effect textures (E1 to E6, SOU-221 size rule)
+
+**Why the redraw (SOU-221, Board, 2026-12-12).** Under the S17 area cap (SOU-209), each texture was drawn in Classic's 32 px box at half scale. A star, a confetti piece, a pearl and a ribbon all came out at about 14 px on screen and read as the same dot. The Board's verdict: the skins must look different, or they are pointless. The rule is now that particles are drawn at 28 to 64 px. The textures are redrawn for that size: bigger canvas, full-box shapes and a darker edge.
 
 | Rule | Value |
 |---|---|
-| Canvas | 64 × 64, transparent (`skin_particle_texture_max_px` = 64) |
-| Colour | **white and greys only.** The engine multiplies the texture by a tint of `data/skins.json` (`modulate`): white takes the tint exactly, and a grey takes a darker tone of it (the tips, the fold, the twist, the nacre rim). No baked colour, so the tints stay data |
-| Alpha | each file wraps opaque children in **one group `opacity`** (0.88, or 0.85 for the pearls), so the painted alpha is never above 0.9 and overlapping parts never stack (E2, `skin_particle_alpha_max`). Never 0.9 itself: it rasterises to 8-bit alpha 230 = 0.902, over the cap (Board preflight run, 2026-12-09); 0.88 is 224 = 0.878 |
-| Size on screen | Classic draws its 32 px bubble at `clamp(r / 120, 0.35, 1.2)`. A skin texture is 64 px, so the engine draws it at **half that scale**: the same 32 px box (25 px at a clownfish merge, 38 px at a whale merge). Each shape's footprint stays below the Classic bubble's at the same scale (E2, measured in `preflight.txt`) |
-| Drawn area (S17) | the sum of a texture's alpha, fitted into Classic's 32 px box (÷ 4 for a 64 px texture), is **at most 90 % of Classic's bubble** (208 px², so about 187 px²). `tools/check_skin.gd` S17 fails above 100 % (m6-design 4.8). The exporter fails a texture above 90 %, so there is a margin. At 64 px that is about 750 alpha-weighted px: for example a solid disc of radius 16 at opacity 0.85, or a stroke-12 line about 53 long with round caps at 0.88 (SOU-209) |
-| Outline | none: navy is only on things you act on (I6) |
-| Never | a number, "×2", a flash, a glow or bloom halo (E2, E4); a round gold bubble (the bloom golden pop); an even eight-spike burst (the Pop power-up); a five-point star (the level and Best star); a straight line or chevron (the Current); a wave band (the wave sweep) |
+| Canvas | **128 × 128** (a power of two), transparent. Drawn at 28 to 64 px, so it is always minified (at most 0.5 ×), never magnified |
+| Read size | each effect must read as its object at: Sparkle Burst 36 px ("star"), Confetti Pop 28 px ("confetti"), Pearl Shimmer 30 px ("pearl", not a bubble), Tide Ribbons 48 px ("wave ribbon") |
+| Colour | **white and greys only.** The engine multiplies the texture by a tint of `data/skins.json` (`modulate`). White takes the tint exactly, and a grey takes a darker tone of it: the star tips (the warm rim under the gold tint), the back of the paper, the pearl shading, the ribbon band under its white foam. No baked colour, so the tints stay data. No red `#FF5C5C` |
+| Edge | a **darker edge** `#6B6B6B`, drawn under the fill so **4 units** show outside it. That is about 1 px at 28 px displayed and 2 px at 64 px. It keeps a pale tinted particle readable on pale water (Emerald Cove's top, Classic's surface). It is grey, not navy: navy stays the outline of things you act on (I6) |
+| Alpha | each file wraps its opaque children in **one group `opacity` 0.88**, so the painted alpha is never above 0.9 and overlapping parts never stack (E2, `skin_particle_alpha_max`). Not 0.9 itself, which rasterises to 8-bit 230 = 0.902, over the cap |
+| Fill the box | the painted box's long side is at least 70 % of the canvas, with a transparent margin of at least 2 px (bilinear filtering never clips the edge) |
+| Light | from the upper left: highlights at the top left (the pearl's specular, the paper front), darker tones at the far side |
+| Never | a number or "×2" (E4); a flash, a glow or a bloom halo (E2); a round gold bubble (the bloom golden pop); an even eight-spike burst (the Pop power-up); a straight band or a wave band without a curl (the Current, the wave sweep) |
 | Size on disk | at most 0.2 MB per effect (13.1 item 4); checked by the exporter |
-| Line weight | line-shaped textures (the ribbons) use stroke 12, about 4.7 px at a clownfish merge. At stroke 8 (3 px) they faded out after the first frame on the blue and deep pools (`director` review, round 2) |
 
-**Tide Ribbons, round 2 (`director` review, 2026-12-09).** In the first render both ribbons almost disappeared after the first frame on the blue pool and the whale's deep pool, at 55 % and 93 % of Classic's coverage. The fix is geometry only; the shape language, the group opacity 0.88 and the tints are unchanged:
-- **`ribbon_s`:** stroke 8 -> 12, and the S scaled 1.15 about the centre: `M 11 53 C 41 55, 23 9, 53 11`. Its tightest bend has a centre-line radius of about 13, so the 12-wide stroke never folds over itself.
-- **`ribbon_curl`:** stroke 8 -> 12, including the `#CFCFCF` back segment. The curl is redrawn with arcs round (30, 32) so the inner turn stays open at stroke 12: an outer turn of radius 18.5 over 230°, then an inner half-turn of radius 8.5 ending just below the centre. Every clear gap between stroke edges is at least 5 (the header lists all three). The old curl could not keep a gap of 5 at stroke 12, because its loop was only about 34 across.
-- **Expected coverage**, estimated from the stroke length and to be confirmed by the Board's re-run: `ribbon_s` about 95 % of Classic, `ribbon_curl` about 140 %. Footprints about 32 % and 48 %, under the E2 limit of 100 %.
+**The five-point star.** SOU-205 kept five-point stars out because they are the level and Best star. The Board asked for them in SOU-221. What keeps them apart:
+- the reward star is gold with the navy outline and is drawn large and still on the HUD and the map;
+- this particle is a small white-to-grey shape with a grey edge that leaves the merge and fades.
 
-**S17 fix (SOU-209, 2026-12-10).** `tools/check_skin.gd` S17 (m6-design 4.8) caps a texture's drawn area at Classic's 208 px². The Board's run measured Confetti Pop at 275 (`confetti_square`), Pearl Shimmer at 322 (`pearl_bead`; `pearl_pair` was 217, also over) and Tide Ribbons at 289 (`ribbon_curl`; `ribbon_s` was about 200, under the cap by only 4 %). Only the geometry changed. The colours, greys, group opacities, gradients, tints and shape language stay as they were. Each changed texture now aims at about 80 % of Classic:
+If `director` finds them confusable in play, the fix is to replace `sparkle_twinkle` with a second four-point star.
 
-| Texture | Change | Drawn area, px² (share of Classic) |
-|---|---|---|
-| `confetti_square` | quadrilateral scaled 0.76 about its centre (31.5, 31); stroke 4 (the round corners) and the fold kept | 275 → about 170 (82 %) |
-| `confetti_disc` | unchanged | about 179 (86 %) |
-| `pearl_bead` | radius 22 → 16, gradient scaled with it | 322 → about 171 (82 %) |
-| `pearl_pair` | radii 15 and 10 → 13 and 9; centres moved together, so the gap stays 5 | 217 → about 167 (80 %) |
-| `ribbon_s` | the S scaled 0.8 about the centre; **stroke 12 kept** | about 200 → 166 (80 %) |
-| `ribbon_curl` | outer turn cut from 230° to its last 90° (the quarter carrying the back side) and its radius 18.5 → 17; **stroke 12, inner turn and every gap of 5 kept** | 289 → about 166 (80 %) |
-| `sparkle_star`, `sparkle_twinkle` | unchanged | about 134 and less (passes) |
+**What the exporter checks now** (the S17 area check of SOU-209 is retired, as the Task asked):
+- for each texture: the canvas is 128 and a power of two; alpha is at most the cap; white and greys only; a margin of at least 2 px; the box fills at least 70 %;
+- the darker edge: at least 85 % of the outline pixels have a grey value of at most 0.55;
+- every review size and read size is within 28 to 64 px;
+- the size on disk, the tints (E4) and the icons' byte copies.
 
-The areas above are estimated from the geometry (area × group opacity ÷ 4). The SOU-205 numbers the Board measured agree with this method to within 1 px². The exporter's `preflight.txt` (`art_src/review/SOU-M6-fix2/`) gives the measured numbers.
+The drawn area at 64 px against Classic's bubble is reported as INFO for `game-designer`. Whether E2's "total drawn area at most Classic's" survives the new rule is their call.
 
-The ribbons keep stroke 12 because round 2 showed that line weight, not length, keeps them visible as the particle shrinks to 0.4. The curl now needs no outer turn over its inner end: its end sits exactly at the outer turn's centre, so every outer point is 17 away (clear gap 5).
+**Dependency (merge order).** `data/balance.json` still has `skin_particle_texture_max_px` = 64. Until `game-designer` raises it to 128:
+- `scripts/game/effects.gd` skips these textures (the game shows Classic);
+- `SkinCatalog.art_errors()` and `tools/check_skin.gd` report them.
 
-**Engine notes for M6-08** (`gameplay-programmer` owns the integration; nothing here changes code):
-- **Textures and tints.** In `bubble_ring()`, particle `i` takes texture `i % textures` and tint `i % tints`. Everything else is unchanged: the count, lifetime, speed, travel, ease, fade and shrink stay Classic's (E1, E3, E5). The mock in `fx_splash.png` does exactly this.
-- **Alpha.** The modulate alpha the mock uses is 1.0, because the texture already carries the cap (0.88 painted, cap 0.9). If the engine keeps Classic's 0.8, the skins get dimmer than in the mock (peak 0.70).
-- **Orientation.** The mock draws the textures unrotated, as Classic is today. A fixed rotation per index (no random number) would make the confetti and the ribbons livelier. That is the engine's choice and not required.
+So these PNGs merge only after that data change and the engine work (drawing at 28 to 64 px, the new motion). The exporter prints this as a NOTE.
+
+**Engine notes** (`gameplay-programmer` owns the integration; nothing here changes code):
+- **Textures and tints.** Particle `i` takes texture `i % textures` and tint `i % tints`, as now. The textures are listed in file-name order (see §1).
+- **Scale.** Draw the 128 px texture at `display_px / 128`; the review sheets use 28, 36, 48 and 64 px.
+- **Alpha.** The mocks use a modulate alpha of 1.0, because the texture already carries the cap (0.88 painted, cap 0.9).
+- **Orientation.** All shapes are drawn upright with the light from the upper left. A fixed rotation per index (no random number) suits the confetti and the ribbons. Keep the stars and pearls within ±20° so their highlights stay at the top left.
 - **Reduce Motion.** Classic's fade, whatever skin is equipped (E6).
 - **Not skinned** (E4, D13): the swap burst (`swap_burst`), the sink bubble, the golden pop, the score pop, the wave sweep and the Pop power-up effect keep the Classic bubble.
 
-**Tints (data, `game-designer`).** The exporter checks every tint against the limit red `#FF5C5C` and the bloom wash `#C9F25C` / `#E4FA8C` (E4).
+**Tints (data, `game-designer`).** The exporter checks every tint against the limit red `#FF5C5C` and the bloom wash `#C9F25C` / `#E4FA8C` (E4). Risk to watch: Sparkle Burst's `#FFC933` is close to the bloom golden pop's `#FFD35C`. The golden pop is a ring of **round** bubbles with the gold "×2" score pop, and the sparkles are stars. If they are confusable in play, the data fix is a paler first tint (for example `#FFE9A8`).
 
-Risk to watch: Sparkle Burst's `#FFC933` is close to the bloom golden pop's `#FFD35C`. Two things keep them apart:
-- the golden pop is an extra ring of **round** bubbles, while the sparkles are thin four-point stars;
-- the golden pop comes with the gold "×2" score pop.
-
-If `director` or `game-designer` finds them confusable in play, the data fix is to give Sparkle Burst a paler first tint (for example `#FFE9A8`, already its third). That is a data edit, not an art change.
+**History.** SOU-205 drew the first 64 px set. SOU-205 round 2 gave the ribbons stroke 12. SOU-209 shrank five textures under S17. Their sources are in `art_src/review/SOU-M6-fx2/before/`, and the git history has the notes.
 
 ## 3. Icons (m6-design 3.2, 3.3; style sheet §11, §20.1, §22.5)
 
@@ -103,18 +107,27 @@ What tells them apart:
 
 ## 5. Candidates (lane L1) and why B loses
 
+Effects (SOU-221; the review render is `fx2_candidates.png`):
+
+| Effect | A (chosen) | B (rejected, `candidates/`) | Why B fails |
+|---|---|---|---|
+| Sparkle Burst | four-point and five-point stars, arms 26 wide | `fx2_sparkle_b_flare`: a thin four-point flare | arms about 2 px wide at 36 px: it reads as a plus or a cross, not a star |
+| Confetti Pop | folded slip and zigzag streamer | `fx2_confetti_b_dot`: a folded round sequin | a disc at 28 px is a dot, which is exactly the Board's complaint and the bubble's silhouette |
+| Pearl Shimmer | one big glossy pearl; big and small pair | `fx2_pearl_b_strand`: three small pearls on an arc | each pearl is about 8 px at 30 px displayed: three dots |
+| Tide Ribbons | curl and breaking crest, with foam | `fx2_ribbon_b_swell`: an open wavy band with foam | without a curl it is the wave sweep's band and close to the Current's streaks |
+
+Icons (SOU-205, unchanged):
+
 | Asset | A (chosen) | B (rejected, `candidates/`) | Why B fails |
 |---|---|---|---|
-| Sparkle Burst | four-point sparkle and twinkle | `sparkle_b_star5`: a five-point star | five-point stars are the game's reward sign (level stars, Best pill) |
-| Confetti Pop | disc and square | `confetti_b_strip`: a curled strip | that is the Tide Ribbons language; two effects would differ by tint only |
-| Pearl Shimmer | shaded bead and pair | `pearl_b_ring`: a soap-bubble ring | it is the Classic bubble; the earned skin would look like no skin |
-| Tide Ribbons | S and curl | `ribbon_b_wave`: a straight wavy band | it reads as the Current's streak and the surface line |
 | Creatures chip | fish in bubble | `chip_creatures_b_ladder`: three growing discs | round blobs read as bubbles, the Effects chip's subject |
 | Pools chip | open seabed scene | `chip_pools_b_tank`: the U pool with water | the same sign as the Aquarium's tank at 48 px; a theme is the scene, not the container |
 | Effects chip | splash crown | `chip_effects_b_ring`: eight dots round a disc | it reads as a loading spinner and has the Shrink power-up's symmetric frame |
 | Skins menu | hanger | `menu_skins_b_shell`: a scallop shell with a star | the shell is the coin's motif, so it reads as coins or the Shop |
 
-The reasons above are reasoned from construction. The renders (`fx_candidates.png` and the B column of `icons_sheet.png`) are for `director` to confirm them at target size.
+The SOU-205 effect candidates (`sparkle_b_star5`, `confetti_b_strip`, `pearl_b_ring`, `ribbon_b_wave`, all 64 px) stay in `candidates/` as the record of that round. The exporter no longer renders them.
+
+The reasons above are reasoned from construction. The renders are for `director` to confirm them at target size.
 
 ## 6. Export
 
@@ -126,8 +139,13 @@ godot --headless --path . --import
 ```
 
 The first command:
-- writes the 8 PNGs into `assets/skins/fx/<fx_id>/`;
-- writes the review sheets and `preflight.txt` into `art_src/review/SOU-M6-fix2/` (`SOU-M6-05/` before SOU-209), including `before_after.png` and `fx_splash_before.png`, which render the SOU-205 sources kept in `art_src/review/SOU-M6-fix2/before/`;
+- writes the 8 PNGs (128 × 128) into `assets/skins/fx/<fx_id>/` and deletes the stale `confetti_disc.png` and `ribbon_s.png` with their `.import` files;
+- writes into `art_src/review/SOU-M6-fx2/`:
+  - **`fx2_sizes_top.png` and `fx2_sizes_floor.png` (the review sheet).** There is one row per texture. Each row shows the texture at 1:1, then a panel for Classic, Twilight Reef and Emerald Cove water. Each panel has Classic's bubble at 25 and 38 px, then the texture at 28, 36, 48 and 64 px in its tints. The "top" sheet uses the water just under the surface (the palest), the "floor" sheet the water near the floor (the darkest).
+  - `fx2_ring.png`: an illustrative still of 12 particles round a clownfish, at each effect's read size, on the three waters. It is not the engine's motion.
+  - `fx2_before_after.png`: the old textures at their old game size next to the new ones at the read size and at 64 px.
+  - `fx2_candidates.png`: A and B at the read size on the three waters.
+  - `preflight.txt`: the measured numbers.
 - exits 1 on any failed check.
 
 The second command creates the PNGs' `.import` sidecars.
@@ -136,7 +154,12 @@ The icons need no export: `assets/ui/art/m6/*.svg` are byte copies of `art_src/s
 
 ## 7. Provenance
 
-All files are original, written as SVG text by `game-artist` in SOU-205 on 2026-12-09. Five textures were edited by hand in SOU-209 on 2026-12-10 (S17 geometry only, see §2). The same rules apply to both:
+All files are original, written as SVG text by `game-artist`:
+- the icons, the card parts and the first effect textures in SOU-205 (2026-12-09);
+- five textures edited by hand in SOU-209 (2026-12-10);
+- all eight effect textures and the four `fx2_*` candidates redrawn in SOU-221 (2026-12-12).
+
+The same rules apply to all of them:
 - no image model;
 - no input image;
 - no external library or font;

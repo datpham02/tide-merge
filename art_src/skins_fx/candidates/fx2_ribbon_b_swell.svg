@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SOU-221 candidate B for Tide Ribbons (REJECTED, kept for the review sheet). 128 x 128, white and greys only.
+       swell   an open wave band without a curl: centre line (14, 82) C (32, 40) (50, 40) (64, 64) S (96, 88) (114, 46),
+               band 16 #A8A8A8, edge width 24 #6B6B6B under it, three white foam circles on the first crest
+               (33, 42) r 5, (45, 37) r 5, (56, 44) r 4 over #6B6B6B circles r + 4; opacity 0.88.
+     Why it loses to A: with no curl it is a wavy band, the sign of the wave sweep and close to the Current's streaks,
+     and at 48 px it looks like a line again. A's curl is a shape no rule signal uses.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g opacity="0.88">
+    <path d="M 14 82 C 32 40, 50 40, 64 64 S 96 88, 114 46" fill="none" stroke="#6B6B6B" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="33" cy="42" r="9" fill="#6B6B6B"/>
+    <circle cx="45" cy="37" r="9" fill="#6B6B6B"/>
+    <circle cx="56" cy="44" r="8" fill="#6B6B6B"/>
+    <path d="M 14 82 C 32 40, 50 40, 64 64 S 96 88, 114 46" fill="none" stroke="#A8A8A8" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="33" cy="42" r="5" fill="#FFFFFF"/>
+    <circle cx="45" cy="37" r="5" fill="#FFFFFF"/>
+    <circle cx="56" cy="44" r="4" fill="#FFFFFF"/>
+  </g>
+</svg>

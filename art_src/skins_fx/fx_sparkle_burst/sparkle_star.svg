@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 1 of 2 (SOU-205, M6-05, m6-design 4.5,
-     13.1 item 4). 64 x 64, transparent. White and greys only: the engine multiplies it by a tint of data/skins.json
-     (modulate), so white takes the tint exactly and the grey tips take a darker tone of it.
-       star    a tall four-point sparkle, tips at (32, 4) (54, 32) (32, 60) (10, 32), concave sides (quadratics with
-               controls 3 units off the axes), waist about 11 from the centre on the diagonals.
-               Radial fill: #FFFFFF to 0.35, #C8C8C8 at the tips.
-       opacity one group opacity 0.88 over opaque children (E2: painted alpha at most 0.9, never stacked; 0.9 itself
-               rasterises to 8-bit 230 = 0.902, over the cap, so 0.88 = 224 = 0.878)
-     Painted x 10..54, y 4..60. No outline (I6: navy only on things you act on), no text, no number (E4).
-     Why this shape: a thin four-point sparkle is not a round bubble (Classic, the bloom golden pop), not an even
-     eight-spike burst (the Pop power-up) and not a five-point star (the level and Best star).
-     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 1 of 2. Redrawn in SOU-221 for the new
+     particle rule (drawn 28 to 64 px at 1080 width); first drawn in SOU-205. 128 x 128, transparent.
+     White and greys only: the engine multiplies it by a tint of data/skins.json (modulate), so white takes the tint
+     exactly and a grey takes a darker tone of it.
+       star    a crisp four-point star with straight sides: tips (64, 8) (114, 64) (64, 120) (14, 64), waist vertices
+               (77, 51) (77, 77) (51, 77) (51, 51). Each arm is 26 wide at its base, about 7 px at 36 px displayed.
+               Radial fill from the centre: #FFFFFF to 0.3 (the white core), #E4E4E4 at 0.6 and #B8B8B8 at the tips,
+               so under the gold tint the tips are a deeper, warmer gold than the core (the warm rim).
+       edge    the same path stroked #6B6B6B, width 8, round joins, UNDER the fill: 4 units show outside the fill,
+               about 0.9 px at 28 px displayed and 2 px at 64 px. It keeps the star readable on pale water.
+       opacity one group opacity 0.88 over opaque children (E2: painted alpha at most 0.9, never stacked; 0.88 is
+               8-bit 224 = 0.878).
+     Painted x 10..118, y 4..124 (the round joins add 4 at the tips). No text, no number, no red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <radialGradient id="sparkle_star_fill" gradientUnits="userSpaceOnUse" cx="32" cy="32" r="28">
+    <radialGradient id="sparkle_star_fill" gradientUnits="userSpaceOnUse" cx="64" cy="64" r="56">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.35" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#C8C8C8"/>
+      <stop offset="0.3" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#E4E4E4"/>
+      <stop offset="1" stop-color="#B8B8B8"/>
     </radialGradient>
   </defs>
   <g opacity="0.88">
-    <path d="M 32 4 Q 35 29 54 32 Q 35 35 32 60 Q 29 35 10 32 Q 29 29 32 4 Z" fill="url(#sparkle_star_fill)"/>
+    <path d="M 64 8 L 77 51 L 114 64 L 77 77 L 64 120 L 51 77 L 14 64 L 51 51 Z" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 64 8 L 77 51 L 114 64 L 77 77 L 64 120 L 51 77 L 14 64 L 51 51 Z" fill="url(#sparkle_star_fill)"/>
   </g>
 </svg>
