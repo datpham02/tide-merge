@@ -573,7 +573,9 @@ func test_the_effect_preview_merges_by_itself_and_replays_every_period() -> bool
 	assert_eq(preview.pool_background().scene_id(), "standard", "the equipped (Classic) pool")
 	assert_true(preview.is_replaying(), "the replay is running")
 	var period: float = Balance.load_default().get_float("skin_preview_replay_reset_s")
-	assert_true(is_equal_approx(period, 1.2), "the period is 1.2 s from the data")
+	# SOU-220 review decision: 2.0 s, so the 1.2 s Pearl Shimmer has a gap
+	# before the replay.
+	assert_true(is_equal_approx(period, 2.0), "the period is 2.0 s from the data")
 	assert_true(is_equal_approx(preview.replay_period_s(), period), "the preview reads it")
 	var hold: float = minf(SkinPreview.REPLAY_HOLD_S, period * 0.5)
 	# t = hold + 0.15: the first merge, by itself, with the cue.
