@@ -71,7 +71,10 @@
         ],
         "result": { "id": "clownfish", "x": 482.0, "y": 1766.0, "r": 54 },
         "trigger": "tap_anywhere",
-        "reset_key": "skin_preview_replay_reset_s"
+        "reset_key": "skin_preview_replay_reset_s",
+        "zoom_key": "skin_preview_zoom",
+        "focus": "result",
+        "auto_replay": true
       }
     }
   ],
@@ -208,7 +211,8 @@
       "price": 150,
       "wave": 1,
       "art": "assets/skins/fx/fx_sparkle_burst/",
-      "tints": ["#FFC933", "#FFFFFF", "#FFE9A8"]
+      "tints": ["#FFC933", "#FFFFFF", "#FFE9A8"],
+      "fx": { "motion": "burst_twinkle", "count": 14, "lifetime_s": 0.9, "size_px": [36, 48], "speed": 20 }
     },
     {
       "id": "fx_confetti_pop",
@@ -218,7 +222,8 @@
       "price": 150,
       "wave": 1,
       "art": "assets/skins/fx/fx_confetti_pop/",
-      "tints": ["#4FC3F7", "#B388FF", "#FFD166"]
+      "tints": ["#4FC3F7", "#B388FF", "#FFD166"],
+      "fx": { "motion": "pop_fall", "count": 18, "lifetime_s": 1.1, "size_px": [28, 36], "speed": 44 }
     },
     {
       "id": "fx_pearl_shimmer",
@@ -230,6 +235,7 @@
       "wave": 1,
       "art": "assets/skins/fx/fx_pearl_shimmer/",
       "tints": ["#F4F7FF", "#FFD6E8"],
+      "fx": { "motion": "rise_float", "count": 10, "lifetime_s": 1.2, "size_px": [30, 44], "speed": 10 },
       "unlock_text": "Finish the Ocean Book"
     },
     {
@@ -242,6 +248,7 @@
       "wave": 1,
       "art": "assets/skins/fx/fx_tide_ribbons/",
       "tints": ["#4DA6E8", "#7FE3C8"],
+      "fx": { "motion": "orbit_swirl", "count": 6, "lifetime_s": 1.0, "size_px": [48, 64], "speed": 14 },
       "unlock_text": "Clear all 12 Event Maps"
     }
   ]
