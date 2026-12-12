@@ -1,30 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tide Merge M6 merge effect Pearl Shimmer (fx_pearl_shimmer, earned), texture 2 of 2 (SOU-205, M6-05,
-     m6-design 4.5, 13.1 item 4; shrunk in SOU-209 for S17). 64 x 64, transparent, white and greys only (tinted by
-     modulate).
-       large   circle (24, 38) r 13
-       small   circle (45, 21) r 9. The centres are 27.0 apart, so there is a 5-unit gap: they read as two beads of a
-               strand.
-               Each has the pearl_bead radial fill in object units, focus at the upper left (0.35, 0.3):
-               #FFFFFF to 0.45, #EDEDED at 0.75, #BDBDBD at the rim
-       opacity one group opacity 0.85 (E2 cap 0.9)
-     SOU-209 (S17, m6-design 4.8): radii 15 and 10 -> 13 and 9, the centres moved together so the gap stays about 5
-     (SOU-205: (23, 39) and (46, 20), gap 4.8); gradient, colours and opacity unchanged. Drawn area 1021 -> 785 px2
-     at 64 (x 0.851 alpha, / 4 in Classic's 32 px box): 217 -> about 167 px2, against Classic's 208.
-     Painted x 11..54, y 12..51.
-     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205,
-     SOU-209. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<!-- Tide Merge M6 merge effect Pearl Shimmer (fx_pearl_shimmer, earned), texture 2 of 2. Redrawn in SOU-221 for the
+     new particle rule (drawn 28 to 64 px at 1080 width); first drawn in SOU-205. 128 x 128, transparent, white and
+     greys only (tinted by modulate).
+       big     circle (54, 54) r 40, the same shading as pearl_bead scaled to it: radial fill, focus (43, 41),
+               #F6F6F6, #E2E2E2 at 0.35, #C2C2C2 at 0.75, #A6A6A6 at 0.9, #BEBEBE at the rim. Highlight: a white
+               ellipse (39, 37) rx 11, ry 6.5, -35 degrees, and a white dot (53, 27) r 3. Rim light: an arc of radius
+               32 about (54, 54) from 20 to 70 degrees, #D6D6D6, width 4.
+       small   circle (96, 96) r 22 in front of the big one (lower right), same shading: focus (90, 89); highlight a
+               white ellipse (88, 87) rx 6.5, ry 4, -35 degrees.
+               The centres are 59.4 apart, so the small pearl's grey edge (r 26) cuts a clear dark line across the
+               big pearl where they meet: two pearls, not one blob.
+       edge    circles r 44 and r 26 #6B6B6B under each pearl (4 units visible).
+       opacity one group opacity 0.88 (E2 cap 0.9).
+     Opaque all through (no transparent centre): pearls, not bubbles.
+     Painted x 10..122, y 10..122. No text, no number, no red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <radialGradient id="pearl_pair_fill" cx="0.5" cy="0.5" r="0.5" fx="0.35" fy="0.3">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.45" stop-color="#FFFFFF"/>
-      <stop offset="0.75" stop-color="#EDEDED"/>
-      <stop offset="1" stop-color="#BDBDBD"/>
+    <radialGradient id="pearl_pair_big" gradientUnits="userSpaceOnUse" cx="54" cy="54" r="40" fx="43" fy="41">
+      <stop offset="0" stop-color="#F6F6F6"/>
+      <stop offset="0.35" stop-color="#E2E2E2"/>
+      <stop offset="0.75" stop-color="#C2C2C2"/>
+      <stop offset="0.9" stop-color="#A6A6A6"/>
+      <stop offset="1" stop-color="#BEBEBE"/>
+    </radialGradient>
+    <radialGradient id="pearl_pair_small" gradientUnits="userSpaceOnUse" cx="96" cy="96" r="22" fx="90" fy="89">
+      <stop offset="0" stop-color="#F6F6F6"/>
+      <stop offset="0.35" stop-color="#E2E2E2"/>
+      <stop offset="0.75" stop-color="#C2C2C2"/>
+      <stop offset="0.9" stop-color="#A6A6A6"/>
+      <stop offset="1" stop-color="#BEBEBE"/>
     </radialGradient>
   </defs>
-  <g opacity="0.85">
-    <circle cx="24" cy="38" r="13" fill="url(#pearl_pair_fill)"/>
-    <circle cx="45" cy="21" r="9" fill="url(#pearl_pair_fill)"/>
+  <g opacity="0.88">
+    <circle cx="54" cy="54" r="44" fill="#6B6B6B"/>
+    <circle cx="54" cy="54" r="40" fill="url(#pearl_pair_big)"/>
+    <path d="M 84.07 64.94 A 32 32 0 0 1 64.94 84.07" fill="none" stroke="#D6D6D6" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="39" cy="37" rx="11" ry="6.5" transform="rotate(-35 39 37)" fill="#FFFFFF"/>
+    <circle cx="53" cy="27" r="3" fill="#FFFFFF"/>
+    <circle cx="96" cy="96" r="26" fill="#6B6B6B"/>
+    <circle cx="96" cy="96" r="22" fill="url(#pearl_pair_small)"/>
+    <ellipse cx="88" cy="87" rx="6.5" ry="4" transform="rotate(-35 88 87)" fill="#FFFFFF"/>
   </g>
 </svg>

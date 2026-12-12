@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tide Merge M6 merge effect Tide Ribbons (fx_tide_ribbons, earned), texture 2 of 2 (SOU-205, M6-05,
-     m6-design 4.5, 13.1 item 4; shortened in SOU-209 for S17). 64 x 64, transparent, white and greys only (tinted
-     by modulate).
-       ribbon  a curl that winds inward, clockwise, round O = (28, 23.5).
-                 outer turn  M 45 23.5 A 17 17 0 0 1 28 40.5: from the right of O, down and round to the bottom;
-                             radius 17, 90 deg
-                 inner turn  A 8.5 8.5 0 0 1 28 23.5: a half turn of radius 8.5 that goes left and comes back up,
-                             ending at O and heading right, into the curl's mouth
-               White stroke 12, round caps and joins (4.7 px at a clownfish merge)
-       back    the outer turn's lower part, (42.72, 32) (30 deg) to (28, 40.5), drawn again in #CFCFCF with butt caps:
-               the ribbon shows its back side on the outer turn
-       gaps    every clear gap between stroke edges is at least 5, so the curl stays open at 32 px:
-                 inner turn's two arms, 17 apart on the centre line: clear hole 5
-                 inner end O to the outer turn: exactly 17 (its radius) on the centre line: clear 5
-                 start (45, 23.5) to the inner turn (the half of the circle round (28, 32) with x <= 28): nearest is
-                 the end O, 17 away: clear 5
-       opacity one group opacity 0.88 (E2 cap 0.9; 0.88 = 8-bit 224 = 0.878)
-     History. Round 2 (director review, SOU-205): stroke 8 -> 12 and the inner turn re-opened (outer turn radius 18.5
-     over 230 deg). SOU-209 (S17, m6-design 4.8): the outer turn is cut to its last 90 deg (the lower right quarter
-     that carried the back side) and its radius 18.5 -> 17, the smallest that keeps every gap at 5 now that it no
-     longer passes over the inner end. The stroke stays 12 (the line weight is what keeps it visible), and the inner
-     turn, the gaps, the back colour and the opacity are unchanged. Centre line 101 -> 53.4 long; drawn area
-     12 x length + 113 for the caps = about 1325 -> 754 px2 at 64 (x 0.878 alpha, / 4 in Classic's 32 px box):
-     289 -> about 166 px2, against Classic's 208.
-     Painted about x 13..51, y 17..47 (margin at least 13). It is a curl, never a straight streak (the Current). It
-     is a line with an open centre, never the Wave power-up's water mass (a filled curl with foam), and it is not a
-     closed ring (the Classic bubble): the outer turn stops at 90 deg and the end turns inward.
-     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205,
-     SOU-209. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <g opacity="0.88" fill="none" stroke-width="12">
-    <path d="M 45 23.5 A 17 17 0 0 1 28 40.5 A 8.5 8.5 0 0 1 28 23.5" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 42.72 32 A 17 17 0 0 1 28 40.5" stroke="#CFCFCF" stroke-linecap="butt"/>
+<!-- Tide Merge M6 merge effect Tide Ribbons (fx_tide_ribbons, earned), texture 1 of 2 (file-name order). Redrawn in
+     SOU-221 for the new particle rule (drawn 28 to 64 px at 1080 width); first drawn in SOU-205. 128 x 128,
+     transparent, white and greys only (tinted by modulate).
+       ribbon  a compact curl: a short tail rising from the left, then one full clockwise turn of a spiral about
+               (66, 62) whose radius shrinks 36 -> 14 (22 per turn), band width 16. Centre line:
+                 tail   (22, 50) C (30, 34) (46, 26) (66, 26)
+                 spiral four cubics through (66, 26) (96.5, 62) (66, 87) (46.5, 62) ending at (66, 48), handles
+                        0.5523 x r
+               Stroke #A8A8A8, round caps. Clear gap between the turns: 22 - 16 = 6 (the grey edges meet in one dark
+               line there, which draws the spiral).
+       foam    five white circles on the outer edge of the top of the curl (centre line + 8): (47.1, 20.5) r 4,
+               (66, 18) r 5, (87.1, 25.5) r 6, (100.9, 41.8) r 5, (104.5, 62) r 4.
+       edge    the centre line stroked #6B6B6B, width 24, and each foam circle at radius + 4 in #6B6B6B, under the
+               band and the foam (4 units visible).
+       opacity one group opacity 0.88 (E2 cap 0.9).
+     Rounder and more closed than ribbon_wave, so the two textures read as two moments of the same wave: a curl
+     rolling over (this one) and a crest breaking (ribbon_wave).
+     Painted about x 10..113, y 8..99. No text, no number, no red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g opacity="0.88">
+    <path d="M 22 50 C 30 34, 46 26, 66 26 C 85.9 26, 96.5 45.2, 96.5 62 C 96.5 78.8, 79.8 87, 66 87 C 52.2 87, 46.5 72.8, 46.5 62 C 46.5 51.2, 58.3 48, 66 48" fill="none" stroke="#6B6B6B" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="47.1" cy="20.5" r="8" fill="#6B6B6B"/>
+    <circle cx="66" cy="18" r="9" fill="#6B6B6B"/>
+    <circle cx="87.1" cy="25.5" r="10" fill="#6B6B6B"/>
+    <circle cx="100.9" cy="41.8" r="9" fill="#6B6B6B"/>
+    <circle cx="104.5" cy="62" r="8" fill="#6B6B6B"/>
+    <path d="M 22 50 C 30 34, 46 26, 66 26 C 85.9 26, 96.5 45.2, 96.5 62 C 96.5 78.8, 79.8 87, 66 87 C 52.2 87, 46.5 72.8, 46.5 62 C 46.5 51.2, 58.3 48, 66 48" fill="none" stroke="#A8A8A8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="47.1" cy="20.5" r="4" fill="#FFFFFF"/>
+    <circle cx="66" cy="18" r="5" fill="#FFFFFF"/>
+    <circle cx="87.1" cy="25.5" r="6" fill="#FFFFFF"/>
+    <circle cx="100.9" cy="41.8" r="5" fill="#FFFFFF"/>
+    <circle cx="104.5" cy="62" r="4" fill="#FFFFFF"/>
   </g>
 </svg>

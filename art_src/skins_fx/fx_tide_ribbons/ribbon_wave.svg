@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Tide Ribbons (fx_tide_ribbons, earned), texture 2 of 2 (file-name order). New in
+     SOU-221 (it replaces ribbon_s, a thin S line that read as a dash at game size). 128 x 128, transparent, white
+     and greys only (tinted by modulate: sea blue #4DA6E8 and mint #7FE3C8 in data/skins.json).
+       ribbon  a band of width 16 that rises from the lower left and curls over into a breaking crest. Centre line:
+                 tail   (16, 100) C (32, 100) (42, 26) (82, 28)
+                 crest  a clockwise spiral about (82, 56) whose radius shrinks 28 -> 14.5 over 270 degrees, four
+                        cubics through (82, 28) (105.5, 56) (82, 75) ending at (67.5, 56) (handles 0.5523 x r)
+               Stroke #A8A8A8, round caps. The narrowest clear gap, between the tail and the curl's inner end, is
+               about 4 (the two grey edges meet there in one dark line that draws the curl).
+       foam    six white circles centred on the crest's outer edge (centre line + 8), radius 4 to 6:
+               (54.4, 30) r 4, (68.3, 21.9) r 5, (82, 20) r 6, (99.3, 26.1) r 6, (110.6, 39.5) r 5, (113.5, 56) r 4.
+               They make a scalloped white rim on the crest: the foam edge.
+       edge    the centre line stroked #6B6B6B, width 24, and each foam circle at radius + 4 in #6B6B6B, all under
+               the band and the foam (4 units visible).
+       opacity one group opacity 0.88 (E2 cap 0.9).
+     At 48 px displayed the band is 6 px wide and the curl about 20 px across: a wave ribbon, not a line. The curl
+     keeps it apart from the wave sweep and the Current's streaks (straight bands), and from the confetti squiggle
+     (sharp kinks).
+     Painted about x 4..122, y 10..112. No text, no number, no red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g opacity="0.88">
+    <path d="M 16 100 C 32 100, 42 26, 82 28 C 97.5 28, 105.5 43, 105.5 56 C 105.5 69, 92.5 75, 82 75 C 71.5 75, 67.5 64, 67.5 56" fill="none" stroke="#6B6B6B" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="54.4" cy="30" r="8" fill="#6B6B6B"/>
+    <circle cx="68.3" cy="21.9" r="9" fill="#6B6B6B"/>
+    <circle cx="82" cy="20" r="10" fill="#6B6B6B"/>
+    <circle cx="99.3" cy="26.1" r="10" fill="#6B6B6B"/>
+    <circle cx="110.6" cy="39.5" r="9" fill="#6B6B6B"/>
+    <circle cx="113.5" cy="56" r="8" fill="#6B6B6B"/>
+    <path d="M 16 100 C 32 100, 42 26, 82 28 C 97.5 28, 105.5 43, 105.5 56 C 105.5 69, 92.5 75, 82 75 C 71.5 75, 67.5 64, 67.5 56" fill="none" stroke="#A8A8A8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="54.4" cy="30" r="4" fill="#FFFFFF"/>
+    <circle cx="68.3" cy="21.9" r="5" fill="#FFFFFF"/>
+    <circle cx="82" cy="20" r="6" fill="#FFFFFF"/>
+    <circle cx="99.3" cy="26.1" r="6" fill="#FFFFFF"/>
+    <circle cx="110.6" cy="39.5" r="5" fill="#FFFFFF"/>
+    <circle cx="113.5" cy="56" r="4" fill="#FFFFFF"/>
+  </g>
+</svg>
