@@ -53,9 +53,16 @@ extends SceneTree
 ##       most skin_swimmers_on_screen_max kinds, alpha skin_swimmer_alpha_min..max; ray and caustic alpha no
 ##       higher than the redo's own rows; at most skin_near_count_max near plants, none with x inside
 ##       skin_near_clear_x.
-##   S17 effect numbers (E1, E2, E5): an effect item carries no field that could change a number or a time (only
-##       the schema's fields), its folder holds 1 or 2 PNGs of at most skin_particle_texture_max_px a side, and a
-##       texture drawn in Classic's bubble box covers no more area than Classic's bubble.
+##   S17 effect motion profile (E1, E2, E5, E7; SOU-222 rule): an effect item carries only the schema's fields, its
+##       folder holds 1 or 2 PNGs of at most skin_particle_texture_max_px a side, and its `fx` block passes
+##       SkinCatalog.fx_profile_errors (count 1 to skin_fx_count_max, lifetime at most skin_fx_lifetime_max_s,
+##       size_px within skin_fx_size_min_px..skin_fx_size_max_px, speed above 0, a known motion, reach along the
+##       motion path at most skin_fx_reach_max_px). The peak drawn area (each particle's texture alpha summed at its
+##       displayed size and the largest scale of its motion, over all `count` particles) is at most
+##       skin_fx_peak_area_x times Classic's peak (merge_particles x Classic's bubble area). It is distinct (E7): no
+##       other effect has its motion, none (Classic's merge_particles / merge_particle_lifetime included) has both
+##       its count and its lifetime. First frame (E5): every particle starts on Classic's ring at an alpha of at
+##       least E5_ALPHA_MIN of its texture's. Classic has no `fx` block and keeps the balance.json numbers.
 ##   S18 effect signals (E4): 1 to 3 valid tints, each at least SIGNAL_DE_MIN from the limit-line red and the
 ##       bloom wash; no texture pixel above skin_particle_alpha_max (no flash).
 ##   S19 Reduce Motion (E6): an effect item has no field that could change what Reduce Motion shows, so the
@@ -202,8 +209,14 @@ class Checker:
 	const SIGNAL_DE_MIN: float = 15.0
 	## S17/S19: the fields an effect item may carry (m6-design 9.2); anything else could change a number.
 	const EFFECT_FIELDS: Array[String] = [
-		"id", "category", "name", "sold_for", "price", "wave", "art", "tints", "earn", "unlock_text", "preview",
+		"id", "category", "name", "sold_for", "price", "wave", "art", "tints", "earn", "unlock_text", "preview", "fx",
 	]
+	## E5: the first frame shows every particle at least at this share of its texture's alpha (m6 4.5).
+	const E5_ALPHA_MIN: float = 0.5
+	## E5: a particle is "on the ring" within this many px (float rounding).
+	const E5_RING_EPS: float = 0.01
+	## E5 is checked on a ring of this radius (px; any merge size starts on its own ring).
+	const E5_RING_PX: float = 60.0
 
 	var balance: Balance = null
 	var species: Array[String] = []
@@ -229,7 +242,7 @@ class Checker:
 			"skin_limit_band_warm_px_max", "skin_far_opacity_min", "skin_far_opacity_max",
 			"skin_swimmers_on_screen_max", "skin_swimmer_alpha_min", "skin_swimmer_alpha_max", "skin_near_count_max",
 			"skin_particle_texture_max_px", "skin_particle_alpha_max", "merge_particles", "merge_particle_lifetime",
-			"merge_particle_speed",
+			"merge_particle_speed", "skin_fx_peak_area_x",
 		]:
 			thresholds[key] = balance.get_float(key)
 		thresholds["skin_water_floor_color"] = Color(balance.get_string("skin_water_floor_color"))
@@ -265,8 +278,9 @@ class Checker:
 				continue
 			results.append_array(check_scene(str(item["id"]), _res(str(item["art"])),
 				scene_row_from_theme(item["scene"] as Dictionary), sets))
-		for item: Dictionary in _items_of("merge_effect"):
-			results.append_array(check_effect(item))
+		var effects: Array = _items_of("merge_effect")
+		for item: Dictionary in effects:
+			results.append_array(check_effect(item, null, effects))
 		return results
 
 
@@ -1383,8 +1397,9 @@ class Checker:
 
 	# ----------------------------------------------------------------------------------------- merge effects
 
-	## S17 to S19 for one merge_effect item of data/skins.json. `textures` overrides the art folder (tests).
-	func check_effect(item: Dictionary, textures: Variant = null) -> Array[Dictionary]:
+	## S17 to S19 for one merge_effect item of data/skins.json. `textures` overrides the art folder (tests);
+	## `others` are the effect items it must be distinct from (E7; the item itself may be among them).
+	func check_effect(item: Dictionary, textures: Variant = null, others: Array = []) -> Array[Dictionary]:
 		var id: String = str(item.get("id", "?"))
 		var extra: PackedStringArray = []
 		for key: Variant in item:
@@ -1407,7 +1422,11 @@ class Checker:
 			if not DirAccess.dir_exists_absolute(folder):
 				art_state = "missing"
 			else:
+				var files: Array[String] = []
 				for file: String in DirAccess.get_files_at(folder):
+					files.append(file)
+				files.sort()
+				for file: String in files:
 					if file.get_extension().to_lower() == "png":
 						var img: Image = _load_png(folder.path_join(file))
 						if img != null:
@@ -1421,22 +1440,43 @@ class Checker:
 			if float(thresholds[key]) <= 0.0:
 				s17.append("%s is not positive" % key)
 		var size_max: int = int(thresholds["skin_particle_texture_max_px"])
+		var classic_peak: float = float(reference["area"]) * float(thresholds["merge_particles"])
+		var peak_max: float = classic_peak * float(thresholds["skin_fx_peak_area_x"])
 		var area_note: String = ""
+		var profile: Effects.FxProfile = null
+		if classic_effect:
+			if item.has("fx"):
+				s17.append("Classic has an fx block (it keeps the balance.json numbers, E1)")
+		else:
+			for problem: String in SkinCatalog.fx_profile_errors(item.get("fx", null), balance):
+				s17.append("fx " + problem)
+			profile = Effects.FxProfile.from_data(item.get("fx", null), balance.values.get("skin_fx_motion_params", {}))
+			s17.append_array(distinct_errors(item, others))
+		var ppu: float = Effects.reference_px_per_unit(balance)
+		if profile != null:
+			e1 = "%s: %d particles, %.2f s, %d to %d px, speed %s, reach %.0f px (max %d)" % [profile.motion,
+				profile.count, profile.lifetime, int(profile.size_min), int(profile.size_max), str(item["fx"].get("speed")),
+				profile.reach_px(ppu), int(balance.get_float("skin_fx_reach_max_px"))]
+			var first: String = first_frame_errors(profile)
+			if not first.is_empty():
+				s17.append(first)
 		if art_state == "classic":
-			area_note = "Classic splash (effects.gd bubble %d px, drawn area %.0f px2)" % [reference["size"], reference["area"]]
+			area_note = "Classic splash (effects.gd bubble %d px, drawn area %.0f px2, peak %.0f px2)" % [
+				reference["size"], reference["area"], classic_peak]
 		elif art_state == "missing":
 			pass
 		else:
 			if images.size() < 1 or images.size() > 2:
 				s17.append("%d textures (1 or 2)" % images.size())
-			var worst_area: float = 0.0
 			for img: Image in images:
 				if img.get_width() > size_max or img.get_height() > size_max:
 					s17.append("texture %dx%d over %d px" % [img.get_width(), img.get_height(), size_max])
-				worst_area = maxf(worst_area, particle_area(img, reference["size"]))
-			area_note = "textures %d, drawn area %.0f px2 (Classic %.0f)" % [images.size(), worst_area, reference["area"]]
-			if worst_area > float(reference["area"]) + 0.5:
-				s17.append("particle area %.0f above Classic's %.0f" % [worst_area, reference["area"]])
+			if profile != null and not images.is_empty():
+				var peak: float = peak_area(profile, images)
+				area_note = "textures %d, peak drawn area %.0f px2 (at most %.0f = %s x Classic's %.0f)" % [images.size(),
+					peak, peak_max, str(thresholds["skin_fx_peak_area_x"]), classic_peak]
+				if peak > peak_max + 0.5:
+					s17.append("peak drawn area %.0f px2 above %.0f" % [peak, peak_max])
 		if art_state == "missing" and s17.is_empty():
 			results.append(_result("S17", id, SKIP, "art %s is not in the build yet; %s" % [art, e1]))
 		else:
@@ -1503,6 +1543,57 @@ class Checker:
 			sum += float(data[i]) / 255.0
 		var k: float = float(box) / float(maxi(img.get_width(), img.get_height()))
 		return sum * k * k
+
+
+	## E2: the peak drawn area (px2 at 1080 px width, merge-size factor 1.0) of a profile drawn with `images`:
+	## particle i takes texture i % textures, at its own displayed side (size_of) times the largest scale its
+	## motion reaches; its alpha-weighted pixels, summed over all `count` particles.
+	static func peak_area(profile: Effects.FxProfile, images: Array[Image]) -> float:
+		var total: float = 0.0
+		for index: int in profile.count:
+			var img: Image = images[index % images.size()]
+			total += particle_area(img, 1) * pow(profile.size_of(index) * profile.peak_scale(), 2.0)
+		return total
+
+
+	## E5: "" when every particle of the profile is, on the first frame, on Classic's ring (the piece's radius
+	## around the merge point, at angle i / count of a turn) at an alpha of at least E5_ALPHA_MIN.
+	static func first_frame_errors(profile: Effects.FxProfile) -> String:
+		for index: int in profile.count:
+			var angle: float = profile.angle_of(index)
+			# At t = 0 nothing has moved yet, so the px per unit does not matter.
+			var at: Vector2 = profile.position_at(index, angle, E5_RING_PX, 1.0, 0.0)
+			if at.distance_to(Vector2.from_angle(angle) * E5_RING_PX) > E5_RING_EPS:
+				return "particle %d starts off Classic's ring (E5)" % index
+			if profile.alpha_at(index, 0.0) < E5_ALPHA_MIN:
+				return "particle %d starts at alpha %.2f, under %.2f (E5)" % [index, profile.alpha_at(index, 0.0), E5_ALPHA_MIN]
+		return ""
+
+
+	## E7 for `item` against `others` (other effect items; itself is skipped by id): no shared motion, and no
+	## other effect (Classic: merge_particles and merge_particle_lifetime) with both its count and its lifetime.
+	func distinct_errors(item: Dictionary, others: Array) -> PackedStringArray:
+		var errors: PackedStringArray = []
+		var fx: Dictionary = item.get("fx", {}) if item.get("fx") is Dictionary else {}
+		if fx.is_empty():
+			return errors
+		var id: String = str(item.get("id", ""))
+		var count: int = int(fx.get("count", 0))
+		var lifetime: float = float(fx.get("lifetime_s", 0.0))
+		if count == int(thresholds["merge_particles"]) and is_equal_approx(lifetime, float(thresholds["merge_particle_lifetime"])):
+			errors.append("the same count and lifetime as Classic (E7)")
+		for other: Variant in others:
+			if not other is Dictionary or str((other as Dictionary).get("id", "")) == id:
+				continue
+			var ofx: Variant = (other as Dictionary).get("fx", null)
+			if not ofx is Dictionary:
+				continue
+			var other_id: String = str((other as Dictionary).get("id", ""))
+			if str((ofx as Dictionary).get("motion", "")) == str(fx.get("motion", "")):
+				errors.append("motion %s is also %s's (E7)" % [fx.get("motion", ""), other_id])
+			if int((ofx as Dictionary).get("count", -1)) == count and is_equal_approx(float((ofx as Dictionary).get("lifetime_s", -1.0)), lifetime):
+				errors.append("the same count and lifetime as %s (E7)" % other_id)
+		return errors
 
 
 	# ---------------------------------------------------------------------------------------------- report
