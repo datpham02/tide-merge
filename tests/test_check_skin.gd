@@ -502,8 +502,10 @@ func test_s17_s18_s19_a_small_soft_texture_passes() -> bool:
 
 
 func test_s17_fails_a_big_texture_and_a_peak_area_over_six_classics() -> bool:
-	var big: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(128, 0.8, 20.0)]))
-	assert_eq(big["S17"]["status"], "FAIL", "S17 fails a 128 px texture: %s" % big["S17"]["detail"])
+	# Twice the file limit in balance.json, whatever that limit is (64, or 128 after SOU-221).
+	var over: int = Balance.load_default().get_int("skin_particle_texture_max_px") * 2
+	var big: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(over, 0.8, 20.0)]))
+	assert_eq(big["S17"]["status"], "FAIL", "S17 fails a %d px texture: %s" % [over, big["S17"]["detail"]])
 	# 20 nearly full discs of 60 to 64 px, pulsing to 1.2 times: far over 6 x Classic's 12 bubbles.
 	var crowd: Dictionary = _by_check(_checker().check_effect(_effect(_fx({"count": 20, "size_px": [60, 64]})),
 		[_texture(64, 0.85, 32.0)]))
