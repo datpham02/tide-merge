@@ -28,7 +28,9 @@ func real_time_tests() -> Array[String]:
 	return [
 		"test_the_menu_button_opens_skins_after_the_entry_and_back_returns",
 		"test_the_coin_pill_counts_down_and_the_toast_shows",
-		"test_the_effect_preview_merges_two_crabs_and_resets",
+		"test_the_effect_preview_merges_by_itself_and_replays_every_period",
+		"test_the_effect_replay_stops_when_the_tab_or_the_screen_closes",
+		"test_under_reduce_motion_the_effect_plays_once_and_on_a_tap",
 	]
 
 
@@ -509,29 +511,145 @@ func test_the_pool_theme_preview_is_the_pool_with_pieces_and_specials() -> bool:
 	return _stop()
 
 
-func test_the_effect_preview_merges_two_crabs_and_resets() -> bool:
+## Shows the Effects tab with Reduce Motion set to `reduce_motion` (headless runs
+## may read the system's setting as on), the equipped card selected afresh.
+func _show_effects(screen: SkinsScreen, reduce_motion: bool) -> SkinPreview:
+	var preview: SkinPreview = screen.preview()
+	preview.reduce_motion = reduce_motion
+	screen.select_category(SkinCatalog.CATEGORY_MERGE_EFFECT)
+	return preview
+
+
+## SOU-223 (7.1, AC-21b): the Effects preview is a close-up zoomed
+## `skin_preview_zoom` times on the merge point: centred across, and centred down
+## as far as the frame allows (the window never leaves the drawn frame). The
+## Pools tab keeps the whole-width pool.
+func test_the_effect_preview_is_a_close_up_on_the_merge_point() -> bool:
 	await _start(0)
 	var screen: SkinsScreen = await _open()
-	var preview: SkinPreview = screen.preview()
-	screen.select_category(SkinCatalog.CATEGORY_MERGE_EFFECT)
+	var balance: Balance = Balance.load_default()
+	var zoom: float = balance.get_float("skin_preview_zoom")
+	assert_true(is_equal_approx(zoom, 2.0), "the zoom is 2x from the data")
+	for size: Vector2i in SIZES:
+		await _resize(size)
+		var preview: SkinPreview = _show_effects(screen, false)
+		await tree().process_frame
+		var panel: Vector2 = preview.size
+		var frame: Node2D = preview.frame()
+		var k: float = panel.x / UiTokens.SKIN_FRAME_SIZE.x
+		assert_true(is_equal_approx(preview.zoom(), zoom), "the preview reads the zoom at %s" % size)
+		assert_true(is_equal_approx(frame.scale.x, k * zoom), "the frame is drawn %sx the panel's width at %s" % [zoom, size])
+		var point: Vector2 = preview.merge_point()
+		assert_true(absf(point.x - panel.x * 0.5) < 0.5, "the merge point is centred across at %s (%s of %s)" % [size, point.x, panel.x])
+		# The window shown, in frame pixels.
+		var top_left: Vector2 = -frame.position / frame.scale.x
+		var bottom_right: Vector2 = top_left + panel / frame.scale.x
+		assert_true(top_left.x >= -0.5 and bottom_right.x <= UiTokens.SKIN_FRAME_SIZE.x + 0.5, "the window stays inside the frame across at %s" % size)
+		assert_true(top_left.y >= -0.5 and bottom_right.y <= SkinPreview.FRAME_BOTTOM + 0.5, "and down at %s" % size)
+		assert_true(is_equal_approx(bottom_right.x - top_left.x, UiTokens.SKIN_FRAME_SIZE.x / zoom), "half the frame's width at %s" % size)
+		var centred_down: bool = absf(point.y - panel.y * 0.5) < 0.5
+		var at_floor: bool = absf(bottom_right.y - SkinPreview.FRAME_BOTTOM) < 0.5
+		assert_true(centred_down or at_floor, "centred down, or shifted only to the frame's bottom at %s" % size)
+		assert_true(point.y > 0.0 and point.y < panel.y, "the merge point is in the panel at %s" % size)
+		# The Pools tab is unchanged: the pool at the panel's width.
+		screen.select_category(SkinCatalog.CATEGORY_POOL_THEME)
+		assert_true(is_equal_approx(preview.frame().scale.x, k), "the pool tableau is not zoomed at %s" % size)
+	return _stop()
+
+
+## SOU-223 (7.1, 12.1): the crabs merge by themselves, then the merge replays
+## every `skin_preview_replay_reset_s` with no cue; a tap replays it at once
+## with the cue.
+func test_the_effect_preview_merges_by_itself_and_replays_every_period() -> bool:
+	await _start(0)
+	var screen: SkinsScreen = await _open()
+	var preview: SkinPreview = _show_effects(screen, false)
+	var cues: Array = []
+	preview.merged.connect(func(with_cue: bool) -> void: cues.append(with_cue))
 	assert_eq(preview.kind(), SkinPreview.KIND_EFFECT, "the effect replay")
 	assert_eq(preview.crabs().size(), 2, "two crabs rest")
 	assert_eq(preview.crabs()[0].creature_id, "crab", "crabs")
 	assert_true(not preview.result_piece().visible, "the clownfish is not there yet")
 	assert_eq(preview.pool_background().scene_id(), "standard", "the equipped (Classic) pool")
-	var merged: Array[int] = [0]
-	preview.merged.connect(func() -> void: merged[0] += 1)
-	preview.tap_at(Vector2(10.0, 10.0))
-	assert_eq(merged[0], 1, "a tap anywhere merges them")
-	assert_true(preview.crabs()[0].visible == false and preview.result_piece().visible, "into a clownfish")
+	assert_true(preview.is_replaying(), "the replay is running")
+	var period: float = Balance.load_default().get_float("skin_preview_replay_reset_s")
+	# SOU-220 review decision: 2.0 s, so the 1.2 s Pearl Shimmer has a gap
+	# before the replay.
+	assert_true(is_equal_approx(period, 2.0), "the period is 2.0 s from the data")
+	assert_true(is_equal_approx(preview.replay_period_s(), period), "the preview reads it")
+	var hold: float = minf(SkinPreview.REPLAY_HOLD_S, period * 0.5)
+	# t = hold + 0.15: the first merge, by itself, with the cue.
+	await get_tree_wait(hold + 0.15)
+	assert_eq(cues, [true], "the crabs merge by themselves, the first time with the cue")
+	assert_true(not preview.crabs()[0].visible and preview.result_piece().visible, "into a clownfish")
 	assert_eq(preview.result_piece().creature_id, "clownfish", "a clownfish")
-	preview.tap_at(Vector2(200.0, 200.0))
-	assert_eq(merged[0], 1, "a second tap while it plays does nothing")
 	assert_true(preview.effects().get_child_count() > 0, "the splash is drawn")
-	var reset_s: float = Balance.load_default().get_float("skin_preview_replay_reset_s")
-	assert_true(is_equal_approx(reset_s, 1.2), "the reset is 1.2 s from the data")
-	await get_tree_wait(reset_s + 0.3)
-	assert_true(preview.crabs()[0].visible and not preview.result_piece().visible, "the crabs are back after 1.2 s")
+	# t = period + 0.1: the crabs are back, resting before the next merge.
+	await get_tree_wait(period - hold - 0.05)
+	assert_eq(cues.size(), 1, "no second merge before the period ends")
+	assert_true(preview.crabs()[0].visible and not preview.result_piece().visible, "the crabs are back")
+	# t = period + hold + 0.15: the automatic replay, with no cue.
+	await get_tree_wait(hold + 0.05)
+	assert_eq(cues, [true, false], "the merge replays one period later, with no cue")
+	assert_true(preview.result_piece().visible, "the clownfish again")
+	# A tap replays it at once, with the cue, even mid-replay.
+	preview.tap_at(Vector2(10.0, 10.0))
+	assert_eq(cues, [true, false, true], "a tap anywhere replays at once, with the cue")
+	assert_true(not preview.crabs()[0].visible and preview.result_piece().visible, "into a clownfish")
+	assert_eq(preview.merge_count(), 3, "three merges")
+	assert_true(preview.is_replaying(), "and the cycle goes on from the tap")
+	return _stop()
+
+
+## SOU-223 (7.1): changing the chip or leaving the screen stops the replay;
+## selecting another effect restarts it with that card.
+func test_the_effect_replay_stops_when_the_tab_or_the_screen_closes() -> bool:
+	await _start(0)
+	_economy.store.own_all_skins()
+	_economy.store.save()
+	var screen: SkinsScreen = await _open()
+	var preview: SkinPreview = _show_effects(screen, false)
+	var merges: Array[int] = [0]
+	preview.merged.connect(func(_with_cue: bool) -> void: merges[0] += 1)
+	assert_true(preview.is_replaying(), "the replay runs on the Effects tab")
+	var cards: Array[SkinCard] = screen.cards()
+	if cards.size() > 1:
+		cards[1].pressed.emit()
+		assert_eq(preview.shown_id(), cards[1].skin_id, "another card shows its own effect")
+		assert_eq(preview.effects().merge_effect_id(), cards[1].skin_id, "with that effect")
+		assert_true(preview.is_replaying(), "and restarts the replay")
+	screen.select_category(SkinCatalog.CATEGORY_POOL_THEME)
+	assert_true(not preview.is_replaying(), "another tab stops the replay")
+	await get_tree_wait(preview.replay_period_s() + 0.3)
+	assert_eq(merges[0], 0, "no merge after the tab closed")
+	preview = _show_effects(screen, false)
+	assert_true(preview.is_replaying(), "back on the Effects tab it runs again")
+	screen.close()
+	assert_true(not preview.is_replaying(), "leaving the screen stops it")
+	assert_eq(preview.kind(), "", "and frees the picture")
+	await get_tree_wait(preview.replay_period_s() + 0.3)
+	assert_eq(merges[0], 0, "no merge after the screen closed")
+	return _stop()
+
+
+## SOU-223 (7.1, 12.1): under Reduce Motion the fade plays once on selecting the
+## card and on a tap, never by itself after that.
+func test_under_reduce_motion_the_effect_plays_once_and_on_a_tap() -> bool:
+	await _start(0)
+	var screen: SkinsScreen = await _open()
+	var preview: SkinPreview = _show_effects(screen, true)
+	var cues: Array = []
+	preview.merged.connect(func(with_cue: bool) -> void: cues.append(with_cue))
+	assert_true(preview.effects().reduce_motion, "the effects play the Reduce Motion fade")
+	var period: float = preview.replay_period_s()
+	await get_tree_wait(minf(SkinPreview.REPLAY_HOLD_S, period * 0.5) + 0.15)
+	assert_eq(cues, [true], "it plays once on selecting the card")
+	await get_tree_wait(period * 2.0)
+	assert_eq(cues, [true], "and does not repeat by itself")
+	assert_true(preview.crabs()[0].visible and not preview.result_piece().visible, "the crabs rest again")
+	assert_true(not preview.is_replaying(), "nothing is scheduled")
+	preview.tap_at(Vector2(10.0, 10.0))
+	assert_eq(cues, [true, true], "a tap plays it")
 	return _stop()
 
 

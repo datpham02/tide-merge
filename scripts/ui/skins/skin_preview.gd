@@ -15,18 +15,25 @@ extends Control
 ##   swimmers, rays, sand, caustics and near plants) under Classic's glass frame,
 ##   the limit line and the tide indicator, seven resting pieces in the equipped
 ##   set and one Buoy, one Pearl and one Jellyfish.
-## - **Merge effect:** the same pool (the equipped theme) with two resting crabs;
-##   a tap anywhere merges them into a clownfish with the selected effect and
-##   they come back after `skin_preview_replay_reset_s`. Under Reduce Motion the
-##   Classic fade of E6 plays.
+## - **Merge effect** (SOU-220/SOU-223): a **close-up** of the same pool (the
+##   equipped theme) with two resting crabs, zoomed `skin_preview_zoom` times on
+##   the clownfish's spot: the window is centred on that spot and shifted only as
+##   far as it must to stay inside the frame. The crabs merge into the clownfish
+##   with the selected effect **by themselves** and the merge replays every
+##   `skin_preview_replay_reset_s` while the card is shown; a tap replays it at
+##   once. Under Reduce Motion the Classic fade of E6 plays once on selecting the
+##   card and on a tap, with no automatic replay. Changing the chip or leaving the
+##   screen (`release`) frees the picture, and its replay with it.
 ##
 ## The picture holds no rule and changes nothing: a tap on it never buys or
 ## equips.
 
 ## A creature of the ladder was tapped (its size 1 to 11).
 signal creature_tapped(creature_size: int)
-## The two crabs merged (the effect preview played once).
-signal merged
+## The two crabs merged (the effect preview played once). `with_cue` is true for
+## a tap and for the first merge after selecting a card, false for an automatic
+## replay (m6-design.md 12.1: the `merge` cue never plays on automatic replays).
+signal merged(with_cue: bool)
 
 const POOL_BACKGROUND_SCENE: String = "res://scenes/game/pool_background.tscn"
 const KIND_LADDER: String = "ladder"
@@ -34,6 +41,11 @@ const KIND_POOL: String = "pool_tableau"
 const KIND_EFFECT: String = "effect_replay"
 const KEY_PREVIEW: String = "preview"
 const KEY_RESET: String = "reset_key"
+const KEY_ZOOM: String = "zoom_key"
+## The crabs rest on screen this long before each merge (inside the replay
+## period, never added to it), so every replay reads as "two crabs, then the
+## splash" and not as a splash on a loop.
+const REPLAY_HOLD_S: float = 0.25
 ## The creature grid (SOU-212): rows of 4, 4 and 3, every creature the same size.
 const GRID_ROWS: Array[int] = [4, 4, 3]
 ## Air round the grid (base px).
@@ -69,6 +81,10 @@ var _crabs: Array[PieceVisual] = []
 var _result: PieceVisual = null
 var _replay: Tween = null
 var _merged: bool = false
+var _merge_count: int = 0
+var _zoom: float = 1.0
+## Read from the system in `setup`; a test may set it before showing a card.
+var reduce_motion: bool = false
 var _preview_rows: Dictionary = {}
 var _enlarged: PieceVisual = null
 
@@ -119,6 +135,7 @@ func setup(skins: Skins) -> void:
 	_catalog = skins.catalog
 	_balance = Balance.load_default()
 	_preview_rows = _read_preview_rows()
+	reduce_motion = CurrentView.system_reduce_motion()
 
 
 ## Shows the picture of `skin_id` (any card of any category); nothing for an
@@ -141,6 +158,9 @@ func show_skin(skin_id: String) -> void:
 	_wash.visible = _kind == KIND_LADDER
 	_place()
 	_clip.queue_redraw()
+	if _kind == KIND_EFFECT:
+		# The crabs rest a moment, then merge by themselves (with the cue).
+		_schedule_merge(_hold_s(), true)
 
 
 ## Frees the picture (the screen closed): the pool's layers leave memory.
@@ -187,8 +207,31 @@ func has_merged() -> bool:
 	return _merged
 
 
+## True while a merge or a reset of the effect preview is scheduled.
 func is_replaying() -> bool:
 	return _replay != null and _replay.is_valid()
+
+
+## How many times the crabs have merged since the card was shown.
+func merge_count() -> int:
+	return _merge_count
+
+
+## The close-up factor of the effect preview (`skin_preview_zoom`), 1 otherwise.
+func zoom() -> float:
+	return _zoom
+
+
+## The pool frame of the pool and effect previews (scaled and placed in the panel).
+func frame() -> Node2D:
+	return _frame
+
+
+## Where the merge happens (the clownfish's spot) in the panel's own coordinates.
+func merge_point() -> Vector2:
+	if _frame == null or _result == null:
+		return Vector2.ZERO
+	return _frame.transform * _result.position
 
 
 ## The radius in px of the ladder creature of `creature_size` at the current panel size.
@@ -217,6 +260,8 @@ func _clear() -> void:
 	_background = null
 	_effects = null
 	_merged = false
+	_merge_count = 0
+	_zoom = 1.0
 	_shown_id = ""
 	_kind = ""
 
@@ -249,7 +294,7 @@ func _build_effect(skin_id: String, row: Dictionary) -> void:
 		_crabs.append(view)
 	_effects = Effects.new()
 	_effects.name = "Effects"
-	_effects.reduce_motion = CurrentView.system_reduce_motion()
+	_effects.reduce_motion = reduce_motion
 	_frame.add_child(_effects)
 	_effects.setup(_balance, PoolLayout.new(_balance, UiTokens.SKIN_FRAME_SIZE))
 	_effects.set_merge_effect(skin_id, _catalog)
@@ -257,6 +302,10 @@ func _build_effect(skin_id: String, row: Dictionary) -> void:
 	_result = _make_piece(result_row, textures)
 	_result.visible = false
 	_pieces.erase(_result)
+	var zoom_key: String = str(row.get(KEY_ZOOM, ""))
+	_zoom = _balance.get_float(zoom_key) if not zoom_key.is_empty() else 1.0
+	if _zoom < 1.0:
+		_zoom = 1.0
 
 
 ## The pool of the 1080 x 1920 frame: the scene of `theme_id` (the standard
@@ -331,10 +380,36 @@ func _special_code(creature_id: String) -> int:
 func _place() -> void:
 	if _kind == KIND_LADDER:
 		_place_ladder()
+	elif _kind == KIND_EFFECT and _frame != null and _result != null:
+		_place_close_up()
 	elif _frame != null:
 		var k: float = size.x / UiTokens.SKIN_FRAME_SIZE.x
 		_frame.scale = Vector2(k, k)
 		_frame.position = Vector2(0.0, size.y - FRAME_BOTTOM * k)
+
+
+## The close-up of 7.1: the frame drawn `_zoom` times the panel's width, the
+## window it shows centred on the merge point and shifted only as far as it must
+## to stay inside the drawn frame (x 0 to its width, y 0 to `FRAME_BOTTOM`).
+func _place_close_up() -> void:
+	if size.x < 8.0 or size.y < 8.0:
+		return
+	var k: float = size.x / UiTokens.SKIN_FRAME_SIZE.x * _zoom
+	var half: Vector2 = size / (2.0 * k)
+	var focus: Vector2 = _result.position
+	var centre: Vector2 = Vector2(
+		_clamp_centre(focus.x, half.x, UiTokens.SKIN_FRAME_SIZE.x),
+		_clamp_centre(focus.y, half.y, FRAME_BOTTOM))
+	_frame.scale = Vector2(k, k)
+	_frame.position = size * 0.5 - centre * k
+
+
+## `value` kept so that a window of half-size `half` around it stays in 0..`limit`
+## (the middle when the window is larger than that).
+func _clamp_centre(value: float, half: float, limit: float) -> float:
+	if half * 2.0 >= limit:
+		return limit * 0.5
+	return clampf(value, half, limit - half)
 
 
 ## The 4-4-3 grid: equal cells (four columns, three rows, a cell never taller than
@@ -390,7 +465,7 @@ func tap_at(local_position: Vector2) -> void:
 					creature_tapped.emit(index + 1)
 					return
 		KIND_EFFECT:
-			_merge()
+			replay()
 
 
 ## Enlarges `view` (drawn above its neighbours) and sets the one enlarged before
@@ -422,27 +497,63 @@ func _scale_view(view: PieceVisual, target: float) -> void:
 	tween.tween_property(view, "scale", Vector2(target, target), GRID_ENLARGE_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## The two crabs merge into the clownfish with the selected effect (once); they are
-## back `skin_preview_replay_reset_s` later. A second tap while it plays does nothing.
-func _merge() -> void:
-	if _merged or _result == null or _crabs.size() < 2:
+## A tap on the effect preview (7.1): the merge replays at once (a tap during a
+## replay restarts it), with the `merge` cue; the automatic cycle goes on from it.
+func replay() -> void:
+	if _kind != KIND_EFFECT:
+		return
+	_merge(true)
+
+
+## The replay period (`skin_preview_replay_reset_s`): one merge per period.
+func replay_period_s() -> float:
+	return maxf(_balance.get_float(str(_row_of(SkinCatalog.CATEGORY_MERGE_EFFECT).get(KEY_RESET, ""))), 0.0)
+
+
+## The crabs merge into the clownfish with the selected effect. The crabs are back
+## `REPLAY_HOLD_S` before the period ends and merge again when it does; under
+## Reduce Motion they are back at the end of the period and wait for a tap.
+func _merge(with_cue: bool) -> void:
+	_kill_replay()
+	if _result == null or _crabs.size() < 2 or _effects == null:
 		return
 	_merged = true
+	_merge_count += 1
 	for crab: PieceVisual in _crabs:
 		crab.visible = false
 	_result.visible = true
 	_result.play_pop()
 	_effects.merge_splash(_result.position, _result.radius_px)
-	merged.emit()
-	var reset_s: float = _balance.get_float(str(_row_of(SkinCatalog.CATEGORY_MERGE_EFFECT).get(KEY_RESET, "")))
+	merged.emit(with_cue)
+	var period: float = replay_period_s()
+	var hold: float = _hold_s()
 	_replay = create_tween()
-	_replay.tween_interval(maxf(reset_s, 0.0))
+	if reduce_motion:
+		_replay.tween_interval(period)
+		_replay.tween_callback(_reset_merge)
+		return
+	_replay.tween_interval(period - hold)
 	_replay.tween_callback(_reset_merge)
+	_replay.tween_interval(hold)
+	_replay.tween_callback(_merge.bind(false))
+
+
+## The resting time of the crabs before a merge: `REPLAY_HOLD_S`, at most half
+## the period.
+func _hold_s() -> float:
+	return minf(REPLAY_HOLD_S, replay_period_s() * 0.5)
+
+
+## A merge `delay_s` from now (the first one after selecting a card).
+func _schedule_merge(delay_s: float, with_cue: bool) -> void:
+	_kill_replay()
+	_replay = create_tween()
+	_replay.tween_interval(maxf(delay_s, 0.0))
+	_replay.tween_callback(_merge.bind(with_cue))
 
 
 func _reset_merge() -> void:
 	_merged = false
-	_replay = null
 	for crab: PieceVisual in _crabs:
 		crab.visible = true
 	if _result != null:
