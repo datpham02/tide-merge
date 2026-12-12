@@ -102,6 +102,10 @@ func test_shipped_skins_pass() -> bool:
 		var row: Dictionary = PoolBackground.scene_data(tier)
 		assert_eq(seen.get("tier %d (%s)/S13" % [tier, row["id"]], "missing"), "PASS", "tier %d S13" % tier)
 	assert_eq(seen.get("fx_classic/S17", ""), "PASS", "Classic effect S17")
+	# SOU-222: the four effects' art and motion profiles are in the build and pass the new S17 limits.
+	for fx_id: String in ["fx_sparkle_burst", "fx_confetti_pop", "fx_pearl_shimmer", "fx_tide_ribbons"]:
+		for check: String in ["S17", "S18", "S19"]:
+			assert_eq(seen.get("%s/%s" % [fx_id, check], "missing"), "PASS", "%s %s" % [fx_id, check])
 	return true
 
 
@@ -476,23 +480,87 @@ func _effect(extra: Dictionary = {}) -> Dictionary:
 	var item: Dictionary = {
 		"id": "fx_test", "category": "merge_effect", "name": "Test", "sold_for": "coins", "price": 100, "wave": 1,
 		"art": "assets/skins/fx/fx_test/", "tints": ["#4FC3F7", "#B388FF"],
+		"fx": {"motion": "burst_twinkle", "count": 14, "lifetime_s": 0.9, "size_px": [36, 48], "speed": 20},
 	}
 	item.merge(extra, true)
 	return item
+
+
+## The fx block of `_effect` with `changes`.
+func _fx(changes: Dictionary) -> Dictionary:
+	var fx: Dictionary = (_effect()["fx"] as Dictionary).duplicate()
+	fx.merge(changes, true)
+	return {"fx": fx}
 
 
 func test_s17_s18_s19_a_small_soft_texture_passes() -> bool:
 	var r: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 0.8, 6.0)]))
 	for check: String in ["S17", "S18", "S19"]:
 		assert_eq(r[check]["status"], "PASS", "%s: %s" % [check, r[check]["detail"]])
+	assert_true(r["S17"]["detail"].contains("burst_twinkle") and r["S17"]["detail"].contains("reach"), "S17 reports the profile: %s" % r["S17"]["detail"])
 	return true
 
 
-func test_s17_fails_a_big_texture_and_more_area_than_classic() -> bool:
-	var big: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(128, 0.8, 20.0)]))
-	assert_eq(big["S17"]["status"], "FAIL", "S17 fails a 128 px texture: %s" % big["S17"]["detail"])
-	var full: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 0.85, 16.0)]))
-	assert_eq(full["S17"]["status"], "FAIL", "S17 fails a particle bigger than Classic's: %s" % full["S17"]["detail"])
+func test_s17_fails_a_big_texture_and_a_peak_area_over_six_classics() -> bool:
+	# Twice the file limit in balance.json, whatever that limit is (64, or 128 after SOU-221).
+	var over: int = Balance.load_default().get_int("skin_particle_texture_max_px") * 2
+	var big: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(over, 0.8, 20.0)]))
+	assert_eq(big["S17"]["status"], "FAIL", "S17 fails a %d px texture: %s" % [over, big["S17"]["detail"]])
+	# 20 nearly full discs of 60 to 64 px, pulsing to 1.2 times: far over 6 x Classic's 12 bubbles.
+	var crowd: Dictionary = _by_check(_checker().check_effect(_effect(_fx({"count": 20, "size_px": [60, 64]})),
+		[_texture(64, 0.85, 32.0)]))
+	assert_eq(crowd["S17"]["status"], "FAIL", "S17 fails the peak area: %s" % crowd["S17"]["detail"])
+	assert_true(crowd["S17"]["detail"].contains("peak drawn area"), "S17 names the peak area")
+	# The same textures, few and small: within the limit (the area is the profile's, not one texture's).
+	var few: Dictionary = _by_check(_checker().check_effect(_effect(_fx({"count": 6, "size_px": [24, 30]})),
+		[_texture(64, 0.85, 32.0)]))
+	assert_eq(few["S17"]["status"], "PASS", "S17 passes a small profile: %s" % few["S17"]["detail"])
+	return true
+
+
+func test_s17_fails_each_fx_limit() -> bool:
+	var cases: Dictionary = {
+		"count": {"count": 21}, "lifetime_s": {"lifetime_s": 1.5}, "size_px": {"size_px": [16, 40]},
+		"motion": {"motion": "zigzag"}, "reach": {"speed": 30, "lifetime_s": 1.2},
+	}
+	for label: String in cases:
+		var r: Dictionary = _by_check(_checker().check_effect(_effect(_fx(cases[label])), [_texture(32, 0.8, 6.0)]))
+		assert_eq(r["S17"]["status"], "FAIL", "S17 fails %s: %s" % [label, r["S17"]["detail"]])
+		assert_true(r["S17"]["detail"].contains(label), "S17 names %s: %s" % [label, r["S17"]["detail"]])
+	var none: Dictionary = _effect()
+	none.erase("fx")
+	var r: Dictionary = _by_check(_checker().check_effect(none, [_texture(32, 0.8, 6.0)]))
+	assert_eq(r["S17"]["status"], "FAIL", "S17 fails an effect with no fx block: %s" % r["S17"]["detail"])
+	var classic: Dictionary = {"id": "fx_classic", "category": "merge_effect", "name": "Classic", "sold_for": "default",
+		"price": 0, "wave": 1, "art": "", "fx": _effect()["fx"]}
+	var c: Dictionary = _by_check(_checker().check_effect(classic))
+	assert_eq(c["S17"]["status"], "FAIL", "S17 fails Classic with an fx block (E1): %s" % c["S17"]["detail"])
+	return true
+
+
+func test_s17_fails_an_effect_not_distinct_from_another_or_classic_e7() -> bool:
+	var other: Dictionary = _effect({"id": "fx_other"})
+	var same_motion: Dictionary = _by_check(_checker().check_effect(_effect(_fx({"count": 9})), [_texture(32, 0.8, 6.0)],
+		[other]))
+	assert_eq(same_motion["S17"]["status"], "FAIL", "S17 fails a shared motion: %s" % same_motion["S17"]["detail"])
+	assert_true(same_motion["S17"]["detail"].contains("also fx_other's"), "names the other effect")
+	other["fx"] = {"motion": "rise_float", "count": 14, "lifetime_s": 0.9, "size_px": [36, 48], "speed": 10}
+	var same_numbers: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 0.8, 6.0)], [other]))
+	assert_eq(same_numbers["S17"]["status"], "FAIL", "S17 fails the same count and lifetime: %s" % same_numbers["S17"]["detail"])
+	var like_classic: Dictionary = _by_check(_checker().check_effect(_effect(_fx({"count": 12, "lifetime_s": 0.6})),
+		[_texture(32, 0.8, 6.0)]))
+	assert_eq(like_classic["S17"]["status"], "FAIL", "S17 fails Classic's count and lifetime: %s" % like_classic["S17"]["detail"])
+	other["fx"] = {"motion": "rise_float", "count": 10, "lifetime_s": 1.2, "size_px": [30, 44], "speed": 10}
+	var distinct: Dictionary = _by_check(_checker().check_effect(_effect(), [_texture(32, 0.8, 6.0)], [other, _effect()]))
+	assert_eq(distinct["S17"]["status"], "PASS", "a distinct effect passes (itself in the list is skipped): %s" % distinct["S17"]["detail"])
+	return true
+
+
+func test_s17_first_frame_on_classics_ring_e5() -> bool:
+	for motion: String in Effects.MOTIONS:
+		var profile: Effects.FxProfile = Effects.FxProfile.from_data(_fx({"motion": motion, "speed": 10})["fx"],
+			Balance.load_default().values["skin_fx_motion_params"])
+		assert_eq(CheckSkin.Checker.first_frame_errors(profile), "", "%s: every particle on the ring at full alpha" % motion)
 	return true
 
 
