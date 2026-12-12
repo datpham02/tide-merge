@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ggvtb18f3ouq"
-path="res://.godot/imported/ribbon_s.png-ecaac93a37d516365d9c548b56bd8e9f.ctex"
+uid="uid://cxb63ea22uvv2"
+path="res://.godot/imported/ribbon_wave.png-03a932889262c34dc3ddbac5ece1274c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skins/fx/fx_tide_ribbons/ribbon_s.png"
-dest_files=["res://.godot/imported/ribbon_s.png-ecaac93a37d516365d9c548b56bd8e9f.ctex"]
+source_file="res://assets/skins/fx/fx_tide_ribbons/ribbon_wave.png"
+dest_files=["res://.godot/imported/ribbon_wave.png-03a932889262c34dc3ddbac5ece1274c.ctex"]
 
 [params]
 

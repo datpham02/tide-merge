@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://m0tgngpppout"
-path="res://.godot/imported/confetti_disc.png-18985374eb23a811fdf81799fde79b25.ctex"
+uid="uid://bwekp5l6xggag"
+path="res://.godot/imported/confetti_squiggle.png-6157a2c8e54e1d2ef4b04280128b2b44.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skins/fx/fx_confetti_pop/confetti_disc.png"
-dest_files=["res://.godot/imported/confetti_disc.png-18985374eb23a811fdf81799fde79b25.ctex"]
+source_file="res://assets/skins/fx/fx_confetti_pop/confetti_squiggle.png"
+dest_files=["res://.godot/imported/confetti_squiggle.png-6157a2c8e54e1d2ef4b04280128b2b44.ctex"]
 
 [params]
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SOU-221 candidate B for Pearl Shimmer (REJECTED, kept for the review sheet). 128 x 128, white and greys only.
+       strand  three pearls r 17 on a gentle arc: (26, 78) (64, 60) (102, 78), each with the pearl_bead shading
+               (one shared gradient per pearl), a white highlight and an edge circle r 21 #6B6B6B; opacity 0.88.
+     Why it loses to A: each pearl is about 8 px at 30 px displayed, so the strand reads as three dots, which is what
+     the Board rejected. A's single pearl is 25 px with a 6 x 4 px highlight.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="strand_a" gradientUnits="userSpaceOnUse" cx="26" cy="78" r="17" fx="21" fy="73">
+      <stop offset="0" stop-color="#F6F6F6"/>
+      <stop offset="0.75" stop-color="#C2C2C2"/>
+      <stop offset="1" stop-color="#BEBEBE"/>
+    </radialGradient>
+    <radialGradient id="strand_b" gradientUnits="userSpaceOnUse" cx="64" cy="60" r="17" fx="59" fy="55">
+      <stop offset="0" stop-color="#F6F6F6"/>
+      <stop offset="0.75" stop-color="#C2C2C2"/>
+      <stop offset="1" stop-color="#BEBEBE"/>
+    </radialGradient>
+    <radialGradient id="strand_c" gradientUnits="userSpaceOnUse" cx="102" cy="78" r="17" fx="97" fy="73">
+      <stop offset="0" stop-color="#F6F6F6"/>
+      <stop offset="0.75" stop-color="#C2C2C2"/>
+      <stop offset="1" stop-color="#BEBEBE"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.88">
+    <circle cx="26" cy="78" r="21" fill="#6B6B6B"/>
+    <circle cx="64" cy="60" r="21" fill="#6B6B6B"/>
+    <circle cx="102" cy="78" r="21" fill="#6B6B6B"/>
+    <circle cx="26" cy="78" r="17" fill="url(#strand_a)"/>
+    <circle cx="64" cy="60" r="17" fill="url(#strand_b)"/>
+    <circle cx="102" cy="78" r="17" fill="url(#strand_c)"/>
+    <circle cx="20" cy="72" r="4" fill="#FFFFFF"/>
+    <circle cx="58" cy="54" r="4" fill="#FFFFFF"/>
+    <circle cx="96" cy="72" r="4" fill="#FFFFFF"/>
+  </g>
+</svg>

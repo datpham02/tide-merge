@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SOU-221 candidate B for Confetti Pop (REJECTED, kept for the review sheet). 128 x 128, white and greys only.
+       sequin  a round paper disc (64, 64) r 40, folded: the upper-left half #FFFFFF, the lower-right half #B4B4B4,
+               a white fold line across it; edge circle r 44 #6B6B6B under it; opacity 0.88.
+     Why it loses to A: at 28 px a disc is a dot. A round particle is exactly what the Board said all four effects look
+     like today, and it is the Classic bubble's and the pearl's silhouette. A's slip and squiggle have corners.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g opacity="0.88">
+    <circle cx="64" cy="64" r="44" fill="#6B6B6B"/>
+    <circle cx="64" cy="64" r="40" fill="#B4B4B4"/>
+    <path d="M 35.72 92.28 A 40 40 0 0 1 92.28 35.72 Z" fill="#FFFFFF"/>
+    <path d="M 38 95 L 95 38" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

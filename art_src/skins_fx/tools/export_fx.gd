@@ -1,21 +1,23 @@
 extends SceneTree
-## SOU-205 (M6-05: merge effects, icons, card parts) task-local exporter, review renderer and preflight.
-## An artwork production script (game-artist, kind 3). It is deterministic: no random numbers, no network, no clock.
+## M6 merge effects: task-local exporter, review renderer and preflight (SOU-205 M6-05; SOU-209; rewritten for the
+## 128 px textures of SOU-221). An artwork production script (game-artist, kind 3). It is deterministic: no random
+## numbers, no network, no clock.
 ## It reads only:
-##   - res://art_src/skins_fx/**;
-##   - the M1 to M4 icon sources in res://art_src/icons/;
-##   - res://art_src/pool_bg/standard/water.svg;
-##   - the Classic creature PNGs in res://assets/creatures/;
-##   - res://assets/ui/art/m6/ (to check the byte copies);
-##   - res://data/skins.json and res://data/balance.json;
-##   - the SOU-205 sources of the textures SOU-209 shrank, kept in res://art_src/review/SOU-M6-fix2/before/.
-## It writes only into res://assets/skins/fx/ and res://art_src/review/SOU-M6-fix2/ (SOU-209 moved the review output
-## there from SOU-M6-05/). The game never loads it (art_src/ has a .gdignore). It does not integrate the effects:
-## M6-08 wires them into scripts/game/effects.gd.
+##   - res://art_src/skins_fx/** (the effect sources, the B candidates, the icons);
+##   - res://art_src/review/SOU-M6-fx2/before/ (byte copies of the 64 px sources before SOU-221);
+##   - the water of the Classic pool and of the two pool themes: res://art_src/pool_bg/standard/water.svg,
+##     res://assets/pool_bg/themes/pt_twilight_reef/water.svg, res://assets/pool_bg/themes/pt_emerald_cove/water.svg;
+##   - the Classic creature PNGs in res://assets/creatures/ (the merged piece in the ring mock);
+##   - res://assets/ui/art/m6/ (to check the icons' byte copies);
+##   - res://data/skins.json and res://data/balance.json.
+## It writes only into res://assets/skins/fx/ and res://art_src/review/SOU-M6-fx2/. The game never loads it (art_src/
+## has a .gdignore). It does not integrate the effects: the engine side (size, motion) is gameplay-programmer's.
 ##
-## SOU-209 (S17 of tools/check_skin.gd, m6-design 4.8): each texture's drawn area (sum of alpha, fitted into
-## Classic's 32 px bubble box) must not exceed Classic's bubble. The exporter now fails a texture above
-## COVERAGE_SHARE_MAX of Classic, so every texture keeps a margin under the tool's limit.
+## SOU-221 rule (Board feedback, game-designer's rule change of the same day): particles are drawn at 28 to 64 px at
+## 1080 width. Each texture is 128 x 128 (a power of two), so it is never magnified (at most 0.5 x). This replaces
+## the S17 area check of SOU-209 (a texture's drawn area under Classic's bubble), which held the shapes at about
+## 14 px. The checks now are: canvas TEX_PX, power of two, alpha cap, white and greys only, a transparent margin, the
+## shape fills its box, a darker edge on the outline, the review sizes within DISPLAY_MIN..DISPLAY_MAX, size on disk.
 ##
 ## Run from the repository root, then import (the permission layer does not allow `godot --script` for game-artist,
 ## so the Board runs it):
@@ -24,61 +26,78 @@ extends SceneTree
 ##
 ## Writes:
 ##   assets/skins/fx/<fx_id>/<texture>.png
-##       the 8 particle textures, 64 x 64, white and greys, alpha at most 0.9
-##   art_src/review/SOU-M6-fix2/fx_splash.png
-##       rows Classic, Sparkle Burst, Confetti Pop, Pearl Shimmer and Tide Ribbons. Each row has 6 frames of 400:
-##       a clownfish merge at 1:1 (radius 93 px) at t 0, 0.15, 0.3 and 0.45 s, then a whale merge (radius 243 px) at
-##       t 0.15 and 0.3 s, scaled 0.4. All frames are on the standard water. The motion copies bubble_ring() of
-##       scripts/game/effects.gd
-##   art_src/review/SOU-M6-fix2/fx_splash_before.png
-##       the same frames with the SOU-205 textures (before SOU-209), for the before/after comparison
-##   art_src/review/SOU-M6-fix2/before_after.png
-##       one row per texture SOU-209 changed: before and after at 2x nearest on grey, then before and after in the
-##       effect's first tint at 64 px and at the game sizes 25 px and 38 px on the water; the drawn area of each
-##       (S17, px2 in Classic's box) is in preflight.txt
-##   art_src/review/SOU-M6-fix2/fx_candidates.png
-##       the same frames as fx_splash for the four B candidates (one texture each, the effect's own tints)
-##   art_src/review/SOU-M6-fix2/fx_textures.png
-##       one row per effect. Each texture (A1, A2, B) is shown at 2x nearest on grey. Each A texture is shown in
-##       each tint at 64 px and at the game sizes 25 px and 38 px, on the water
-##   art_src/review/SOU-M6-fix2/icons_sheet.png
-##       each icon at 128, 96, 64, 48 and 32 on cream, on a 104 px chip, and its B candidate at 96 and 48. Then
-##       the menu row of five (168 x 140), the three chips, and three skin cards (equipped, new, locked)
-##   art_src/review/SOU-M6-fix2/preflight.txt
+##       the 8 particle textures, 128 x 128, white and greys, alpha at most 0.9. A PNG in an effect folder that is not
+##       one of its two textures (a renamed texture: confetti_disc, ribbon_s) is deleted with its .import sidecar,
+##       so each folder holds exactly its 2 PNGs (data check "1 or 2 PNGs")
+##   art_src/review/SOU-M6-fx2/fx2_sizes_top.png, fx2_sizes_floor.png
+##       THE REVIEW SHEET. One row per texture (8 rows, effect order, texture order). Left: the texture at 1:1 on
+##       grey. Then three water panels, left to right Classic, Twilight Reef, Emerald Cove; in each panel Classic's
+##       bubble at its game sizes (25 px clownfish merge, 38 px whale merge, alpha 0.8), a gap, then the texture at
+##       28, 36, 48 and 64 px, tinted with the effect's tints in turn (tint 1, 2, 3, 1). "top" uses the water just
+##       under the surface (the palest, worst case for a pale particle), "floor" the water near the floor (darkest)
+##   art_src/review/SOU-M6-fx2/fx2_ring.png
+##       an illustrative still, not the engine's motion: rows Classic, Sparkle Burst, Confetti Pop, Pearl Shimmer,
+##       Tide Ribbons; columns the three waters. A clownfish (the merged piece) with 12 particles around it, at the
+##       effect's read size (36, 28, 30, 48 px), textures and tints alternating by index as bubble_ring() does
+##   art_src/review/SOU-M6-fx2/fx2_before_after.png
+##       one row per effect: before (64 px sources) and after (128 px) at 1:1 on grey (before upscaled 2x nearest),
+##       then on the Classic water: before at its old game size (25 px box), after at the read size and at 64 px
+##   art_src/review/SOU-M6-fx2/fx2_candidates.png
+##       one row per effect: A1, A2 and the B candidate at 1:1 on grey, then all three at the read size on each of
+##       the three waters (top)
+##   art_src/review/SOU-M6-fx2/preflight.txt
 ##       the measured numbers
 ## Exit code 1 on any read or write error or failed check. The images are written first.
 
 const SRC: String = "res://art_src/skins_fx/"
 const OUT_FX: String = "res://assets/skins/fx/"
-const REVIEW: String = "res://art_src/review/SOU-M6-fix2/"
-## SOU-209: the SOU-205 sources of the textures it shrank (byte copies), for the before/after sheet.
-const BEFORE: String = "res://art_src/review/SOU-M6-fix2/before/"
+const REVIEW: String = "res://art_src/review/SOU-M6-fx2/"
+## The 64 px sources as they were before SOU-221 (byte copies), for the before/after sheet.
+const BEFORE: String = "res://art_src/review/SOU-M6-fx2/before/"
 const BEFORE_FX: Dictionary = {
-	"fx_confetti_pop": ["confetti_square"],
+	"fx_sparkle_burst": ["sparkle_star", "sparkle_twinkle"],
+	"fx_confetti_pop": ["confetti_disc", "confetti_square"],
 	"fx_pearl_shimmer": ["pearl_bead", "pearl_pair"],
-	"fx_tide_ribbons": ["ribbon_s", "ribbon_curl"],
+	"fx_tide_ribbons": ["ribbon_curl", "ribbon_s"],
 }
 const UI_OUT: String = "res://assets/ui/art/m6/"
 const DATA: String = "res://data/skins.json"
 const BALANCE: String = "res://data/balance.json"
 const CREATURES: String = "res://assets/creatures/"
-const WATER: String = "res://art_src/pool_bg/standard/water.svg"
+## The three waters of the review sheets, in column order.
+const WATER_NAMES: Array[String] = ["Classic", "Twilight Reef", "Emerald Cove"]
+const WATER_FILES: Array[String] = [
+	"res://art_src/pool_bg/standard/water.svg",
+	"res://assets/pool_bg/themes/pt_twilight_reef/water.svg",
+	"res://assets/pool_bg/themes/pt_emerald_cove/water.svg",
+]
+## Crop rows of the 1000 x 1500 water: just under the surface (palest) and near the floor (darkest).
+const WATER_TOP_Y: int = 40
+const WATER_FLOOR_Y: int = 1320
 
-## Effect id -> its two textures (art_src/skins_fx/<fx_id>/<name>.svg), in the order the engine alternates them.
+## Effect id -> its two textures (art_src/skins_fx/<fx_id>/<name>.svg), in file-name order: the order the engine
+## lists and alternates them.
 const FX: Dictionary = {
 	"fx_sparkle_burst": ["sparkle_star", "sparkle_twinkle"],
-	"fx_confetti_pop": ["confetti_disc", "confetti_square"],
+	"fx_confetti_pop": ["confetti_square", "confetti_squiggle"],
 	"fx_pearl_shimmer": ["pearl_bead", "pearl_pair"],
-	"fx_tide_ribbons": ["ribbon_s", "ribbon_curl"],
+	"fx_tide_ribbons": ["ribbon_curl", "ribbon_wave"],
 }
 const FX_ORDER: Array[String] = ["fx_sparkle_burst", "fx_confetti_pop", "fx_pearl_shimmer", "fx_tide_ribbons"]
 const FX_CANDIDATE: Dictionary = {
-	"fx_sparkle_burst": "sparkle_b_star5",
-	"fx_confetti_pop": "confetti_b_strip",
-	"fx_pearl_shimmer": "pearl_b_ring",
-	"fx_tide_ribbons": "ribbon_b_wave",
+	"fx_sparkle_burst": "fx2_sparkle_b_flare",
+	"fx_confetti_pop": "fx2_confetti_b_dot",
+	"fx_pearl_shimmer": "fx2_pearl_b_strand",
+	"fx_tide_ribbons": "fx2_ribbon_b_swell",
 }
-## One-colour navy icons (style sheet 11, 20.1) and their B candidates.
+## The size (px at 1080 width) at which each effect must read as its object (SOU-221 art direction).
+const READ_AT: Dictionary = {
+	"fx_sparkle_burst": 36,
+	"fx_confetti_pop": 28,
+	"fx_pearl_shimmer": 30,
+	"fx_tide_ribbons": 48,
+}
+## One-colour navy icons (style sheet 11, 20.1) and their B candidates (unchanged since SOU-205; checked only).
 const ICONS: Array[String] = ["chip_creatures", "chip_pools", "chip_effects", "menu_skins"]
 const ICON_CANDIDATE: Dictionary = {
 	"chip_creatures": "chip_creatures_b_ladder",
@@ -86,13 +105,7 @@ const ICON_CANDIDATE: Dictionary = {
 	"chip_effects": "chip_effects_b_ring",
 	"menu_skins": "menu_skins_b_shell",
 }
-## Colour glyph card parts (style sheet 20.1).
-const CARD_PARTS: Array[String] = ["card_equipped_check", "card_equipped_ring"]
 
-const NAVY: Color = Color("#2B2D42")
-const GOLD: Color = Color("#FFC531")
-const CREAM: Color = Color("#FFF3D6")
-const SKY: Color = Color("#BFE9FF")
 const GREY_PANEL: Color = Color("#7A8A99")
 const SHEET_BG: Color = Color("#FBEFD5")
 ## E4: the signals an effect tint must not use.
@@ -103,18 +116,29 @@ const BLOOM_LIGHT: Color = Color("#E4FA8C")
 const BLOOM_GOLD: Color = Color("#FFD35C")
 const SIGNAL_DE_MIN: float = 10.0
 
-## Classic splash (scripts/game/effects.gd): a 32 px white bubble at modulate alpha 0.8.
+## Classic splash (scripts/game/effects.gd): a 32 px white bubble at modulate alpha 0.8, drawn at
+## clamp(r / 120, 0.35, 1.2).
 const CLASSIC_TEX: int = 32
 const CLASSIC_ALPHA: float = 0.8
-## A skin texture is 64 px drawn at half the Classic scale, so it covers the same screen box as the 32 px bubble.
-const SKIN_DRAW_FACTOR: float = 0.5
-## The skin particles' modulate alpha in the mock (the texture carries the 0.9 cap; README, engine note).
+## The skin particles' modulate alpha in the mocks (the texture carries the 0.9 cap).
 const SKIN_ALPHA: float = 1.0
-## SOU-209: a texture's drawn area (alpha-weighted coverage in Classic's box, as S17 of tools/check_skin.gd) may be at
-## most this share of Classic's bubble, so it keeps a 10 % margin under the tool's limit (100 %).
-const COVERAGE_SHARE_MAX: float = 0.9
+
+## SOU-221: the texture canvas and the displayed sizes.
+const TEX_PX: int = 128
+const DISPLAY_MIN: int = 28
+const DISPLAY_MAX: int = 64
+const DISPLAY_SIZES: Array[int] = [28, 36, 48, 64]
+## A transparent margin on every side, so bilinear filtering never clips the edge.
+const MARGIN_MIN: int = 2
+## The shape fills its box: the painted box's long side is at least this share of the canvas (not a dot).
+const BOX_SHARE_MIN: float = 0.7
+## The darker edge: at least EDGE_SHARE_MIN of the outline pixels (alpha > EDGE_ALPHA with a 4-neighbour at most
+## EDGE_ALPHA, or the canvas border) have a grey value at most EDGE_GREY_MAX (the edge is #6B6B6B = 0.42).
+const EDGE_ALPHA: float = 0.1
+const EDGE_GREY_MAX: float = 0.55
+const EDGE_SHARE_MIN: float = 0.85
 const FX_KB_MAX: float = 200.0
-const FRAME: int = 400
+const RING_FRAME: int = 360
 
 var _errors: int = 0
 var _fails: int = 0
@@ -123,15 +147,11 @@ var _report: PackedStringArray = []
 var _skins: Dictionary = {}
 var _balance: Variant = null
 var _count: int = 12
-var _lifetime: float = 0.6
-var _speed: float = 18.0
 var _px_per_unit: float = 10.0
 var _tex_max: int = 64
 var _alpha_max: float = 0.9
-var _water: Image = null
+var _waters: Array[Image] = []
 var _classic_tex: Image = null
-## SOU-209: texture name -> its SOU-205 render (before), for the before/after sheet.
-var _before_imgs: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -140,20 +160,21 @@ func _initialize() -> void:
 	if not _load_data():
 		_finish()
 		return
-	_water = _svg(WATER, 1.0)
+	for path: String in WATER_FILES:
+		_waters.append(_svg(path, 1.0))
 	_classic_tex = _classic_bubble()
-	_report.append("SOU-205 (M6-05) preflight, re-run for SOU-209 (S17 drawn area). Numbers read from data/balance.json: merge_particles %d, lifetime %.2f s, speed %.1f units/s, %.1f px per unit; skin_particle_texture_max_px %d, skin_particle_alpha_max %.2f." % [_count, _lifetime, _speed, _px_per_unit, _tex_max, _alpha_max])
+	_report.append("M6 merge effects preflight, SOU-221 (128 px textures drawn at %d to %d px). Numbers read from data/balance.json: merge_particles %d, %.1f px per unit; skin_particle_alpha_max %.2f; skin_particle_texture_max_px %d." % [DISPLAY_MIN, DISPLAY_MAX, _count, _px_per_unit, _alpha_max, _tex_max])
 	_report.append("")
 	var textures: Dictionary = _export_textures()
-	var before: Dictionary = _before_textures(textures)
+	var before: Dictionary = _before_textures()
+	_check_display()
 	_check_tints()
 	_check_icons()
-	_fx_splash_sheet(textures, false, REVIEW + "fx_splash.png")
-	_fx_splash_sheet(before, false, REVIEW + "fx_splash_before.png")
-	_before_after_sheet(textures)
-	_fx_splash_sheet(textures, true, REVIEW + "fx_candidates.png")
-	_fx_texture_sheet(textures)
-	_icons_sheet()
+	_sizes_sheet(textures, WATER_TOP_Y, REVIEW + "fx2_sizes_top.png")
+	_sizes_sheet(textures, WATER_FLOOR_Y, REVIEW + "fx2_sizes_floor.png")
+	_ring_sheet(textures)
+	_before_after_sheet(textures, before)
+	_candidates_sheet(textures)
 	_finish()
 
 
@@ -183,8 +204,6 @@ func _load_data() -> bool:
 		_error("cannot parse %s" % BALANCE)
 		return false
 	_count = int(_number("merge_particles"))
-	_lifetime = _number("merge_particle_lifetime")
-	_speed = _number("merge_particle_speed")
 	_tex_max = int(_number("skin_particle_texture_max_px"))
 	_alpha_max = _number("skin_particle_alpha_max")
 	var width: float = _number("pool_width")
@@ -219,7 +238,7 @@ func _find(node: Variant, key: String) -> Variant:
 	return null
 
 
-## A creature's collider radius in px at the 1080 base (balance.json creatures, 10 px per unit).
+## A creature's collider radius in px at the 1080 base (balance.json creatures).
 func _radius_px(species: String) -> float:
 	var list: Variant = _find(_balance, "creatures")
 	if typeof(list) == TYPE_ARRAY:
@@ -228,6 +247,11 @@ func _radius_px(species: String) -> float:
 				return float(c["radius"]) * _px_per_unit
 	_error("balance.json has no creature '%s'" % species)
 	return 90.0
+
+
+## Classic's bubble on screen for a merge of `species`: 32 px x clamp(r / 120, 0.35, 1.2).
+func _classic_px(species: String) -> int:
+	return int(round(float(CLASSIC_TEX) * clampf(_radius_px(species) / 120.0, 0.35, 1.2)))
 
 
 func _item(id: String) -> Dictionary:
@@ -252,22 +276,24 @@ func _tints(id: String) -> Array[Color]:
 
 # -------------------------------------------------------------------------------------------- textures
 
-## Renders every effect texture to assets/skins/fx/<id>/<name>.png and checks it (E2, data checks).
+## Renders every effect texture to assets/skins/fx/<id>/<name>.png and checks it; deletes stale PNGs.
 ## Returns { "<fx_id>": [Image, Image], "<fx_id>_b": [Image] }.
 func _export_textures() -> Dictionary:
 	var out: Dictionary = {}
-	var classic: Dictionary = _measure(_classic_tex, CLASSIC_ALPHA)
-	_report.append("E2 reference, Classic bubble (32 px, modulate alpha %.1f): footprint %d px, alpha-weighted coverage %.1f px." % [CLASSIC_ALPHA, int(classic["footprint"]), float(classic["coverage"])])
-	_report.append("A skin texture (64 px) is drawn at %.1f x the Classic scale, so its on-screen footprint is footprint x %.2f." % [SKIN_DRAW_FACTOR, SKIN_DRAW_FACTOR * SKIN_DRAW_FACTOR])
+	var classic: Dictionary = _measure(_classic_tex)
+	var classic_big: int = _classic_px("whale")
+	var classic_area: float = float(classic["coverage"]) * CLASSIC_ALPHA * pow(float(classic_big) / float(CLASSIC_TEX), 2.0)
+	_report.append("Reference: Classic bubble %d px texture, alpha %.1f; at a whale merge (%d px) its drawn area is %.1f px2 (INFO for the game-designer's size rule)." % [CLASSIC_TEX, CLASSIC_ALPHA, classic_big, classic_area])
 	_report.append("")
 	for fx_id: String in FX_ORDER:
 		var dir: String = OUT_FX + fx_id + "/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+		_remove_stale(fx_id, dir)
 		var images: Array[Image] = []
 		var bytes: int = 0
 		for name: String in FX[fx_id]:
 			var img: Image = _svg(SRC + fx_id + "/" + name + ".svg", 1.0)
-			_check_texture(fx_id + "/" + name, img, classic, true)
+			_check_texture(fx_id + "/" + name, img, classic_area, true)
 			var path: String = dir + name + ".png"
 			_save(img, path)
 			var f: FileAccess = FileAccess.open(path, FileAccess.READ)
@@ -277,89 +303,48 @@ func _export_textures() -> Dictionary:
 			images.append(img)
 		var kb: float = bytes / 1024.0
 		_verdict(kb <= FX_KB_MAX, "%s: %d textures, %.1f KB on disk (budget %.0f KB, 13.1 item 4)" % [fx_id, images.size(), kb, FX_KB_MAX])
+		var pngs: int = 0
+		for file_name: String in DirAccess.get_files_at(dir):
+			if file_name.get_extension().to_lower() == "png":
+				pngs += 1
+		_verdict(pngs == (FX[fx_id] as Array).size(), "%s: the folder holds %d PNG(s) (data check: 1 or 2, here exactly its textures)" % [fx_id, pngs])
 		var art: String = str(_item(fx_id).get("art", ""))
 		_verdict(art == "assets/skins/fx/%s/" % fx_id, "%s: skins.json 'art' is '%s'" % [fx_id, art])
 		out[fx_id] = images
 		var cand: Image = _svg(SRC + "candidates/" + str(FX_CANDIDATE[fx_id]) + ".svg", 1.0)
-		_check_texture("candidate " + str(FX_CANDIDATE[fx_id]), cand, classic, false)
+		_check_texture("candidate " + str(FX_CANDIDATE[fx_id]), cand, classic_area, false)
 		var cands: Array[Image] = [cand]
 		out[fx_id + "_b"] = cands
 		_report.append("")
 	return out
 
 
-## SOU-209: the effects as they were before it (the SOU-205 sources in BEFORE for the textures it changed, the current
-## texture otherwise), keyed like _export_textures(). Reports each changed texture's drawn area before and after.
-## Never written to assets/.
-func _before_textures(textures: Dictionary) -> Dictionary:
+## Deletes every PNG in `dir` that is not one of the effect's textures, with its .import sidecar (a renamed texture).
+func _remove_stale(fx_id: String, dir: String) -> void:
+	var keep: Array = FX[fx_id]
+	for file_name: String in DirAccess.get_files_at(dir):
+		var base: String = file_name.trim_suffix(".import")
+		if base.get_extension().to_lower() != "png" or keep.has(base.get_basename()):
+			continue
+		var err: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + file_name))
+		if err != OK:
+			_error("cannot delete stale %s%s (%s)" % [dir, file_name, error_string(err)])
+		else:
+			_report.append("REMOVED stale %s%s (renamed texture)" % [dir, file_name])
+
+
+## The effects before SOU-221 (the 64 px sources in BEFORE), keyed by effect id. Never written to assets/.
+func _before_textures() -> Dictionary:
 	var out: Dictionary = {}
-	var classic: Dictionary = _measure(_classic_tex, CLASSIC_ALPHA)
-	var k: float = SKIN_DRAW_FACTOR * SKIN_DRAW_FACTOR
-	_report.append("SOU-209 before/after, S17 drawn area (px2 in Classic's %d px box; Classic %.1f; tools/check_skin.gd fails above 100 %%):" % [CLASSIC_TEX, float(classic["coverage"])])
 	for fx_id: String in FX_ORDER:
-		var after: Array = textures.get(fx_id, [])
 		var images: Array[Image] = []
-		var names: Array = FX[fx_id]
-		for i: int in names.size():
-			var name: String = names[i]
-			var now: Image = after[i] if i < after.size() else null
-			if not BEFORE_FX.get(fx_id, []).has(name):
-				images.append(now)
-				continue
-			var old: Image = _svg(BEFORE + name + ".svg", 1.0)
-			images.append(old)
-			_before_imgs[name] = old
-			var a_old: float = float(_measure(old, 1.0)["coverage"]) * SKIN_ALPHA * k
-			var a_new: float = float(_measure(now, 1.0)["coverage"]) * SKIN_ALPHA * k if now != null else 0.0
-			_report.append("    %s/%s: %.1f (%.0f %%) -> %.1f (%.0f %%)" % [fx_id, name, a_old, 100.0 * a_old / float(classic["coverage"]), a_new, 100.0 * a_new / float(classic["coverage"])])
+		for name: String in BEFORE_FX[fx_id]:
+			images.append(_svg(BEFORE + name + ".svg", 1.0))
 		out[fx_id] = images
-	_report.append("")
 	return out
 
 
-## SOU-209: one row per changed texture: before | after at 2x nearest on grey, then before and after in the effect's
-## first tint at 64 px and at the clownfish and whale game sizes, on the standard water.
-func _before_after_sheet(textures: Dictionary) -> void:
-	var rows: Array[Array] = []
-	for fx_id: String in FX_ORDER:
-		for name: String in BEFORE_FX.get(fx_id, []):
-			rows.append([fx_id, name])
-	var row_h: int = 150
-	var canvas: Image = Image.create(980, row_h * rows.size() + 10, false, Image.FORMAT_RGBA8)
-	canvas.fill(SHEET_BG)
-	var sizes: Array[int] = [64, int(round(32.0 * clampf(_radius_px("whale") / 120.0, 0.35, 1.2))), int(round(32.0 * clampf(_radius_px("clownfish") / 120.0, 0.35, 1.2)))]
-	for r: int in rows.size():
-		var fx_id: String = rows[r][0]
-		var name: String = rows[r][1]
-		var y: int = 10 + r * row_h
-		var after_list: Array = textures.get(fx_id, [])
-		var idx: int = (FX[fx_id] as Array).find(name)
-		if not _before_imgs.has(name) or idx < 0 or idx >= after_list.size():
-			_error("before/after: no images for %s" % name)
-			continue
-		var pair: Array[Image] = [_before_imgs[name], after_list[idx]]
-		for i: int in 2:
-			canvas.fill_rect(Rect2i(10 + i * 135, y, 130, 130), GREY_PANEL)
-			var big: Image = pair[i].duplicate() as Image
-			big.resize(128, 128, Image.INTERPOLATE_NEAREST)
-			_put(canvas, big, Vector2i(11 + i * 135, y + 1))
-		var water: Image = Image.create(690, row_h - 20, false, Image.FORMAT_RGBA8)
-		water.blit_rect(_water, Rect2i(150, 600, 690, row_h - 20), Vector2i.ZERO)
-		_put(canvas, water, Vector2i(280, y))
-		var tint: Color = _tints(fx_id)[0]
-		var x: int = 295
-		for size: int in sizes:
-			for i: int in 2:
-				var s: Image = pair[i].duplicate() as Image
-				s.resize(size, size, Image.INTERPOLATE_BILINEAR)
-				_tint(s, tint, SKIN_ALPHA)
-				_put(canvas, s, Vector2i(x, y + (row_h - 20 - size) / 2))
-				x += size + 8
-			x += 40
-	_save(canvas, REVIEW + "before_after.png")
-
-
-func _measure(img: Image, alpha_mod: float) -> Dictionary:
+func _measure(img: Image) -> Dictionary:
 	var footprint: int = 0
 	var coverage: float = 0.0
 	var max_a: float = 0.0
@@ -367,50 +352,81 @@ func _measure(img: Image, alpha_mod: float) -> Dictionary:
 	for py: int in img.get_height():
 		for px: int in img.get_width():
 			var c: Color = img.get_pixel(px, py)
-			var a: float = c.a * alpha_mod
-			if a > 0.02:
+			if c.a > 0.02:
 				footprint += 1
 				if absf(c.r - c.g) > 0.02 or absf(c.g - c.b) > 0.02:
 					grey = false
-			coverage += a
-			max_a = maxf(max_a, a)
+			coverage += c.a
+			max_a = maxf(max_a, c.a)
 	return {"footprint": footprint, "coverage": coverage, "max_alpha": max_a, "grey": grey, "used": img.get_used_rect()}
 
 
-func _check_texture(label: String, img: Image, classic: Dictionary, counts: bool) -> void:
-	var m: Dictionary = _measure(img, 1.0)
-	var k: float = SKIN_DRAW_FACTOR * SKIN_DRAW_FACTOR
-	var fp: float = float(m["footprint"]) * k
-	var cov: float = float(m["coverage"]) * SKIN_ALPHA * k
+## The darker edge: the share of outline pixels whose grey value is at most EDGE_GREY_MAX.
+func _edge(img: Image) -> Dictionary:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var outline: int = 0
+	var dark: int = 0
+	var steps: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for py: int in h:
+		for px: int in w:
+			var c: Color = img.get_pixel(px, py)
+			if c.a <= EDGE_ALPHA:
+				continue
+			var on_outline: bool = false
+			for s: Vector2i in steps:
+				var q: Vector2i = Vector2i(px, py) + s
+				if q.x < 0 or q.y < 0 or q.x >= w or q.y >= h or img.get_pixel(q.x, q.y).a <= EDGE_ALPHA:
+					on_outline = true
+					break
+			if not on_outline:
+				continue
+			outline += 1
+			if maxf(c.r, maxf(c.g, c.b)) <= EDGE_GREY_MAX:
+				dark += 1
+	return {"outline": outline, "share": float(dark) / float(maxi(outline, 1))}
+
+
+func _check_texture(label: String, img: Image, classic_area: float, counts: bool) -> void:
+	var m: Dictionary = _measure(img)
+	var e: Dictionary = _edge(img)
+	var used: Rect2i = m["used"]
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var margin: int = mini(mini(used.position.x, used.position.y), mini(w - used.end.x, h - used.end.y))
+	var box_share: float = float(maxi(used.size.x, used.size.y)) / float(maxi(w, 1))
 	var lines: PackedStringArray = [
-		"%s: %d x %d, painted %s, max alpha %.3f, white/grey only %s" % [label, img.get_width(), img.get_height(), str(m["used"]), float(m["max_alpha"]), str(m["grey"])],
-		"    on screen: footprint %.0f px (%.0f %% of Classic); S17 drawn area %.1f px2 (%.0f %% of Classic's %.1f, limit here %.0f %%)" % [fp, 100.0 * fp / maxf(float(classic["footprint"]), 1.0), cov, 100.0 * cov / maxf(float(classic["coverage"]), 0.001), float(classic["coverage"]), 100.0 * COVERAGE_SHARE_MAX],
+		"%s: %d x %d, painted %s, max alpha %.3f, white/grey only %s" % [label, w, h, str(used), float(m["max_alpha"]), str(m["grey"])],
+		"    margin %d px (min %d); box long side %.0f %% of the canvas (min %.0f %%); darker edge on %.0f %% of %d outline px (min %.0f %%)" % [margin, MARGIN_MIN, 100.0 * box_share, 100.0 * BOX_SHARE_MIN, 100.0 * float(e["share"]), int(e["outline"]), 100.0 * EDGE_SHARE_MIN],
+		"    INFO painted box at %d px displayed: %.0f x %.0f px; at %d px: %.0f x %.0f px. Drawn area at %d px: %.0f px2 (%.1f x Classic's whale-merge bubble)" % [DISPLAY_MIN, used.size.x * DISPLAY_MIN / float(maxi(w, 1)), used.size.y * DISPLAY_MIN / float(maxi(w, 1)), DISPLAY_MAX, used.size.x * DISPLAY_MAX / float(maxi(w, 1)), used.size.y * DISPLAY_MAX / float(maxi(w, 1)), DISPLAY_MAX, float(m["coverage"]) * pow(float(DISPLAY_MAX) / float(maxi(w, 1)), 2.0), float(m["coverage"]) * pow(float(DISPLAY_MAX) / float(maxi(w, 1)), 2.0) / maxf(classic_area, 0.001)],
 	]
 	if not counts:
 		_report.append("INFO " + "\n".join(lines))
 		return
-	var ok: bool = img.get_width() <= _tex_max and img.get_height() <= _tex_max
+	var ok: bool = w == TEX_PX and h == TEX_PX and (w & (w - 1)) == 0
 	ok = ok and float(m["max_alpha"]) <= _alpha_max + 0.5 / 255.0
 	ok = ok and bool(m["grey"])
-	ok = ok and fp <= float(classic["footprint"])
-	ok = ok and cov <= float(classic["coverage"]) * COVERAGE_SHARE_MAX
+	ok = ok and margin >= MARGIN_MIN
+	ok = ok and box_share >= BOX_SHARE_MIN
+	ok = ok and int(e["outline"]) > 0 and float(e["share"]) >= EDGE_SHARE_MIN
 	_verdict(ok, "\n".join(lines))
 
 
-## The Classic bubble texture, copied from Effects._make_bubble_texture().
-func _classic_bubble() -> Image:
-	var image: Image = Image.create(CLASSIC_TEX, CLASSIC_TEX, false, Image.FORMAT_RGBA8)
-	var centre: Vector2 = Vector2(CLASSIC_TEX, CLASSIC_TEX) * 0.5
-	var radius: float = CLASSIC_TEX * 0.5 - 1.0
-	for y: int in CLASSIC_TEX:
-		for x: int in CLASSIC_TEX:
-			var distance: float = Vector2(x + 0.5, y + 0.5).distance_to(centre)
-			var alpha: float = 0.0
-			if distance <= radius:
-				var rim: float = clampf((distance - radius + 4.0) / 4.0, 0.0, 1.0)
-				alpha = lerpf(0.25, 1.0, rim) * clampf(radius - distance, 0.0, 1.0)
-			image.set_pixel(x, y, Color(1, 1, 1, alpha))
-	return image
+## The new size rule: each texture is TEX_PX and is shown at most DISPLAY_MAX (never magnified); every review size and
+## every read size is within DISPLAY_MIN..DISPLAY_MAX.
+func _check_display() -> void:
+	_report.append("Display (SOU-221 rule, replaces the S17 area check): textures %d px, drawn %d..%d px" % [TEX_PX, DISPLAY_MIN, DISPLAY_MAX])
+	var sizes_ok: bool = DISPLAY_MAX <= TEX_PX
+	for size: int in DISPLAY_SIZES:
+		sizes_ok = sizes_ok and size >= DISPLAY_MIN and size <= DISPLAY_MAX
+	_verdict(sizes_ok, "review sizes %s px are within %d..%d and at most the texture (%d), so a texture is never magnified (largest scale %.2f)" % [str(DISPLAY_SIZES), DISPLAY_MIN, DISPLAY_MAX, TEX_PX, float(DISPLAY_MAX) / float(TEX_PX)])
+	for fx_id: String in FX_ORDER:
+		var read: int = int(READ_AT[fx_id])
+		_verdict(read >= DISPLAY_MIN and read <= DISPLAY_MAX, "%s: read size %d px is within %d..%d" % [fx_id, read, DISPLAY_MIN, DISPLAY_MAX])
+	_report.append("Review waters, left to right: %s (rows %d top, %d floor, of the 1000 x 1500 water)" % [", ".join(PackedStringArray(WATER_NAMES)), WATER_TOP_Y, WATER_FLOOR_Y])
+	if _tex_max < TEX_PX:
+		_report.append("NOTE (dependency, not counted): data/balance.json skin_particle_texture_max_px is %d, under %d. Until game-designer raises it, scripts/game/effects.gd skips these textures (Classic is shown) and SkinCatalog.art_errors() reports them. Merge this after that change." % [_tex_max, TEX_PX])
+	_report.append("")
 
 
 # ----------------------------------------------------------------------------------------------- tints
@@ -430,7 +446,7 @@ func _check_tints() -> void:
 # ----------------------------------------------------------------------------------------------- icons
 
 func _check_icons() -> void:
-	_report.append("Icons (style sheet 11, 20.1): canvas, painted box (live area x and y 16..112 at 128), colours outside <defs>, byte copy in assets/ui/art/m6/")
+	_report.append("Icons (unchanged since SOU-205; style sheet 11, 20.1): canvas, painted box (live area x and y 16..112 at 128), colours outside <defs>, byte copy in assets/ui/art/m6/")
 	for name: String in ICONS:
 		_check_icon(name, ["#2B2D42"], 128, true)
 	_check_icon("card_equipped_check", ["#2B2D42", "#FFC531", "#FFFFFF"], 128, true)
@@ -472,241 +488,201 @@ func _check_icon(name: String, allowed: Array, canvas: int, live_area: bool) -> 
 
 # ---------------------------------------------------------------------------------------------- sheets
 
-## Rows: Classic, then each effect (candidates = false) or each B candidate (true). Six frames of FRAME px each.
-func _fx_splash_sheet(textures: Dictionary, candidates: bool, path: String) -> void:
-	var rows: int = 1 + FX_ORDER.size()
-	var canvas: Image = Image.create(FRAME * 6, FRAME * rows, false, Image.FORMAT_RGBA8)
+## THE REVIEW SHEET: one row per texture; the texture at 1:1 on grey, then for each water a panel with Classic's
+## bubble at 25 and 38 px and the texture at 28, 36, 48 and 64 px (tints in turn).
+func _sizes_sheet(textures: Dictionary, water_y: int, path: String) -> void:
+	var row_h: int = 140
+	var panel_w: int = 340
+	var rows: Array[Array] = []
+	for fx_id: String in FX_ORDER:
+		var list: Array = textures.get(fx_id, [])
+		for i: int in list.size():
+			rows.append([fx_id, list[i]])
+	var canvas: Image = Image.create(10 + 132 + WATER_FILES.size() * (panel_w + 10) + 10, 10 + rows.size() * (row_h + 10), false, Image.FORMAT_RGBA8)
 	canvas.fill(SHEET_BG)
-	var small: float = _radius_px("clownfish")
-	var big: float = _radius_px("whale")
+	var classic_sizes: Array[int] = [_classic_px("clownfish"), _classic_px("whale")]
+	for r: int in rows.size():
+		var fx_id: String = rows[r][0]
+		var tex: Image = rows[r][1]
+		var y: int = 10 + r * (row_h + 10)
+		canvas.fill_rect(Rect2i(10, y + (row_h - 132) / 2, 132, 132), GREY_PANEL)
+		_put(canvas, tex, Vector2i(12, y + (row_h - 128) / 2))
+		var tints: Array[Color] = _tints(fx_id)
+		for wi: int in WATER_FILES.size():
+			var px0: int = 10 + 132 + 10 + wi * (panel_w + 10)
+			_put(canvas, _water_strip(_waters[wi], water_y, panel_w, row_h), Vector2i(px0, y))
+			var x: int = px0 + 10
+			for size: int in classic_sizes:
+				var bubble: Image = _classic_tex.duplicate() as Image
+				bubble.resize(size, size, Image.INTERPOLATE_BILINEAR)
+				_tint(bubble, Color.WHITE, CLASSIC_ALPHA)
+				_put(canvas, bubble, Vector2i(x, y + (row_h - size) / 2))
+				x += size + 8
+			x += 14
+			for k: int in DISPLAY_SIZES.size():
+				var size: int = DISPLAY_SIZES[k]
+				var s: Image = _scaled(tex, size)
+				_tint(s, tints[k % tints.size()], SKIN_ALPHA)
+				_put(canvas, s, Vector2i(x, y + (row_h - size) / 2))
+				x += size + 10
+	_save(canvas, path)
+
+
+## Illustrative still (not the engine's motion): a clownfish with 12 particles around it at the effect's read size.
+func _ring_sheet(textures: Dictionary) -> void:
+	var rows: int = 1 + FX_ORDER.size()
+	var canvas: Image = Image.create(10 + WATER_FILES.size() * (RING_FRAME + 10), 10 + rows * (RING_FRAME + 10), false, Image.FORMAT_RGBA8)
+	canvas.fill(SHEET_BG)
+	var radius: float = _radius_px("clownfish")
 	for row: int in rows:
 		var tex: Array[Image] = []
 		var tints: Array[Color] = []
-		var classic: bool = row == 0
-		if classic:
+		var size: int = _classic_px("clownfish")
+		var alpha: float = CLASSIC_ALPHA
+		if row == 0:
 			tex.append(_classic_tex)
 			tints.append(Color.WHITE)
 		else:
 			var fx_id: String = FX_ORDER[row - 1]
-			var key: String = fx_id + "_b" if candidates else fx_id
-			for img: Image in textures.get(key, []):
+			for img: Image in textures.get(fx_id, []):
 				tex.append(img)
 			tints = _tints(fx_id)
+			size = int(READ_AT[fx_id])
+			alpha = SKIN_ALPHA
 		if tex.is_empty():
-			_error("no textures for row %d" % row)
+			_error("ring: no textures for row %d" % row)
 			continue
-		var times: Array[float] = [0.0, 0.15, 0.3, 0.45]
-		for col: int in 4:
-			var frame: Image = _frame("clownfish", small, FRAME, times[col], tex, tints, classic)
-			_put(canvas, frame, Vector2i(col * FRAME, row * FRAME))
-		var big_times: Array[float] = [0.15, 0.3]
-		for col: int in 2:
-			var frame: Image = _frame("whale", big, 1000, big_times[col], tex, tints, classic)
-			frame.resize(FRAME, FRAME, Image.INTERPOLATE_LANCZOS)
-			_put(canvas, frame, Vector2i((4 + col) * FRAME, row * FRAME))
-	_save(canvas, path)
+		for wi: int in WATER_FILES.size():
+			var frame: Image = _water_strip(_waters[wi], 300, RING_FRAME, RING_FRAME)
+			var centre: Vector2 = Vector2(RING_FRAME, RING_FRAME) * 0.5
+			_piece(frame, "clownfish", 2.0 * radius, centre)
+			for i: int in _count:
+				var dir: Vector2 = Vector2.from_angle(TAU * float(i) / float(_count))
+				var pos: Vector2 = centre + dir * (radius + 36.0)
+				var s: Image = _scaled(tex[i % tex.size()], size)
+				_tint(s, tints[i % tints.size()], alpha)
+				_put(frame, s, Vector2i(int(round(pos.x)) - size / 2, int(round(pos.y)) - size / 2))
+			_put(canvas, frame, Vector2i(10 + wi * (RING_FRAME + 10), 10 + row * (RING_FRAME + 10)))
+	_save(canvas, REVIEW + "fx2_ring.png")
 
 
-## A size x size crop of the standard water with the merged piece at the centre and the splash at time t.
-func _frame(species: String, radius_px: float, size: int, t: float, tex: Array[Image], tints: Array[Color], classic: bool) -> Image:
-	var w: int = mini(size, _water.get_width())
-	var crop: Rect2i = Rect2i((_water.get_width() - w) / 2, 300, w, mini(size, _water.get_height() - 300))
-	var frame: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
-	frame.fill(SHEET_BG)
-	frame.blit_rect(_water, crop, Vector2i.ZERO)
-	var centre: Vector2 = Vector2(size, size) * 0.5
-	_piece(frame, species, 2.0 * radius_px, centre)
-	_splash(frame, centre, radius_px, t, tex, tints, classic)
-	return frame
-
-
-## bubble_ring() of scripts/game/effects.gd at time t: particle i leaves the rim at angle TAU * i / count, eases out
-## (quad) to rim + dir * travel + (0, -0.4 travel), fades linearly from its modulate alpha and shrinks to 0.4.
-## A skin alternates its textures and tints by index.
-func _splash(canvas: Image, centre: Vector2, radius_px: float, t: float, tex: Array[Image], tints: Array[Color], classic: bool) -> void:
-	var travel: float = _speed * _px_per_unit * _lifetime
-	var base_scale: float = clampf(radius_px / 120.0, 0.35, 1.2)
-	var f: float = clampf(t / _lifetime, 0.0, 1.0)
-	var move: float = 1.0 - (1.0 - f) * (1.0 - f)
-	var scale_now: float = base_scale * lerpf(1.0, 0.4, f)
-	var alpha: float = (CLASSIC_ALPHA if classic else SKIN_ALPHA) * (1.0 - f)
-	var factor: float = 1.0 if classic else SKIN_DRAW_FACTOR
-	for i: int in _count:
-		var dir: Vector2 = Vector2.from_angle(TAU * float(i) / float(_count))
-		var start: Vector2 = centre + dir * radius_px
-		var target: Vector2 = start + dir * travel + Vector2(0.0, -travel * 0.4)
-		var pos: Vector2 = start.lerp(target, move)
-		var src: Image = tex[i % tex.size()]
-		var px: int = int(round(src.get_width() * scale_now * factor))
-		if px < 2:
-			continue
-		var img: Image = src.duplicate() as Image
-		img.resize(px, px, Image.INTERPOLATE_BILINEAR)
-		_tint(img, tints[i % tints.size()], alpha)
-		_put(canvas, img, Vector2i(int(round(pos.x)) - px / 2, int(round(pos.y)) - px / 2))
-
-
-## One row per effect: each texture at 2x nearest on grey, then each A texture in each tint at 64 px and at the game
-## sizes of a clownfish (32 x 0.775 = 25 px) and a whale (32 x 1.2 = 38 px) merge, on the water.
-func _fx_texture_sheet(textures: Dictionary) -> void:
-	var row_h: int = 150
-	var canvas: Image = Image.create(1500, row_h * FX_ORDER.size() + 10, false, Image.FORMAT_RGBA8)
+## One row per effect: before and after at 1:1 on grey, then on the Classic water before at its old game size and
+## after at the read size and at 64 px (first tint).
+func _before_after_sheet(textures: Dictionary, before: Dictionary) -> void:
+	var row_h: int = 140
+	var water_w: int = 560
+	var canvas: Image = Image.create(10 + 4 * 135 + 10 + water_w + 10, 10 + FX_ORDER.size() * (row_h + 10), false, Image.FORMAT_RGBA8)
 	canvas.fill(SHEET_BG)
-	var water: Image = Image.create(1080, row_h - 10, false, Image.FORMAT_RGBA8)
-	water.blit_rect(_water, Rect2i(0, 600, 1000, row_h - 10), Vector2i.ZERO)
-	water.blit_rect(_water, Rect2i(0, 600, 80, row_h - 10), Vector2i(1000, 0))
-	var sizes: Array[int] = [64, int(round(32.0 * clampf(_radius_px("clownfish") / 120.0, 0.35, 1.2))), int(round(32.0 * clampf(_radius_px("whale") / 120.0, 0.35, 1.2)))]
-	for row: int in FX_ORDER.size():
-		var fx_id: String = FX_ORDER[row]
-		var y: int = 10 + row * row_h
+	# The old 64 px texture was drawn at half the Classic scale: a 25 px box at a clownfish merge.
+	var old_size: int = _classic_px("clownfish")
+	for r: int in FX_ORDER.size():
+		var fx_id: String = FX_ORDER[r]
+		var y: int = 10 + r * (row_h + 10)
+		var old: Array = before.get(fx_id, [])
+		var now: Array = textures.get(fx_id, [])
+		var cells: Array[Image] = []
+		for img: Image in old:
+			var big: Image = img.duplicate() as Image
+			big.resize(128, 128, Image.INTERPOLATE_NEAREST)
+			cells.append(big)
+		for img: Image in now:
+			cells.append(img)
+		for i: int in cells.size():
+			canvas.fill_rect(Rect2i(10 + i * 135, y + (row_h - 132) / 2, 132, 132), GREY_PANEL)
+			_put(canvas, cells[i], Vector2i(12 + i * 135, y + (row_h - 128) / 2))
+		var wx: int = 10 + 4 * 135 + 10
+		_put(canvas, _water_strip(_waters[0], 600, water_w, row_h), Vector2i(wx, y))
+		var tint: Color = _tints(fx_id)[0]
+		var x: int = wx + 14
+		var groups: Array[Array] = [[old, old_size], [now, int(READ_AT[fx_id])], [now, DISPLAY_MAX]]
+		for g: Array in groups:
+			var list: Array = g[0]
+			var size: int = g[1]
+			for img: Image in list:
+				var s: Image = _scaled(img, size)
+				_tint(s, tint, SKIN_ALPHA)
+				_put(canvas, s, Vector2i(x, y + (row_h - size) / 2))
+				x += size + 10
+			x += 30
+	_save(canvas, REVIEW + "fx2_before_after.png")
+
+
+## One row per effect: A1, A2 and B at 1:1 on grey, then all three at the read size on each water (top), tint 1.
+func _candidates_sheet(textures: Dictionary) -> void:
+	var row_h: int = 140
+	var panel_w: int = 210
+	var canvas: Image = Image.create(10 + 3 * 135 + 10 + WATER_FILES.size() * (panel_w + 10), 10 + FX_ORDER.size() * (row_h + 10), false, Image.FORMAT_RGBA8)
+	canvas.fill(SHEET_BG)
+	for r: int in FX_ORDER.size():
+		var fx_id: String = FX_ORDER[r]
+		var y: int = 10 + r * (row_h + 10)
 		var all: Array[Image] = []
 		for img: Image in textures.get(fx_id, []):
 			all.append(img)
 		for img: Image in textures.get(fx_id + "_b", []):
 			all.append(img)
 		for i: int in all.size():
-			canvas.fill_rect(Rect2i(10 + i * 135, y, 130, 130), GREY_PANEL)
-			var big: Image = all[i].duplicate() as Image
-			big.resize(128, 128, Image.INTERPOLATE_NEAREST)
-			_put(canvas, big, Vector2i(11 + i * 135, y + 1))
-		_put(canvas, water, Vector2i(415, y))
-		var x: int = 425
-		var a_tex: Array[Image] = []
-		for img: Image in textures.get(fx_id, []):
-			a_tex.append(img)
-		for size: int in sizes:
-			for tint: Color in _tints(fx_id):
-				for img: Image in a_tex:
-					# 64 = the texture itself; the game sizes are 32 px x the bubble scale (the 64 px texture at half
-					# the Classic scale).
-					var s: Image = img.duplicate() as Image
-					s.resize(size, size, Image.INTERPOLATE_BILINEAR)
-					_tint(s, tint, SKIN_ALPHA)
-					_put(canvas, s, Vector2i(x, y + (row_h - 10 - size) / 2))
-					x += size + 6
-			x += 18
-	_save(canvas, REVIEW + "fx_textures.png")
-
-
-func _icons_sheet() -> void:
-	var canvas: Image = Image.create(1200, 1560, false, Image.FORMAT_RGBA8)
-	canvas.fill(SHEET_BG)
-	var y: int = 10
-	var rows: Array[String] = []
-	for name: String in ICONS:
-		rows.append(name)
-	rows.append("card_equipped_check")
-	for name: String in rows:
-		var x: int = 10
-		canvas.fill_rect(Rect2i(x, y, 128 + 96 + 64 + 48 + 32 + 60, 140), CREAM)
-		x += 10
-		for size: int in [128, 96, 64, 48, 32]:
-			var icon: Image = _svg(SRC + "icons/" + name + ".svg", float(size) / 128.0)
-			_put(canvas, icon, Vector2i(x, y + 6 + (128 - size) / 2))
-			x += size + 10
-		x += 20
-		_rrect(canvas, Rect2i(x, y + 18, 104, 104), 52.0, CREAM, NAVY, 4.0)
-		var chip: Image = _svg(SRC + "icons/" + name + ".svg", 0.5)
-		_put(canvas, chip, Vector2i(x + 20, y + 38))
-		x += 124
-		if ICON_CANDIDATE.has(name):
-			canvas.fill_rect(Rect2i(x, y, 96 + 48 + 30, 140), Color("#EDE3CC"))
-			var b96: Image = _svg(SRC + "candidates/" + str(ICON_CANDIDATE[name]) + ".svg", 0.75)
-			_put(canvas, b96, Vector2i(x + 10, y + 22))
-			var b48: Image = _svg(SRC + "candidates/" + str(ICON_CANDIDATE[name]) + ".svg", 0.375)
-			_put(canvas, b48, Vector2i(x + 116, y + 46))
-		y += 150
-	# The menu row of five (m6-design 3.2): 168 x 140 plates, gaps 28, icons at 80 (labels are set by the UI).
-	y += 10
-	canvas.fill_rect(Rect2i(0, y, 1200, 200), SKY)
-	var menu: Array[String] = ["res://art_src/icons/menu_shop.svg", "res://art_src/icons/menu_book.svg", "res://art_src/icons/m4/menu_aquarium.svg", SRC + "icons/menu_skins.svg", "res://art_src/icons/settings.svg"]
-	for i: int in menu.size():
-		var bx: int = 124 + i * (168 + 28)
-		_rrect(canvas, Rect2i(bx, y + 30, 168, 140), 32.0, CREAM, NAVY, 6.0)
-		var icon: Image = _svg(menu[i], 80.0 / 128.0)
-		_put(canvas, icon, Vector2i(bx + 44, y + 44))
-	y += 210
-	# The three chips (m6-design 3.3): round, at least 96 px; icons at 64.
-	canvas.fill_rect(Rect2i(0, y, 1200, 140), SKY)
-	for i: int in 3:
-		var cx: int = 420 + i * 130
-		_rrect(canvas, Rect2i(cx, y + 18, 104, 104), 52.0, CREAM, NAVY, 4.0)
-		var icon: Image = _svg(SRC + "icons/" + ICONS[i] + ".svg", 0.5)
-		_put(canvas, icon, Vector2i(cx + 20, y + 38))
-	y += 150
-	# Three skin cards (m6-design 6.1): Equipped (ring + check), New (tag_new), Earned locked (navy silhouette, lock).
-	canvas.fill_rect(Rect2i(0, y, 1200, 330), SKY)
-	for i: int in 3:
-		var card: Rect2i = Rect2i(150 + i * 320, y + 25, 232, 280)
-		_rrect(canvas, card, 44.0, CREAM, NAVY, 6.0)
-		_piece(canvas, "clownfish", 150.0, Vector2(card.position.x + 116, card.position.y + 120), i == 2)
-		if i == 0:
-			_put(canvas, _svg(SRC + "icons/card_equipped_ring.svg", 1.0), card.position)
-			_put(canvas, _svg(SRC + "icons/card_equipped_check.svg", 56.0 / 128.0), Vector2i(card.end.x - 66, card.position.y + 10))
-		elif i == 1:
-			_put(canvas, _svg("res://art_src/icons/tag_new.svg", 48.0 / 128.0), Vector2i(card.end.x - 60, card.position.y + 12))
-		else:
-			_rrect(canvas, Rect2i(card.position.x + 84, card.position.y + 186, 64, 64), 32.0, CREAM, NAVY, 3.0)
-			_put(canvas, _svg("res://art_src/icons/lock.svg", 40.0 / 128.0), Vector2i(card.position.x + 96, card.position.y + 198))
-	y += 340
-	# Every new icon and the check at 48 and 32 in greyscale, side by side (the dark-shape test).
-	canvas.fill_rect(Rect2i(0, y, 1200, 80), CREAM)
-	var x2: int = 20
-	for name: String in rows:
-		for size: int in [48, 32]:
-			var icon: Image = _svg(SRC + "icons/" + name + ".svg", float(size) / 128.0)
-			_grey(icon)
-			_put(canvas, icon, Vector2i(x2, y + 16 + (48 - size) / 2))
-			x2 += size + 12
-		x2 += 30
-	_save(canvas, REVIEW + "icons_sheet.png")
+			canvas.fill_rect(Rect2i(10 + i * 135, y + (row_h - 132) / 2, 132, 132), GREY_PANEL)
+			_put(canvas, all[i], Vector2i(12 + i * 135, y + (row_h - 128) / 2))
+		var size: int = int(READ_AT[fx_id])
+		var tint: Color = _tints(fx_id)[0]
+		for wi: int in WATER_FILES.size():
+			var px0: int = 10 + 3 * 135 + 10 + wi * (panel_w + 10)
+			_put(canvas, _water_strip(_waters[wi], WATER_TOP_Y, panel_w, row_h), Vector2i(px0, y))
+			var x: int = px0 + 14
+			for img: Image in all:
+				var s: Image = _scaled(img, size)
+				_tint(s, tint, SKIN_ALPHA)
+				_put(canvas, s, Vector2i(x, y + (row_h - size) / 2))
+				x += size + 16
+	_save(canvas, REVIEW + "fx2_candidates.png")
 
 
 # --------------------------------------------------------------------------------------------- helpers
 
+## A w x h crop of a 1000 x 1500 water render, centred horizontally, starting at row y.
+func _water_strip(water: Image, y: int, w: int, h: int) -> Image:
+	var out: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
+	out.fill(SHEET_BG)
+	var cw: int = mini(w, water.get_width())
+	var ch: int = mini(h, water.get_height() - y)
+	out.blit_rect(water, Rect2i((water.get_width() - cw) / 2, y, cw, ch), Vector2i.ZERO)
+	return out
+
+
+## The texture drawn at `size` px, as the GPU's filtered minification does (Lanczos is the closest CPU stand-in).
+func _scaled(img: Image, size: int) -> Image:
+	var s: Image = img.duplicate() as Image
+	s.resize(size, size, Image.INTERPOLATE_LANCZOS)
+	return s
+
+
 ## A creature as the engine draws it (bubble_back, base, bubble_front, eyes_open), at a collider diameter in px
-## (sprite = 512 x collider / 400, style sheet 8). `locked`: the base alone with its RGB set to navy (style sheet 20.6).
-func _piece(canvas: Image, species: String, collider_px: float, centre: Vector2, locked: bool = false) -> void:
+## (sprite = 512 x collider / 400, style sheet 8).
+func _piece(canvas: Image, species: String, collider_px: float, centre: Vector2) -> void:
 	var size: int = int(round(512.0 * collider_px / 400.0))
-	var layers: Array[String] = ["base"]
-	if not locked:
-		layers = ["bubble_back", "base", "bubble_front", "eyes_open"]
-	for layer: String in layers:
+	for layer: String in ["bubble_back", "base", "bubble_front", "eyes_open"]:
 		var img: Image = _png(CREATURES + species + "_" + layer + ".png")
 		if img == null:
 			return
 		img.resize(size, size, Image.INTERPOLATE_LANCZOS)
-		if locked:
-			for py: int in img.get_height():
-				for px: int in img.get_width():
-					var c: Color = img.get_pixel(px, py)
-					img.set_pixel(px, py, Color(NAVY, c.a))
 		_put(canvas, img, Vector2i(int(round(centre.x)) - size / 2, int(round(centre.y)) - size / 2))
 
 
-## A rounded rectangle with a border (anti-aliased signed distance).
-func _rrect(canvas: Image, rect: Rect2i, radius: float, fill: Color, border: Color, border_w: float) -> void:
-	var c: Vector2 = Vector2(rect.position) + Vector2(rect.size) * 0.5
-	var half: Vector2 = Vector2(rect.size) * 0.5
-	for py: int in range(maxi(rect.position.y, 0), mini(rect.end.y, canvas.get_height())):
-		for px: int in range(maxi(rect.position.x, 0), mini(rect.end.x, canvas.get_width())):
-			var p: Vector2 = Vector2(px + 0.5, py + 0.5)
-			var q: Vector2 = (p - c).abs() - half + Vector2(radius, radius)
-			var d: float = Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - radius
-			var cover: float = clampf(0.5 - d, 0.0, 1.0)
-			if cover <= 0.0:
-				continue
-			var t: float = clampf(d + border_w + 0.5, 0.0, 1.0)
-			var col: Color = fill.lerp(border, t)
-			canvas.set_pixel(px, py, canvas.get_pixel(px, py).blend(Color(col, col.a * cover)))
-
-
-func _grey(img: Image) -> void:
-	for py: int in img.get_height():
-		for px: int in img.get_width():
-			var c: Color = img.get_pixel(px, py)
-			var l: float = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
-			img.set_pixel(px, py, Color(l, l, l, c.a))
+## The Classic bubble texture, copied from Effects._make_bubble_texture().
+func _classic_bubble() -> Image:
+	var image: Image = Image.create(CLASSIC_TEX, CLASSIC_TEX, false, Image.FORMAT_RGBA8)
+	var centre: Vector2 = Vector2(CLASSIC_TEX, CLASSIC_TEX) * 0.5
+	var radius: float = CLASSIC_TEX * 0.5 - 1.0
+	for y: int in CLASSIC_TEX:
+		for x: int in CLASSIC_TEX:
+			var distance: float = Vector2(x + 0.5, y + 0.5).distance_to(centre)
+			var alpha: float = 0.0
+			if distance <= radius:
+				var rim: float = clampf((distance - radius + 4.0) / 4.0, 0.0, 1.0)
+				alpha = lerpf(0.25, 1.0, rim) * clampf(radius - distance, 0.0, 1.0)
+			image.set_pixel(x, y, Color(1, 1, 1, alpha))
+	return image
 
 
 ## Multiplies every pixel by `tint` and its alpha by `alpha` (the engine's modulate).

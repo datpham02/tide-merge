@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Pearl Shimmer (fx_pearl_shimmer, earned), texture 1 of 2 (SOU-205, M6-05,
+     m6-design 4.5, 13.1 item 4; shrunk in SOU-209 for S17). 64 x 64, transparent, white and greys only (tinted by
+     modulate: pearl-white #F4F7FF and pale pink #FFD6E8 in data/skins.json).
+       bead    circle (32, 32) r 16. Radial fill, focus at the upper left (26.9, 25.5): #FFFFFF to 0.45, #EDEDED at
+               0.75, #BDBDBD at the rim (the nacre's soft lower-right shade)
+       opacity one group opacity 0.85 over the opaque bead (softer than the other effects; E2 cap 0.9)
+     SOU-209 (S17, m6-design 4.8): radius 22 -> 16, the gradient and its focus scaled with it about the centre;
+     stops, colours and opacity unchanged. Drawn area 1521 -> 804 px2 at 64 (x 0.851 alpha, / 4 in Classic's 32 px
+     box): 322 -> about 171 px2, against Classic's 208.
+     Painted x 16..48, y 16..48: half the canvas, so about 12 px across at a clownfish merge (Classic's bubble box
+     25 px) and 19 px at a whale merge (box 38 px). It is a shaded solid sphere with the light inside, so it reads as
+     the opposite of the Classic bubble (a bright rim around a faint centre). It has no outline, so it is never the
+     Pearl special, which has the navy outline and is many times larger on screen.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-205,
+     SOU-209. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="pearl_bead_fill" gradientUnits="userSpaceOnUse" cx="32" cy="32" r="16" fx="26.9" fy="25.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#FFFFFF"/>
+      <stop offset="0.75" stop-color="#EDEDED"/>
+      <stop offset="1" stop-color="#BDBDBD"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.85">
+    <circle cx="32" cy="32" r="16" fill="url(#pearl_bead_fill)"/>
+  </g>
+</svg>
