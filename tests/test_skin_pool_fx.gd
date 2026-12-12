@@ -4,10 +4,12 @@ extends TestCase
 ## game only (its own water, far and mid, its swimmers, near placement and
 ## tint row over the shared art; the frame is the pool view's and never
 ## themed; Reduce Motion keeps the layers and stops the motion); a Climb level,
-## an Event Map and the Daily challenge keep their tier scene. AC-21: the
-## equipped merge effect changes only the texture and tints of the merge
-## splash (count, lifetime, speed, travel and first frame are Classic's), every
-## other effect stays Classic (E4), and Reduce Motion shows Classic (E6).
+## an Event Map and the Daily challenge keep their tier scene. AC-21 (SOU-222
+## rule of 4.5): the equipped merge effect draws the merge splash with its own
+## textures, tints and motion profile (count, size, lifetime from its `fx`
+## block; the first frame on Classic's ring, E5), every other effect stays
+## Classic (E4), and Reduce Motion shows Classic (E6). The motions themselves
+## are tested in test_fx_motion.gd.
 ## AC-13: the equipped ids are read at game and level start, never during a
 ## game. Uses its own files in `user://`, never the player's.
 
@@ -128,11 +130,13 @@ func _bare_effects() -> Effects:
 	return effects
 
 
+## The particles on screen among the children from index `from` (an effect's
+## hidden particles waiting for reuse are not on screen).
 func _particles(effects: Effects, from: int) -> Array[Sprite2D]:
 	var result: Array[Sprite2D] = []
 	for index: int in range(from, effects.get_child_count()):
 		var sprite: Sprite2D = effects.get_child(index) as Sprite2D
-		if sprite != null and not sprite.is_queued_for_deletion():
+		if sprite != null and sprite.visible and not sprite.is_queued_for_deletion():
 			result.append(sprite)
 	return result
 
@@ -140,14 +144,10 @@ func _particles(effects: Effects, from: int) -> Array[Sprite2D]:
 func _skinned_count(effects: Effects) -> int:
 	var count: int = 0
 	for child: Node in effects.get_children():
-		if child.has_meta(Effects.META_SKIN_SPLASH) and not child.is_queued_for_deletion():
+		if child.has_meta(Effects.META_SKIN_SPLASH) and (child as CanvasItem).visible and not child.is_queued_for_deletion():
 			count += 1
 	return count
 
-
-## The particle's drawn size on screen (texture × scale).
-func _drawn(sprite: Sprite2D) -> Vector2:
-	return Vector2(sprite.texture.get_width() * sprite.scale.x, sprite.texture.get_height() * sprite.scale.y)
 
 
 # --- Pool themes: data (AC-20) ------------------------------------------------
@@ -339,49 +339,44 @@ func test_reduce_motion_keeps_the_theme_and_stops_its_motion() -> bool:
 
 # --- Merge effects (AC-21, E1 to E6) ------------------------------------------
 
-func test_merge_splash_changes_only_the_texture_and_tints() -> bool:
+func test_merge_splash_draws_the_effects_own_profile() -> bool:
 	_remove_files()
 	var catalog: SkinCatalog = SkinCatalog.load_from(_fixture_catalog())
 	var effects: Effects = _bare_effects()
 	effects.set_merge_effect(FX_ID, catalog)
-	assert_true(effects.is_skinned(), "the effect's textures are loaded")
+	assert_true(effects.is_skinned(), "the effect's textures and profile are loaded")
 	assert_eq(effects.merge_effect_id(), FX_ID, "the equipped effect")
 	assert_eq(effects.effect_textures().size(), 2, "its two textures")
+	var profile: Effects.FxProfile = effects.effect_profile()
+	var fx: Dictionary = catalog.fx_block(FX_ID)
+	assert_eq(profile.count, int(fx["count"]), "the count of its fx block, not merge_particles (E1)")
+	assert_true(is_equal_approx(profile.lifetime, float(fx["lifetime_s"])), "the lifetime of its fx block (E1)")
 	var tints: PackedStringArray = catalog.tints(FX_ID)
 	var balance: Balance = Balance.load_default()
-	var count: int = balance.get_int("merge_particles")
-	# Every merge size's radius, the clamp of the particle scale at both ends included.
+	var small_x: float = balance.get_float("skin_fx_size_small_merge_x")
+	# Every merge size's radius.
 	for radius: float in [12.0, 30.0, 60.0, 120.0, 200.0, 260.0]:
 		var at: Vector2 = Vector2(540.0, 900.0)
-		var first: int = effects.get_child_count()
-		effects.merge_burst(at, radius)
-		var classic: Array[Sprite2D] = _particles(effects, first)
-		var second: int = effects.get_child_count()
 		effects.merge_splash(at, radius)
-		var skinned: Array[Sprite2D] = _particles(effects, second)
-		assert_eq(skinned.size(), count, "r %d: the same count as Classic" % int(radius))
-		assert_eq(classic.size(), count, "r %d: Classic's count" % int(radius))
-		for index: int in mini(skinned.size(), classic.size()):
+		var skinned: Array[Sprite2D] = effects.fx_particles()
+		assert_eq(skinned.size(), profile.count, "r %d: the effect's count" % int(radius))
+		for index: int in skinned.size():
 			var sprite: Sprite2D = skinned[index]
 			assert_true(sprite.has_meta(Effects.META_SKIN_SPLASH), "r %d #%d: tagged as the skin's splash" % [int(radius), index])
 			assert_eq(sprite.texture, effects.effect_textures()[index % 2], "r %d #%d: texture i %% textures" % [int(radius), index])
 			assert_eq(Color(sprite.modulate, 1.0), Color.html(tints[index % tints.size()]), "r %d #%d: tint i %% tints" % [int(radius), index])
-			assert_true(sprite.modulate.a <= 1.0 and sprite.modulate.a > 0.0, "r %d #%d: alpha from the texture's cap" % [int(radius), index])
-			assert_true(sprite.position.is_equal_approx(classic[index].position), "r %d #%d: the first frame where Classic's is (E5)" % [int(radius), index])
-			assert_true(_drawn(sprite).is_equal_approx(_drawn(classic[index])), "r %d #%d: Classic's on-screen size (E2)" % [int(radius), index])
-	var classic_now: Array[Sprite2D] = []
-	var skinned_now: Array[Sprite2D] = []
-	for child: Node in effects.get_children():
-		(skinned_now if child.has_meta(Effects.META_SKIN_SPLASH) else classic_now).append(child as Sprite2D)
-	await step_physics(int(physics_hz() * balance.get_float("merge_particle_lifetime") * 0.5))
-	for index: int in mini(classic_now.size(), skinned_now.size()):
-		assert_true(skinned_now[index].position.is_equal_approx(classic_now[index].position), "#%d: the same travel and speed mid-flight" % index)
-		assert_true(absf(skinned_now[index].modulate.a * Effects.BUBBLE_COLOUR.a - classic_now[index].modulate.a) < 0.01, "#%d: the same fade" % index)
-		assert_true(skinned_now[index].scale.is_equal_approx(classic_now[index].scale * 0.5), "#%d: the same shrink" % index)
+			assert_true(sprite.modulate.a <= 1.0 and sprite.modulate.a >= 0.5, "r %d #%d: at least half alpha on the first frame (E5)" % [int(radius), index])
+			var ring: Vector2 = at + Vector2.from_angle(TAU * float(index) / float(profile.count)) * radius
+			assert_true(sprite.position.distance_to(ring) < 0.01, "r %d #%d: the first frame on Classic's ring (E5)" % [int(radius), index])
+			var drawn: float = FX_SIZE * sprite.scale.x
+			var expected: float = profile.size_of(index) * Effects.merge_size_factor(radius, small_x) * profile.scale_at(index, 0.0)
+			assert_true(absf(drawn - expected) < 0.01, "r %d #%d: drawn %.2f px, the data's %.2f (E2, E3)" % [int(radius), index, drawn, expected])
+		effects.advance_fx(profile.lifetime + 0.01)
+	effects.merge_splash(Vector2(540.0, 900.0), 60.0)
+	await step_physics(int(physics_hz() * profile.lifetime * 0.5))
 	assert_true(_skinned_count(effects) > 0, "mid-lifetime: still on screen")
-	await step_physics(int(physics_hz() * (balance.get_float("merge_particle_lifetime") * 0.5 + 0.3)))
-	assert_eq(_skinned_count(effects), 0, "gone after Classic's lifetime")
-	assert_eq(effects.get_child_count(), 0, "Classic's ring gone at the same time")
+	await step_physics(int(physics_hz() * (profile.lifetime * 0.5 + 0.3)))
+	assert_eq(_skinned_count(effects), 0, "gone after the effect's lifetime")
 	effects.queue_free()
 	_remove_files()
 	return true
@@ -399,10 +394,8 @@ func test_never_skinned_effects_stay_classic() -> bool:
 	effects.golden_pop(at, 60.0)
 	effects.bubble_ring(at, 60.0, 6)
 	assert_eq(_skinned_count(effects), 0, "the jellyfish / whale clear / wave / Pop / revive ring, swap burst, sink bubble and golden pop are Classic (E4)")
-	for child: Node in effects.get_children():
-		var sprite: Sprite2D = child as Sprite2D
-		if sprite != null:
-			assert_eq(sprite.texture.get_width(), Effects.BUBBLE_TEXTURE_SIZE, "%s: the Classic bubble" % sprite.name)
+	for sprite: Sprite2D in _particles(effects, 0):
+		assert_eq(sprite.texture.get_width(), Effects.BUBBLE_TEXTURE_SIZE, "%s: the Classic bubble" % sprite.name)
 	var label: Label = effects.score_pop(at, 40, true)
 	assert_eq(label.text, "+40 " + Effects.BLOOM_MARK, "the score pop is not skinned")
 	effects.wave_sweep(0.2, Vector2(1080.0, 1920.0))
@@ -453,7 +446,11 @@ func test_classic_missing_art_and_forbidden_tints_fall_back() -> bool:
 		var at: Vector2 = Vector2(540.0, 900.0)
 		var first: int = effects.get_child_count()
 		effects.merge_splash(at, 60.0)
-		assert_eq(_particles(effects, first).size(), Balance.load_default().get_int("merge_particles"), "%s: a splash is drawn" % skin_id)
+		if effects.is_skinned():
+			assert_eq(effects.fx_particles().size(), int(shipped.fx_block(skin_id)["count"]), "%s: its own splash is drawn" % skin_id)
+			effects.advance_fx(effects.effect_profile().lifetime + 0.01)
+		else:
+			assert_eq(_particles(effects, first).size(), Balance.load_default().get_int("merge_particles"), "%s: Classic's splash is drawn" % skin_id)
 	effects.set_merge_effect(FX_ID, SkinCatalog.load_from(_fixture_catalog(["#FF5C5C", "#FFFFFF"])))
 	assert_eq(effects.effect_tints().size(), 1, "the limit-line red is never a tint (E4)")
 	assert_eq(effects.effect_tints()[0], Color.WHITE, "the other tint stays")
@@ -533,6 +530,6 @@ func test_a_player_merge_in_play_shows_the_equipped_splash() -> bool:
 	var a: Piece = game._create_pool_piece(2, Vector2(layout.units_to_x(15.0), layout.floor_y - 100.0), Vector2.ZERO)
 	var b: Piece = game._create_pool_piece(2, Vector2(layout.units_to_x(85.0), layout.floor_y - 100.0), Vector2.ZERO)
 	game._complete_merge(a, b, 3)
-	assert_eq(_skinned_count(effects), Balance.load_default().get_int("merge_particles"), "the merge draws the equipped splash")
+	assert_eq(_skinned_count(effects), effects.effect_profile().count, "the merge draws the equipped splash, its own count")
 	await _shut_down(game)
 	return true

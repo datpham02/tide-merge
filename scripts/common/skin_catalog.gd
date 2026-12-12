@@ -13,6 +13,10 @@ extends RefCounted
 ## valid. A folder that exists must be complete: a set folder holds all 11
 ## `base` PNGs or the check fails (all 11 or nothing, C9).
 ##
+## SOU-222: every merge effect but Classic carries an `fx` motion profile
+## (`fx_block`); `fx_profile_errors` holds it to the limits of 4.5 E2 and
+## `fx_distinct_errors` to E7. The motion itself is `Effects.FxProfile`.
+##
 ## Every price and list comes from the file; nothing here repeats a value.
 
 const PATH: String = "res://data/skins.json"
@@ -155,6 +159,58 @@ func tints(skin_id: String) -> PackedStringArray:
 		for tint: Variant in value:
 			result.append(str(tint))
 	return result
+
+
+## The `fx` motion block of a merge effect (m6 4.5, 9.2) as written in the
+## file, {} when it has none (Classic) or it is not an object.
+func fx_block(skin_id: String) -> Dictionary:
+	var block: Variant = _row(skin_id).get("fx", null)
+	return (block as Dictionary).duplicate(true) if block is Dictionary else {}
+
+
+## Every way an `fx` block breaks the limits of m6-design.md 4.5 E2 and 9.2,
+## one line each (empty when it passes): `count` 1 to `skin_fx_count_max`,
+## `lifetime_s` above 0 and at most `skin_fx_lifetime_max_s`, `size_px` =
+## [min, max] within `skin_fx_size_min_px` .. `skin_fx_size_max_px`, `speed`
+## above 0, a known `motion`, and a reach (4.5 "Reach", along the motion path
+## from the merge point, at 1080 px width) of at most `skin_fx_reach_max_px`.
+static func fx_profile_errors(fx: Variant, balance: Balance) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if not fx is Dictionary or (fx as Dictionary).is_empty():
+		errors.append("no fx block")
+		return errors
+	var block: Dictionary = fx
+	var motion: String = str(block.get("motion", ""))
+	if not Effects.MOTIONS.has(motion):
+		errors.append("unknown motion '%s'" % motion)
+	var count: Variant = block.get("count", null)
+	var count_max: int = balance.get_int("skin_fx_count_max")
+	if not (count is int or count is float) or float(count) != floorf(float(count)) or int(count) < 1 or int(count) > count_max:
+		errors.append("count %s, expected a whole number 1 to %d" % [str(count), count_max])
+	var lifetime: Variant = block.get("lifetime_s", null)
+	var lifetime_max: float = balance.get_float("skin_fx_lifetime_max_s")
+	if not (lifetime is int or lifetime is float) or float(lifetime) <= 0.0 or float(lifetime) > lifetime_max + 0.000001:
+		errors.append("lifetime_s %s, expected above 0 and at most %.2f" % [str(lifetime), lifetime_max])
+	var speed: Variant = block.get("speed", null)
+	if not (speed is int or speed is float) or float(speed) <= 0.0:
+		errors.append("speed %s, expected above 0" % str(speed))
+	var sizes: Variant = block.get("size_px", null)
+	var size_low: float = balance.get_float("skin_fx_size_min_px")
+	var size_high: float = balance.get_float("skin_fx_size_max_px")
+	if not sizes is Array or (sizes as Array).size() != 2 or not (sizes[0] is int or sizes[0] is float) \
+			or not (sizes[1] is int or sizes[1] is float):
+		errors.append("size_px %s, expected [min, max]" % str(sizes))
+	elif float(sizes[0]) < size_low or float(sizes[0]) > float(sizes[1]) or float(sizes[1]) > size_high:
+		errors.append("size_px %s, expected %d <= min <= max <= %d" % [str(sizes), int(size_low), int(size_high)])
+	if errors.is_empty():
+		var profile: Effects.FxProfile = Effects.FxProfile.from_data(block, balance.values.get("skin_fx_motion_params", {}))
+		if profile == null:
+			errors.append("the fx block does not read as a motion profile")
+		else:
+			var reach: float = profile.reach_px(Effects.reference_px_per_unit(balance))
+			if reach > balance.get_float("skin_fx_reach_max_px") + 0.5:
+				errors.append("reach %.0f px, over %d px" % [reach, balance.get_int("skin_fx_reach_max_px")])
+	return errors
 
 
 ## The art folder (or file) as a loadable path: `res://` + the data's `art`;
@@ -320,6 +376,11 @@ func data_errors(balance: Balance) -> PackedStringArray:
 			errors.append_array(_scene_errors(skin_id, balance))
 		if category == CATEGORY_MERGE_EFFECT and not is_default(skin_id):
 			errors.append_array(_tint_errors(skin_id))
+			for problem: String in fx_profile_errors(_row(skin_id).get("fx", null), balance):
+				errors.append("%s: fx %s (m6 4.5 E2)" % [skin_id, problem])
+		elif category == CATEGORY_MERGE_EFFECT and _row(skin_id).has("fx"):
+			errors.append("%s: Classic has no fx block (it keeps the balance.json numbers, E1)" % skin_id)
+	errors.append_array(fx_distinct_errors(balance))
 	for category: String in category_ids():
 		var defaults: int = 0
 		for skin_id: String in ids_in(category):
@@ -330,6 +391,37 @@ func data_errors(balance: Balance) -> PackedStringArray:
 	if coin_total != _int(check("wave1_coin_total", -1)):
 		errors.append("the wave-1 coin prices sum to %d, expected %d" % [coin_total, _int(check("wave1_coin_total", -1))])
 	return errors
+
+
+## E7 (m6 4.5): no two effects share a `motion`, and no two effects (Classic,
+## with `merge_particles` and `merge_particle_lifetime`, included) have both
+## the same `count` and the same `lifetime_s`.
+func fx_distinct_errors(balance: Balance) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var by_motion: Dictionary = {}
+	var by_numbers: Dictionary = {}
+	if balance.has("merge_particles") and balance.has("merge_particle_lifetime"):
+		by_numbers[_count_lifetime_key(balance.get_int("merge_particles"), balance.get_float("merge_particle_lifetime"))] = \
+			default_of(CATEGORY_MERGE_EFFECT)
+	for skin_id: String in ids_in(CATEGORY_MERGE_EFFECT):
+		var block: Dictionary = fx_block(skin_id)
+		if is_default(skin_id) or block.is_empty():
+			continue
+		var motion: String = str(block.get("motion", ""))
+		if by_motion.has(motion):
+			errors.append("%s: motion '%s' is also %s's (E7)" % [skin_id, motion, by_motion[motion]])
+		else:
+			by_motion[motion] = skin_id
+		var key: String = _count_lifetime_key(_int(block.get("count", 0)), float(block.get("lifetime_s", 0.0)))
+		if by_numbers.has(key):
+			errors.append("%s: the same count and lifetime as %s (E7)" % [skin_id, by_numbers[key]])
+		else:
+			by_numbers[key] = skin_id
+	return errors
+
+
+static func _count_lifetime_key(count: int, lifetime: float) -> String:
+	return "%d@%.3f" % [count, lifetime]
 
 
 ## The art checks of 9.2 on every folder that is in the build: a set folder
