@@ -350,7 +350,7 @@
     "skin_near_clear_x": [260, 740],
     "skin_theme_svg_kb_max": 60,
     "skin_theme_total_kb_max": 150,
-    "skin_particle_texture_max_px": 64,
+    "skin_particle_texture_max_px": 128,
     "skin_particle_alpha_max": 0.9,
     "skin_fx_count_max": 20,
     "skin_fx_lifetime_max_s": 1.2,
