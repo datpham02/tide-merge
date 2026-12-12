@@ -352,6 +352,20 @@
     "skin_theme_total_kb_max": 150,
     "skin_particle_texture_max_px": 64,
     "skin_particle_alpha_max": 0.9,
+    "skin_fx_count_max": 20,
+    "skin_fx_lifetime_max_s": 1.2,
+    "skin_fx_size_min_px": 24,
+    "skin_fx_size_max_px": 64,
+    "skin_fx_peak_area_x": 6,
+    "skin_fx_reach_max_px": 300,
+    "skin_fx_size_small_merge_x": 0.75,
+    "skin_fx_motion_params": {
+      "burst_twinkle": { "twinkle_scale_min": 0.7, "twinkle_scale_max": 1.2, "twinkle_cycles": 3, "fade_start": 0.4 },
+      "pop_fall": { "launch_spread_deg": 30, "apex_t": 0.4, "spin_turns": 2, "fade_start": 0.7 },
+      "rise_float": { "sway_units": 0.6, "sway_cycles": 1.5, "shimmer_alpha_min": 0.6, "shimmer_cycles": 2, "fade_start": 0.7 },
+      "orbit_swirl": { "orbit_turns": 1.0, "fade_start": 0.6 }
+    },
+    "skin_preview_zoom": 2.0,
     "skin_preview_replay_reset_s": 1.2
   }
 }
