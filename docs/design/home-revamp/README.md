@@ -47,7 +47,8 @@ Ranking) do not start until the Board approves Phase 1.
 | "!" badges | Gold dots | Red "!" badges, driven by the same setters |
 | Jellyfish | Octopus | Keep the octopus (existing creature) |
 
-The profile card is display only.
+**Changed by the Board on 2026-12-17:** no profile card (the first three rows above are void). The
+Ranking button moves to its place, top left. See `home-design.md` part 0.
 
 ## 4. Risks
 
