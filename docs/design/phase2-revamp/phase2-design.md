@@ -102,7 +102,7 @@ Six **rows**: R1 {1, 3}, R2 {2, 4}, R3 {5, 6}, R4 {7, 8}, R5 {9, 10}, R6 {11}. E
 
 Water heights per size: 2.2. Body heights above. Bob: 2 % of the water = 15 px at 749, 19 at 929, 33 at 1649; two sizes k apart in the chain bob out of phase by at most 2 x sin(k x pi / 11) x amplitude.
 
-**Rule A: at opening no two bodies overlap** (all 11 unlocked, t = 0, worst water 749; the x positions do not depend on the height, the y gaps only grow with it). Body x ranges at t = 0 (px): plankton 166 to 215, crab 621 to 711; shrimp 402 to 455, clownfish 802 to 912; puffer 86 to 200, turtle 520 to 660; octopus 306 to 456, dolphin 725 to 894; shark 99 to 282, whale 496 to 685; blue whale 719 to 938 (its start 87 % is inside high_6 = 87.5 %, not clamped). Creatures of one row never share x; creatures of adjacent rows have disjoint x ranges (the nearest: octopus 306 to shark 282, gap 24; whale 685 to blue whale 719, gap 34); rows two apart have disjoint y ranges, bob included (R1 bottom 129 < R3 top 187; R2 216 < R4 282; R3 337 < R5 407; R4 467 < R6 579). So no intersection at t = 0, at every size. Reduce Motion shows exactly this picture.
+**Rule A: at opening no two bodies overlap** (all 11 unlocked, t = 0, worst water 749; the x positions do not depend on the height, the y gaps only grow with it). Body x ranges at t = 0 (px): plankton 166 to 215, crab 621 to 711; shrimp 402 to 455, clownfish 802 to 912; puffer 86 to 200, turtle 520 to 660; octopus 306 to 456, dolphin 725 to 894; shark 99 to 282, whale 496 to 685; blue whale 719 to 938 (its start 87 % is inside high_6 = 87.5 %, not clamped). Creatures of one row never share x; creatures of adjacent rows have disjoint x ranges (the nearest: octopus 306 to shark 282, gap 24; whale 685 to blue whale 719, gap 34); rows two apart have disjoint y ranges, bob included (R1 bottom 129 < R3 top 183; R2 216 < R4 282; R3 337 < R5 407; R4 467 < R6 579). So no intersection at t = 0, at every size. Reduce Motion shows exactly this picture.
 
 **Rule B: no pair over 35 % of the smaller body for longer than 4 s.** Two kinds of pair:
 
@@ -111,7 +111,7 @@ Water heights per size: 2.2. Body heights above. Bob: 2 % of the water = 15 px a
 
 **Rule C: whale and blue whale never over 35 %.** R5 and R6: whale 189 tall, blue whale 116; centre distance 138.5 at 749; vertical overlap = (189 + 116) / 2 - 138.5 + 8.5 (their bob is 1 step out of phase) = 22.5 px = 19 % of the blue whale: always under 35 %. At every taller water the gap is larger.
 
-**Rule D: the fish fill the water.** Rows at 10 % and 88 % of the water height: the crab's top is 21 px under the water's top at 749 (35 at 929), the blue whale's bottom 17 px above the sand (34 at 929). Every row sweeps from low_r to high_r: the small fish come within 5.7 % of each wall, the blue whale within 12.5 % (its own half width).
+**Rule D: the fish fill the water.** Rows at 10 % and 88 % of the water height, so the gaps to the water's top and to the sand are **shares of the water height**, not fixed pixels: they grow with the water. Top gap (crab, 78 tall, bob down): 0.100 x H - 39 - 0.02 x H = 0.08 x H - 39, that is 21 px = 2.8 % at 749, 35 px = 3.8 % at 929, 93 px = 5.6 % at 1649. Sand gap (blue whale, 116 tall, bob up): 0.12 x H - 58 - 0.02 x H = 0.10 x H - 58, that is 17 px = 2.3 % at 749, 35 px = 3.8 % at 929, 107 px = 6.5 % at 1649. Both stay within 7 % of the water height at every size of 2.2 (P12). Every row sweeps from low_r to high_r: the small fish come within 5.7 % of each wall, the blue whale within 12.5 % (its own half width).
 
 Longest run over 35 % in a 120 s, 0.1 s simulation, expected per size: 3.2 s (R5, size combos with water 749 and 929 alike, x does not depend on the height); whale/blue whale maximum 19 % at 749, less above. The margins of Rule B's row gaps are 4.6 to 11.4 px against bodies measured by eye to +/- 5 %; the test of part 7 (P9) runs the real rectangles. If a margin fails there, the fix is the giant scale (0.44) or the lane of that row, not the rule.
 
@@ -305,7 +305,7 @@ Budget (README 5): the sum of the phase's files at most 4 MB on disk; no texture
 - **P9** With all 11 unlocked, at t = 0 and under Reduce Motion, no two body boxes intersect, at every water height.
 - **P10** Over 120 s at 0.1 s steps, no pair's overlap exceeds 35 % of the smaller body for longer than 4.0 s (longest run expected 3.2 s, sizes 9 and 10).
 - **P11** The whale and the blue whale never overlap by more than 35 % (expected at most 19 %).
-- **P12** Over 120 s the union of body boxes reaches within 6 % of each side wall, the top row's body top within 40 px of the water's top and the bottom row's body bottom within 40 px of the sand, at every water height.
+- **P12** Over 120 s the union of body boxes reaches within 6 % of the tank width of each side wall, the top row's body top within 7 % of the water height of the water's top and the bottom row's body bottom within 7 % of the water height of the sand, at every water height of 2.2 (expected worst cases: 5.6 % top and 6.5 % bottom at 1649; 2.8 % and 2.3 % at 749).
 - **P13** Larger sizes are drawn behind smaller; the tap, squash, bubbles and cue rules of 3.4 hold.
 
 **Selection and cards**
@@ -329,13 +329,13 @@ Budget (README 5): the sum of the phase's files at most 4 MB on disk; no texture
 - **P27** After `close()` no looping tween of either screen is valid (light, rays, shine, sparkles), the tank does not process, and the residents do not blink; after `open()` the ambient motion runs. Reduce Motion: none of the part 6 effects run, the residents stand still.
 
 **Scope**
-- **P28** `git diff` of the build touches no `scripts/game/**`, no save code, no `project.godot`, no screen outside the Aquarium and the Ocean Book (and the balance keys of part 7); the whole suite passes with only the test changes of part 7.
+- **P28** `git diff` of the build touches no `scripts/game/**`, no save code, no `project.godot`, no screen outside the Aquarium and the Ocean Book (and, in data: the balance keys of part 7, and `data/aquarium.json`, the four backdrop `art` values only); the whole suite passes with only the test changes of part 7.
 - **P29** The sum of the phase's art files on disk is at most 4 MB; no texture over 2048 px.
 - **P30** Screenshots at the 8 sizes of both screens (list with 3 / 11 and 11 / 11, an unlocked and a locked page, the tank with all 11 residents, the tank with an item selected and one held) are attached to the PR.
 
 ## 10. Not verified
 
-- Nothing here was run: no build, no screenshot, no simulation. The designer's permission profile cannot run the test runner, so the body boxes of 3.1 were measured by eye on the Classic PNGs (+/- 5 %) and the numbers of 3.3 are arithmetic on them. The probe test that reads the real rectangles and runs the 120 s simulation (`tests/test_zz_probe_residents.gd`, attached to the Task, not committed) is the start of P9 to P12; its layout constants are the table of 3.2 with the scales of 3.1.
+- Nothing here was run: no build, no screenshot, no simulation. The designer's permission profile cannot run the test runner, so the body boxes of 3.1 were measured by eye on the Classic PNGs (+/- 5 %) and the numbers of 3.3 are arithmetic on them. A probe test that reads the real rectangles and runs the 120 s simulation (`tests/test_zz_probe_residents.gd`, attached to the Task, not committed) carries the table of 3.2, the scales of 3.1 and the per-row turn points of 3.2, with the lane on the body centre in x and y. **The probe has not been run.** No number in 3.3 comes from it; every number there is hand arithmetic on bodies measured by eye. The gate for the resident rules is P9 to P12 in the build Task, run on the real rectangles; the probe is only a starting point for that test.
 - Boxes of part 8 are this document's; a file of another aspect is fitted. `book_note` is a fixed 952 x 180 picture because its tail cannot survive a nine-patch stretch.
 - The 4 MB budget and the texture memory of the backdrops are not measured on any file.
 - The stage height rule of 5.2 gives 700 at every size of the brief; 560 is reached only under the supported minimum height.
