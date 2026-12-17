@@ -59,6 +59,7 @@ func _init() -> void:
 	_chip = BookChip.new()
 	_chip.name = "GroupChip"
 	_chip.position = BookTokens.CHIP_POS
+	_chip.use_title_weight()
 	add_child(_chip)
 	_lock = _icon("Lock", LOCK_ICON, BookTokens.LOCK)
 	_lock.position = BookTokens.LOCK_CENTRE - Vector2.ONE * BookTokens.LOCK * 0.5
@@ -132,17 +133,25 @@ static func picture_radius(number: int) -> float:
 	return BookTokens.PICTURE_RADII[group] if group >= 0 else BookTokens.WINDOW_RADIUS
 
 
-## The group chip: the group's name, white with a navy outline, on the chip tinted in
-## the group's colour (muted while locked). As wide as the word, at most 112.
+## The group chip: the group's name, white in the titles' bold weight with a navy
+## outline, on the chip tinted in the group's colour (muted while locked). As wide as
+## the word plus CHIP_PAD each side, at most CHIP_MAX_WIDTH.
 func _show_chip(number: int, unlocked: bool) -> void:
 	var word: String = BookEntries.group_name(number)
 	var group: int = BookEntries.group_of(number)
 	var tint: Color = BookTokens.GROUP_COLOURS[group] if unlocked and group >= 0 else BookTokens.LOCKED_CHIP_COLOUR
-	var width: float = clampf(_chip.word_width(word, BookTokens.CHIP_FONT, BookTokens.CHIP_OUTLINE * 2) + BookTokens.CHIP_PAD * 2.0,
+	var width: float = clampf(_chip.word_width(word, BookTokens.CHIP_FONT, BookTokens.CHIP_OUTLINE) + BookTokens.CHIP_PAD * 2.0,
 			BookTokens.CHIP_MIN_WIDTH, BookTokens.CHIP_MAX_WIDTH)
 	_chip.show_word(word, Vector2(width, BookTokens.CHIP_HEIGHT), tint, UiTokens.WHITE, BookTokens.CHIP_OUTLINE,
-			BookTokens.CHIP_FONT, BookTokens.CHIP_FONT)
+			BookTokens.CHIP_FONT, BookTokens.CHIP_FONT_MIN)
 	_chip.position = BookTokens.CHIP_POS
+
+
+## The chip's bold font comes from the theme: once the card has it (or it changed), the
+## chip is sized and its word placed again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and creature_size > 0 and _chip != null:
+		_show_chip(creature_size, _unlocked)
 
 
 ## Only the seal changes (the page was opened).

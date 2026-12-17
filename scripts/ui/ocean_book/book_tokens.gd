@@ -80,7 +80,14 @@ const CHIP_PAD: float = 8.0
 const CHIP_MIN_WIDTH: float = 64.0
 const CHIP_MAX_WIDTH: float = 100.0
 const CHIP_FONT: int = 24
-const CHIP_OUTLINE: int = 3
+## Board 2026-12-17 (round 2): the titles' bold weight with a navy outline of about
+## 4 px; the word, its outline included, at least 6 px from each end of the chip.
+## At 24 px bold with that outline "Medium" is 92 px wide and the chip at most 100, so
+## a word that does not keep the margins shrinks to CHIP_FONT_MIN (the round-1 mock
+## drew these words at 20 px).
+const CHIP_OUTLINE: int = 4
+const CHIP_WORD_MARGIN: float = 6.0
+const CHIP_FONT_MIN: int = 22
 ## book_chip: 120 x 48, nine-patch 24 / 20 / 24 / 26 (README). It is drawn at the file's
 ## height and scaled to the chip's (36 / 48), so the caps keep their shape.
 const CHIP_FILE: Vector2 = Vector2(120.0, 48.0)
@@ -178,7 +185,14 @@ const PAGE_SPARKLE_TRAVEL: float = 220.0
 const PAGE_SPARKLE_S: float = 0.7
 ## Gold shine (milestone 2): a white band sweeps the gold header, 8 sparkles twinkle.
 const SHINE_BAND: float = 200.0
+## Board 2026-12-17 (round 2): the band is slanted, soft at both edges (transparent,
+## white at SHINE_ALPHA, transparent) and masked by the gold plate's alpha. It is this
+## many header heights tall (so its slanted ends never show inside the pill) and starts
+## and ends this far outside the header.
 const SHINE_ALPHA: float = 0.35
+const SHINE_SLANT_DEG: float = 20.0
+const SHINE_BAND_HEIGHT: float = 1.8
+const SHINE_TRAVEL_EXTRA: float = 40.0
 const SHINE_S: float = 0.8
 const SHINE_SPARKLES: int = 8
 const SHINE_SPARKLE_S: float = 1.0

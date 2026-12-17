@@ -270,7 +270,18 @@ func _check_card_parts(card: BookCard, what: String) -> void:
 	var word: Label = card.chip().word_label()
 	var word_rect: Rect2 = word.get_global_rect()
 	assert_true(word_rect.position.x >= chip.position.x - 0.5 and word_rect.end.x <= chip.end.x + 0.5 and _near(word_rect.get_center().y, chip.position.y + chip.size.y * 22.0 / 48.0, 2.0), "%s: the chip's word lies on the chip (%s in %s)" % [what, word_rect, chip])
-	assert_true(word.get_theme_font_size("font_size") >= 24 and word.get_theme_color("font_color") == UiTokens.WHITE and word.get_theme_constant("outline_size") == 3, "%s: the chip's word is white, 24 px, outlined" % what)
+	# Board round 2: the titles' bold weight, a 4 px navy outline, and the word with its
+	# outline at least 6 px from each end of the chip (real rectangle, real font).
+	var chip_font: int = word.get_theme_font_size("font_size")
+	assert_true((chip_font == 24 or chip_font == 22) and word.get_theme_color("font_color") == UiTokens.WHITE and word.get_theme_constant("outline_size") == 4 and word.get_theme_color("font_outline_color") == UiTokens.NAVY, "%s: the chip's word is white, 24 px (22 if it needs the room), 4 px navy outline" % what)
+	if word.text != "Medium":
+		assert_eq(chip_font, 24, "%s: only Medium needs the smaller size" % what)
+	var title_font: Font = card.get_theme_font("font", &"TitleLabel")
+	assert_true(title_font != card.get_theme_font("font", &"Label") and word.get_theme_font("font") == title_font, "%s: the chip's word uses the titles' bold font" % what)
+	var ink: float = _words(word) + 2.0 * float(word.get_theme_constant("outline_size"))
+	var ink_left: float = word_rect.get_center().x - ink * 0.5
+	var ink_right: float = word_rect.get_center().x + ink * 0.5
+	assert_true(ink_left >= chip.position.x + 6.0 - 0.5 and ink_right <= chip.end.x - 6.0 + 0.5, "%s: the chip's word and outline keep 6 px to each end (%.1f..%.1f in %.1f..%.1f)" % [what, ink_left, ink_right, chip.position.x, chip.end.x])
 	var name_label: Label = card.name_label()
 	var name_rect: Rect2 = name_label.get_global_rect()
 	var row: Rect2 = Rect2(origin + BookTokens.PLATE_ROW.position, BookTokens.PLATE_ROW.size)
@@ -535,7 +546,7 @@ func test_p25_the_gold_shine_plays_once_per_opening_at_11_and_never_below() -> b
 		var sparkle: TextureRect = header.sparkles()[index]
 		var centre: Vector2 = sparkle.position + sparkle.size * 0.5
 		assert_true(_near(centre.x, 60.0 + 120.0 * float(index), 0.5) and _near(centre.y, [30.0, 90.0][index % 2], 0.5), "sparkle %d at its fixed point (%s)" % [index, centre])
-	assert_true(header.band().visible and header.get_node("Shine").clip_contents, "the band sweeps, clipped to the header")
+	assert_true(header.band().visible and header.shine_mask().clip_children == CanvasItem.CLIP_CHILDREN_ONLY, "the band sweeps, masked by the header")
 	var most: int = 0
 	var elapsed: float = 0.0
 	while elapsed < 1.6:
@@ -559,6 +570,102 @@ func test_p25_the_gold_shine_plays_once_per_opening_at_11_and_never_below() -> b
 	book.set_reduce_motion(false)
 	assert_true(not book.header().is_shining() and book.header().sparkles().is_empty(), "below 11 it never plays")
 	return _stop()
+
+
+## Board round 2: the shine is a slanted band with soft edges (transparent, white 0.35,
+## transparent), masked by the gold pill's alpha. The mask is a clip-only parent that
+## draws the gold plate in the header's box, so what shows of the band at a point is the
+## band's alpha there times the plate's alpha there. At the start, mid-sweep and end,
+## nothing shows outside the pill's opaque area: not at the four corners, not above or
+## below the header; and the band does show inside the pill at mid-sweep.
+func test_p25_the_gold_shine_is_a_soft_slanted_band_masked_by_the_pill() -> bool:
+	await _start(_all())
+	var book: OceanBookScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	_ui.close_book()
+	_ui.open_book()
+	book.set_reduce_motion(false)
+	var header: BookHeader = book.header()
+	assert_true(header.is_shining(), "the list at 11 / 11 shines")
+	var mask: Panel = header.shine_mask()
+	var band: TextureRect = header.band()
+	assert_true(mask.clip_children == CanvasItem.CLIP_CHILDREN_ONLY and band.get_parent() == mask, "the band is drawn only through the mask (clip children only)")
+	var style: StyleBoxTexture = mask.get_theme_stylebox("panel") as StyleBoxTexture
+	assert_true(style != null and style.texture == BookHeader.PLATE_GOLD, "the mask is the gold plate")
+	assert_true(style.texture_margin_left == BookTokens.HEADER_MARGINS.x and style.texture_margin_top == BookTokens.HEADER_MARGINS.y and style.texture_margin_right == BookTokens.HEADER_MARGINS.z and style.texture_margin_bottom == BookTokens.HEADER_MARGINS.w, "the mask uses the plate's nine-patch margins")
+	assert_true(mask.position == Vector2.ZERO and mask.size == header.size and mask.scale == Vector2.ONE, "the mask covers exactly the header's box")
+	assert_true(not is_zero_approx(fmod(band.rotation_degrees, 90.0)), "the band is slanted (%.0f deg)" % band.rotation_degrees)
+	# Soft edges: transparent at both ends of the band's width, 0.35 in the middle.
+	var gradient: Gradient = (band.texture as GradientTexture2D).gradient
+	assert_true(is_zero_approx(gradient.sample(0.0).a) and is_zero_approx(gradient.sample(1.0).a) and _near(gradient.sample(0.5).a, 0.35, 0.001), "the band fades in and out (transparent, white 0.35, transparent)")
+	assert_true(gradient.sample(0.5).r == 1.0 and gradient.sample(0.5).g == 1.0 and gradient.sample(0.5).b == 1.0, "the band is white")
+	var plate: Image = BookHeader.PLATE_GOLD.get_image()
+	if plate.is_compressed():
+		plate.decompress()
+	var box: Vector2 = header.size
+	var corners: Array[Vector2] = [Vector2(1.0, 1.0), Vector2(box.x - 1.0, 1.0), Vector2(1.0, box.y - 1.0), Vector2(box.x - 1.0, box.y - 1.0)]
+	for corner: Vector2 in corners:
+		assert_true(is_zero_approx(_plate_alpha(plate, corner, box)), "the pill is transparent at the header's corner %s" % corner)
+	# Where the band itself reaches past the pill (above, below, the rounded ends): the
+	# mask has real work to do there; without it the old hard band showed.
+	var unmasked: float = 0.0
+	for share: float in [0.0, 0.13, 0.5, 0.83, 1.0]:
+		band.position.x = lerpf(BookHeader.band_start_x(), BookHeader.band_end_x(), share)
+		var outside: int = 0
+		var inside_shown: float = 0.0
+		var y: float = -40.0
+		while y <= box.y + 40.0:
+			var x: float = -40.0
+			while x <= box.x + 40.0:
+				var point: Vector2 = Vector2(x, y)
+				var own: float = _band_alpha(band, point)
+				var pill: float = _plate_alpha(plate, point, box)
+				# Outside the pill: the plate's alpha is 0 there (its soft rim counts as
+				# the pill and lets the band fade with it).
+				if is_zero_approx(pill):
+					unmasked = maxf(unmasked, own)
+					if own * pill > 0.0:
+						outside += 1
+				inside_shown = maxf(inside_shown, own * pill)
+				x += 4.0
+			y += 4.0
+		assert_eq(outside, 0, "sweep %.0f %%: nothing of the band shows outside the pill's opaque area" % (share * 100.0))
+		for corner: Vector2 in corners:
+			assert_true(is_zero_approx(_band_alpha(band, corner) * _plate_alpha(plate, corner, box)), "sweep %.0f %%: nothing shows at the corner %s" % [share * 100.0, corner])
+		if share == 0.5:
+			assert_true(inside_shown > 0.3, "mid-sweep: the band shows inside the pill (%.2f)" % inside_shown)
+		if share == 0.0 or share == 1.0:
+			assert_true(is_zero_approx(inside_shown), "sweep %.0f %%: the band is wholly off the pill" % (share * 100.0))
+	assert_true(unmasked > 0.1, "the band itself reaches past the pill, so the mask is what hides it (%.2f)" % unmasked)
+	header.stop_shine()
+	return _stop()
+
+
+## The band's own alpha at header point `point` (0 outside its rectangle): the point in
+## the band's local frame, the gradient across its width.
+func _band_alpha(band: TextureRect, point: Vector2) -> float:
+	var local: Vector2 = band.get_transform().affine_inverse() * point
+	if local.x < 0.0 or local.y < 0.0 or local.x > band.size.x or local.y > band.size.y:
+		return 0.0
+	return (band.texture as GradientTexture2D).gradient.sample(local.x / band.size.x).a
+
+
+## The gold plate's alpha at header point `point` as the nine-patch draws it in `box`
+## (0 outside the box).
+func _plate_alpha(plate: Image, point: Vector2, box: Vector2) -> float:
+	if point.x < 0.0 or point.y < 0.0 or point.x >= box.x or point.y >= box.y:
+		return 0.0
+	var margins: Vector4 = BookTokens.HEADER_MARGINS
+	var tx: float = _nine_axis(point.x, box.x, float(plate.get_width()), margins.x, margins.z)
+	var ty: float = _nine_axis(point.y, box.y, float(plate.get_height()), margins.y, margins.w)
+	return plate.get_pixel(clampi(int(tx), 0, plate.get_width() - 1), clampi(int(ty), 0, plate.get_height() - 1)).a
+
+
+func _nine_axis(at: float, length: float, file: float, start: float, end: float) -> float:
+	if at < start:
+		return at
+	if at >= length - end:
+		return file - (length - at)
+	return start + (at - start) / (length - start - end) * (file - start - end)
 
 
 func test_p26_a_page_change_slides_40_px_in_0_16_s_and_a_card_press_scales_to_0_95() -> bool:
@@ -586,7 +693,13 @@ func test_p26_a_page_change_slides_40_px_in_0_16_s_and_a_card_press_scales_to_0_
 	await tree().process_frame
 	var card: BookCard = book.card_at(1)
 	card.button_down.emit()
-	await tree().create_timer(0.1).timeout
+	# Frames, not a timer: the suite runs at 8x, and a 0.1 s timer can fire in the same
+	# frame before that frame's tweens are applied.
+	var pressed_for: float = 0.0
+	while pressed_for < 0.06:
+		await tree().process_frame
+		pressed_for += _delta()
+	await tree().process_frame
 	assert_true(_near(card.scale.x, 0.95, 0.005), "a card press scales to 0.95 within 0.06 s (%.3f)" % card.scale.x)
 	card.button_up.emit()
 	await tree().create_timer(0.1).timeout
