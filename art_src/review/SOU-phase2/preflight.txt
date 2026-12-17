@@ -1,0 +1,74 @@
+export_phase2 (SOU-230)
+ok   font licence present: res://assets/ui/fonts/OFL.txt
+info contour probe: by glyph index 3/5, by char code 1/5
+info stem ratio of I: weight 700 0.260, default instance 0.084
+ok   font weight 700 applied, cap height 180.0 at size 256, flip_y false
+info advance/outline ratio of O: 1.045 -> advances
+ok   tank_frame2               480 x 480     13664 B  mipmaps false
+ok   tank_back_blue_lagoon: top rows flat (9bedf0), corner alpha 0.00
+ok   tank_back_blue_lagoon     952 x 1130   216167 B  mipmaps false
+ok   tank_back_sunset_reef: top rows flat (ffd9a8), corner alpha 0.00
+ok   tank_back_sunset_reef     952 x 1130   188115 B  mipmaps false
+ok   tank_back_deep_blue: top rows flat (3fb0e4), corner alpha 0.00
+ok   tank_back_deep_blue       952 x 1130   218969 B  mipmaps false
+ok   tank_back_kelp_forest: top rows flat (b4ebc9), corner alpha 0.00
+ok   tank_back_kelp_forest     952 x 1130   260103 B  mipmaps false
+ok   tank_light: fade borders transparent (left, right, bottom)
+ok   tank_light                476 x 360     10076 B  mipmaps false
+ok   tank_front_left: fade borders transparent (left, right, top, bottom)
+ok   tank_front_left           180 x 260     30803 B  mipmaps false
+ok   tank_front_right: fade borders transparent (left, right, top, bottom)
+ok   tank_front_right          180 x 260     30482 B  mipmaps false
+ok   tab_plate                 160 x 168      5728 B  mipmaps false
+ok   tab_plate_on              160 x 168      7486 B  mipmaps false
+ok   tab_plants                160 x 160      9089 B  mipmaps true
+ok   tab_coral                 160 x 160     11303 B  mipmaps true
+ok   tab_shells                160 x 160     12430 B  mipmaps true
+ok   tab_fun                   160 x 160      9947 B  mipmaps true
+ok   tab_backdrops             160 x 160      5096 B  mipmaps true
+ok   tab_trophies              160 x 160      7129 B  mipmaps true
+ok   card_plate                232 x 280      9856 B  mipmaps false
+ok   card_plate_selected       232 x 280     11293 B  mipmaps false
+ok   card_plate_locked         232 x 280      9964 B  mipmaps false
+ok   state_owned                96 x 96       8286 B  mipmaps true
+ok   state_place                96 x 96       7668 B  mipmaps true
+ok   state_in_tank              96 x 96       8307 B  mipmaps true
+ok   state_lock                 96 x 96       7487 B  mipmaps true
+ok   select_mark: fade borders transparent (left, right, top, bottom)
+ok   select_mark               320 x 120     20986 B  mipmaps false
+ok   book_card_small           296 x 296     29265 B  mipmaps false
+ok   book_card_medium          296 x 296     28562 B  mipmaps false
+ok   book_card_big             296 x 296     29306 B  mipmaps false
+ok   book_card_giant           296 x 296     29956 B  mipmaps false
+ok   book_card_locked          296 x 296     30263 B  mipmaps false
+ok   book_chip                 120 x 48       2729 B  mipmaps false
+ok   book_header               400 x 120     11296 B  mipmaps false
+ok   book_header_gold          400 x 120     11964 B  mipmaps false
+ok   book_bar_track            200 x 40       1687 B  mipmaps false
+ok   book_bar_fill             200 x 40       1385 B  mipmaps false
+ok   book_stage_small          900 x 560    111430 B  mipmaps false
+ok   book_stage_medium         900 x 560    104719 B  mipmaps false
+ok   book_stage_big            900 x 560    117950 B  mipmaps false
+ok   book_stage_giant          900 x 560    128351 B  mipmaps false
+ok   book_note                 400 x 160      5275 B  mipmaps false
+ok   book_stat_tile            200 x 120      4445 B  mipmaps false
+ok   seal_new                  128 x 128     14396 B  mipmaps true
+ok   sparkle: fade borders transparent (left, right, top, bottom)
+ok   sparkle                    64 x 64       3412 B  mipmaps true
+ok   title_ribbon              728 x 180     24784 B  mipmaps true
+ok   panel_cream               400 x 400     13287 B  mipmaps false
+ok   button_back               360 x 140     13600 B  mipmaps false
+ok   button_back_pressed       360 x 140     12474 B  mipmaps false
+ok   button_arrow              160 x 168      7972 B  mipmaps false
+ok   button_arrow_pressed      160 x 168      7150 B  mipmaps false
+info total runtime weight 1866092 B (1.78 MB), limit 4194304 B
+info mock aquarium: tank 952 x 1090 at (64, 170), 11 residents, 5 decor (chest selected), tabs y 1290, cards y 1458
+info mock book list: seen 9, new true, header cream
+info mock book list: seen 11, new false, header gold
+info mock book page: size 10 (giant), seen
+info mock book page: size 11 (giant), locked
+ok   review: five mocks at 1080 x 1920 and their *_vs_before sheets
+ok   review: parts_sheet.png
+ok   review: backdrops_sheet.png
+ok   review: panels_stretch_sheet.png
+RESULT: 0 error(s)
