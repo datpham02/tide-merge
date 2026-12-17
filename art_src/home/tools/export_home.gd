@@ -779,8 +779,9 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	_blend_center(img, _creature("octopus", false), Vector2(955, 745 + dm), 220, 220)
 	var logo: Image = _images["home_logo"]
 	_blend_center(img, logo, Vector2(540, 150 + dm + 593 * 0.5), 702, 593)
-	_blend_center(img, _creature("whale", false), Vector2(540, 800 + dm), 440, 440)
-	_blend_center(img, _images["splash_front"], Vector2(540, 830 + dm + 97), 563, 194)
+	# round 2: the whale sits below the ribbon (logo bottom is at about 688 + dm) and is closer to the concept's size
+	_blend_center(img, _creature("whale", false), Vector2(540, 870 + dm), 360, 360)
+	_blend_center(img, _images["splash_front"], Vector2(540, 950 + dm + 90), 563, 194)
 
 	# bottom group: best score, ranking, play, levels, nav row
 	var best: Image = _nine("home_panel_best", 590, 176)
