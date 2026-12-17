@@ -15,6 +15,21 @@ Board's words: "bỏ thẻ đi, chuyển nút Ranking lên đó" (remove the car
 3. **The Best panel stands alone**: centred, 600 wide, growing to at most 880 before its number shrinks. `MENU_LEADERBOARD_GAP` and the "right edge = cx + 480" rule no longer apply.
 4. **Creatures are larger**, close to the concept. Body boxes (the creature is fitted inside, aspect kept): shark 220 x 200, crab 170 x 150, puffer 190 x 190, octopus 190 x 190. Centres, the whale and the keep-out rules of part 3 stay.
 
+Board changes after the build's renders (2026-12-17, SOU-228), also winning over every part below:
+
+5. **Whale (changes part 3).** Body box **340 x 290** x whale scale. Its bottom tucks **40 px behind** the Best panel: bottom = Best.top + 40 (the panel is drawn over it, so the panel's text stays clear). The scale rule is kept for the new box: whale scale = min(1, (zone + 40 - 16) / 290), never below 0.75 (the top stays 16 px under the logo block; 0.807 at 1920 with insets). `splash_front` (2.5 item 5) is its 420 x 80 box x whale scale, bottom = Best.top - 8, so its waterline crosses the whale's lower body below the mouth. Crab and octopus keep their centres of part 3 (whale centre - 10 and - 30), but their grown boxes stay at least 4 px above the Best panel (the keep-out wins).
+6. **Tall screens (changes 2.2).** When M holds the tall layout, the logo grows up to **1.25** and the whale up to **1.3**, and shark and puffer move from beside the logo to the upper part of the creature zone, left and right: shark centred on cx - 400 above the crab, puffer on cx + 400 above the octopus, each grown box 8 px above the grown box under it. The zone is then exactly what this needs (the highest grown box 8 px under the logo block): 515.5 px. Tall layout when M >= 40 + 520 + 515.5 = 1075.5; whale 1.3; s_logo = min(1.25, 1 + (M - 1075.5) / 520); `g_top` takes the rest (no 160 cap). Rule: at 2400 and 2640, with and without insets, the empty water in the centre column between the ribbon and the whale's top is at most 200 px (178.5 with these numbers), and no creature meets another, the words (the central 520 x s_logo px of the logo block) or a control. Below M = 1075.5 (1920 and the tablet) 2.2 applies unchanged.
+
+   | Screen | T / B | M | g_top | Logo top to bottom (s_logo) | Zone | Whale scale |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | 1080 x 2400 | 0 / 0 | 1372 | 206.5 | 350.5 to 1000.5 (1.25) | 515.5 | 1.3 |
+   | same | 120 / 60 | 1192 | 40 | 304 to 940.5 (1.224) | 515.5 | 1.3 |
+   | 1080 x 2640 | 0 / 0 | 1612 | 446.5 | 590.5 to 1240.5 (1.25) | 515.5 | 1.3 |
+   | same | 120 / 60 | 1432 | 266.5 | 530.5 to 1180.5 (1.25) | 515.5 | 1.3 |
+
+   These rows replace the 2400 and 2640 rows of 2.3 for g_top, zone, logo and whale; Play, Levels, the row and Best do not move.
+7. **H27, texture budget (decided).** The 32 MB limit counts the textures only Home uses. The creature set is shared with the game and does not count.
+
 ## 1. Symbols
 
 Every number is in base px, the viewport size after `canvas_items` / `expand` (1080 wide on phones, 1440 x 1920 on the tablet).
@@ -298,7 +313,7 @@ A test is never deleted only to pass; each changes with the rule it checks.
 - **H24** The entry has five groups in the order of part 7, totals 0.49 s, and Home responds 0.69 s after Home was pressed and 0.49 s after launch; the "+" and the Ranking button are locked until then.
 - **H25** The constants of part 7 are the ones in code: breath 1.00 to 1.04 in 1.6 s; logo float 8 px and 4.0 s; creature bob at most 10 px and tilt at most 0.04 rad over 5 s of frames; at most 14 bubbles; rays 24 px and alpha 0.55 to 0.80.
 - **H26** After `close()` no looping tween of Home is valid (`is_breathing()` false, float, rays and badge pulses stopped) and `MenuOceanLife` and the menu are not processing; after `open()` the ambient motion runs again. Returning from Settings plays no entry.
-- **H27** Budget (2.5): at most 2 non-base layers cover 40 % or more of the viewport with alpha; no static layer has a script with `_draw`; the sum of the textures' `w x h x 4` is at most 32 MB; no texture is above 2048 px; Home has no `OceanBackground` node.
+- **H27** Budget (2.5): at most 2 non-base layers cover 40 % or more of the viewport with alpha; no static layer has a script with `_draw`; the sum of `w x h x 4` over the textures only Home uses is at most 32 MB (the creature set is shared with the game and does not count; part 0.7); no texture is above 2048 px; Home has no `OceanBackground` node.
 
 **Flow and scope**
 - **H28** Focus order is Play, Levels, Shop, Book, Tank, Skins, Settings, wrapping both ways; Play has the focus on opening; the "+" and the Ranking button are not in the chain.

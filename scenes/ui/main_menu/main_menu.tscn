@@ -174,10 +174,12 @@ theme_override_styles/pressed = SubResource("ranking_pad")
 theme_override_styles/hover_pressed = SubResource("ranking_pad")
 theme_override_styles/disabled = SubResource("ranking_pad")
 theme_override_styles/focus = SubResource("empty")
-icon = ExtResource("14_ranking")
-icon_alignment = 1
-vertical_icon_alignment = 1
-expand_icon = true
+
+[node name="RankingArt" type="TextureRect" parent="Safe/Layout/LeaderboardButton"]
+unique_name_in_owner = true
+mouse_filter = 2
+texture = ExtResource("14_ranking")
+expand_mode = 1
 
 [node name="CoinPill" type="PanelContainer" parent="Safe/Layout"]
 unique_name_in_owner = true
@@ -299,6 +301,7 @@ content_margins = Vector4(40, 0, 40, 30)
 pressed_brightness = 0.88
 sink_px = 12
 gold_focus = false
+centred_group = true
 
 [node name="LevelsButton" type="Button" parent="Safe/Layout"]
 unique_name_in_owner = true

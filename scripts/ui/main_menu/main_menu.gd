@@ -28,6 +28,7 @@ signal entry_finished
 @onready var _logo_art: Control = $Safe/Layout/LogoHolder/LogoArt
 @onready var _fill: Control = %Fill
 @onready var _leaderboard_button: Button = %LeaderboardButton
+@onready var _ranking_art: TextureRect = %RankingArt
 @onready var _coin_pill: HomeCoinPill = %CoinPill
 @onready var _plus_button: Button = %PlusButton
 @onready var _best_center: Control = $Safe/Layout/BestCenter
@@ -87,6 +88,7 @@ func _ready() -> void:
 		order[index].focus_next = order[(index + 1) % order.size()].get_path()
 		order[index].focus_previous = order[(index + order.size() - 1) % order.size()].get_path()
 	_fit_row_labels()
+	_place_ranking_art()
 	_build_toast_layer()
 	_play_button.button_down.connect(_stop_breathing)
 	_play_button.button_up.connect(_resume_breathing, CONNECT_DEFERRED)
@@ -283,7 +285,7 @@ func _apply_layout() -> void:
 		var tile: Rect2 = _home.tiles[index]
 		_put(buttons_in_row[index], Rect2(tile.position - _home.row.position, tile.size), 0.0)
 	var top: float = s_top()
-	_decor.place(size, top + _home.best.position.y, top + _home.levels.position.y, top + _home.logo.position.y)
+	_decor.place(size, Rect2(_home.splash.position + Vector2(0.0, top), _home.splash.size), top + _home.levels.position.y, top + _home.logo.position.y)
 	var boxes: Array[Rect2] = []
 	for body: Rect2 in _home.creatures:
 		boxes.append(Rect2(body.position + Vector2(0.0, top), body.size))
@@ -354,6 +356,17 @@ func _build_toast_layer() -> void:
 
 func leaderboard_button() -> Button:
 	return _leaderboard_button
+
+
+## Part 0.2: the art's visible disc (not its file square, which has a margin) is 120 px
+## wide from the button's top left corner. The opaque area is a little taller than wide
+## (the rim's shadow), which reaches into the 132 px touch area below the disc.
+func _place_ranking_art() -> void:
+	var texture: Texture2D = _ranking_art.texture
+	var used: Rect2 = MenuOceanLife.opaque_rect(texture)
+	var fit: float = float(UiTokens.HOME_RANKING) / used.size.x
+	_ranking_art.size = texture.get_size() * fit
+	_ranking_art.position = -used.position * fit
 
 
 ## Shown only when the service is available and the Settings switch is on (m4 5.4).

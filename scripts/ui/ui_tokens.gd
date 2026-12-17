@@ -202,13 +202,21 @@ const HOME_SINK: int = 8
 ## Red "!" badge (6.5): 48 px, its centre 12 px inside the owner's top right corner.
 const HOME_BADGE: int = 48
 const HOME_BADGE_INSET: int = 12
-## Creatures (3, part 0.4): the whale's box, its gap to the Best panel, the least gap to
-## the logo, the smallest scale; the 12 px every box grows by for the keep-out.
-const HOME_WHALE_BOX: Vector2 = Vector2(340.0, 220.0)
-const HOME_WHALE_GAP: int = 24
+## Creatures (3, part 0.4 and 0.5): the whale's box, how far its bottom tucks behind the
+## Best panel, the least gap to the logo, the smallest scale; the 12 px every box grows
+## by for the keep-out.
+const HOME_WHALE_BOX: Vector2 = Vector2(340.0, 290.0)
+const HOME_WHALE_TUCK: int = 40
 const HOME_WHALE_TOP_GAP: int = 16
 const HOME_WHALE_SCALE_MIN: float = 0.75
 const HOME_CREATURE_MARGIN: int = 12
+## Part 0.6 (tall screens): the largest logo and whale, the most empty water in the centre
+## column between the ribbon and the whale's top, and the room kept between two grown
+## creature boxes stacked on one side (and between the upper ones and the logo).
+const HOME_LOGO_SCALE_MAX: float = 1.25
+const HOME_WHALE_SCALE_MAX: float = 1.3
+const HOME_WATER_MAX: int = 200
+const HOME_TALL_GAP: int = 8
 ## Decoration (2.5): splash box and gap above the Best panel, seabed and reef heights.
 const HOME_SPLASH: Vector2 = Vector2(420.0, 80.0)
 const HOME_SPLASH_GAP: int = 8

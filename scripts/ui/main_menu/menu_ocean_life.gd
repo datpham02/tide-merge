@@ -12,7 +12,7 @@ const CREATURE_SIZES: Array[int] = [9, 3, 5, 7, 10]
 ## Bob period of each (s), in the same order (7).
 const BOB_PERIODS: Array[float] = [3.4, 2.6, 2.9, 3.1, 3.8]
 
-## Visible body rectangle of a base texture, in texture pixels, by instance id.
+## Opaque rectangle of a texture (`opaque_rect`), in texture pixels, by instance id.
 static var _body_cache: Dictionary = {}
 
 var _time: float = 0.0
@@ -142,6 +142,14 @@ static func _body_rect(view: PieceVisual) -> Rect2:
 	if texture == null:
 		var side: float = CreatureTextures.BUBBLE_RADIUS * 2.0
 		return Rect2(Vector2.ONE * -side * 0.5, Vector2.ONE * side)
+	var used: Rect2 = opaque_rect(texture)
+	return Rect2(used.position - texture.get_size() * 0.5, used.size)
+
+
+## The bounding box of every pixel of `texture` that is not fully transparent, in the
+## texture's pixels from its top left corner (the whole texture when it cannot be read).
+## Read once per texture. Home fits creatures and the Ranking art by it.
+static func opaque_rect(texture: Texture2D) -> Rect2:
 	var key: int = texture.get_instance_id()
 	if not _body_cache.has(key):
 		var image: Image = texture.get_image()
@@ -161,7 +169,7 @@ static func _body_rect(view: PieceVisual) -> Rect2:
 			if opaque.size.x > 0 and opaque.size.y > 0:
 				var factor: Vector2 = texture.get_size() / Vector2(image.get_size())
 				used = Rect2(Vector2(opaque.position) * factor, Vector2(opaque.size) * factor)
-		_body_cache[key] = Rect2(used.position - texture.get_size() * 0.5, used.size)
+		_body_cache[key] = used
 	return _body_cache[key]
 
 

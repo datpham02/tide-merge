@@ -21,6 +21,8 @@ var g_top: float = 0.0
 var zone_height: float = 0.0
 var logo_scale: float = 1.0
 var whale_scale: float = 1.0
+## Part 0.6: the tall layout (logo up to 1.25, whale 1.3, shark and puffer in the zone).
+var tall: bool = false
 
 ## The Ranking button's touch area (TOUCH_MIN) and its 120 px art (part 0.2).
 var ranking: Rect2
@@ -37,6 +39,8 @@ var row: Rect2
 var tiles: Array[Rect2] = []
 ## Body boxes in the order of CREATURE_SIZES (not grown by the keep-out margin).
 var creatures: Array[Rect2] = []
+## The splash in front of the whale's lower body (2.5 item 5).
+var splash: Rect2
 
 
 static func compute(layout_width: float, layout_height: float) -> HomeLayout:
@@ -81,12 +85,25 @@ func _compute(layout_width: float, layout_height: float) -> void:
 ## 2.2: the logo block and the creature zone share the middle band. Tall screens give
 ## 30 % of the extra to the gap above the logo (at most 160) and the rest to the zone;
 ## short ones take from the gap, then the zone, then the logo's scale.
+## Part 0.6 (Board, 2026-12-17): once M holds the tall layout (whale 1.3, shark and puffer
+## above crab and octopus), the zone keeps just that height, the logo grows to at most
+## 1.25 and what is left goes above the logo: the water between the ribbon and the
+## whale stays under HOME_WATER_MAX.
 func _middle_band(free: float) -> void:
 	middle = free
+	tall = false
 	var full: float = float(UiTokens.HOME_G_TOP) + UiTokens.HOME_LOGO_BOX.y + float(UiTokens.HOME_ZONE)
 	g_top = float(UiTokens.HOME_G_TOP)
 	zone_height = float(UiTokens.HOME_ZONE)
 	logo_scale = 1.0
+	var tall_zone: float = _tall_zone()
+	var tall_need: float = float(UiTokens.HOME_G_TOP) + UiTokens.HOME_LOGO_BOX.y + tall_zone
+	if free >= tall_need:
+		tall = true
+		zone_height = tall_zone
+		logo_scale = minf(UiTokens.HOME_LOGO_SCALE_MAX, 1.0 + (free - tall_need) / UiTokens.HOME_LOGO_BOX.y)
+		g_top = free - UiTokens.HOME_LOGO_BOX.y * logo_scale - zone_height
+		return
 	if free >= full:
 		var extra: float = free - full
 		g_top = minf(float(UiTokens.HOME_G_TOP) + extra * UiTokens.HOME_G_TOP_SHARE, float(UiTokens.HOME_G_TOP_MAX))
@@ -103,27 +120,74 @@ func _middle_band(free: float) -> void:
 	logo_scale = (UiTokens.HOME_LOGO_BOX.y - minf(short, logo_room)) / UiTokens.HOME_LOGO_BOX.y
 
 
-## 3 and part 0.4: shark and puffer beside the logo, crab and octopus beside the whale,
-## the whale centred on the Best panel's top.
+## 3, part 0.4 and 0.5: crab and octopus beside the whale, the whale centred on cx with
+## its bottom HOME_WHALE_TUCK behind the Best panel's top (the panel hides it). Shark and
+## puffer beside the logo, or on tall screens (0.6) above crab and octopus.
 func _creatures() -> void:
-	var whale_box: Vector2 = UiTokens.HOME_WHALE_BOX
-	var room: float = zone.size.y - float(UiTokens.HOME_WHALE_GAP) - float(UiTokens.HOME_WHALE_TOP_GAP)
-	whale_scale = clampf(room / whale_box.y, UiTokens.HOME_WHALE_SCALE_MIN, 1.0)
-	var whale_size: Vector2 = whale_box * whale_scale
-	var whale_bottom: float = best.position.y - float(UiTokens.HOME_WHALE_GAP)
-	var whale: Rect2 = Rect2(cx - whale_size.x * 0.5, whale_bottom - whale_size.y, whale_size.x, whale_size.y)
-	var whale_y: float = whale.get_center().y
-	var centres: Array[Vector2] = [
-		Vector2(cx - 400.0, logo.position.y + 0.42 * logo.size.y),
-		Vector2(cx - 350.0, whale_y - 10.0),
-		Vector2(cx + 400.0, logo.position.y + 0.38 * logo.size.y),
-		Vector2(cx + 375.0, whale_y - 30.0),
-	]
+	if not tall:
+		# Scale rule of 3, the box now 290 high: the top stays 16 px under the logo.
+		var room: float = zone.size.y + float(UiTokens.HOME_WHALE_TUCK) - float(UiTokens.HOME_WHALE_TOP_GAP)
+		whale_scale = clampf(room / UiTokens.HOME_WHALE_BOX.y, UiTokens.HOME_WHALE_SCALE_MIN, 1.0)
+	else:
+		whale_scale = UiTokens.HOME_WHALE_SCALE_MAX
+	var whale: Rect2 = _whale_rect(whale_scale)
+	var crab: Rect2 = _beside_whale(1, cx - 350.0, 10.0, whale)
+	var octopus: Rect2 = _beside_whale(3, cx + 375.0, 30.0, whale)
+	var shark: Rect2
+	var puffer: Rect2
+	if tall:
+		shark = _above(0, cx - 400.0, crab)
+		puffer = _above(2, cx + 400.0, octopus)
+	else:
+		shark = Rect2(Vector2(cx - 400.0, logo.position.y + 0.42 * logo.size.y) - CREATURE_BOXES[0] * 0.5, CREATURE_BOXES[0])
+		puffer = Rect2(Vector2(cx + 400.0, logo.position.y + 0.38 * logo.size.y) - CREATURE_BOXES[2] * 0.5, CREATURE_BOXES[2])
 	creatures.clear()
-	for index: int in range(centres.size()):
-		var size: Vector2 = CREATURE_BOXES[index]
-		creatures.append(Rect2(centres[index] - size * 0.5, size))
-	creatures.append(whale)
+	creatures.append_array([shark, crab, puffer, octopus, whale])
+	# 2.5 item 5: the splash grows with the whale; its bottom stays 8 px over the panel,
+	# so its waterline crosses the whale's lower body, under the mouth.
+	var splash_size: Vector2 = UiTokens.HOME_SPLASH * whale_scale
+	splash = Rect2(cx - splash_size.x * 0.5, best.position.y - float(UiTokens.HOME_SPLASH_GAP) - splash_size.y, splash_size.x, splash_size.y)
+
+
+## The empty water in the centre column: from the logo block's bottom (the ribbon) to
+## the whale's top (part 0.6).
+func water() -> float:
+	return creatures[4].position.y - logo.end.y
+
+
+func _whale_rect(scale: float) -> Rect2:
+	var size: Vector2 = UiTokens.HOME_WHALE_BOX * scale
+	var bottom: float = best.position.y + float(UiTokens.HOME_WHALE_TUCK)
+	return Rect2(cx - size.x * 0.5, bottom - size.y, size.x, size.y)
+
+
+## Crab or octopus: centred on `x`, `rise` above the whale's centre; the keep-out of the
+## Best panel wins (its grown box ends at least 4 px above the panel).
+func _beside_whale(index: int, x: float, rise: float, whale: Rect2) -> Rect2:
+	var size: Vector2 = CREATURE_BOXES[index]
+	var margin: float = float(UiTokens.HOME_CREATURE_MARGIN)
+	var y: float = minf(whale.get_center().y - rise, best.position.y - margin - 4.0 - size.y * 0.5)
+	return Rect2(Vector2(x, y) - size * 0.5, size)
+
+
+## Shark or puffer on a tall screen: centred on `x`, its grown box HOME_TALL_GAP above
+## the grown box of the creature `below`.
+func _above(index: int, x: float, below: Rect2) -> Rect2:
+	var size: Vector2 = CREATURE_BOXES[index]
+	var margin: float = float(UiTokens.HOME_CREATURE_MARGIN)
+	var bottom: float = below.position.y - 2.0 * margin - float(UiTokens.HOME_TALL_GAP)
+	return Rect2(x - size.x * 0.5, bottom - size.y, size.x, size.y)
+
+
+## The zone height the tall layout needs: from the highest grown creature box (whale at
+## 1.3) to the Best panel's top, plus HOME_TALL_GAP under the logo.
+func _tall_zone() -> float:
+	var margin: float = float(UiTokens.HOME_CREATURE_MARGIN)
+	var whale: Rect2 = _whale_rect(UiTokens.HOME_WHALE_SCALE_MAX)
+	var top: float = whale.position.y - margin
+	top = minf(top, _above(0, cx - 400.0, _beside_whale(1, cx - 350.0, 10.0, whale)).position.y - margin)
+	top = minf(top, _above(2, cx + 400.0, _beside_whale(3, cx + 375.0, 30.0, whale)).position.y - margin)
+	return best.position.y - top + float(UiTokens.HOME_TALL_GAP)
 
 
 func _centred(top: float, size: Vector2) -> Rect2:

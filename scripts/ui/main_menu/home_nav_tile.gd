@@ -30,8 +30,7 @@ func _ready() -> void:
 	super()
 	clip_text = true
 	custom_minimum_size = UiTokens.MENU_ROW5_BUTTON
-	for colour: String in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color", "font_outline_color"]:
-		add_theme_color_override(colour, Color(0.0, 0.0, 0.0, 0.0))
+	hide_own_text()
 	_icon_rect = TextureRect.new()
 	_icon_rect.name = "Icon"
 	_icon_rect.texture = tile_icon
@@ -55,6 +54,9 @@ func _ready() -> void:
 	sink_with_plate(_icon_rect)
 	sink_with_plate(_label)
 	resized.connect(_place)
+	# A new font size reaches the label's minimum size a moment later (deferred): place
+	# it again then, or the size the larger font forced would stay.
+	_label.minimum_size_changed.connect(_place)
 	_place()
 
 
@@ -90,10 +92,14 @@ func label_width(font_size: int) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 
 
-## One size for the whole row (6.1): the button and its label take it.
+## One size for the whole row (6.1): the button and its label take it. The label is
+## placed again (now and when its minimum size follows the font): its size was set
+## while it still had the theme's larger font, and a Control never gets smaller than its
+## minimum size.
 func set_label_size(font_size: int) -> void:
 	add_theme_font_size_override("font_size", font_size)
 	_label.add_theme_font_size_override("font_size", font_size)
+	_place()
 
 
 func _place() -> void:
@@ -102,5 +108,8 @@ func _place() -> void:
 	_icon_rect.position = Vector2((size.x - side) * 0.5, ICON_TOP + shift)
 	_icon_rect.size = Vector2(side, side)
 	var strip: Rect2 = strip_rect()
-	_label.position = strip.position + Vector2(0.0, shift)
+	# Reset first so a size the old font forced is dropped; if the text were still wider
+	# than the strip its minimum size would win, and the label stays centred on the strip.
+	_label.size = Vector2.ZERO
 	_label.size = strip.size
+	_label.position = strip.get_center() - _label.size * 0.5 + Vector2(0.0, shift)

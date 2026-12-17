@@ -18,10 +18,16 @@ extends Button
 ## The gold 6 px focus ring of 6.4 (a StyleBoxFlat has one border, so the 3 px navy
 ## outer line is not drawn); Play keeps the theme's ring.
 @export var gold_focus: bool = true
+## Draw the icon and the word as one group centred in the content area (Play, 6.3 and
+## the mock). A Button puts its icon at the content's left edge and centres only the
+## word, so the group is two child nodes and the button's own icon and text are not drawn
+## (`text` keeps the word for focus, tests and screen readers).
+@export var centred_group: bool = false
 
 ## Children that sink with the pressed plate (the tile's icon and label, Levels' pill).
 var _sinking: Array[Control] = []
 var _sunk: bool = false
+var _group: HBoxContainer = null
 
 
 func _ready() -> void:
@@ -35,6 +41,65 @@ func _ready() -> void:
 		add_theme_stylebox_override("focus", _gold_ring())
 	button_down.connect(_set_sunk.bind(true))
 	button_up.connect(_set_sunk.bind(false))
+	if centred_group:
+		_build_group()
+
+
+## The centred icon and word (only with `centred_group`): an HBoxContainer of a
+## TextureRect "Icon" and a Label "Word".
+func group() -> HBoxContainer:
+	return _group
+
+
+## The button keeps its `text`; it is drawn by a child instead.
+func hide_own_text() -> void:
+	for colour: String in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color", "font_outline_color"]:
+		add_theme_color_override(colour, Color(0.0, 0.0, 0.0, 0.0))
+
+
+func _build_group() -> void:
+	var side: float = float(get_theme_constant("icon_max_width"))
+	var art: TextureRect = TextureRect.new()
+	art.name = "Icon"
+	art.texture = icon
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.custom_minimum_size = Vector2(side, side)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var word: Label = Label.new()
+	word.name = "Word"
+	word.text = text
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	word.add_theme_font_override("font", get_theme_font("font"))
+	word.add_theme_font_size_override("font_size", get_theme_font_size("font_size"))
+	word.add_theme_color_override("font_color", get_theme_color("font_color"))
+	word.add_theme_color_override("font_outline_color", get_theme_color("font_outline_color"))
+	word.add_theme_constant_override("outline_size", get_theme_constant("outline_size"))
+	_group = HBoxContainer.new()
+	_group.name = "Group"
+	_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_group.add_theme_constant_override("separation", get_theme_constant("h_separation"))
+	_group.add_child(art)
+	_group.add_child(word)
+	add_child(_group)
+	move_child(_group, 0)
+	sink_with_plate(_group)
+	icon = null
+	hide_own_text()
+	resized.connect(_place_group)
+	_place_group()
+
+
+## The group at its own size, centred in the content area (lower by the sink while held).
+func _place_group() -> void:
+	var area: Vector2 = size - Vector2(content_margins.x + content_margins.z, content_margins.y + content_margins.w)
+	var group_size: Vector2 = _group.get_combined_minimum_size()
+	_group.size = group_size
+	var shift: float = float(sink_px) if _sunk else 0.0
+	_group.position = Vector2(content_margins.x, content_margins.y + shift) + (area - group_size) * 0.5
 
 
 ## `control` moves down with the art's body while the button is held.

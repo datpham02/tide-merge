@@ -83,7 +83,11 @@ func _render(file_name: String, size: Vector2i, insets: Vector2, save: String, e
 	var economy: Economy = Economy.new(store, Balance.load_default())
 	var settings: SettingsStore = SettingsStore.new()
 	settings.path = MEMORY_DIR + "settings.cfg"
-	var ui: UiRoot = (load(UI_SCENE) as PackedScene).instantiate() as UiRoot
+	# UiRoot, MainMenuScreen and MenuOceanLife stay untyped (Variant) in this tool: a
+	# `--script` main script is compiled before the autoloads exist, and naming those
+	# classes as types pulls in scripts that use autoloads (GameEvents), which then fail
+	# to compile ("Identifier not found: GameEvents"). Their methods are called dynamically.
+	var ui: Variant = (load(UI_SCENE) as PackedScene).instantiate()
 	ui.setup(settings, null, economy)
 	viewport.add_child(ui)
 	await process_frame
@@ -93,7 +97,7 @@ func _render(file_name: String, size: Vector2i, insets: Vector2, save: String, e
 		best = 999999999
 	ui.menu_screen.set_insets(insets.x, insets.y)
 	ui.show_menu(best, false)
-	var menu: MainMenuScreen = ui.menu_screen
+	var menu: Variant = ui.menu_screen
 	# The creatures of this save's equipped set (the menu reads the real save by default).
 	menu.refresh_skin(CreatureTextures.for_set(OTHER_SET) if extremes else Skins.new(store).creature_textures())
 	if extremes:
@@ -142,7 +146,8 @@ func _fail(message: String) -> void:
 class BoxOverlay:
 	extends Control
 
-	var life: MenuOceanLife = null
+	## The menu's MenuOceanLife, untyped for the reason given in `_render`.
+	var life: Variant = null
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -38,9 +38,9 @@ func _ready() -> void:
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 
 
-## Places every layer for a menu of `screen` size. `best_top`, `levels_top` and
-## `logo_top` are in menu coordinates.
-func place(screen: Vector2, best_top: float, levels_top: float, logo_top: float) -> void:
+## Places every layer for a menu of `screen` size. `splash_rect` (HomeLayout.splash),
+## `levels_top` and `logo_top` are in menu coordinates.
+func place(screen: Vector2, splash_rect: Rect2, levels_top: float, logo_top: float) -> void:
 	backdrop.position = Vector2.ZERO
 	backdrop.size = screen
 	_ray_base_x = (screen.x - RAYS_SIZE.x) * 0.5
@@ -52,9 +52,8 @@ func place(screen: Vector2, best_top: float, levels_top: float, logo_top: float)
 	reef_left.position = Vector2(0.0, levels_top - reef.y)
 	reef_right.size = reef
 	reef_right.position = Vector2(screen.x - reef.x, levels_top - reef.y)
-	var splash_size: Vector2 = UiTokens.HOME_SPLASH
-	splash.size = splash_size
-	splash.position = Vector2((screen.x - splash_size.x) * 0.5, best_top - float(UiTokens.HOME_SPLASH_GAP) - splash_size.y)
+	splash.size = splash_rect.size
+	splash.position = splash_rect.position
 	var sand: float = float(UiTokens.HOME_SEABED_MAX)
 	seabed.size = Vector2(SEABED_WIDTH, sand)
 	seabed.position = Vector2((screen.x - SEABED_WIDTH) * 0.5, screen.y - sand)
