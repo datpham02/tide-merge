@@ -97,7 +97,7 @@ No coin is added while the game is paused, on the menu, or by a power-up.
 
 | Place | Shown? | How |
 | --- | --- | --- |
-| Main menu | **No** | Board decision 2026-12-06: no coin balance on the menu. The balance is seen in the Shop (while buying) and on Game Over (coins earned). |
+| Main menu | **No** *(replaced: Yes, `home-revamp/home-design.md` 5, Board 2026-12-17)* | Board decision 2026-12-06: no coin balance on the menu. The balance is seen in the Shop (while buying) and on Game Over (coins earned). |
 | Shop | Yes | The same pill at the top right (8.3). |
 | Game Over | Yes | "+N coins" with a count-up, and the new total under it (9.1). |
 | Game HUD | **No** | The HUD is full (Pause, Best, Score, Next) and the balance cannot change during a game except by a book unlock, which has its own toast (4.4). A number that never moves in play is noise. Pillar 1. |
@@ -426,6 +426,8 @@ The meter may fill too fast. A typical game has about 70 merges; if most come in
 All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designer`**, who fixes exact sizes within them, as for M1. Every screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640, with the safe-area insets. Components to reuse are named per screen; the full list is in 14.3.
 
 ### 8.1 Main menu (replaces M1 acceptance item 36)
+
+*(Layout, coin pill, row and focus order: replaced by `home-revamp/home-design.md` 2, 5 and 8, Board 2026-12-17.)*
 
 Top to bottom:
 **No coin balance on the menu** (Board decision 2026-12-06: no coin balance on the menu). Item 1, the coin pill, is removed; the balance stays in the Shop (8.3) and on Game Over (9.1). Nothing else moves.

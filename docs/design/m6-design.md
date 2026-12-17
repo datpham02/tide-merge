@@ -93,6 +93,8 @@ Skins opens **only from the menu**: not from Pause, Game Over, the map or the Sh
 
 ### 3.2 The menu row grows from four to five buttons
 
+*(Row place, size, label size and the gold dot: replaced by `home-revamp/home-design.md` 2.1, 6.1, 6.4 and 6.5, Board 2026-12-17.)*
+
 M4 3.2 has four 220 × 140 px buttons (Shop, Book, Aquarium, Settings, gaps 24 px). Five buttons in the same row, so nothing else moves:
 
 - Order: **Shop, Book, Aquarium, Skins, Settings**. Each **168 × 140 px**, gaps 28 px (5 × 168 + 4 × 28 = 952 content width). Icon above a short label. Touch minimum stays 136 px tall (and 168 px wide is above 48 dp). The label is "Skins". The fallback label of the Aquarium is "Tank" (already allowed, M4 3.2); if "Settings" does not fit at the label size, `ui-designer` may use the label size one step smaller on all five, never a different row.

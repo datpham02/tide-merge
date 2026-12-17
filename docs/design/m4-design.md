@@ -154,6 +154,8 @@ The aquarium opens only from the menu. It is not reachable from Pause, Game Over
 
 ### 3.2 The menu row grows from three to four buttons
 
+*(Row place, size and the gold dot: replaced by `home-revamp/home-design.md` 2.1, 6.4 and 6.5, Board 2026-12-17.)*
+
 M2 8.1 has one row of three secondary buttons (Shop, Ocean Book, Settings), each 296 × 140 px (952 content width, 32 px gaps), centre at 82% of the height. Four buttons in the same row, so nothing else moves:
 
 - Order: **Shop, Book, Aquarium, Settings**. Each **220 × 140 px**, gaps 24 px (4 × 220 + 3 × 24 = 952). Icon above a short label. Touch minimum stays 136 px tall. The label of the third button is "Aquarium"; if it does not fit at the label size it is "Tank" (allowed, like "Book").
@@ -249,6 +251,8 @@ A submission only happens when the player has opted in (5.3) and the value is **
 - Sign-out: Play Games v2 has no sign-out call; a player manages the account in the Play Games app. The switch above is the in-game control.
 
 ### 5.4 What the player sees
+
+*(The button's art and the Best panel it sits beside: replaced by `home-revamp/home-design.md` 2.1 and 6.2, Board 2026-12-17; the button's rule, signal and visibility stay.)*
 
 - **The leaderboard button** on the main menu: a round **136 px** button with a cup icon, **to the right of the best score**, vertically centred on it, at the content margin (x 884 to 1020 at 1080 wide). The best score stays centred under the logo and the widest full number (9 digits, `UiFormat.score`) must not meet the button: `ui-designer` checks it (AC-48). It is shown only when `LeaderboardService.is_available()` is true (5.6): a release Android build with the Play Games plugin, or a **debug** build with the stub. It is hidden in every other build (a desktop release build has `LeaderboardServiceNone`) and when the switch is off. It enters with the best score (one element), so the entry step count and the locks do not change.
 - **[Amended 2026-12-09, 5.8: the three taps below are replaced by one. A tap on the leaderboard button opens the game's own Ranking screen (5.8), in every state: signed in, signed out, offline. The system window is no longer opened by the button. What the screen does in each state is in 5.8.6; the sign-in is 5.8.8.]**
