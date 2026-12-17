@@ -48,7 +48,7 @@ const ASSETS: Array = [
 	["home_reef_left", "home_reef_left.svg", 1.0, 320, 1100, false],
 	["home_reef_right", "home_reef_right.svg", 1.0, 320, 1100, false],
 	["home_seabed", "home_seabed.svg", 1.0, 1440, 220, false],
-	["home_logo", "", 1.0, 800, 670, true],
+	["home_logo", "", 1.0, 820, 670, true],
 	["splash_front", "splash_front.svg", 1.0, 672, 128, true],
 	["home_play", "home_play.svg", 1.0, 440, 240, false],
 	["home_play_pressed", "home_play_pressed.svg", 1.0, 440, 240, false],
