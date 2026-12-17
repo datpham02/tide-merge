@@ -59,16 +59,14 @@ Sizes are display pixels at the 1080 base width.
 | `home_panel_best.png` | 400 x 160 | Best Score, drawn 600 x 160, grows to 656 (spec 2.1) | no | 90 / 60 / 90 / 70 |
 | `home_panel_levels.png` / `_pressed` | 360 x 140 | Levels bar, drawn about 830 x 140 | no | 72 / 56 / 72 / 74 |
 | `home_nav_tile.png` / `_pressed` | 200 x 216 | nav tile, drawn about 184 x 216; icon area x 36..164, y 18..130; plate x 20..180, y 134..182 | no | 48 / 48 / 48 / 92 |
-| `home_profile_card.png` | 520 x 120 | profile card (spec 2.1 / 4); avatar window centre (60, 60), creature disc 104 inside r 40; name row x 128..496, centre y 36; XP trough x 128..496, y 66..106 | no | 140 / 40 / 60 / 50 |
 | `home_coin_pill.png` | 400 x 96 | coin pill (spec 2.1 / 5); coin centre (48, 48); number x 100..300; `icon_plus` (84) centred at (350, 48) | no | 100 / 36 / 56 / 36 |
 | `icon_shop`, `icon_book`, `icon_tank`, `icon_skins`, `icon_settings` | 160 x 160 | nav icons, drawn 112–120 | yes | – |
 | `icon_crown.png` | 112 x 112 | Best Score caption mark, drawn 46–56 | yes | – |
 | `icon_plus.png` | 112 x 112 | green "+", drawn about 84 | yes | – |
 | `icon_chevron.png` | 112 x 112 | Levels "go" mark, drawn about 52 | yes | – |
 | `badge_alert.png` | 112 x 112 | red "!" badge on Book / Skins (and wherever a gold dot was), drawn 52–60 | yes | – |
-| `badge_level.png` | 128 x 128 | gold star plate on the avatar ring; the UI sets the number, centred (64, 70) | yes | – |
 | `laurel.png` | 112 x 160 | left laurel; mirror it (`flip_h`) for the right; drawn about 70 x 100 | yes | – |
-| `ranking_button.png` | 180 x 180 | round Ranking button, nav tile style, drawn 120–132 | yes | – |
+| `ranking_button.png` | 180 x 180 | round Ranking button, nav tile style, drawn 120 x 120 in the top left corner (spec part 0: left = cx - 500, top = S_top) | yes | – |
 
 Pressed states share the canvas and the margins of the normal state. Their body sits lower: Play 12 px, Levels 8 px,
 nav tile 8 px. The UI moves the content down by the same amount. Nine-patch panels stretch **horizontally**; keep the
@@ -77,9 +75,11 @@ is the `gameplay-programmer`'s import and filter setting, flagged in the hand-of
 
 ### Spec boxes (`docs/design/home-revamp/home-design.md` 2.1, merged after the panels were drawn)
 
-Board decision (round 4): the spec box wins. Play (440 x 240), the profile card (520 x 120), the coin pill
-(400 x 96) and the Best panel (400 x 160) are exported at the spec heights, lower lip included, with nine-patch
-margins that fit (the table above). Levels 880 x 152 (file 140, stretches by 12 in the plain middle band) and the
+Board decision (round 4): the spec box wins. Play (440 x 240), the coin pill (400 x 96) and the Best panel
+(400 x 160) are exported at the spec heights, lower lip included, with nine-patch margins that fit (the table
+above). Board decision (spec part 0, 2026-12-17): **no profile card and no level badge**; `home_profile_card`
+and `badge_level` are removed from the sources, the exports and the exporter. The Ranking button takes the card's
+place, top left, and the Best panel stands alone. Levels 880 x 152 (file 140, stretches by 12 in the plain middle band) and the
 nav tile 168 x 176 (file 200 x 216) are fine as they are.
 
 ### Reef edge rule (round 4)
@@ -97,8 +97,8 @@ rim light from above, a soft shade below, several tones per piece; the back laye
 
 ### Values for the UI (not drawn in the art)
 
-- **XP bar fill:** a gold rounded bar inside the trough, x 156..436, y 86..108, rx 11, gradient `#FFF3A0` → `#FFC531` → `#F0A010`.
-- **Text on panels:** navy `#2B2D42` on cream. On the blue glass (profile, coin), text is white with a navy outline 4–6.
+- **Text on panels:** navy `#2B2D42` on cream. On the blue glass (coin pill), text is white with a navy outline 4–6.
+- **Levels star pill:** the star beside "n / 120" is the game's existing star art (the mock draws a plain gold star).
 
 ## Reused and repainted
 

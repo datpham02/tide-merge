@@ -57,7 +57,6 @@ const ASSETS: Array = [
 	["home_panel_levels_pressed", "home_panel_levels_pressed.svg", 1.0, 360, 140, false],
 	["home_nav_tile", "home_nav_tile.svg", 1.0, 200, 216, false],
 	["home_nav_tile_pressed", "home_nav_tile_pressed.svg", 1.0, 200, 216, false],
-	["home_profile_card", "home_profile_card.svg", 1.0, 520, 120, false],
 	["home_coin_pill", "home_coin_pill.svg", 1.0, 400, 96, false],
 	["icon_shop", "icon_shop.svg", 1.0, 160, 160, true],
 	["icon_book", "icon_book.svg", 1.0, 160, 160, true],
@@ -68,7 +67,6 @@ const ASSETS: Array = [
 	["icon_plus", "icon_plus.svg", 1.0, 112, 112, true],
 	["icon_chevron", "icon_chevron.svg", 1.0, 112, 112, true],
 	["badge_alert", "badge_alert.svg", 1.0, 112, 112, true],
-	["badge_level", "badge_level.svg", 1.0, 128, 128, true],
 	["laurel", "laurel.svg", 1.0, 112, 160, true],
 	["ranking_button", "ranking_button.svg", 1.0, 180, 180, true],
 ]
@@ -82,7 +80,6 @@ const NINE: Dictionary = {
 	"home_panel_levels_pressed": [72, 56, 72, 74],
 	"home_nav_tile": [48, 48, 48, 92],
 	"home_nav_tile_pressed": [48, 48, 48, 92],
-	"home_profile_card": [140, 40, 60, 50],
 	"home_coin_pill": [100, 36, 56, 36],
 }
 
@@ -815,10 +812,12 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	var whale_size: int = roundi(500.0 * whale_scale)
 	var whale_cy: float = best_top - 24.0 - 0.145 * whale_size
 	var whale_body_cy: float = best_top - 24.0 - 110.0 * whale_scale
-	_blend_center(img, _creature("shark", false), Vector2(cx - 400, logo_top + 0.42 * logo_h), 240, 240)
-	_blend_center(img, _creature("puffer", true), Vector2(cx + 400, logo_top + 0.38 * logo_h), 200, 200)
-	_blend_center(img, _creature("crab", false), Vector2(cx - 350, whale_body_cy - 10), 176, 176)
-	_blend_center(img, _creature("octopus", false), Vector2(cx + 375, whale_body_cy - 30), 200, 200)
+	# part 0 body boxes: shark 220 x 200, crab 170 x 150, puffer and octopus 190 x 190 (the square creature files
+	# are drawn a little larger than the box, since the body fills about 85 % of the file)
+	_blend_center(img, _creature("shark", false), Vector2(cx - 400, logo_top + 0.42 * logo_h), 256, 256)
+	_blend_center(img, _creature("puffer", true), Vector2(cx + 400, logo_top + 0.38 * logo_h), 222, 222)
+	_blend_center(img, _creature("crab", false), Vector2(cx - 350, whale_body_cy - 10), 198, 198)
+	_blend_center(img, _creature("octopus", false), Vector2(cx + 375, whale_body_cy - 30), 222, 222)
 	_blend_center(img, _creature("whale", false, true), Vector2(cx, whale_cy), whale_size, whale_size)
 	# 2.5 layer 5: splash_front in a 420 x 80 box, bottom = Best.top - 8 (the 640 x 160 file fits as 320 x 80)
 	_blend_center(img, _images["splash_front"], Vector2(cx, best_top - 8 - 40), 320, 80)
@@ -829,26 +828,8 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	var lh: int = roundi(760.0 * fit)
 	_blend_center(img, _images["home_logo"], Vector2(cx, logo_top + logo_h * 0.5), lw, lh)
 
-	# ---- 4 profile card 520 x 120 at (cx - 500, S_top): avatar disc 104 at left + 8, badge 56, name 44 (row centre
-	# y 36), bar y 66..106 with the "n / 15" text centred on it (round 4: both rows centred in the plate)
-	var card_x: int = roundi(cx - 500)
-	_blend(img, _nine("home_profile_card", 520, 120), Vector2i(card_x, s_top))
-	var av: Vector2 = Vector2(card_x + 60, s_top + 60)
-	_blend_center(img, _creature("clownfish", false), av, 104, 104)
-	_blend_center(img, _images["badge_level"], av + Vector2(34, 34), 56, 56)
-	# the star's centre of mass is 3 px below the file's centre; navy, no outline (6.1)
-	_put_label(img, "12", 40.0 * CAP, NAVY_HEX, av + Vector2(34, 37))
-	_put_label(img, "Player", 44.0 * CAP, "#FFFFFF", Vector2(card_x + 128, s_top + 36), NAVY_HEX, 6.0, "left")
-	var trough_l: int = card_x + 128
-	var trough_r: int = card_x + 496
-	var fill_w: int = roundi((trough_r - trough_l - 8) * 7.0 / 15.0)
-	var bar: String = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="32" viewBox="0 0 %d 32">' \
-			+ '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">' \
-			+ '<stop offset="0" stop-color="#FFF3A0"/><stop offset="0.5" stop-color="#FFC531"/>' \
-			+ '<stop offset="1" stop-color="#F0A010"/></linearGradient></defs>' \
-			+ '<rect x="0" y="0" width="%d" height="32" rx="16" fill="url(#g)"/></svg>') % [fill_w, fill_w, fill_w]
-	_blend(img, _svg_image(bar, 1.0), Vector2i(trough_l + 4, s_top + 70))
-	_put_label(img, "7 / 15", 30.0 * CAP, "#FFFFFF", Vector2((trough_l + trough_r) * 0.5, s_top + 86), NAVY_HEX, 5.0)
+	# ---- part 0 (Board, 2026-12-17): no profile card; the Ranking button 120 x 120 takes its place, top left
+	_blend_center(img, _images["ranking_button"], Vector2(cx - 500 + 60, s_top + 60), 120, 120)
 
 	# ---- 5 coin pill 400 x 96, right = cx + 500, centred on S_top + 60; number 52; "+" 84 at the right end
 	var pill_r: int = roundi(cx + 500)
@@ -868,8 +849,7 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	_blend_center(img, _images["icon_crown"], Vector2(cx - cap_w * 0.5 + 20, best_top + 42), 40, 40)
 	_blend(img, cap_img, Vector2i(roundi(cx - cap_w * 0.5 + 52), roundi(best_top + 42 - cap_img.get_height() * 0.5)))
 	_put_label(img, "581", 76.0 * CAP, NAVY_HEX, Vector2(cx, best_top + 110))
-	# 6.2 / 2.1 Ranking button 136, right edge cx + 480, on the panel's centre line
-	_blend_center(img, _images["ranking_button"], Vector2(cx + 480 - 68, best_cy), 136, 136)
+	# part 0: the Best panel stands alone (no Ranking button beside it)
 
 	# ---- 6.3 Play 880 x 240: icon 96 + "Play" 112
 	_blend(img, _nine("home_play", 880, 240), Vector2i(roundi(cx - 440), play_top))
@@ -898,7 +878,11 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	var pill_svg: String = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="72" viewBox="0 0 %d 72">' \
 			+ '<rect x="0" y="0" width="%d" height="72" rx="36" fill="#F1DDB0"/></svg>') % [pill_w, pill_w, pill_w]
 	_blend(img, _svg_image(pill_svg, 1.0), Vector2i(pill_x, roundi(lv_cy - 36)))
-	_blend_center(img, _images["badge_level"], Vector2(pill_x + 16 + 26, lv_cy), 52, 52)
+	# the star of the Levels pill is the game's existing star art at runtime; the mock draws a plain gold star
+	var star_svg: String = '<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52">' \
+			+ '<path d="M 26 4 L 32.6 19.2 L 49 20.6 L 36.6 31.4 L 40.4 47.4 L 26 39 L 11.6 47.4 L 15.4 31.4 L 3 20.6 L 19.4 19.2 Z"' \
+			+ ' fill="#FFC531" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/></svg>'
+	_blend_center(img, _svg_image(star_svg, 1.0), Vector2(pill_x + 16 + 26, lv_cy), 52, 52)
 	_blend(img, total_img, Vector2i(pill_x + 16 + 52 + 10, roundi(lv_cy - total_img.get_height() * 0.5)))
 
 	# ---- 6.4 the row: five tiles 168 x 176, 28 apart (952 wide, centred); icon 80, label 32 (shrinks to 26, one size)
@@ -929,10 +913,10 @@ func _icon_sheet() -> void:
 	var icons: Array = [
 		["icon_shop", 80, 80, "icon_shop 80"], ["icon_book", 80, 80, "icon_book 80"],
 		["icon_tank", 80, 80, "icon_tank 80"], ["icon_skins", 80, 80, "icon_skins 80"],
-		["icon_settings", 80, 80, "icon_settings 80"], ["ranking_button", 136, 136, "ranking_button 136"],
+		["icon_settings", 80, 80, "icon_settings 80"], ["ranking_button", 120, 120, "ranking_button 120"],
 		["icon_crown", 40, 40, "icon_crown 40"], ["icon_plus", 84, 84, "icon_plus 84"],
 		["icon_chevron", 56, 56, "icon_chevron 56"], ["badge_alert", 48, 48, "badge_alert 48"],
-		["badge_level", 56, 56, "badge_level 56"], ["laurel", 64, 96, "laurel 64 x 96"],
+		["laurel", 64, 96, "laurel 64 x 96"],
 	]
 	var cols: int = 3
 	var cell: Vector2i = Vector2i(360, 250)
@@ -971,8 +955,7 @@ func _icon_sheet() -> void:
 
 func _panel_sheet() -> void:
 	var ids: Array[String] = ["home_play", "home_play_pressed", "home_panel_best", "home_panel_levels",
-			"home_panel_levels_pressed", "home_nav_tile", "home_nav_tile_pressed", "home_profile_card",
-			"home_coin_pill"]
+			"home_panel_levels_pressed", "home_nav_tile", "home_nav_tile_pressed", "home_coin_pill"]
 	var widths: Array[int] = [600, 800, 960]
 	var total_h: int = 20
 	for id: String in ids:
