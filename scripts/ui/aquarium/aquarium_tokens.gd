@@ -67,10 +67,13 @@ const TAB_ICON_Y: float = 60.0
 const TAB_ICON_Y_ON: float = 56.0
 
 # --- 4.2 Selection -----------------------------------------------------------------------
-const MARK_WIDTH_FACTOR: float = 1.4
+## Board on SOU-231: the mark was hardly visible at 1.4 x and 0.7. select_mark's ring
+## covers about 3/4 of its file's width, so at 1.9 x the ring reaches about 0.21 x the
+## item's width past each side, drawn at full alpha.
+const MARK_WIDTH_FACTOR: float = 1.9
 const MARK_HEIGHT_FACTOR: float = 0.25
 const MARK_MIN: Vector2 = Vector2(120.0, 30.0)
-const MARK_ALPHA: float = 0.7
+const MARK_ALPHA: float = 1.0
 ## A water item's mark lies on the sand line this far below the sand top.
 const MARK_SAND_OFFSET: float = 12.0
 const MARK_PULSE_PEAK: float = 1.15
@@ -127,14 +130,20 @@ const DONE_MARGINS: Vector4 = Vector4(150.0, 100.0, 150.0, 110.0)
 const DONE_FILE_HEIGHT: float = 240.0
 
 # --- Title and coin pill -----------------------------------------------------------------
-const TITLE_FONT: int = 52
-const TITLE_FONT_MIN: int = 36
+## Board on SOU-231: the words stay between the ribbon's two stars with at least 14 px
+## each side, at about 46 px (52 covered the stars).
+const TITLE_FONT: int = 46
+const TITLE_FONT_MIN: int = 32
 const TITLE_OUTLINE: int = 6
 ## title_ribbon: the text's centre line on the arch is file y 75 at the middle
-## (README: y = 97 - 22 (1 - u^2)); the band is about 600 file px wide.
+## (README: y = 97 - 22 (1 - u^2)).
 const RIBBON_FILE: Vector2 = Vector2(728.0, 180.0)
 const RIBBON_TEXT_Y: float = 75.0
-const RIBBON_TEXT_WIDTH: float = 560.0
+## The stars' inner tips in file x (title_ribbon.svg: stars at x 110 and 618, 22 point
+## radius, 7 px navy rim, turned 8 degrees): the words go between them.
+const RIBBON_STAR_LEFT_END: float = 140.0
+const RIBBON_STAR_RIGHT_START: float = 588.0
+const TITLE_STAR_GAP: float = 14.0
 ## The coin pill without "+": the number is centred between the coin (x 100 of the
 ## plate) and the right end (x 376: the plate's rim).
 const PILL_NUMBER_LEFT: float = 100.0

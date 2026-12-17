@@ -213,8 +213,10 @@ func show_item(aquarium: Aquarium, id: String) -> void:
 	_art.material = _silhouette() if locked else null
 	_disc.visible = aquarium.item_kind(id) == Aquarium.KIND_WATER
 	if aquarium.is_backdrop(id):
-		# A backdrop is a tall picture: it covers the box, clipped to its 12 px corners.
-		_art.texture = texture
+		# A backdrop is a tall picture whose top is plain water: the box shows its bottom
+		# (the sand, plants and rocks, Board on SOU-231), full width, clipped to its 12 px
+		# corners.
+		_art.texture = backdrop_crop(texture)
 		_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	else:
 		_art.texture = DecorArt.cropped(texture)
@@ -235,6 +237,25 @@ func show_item(aquarium: Aquarium, id: String) -> void:
 			_set_plate(PLATE)
 	_show_line(aquarium, id)
 	_fit_name()
+
+
+## The lower part of a backdrop picture with the picture box's aspect: the whole width,
+## anchored to the bottom (where the sand, plants and rocks are). Null stays null.
+static func backdrop_crop(texture: Texture2D) -> Texture2D:
+	if texture == null:
+		return null
+	var box: Vector2 = AquariumTokens.CARD_PICTURE.size
+	var full: Vector2 = texture.get_size()
+	var height: float = minf(full.y, full.x * box.y / box.x)
+	var crop: AtlasTexture = AtlasTexture.new()
+	crop.atlas = texture
+	crop.region = Rect2(0.0, full.y - height, full.x, height)
+	return crop
+
+
+## The picture drawn in the card's box (tests).
+func picture_texture() -> Texture2D:
+	return _art.texture
 
 
 func _show_line(aquarium: Aquarium, id: String) -> void:

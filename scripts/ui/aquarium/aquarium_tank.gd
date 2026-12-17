@@ -33,7 +33,9 @@ const FRONT_LEFT: Texture2D = preload("res://assets/ui/art/phase2/tank_front_lef
 const FRONT_RIGHT: Texture2D = preload("res://assets/ui/art/phase2/tank_front_right.png")
 const MARK: Texture2D = preload("res://assets/ui/art/phase2/select_mark.png")
 const OUTLINE_STEPS: int = 8
-const OUTLINE_PX: float = 6.0
+## Board on SOU-231: the outline is a flat gold silhouette about 7 px wide (a
+## multiplying modulate kept the art's navy outline dark).
+const OUTLINE_PX: float = 7.0
 const GLOW_PULSE_S: float = 2.0
 const BUBBLE_RISE_S: float = 2.4
 const STREAM_BUBBLES: int = 4
@@ -59,6 +61,7 @@ var _items: Control = null
 var _fx: Control = null
 var _frame: NinePatchRect = null
 var _mark: TextureRect = null
+var _outline_material: ShaderMaterial = null
 var _item_nodes: Dictionary = {}
 var _resident_nodes: Array[PieceVisual] = []
 var _resident_sizes: Array[int] = []
@@ -425,7 +428,9 @@ func _build_item(placement: Dictionary) -> Control:
 	outline.visible = false
 	for step: int in range(OUTLINE_STEPS):
 		var angle: float = TAU * float(step) / float(OUTLINE_STEPS)
-		outline.add_child(_picture("O%d" % step, texture, origin + Vector2(cos(angle), sin(angle)) * OUTLINE_PX, scale_now, UiTokens.GOLD))
+		var copy: TextureRect = _picture("O%d" % step, texture, origin + Vector2(cos(angle), sin(angle)) * OUTLINE_PX, scale_now, Color.WHITE)
+		copy.material = outline_material()
+		outline.add_child(copy)
 	root.add_child(outline)
 	if animation == "pulse":
 		var glow: Texture2D = _sibling(path, "_glow")
@@ -442,6 +447,19 @@ func _build_item(placement: Dictionary) -> Control:
 	if animation == "bubbles" and not reduce_motion:
 		_add_stream_bubbles(root, _sibling(path, "_bubble"), origin, scale_now)
 	return root
+
+
+## The outline copies' material: the item's picture as a flat gold shape (RGB set to
+## gold, the picture's own alpha kept: the locked silhouette's shader with a gold
+## tint), so the selected item glows gold on every backdrop. One for every copy.
+func outline_material() -> ShaderMaterial:
+	if _outline_material == null:
+		var shader: Shader = Shader.new()
+		shader.code = BookPicture.SILHOUETTE_CODE
+		_outline_material = ShaderMaterial.new()
+		_outline_material.shader = shader
+		_outline_material.set_shader_parameter("tint", UiTokens.GOLD)
+	return _outline_material
 
 
 func _pivot(item_id: String) -> Vector2:

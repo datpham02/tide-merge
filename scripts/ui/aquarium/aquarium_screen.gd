@@ -203,8 +203,9 @@ func _put(control: Control, rect: Rect2) -> void:
 
 
 ## The ribbon keeps its aspect inside its 560 x 120 box, left-aligned; the title sits
-## on the arch's middle (file y 75), 52 px shrinking in steps of 2 to fit the band.
-## The label is placed again after its font size changed.
+## on the arch's middle (file y 75) between the two stars with at least 14 px to each
+## (Board): 46 px, shrinking in steps of 2 to fit. The label is as wide as its words
+## and their outline, and is placed again after its font size changed.
 func _place_title(box: Rect2) -> void:
 	var file: Vector2 = AquariumTokens.RIBBON_FILE
 	var factor: float = minf(box.size.x / file.x, box.size.y / file.y)
@@ -212,7 +213,10 @@ func _place_title(box: Rect2) -> void:
 	_title.stretch_mode = TextureRect.STRETCH_SCALE
 	_title.position = Vector2(box.position.x, box.position.y + (box.size.y - drawn.y) * 0.5)
 	_title.size = drawn
-	var band: float = AquariumTokens.RIBBON_TEXT_WIDTH * factor
+	var left: float = AquariumTokens.RIBBON_STAR_LEFT_END * factor + AquariumTokens.TITLE_STAR_GAP
+	var right: float = AquariumTokens.RIBBON_STAR_RIGHT_START * factor - AquariumTokens.TITLE_STAR_GAP
+	var outline: float = float(AquariumTokens.TITLE_OUTLINE)
+	var band: float = right - left - outline
 	var font: Font = _title_text.get_theme_font("font")
 	var font_size: int = AquariumTokens.TITLE_FONT
 	while font_size > AquariumTokens.TITLE_FONT_MIN and font.get_string_size(_title_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > band:
@@ -220,9 +224,10 @@ func _place_title(box: Rect2) -> void:
 	_title_text.add_theme_font_size_override("font_size", font_size)
 	_title_text.add_theme_constant_override("outline_size", AquariumTokens.TITLE_OUTLINE)
 	_title_text.reset_size()
-	var text_height: float = _title_text.get_combined_minimum_size().y
-	_title_text.size = Vector2(band, text_height)
-	_title_text.position = Vector2((drawn.x - band) * 0.5, AquariumTokens.RIBBON_TEXT_Y * factor - text_height * 0.5)
+	var words: Vector2 = _title_text.get_combined_minimum_size()
+	var width: float = font.get_string_size(_title_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x + outline
+	_title_text.size = Vector2(maxf(width, words.x), words.y)
+	_title_text.position = Vector2((left + right - _title_text.size.x) * 0.5, AquariumTokens.RIBBON_TEXT_Y * factor - words.y * 0.5)
 
 
 func title_label() -> Label:
