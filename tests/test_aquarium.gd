@@ -364,7 +364,8 @@ func test_the_resident_layout_follows_the_table_of_3_2_and_depends_only_on_the_s
 	assert_true(int(turtle["direction"]) == 1 and is_equal_approx(float(turtle["start_x"]), 62.0), "the turtle swims right from 62 %%")
 	assert_true(is_equal_approx(float(turtle["scale"]), 0.6), "the turtle at the Medium scale 0.6")
 	assert_true(is_equal_approx(float(blue_whale["lane"]), 0.880) and is_equal_approx(float(blue_whale["speed"]), 3.0), "the blue whale on lane 0.880 at 3 %%/s")
-	assert_true(int(blue_whale["direction"]) == -1 and is_equal_approx(float(blue_whale["start_x"]), 87.0), "the blue whale swims left from 87 %%")
+	# Board on SOU-231 (2026-12-17), spec 3.2 start_x row: was 87 (behind the front coral).
+	assert_true(int(blue_whale["direction"]) == -1 and is_equal_approx(float(blue_whale["start_x"]), 41.0), "the blue whale swims left from 41 %%")
 	assert_true(is_equal_approx(float(blue_whale["scale"]), 0.46), "the blue whale at the Giant scale 0.46")
 	assert_eq(aquarium.resident_layout(4), _new().resident_layout(4), "two runs, one picture")
 	return _finish()
