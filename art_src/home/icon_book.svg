@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): nav icon BOOK (Ocean Book), an open book with a small fish on the right page.
+     Full colour, hand-authored SVG. Canvas 160 x 160 (drawn 112-120 px). Navy #2B2D42 outline 6 / 5 / 4.
+     The fish is a generic little fish mark (body, tail, eye), not one of the game's creatures.
+     Parts: amber cover behind the pages, two cream pages curving up from the spine, text lines on the left page,
+     the blue fish on the right page, a ribbon bookmark, gloss on the left page.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="cover" x1="0" y1="50" x2="0" y2="134" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7A24E"/>
+      <stop offset="1" stop-color="#B85A1F"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="36" x2="0" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#FFF6E0"/>
+      <stop offset="1" stop-color="#F0DDB2"/>
+    </linearGradient>
+    <linearGradient id="fish" x1="0" y1="66" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8ED6FF"/>
+      <stop offset="1" stop-color="#2E86D6"/>
+    </linearGradient>
+  </defs>
+  <!-- cover -->
+  <path d="M 14 56 Q 80 44 146 56 L 150 132 Q 80 120 10 132 Z" fill="url(#cover)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <!-- pages -->
+  <path d="M 80 48 Q 52 32 22 40 L 20 120 Q 50 112 80 126 Z" fill="url(#page)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 80 48 Q 108 32 138 40 L 140 120 Q 110 112 80 126 Z" fill="url(#page)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <!-- left page text lines -->
+  <g fill="none" stroke="#C9A97A" stroke-width="4" stroke-linecap="round">
+    <path d="M 32 58 Q 50 54 68 62"/>
+    <path d="M 32 72 Q 50 68 68 76"/>
+    <path d="M 32 86 Q 50 82 68 90"/>
+    <path d="M 32 100 Q 46 97 58 102"/>
+  </g>
+  <path d="M 28 46 Q 46 40 64 46" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <!-- fish on the right page: body ellipse, tail, fin, eye -->
+  <g stroke="#2B2D42" stroke-width="4" stroke-linejoin="round">
+    <path d="M 128 72 L 138 62 L 138 96 L 128 86 Z" fill="url(#fish)"/>
+    <ellipse cx="108" cy="80" rx="22" ry="14" fill="url(#fish)"/>
+  </g>
+  <ellipse cx="102" cy="74" rx="9" ry="4" fill="#FFFFFF" fill-opacity="0.6"/>
+  <circle cx="97" cy="79" r="4" fill="#2B2D42"/>
+  <circle cx="96" cy="77.5" r="1.5" fill="#FFFFFF"/>
+  <!-- spine and bookmark -->
+  <path d="M 80 48 L 80 126" stroke="#2B2D42" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 86 120 L 86 146 L 92 140 L 98 146 L 98 116" fill="#FF6F9E" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+</svg>

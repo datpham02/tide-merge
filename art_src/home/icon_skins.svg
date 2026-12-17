@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): nav icon SKINS, a gold clothes hanger. Full colour, hand-authored SVG.
+     Canvas 160 x 160 (drawn 112-120 px). Stroke-built (style sheet section 4): navy 20 under gold 10 on the bar
+     (outline 5), navy 18 under gold 9 on the hook; a pale gold highlight along the upper-left edges.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="20" x2="0" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF0A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#DE8C0C"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- hook -->
+    <path d="M 80 58 L 80 50 C 80 42, 94 40, 94 28 C 94 20, 88 14, 80 14 C 72 14, 66 20, 66 26" stroke="#2B2D42" stroke-width="18"/>
+    <path d="M 80 58 L 80 50 C 80 42, 94 40, 94 28 C 94 20, 88 14, 80 14 C 72 14, 66 20, 66 26" stroke="url(#gold)" stroke-width="9"/>
+    <!-- triangle bar -->
+    <path d="M 80 58 L 24 110 C 18 116, 20 124, 28 124 L 132 124 C 140 124, 142 116, 136 110 Z" stroke="#2B2D42" stroke-width="20"/>
+    <path d="M 80 58 L 24 110 C 18 116, 20 124, 28 124 L 132 124 C 140 124, 142 116, 136 110 Z" stroke="url(#gold)" stroke-width="10"/>
+    <!-- highlights -->
+    <path d="M 74 66 L 32 105" stroke="#FFFBD6" stroke-width="3.5" stroke-opacity="0.95"/>
+    <path d="M 36 121 L 96 121" stroke="#FFFBD6" stroke-width="3" stroke-opacity="0.7"/>
+    <path d="M 72 22 C 74 18, 78 17, 82 17" stroke="#FFFBD6" stroke-width="3" stroke-opacity="0.9"/>
+  </g>
+  <circle cx="80" cy="58" r="7" fill="url(#gold)" stroke="#2B2D42" stroke-width="4"/>
+</svg>

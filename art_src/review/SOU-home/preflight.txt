@@ -1,0 +1,46 @@
+export_home (SOU-227)
+ok   font licence present: res://assets/ui/fonts/OFL.txt
+info font variation coordinates: { 2003265652: 700 }
+info contour probe: by glyph index 3/5, by char code 1/5
+info stem ratio of I: weight 700 0.260, default instance 0.084
+ok   font weight 700 applied, cap height 180.0 at size 256, flip_y false
+info advance/outline ratio of O: 1.045 -> advances
+info logo word splash: scale 0.7581, box x 95..804 y 205..364
+info logo word merge: scale 0.8997, box x 73..841 y 368..561
+info logo word ribbon: scale 0.2443, box x 236..663 y 584..641
+ok   wrote res://art_src/home/generated/home_logo.svg
+ok   home_backdrop_far             720 x 1320   152791 B  mipmaps false
+ok   home_rays                     720 x 900     19477 B  mipmaps false
+ok   home_reef_left: inner column and bottom row fully transparent
+ok   home_reef_left                320 x 1100   144650 B  mipmaps false
+ok   home_reef_right: inner column and bottom row fully transparent
+ok   home_reef_right               320 x 1100   155226 B  mipmaps false
+ok   home_seabed                  1440 x 220    118583 B  mipmaps false
+ok   home_logo                     820 x 670    193463 B  mipmaps true
+ok   splash_front                  672 x 128     17045 B  mipmaps true
+ok   home_play                     440 x 240     22098 B  mipmaps false
+ok   home_play_pressed             440 x 240     20196 B  mipmaps false
+ok   home_panel_best               400 x 160     15815 B  mipmaps false
+ok   home_panel_levels             360 x 140     13600 B  mipmaps false
+ok   home_panel_levels_pressed     360 x 140     12474 B  mipmaps false
+ok   home_nav_tile                 200 x 216     10282 B  mipmaps false
+ok   home_nav_tile_pressed         200 x 216      9250 B  mipmaps false
+ok   home_coin_pill                400 x 96      12731 B  mipmaps false
+ok   icon_shop                     160 x 160      5844 B  mipmaps true
+ok   icon_book                     160 x 160     10574 B  mipmaps true
+ok   icon_tank                     160 x 160     11142 B  mipmaps true
+ok   icon_skins                    160 x 160      9216 B  mipmaps true
+ok   icon_settings                 160 x 160      9332 B  mipmaps true
+ok   icon_crown                    112 x 112      5730 B  mipmaps true
+ok   icon_plus                     112 x 112      7839 B  mipmaps true
+ok   icon_chevron                  112 x 112      1387 B  mipmaps true
+ok   badge_alert                   112 x 112      9020 B  mipmaps true
+ok   laurel                        112 x 160     13333 B  mipmaps true
+ok   ranking_button                180 x 180     18578 B  mipmaps true
+info total runtime weight 1019676 B (0.97 MB), limit 4194304 B
+info mock 1080x1920 insets 0/0: g_top 50, zone 322, logo scale 1.000, whale scale 1.00, row label 30
+info mock 1080x2400 insets 120/60: g_top 140, zone 532, logo scale 1.000, whale scale 1.00, row label 30
+ok   review: home_mock_1080x1920.png, home_mock_1080x2400.png, home_mock_vs_concept.png
+ok   review: icons_sheet.png, icons_nav_half.png
+ok   review: panels_stretch_sheet.png
+RESULT: 0 error(s)

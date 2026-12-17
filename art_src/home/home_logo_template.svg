@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): LOGO template "SPLASH MERGE / Ocean Animals". Hand-authored SVG, no image model,
+     nothing traced, nothing copied from another game. Design space 900 x 760; the canvas is CROPPED to the drawing
+     (viewBox 40 40 820 670, so the exported file is 820 x 670 and fills the spec's 720 x 520 box at about 636 px
+     wide; rounds 5 and 6: the right margin keeps the final E's soft shadow whole).
+     This file holds everything except the lettering. The three marked comments below (WORD markers) are replaced by
+     art_src/home/tools/export_home.gd with the lettering as PATHS: the script reads the glyph outlines of the game's
+     own font Fredoka (assets/ui/fonts/Fredoka-Variable.ttf, SIL Open Font License, licence file
+     assets/ui/fonts/OFL.txt; weight axis 700) through Godot's TextServer, reshapes them (arched baseline, per-letter
+     tilt and size bounce, tight overlap) and writes art_src/home/generated/home_logo.svg, which contains no text node.
+     The OFL allows this: the logo is artwork made with the font, not a modified font, and no font file is shipped
+     inside the art.
+     Layers, back to front:
+       1 splash         a SCALLOPED FOAM CREST (round 6): seven overlapping round lobes in a fan behind SPLASH, one
+                        silhouette with a mid-blue outline 8, white-to-light-blue fill, "C" curls inside, drops in an
+                        arc above; 1b: two side waves behind the S and the H, curling outward
+       2 gold crown     small, tilted -12 deg on top of the spout (about x 404..496, y 30..102)
+       3 SPLASH         icy white-blue faces, blue bevel side, navy outline 12 (generated, box x 110..790, baseline ~360)
+       4 MERGE          gold faces, amber bevel side, navy outline 12 (generated, box x 90..810, baseline ~552)
+       5 ribbon         purple arched band with folded tails (y 558..708; round 3: moved up 28, tucked under MERGE
+                        so the logo is one block), gloss, navy outline 7
+       6 Ocean Animals  white lettering with a navy outline 7 on the ribbon's arch (generated)
+       7 two gold stars on the ribbon, either side of the words
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="670" viewBox="40 40 820 670">
+  <defs>
+    <clipPath id="crest_clip">
+      <rect x="120" y="200" width="660" height="172" rx="30"/>
+      <circle cx="150" cy="222" r="45"/>
+      <circle cx="250" cy="206" r="58"/>
+      <circle cx="350" cy="190" r="68"/>
+      <circle cx="450" cy="177" r="75"/>
+      <circle cx="550" cy="190" r="68"/>
+      <circle cx="650" cy="206" r="58"/>
+      <circle cx="750" cy="222" r="45"/>
+    </clipPath>
+    <linearGradient id="crest" x1="0" y1="102" x2="0" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#D4F1FF"/>
+      <stop offset="1" stop-color="#7FD4F7"/>
+    </linearGradient>
+    <linearGradient id="lobe" x1="0" y1="180" x2="0" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#CFF0FF"/>
+      <stop offset="1" stop-color="#7FCFF6"/>
+    </linearGradient>
+    <linearGradient id="splash" x1="0" y1="34" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#C9F0FF"/>
+      <stop offset="0.75" stop-color="#6CC8F4"/>
+      <stop offset="1" stop-color="#3EA6EA"/>
+    </linearGradient>
+    <linearGradient id="splash_inner" x1="0" y1="200" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A86D6" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2A86D6" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#7FD0F7"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="4" x2="0" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="558" x2="0" y2="692" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B58CFF"/>
+      <stop offset="0.45" stop-color="#8255E0"/>
+      <stop offset="1" stop-color="#5A33B4"/>
+    </linearGradient>
+    <linearGradient id="ribbon_tail" x1="0" y1="582" x2="0" y2="712" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C4FD9"/>
+      <stop offset="1" stop-color="#4A2898"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.55" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E5900E"/>
+    </linearGradient>
+    <clipPath id="splash_clip">
+      <path d="M 140 340 C 112 300, 118 208, 160 208 C 202 208, 214 236, 206 262 C 200 180, 212 140, 250 140 C 288 140, 304 176, 300 206 C 296 130, 300 80, 345 80 C 390 80, 404 120, 400 150 C 396 70, 410 34, 450 34 C 490 34, 504 70, 500 150 C 496 120, 510 80, 555 80 C 600 80, 604 130, 600 206 C 596 176, 612 140, 650 140 C 688 140, 700 180, 694 262 C 686 236, 698 208, 740 208 C 782 208, 788 300, 760 340 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ===== 1 splash: a SCALLOPED FOAM CREST (round 6, Board): one closed silhouette behind SPLASH made of seven
+       overlapping round lobes in a fan (radius 45 at the outer ends growing to 75 in the middle), from the middle
+       of the S to the middle of the H, rising about 103 px above the letters at the centre; a base band reaches
+       down to y 372 behind SPLASH and under MERGE's outline, so no bottom edge shows in the letter gaps (round 7). Build: every lobe and the band are drawn once with a mid-blue stroke 16, then
+       again with the fill only, so one 8 px outline runs around the union and no inner seam shows. Fill: white at
+       the lobe tops to light blue #7FD4F7 at the letters. Inside, five short "C" curl strokes in #4FB3E8, no line
+       down the middle. The crown sits tilted on the middle lobe; drops fly out in an arc above. The two side
+       waves (section 1b) sit BEHIND the letters and curl outward, away from the word. ===== -->
+  <!-- pass 1: the outline (stroke 16, half of it shows) -->
+  <g fill="#7FD4F7" stroke="#2A7CC9" stroke-width="16" stroke-linejoin="round">
+    <rect x="120" y="200" width="660" height="172" rx="30"/>
+    <circle cx="150" cy="222" r="45"/>
+    <circle cx="250" cy="206" r="58"/>
+    <circle cx="350" cy="190" r="68"/>
+    <circle cx="450" cy="177" r="75"/>
+    <circle cx="550" cy="190" r="68"/>
+    <circle cx="650" cy="206" r="58"/>
+    <circle cx="750" cy="222" r="45"/>
+  </g>
+  <!-- pass 2: the fill (covers the inner strokes) -->
+  <g fill="url(#crest)">
+    <rect x="120" y="200" width="660" height="172" rx="30"/>
+    <circle cx="150" cy="222" r="45"/>
+    <circle cx="250" cy="206" r="58"/>
+    <circle cx="350" cy="190" r="68"/>
+    <circle cx="450" cy="177" r="75"/>
+    <circle cx="550" cy="190" r="68"/>
+    <circle cx="650" cy="206" r="58"/>
+    <circle cx="750" cy="222" r="45"/>
+  </g>
+  <!-- curl strokes: a "C" in each big lobe, no line down the middle -->
+  <g fill="none" stroke="#4FB3E8" stroke-width="6" stroke-linecap="round">
+    <path d="M 262 184 C 236 178, 226 200, 240 218"/>
+    <path d="M 366 162 C 334 156, 322 184, 340 206"/>
+    <path d="M 470 146 C 432 138, 418 172, 440 198"/>
+    <path d="M 566 162 C 534 156, 522 184, 540 206"/>
+    <path d="M 662 184 C 636 178, 626 200, 640 218"/>
+  </g>
+  <!-- white edge lights on the lobe tops, clipped to the inside of the crest (round 7: no spill past the outline) -->
+  <g clip-path="url(#crest_clip)" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round">
+    <path d="M 120 208 C 126 192, 138 182, 154 180"/>
+    <path d="M 208 180 C 220 160, 238 152, 256 152"/>
+    <path d="M 298 152 C 314 132, 334 126, 354 126"/>
+    <path d="M 394 130 C 410 110, 432 104, 454 106"/>
+    <path d="M 506 130 C 522 114, 544 108, 564 112"/>
+    <path d="M 608 162 C 622 146, 640 140, 658 144"/>
+    <path d="M 708 200 C 718 186, 732 180, 748 182"/>
+  </g>
+  <!-- drops of different sizes flying out in an arc above the crest -->
+  <g stroke="#2A7CC9" stroke-width="4.5" stroke-linejoin="round" fill="url(#drop)">
+    <circle cx="206" cy="128" r="6"/>
+    <circle cx="258" cy="92" r="8"/>
+    <circle cx="330" cy="64" r="11"/>
+    <circle cx="570" cy="64" r="11"/>
+    <circle cx="642" cy="92" r="8"/>
+    <circle cx="694" cy="128" r="6"/>
+    <circle cx="62" cy="238" r="8"/>
+    <circle cx="838" cy="238" r="8"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="255" cy="89" r="2.5"/><circle cx="326" cy="60" r="3.5"/><circle cx="566" cy="60" r="3.5"/><circle cx="639" cy="89" r="2.5"/>
+  </g>
+  <!-- sparkles (four-point stars, white) -->
+  <g fill="#FFFFFF">
+    <path d="M 190 100 L 195 116 L 211 121 L 195 126 L 190 142 L 185 126 L 169 121 L 185 116 Z"/>
+    <path d="M 720 76 L 724 89 L 737 93 L 724 97 L 720 110 L 716 97 L 703 93 L 716 89 Z"/>
+    <path d="M 828 330 L 831 340 L 841 343 L 831 346 L 828 356 L 825 346 L 815 343 L 825 340 Z"/>
+    <path d="M 72 360 L 75 370 L 85 373 L 75 376 L 72 386 L 69 376 L 59 373 L 69 370 Z"/>
+  </g>
+
+  <!-- ===== 1b side waves BEHIND the S and the H, curling outward away from the word (round 6) ===== -->
+  <path d="M 150 350 C 100 330, 72 290, 72 242 C 72 214, 84 194, 104 184 C 90 176, 72 184, 66 202 C 60 222, 64 244, 76 262 C 90 290, 116 322, 150 350 Z" fill="url(#lobe)" stroke="#2A7CC9" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 750 350 C 800 330, 828 290, 828 242 C 828 214, 816 194, 796 184 C 810 176, 828 184, 834 202 C 840 222, 836 244, 824 262 C 810 290, 784 322, 750 350 Z" fill="url(#lobe)" stroke="#2A7CC9" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round">
+    <path d="M 80 262 C 76 232, 84 206, 100 192"/>
+    <path d="M 820 262 C 824 232, 816 206, 800 192"/>
+  </g>
+
+  <!-- ===== 2 gold crown, small, tilted on the middle lobe ===== -->
+  <g transform="rotate(-10 450 120) translate(0 42)">
+    <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+      <path d="M 410 68 L 402 22 L 428 42 L 450 8 L 472 42 L 498 22 L 490 68 Z" fill="url(#gold)"/>
+      <rect x="406" y="62" width="88" height="18" rx="7" fill="url(#gold)"/>
+    </g>
+    <path d="M 414 58 L 410 36 M 432 50 L 446 26" fill="none" stroke="#FFFBD6" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+    <g stroke="#2B2D42" stroke-width="4">
+      <circle cx="402" cy="22" r="6" fill="#FFE27A"/>
+      <circle cx="450" cy="10" r="7" fill="#FFE27A"/>
+      <circle cx="498" cy="22" r="6" fill="#FFE27A"/>
+      <circle cx="450" cy="71" r="5" fill="#FF6F9E"/>
+      <circle cx="426" cy="71" r="3.5" fill="#6CC8F4"/>
+      <circle cx="474" cy="71" r="3.5" fill="#6CC8F4"/>
+    </g>
+  </g>
+
+  <!-- ===== 3 SPLASH (generated) ===== -->
+  <!--@WORD:SPLASH@-->
+
+  <!-- ===== 4 MERGE (generated) ===== -->
+  <!--@WORD:MERGE@-->
+
+
+  <!-- ===== 5 ribbon ===== -->
+  <!-- tails behind the band: a fold triangle in the deepest purple, then the swallow tail -->
+  <g stroke="#2B2D42" stroke-width="7" stroke-linejoin="round">
+    <path d="M 196 600 L 96 612 L 128 656 L 92 702 L 204 690 Z" fill="url(#ribbon_tail)"/>
+    <path d="M 704 600 L 804 612 L 772 656 L 808 702 L 696 690 Z" fill="url(#ribbon_tail)"/>
+    <path d="M 160 662 L 204 690 L 196 662 Z" fill="#3A1F7A"/>
+    <path d="M 740 662 L 696 690 L 704 662 Z" fill="#3A1F7A"/>
+  </g>
+  <path d="M 150 582 Q 450 538 750 582 L 750 672 Q 450 628 150 672 Z" fill="url(#ribbon)"/>
+  <path d="M 164 594 Q 450 552 736 594" fill="none" stroke="#E2D2FF" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 164 662 Q 450 620 736 662" fill="none" stroke="#3E2290" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 150 582 Q 450 538 750 582 L 750 672 Q 450 628 150 672 Z" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- ===== 6 Ocean Animals (generated) ===== -->
+  <!--@WORD:RIBBON@-->
+
+  <!-- ===== 7 stars on the ribbon (outer r 22, inner r 10; merged build: navy 14 under gold 4) ===== -->
+  <g transform="translate(196 624) rotate(-8)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(704 624) rotate(8)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): FAR backdrop layer. Hand-authored SVG, no image model, nothing traced.
+     Design space 1440 x 2640 (the largest screen it must cover: 1440 wide tablet, 1080 x 2640 phone).
+     Exported at scale 0.5 (720 x 1320) and drawn by the engine with "keep aspect covered", centred:
+       1080 x 1920 -> x1.5, the whole width shows; 1080 x 2640 -> x2.0, the central 1080 of 1440 shows.
+     So nothing important lies outside x 180..1260, and the far layer is soft (no outline): it may be magnified 2x.
+     Round 3 (Board critique): deep saturated blue with light only near the surface and darker sides (two side
+     vignettes), no straight edge anywhere (the old ridges had vertical and horizontal cuts that showed as seams
+     at x ~350 / 735 and y ~1320 in the 1920 mock): the distant rocks are now overlapping ellipses that run out
+     of the canvas, in haze blue, softer and bluer than the reef layer in front of them.
+     Content, back to front:
+       1 deep-water gradient, bright cyan at the surface to deep blue at the floor
+       2 side vignettes (darker at the left and right edges)
+       3 a glow from above, over the logo, slightly left of centre
+       4 a faint surface shimmer band at the very top
+       5 two distant fish schools (silhouettes, deep blue at low opacity)
+       6 distant rock mounds on both sides, haze-blue, two depths, the centre left open
+       7 a mild floor haze, so the seabed sits in slightly lighter water
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2640" viewBox="0 0 1440 2640">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="2640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6FD8F8"/>
+      <stop offset="0.07" stop-color="#3FBCEF"/>
+      <stop offset="0.2" stop-color="#2399E2"/>
+      <stop offset="0.45" stop-color="#1676D0"/>
+      <stop offset="0.75" stop-color="#0F5EBE"/>
+      <stop offset="1" stop-color="#0D52AC"/>
+    </linearGradient>
+    <linearGradient id="vig_l" x1="0" y1="0" x2="520" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#062A66" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#062A66" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#062A66" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vig_r" x1="1440" y1="0" x2="920" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#062A66" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#062A66" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#062A66" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="660" cy="-200" r="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="0.45" stop-color="#CFF2FF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#CFF2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shimmer" x1="0" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mound_back" cx="0.5" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#3D93DC"/>
+      <stop offset="1" stop-color="#2473C4"/>
+    </radialGradient>
+    <radialGradient id="mound_front" cx="0.45" cy="0.28" r="0.78">
+      <stop offset="0" stop-color="#2F7FCE"/>
+      <stop offset="0.6" stop-color="#2068B8"/>
+      <stop offset="1" stop-color="#1A58A6"/>
+    </radialGradient>
+    <linearGradient id="floor_haze" x1="0" y1="2100" x2="0" y2="2640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5FB8F0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5FB8F0" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1 water -->
+  <rect x="0" y="0" width="1440" height="2640" fill="url(#water)"/>
+  <!-- 2 side vignettes -->
+  <rect x="0" y="0" width="520" height="2640" fill="url(#vig_l)"/>
+  <rect x="920" y="0" width="520" height="2640" fill="url(#vig_r)"/>
+  <!-- 3 glow from above -->
+  <rect x="0" y="0" width="1440" height="1100" fill="url(#glow)"/>
+  <!-- 4 surface shimmer: a soft band and a few wavy light lines -->
+  <rect x="0" y="0" width="1440" height="120" fill="url(#shimmer)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity="0.2" stroke-width="10">
+    <path d="M 120 46 C 200 26, 280 66, 360 46 S 520 26, 600 46"/>
+    <path d="M 760 70 C 840 50, 920 90, 1000 70 S 1160 50, 1240 70"/>
+    <path d="M 380 112 C 440 98, 500 126, 560 112"/>
+    <path d="M 980 128 C 1040 114, 1100 142, 1160 128"/>
+  </g>
+
+  <!-- 5 distant fish schools: one fish shape (body + tail), deep blue, low opacity; facing left and right -->
+  <g fill="#083C8A" fill-opacity="0.34">
+    <path d="M 1150 300 C 1170 282, 1206 282, 1222 300 L 1246 286 L 1242 300 L 1246 314 L 1222 300 C 1206 318, 1170 318, 1150 300 Z"/>
+    <path d="M 1214 362 C 1228 350, 1254 350, 1266 362 L 1284 352 L 1281 362 L 1284 372 L 1266 362 C 1254 374, 1228 374, 1214 362 Z"/>
+    <path d="M 1096 380 C 1108 370, 1130 370, 1140 380 L 1155 372 L 1153 380 L 1155 388 L 1140 380 C 1130 390, 1108 390, 1096 380 Z"/>
+    <path d="M 1250 250 C 1260 242, 1278 242, 1286 250 L 1298 244 L 1296 250 L 1298 256 L 1286 250 C 1278 258, 1260 258, 1250 250 Z"/>
+    <path d="M 290 330 C 270 312, 234 312, 218 330 L 194 316 L 198 330 L 194 344 L 218 330 C 234 348, 270 348, 290 330 Z"/>
+    <path d="M 340 392 C 326 380, 300 380, 288 392 L 270 382 L 273 392 L 270 402 L 288 392 C 300 404, 326 404, 340 392 Z"/>
+    <path d="M 236 410 C 226 402, 208 402, 200 410 L 188 404 L 190 410 L 188 416 L 200 410 C 208 418, 226 418, 236 410 Z"/>
+    <path d="M 1030 1180 C 1044 1168, 1070 1168, 1082 1180 L 1100 1170 L 1097 1180 L 1100 1190 L 1082 1180 C 1070 1192, 1044 1192, 1030 1180 Z" fill-opacity="0.2"/>
+    <path d="M 380 1340 C 366 1328, 340 1328, 328 1340 L 310 1330 L 313 1340 L 310 1350 L 328 1340 C 340 1352, 366 1352, 380 1340 Z" fill-opacity="0.2"/>
+  </g>
+
+  <!-- 6 distant rock mounds: overlapping ellipses that run out of the canvas; back (hazier) then front -->
+  <g fill="url(#mound_back)" fill-opacity="0.55">
+    <ellipse cx="60" cy="1760" rx="330" ry="200"/>
+    <ellipse cx="300" cy="1900" rx="260" ry="160"/>
+    <ellipse cx="1380" cy="1720" rx="340" ry="210"/>
+    <ellipse cx="1150" cy="1880" rx="250" ry="150"/>
+  </g>
+  <g fill="#9ADCFF" fill-opacity="0.16">
+    <ellipse cx="40" cy="1640" rx="150" ry="42"/>
+    <ellipse cx="1380" cy="1600" rx="160" ry="44"/>
+  </g>
+  <g fill="url(#mound_front)" fill-opacity="0.8">
+    <ellipse cx="-20" cy="2100" rx="380" ry="230"/>
+    <ellipse cx="260" cy="2240" rx="250" ry="160"/>
+    <ellipse cx="120" cy="2420" rx="330" ry="190"/>
+    <ellipse cx="1460" cy="2060" rx="390" ry="240"/>
+    <ellipse cx="1190" cy="2230" rx="240" ry="150"/>
+    <ellipse cx="1330" cy="2420" rx="330" ry="190"/>
+  </g>
+  <!-- soft rim light on the front mounds -->
+  <g fill="#8ED6FF" fill-opacity="0.2">
+    <ellipse cx="-20" cy="1940" rx="200" ry="40"/>
+    <ellipse cx="260" cy="2120" rx="130" ry="30"/>
+    <ellipse cx="1460" cy="1900" rx="210" ry="42"/>
+    <ellipse cx="1190" cy="2110" rx="125" ry="28"/>
+  </g>
+
+  <!-- 7 floor haze -->
+  <rect x="0" y="2100" width="1440" height="540" fill="url(#floor_haze)"/>
+</svg>

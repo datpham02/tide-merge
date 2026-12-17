@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): nav icon SHOP, a striped-awning stall. Full colour, hand-authored SVG.
+     Canvas 160 x 160 (drawn 112-120 px on the nav tile; exported at 160 with mipmaps). Navy #2B2D42 outline 6
+     (5 on inner parts), round joins. Light from the top left: gradients light-to-deep, gloss on the awning and roof.
+     Parts: roof bar (red), awning of six stripes red / white with scalloped edge, a peach shop front, a blue door with
+     a knob, two small windows, a shadow band under the awning.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="front" x1="0" y1="70" x2="0" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3DE"/>
+      <stop offset="1" stop-color="#F0CE9E"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="30" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A80"/>
+      <stop offset="0.5" stop-color="#F2504A"/>
+      <stop offset="1" stop-color="#C9332F"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="30" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAD9D6"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="94" x2="0" y2="134" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8ED6FF"/>
+      <stop offset="1" stop-color="#3A86D0"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="1" stop-color="#8FD0F5"/>
+    </linearGradient>
+  </defs>
+  <!-- shop front -->
+  <rect x="32" y="70" width="96" height="64" rx="8" fill="url(#front)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="35" y="73" width="90" height="12" fill="#D9A877" fill-opacity="0.55"/>
+  <rect x="66" y="94" width="28" height="40" rx="6" fill="url(#door)" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="87" cy="116" r="3" fill="#2B2D42"/>
+  <rect x="72" y="99" width="5" height="16" rx="2.5" fill="#FFFFFF" fill-opacity="0.6"/>
+  <rect x="40" y="94" width="20" height="20" rx="4" fill="url(#glass)" stroke="#2B2D42" stroke-width="4"/>
+  <rect x="100" y="94" width="20" height="20" rx="4" fill="url(#glass)" stroke="#2B2D42" stroke-width="4"/>
+  <!-- awning stripes: top edge x 30..130 at y 38, bottom edge x 20..140 at y 66, scallops r 10 below -->
+  <path d="M 30 38 L 46.7 38 L 40 66 A 10 10 0 0 1 20 66 Z" fill="url(#red)"/>
+  <path d="M 46.7 38 L 63.3 38 L 60 66 A 10 10 0 0 1 40 66 Z" fill="url(#white)"/>
+  <path d="M 63.3 38 L 80 38 L 80 66 A 10 10 0 0 1 60 66 Z" fill="url(#red)"/>
+  <path d="M 80 38 L 96.7 38 L 100 66 A 10 10 0 0 1 80 66 Z" fill="url(#white)"/>
+  <path d="M 96.7 38 L 113.3 38 L 120 66 A 10 10 0 0 1 100 66 Z" fill="url(#red)"/>
+  <path d="M 113.3 38 L 130 38 L 140 66 A 10 10 0 0 1 120 66 Z" fill="url(#white)"/>
+  <path d="M 36 44 L 124 44" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 30 38 L 130 38 L 140 66 A 10 10 0 0 1 120 66 A 10 10 0 0 1 100 66 A 10 10 0 0 1 80 66 A 10 10 0 0 1 60 66 A 10 10 0 0 1 40 66 A 10 10 0 0 1 20 66 Z" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <!-- roof bar -->
+  <rect x="24" y="24" width="112" height="16" rx="8" fill="url(#red)" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 34 29 L 100 29" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round"/>
+</svg>

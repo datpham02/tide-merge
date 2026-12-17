@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): nav icon SETTINGS, a cream gear. Full colour, hand-authored SVG.
+     Canvas 160 x 160 (drawn 112-120 px). Merged-shape build (style sheet section 4): the gear silhouette (body circle
+     r 46 + eight rounded teeth 26 x 30, rx 8, reaching r 62) is drawn once in navy with stroke 12 (outline 6), then a
+     cream gradient rectangle is clipped to the same silhouette, so the outline is one clean line and the gradient runs
+     straight top-to-bottom across every tooth. A recessed hub (r 20, inverted gradient, navy 6) and a gloss arc at
+     10 o'clock.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="cream" x1="0" y1="18" x2="0" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#FFF1D2"/>
+      <stop offset="1" stop-color="#E9CC94"/>
+    </linearGradient>
+    <linearGradient id="hub" x1="0" y1="60" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9B77A"/>
+      <stop offset="1" stop-color="#FFF4DA"/>
+    </linearGradient>
+    <clipPath id="gear_clip">
+      <circle cx="80" cy="80" r="46"/>
+      <rect x="67" y="18" width="26" height="30" rx="8"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(45 80 80)"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(90 80 80)"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(135 80 80)"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(180 80 80)"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(225 80 80)"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(270 80 80)"/>
+      <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(315 80 80)"/>
+    </clipPath>
+  </defs>
+  <g fill="#2B2D42" stroke="#2B2D42" stroke-width="12" stroke-linejoin="round">
+    <circle cx="80" cy="80" r="46"/>
+    <rect x="67" y="18" width="26" height="30" rx="8"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(45 80 80)"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(90 80 80)"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(135 80 80)"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(180 80 80)"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(225 80 80)"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(270 80 80)"/>
+    <rect x="67" y="18" width="26" height="30" rx="8" transform="rotate(315 80 80)"/>
+  </g>
+  <g clip-path="url(#gear_clip)">
+    <rect x="0" y="0" width="160" height="160" fill="url(#cream)"/>
+    <!-- soft lower shade inside the body -->
+    <ellipse cx="86" cy="118" rx="50" ry="22" fill="#D9B77A" fill-opacity="0.35"/>
+  </g>
+  <path d="M 44.6 66 A 38 38 0 0 1 62 45" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="80" cy="80" r="20" fill="url(#hub)" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 90 94 A 14 14 0 0 0 94 84" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>

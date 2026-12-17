@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): RIGHT reef edge. Hand-authored SVG, no image model, nothing traced.
+     Canvas 320 x 1100 at display size, transparent, exported at scale 1. Anchored to the right screen edge, bottom
+     at the Levels button's top (home-design.md 2.5), like home_reef_left.
+     Painted scenery, no navy outline; clusters; nothing touches the inner column (x 0) or the bottom row (y 1099):
+     see home_reef_left.svg for the rules (round 3 and round 4). The rock pile and the branch corals share the left
+     reef's construction, mirrored (the group transform below) so the two edges are one family, with a different
+     cast so the sides do not read as a copy:
+       pink branch coral   -> purple branch coral here (taller, on the perch rock)
+       orange branch coral -> pink branch coral here
+       purple fingers      -> orange fingers here
+       the seaweed is placed differently (a short clump on top of the perch rock, a tall one at the edge lower
+       down), and there is a scallop shell leaning on rock B instead of one pebble.
+     Light still comes from above: rim lights stay on the top edges.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="1100" viewBox="0 0 320 1100">
+  <defs>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.4" stop-color="#5A86D4"/>
+      <stop offset="0.8" stop-color="#3A5FB0"/>
+      <stop offset="1" stop-color="#2C4C98"/>
+    </linearGradient>
+    <linearGradient id="rock2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FA8E8"/>
+      <stop offset="0.5" stop-color="#4F78C8"/>
+      <stop offset="1" stop-color="#2E4F9E"/>
+    </linearGradient>
+    <linearGradient id="rock_fade" x1="0" y1="922" x2="0" y2="1088" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.4" stop-color="#4F78C8"/>
+      <stop offset="0.75" stop-color="#2E4F9E" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#2E4F9E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge_fade" x1="0" y1="922" x2="0" y2="1070" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#27479A" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#27479A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#27479A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="haze_weed" x1="0" y1="240" x2="0" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55AEEA" stop-opacity="0.5"/>
+      <stop offset="0.7" stop-color="#55AEEA" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#55AEEA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="haze_coral" x1="0" y1="430" x2="0" y2="602" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3F93DA" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#3F93DA" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#3F93DA" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="haze_r" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4F9FE4" stop-opacity="0.75"/>
+      <stop offset="0.55" stop-color="#4F9FE4" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#4F9FE4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="weed_a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C2F48A"/>
+      <stop offset="0.5" stop-color="#5BC75C"/>
+      <stop offset="1" stop-color="#2B9448"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="weed_c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F78E"/>
+      <stop offset="0.5" stop-color="#A3CF48"/>
+      <stop offset="1" stop-color="#5E9B2C"/>
+    </linearGradient>
+    <linearGradient id="purple_s" x1="0" y1="360" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E4C3FF"/>
+      <stop offset="0.5" stop-color="#AE78E8"/>
+      <stop offset="1" stop-color="#7B48C0"/>
+    </linearGradient>
+    <linearGradient id="pink_s" x1="0" y1="540" x2="0" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC2DA"/>
+      <stop offset="0.5" stop-color="#FF7FB0"/>
+      <stop offset="1" stop-color="#D94E8A"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD9A0"/>
+      <stop offset="0.5" stop-color="#FF9A4E"/>
+      <stop offset="1" stop-color="#E06124"/>
+    </linearGradient>
+    <radialGradient id="bulb" cx="0.38" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#D2F8A4"/>
+      <stop offset="0.55" stop-color="#6CCB62"/>
+      <stop offset="1" stop-color="#2F9448"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE6F0"/>
+      <stop offset="0.6" stop-color="#FFB4CE"/>
+      <stop offset="1" stop-color="#EE8AAE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- everything below is drawn in the LEFT reef's coordinates and mirrored: x' = 320 - x -->
+  <g transform="translate(320 0) scale(-1 1)">
+    <!-- ============ 1 BACK: haze blobs, haze weeds, haze coral ============ -->
+    <ellipse cx="110" cy="400" rx="120" ry="90" fill="url(#haze_r)"/>
+    <ellipse cx="230" cy="600" rx="82" ry="110" fill="url(#haze_r)"/>
+    <ellipse cx="50" cy="910" rx="230" ry="150" fill="url(#haze_r)"/>
+    <!-- round 5: the haze weeds and the haze coral fade to alpha 0 at their feet (no straight edge at y 580) -->
+    <g fill="url(#haze_weed)">
+      <path d="M 226 580 C 216 510, 246 460, 236 400 C 230 360, 250 320, 256 280 C 272 330, 276 380, 266 430 C 256 490, 276 530, 264 580 Z"/>
+      <path d="M 262 580 C 260 530, 286 490, 282 440 C 278 410, 294 380, 302 352 C 314 390, 314 430, 306 470 C 298 510, 310 540, 296 580 Z"/>
+    </g>
+    <g fill="none" stroke="url(#haze_coral)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 150 600 C 150 560, 146 530, 134 500" stroke-width="20"/>
+      <path d="M 142 540 C 158 520, 172 506, 176 480 M 134 500 C 128 484, 128 470, 134 456 M 176 480 C 182 468, 188 458, 188 446" stroke-width="13"/>
+    </g>
+
+    <!-- ============ 2 pieces growing out of rock A (drawn before it) ============ -->
+    <!-- orange finger coral, feet at y 700 inside rock A -->
+    <g stroke="#B84E16" stroke-opacity="0.9" stroke-width="3" stroke-linejoin="round" fill="url(#orange)">
+      <path d="M 44 700 L 44 610 C 44 580, 40 560, 34 542 C 28 526, 60 520, 62 540 C 66 564, 62 590, 64 610 L 64 700 Z"/>
+      <path d="M 66 700 L 68 620 C 72 596, 84 580, 98 568 C 110 556, 132 568, 122 584 C 110 602, 94 614, 92 632 L 90 700 Z"/>
+      <path d="M 20 700 L 22 626 C 18 606, 6 592, -4 580 L -4 700 Z"/>
+    </g>
+    <g fill="#FFE9CC" fill-opacity="0.9"><ellipse cx="48" cy="536" rx="7" ry="4"/><ellipse cx="112" cy="568" rx="6" ry="4"/></g>
+    <!-- purple branch coral, tall: thick trunk from y 720 inside rock A -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 124 720 C 122 650, 116 580, 100 500" stroke="#6A37AE" stroke-width="34"/>
+      <path d="M 106 540 C 86 520, 68 502, 62 460 M 114 600 C 136 560, 160 520, 170 470" stroke="#6A37AE" stroke-width="26"/>
+      <path d="M 100 500 C 96 466, 102 430, 114 396 M 170 470 C 190 454, 206 438, 214 400 M 62 460 C 56 440, 56 420, 62 400 M 150 540 C 168 526, 184 518, 202 512 M 114 396 C 110 378, 114 362, 124 348" stroke="#6A37AE" stroke-width="20"/>
+      <path d="M 124 720 C 122 650, 116 580, 100 500" stroke="url(#purple_s)" stroke-width="24"/>
+      <path d="M 106 540 C 86 520, 68 502, 62 460 M 114 600 C 136 560, 160 520, 170 470" stroke="url(#purple_s)" stroke-width="18"/>
+      <path d="M 100 500 C 96 466, 102 430, 114 396 M 170 470 C 190 454, 206 438, 214 400 M 62 460 C 56 440, 56 420, 62 400 M 150 540 C 168 526, 184 518, 202 512 M 114 396 C 110 378, 114 362, 124 348" stroke="url(#purple_s)" stroke-width="13"/>
+      <path d="M 116 690 C 114 640, 110 590, 96 528 M 100 528 C 90 512, 78 496, 70 474 M 120 588 C 138 556, 156 530, 164 488 M 98 486 C 96 460, 100 436, 108 412" stroke="#F0E0FF" stroke-opacity="0.85" stroke-width="5"/>
+    </g>
+    <g fill="#E8CFFF">
+      <circle cx="124" cy="348" r="9"/><circle cx="62" cy="400" r="8"/><circle cx="214" cy="400" r="9"/><circle cx="202" cy="512" r="7"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.8"><circle cx="121" cy="345" r="3"/><circle cx="59" cy="397" r="2.5"/><circle cx="211" cy="397" r="3"/></g>
+    <!-- pink branch coral, trunk from y 760 inside rock A -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 236 760 C 236 710, 230 670, 218 630" stroke="#B9336E" stroke-width="30"/>
+      <path d="M 232 690 C 248 660, 262 636, 262 596 M 218 630 C 208 606, 206 584, 212 560" stroke="#B9336E" stroke-width="22"/>
+      <path d="M 262 596 C 272 582, 280 566, 280 544 M 226 650 C 214 636, 204 628, 192 624" stroke="#B9336E" stroke-width="16"/>
+      <path d="M 236 760 C 236 710, 230 670, 218 630" stroke="url(#pink_s)" stroke-width="21"/>
+      <path d="M 232 690 C 248 660, 262 636, 262 596 M 218 630 C 208 606, 206 584, 212 560" stroke="url(#pink_s)" stroke-width="15"/>
+      <path d="M 262 596 C 272 582, 280 566, 280 544 M 226 650 C 214 636, 204 628, 192 624" stroke="url(#pink_s)" stroke-width="10"/>
+      <path d="M 230 740 C 230 700, 226 670, 214 636 M 238 680 C 250 656, 258 636, 258 610 M 214 620 C 208 604, 206 588, 210 572" stroke="#FFD6E6" stroke-opacity="0.85" stroke-width="4.5"/>
+    </g>
+    <g fill="#FFCFE0"><circle cx="212" cy="560" r="8"/><circle cx="280" cy="544" r="7"/><circle cx="192" cy="624" r="6"/></g>
+    <g fill="#FFFFFF" fill-opacity="0.8"><circle cx="209" cy="557" r="2.5"/><circle cx="277" cy="541" r="2.5"/></g>
+    <!-- a short seaweed clump on the perch rock, feet at y 700 -->
+    <path d="M 176 700 C 168 650, 184 610, 178 570 C 176 550, 186 532, 192 514 C 202 544, 204 568, 198 592 C 192 630, 204 660, 192 700 Z" fill="url(#weed_c)" stroke="#3F7A22" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 198 700 C 198 660, 216 630, 212 600 C 210 584, 222 568, 230 552 C 238 578, 238 600, 232 622 C 226 650, 238 670, 226 700 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 190 536 C 192 564, 186 592, 190 618" fill="none" stroke="#EAFFC8" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- ============ 3 rock A ============ -->
+    <path d="M -40 760 C -30 660, 60 600, 150 606 C 230 612, 290 670, 282 740 C 276 800, 220 840, 150 846 C 60 850, -30 830, -40 760 Z" fill="url(#rock)" stroke="#27479A" stroke-opacity="0.9" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M -20 800 C 60 846, 180 846, 262 790 C 236 828, 130 850, 10 840 Z" fill="#1E3F86" fill-opacity="0.45"/>
+    <ellipse cx="90" cy="700" rx="62" ry="24" fill="#A8C8F5" fill-opacity="0.35"/>
+    <path d="M -10 690 C 40 632, 130 616, 220 650" fill="none" stroke="#CFE2FF" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="60" cy="664" rx="22" ry="8" fill="#E2EEFF" fill-opacity="0.6"/>
+    <ellipse cx="178" cy="668" rx="10" ry="5" fill="#E2EEFF" fill-opacity="0.5"/>
+
+    <!-- ============ 4 pieces growing out of rocks B and C (drawn before them) ============ -->
+    <!-- tall seaweed at the edge lower down, feet at y 1000 inside rock C -->
+    <path d="M 20 1000 C 6 920, 40 860, 22 780 C 8 720, 40 660, 36 600 C 58 660, 64 720, 48 790 C 34 860, 68 920, 50 1000 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 58 1000 C 54 940, 86 900, 78 840 C 72 790, 96 750, 104 710 C 118 760, 118 810, 108 860 C 98 920, 112 960, 92 1000 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -6 980 C -12 920, 10 880, 2 830 C -4 800, 10 770, 16 740 C 30 780, 32 820, 24 850 C 16 890, 32 930, 20 980 Z" fill="url(#weed_c)" stroke="#3F7A22" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke="#EAFFC8" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round">
+      <path d="M 38 626 C 44 690, 30 750, 36 810"/>
+      <path d="M 102 736 C 104 780, 96 810, 98 850"/>
+    </g>
+    <g stroke="#2D8A42" stroke-opacity="0.85" stroke-width="2.5">
+      <circle cx="150" cy="852" r="30" fill="url(#bulb)"/>
+      <circle cx="190" cy="826" r="22" fill="url(#bulb)"/>
+      <circle cx="120" cy="820" r="18" fill="url(#bulb)"/>
+    </g>
+    <g fill="#EEFFD6" fill-opacity="0.85"><ellipse cx="140" cy="840" rx="9" ry="5"/><ellipse cx="184" cy="818" rx="7" ry="4"/><ellipse cx="115" cy="813" rx="5" ry="3"/></g>
+
+    <!-- ============ 5 rocks B and C (C fades to alpha 0 toward the bottom), a shell ============ -->
+    <path d="M 150 980 C 150 900, 196 856, 252 858 C 294 860, 312 896, 308 944 C 304 990, 272 1016, 230 1020 C 186 1024, 152 1010, 150 980 Z" fill="url(#rock2)" stroke="#27479A" stroke-opacity="0.9" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 176 880 C 206 860, 254 858, 290 884" fill="none" stroke="#CFE2FF" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 160 996 C 206 1024, 274 1018, 304 968 C 290 1006, 230 1030, 170 1012 Z" fill="#1E3F86" fill-opacity="0.4"/>
+    <ellipse cx="224" cy="896" rx="20" ry="7" fill="#E2EEFF" fill-opacity="0.55"/>
+    <path d="M -40 1096 C -40 980, 30 920, 120 922 C 190 924, 232 968, 228 1030 C 226 1064, 206 1086, 176 1092 L -40 1092 Z" fill="url(#rock_fade)" stroke="url(#edge_fade)" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M -10 962 C 40 926, 120 922, 190 956" fill="none" stroke="#CFE2FF" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="70" cy="958" rx="26" ry="9" fill="#E2EEFF" fill-opacity="0.55"/>
+    <g transform="translate(280 1040) rotate(-18)">
+      <path d="M 0 0 L -38 -32 C -46 -54, -36 -68, -22 -68 C -16 -80, 0 -84, 10 -76 C 22 -82, 40 -74, 40 -58 C 52 -52, 54 -34, 38 -30 Z" fill="url(#shell)" stroke="#D4668F" stroke-opacity="0.9" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 0 -6 L -22 -58 M 0 -6 L -6 -70 M 0 -6 L 12 -70 M 0 -6 L 28 -56" fill="none" stroke="#D9668F" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+      <path d="M -30 -54 C -24 -64, -14 -68, -6 -68" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g fill="url(#rock2)" stroke="#27479A" stroke-opacity="0.8" stroke-width="2.5">
+      <ellipse cx="134" cy="860" rx="22" ry="13"/><ellipse cx="292" cy="846" rx="16" ry="10"/>
+    </g>
+    <g fill="#E2EEFF" fill-opacity="0.6"><ellipse cx="128" cy="855" rx="8" ry="3"/><ellipse cx="288" cy="842" rx="6" ry="2.5"/></g>
+  </g>
+</svg>

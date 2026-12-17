@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): RANKING BUTTON, round, in the nav tile style (same blue gradient, deep blue lip,
+     rim light, top gloss, navy outline 6), with a gold trophy. Hand-authored SVG, our own cup (no store or service mark).
+     Canvas 180 x 180 (drawn about 120-132 px; mipmaps). Disc centre (90, 84) r 74; lip disc 10 px lower.
+     Trophy: bowl, two handles (stroke-built navy 16 under gold 7), stem, two-step base, a star on the bowl, highlights.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="10" x2="0" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#AEE6FF"/>
+      <stop offset="0.45" stop-color="#6CC0F5"/>
+      <stop offset="1" stop-color="#3A92DE"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="100" x2="0" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2C7BC8"/>
+      <stop offset="1" stop-color="#1D5AA4"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="14" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="44" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#DE8C0C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="91" cy="100" r="74" fill="#2B2D42" fill-opacity="0.22"/>
+  <circle cx="90" cy="94" r="74" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <circle cx="90" cy="84" r="74" fill="url(#tile)"/>
+  <circle cx="90" cy="84" r="68" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <ellipse cx="90" cy="40" rx="46" ry="20" fill="#FFFFFF" fill-opacity="0.4"/>
+  <circle cx="90" cy="84" r="74" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <!-- trophy -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 62 56 C 40 56, 40 84, 66 88 M 118 56 C 140 56, 140 84, 114 88" stroke="#2B2D42" stroke-width="16"/>
+    <path d="M 62 56 C 40 56, 40 84, 66 88 M 118 56 C 140 56, 140 84, 114 88" stroke="url(#gold)" stroke-width="7"/>
+  </g>
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round" fill="url(#gold)">
+    <path d="M 60 46 L 120 46 L 116 80 C 112 100, 68 100, 64 80 Z"/>
+    <rect x="82" y="96" width="16" height="16" rx="3"/>
+    <rect x="68" y="110" width="44" height="12" rx="5"/>
+    <rect x="60" y="120" width="60" height="12" rx="5"/>
+  </g>
+  <path d="M 90 56 L 94 65 L 104 66 L 96.5 72.5 L 99 82 L 90 77 L 81 82 L 83.5 72.5 L 76 66 L 86 65 Z" fill="#FFFBE0" stroke="#D98A0C" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M 68 54 L 70 78" stroke="#FFFBD6" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 66 124 L 84 124" stroke="#FFFBD6" stroke-width="3" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>
