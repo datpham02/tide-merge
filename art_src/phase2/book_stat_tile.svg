@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK STAT TILE, a small light-blue glass tile for one fact of a page
+     ("First reached" with the date, "Made n times", the coin reward). A caption row and a value row are placed by the
+     UI; nothing painted in. Light blue gradient (#E6F8FF -> #B6E2FB -> #8CCBF5), a blue lip (8 px), navy #2B2D42
+     outline 4, rim light, a white gloss band at the top, clipped inside.
+     Canvas 200 x 120. NINE-PATCH: left 40, top 36, right 40, bottom 44. Body y 6..106: caption row centre y 36,
+     value row centre y 74.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="6" x2="0" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#B6E2FB"/>
+      <stop offset="1" stop-color="#8CCBF5"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="70" x2="0" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4E9BDD"/>
+      <stop offset="1" stop-color="#2F6FB8"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="10" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="10" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <clipPath id="tile_clip"><rect x="6" y="6" width="188" height="100" rx="24"/></clipPath>
+  </defs>
+  <rect x="9" y="16" width="182" height="100" rx="24" fill="#2B2D42" fill-opacity="0.18"/>
+  <rect x="6" y="14" width="188" height="100" rx="24" fill="url(#lip)" stroke="#2B2D42" stroke-width="4"/>
+  <rect x="6" y="6" width="188" height="100" rx="24" fill="url(#glass)"/>
+  <rect x="10" y="10" width="180" height="92" rx="20" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  <g clip-path="url(#tile_clip)">
+    <rect x="18" y="10" width="164" height="34" rx="17" fill="url(#gloss)"/>
+  </g>
+  <rect x="6" y="6" width="188" height="100" rx="24" fill="none" stroke="#2B2D42" stroke-width="4"/>
+</svg>

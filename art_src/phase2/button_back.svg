@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BUTTON BACK, normal state: Home's cream button style
+     (art_src/home/home_panel_levels.svg, the Levels bar) reused as the Back button of the Aquarium and the Book. No
+     label (the UI sets "Back"). Cream pill with a blue rim and a dimensional blue lip.
+     Canvas 360 x 140 at display size; drawn about 952 x 140 (the Aquarium) or 600 x 140 (the Book page).
+     Build: soft shadow; deep blue lip pill y 18..134 (12 px visible); the rim pill y 6..122 (blue gradient, navy
+     outline 6); a white gloss stroke along the rim's top; a cream inner pill inset 9 (y 15..113) with a blue seam and
+     a warm inset shadow line under its top edge.
+     NINE-PATCH: left 72, top 56, right 72, bottom 74. Width >= 160. Native height 140. Label row centre y 64.
+     Pressed version: button_back_pressed.svg (same canvas and margins; body 8 px lower).
+     Provenance: original. Author: game-artist, SOU-230 (from SOU-227). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="140" viewBox="0 0 360 140">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B8E6FF"/>
+      <stop offset="0.5" stop-color="#6DBDF2"/>
+      <stop offset="1" stop-color="#3C90DB"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="70" x2="0" y2="134" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F7FCC"/>
+      <stop offset="1" stop-color="#1F5FAA"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="15" x2="0" y2="113" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="16" y="15" width="328" height="98" rx="49"/></clipPath>
+  </defs>
+  <rect x="9" y="24" width="342" height="114" rx="57" fill="#2B2D42" fill-opacity="0.2"/>
+  <rect x="7" y="18" width="346" height="116" rx="58" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="7" y="6" width="346" height="116" rx="58" fill="url(#rim)"/>
+  <rect x="11" y="10" width="338" height="108" rx="54" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="16" y="15" width="328" height="98" rx="49" fill="url(#cream)" stroke="#3C90DB" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="18" y="17" width="324" height="98" rx="49" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <rect x="7" y="6" width="346" height="116" rx="58" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

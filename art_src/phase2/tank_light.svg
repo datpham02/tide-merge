@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): TANK LIGHT, soft rays inside the tank, ADDITIVE-SAFE (the build of
+     art_src/home/home_rays.svg: only white with alpha on a transparent canvas, brightest point alpha 0.18, so an ADD
+     blend never clips the water to flat white and a MIX blend gives the same picture).
+     Design space 952 x 720, exported at scale 0.5 (476 x 360); the UI draws it x2 at the tank's width, anchored to
+     the tank's top, over the backdrop and under the residents (normal mix or CanvasItemMaterial ADD, both safe).
+     Five rays fan out from a light source above the tank, slightly left of centre; each is a wide faint halo under
+     a narrow core, both fading to alpha 0 by y 600 (so the lower part of the tank and the sand stay calm).
+     FADE RULE: the left and right columns and the bottom row are fully transparent (the exporter checks them); the
+     rays enter through the top edge (the frame's bezel covers it), so the top row is not transparent.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="720" viewBox="0 0 952 720">
+  <defs>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="0" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.035"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="core_s" x1="0" y1="0" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.13"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- halos (wide, faint), all inside x 30..920 -->
+  <path d="M 160 0 L 250 0 L 200 540 L 40 540 Z" fill="url(#halo)"/>
+  <path d="M 360 0 L 440 0 L 470 540 L 320 540 Z" fill="url(#halo)"/>
+  <path d="M 560 0 L 650 0 L 790 540 L 620 540 Z" fill="url(#halo)"/>
+  <path d="M 740 0 L 820 0 L 920 480 L 800 480 Z" fill="url(#halo)"/>
+  <!-- cores (narrow) -->
+  <path d="M 190 0 L 224 0 L 160 600 L 80 600 Z" fill="url(#core)"/>
+  <path d="M 384 0 L 418 0 L 440 600 L 370 600 Z" fill="url(#core)"/>
+  <path d="M 586 0 L 622 0 L 740 600 L 660 600 Z" fill="url(#core)"/>
+  <path d="M 768 0 L 798 0 L 900 440 L 840 440 Z" fill="url(#core_s)"/>
+  <path d="M 490 0 L 512 0 L 560 420 L 520 420 Z" fill="url(#core_s)"/>
+</svg>

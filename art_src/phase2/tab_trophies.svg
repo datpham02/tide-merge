@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tab icon TROPHIES, full colour. A gold star on a stem on a gold plinth
+     (the subject of art_src/icons/m4/tab_trophies.svg and the trophy rule of style sheet 22.4: every trophy stands
+     on the same gold plinth; deliberately NOT a cup, the cup is the leaderboard's sign). Gold gradient
+     #FFF3A0 -> #FFC531 -> #E08E0C, navy #2B2D42 outline 6 (the star is the merged build: navy stroke 16 under
+     gold 4), a cream name-plate ellipse on the plinth (no text), gloss and a sparkle. Hand-authored SVG.
+     Canvas 160 x 160, drawn 80 px; mipmaps. Live area x 30..130, y 16..140.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="gold_v" x1="0" y1="84" x2="0" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE27A"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#D98A0C"/>
+    </linearGradient>
+  </defs>
+  <!-- plinth: foot band, body, top lip -->
+  <path d="M 40 118 H 120 L 128 138 H 32 Z" fill="url(#gold_v)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 40 118 H 120 L 122 124 H 38 Z" fill="#FFE27A"/>
+  <ellipse cx="80" cy="130" rx="18" ry="4.5" fill="#FFF3D6" stroke="#2B2D42" stroke-width="3"/>
+  <!-- stem -->
+  <rect x="72" y="86" width="16" height="34" rx="6" fill="url(#gold_v)" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 76 92 V 112" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+  <!-- star (outer r 36, inner r 16.5, one arm up), centre (80, 56) -->
+  <g transform="translate(80 56)">
+    <path d="M 0 -36 L 9.7 -13.3 L 34.2 -11.1 L 15.6 5.1 L 21.2 29.1 L 0 16.5 L -21.2 29.1 L -15.6 5.1 L -34.2 -11.1 L -9.7 -13.3 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 0 -36 L 9.7 -13.3 L 34.2 -11.1 L 15.6 5.1 L 21.2 29.1 L 0 16.5 L -21.2 29.1 L -15.6 5.1 L -34.2 -11.1 L -9.7 -13.3 Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -3 -24 L -8 -10" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="4" stroke-linecap="round"/>
+    <path d="M -22 -6 L -12 -4" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <!-- sparkle -->
+  <path d="M 122 22 L 125 30 L 133 33 L 125 36 L 122 44 L 119 36 L 111 33 L 119 30 Z" fill="#FFFFFF"/>
+</svg>

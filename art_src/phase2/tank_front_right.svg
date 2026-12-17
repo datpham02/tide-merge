@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): TANK FRONT RIGHT, low foreground plants and stones for the tank's bottom
+     right corner (the pair of tank_front_left.svg, a different composition so the corners do not mirror). Hand-authored
+     SVG, no image model, nothing traced. Painted scenery, no navy outline.
+     Canvas 180 x 260, placed with its bottom-right at the tank's bottom-right corner. Everything FADES BEFORE THE
+     FILE'S BORDER (left and right columns, top and bottom rows fully transparent; the exporter checks them).
+       back haze  a radial blob behind the pieces
+       rock       a rounded boulder x 30..172, top y 184, fill and edge fading to alpha 0 toward the bottom
+       pieces     an orange branch coral and a yellow-green seaweed ribbon behind the rock (feet hidden), a starfish
+                  (the home_seabed build: five arms, round tips, darker edge, light dots) leaning on the rock's
+                  left foot, a purple finger coral pair and a pebble
+     Nothing reaches above y 6, left of x 4, right of x 176 or below y 256.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="260" viewBox="0 0 180 260">
+  <defs>
+    <radialGradient id="haze" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#2F8FB8" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#2F8FB8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#2F8FB8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rock_fade" x1="0" y1="184" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.4" stop-color="#4F78C8"/>
+      <stop offset="0.7" stop-color="#2E4F9E" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#2E4F9E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge_fade" x1="0" y1="184" x2="0" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#27479A" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#27479A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#27479A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="weed_c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F78E"/>
+      <stop offset="0.5" stop-color="#A3CF48"/>
+      <stop offset="1" stop-color="#5E9B2C"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="40" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD08A"/>
+      <stop offset="0.5" stop-color="#FF9448"/>
+      <stop offset="1" stop-color="#E35F22"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2BDFF"/>
+      <stop offset="0.5" stop-color="#AA72E6"/>
+      <stop offset="1" stop-color="#7A47BF"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC98A"/>
+      <stop offset="0.55" stop-color="#FF9E52"/>
+      <stop offset="1" stop-color="#E27A32"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.5" stop-color="#5A86D4"/>
+      <stop offset="1" stop-color="#2F52A2"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="98" cy="190" rx="72" ry="58" fill="url(#haze)"/>
+  <!-- seaweed ribbon behind the rock -->
+  <path d="M 136 206 C 128 160, 150 132, 140 96 C 134 72, 150 50, 154 24 C 168 56, 168 90, 158 124 C 148 160, 168 180, 156 206 Z" fill="url(#weed_c)" stroke="#3F7A22" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M 154 36 C 158 66, 150 94, 154 124" fill="none" stroke="#EAFFC8" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- orange branch coral, trunk from y 206 (under the rock) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 82 206 C 82 170, 76 140, 66 112" stroke="#C24A1A" stroke-width="22"/>
+    <path d="M 78 150 C 92 130, 104 114, 106 86 M 66 112 C 56 96, 54 82, 58 64" stroke="#C24A1A" stroke-width="16"/>
+    <path d="M 106 86 C 114 76, 120 66, 120 52 M 72 136 C 60 126, 52 122, 42 120 M 58 64 C 56 54, 58 44, 64 36" stroke="#C24A1A" stroke-width="12"/>
+    <path d="M 82 206 C 82 170, 76 140, 66 112" stroke="url(#orange)" stroke-width="15"/>
+    <path d="M 78 150 C 92 130, 104 114, 106 86 M 66 112 C 56 96, 54 82, 58 64" stroke="url(#orange)" stroke-width="11"/>
+    <path d="M 106 86 C 114 76, 120 66, 120 52 M 72 136 C 60 126, 52 122, 42 120 M 58 64 C 56 54, 58 44, 64 36" stroke="url(#orange)" stroke-width="7.5"/>
+    <path d="M 78 194 C 78 164, 74 140, 64 116 M 82 144 C 94 126, 102 112, 102 90 M 64 104 C 58 92, 56 80, 60 70" stroke="#FFE3BF" stroke-opacity="0.85" stroke-width="3"/>
+  </g>
+  <g fill="#FFD9A8"><circle cx="120" cy="52" r="6"/><circle cx="42" cy="120" r="5.5"/><circle cx="64" cy="36" r="6"/></g>
+  <g fill="#FFFFFF" fill-opacity="0.8"><circle cx="118" cy="50" r="2"/><circle cx="62" cy="34" r="2"/></g>
+  <!-- purple finger coral pair growing from behind the rock's right shoulder (drawn BEFORE the rock, so their feet
+       at y 216 are hidden by the rock's opaque upper part; no flat foot shows) -->
+  <g stroke="#6A37AE" stroke-opacity="0.9" stroke-width="2" stroke-linejoin="round" fill="url(#purple)">
+    <path d="M 150 216 L 152 190 C 150 176, 144 164, 138 154 C 132 144, 156 140, 158 154 C 162 170, 160 184, 164 194 L 166 216 Z"/>
+    <path d="M 132 216 L 134 200 C 130 190, 120 182, 112 174 C 104 166, 120 158, 128 168 C 138 180, 144 190, 146 202 L 146 216 Z"/>
+  </g>
+  <g fill="#F1DDFF" fill-opacity="0.9"><ellipse cx="148" cy="148" rx="5" ry="3"/><ellipse cx="116" cy="168" rx="4" ry="2.5"/></g>
+  <!-- rock -->
+  <path d="M 30 240 C 30 204, 64 184, 102 184 C 142 184, 172 206, 172 240 C 172 248, 168 252, 162 254 L 40 254 C 34 252, 30 248, 30 240 Z" fill="url(#rock_fade)" stroke="url(#edge_fade)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 48 214 C 68 194, 116 188, 154 206" fill="none" stroke="#CFE2FF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="86" cy="214" rx="20" ry="6" fill="#E2EEFF" fill-opacity="0.55"/>
+  <!-- starfish leaning on the rock's left foot (outer r 22, inner r 10, tilted -16 deg) -->
+  <g transform="translate(34 224) rotate(-16)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="#C9641E" stroke-opacity="0.95" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M -1 -17 L -3 -8 M -17 -6 L -8 -5" fill="none" stroke="#FFE2B8" stroke-opacity="0.9" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#FFE3C2"><circle cx="0" cy="-12" r="1.8"/><circle cx="12" cy="-5" r="1.8"/><circle cx="-12" cy="-5" r="1.8"/><circle cx="7" cy="9" r="1.6"/><circle cx="-7" cy="9" r="1.6"/><circle cx="0" cy="0" r="2.2"/></g>
+  </g>
+  <g fill="url(#rock)" stroke="#27479A" stroke-opacity="0.8" stroke-width="2">
+    <ellipse cx="14" cy="238" rx="9" ry="5.5"/>
+  </g>
+  <ellipse cx="12" cy="236" rx="3.5" ry="1.5" fill="#E2EEFF" fill-opacity="0.6"/>
+</svg>

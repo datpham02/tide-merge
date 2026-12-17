@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tab icon CORAL, full colour. A pink branch coral with a thick trunk that
+     branches into twigs with round tips (the Home reef build, art_src/home/home_reef_left.svg) on a small blue rock,
+     here as a UI item: navy #2B2D42 outline (the stroke build: navy 22 under pink 12, so one outline 5 runs around
+     the union, and no twig has a flat bottom), rim light strokes, round tips with a catch-light. Hand-authored SVG.
+     Canvas 160 x 160, drawn 80 px; mipmaps. Live area x 28..134, y 18..142.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="pink" x1="0" y1="20" x2="0" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC2DA"/>
+      <stop offset="0.5" stop-color="#FF7FB0"/>
+      <stop offset="1" stop-color="#D94E8A"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.5" stop-color="#5A86D4"/>
+      <stop offset="1" stop-color="#2F52A2"/>
+    </linearGradient>
+  </defs>
+  <!-- coral: navy pass (outline), then the pink pass, then highlights and tips -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#2B2D42">
+      <path d="M 80 128 C 80 104, 78 86, 72 70" stroke-width="30"/>
+      <path d="M 76 92 C 62 82, 52 72, 48 54 M 78 104 C 94 90, 106 78, 110 56" stroke-width="24"/>
+      <path d="M 72 70 C 70 58, 72 46, 80 34 M 110 56 C 118 50, 126 42, 130 30 M 48 54 C 42 46, 40 38, 42 28 M 94 92 C 104 86, 114 84, 124 86" stroke-width="20"/>
+    </g>
+    <g stroke="url(#pink)">
+      <path d="M 80 128 C 80 104, 78 86, 72 70" stroke-width="20"/>
+      <path d="M 76 92 C 62 82, 52 72, 48 54 M 78 104 C 94 90, 106 78, 110 56" stroke-width="14"/>
+      <path d="M 72 70 C 70 58, 72 46, 80 34 M 110 56 C 118 50, 126 42, 130 30 M 48 54 C 42 46, 40 38, 42 28 M 94 92 C 104 86, 114 84, 124 86" stroke-width="10"/>
+    </g>
+    <path d="M 76 118 C 76 100, 74 86, 69 74 M 70 62 C 70 52, 72 44, 78 38 M 82 98 C 94 86, 102 76, 106 60 M 70 88 C 60 80, 54 70, 52 58" stroke="#FFD6E6" stroke-opacity="0.9" stroke-width="3.5"/>
+  </g>
+  <g fill="#FFCFE0"><circle cx="80" cy="34" r="5"/><circle cx="130" cy="30" r="5"/><circle cx="42" cy="28" r="5"/><circle cx="124" cy="86" r="4.5"/></g>
+  <g fill="#FFFFFF" fill-opacity="0.85"><circle cx="78" cy="32" r="2"/><circle cx="128" cy="28" r="2"/><circle cx="40" cy="26" r="2"/></g>
+  <!-- rock under the trunk -->
+  <path d="M 44 142 C 44 126, 58 116, 80 116 C 102 116, 116 126, 116 142 Z" fill="url(#rock)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 56 130 C 66 122, 86 120, 104 126" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

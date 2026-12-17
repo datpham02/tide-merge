@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tab icon PLANTS, full colour. The subject of art_src/icons/m4/tab_plants.svg
+     (three seagrass blades on a sand mound) repainted in the Home icon language (art_src/home/icon_tank.svg): navy
+     #2B2D42 outline 6, gradient fills, one white highlight per piece. Hand-authored SVG, no image model.
+     Canvas 160 x 160, drawn 80 px (UiTokens.AQUA_TAB_ICON); mipmaps. Live area x 30..130, y 18..142.
+     Parts: a sand mound (cream-to-sand gradient, navy 5) with two small pebbles; three ribbon blades in three greens,
+     drawn before the mound so their feet are hidden; a light vein on each blade.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="weed_a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C2F48A"/>
+      <stop offset="0.5" stop-color="#5BC75C"/>
+      <stop offset="1" stop-color="#2B9448"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="weed_c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F78E"/>
+      <stop offset="0.5" stop-color="#A3CF48"/>
+      <stop offset="1" stop-color="#5E9B2C"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="112" x2="0" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFEBC0"/>
+      <stop offset="1" stop-color="#E2B46E"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 58 126 C 50 100, 66 82, 54 58 C 48 46, 58 34, 60 20 C 72 40, 74 62, 68 84 C 62 102, 72 114, 70 126 Z" fill="url(#weed_b)"/>
+    <path d="M 70 128 C 66 104, 86 90, 80 66 C 76 50, 90 36, 100 24 C 106 46, 104 68, 96 88 C 90 106, 96 118, 92 128 Z" fill="url(#weed_a)"/>
+    <path d="M 44 128 C 40 110, 50 96, 42 80 C 38 70, 44 58, 46 48 C 56 64, 58 80, 54 96 C 50 112, 56 120, 52 128 Z" fill="url(#weed_c)"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round">
+    <path d="M 60 30 C 64 50, 62 70, 62 90"/>
+    <path d="M 98 34 C 98 54, 92 74, 90 94"/>
+    <path d="M 47 58 C 50 72, 50 86, 48 100"/>
+  </g>
+  <path d="M 30 136 C 42 118, 70 112, 92 114 C 112 116, 126 124, 130 136 Z" fill="url(#sand)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 42 128 C 56 120, 76 118, 94 120" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3.5" stroke-linecap="round"/>
+  <g stroke="#2B2D42" stroke-width="3.5">
+    <ellipse cx="112" cy="129" rx="7" ry="4.5" fill="#B5D4FA"/>
+    <ellipse cx="36" cy="131" rx="5" ry="3.5" fill="#FF9FC0"/>
+  </g>
+</svg>

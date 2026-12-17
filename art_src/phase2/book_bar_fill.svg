@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK BAR FILL, the gold fill of the Book's progress bar, drawn inside
+     book_bar_track.svg (the UI sizes it to n / 11 of the track's inner width x 6..194 and keeps the height 24). The
+     Play button's gold (#FFEE8A -> #FFD436 -> #F7A00E), a thin amber edge, a white gloss band across the top (clipped
+     inside), no navy outline (the track's outline frames it).
+     Canvas 200 x 40 (same as the track, so both align at the same origin). NINE-PATCH: left 16, top 14, right 16,
+     bottom 14. Minimum width 32.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="40" viewBox="0 0 200 40">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="8" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFEE8A"/>
+      <stop offset="0.45" stop-color="#FFD436"/>
+      <stop offset="1" stop-color="#F7A00E"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="9" x2="0" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <clipPath id="fill_clip"><rect x="6" y="8" width="188" height="24" rx="12"/></clipPath>
+  </defs>
+  <rect x="6" y="8" width="188" height="24" rx="12" fill="url(#gold)" stroke="#C9700A" stroke-opacity="0.8" stroke-width="2"/>
+  <g clip-path="url(#fill_clip)">
+    <rect x="10" y="9" width="180" height="11" rx="5.5" fill="url(#gloss)"/>
+    <path d="M 12 30 H 188" stroke="#C9700A" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

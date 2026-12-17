@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK HEADER GOLD, the progress pill at 11 / 11 (the completed state,
+     phase2-revamp README decision 3). Same canvas (400 x 120) and nine-patch margins as book_header.svg (left 60,
+     top 48, right 60, bottom 60). The rim is GOLD (#FFF3A0 -> #FFC531 -> #E08E0C) with an amber lip, a soft gold halo
+     rings the outline, the cream is warmer (#FFFEF8 -> #FFF2C8), and three small sparkles sit in the two END CAPS
+     (x < 60 and x > 340, so they never stretch). The UI adds the gold shine and its own sparkles (sparkle.png) once
+     per opening; no number painted in.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="4" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="60" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E58A0A"/>
+      <stop offset="1" stop-color="#B9650A"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="14" x2="0" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFEF8"/>
+      <stop offset="0.55" stop-color="#FFF8DC"/>
+      <stop offset="1" stop-color="#FFF2C8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="6" x2="0" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="18" y="14" width="364" height="80" rx="40"/></clipPath>
+  </defs>
+  <rect x="10" y="16" width="380" height="100" rx="50" fill="#2B2D42" fill-opacity="0.22"/>
+  <!-- gold halo (8 at 15 %, 5 at 35 %), inside the canvas -->
+  <rect x="8" y="4" width="384" height="100" rx="50" fill="none" stroke="#FFD54A" stroke-opacity="0.15" stroke-width="8"/>
+  <rect x="8" y="4" width="384" height="100" rx="50" fill="none" stroke="#FFD54A" stroke-opacity="0.35" stroke-width="5"/>
+  <rect x="8" y="12" width="384" height="100" rx="50" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="4" width="384" height="100" rx="50" fill="url(#rim)"/>
+  <rect x="13" y="9" width="374" height="90" rx="45" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="18" y="14" width="364" height="80" rx="40" fill="url(#cream)" stroke="#D98A0C" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="20" y="16" width="360" height="80" rx="40" fill="none" stroke="#E6C98A" stroke-opacity="0.6" stroke-width="5"/>
+  </g>
+  <rect x="8" y="4" width="384" height="100" rx="50" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <g fill="#FFFFFF">
+    <path d="M 30 14 L 33 22 L 41 25 L 33 28 L 30 36 L 27 28 L 19 25 L 27 22 Z"/>
+    <path d="M 48 80 L 50 86 L 56 88 L 50 90 L 48 96 L 46 90 L 40 88 L 46 86 Z"/>
+    <path d="M 372 20 L 375 28 L 383 31 L 375 34 L 372 42 L 369 34 L 361 31 L 369 28 Z"/>
+  </g>
+</svg>

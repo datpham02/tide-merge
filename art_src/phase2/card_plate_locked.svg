@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): DECOR CARD PLATE, LOCKED (a trophy not yet earned, or an item the player
+     cannot afford when the UI chooses to mute it). Same canvas (232 x 280), geometry and nine-patch margins as
+     card_plate.svg (left 40, top 40, right 40, bottom 48). The colour is drained: a grey-blue rim
+     (#D5DEE8 -> #A9B8CC -> #7F91AA), a slate lip, a cool grey body (#F3F4F7 -> #E1E4EA -> #CDD2DC), the gloss and
+     the shadow softer. The navy outline stays, so the card keeps its place in the row.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="280" viewBox="0 0 232 280">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D5DEE8"/>
+      <stop offset="0.5" stop-color="#A9B8CC"/>
+      <stop offset="1" stop-color="#7F91AA"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="200" x2="0" y2="272" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6E7F98"/>
+      <stop offset="1" stop-color="#4E5E78"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="15" x2="0" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3F4F7"/>
+      <stop offset="0.55" stop-color="#E1E4EA"/>
+      <stop offset="1" stop-color="#CDD2DC"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="15" y="15" width="202" height="240" rx="27"/></clipPath>
+  </defs>
+  <rect x="10" y="18" width="212" height="258" rx="36" fill="#2B2D42" fill-opacity="0.14"/>
+  <rect x="6" y="14" width="220" height="258" rx="36" fill="url(#lip)" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="url(#rim)"/>
+  <rect x="10" y="10" width="212" height="250" rx="32" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="15" y="15" width="202" height="240" rx="27" fill="url(#body)" stroke="#8E9AAF" stroke-width="2.5"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="17" y="17" width="198" height="240" rx="27" fill="none" stroke="#B4BBC8" stroke-opacity="0.6" stroke-width="5"/>
+  </g>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>

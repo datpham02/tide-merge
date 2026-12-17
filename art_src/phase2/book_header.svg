@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK HEADER, the progress pill at the top of the Book list (holds the
+     bar book_bar_track / book_bar_fill and the "n / 11" count, both placed by the UI). The Home Best-panel build
+     (art_src/home/home_panel_best.svg) at 120 high: cream body in a light blue rim, navy outline 6, blue lip, gloss
+     stroke, warm inset line. No number painted in.
+     Canvas 400 x 120. NINE-PATCH: left 60, top 48, right 60, bottom 60. Horizontal stretch (drawn about 640 x 120).
+     Cream area y 14..94 (centre 54): bar row and count row centred there.
+     Completed version: book_header_gold.svg (same canvas and margins).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="4" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#7CC6F2"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="60" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5AAEE6"/>
+      <stop offset="1" stop-color="#3784CE"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="14" x2="0" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="6" x2="0" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="18" y="14" width="364" height="80" rx="40"/></clipPath>
+  </defs>
+  <rect x="10" y="16" width="380" height="100" rx="50" fill="#2B2D42" fill-opacity="0.2"/>
+  <rect x="8" y="12" width="384" height="100" rx="50" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="4" width="384" height="100" rx="50" fill="url(#rim)"/>
+  <rect x="13" y="9" width="374" height="90" rx="45" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="18" y="14" width="364" height="80" rx="40" fill="url(#cream)" stroke="#5FAEE0" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="20" y="16" width="360" height="80" rx="40" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <rect x="8" y="4" width="384" height="100" rx="50" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

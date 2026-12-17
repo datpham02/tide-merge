@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): DECOR CARD PLATE, the normal state of an aquarium decor card. The Home
+     Best-panel build (art_src/home/home_panel_best.svg) on a card: cream body in a light blue rim, navy outline, a blue
+     lower lip, a gloss stroke along the rim's top, a warm inset line under the cream's top edge. No picture, no name,
+     no price, no count (the UI places them).
+     Canvas 232 x 280 = UiTokens.AQUA_CARD at display size. NINE-PATCH (only if a card is ever wider): left 40,
+     top 40, right 40, bottom 48. Layout for the UI: picture 168 px centred on (116, 108) (cream area x 15..217,
+     y 15..255, so the picture spans y 24..192), name row centre y 206, price row centre y 236.
+     Selected version: card_plate_selected.svg (gold rim and halo); locked: card_plate_locked.svg (grey, muted).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="280" viewBox="0 0 232 280">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#7CC6F2"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="200" x2="0" y2="272" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5AAEE6"/>
+      <stop offset="1" stop-color="#3784CE"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="15" x2="0" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="15" y="15" width="202" height="240" rx="27"/></clipPath>
+  </defs>
+  <rect x="10" y="18" width="212" height="258" rx="36" fill="#2B2D42" fill-opacity="0.2"/>
+  <rect x="6" y="14" width="220" height="258" rx="36" fill="url(#lip)" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="url(#rim)"/>
+  <rect x="10" y="10" width="212" height="250" rx="32" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="15" y="15" width="202" height="240" rx="27" fill="url(#cream)" stroke="#5FAEE0" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="17" y="17" width="198" height="240" rx="27" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>
