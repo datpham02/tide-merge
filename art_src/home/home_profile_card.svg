@@ -3,62 +3,64 @@
      No avatar creature, no name, no level number, no bar fill, no numbers (all set by the UI at runtime: the equipped
      clownfish goes in the avatar window, badge_level sits on the ring's lower right, the bar fill is drawn by the UI
      inside the trough).
-     Canvas 480 x 150 at display size; drawn about 480-520 x 150 at 1080 width.
-     Parts:
-       avatar window  centre (74, 75): navy outline, a glossy white-to-sky ring r 48..64, a water disc r 46 with a navy
-                      edge 4 (radial, light top-left), a gloss arc on the ring at 10 o'clock. The creature is drawn
-                      inside r 44.
-       card           a deep-blue pill x 64..470, y 24..128 (rx 52), 94 % opaque, rim light along its top, navy outline 6
-       name area      x 152..440, y 32..78 (UI text, white)
-       XP trough      x 152..440, y 82..112 (rx 15), dark navy with an inset shadow and navy edge 3. Bar fill: the UI
-                      draws a gold rounded bar inside x 156..436, y 86..108 (rx 11), gradient #FFE27A -> #FFB61C.
-     NINE-PATCH (hand-off): left 176, right 64, top 40, bottom 72; horizontal stretch only (keep the native height
-     150, the avatar ring lies in the left column).
+     Canvas 520 x 120 at display size = the spec box (home-design.md 2.1 and 4). Round 4: re-exported at the spec
+     size (was 480 x 150); the two content rows are centred in the plate (name row centre y 36, bar y 66..106).
+     Parts (spec 4):
+       avatar window  centre (60, 60): navy outline, a glossy white-to-sky ring r 42..54, a water disc r 40 with a navy
+                      edge 4 (radial, light top-left), a gloss arc on the ring at 10 o'clock. The creature (disc 104)
+                      is drawn inside r 40; badge_level (56) over the ring's lower right.
+       card           a deep-blue pill x 56..512, y 6..114 (rx 54), 94 % opaque, rim light along its top, navy outline 6
+       name area      x 128..496, y 14..58 (UI text "Player", 44, white, outline 6 navy; row centre y 36)
+       XP trough      x 128..496, y 66..106 (rx 20), dark navy with an inset shadow and navy edge 3. Bar fill: the UI
+                      draws a gold rounded bar inside x 132..492, y 70..102 (rx 16), gradient #FFE27A -> #FFB61C;
+                      the "n / 15" text (30, white, outline 5) centred on the trough.
+     NINE-PATCH (hand-off): left 140, right 60, top 40, bottom 50 (sum 90 < 120); horizontal stretch only (keep the
+     native height 120; the avatar ring lies in the left column).
      Provenance: original. Author: game-artist, SOU-227. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="150" viewBox="0 0 480 150">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="120" viewBox="0 0 520 120">
   <defs>
-    <linearGradient id="card" x1="0" y1="24" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+    <linearGradient id="card" x1="0" y1="6" x2="0" y2="114" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#3A70C0"/>
       <stop offset="0.5" stop-color="#22498E"/>
       <stop offset="1" stop-color="#1A3A76"/>
     </linearGradient>
-    <linearGradient id="card_rim" x1="0" y1="28" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+    <linearGradient id="card_rim" x1="0" y1="10" x2="0" y2="84" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#9ADAFF" stop-opacity="0.9"/>
       <stop offset="1" stop-color="#9ADAFF" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="trough" x1="0" y1="82" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+    <linearGradient id="trough" x1="0" y1="66" x2="0" y2="106" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0B1F48"/>
       <stop offset="1" stop-color="#173468"/>
     </linearGradient>
-    <linearGradient id="ring" x1="0" y1="11" x2="0" y2="139" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ring" x1="0" y1="6" x2="0" y2="114" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="0.5" stop-color="#C4EBFF"/>
       <stop offset="1" stop-color="#6CC0F5"/>
     </linearGradient>
-    <radialGradient id="water" cx="60" cy="52" r="70" gradientUnits="userSpaceOnUse">
+    <radialGradient id="water" cx="48" cy="40" r="60" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#C8F2FF"/>
       <stop offset="0.45" stop-color="#5CC0F0"/>
       <stop offset="1" stop-color="#2A80D2"/>
     </radialGradient>
-    <clipPath id="trough_clip"><rect x="152" y="82" width="288" height="30" rx="15"/></clipPath>
+    <clipPath id="trough_clip"><rect x="128" y="66" width="368" height="40" rx="20"/></clipPath>
   </defs>
   <!-- card -->
-  <rect x="66" y="32" width="404" height="104" rx="52" fill="#0A1A3A" fill-opacity="0.25"/>
-  <rect x="64" y="24" width="406" height="104" rx="52" fill="url(#card)" fill-opacity="0.94"/>
-  <rect x="69" y="29" width="396" height="94" rx="47" fill="none" stroke="url(#card_rim)" stroke-width="3.5"/>
-  <rect x="64" y="24" width="406" height="104" rx="52" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="58" y="12" width="454" height="108" rx="54" fill="#0A1A3A" fill-opacity="0.25"/>
+  <rect x="56" y="6" width="456" height="108" rx="54" fill="url(#card)" fill-opacity="0.94"/>
+  <rect x="61" y="11" width="446" height="98" rx="49" fill="none" stroke="url(#card_rim)" stroke-width="3.5"/>
+  <rect x="56" y="6" width="456" height="108" rx="54" fill="none" stroke="#2B2D42" stroke-width="6"/>
   <!-- XP trough -->
-  <rect x="152" y="82" width="288" height="30" rx="15" fill="url(#trough)"/>
+  <rect x="128" y="66" width="368" height="40" rx="20" fill="url(#trough)"/>
   <g clip-path="url(#trough_clip)">
-    <rect x="152" y="85" width="288" height="30" rx="15" fill="none" stroke="#000814" stroke-opacity="0.45" stroke-width="5"/>
+    <rect x="128" y="69" width="368" height="40" rx="20" fill="none" stroke="#000814" stroke-opacity="0.45" stroke-width="5"/>
   </g>
-  <rect x="152" y="82" width="288" height="30" rx="15" fill="none" stroke="#2B2D42" stroke-width="3"/>
-  <path d="M 170 114.5 L 422 114.5" stroke="#7FB8EE" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+  <rect x="128" y="66" width="368" height="40" rx="20" fill="none" stroke="#2B2D42" stroke-width="3"/>
+  <path d="M 150 108.5 L 474 108.5" stroke="#7FB8EE" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
   <!-- avatar window -->
-  <circle cx="74" cy="75" r="64" fill="url(#ring)"/>
-  <circle cx="74" cy="75" r="46" fill="url(#water)" stroke="#2B2D42" stroke-width="4"/>
-  <circle cx="74" cy="75" r="64" fill="none" stroke="#2B2D42" stroke-width="6"/>
-  <path d="M 22.3 56.2 A 55 55 0 0 1 46.5 27.4" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="54" fill="url(#ring)"/>
+  <circle cx="60" cy="60" r="40" fill="url(#water)" stroke="#2B2D42" stroke-width="4"/>
+  <circle cx="60" cy="60" r="54" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 16.8 44 A 46 46 0 0 1 37 20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
   <!-- a soft light in the water window (behind where the creature goes) -->
-  <ellipse cx="58" cy="54" rx="16" ry="9" fill="#FFFFFF" fill-opacity="0.35" transform="rotate(-25 58 54)"/>
+  <ellipse cx="46" cy="42" rx="14" ry="8" fill="#FFFFFF" fill-opacity="0.35" transform="rotate(-25 46 42)"/>
 </svg>

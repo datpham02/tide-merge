@@ -50,15 +50,15 @@ const ASSETS: Array = [
 	["home_seabed", "home_seabed.svg", 1.0, 1440, 220, false],
 	["home_logo", "", 1.0, 900, 760, true],
 	["splash_front", "splash_front.svg", 1.0, 640, 160, true],
-	["home_play", "home_play.svg", 1.0, 440, 264, false],
-	["home_play_pressed", "home_play_pressed.svg", 1.0, 440, 264, false],
-	["home_panel_best", "home_panel_best.svg", 1.0, 400, 176, false],
+	["home_play", "home_play.svg", 1.0, 440, 240, false],
+	["home_play_pressed", "home_play_pressed.svg", 1.0, 440, 240, false],
+	["home_panel_best", "home_panel_best.svg", 1.0, 400, 160, false],
 	["home_panel_levels", "home_panel_levels.svg", 1.0, 360, 140, false],
 	["home_panel_levels_pressed", "home_panel_levels_pressed.svg", 1.0, 360, 140, false],
 	["home_nav_tile", "home_nav_tile.svg", 1.0, 200, 216, false],
 	["home_nav_tile_pressed", "home_nav_tile_pressed.svg", 1.0, 200, 216, false],
-	["home_profile_card", "home_profile_card.svg", 1.0, 480, 150, false],
-	["home_coin_pill", "home_coin_pill.svg", 1.0, 360, 112, false],
+	["home_profile_card", "home_profile_card.svg", 1.0, 520, 120, false],
+	["home_coin_pill", "home_coin_pill.svg", 1.0, 400, 96, false],
 	["icon_shop", "icon_shop.svg", 1.0, 160, 160, true],
 	["icon_book", "icon_book.svg", 1.0, 160, 160, true],
 	["icon_tank", "icon_tank.svg", 1.0, 160, 160, true],
@@ -75,15 +75,15 @@ const ASSETS: Array = [
 
 ## Nine-patch margins [left, top, right, bottom] (the hand-off repeats them).
 const NINE: Dictionary = {
-	"home_play": [150, 118, 150, 124],
-	"home_play_pressed": [150, 118, 150, 124],
-	"home_panel_best": [90, 70, 90, 86],
+	"home_play": [150, 100, 150, 110],
+	"home_play_pressed": [150, 100, 150, 110],
+	"home_panel_best": [90, 60, 90, 70],
 	"home_panel_levels": [72, 56, 72, 74],
 	"home_panel_levels_pressed": [72, 56, 72, 74],
 	"home_nav_tile": [48, 48, 48, 92],
 	"home_nav_tile_pressed": [48, 48, 48, 92],
-	"home_profile_card": [176, 40, 64, 72],
-	"home_coin_pill": [110, 40, 56, 40],
+	"home_profile_card": [140, 40, 60, 50],
+	"home_coin_pill": [100, 36, 56, 36],
 }
 
 const FORBIDDEN: Array[String] = ["<text", "<tspan", "<textPath", "<image", "<foreignObject", "font-family", "<!--@"]
@@ -528,6 +528,23 @@ func _export_all() -> void:
 				_fail("%s: must be opaque" % id)
 		elif corner > 0.0:
 			_fail("%s: top-left pixel is not transparent (alpha %.2f)" % [id, corner])
+		# Round 4 (Board): the reefs must fade to alpha 0 before the file's border, so no cut line shows beside the
+		# panels: the inner column (right column of the left reef, left column of the right reef) and the bottom row
+		# are fully transparent.
+		if id == "home_reef_left" or id == "home_reef_right":
+			var col: int = img.get_width() - 1 if id == "home_reef_left" else 0
+			var bad_col: int = 0
+			var bad_row: int = 0
+			for y: int in range(img.get_height()):
+				if img.get_pixel(col, y).a > 0.0:
+					bad_col += 1
+			for x: int in range(img.get_width()):
+				if img.get_pixel(x, img.get_height() - 1).a > 0.0:
+					bad_row += 1
+			if bad_col > 0 or bad_row > 0:
+				_fail("%s: inner column has %d and bottom row has %d non-transparent pixels" % [id, bad_col, bad_row])
+			else:
+				_log("ok   %s: inner column and bottom row fully transparent" % id)
 		var out_path: String = OUT + id + ".png"
 		err = img.save_png(ProjectSettings.globalize_path(out_path))
 		if err != OK:
@@ -812,34 +829,36 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	var lh: int = roundi(760.0 * fit)
 	_blend_center(img, _images["home_logo"], Vector2(cx, logo_top + logo_h * 0.5), lw, lh)
 
-	# ---- 4 profile card 520 x 120 at (cx - 500, S_top): avatar disc 104 at left + 8, badge 56, name 44, bar 40
+	# ---- 4 profile card 520 x 120 at (cx - 500, S_top): avatar disc 104 at left + 8, badge 56, name 44 (row centre
+	# y 36), bar y 66..106 with the "n / 15" text centred on it (round 4: both rows centred in the plate)
 	var card_x: int = roundi(cx - 500)
-	_blend(img, _nine("home_profile_card", 520, 150), Vector2i(card_x, s_top - 15))
-	var av: Vector2 = Vector2(card_x + 8 + 52, s_top + 60)
-	_blend_center(img, _creature("clownfish", false), av, 118, 118)
-	_blend_center(img, _images["badge_level"], av + Vector2(36, 36), 56, 56)
-	_put_label(img, "12", 40.0 * CAP, NAVY_HEX, av + Vector2(36, 39))
-	_put_label(img, "Player", 44.0 * CAP, "#FFFFFF", Vector2(card_x + 128, s_top + 14 + 22), NAVY_HEX, 6.0, "left")
-	var trough_l: int = card_x + 152
-	var trough_r: int = card_x + 520 - 40
+	_blend(img, _nine("home_profile_card", 520, 120), Vector2i(card_x, s_top))
+	var av: Vector2 = Vector2(card_x + 60, s_top + 60)
+	_blend_center(img, _creature("clownfish", false), av, 104, 104)
+	_blend_center(img, _images["badge_level"], av + Vector2(34, 34), 56, 56)
+	# the star's centre of mass is 3 px below the file's centre; navy, no outline (6.1)
+	_put_label(img, "12", 40.0 * CAP, NAVY_HEX, av + Vector2(34, 37))
+	_put_label(img, "Player", 44.0 * CAP, "#FFFFFF", Vector2(card_x + 128, s_top + 36), NAVY_HEX, 6.0, "left")
+	var trough_l: int = card_x + 128
+	var trough_r: int = card_x + 496
 	var fill_w: int = roundi((trough_r - trough_l - 8) * 7.0 / 15.0)
-	var bar: String = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="22" viewBox="0 0 %d 22">' \
-			+ '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="22" gradientUnits="userSpaceOnUse">' \
+	var bar: String = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="32" viewBox="0 0 %d 32">' \
+			+ '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">' \
 			+ '<stop offset="0" stop-color="#FFF3A0"/><stop offset="0.5" stop-color="#FFC531"/>' \
 			+ '<stop offset="1" stop-color="#F0A010"/></linearGradient></defs>' \
-			+ '<rect x="0" y="0" width="%d" height="22" rx="11" fill="url(#g)"/></svg>') % [fill_w, fill_w, fill_w]
-	_blend(img, _svg_image(bar, 1.0), Vector2i(trough_l + 4, s_top + 71))
-	_put_label(img, "7 / 15", 30.0 * CAP, "#FFFFFF", Vector2((trough_l + trough_r) * 0.5, s_top + 82), NAVY_HEX, 5.0)
+			+ '<rect x="0" y="0" width="%d" height="32" rx="16" fill="url(#g)"/></svg>') % [fill_w, fill_w, fill_w]
+	_blend(img, _svg_image(bar, 1.0), Vector2i(trough_l + 4, s_top + 70))
+	_put_label(img, "7 / 15", 30.0 * CAP, "#FFFFFF", Vector2((trough_l + trough_r) * 0.5, s_top + 86), NAVY_HEX, 5.0)
 
 	# ---- 5 coin pill 400 x 96, right = cx + 500, centred on S_top + 60; number 52; "+" 84 at the right end
 	var pill_r: int = roundi(cx + 500)
-	_blend(img, _nine("home_coin_pill", 400, 112), Vector2i(pill_r - 400, s_top + 60 - 56))
+	_blend(img, _nine("home_coin_pill", 400, 96), Vector2i(pill_r - 400, s_top + 12))
 	_put_label(img, "2 450", 52.0 * CAP, "#FFFFFF", Vector2(pill_r - 112, s_top + 60), NAVY_HEX, 6.0, "right")
 	_blend_center(img, _images["icon_plus"], Vector2(pill_r - 50, s_top + 60), 84, 84)
 
-	# ---- 6.2 Best panel 600 x 160 (the 176-tall file centred on the box), laurels 64 x 96, crown 40, 36 / 76
+	# ---- 6.2 Best panel 600 x 160, laurels 64 x 96, crown 40, 36 / 76
 	var best_cy: float = best_top + 80.0
-	_blend(img, _nine("home_panel_best", 600, 176), Vector2i(roundi(cx - 300), best_top - 8))
+	_blend(img, _nine("home_panel_best", 600, 160), Vector2i(roundi(cx - 300), best_top))
 	_blend_center(img, _images["laurel"], Vector2(cx - 300 + 28 + 32, best_cy), 64, 96)
 	var laurel_r: Image = _img("laurel")
 	laurel_r.flip_x()
@@ -852,8 +871,8 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	# 6.2 / 2.1 Ranking button 136, right edge cx + 480, on the panel's centre line
 	_blend_center(img, _images["ranking_button"], Vector2(cx + 480 - 68, best_cy), 136, 136)
 
-	# ---- 6.3 Play 880 x 240 (the 264-tall file centred on the box): icon 96 + "Play" 112
-	_blend(img, _nine("home_play", 880, 264), Vector2i(roundi(cx - 440), play_top - 12))
+	# ---- 6.3 Play 880 x 240: icon 96 + "Play" 112
+	_blend(img, _nine("home_play", 880, 240), Vector2i(roundi(cx - 440), play_top))
 	var play_img: Image = _label("Play", 112.0 * CAP, NAVY_HEX)
 	var play_w: int = 96 + 20 + play_img.get_width()
 	var tri: String = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">' \

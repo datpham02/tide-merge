@@ -2,59 +2,47 @@
 <!-- Tide Merge - Home revamp (SOU-227): SPLASH FRONT, the water splash drawn IN FRONT of the Home creature in the centre
      (the whale of the equipped set at runtime; no creature in this file). Wide and low. Hand-authored SVG.
      Canvas 640 x 160 (4:1; home-design.md 2.5 fits it into a 420 x 80 box, so it shows 320 x 80 under the whale).
-     Round 3 (Board critique): rounded crests that hug the whale, no spikes: the body is a low mound of soft lobes,
-     the two outer lobes curl up and in, the middle dips so the whale's belly sits in it. Navy outline 6 stays:
-     the splash belongs to the creature group (the Board keeps navy on UI, logo and creatures).
-     Layers: a translucent ripple ellipse; the splash body (one closed path), white-to-sky-to-ocean gradient; a
-     deeper blue band at the foot; white edge lights on the lobe tops; foam dots; four round drops at the sides.
+     Round 4 (Board critique): LOW in the middle, HIGH at the sides, and NO hard bottom line: the body fades to
+     alpha 0 toward the bottom (it tucks behind the Best panel), the navy outline runs only along the top crest, so
+     the whale's smile above the middle dip stays visible. The two side crests curl up and in; round drops at the sides.
      Provenance: original. Author: game-artist, SOU-227. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160">
   <defs>
-    <linearGradient id="water" x1="0" y1="40" x2="0" y2="154" gradientUnits="userSpaceOnUse">
+    <linearGradient id="water" x1="0" y1="30" x2="0" y2="156" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#F6FDFF"/>
-      <stop offset="0.5" stop-color="#A9E5FB"/>
-      <stop offset="1" stop-color="#4AAEEB"/>
+      <stop offset="0.45" stop-color="#A9E5FB"/>
+      <stop offset="0.75" stop-color="#5BB8EE" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#2A86D6" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="foot" x1="0" y1="110" x2="0" y2="154" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2A86D6" stop-opacity="0"/>
-      <stop offset="1" stop-color="#2A86D6" stop-opacity="0.55"/>
+    <linearGradient id="edge" x1="0" y1="30" x2="0" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B2D42"/>
+      <stop offset="0.7" stop-color="#2B2D42"/>
+      <stop offset="1" stop-color="#2B2D42" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#7FD0F7"/>
     </linearGradient>
-    <clipPath id="body_clip">
-      <path d="M 20 150 C 24 122, 50 108, 78 114 C 62 98, 58 70, 80 54 C 104 60, 122 84, 132 108 C 146 92, 170 86, 194 96 C 228 80, 272 76, 320 82 C 368 76, 412 80, 446 96 C 470 86, 494 92, 508 108 C 518 84, 536 60, 560 54 C 582 70, 578 98, 562 114 C 590 108, 616 122, 620 150 Z"/>
-    </clipPath>
   </defs>
-  <ellipse cx="320" cy="142" rx="310" ry="14" fill="#FFFFFF" fill-opacity="0.28"/>
-  <path d="M 20 150 C 24 122, 50 108, 78 114 C 62 98, 58 70, 80 54 C 104 60, 122 84, 132 108 C 146 92, 170 86, 194 96 C 228 80, 272 76, 320 82 C 368 76, 412 80, 446 96 C 470 86, 494 92, 508 108 C 518 84, 536 60, 560 54 C 582 70, 578 98, 562 114 C 590 108, 616 122, 620 150 Z" fill="url(#water)" fill-opacity="0.96"/>
-  <g clip-path="url(#body_clip)">
-    <rect x="0" y="100" width="640" height="60" fill="url(#foot)"/>
-    <g fill="none" stroke="#3E9FE4" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round">
-      <path d="M 150 136 C 190 118, 240 114, 280 122"/>
-      <path d="M 360 122 C 400 114, 450 118, 490 136"/>
-    </g>
-  </g>
-  <path d="M 20 150 C 24 122, 50 108, 78 114 C 62 98, 58 70, 80 54 C 104 60, 122 84, 132 108 C 146 92, 170 86, 194 96 C 228 80, 272 76, 320 82 C 368 76, 412 80, 446 96 C 470 86, 494 92, 508 108 C 518 84, 536 60, 560 54 C 582 70, 578 98, 562 114 C 590 108, 616 122, 620 150 Z" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
-  <!-- edge lights on the lobe tops -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round">
-    <path d="M 70 70 C 82 66, 96 74, 106 88"/>
-    <path d="M 160 100 C 172 94, 184 94, 196 98"/>
-    <path d="M 250 90 C 274 84, 300 84, 320 88"/>
-    <path d="M 400 88 C 420 86, 440 90, 452 98"/>
-    <path d="M 534 88 C 544 74, 558 66, 570 70"/>
+  <!-- body: high crests at the sides, a low dip in the middle, open at the bottom (the fill fades there) -->
+  <path d="M 14 156 L 14 100 C 10 74, 24 48, 50 36 C 72 26, 94 40, 92 62 C 80 60, 70 70, 76 84 C 96 96, 128 104, 170 108 C 220 112, 270 116, 320 118 C 370 116, 420 112, 470 108 C 512 104, 544 96, 564 84 C 570 70, 560 60, 548 62 C 546 40, 568 26, 590 36 C 616 48, 630 74, 626 100 L 626 156 Z" fill="url(#water)"/>
+  <!-- the crest outline: top edge only, fading out as it goes down the sides -->
+  <path d="M 14 100 C 10 74, 24 48, 50 36 C 72 26, 94 40, 92 62 C 80 60, 70 70, 76 84 C 96 96, 128 104, 170 108 C 220 112, 270 116, 320 118 C 370 116, 420 112, 470 108 C 512 104, 544 96, 564 84 C 570 70, 560 60, 548 62 C 546 40, 568 26, 590 36 C 616 48, 630 74, 626 100" fill="none" stroke="url(#edge)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- edge lights along the crests and the dip -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round">
+    <path d="M 34 52 C 44 42, 58 38, 72 42"/>
+    <path d="M 568 42 C 582 38, 596 42, 606 52"/>
+    <path d="M 200 118 C 240 124, 280 126, 320 127 C 360 126, 400 124, 440 118"/>
   </g>
   <g fill="#FFFFFF" fill-opacity="0.9">
-    <circle cx="210" cy="118" r="5"/><circle cx="232" cy="128" r="3"/><circle cx="420" cy="120" r="5"/><circle cx="440" cy="130" r="3"/>
-    <circle cx="96" cy="136" r="4"/><circle cx="546" cy="138" r="4"/>
+    <circle cx="120" cy="100" r="4"/><circle cx="520" cy="100" r="4"/><circle cx="150" cy="118" r="3"/><circle cx="490" cy="118" r="3"/>
   </g>
   <!-- round drops (sides only, clear of the creature's face) -->
   <g stroke="#2B2D42" stroke-width="4.5" stroke-linejoin="round" fill="url(#drop)">
-    <circle cx="60" cy="30" r="10"/>
-    <circle cx="580" cy="30" r="10"/>
-    <circle cx="150" cy="46" r="7"/>
-    <circle cx="490" cy="46" r="7"/>
+    <circle cx="40" cy="14" r="9"/>
+    <circle cx="600" cy="14" r="9"/>
+    <circle cx="112" cy="28" r="6"/>
+    <circle cx="528" cy="28" r="6"/>
   </g>
-  <g fill="#FFFFFF"><circle cx="57" cy="27" r="3"/><circle cx="577" cy="27" r="3"/><circle cx="148" cy="44" r="2.2"/><circle cx="488" cy="44" r="2.2"/></g>
+  <g fill="#FFFFFF"><circle cx="37" cy="11" r="2.8"/><circle cx="597" cy="11" r="2.8"/><circle cx="110" cy="26" r="2"/><circle cx="526" cy="26" r="2"/></g>
 </svg>

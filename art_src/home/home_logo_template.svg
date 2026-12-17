@@ -9,11 +9,11 @@
      The OFL allows this: the logo is artwork made with the font, not a modified font, and no font file is shipped
      inside the art.
      Layers, back to front:
-       1 splash crown   a symmetric burst of seven ROUNDED water lobes behind the letters (y 34..340; round 3 after
-                        the Board's critique: no spikes, curling water with lobes, cusps between them, drops above
-                        the valleys), white-to-sky gradient, navy outline 8, white edge lights on the lobe tops,
-                        a deeper inner band, flying droplets and sparkles
-       2 gold crown     small, on the centre lobe (x 404..496, y 4..80)
+       1 splash         a FOUNTAIN (round 4 after the Board's critique): one central spout behind SPLASH that splits
+                        at the top into two curls falling outward, one larger curl on each side hugging the letters,
+                        loose drops and sparkles; tapering bodies with round tips, white-to-sky gradient, navy
+                        outline 7, thin white edge lights
+       2 gold crown     small, tilted -12 deg on top of the spout (about x 404..496, y 30..102)
        3 SPLASH         icy white-blue faces, blue bevel side, navy outline 12 (generated, box x 110..790, baseline ~360)
        4 MERGE          gold faces, amber bevel side, navy outline 12 (generated, box x 90..810, baseline ~552)
        5 ribbon         purple arched band with folded tails (y 558..708; round 3: moved up 28, tucked under MERGE
@@ -61,72 +61,70 @@
     </clipPath>
   </defs>
 
-  <!-- ===== 1 splash crown: seven rounded lobes, cusps between them ===== -->
-  <!-- side curls (low, rounded, curling in), behind the crown -->
-  <path d="M 170 330 C 128 334, 88 316, 70 282 C 72 262, 92 254, 110 262 C 122 268, 124 282, 114 290 C 132 292, 150 300, 160 316 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M 730 330 C 772 334, 812 316, 830 282 C 828 262, 808 254, 790 262 C 778 268, 776 282, 786 290 C 768 292, 750 300, 740 316 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M 140 340 C 112 300, 118 208, 160 208 C 202 208, 214 236, 206 262 C 200 180, 212 140, 250 140 C 288 140, 304 176, 300 206 C 296 130, 300 80, 345 80 C 390 80, 404 120, 400 150 C 396 70, 410 34, 450 34 C 490 34, 504 70, 500 150 C 496 120, 510 80, 555 80 C 600 80, 604 130, 600 206 C 596 176, 612 140, 650 140 C 688 140, 700 180, 694 262 C 686 236, 698 208, 740 208 C 782 208, 788 300, 760 340 Z" fill="url(#splash)"/>
-  <g clip-path="url(#splash_clip)">
-    <rect x="100" y="200" width="700" height="150" fill="url(#splash_inner)"/>
-    <!-- inner curl lines (deeper blue) give the water some volume -->
-    <g fill="none" stroke="#3E9FE4" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round">
-      <path d="M 200 300 C 230 270, 260 262, 290 270"/>
-      <path d="M 610 270 C 640 262, 670 270, 700 300"/>
-      <path d="M 360 250 C 400 228, 430 226, 450 234 C 470 226, 500 228, 540 250"/>
-      <path d="M 236 190 C 248 176, 262 172, 276 178"/>
-      <path d="M 624 178 C 638 172, 652 176, 664 190"/>
-    </g>
+  <!-- ===== 1 splash: a fountain (round 4 after the Board's critique). One central spout rises from behind SPLASH
+       and splits at the top into two curls that fall outward (a whale's spout); one larger curl on each side of
+       SPLASH hugs the letters; loose drops around. Every shape is a curved, tapering stroke-like body with a round
+       tip, navy outline 7 and a thin white edge light. No vertical columns. ===== -->
+  <!-- side curls hugging SPLASH: the base is thick behind the letters, the body thins upward and the tip hooks in -->
+  <path d="M 200 326 C 150 322, 112 296, 100 256 C 90 222, 104 190, 134 180 C 150 174, 164 182, 166 196 C 154 190, 140 194, 134 206 C 122 228, 128 258, 146 282 C 160 300, 178 314, 200 326 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 700 326 C 750 322, 788 296, 800 256 C 810 222, 796 190, 766 180 C 750 174, 736 182, 734 196 C 746 190, 760 194, 766 206 C 778 228, 772 258, 754 282 C 740 300, 722 314, 700 326 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <!-- the central spout: a tapering column with a slight waist, its foot hidden behind the letters -->
+  <path d="M 406 260 C 418 210, 428 160, 434 118 C 438 96, 462 96, 466 118 C 472 160, 482 210, 494 260 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <!-- the two curls falling outward from the spout's top, round tips -->
+  <path d="M 452 112 C 426 68, 370 50, 328 72 C 304 86, 294 112, 300 134 C 302 146, 314 148, 320 136 C 328 114, 342 100, 360 94 C 392 84, 424 94, 448 122 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 448 112 C 474 68, 530 50, 572 72 C 596 86, 606 112, 600 134 C 598 146, 586 148, 580 136 C 572 114, 558 100, 540 94 C 508 84, 476 94, 452 122 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <!-- the join at the spout's top, so the three bodies read as one stream -->
+  <ellipse cx="450" cy="112" rx="18" ry="12" fill="#E7F7FF"/>
+  <!-- thin white edge lights on the lit (upper-left) edges -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round">
+    <path d="M 112 250 C 104 222, 114 196, 136 188"/>
+    <path d="M 788 250 C 796 222, 786 196, 764 188"/>
+    <path d="M 440 150 C 442 134, 446 120, 452 110"/>
+    <path d="M 334 80 C 364 66, 400 68, 430 86"/>
+    <path d="M 566 80 C 536 66, 500 68, 470 86"/>
+    <path d="M 308 128 C 306 116, 312 102, 322 92"/>
   </g>
-  <path d="M 140 340 C 112 300, 118 208, 160 208 C 202 208, 214 236, 206 262 C 200 180, 212 140, 250 140 C 288 140, 304 176, 300 206 C 296 130, 300 80, 345 80 C 390 80, 404 120, 400 150 C 396 70, 410 34, 450 34 C 490 34, 504 70, 500 150 C 496 120, 510 80, 555 80 C 600 80, 604 130, 600 206 C 596 176, 612 140, 650 140 C 688 140, 700 180, 694 262 C 686 236, 698 208, 740 208 C 782 208, 788 300, 760 340 Z" fill="none" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"/>
-  <!-- white edge lights along the top of each lobe (lighter on the edges) -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round">
-    <path d="M 132 262 C 134 236, 144 222, 160 220"/>
-    <path d="M 218 182 C 226 160, 238 152, 254 152"/>
-    <path d="M 312 118 C 320 98, 334 92, 350 92"/>
-    <path d="M 414 70 C 422 52, 436 46, 452 46"/>
-    <path d="M 520 118 C 530 100, 546 92, 562 94"/>
-    <path d="M 616 182 C 626 162, 640 152, 658 154"/>
-    <path d="M 712 258 C 716 236, 728 222, 746 220"/>
-  </g>
-  <!-- droplets above the valleys: round drops and two teardrops (point up) at the sides -->
+  <!-- loose drops around the fountain: round drops and two teardrops (point up) at the sides -->
   <g stroke="#2B2D42" stroke-width="5" stroke-linejoin="round" fill="url(#drop)">
     <path d="M 108 150 C 120 164, 128 176, 128 186 C 128 198, 118 206, 108 206 C 98 206, 88 198, 88 186 C 88 176, 96 164, 108 150 Z"/>
     <path d="M 792 150 C 804 164, 812 176, 812 186 C 812 198, 802 206, 792 206 C 782 206, 772 198, 772 186 C 772 176, 780 164, 792 150 Z"/>
-    <circle cx="206" cy="112" r="9"/>
-    <circle cx="694" cy="112" r="9"/>
-    <circle cx="300" cy="60" r="11"/>
-    <circle cx="600" cy="60" r="11"/>
-    <circle cx="400" cy="96" r="7"/>
-    <circle cx="500" cy="96" r="7"/>
+    <circle cx="256" cy="150" r="9"/>
+    <circle cx="644" cy="150" r="9"/>
+    <circle cx="372" cy="40" r="10"/>
+    <circle cx="528" cy="40" r="10"/>
+    <circle cx="282" cy="92" r="6"/>
+    <circle cx="618" cy="92" r="6"/>
     <circle cx="60" cy="238" r="8"/>
     <circle cx="840" cy="238" r="8"/>
   </g>
   <g fill="#FFFFFF">
     <ellipse cx="102" cy="184" rx="5" ry="7"/><ellipse cx="786" cy="184" rx="5" ry="7"/>
-    <circle cx="203" cy="109" r="3"/><circle cx="691" cy="109" r="3"/>
-    <circle cx="296" cy="56" r="3.5"/><circle cx="596" cy="56" r="3.5"/>
+    <circle cx="253" cy="147" r="3"/><circle cx="641" cy="147" r="3"/>
+    <circle cx="369" cy="37" r="3.5"/><circle cx="525" cy="37" r="3.5"/>
   </g>
   <!-- sparkles (four-point stars, white) -->
   <g fill="#FFFFFF">
-    <path d="M 150 60 L 155 76 L 171 81 L 155 86 L 150 102 L 145 86 L 129 81 L 145 76 Z"/>
-    <path d="M 760 36 L 764 49 L 777 53 L 764 57 L 760 70 L 756 57 L 743 53 L 756 49 Z"/>
+    <path d="M 190 100 L 195 116 L 211 121 L 195 126 L 190 142 L 185 126 L 169 121 L 185 116 Z"/>
+    <path d="M 720 76 L 724 89 L 737 93 L 724 97 L 720 110 L 716 97 L 703 93 L 716 89 Z"/>
     <path d="M 846 330 L 849 340 L 859 343 L 849 346 L 846 356 L 843 346 L 833 343 L 843 340 Z"/>
     <path d="M 46 360 L 49 370 L 59 373 L 49 376 L 46 386 L 43 376 L 33 373 L 43 370 Z"/>
   </g>
 
-  <!-- ===== 2 gold crown on the centre lobe ===== -->
-  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
-    <path d="M 410 68 L 402 22 L 428 42 L 450 8 L 472 42 L 498 22 L 490 68 Z" fill="url(#gold)"/>
-    <rect x="406" y="62" width="88" height="18" rx="7" fill="url(#gold)"/>
-  </g>
-  <path d="M 414 58 L 410 36 M 432 50 L 446 26" fill="none" stroke="#FFFBD6" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
-  <g stroke="#2B2D42" stroke-width="4">
-    <circle cx="402" cy="22" r="6" fill="#FFE27A"/>
-    <circle cx="450" cy="10" r="7" fill="#FFE27A"/>
-    <circle cx="498" cy="22" r="6" fill="#FFE27A"/>
-    <circle cx="450" cy="71" r="5" fill="#FF6F9E"/>
-    <circle cx="426" cy="71" r="3.5" fill="#6CC8F4"/>
-    <circle cx="474" cy="71" r="3.5" fill="#6CC8F4"/>
+  <!-- ===== 2 gold crown, small, tilted on top of the spout ===== -->
+  <g transform="rotate(-12 450 80) translate(0 22)">
+    <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+      <path d="M 410 68 L 402 22 L 428 42 L 450 8 L 472 42 L 498 22 L 490 68 Z" fill="url(#gold)"/>
+      <rect x="406" y="62" width="88" height="18" rx="7" fill="url(#gold)"/>
+    </g>
+    <path d="M 414 58 L 410 36 M 432 50 L 446 26" fill="none" stroke="#FFFBD6" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+    <g stroke="#2B2D42" stroke-width="4">
+      <circle cx="402" cy="22" r="6" fill="#FFE27A"/>
+      <circle cx="450" cy="10" r="7" fill="#FFE27A"/>
+      <circle cx="498" cy="22" r="6" fill="#FFE27A"/>
+      <circle cx="450" cy="71" r="5" fill="#FF6F9E"/>
+      <circle cx="426" cy="71" r="3.5" fill="#6CC8F4"/>
+      <circle cx="474" cy="71" r="3.5" fill="#6CC8F4"/>
+    </g>
   </g>
 
   <!-- ===== 3 SPLASH (generated) ===== -->

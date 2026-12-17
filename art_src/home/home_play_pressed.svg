@@ -1,50 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tide Merge - Home revamp (SOU-227): PLAY button, PRESSED state. Same canvas (440 x 264) and nine-patch margins as
-     home_play.svg (left 150, right 150, top 118, bottom 124), so the engine swaps the texture with no layout jump.
-     Pressed = the body sinks 12 px onto its lip (lip visible 12 instead of 24), the shadow tightens, the gold is a
+<!-- Tide Merge - Home revamp (SOU-227): PLAY button, PRESSED state. Same canvas (440 x 240) and nine-patch margins as
+     home_play.svg (left 150, right 150, top 100, bottom 110), so the engine swaps the texture with no layout jump.
+     Pressed = the body sinks 12 px onto its lip (lip visible 10 instead of 22), the shadow tightens, the gold is a
      step deeper and the gloss is softer. The label should move down 12 px with it (UI side).
      Provenance: original. Author: game-artist, SOU-227. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="264" viewBox="0 0 440 264">
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="240" viewBox="0 0 440 240">
   <defs>
-    <linearGradient id="body" x1="0" y1="22" x2="0" y2="238" gradientUnits="userSpaceOnUse">
+    <linearGradient id="body" x1="0" y1="20" x2="0" y2="218" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFE36E"/>
       <stop offset="0.38" stop-color="#FFC92A"/>
       <stop offset="0.78" stop-color="#FAA914"/>
       <stop offset="1" stop-color="#EE950A"/>
     </linearGradient>
-    <linearGradient id="lip" x1="0" y1="160" x2="0" y2="250" gradientUnits="userSpaceOnUse">
+    <linearGradient id="lip" x1="0" y1="150" x2="0" y2="228" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#D97E08"/>
       <stop offset="1" stop-color="#A85A08"/>
     </linearGradient>
-    <linearGradient id="rim" x1="0" y1="28" x2="0" y2="212" gradientUnits="userSpaceOnUse">
+    <linearGradient id="rim" x1="0" y1="26" x2="0" y2="196" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFF6C4" stop-opacity="0.8"/>
       <stop offset="0.55" stop-color="#FFF3A8" stop-opacity="0.25"/>
       <stop offset="1" stop-color="#FFF3A8" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="36" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+    <linearGradient id="gloss" x1="0" y1="34" x2="0" y2="98" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.08"/>
     </linearGradient>
-    <linearGradient id="shade" x1="0" y1="162" x2="0" y2="238" gradientUnits="userSpaceOnUse">
+    <linearGradient id="shade" x1="0" y1="148" x2="0" y2="218" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#D97000" stop-opacity="0"/>
       <stop offset="1" stop-color="#D97000" stop-opacity="0.4"/>
     </linearGradient>
-    <clipPath id="body_clip"><rect x="10" y="22" width="420" height="216" rx="108"/></clipPath>
+    <clipPath id="body_clip"><rect x="10" y="20" width="420" height="198" rx="99"/></clipPath>
   </defs>
-  <rect x="14" y="36" width="412" height="220" rx="108" fill="#2B2D42" fill-opacity="0.18"/>
-  <rect x="10" y="28" width="420" height="222" rx="108" fill="url(#lip)" stroke="#2B2D42" stroke-width="7"/>
-  <rect x="10" y="22" width="420" height="216" rx="108" fill="url(#body)"/>
+  <rect x="14" y="34" width="412" height="200" rx="99" fill="#2B2D42" fill-opacity="0.18"/>
+  <rect x="10" y="26" width="420" height="202" rx="99" fill="url(#lip)" stroke="#2B2D42" stroke-width="7"/>
+  <rect x="10" y="20" width="420" height="198" rx="99" fill="url(#body)"/>
   <g clip-path="url(#body_clip)">
-    <rect x="0" y="162" width="440" height="80" fill="url(#shade)"/>
+    <rect x="0" y="148" width="440" height="72" fill="url(#shade)"/>
   </g>
-  <rect x="19" y="31" width="402" height="198" rx="99" fill="none" stroke="url(#rim)" stroke-width="5"/>
-  <rect x="56" y="36" width="328" height="68" rx="34" fill="url(#gloss)"/>
-  <rect x="10" y="22" width="420" height="216" rx="108" fill="none" stroke="#2B2D42" stroke-width="7"/>
-  <circle cx="58" cy="180" r="15" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4"/>
-  <circle cx="52" cy="174" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <circle cx="44" cy="110" r="5.5" fill="#FFFFFF" fill-opacity="0.7"/>
-  <circle cx="92" cy="198" r="4" fill="#FFFFFF" fill-opacity="0.55"/>
-  <circle cx="108" cy="62" r="6" fill="#FFFFFF" fill-opacity="0.8"/>
-  <circle cx="398" cy="158" r="6" fill="#FFFFFF" fill-opacity="0.65"/>
-  <circle cx="378" cy="198" r="4" fill="#FFFFFF" fill-opacity="0.5"/>
+  <rect x="19" y="29" width="402" height="180" rx="90" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  <rect x="56" y="34" width="328" height="64" rx="32" fill="url(#gloss)"/>
+  <rect x="10" y="20" width="420" height="198" rx="99" fill="none" stroke="#2B2D42" stroke-width="7"/>
+  <circle cx="58" cy="164" r="15" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4"/>
+  <circle cx="52" cy="158" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+  <circle cx="44" cy="102" r="5.5" fill="#FFFFFF" fill-opacity="0.7"/>
+  <circle cx="92" cy="182" r="4" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="108" cy="58" r="6" fill="#FFFFFF" fill-opacity="0.8"/>
+  <circle cx="398" cy="146" r="6" fill="#FFFFFF" fill-opacity="0.65"/>
+  <circle cx="378" cy="182" r="4" fill="#FFFFFF" fill-opacity="0.5"/>
 </svg>

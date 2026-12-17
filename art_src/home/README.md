@@ -54,13 +54,13 @@ Sizes are display pixels at the 1080 base width.
 | `home_reef_right.png` | 320 x 1100 | right edge, the same | no | – |
 | `home_seabed.png` | 1440 x 220 | full width, bottom-anchored, centred (x 180..1260 shows on 1080); the sand strip under the row and the two bottom corners carry the decoration, the centre is calm | no | – |
 | `home_logo.png` | 900 x 760 | logo block; the spec's 720 x 520 box fits it as 616 x 520; the ribbon text is inside the file | yes | – |
-| `splash_front.png` | 640 x 160 | in front of the centre creature; the spec's 420 x 80 box fits it as 320 x 80; the middle dip (canvas y 76..96) holds the whale's belly | yes | – |
-| `home_play.png` / `_pressed` | 440 x 264 | Play, drawn 960 x 264 | no | 150 / 118 / 150 / 124 |
-| `home_panel_best.png` | 400 x 176 | Best Score, drawn about 590 x 176 | no | 90 / 70 / 90 / 86 |
+| `splash_front.png` | 640 x 160 | in front of the centre creature; the spec's 420 x 80 box fits it as 320 x 80; low in the middle (crest y 118), high at the sides, the fill fades to 0 at the bottom (no hard line; it tucks behind the Best panel) | yes | – |
+| `home_play.png` / `_pressed` | 440 x 240 | Play, drawn 880 x 240 (spec 2.1) | no | 150 / 100 / 150 / 110 |
+| `home_panel_best.png` | 400 x 160 | Best Score, drawn 600 x 160, grows to 656 (spec 2.1) | no | 90 / 60 / 90 / 70 |
 | `home_panel_levels.png` / `_pressed` | 360 x 140 | Levels bar, drawn about 830 x 140 | no | 72 / 56 / 72 / 74 |
 | `home_nav_tile.png` / `_pressed` | 200 x 216 | nav tile, drawn about 184 x 216; icon area x 36..164, y 18..130; plate x 20..180, y 134..182 | no | 48 / 48 / 48 / 92 |
-| `home_profile_card.png` | 480 x 150 | profile card; avatar window centre (74, 75), creature inside r 44; name x 152..440, y 32..78; XP trough x 152..440, y 82..112 | no | 176 / 40 / 64 / 72 |
-| `home_coin_pill.png` | 360 x 112 | coin pill; number x 112..290; `icon_plus` centred near (306, 56) | no | 110 / 40 / 56 / 40 |
+| `home_profile_card.png` | 520 x 120 | profile card (spec 2.1 / 4); avatar window centre (60, 60), creature disc 104 inside r 40; name row x 128..496, centre y 36; XP trough x 128..496, y 66..106 | no | 140 / 40 / 60 / 50 |
+| `home_coin_pill.png` | 400 x 96 | coin pill (spec 2.1 / 5); coin centre (48, 48); number x 100..300; `icon_plus` (84) centred at (350, 48) | no | 100 / 36 / 56 / 36 |
 | `icon_shop`, `icon_book`, `icon_tank`, `icon_skins`, `icon_settings` | 160 x 160 | nav icons, drawn 112–120 | yes | – |
 | `icon_crown.png` | 112 x 112 | Best Score caption mark, drawn 46–56 | yes | – |
 | `icon_plus.png` | 112 x 112 | green "+", drawn about 84 | yes | – |
@@ -77,12 +77,17 @@ is the `gameplay-programmer`'s import and filter setting, flagged in the hand-of
 
 ### Spec boxes (`docs/design/home-revamp/home-design.md` 2.1, merged after the panels were drawn)
 
-The spec's boxes and the panel files differ in height: Play 880 x **240** (file 264 tall, margins 118 + 124 > 240),
-profile card 520 x **120** (file 150), coin pill 400 x **96** (file 112), Best 600 x **160** (file 176), Levels
-880 x 152 (file 140, stretches by 12 in the plain middle band, fine), nav tile 168 x 176 (file 200 x 216, fine).
-The mock draws Play, the card, the pill and the Best panel at their native height, centred on the spec's box. The
-hand-off asks the Director whether the art is re-exported at the spec heights (an L0 size fix, one round) or the
-`gameplay-programmer` draws those four at the native height (spec part 11 allows a different box).
+Board decision (round 4): the spec box wins. Play (440 x 240), the profile card (520 x 120), the coin pill
+(400 x 96) and the Best panel (400 x 160) are exported at the spec heights, lower lip included, with nine-patch
+margins that fit (the table above). Levels 880 x 152 (file 140, stretches by 12 in the plain middle band) and the
+nav tile 168 x 176 (file 200 x 216) are fine as they are.
+
+### Reef edge rule (round 4)
+
+Nothing in `home_reef_left` / `home_reef_right` touches the file's inner column or bottom row: the back haze is
+radial blobs that fade to 0 inside the canvas, the lowest rock fades to alpha 0 toward the bottom, and corals and
+seaweed are drawn before the rock they grow from so no flat foot shows. The exporter fails if the inner column
+(x 319 on the left reef, x 0 on the right) or the bottom row has any non-transparent pixel.
 
 ### Scenery rule (round 3)
 
