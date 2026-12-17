@@ -17,11 +17,15 @@ extends SceneTree
 ##
 ## Checks (each failure is printed and counted), the Home set plus the fade test:
 ##   every SVG has no <text>, <tspan>, <textPath>, <image>, <foreignObject> or font-family; each PNG has its expected
-##   size; no side above 2048; the four tank backdrops are opaque at the top centre with one flat colour in their top
-##   rows (the engine extends that colour upward) and transparent at (0, 0) (the rx 48 clip); every other file has a
-##   transparent top-left pixel; FADE: every file that is meant to fade is fully transparent along the borders it fades
-##   on (tank_light left / right / bottom; the two front corners, select_mark and sparkle on all four); the total
-##   runtime weight is at most 4 MB; the font licence file exists; the font weight axis took effect (stem check).
+##   size; no side above 2048; the four tank backdrops (952 x 1800, phase2-design.md 2.3: bottom-anchored, top-cropped)
+##   are opaque at the top centre and at the two crop rows (y 724 and 904, the top edge of a 1076 and an 896 tank)
+##   and transparent at both top corners (the rx 48 clip); every other file has a transparent top-left pixel; FADE:
+##   every file that is meant to fade is fully transparent along the borders it fades on (tank_light left / right /
+##   bottom; the two front corners, select_mark and sparkle on all four); the total runtime weight is at most 4 MB;
+##   the font licence file exists; the font weight axis took effect (stem check).
+## Round 2 (Board review 2026-12-17): the mocks follow docs/design/phase2-revamp/phase2-design.md (2.1, 2.2, 4.3, 5.1,
+##   5.2) at 1080 x 1920 with T = B = 0; the tank is clipped to a radius 48 rounded rectangle; the coin is the real
+##   assets/ui/icons/m2/coin_small.svg; the coin pill has no "+"; labels are centred on their cap height.
 
 const SRC: String = "res://art_src/phase2/"
 const OUT: String = "res://assets/ui/art/phase2/"
@@ -31,6 +35,7 @@ const FONT_LICENCE: String = "res://assets/ui/fonts/OFL.txt"
 const CREATURES: String = "res://assets/creatures/"
 const DECOR: String = "res://assets/aquarium/decor/"
 const HOME: String = "res://assets/ui/art/home/"
+const COIN_SVG: String = "res://assets/ui/icons/m2/coin_small.svg"
 const BEFORE: String = "res://docs/design/phase2-revamp/"
 
 const MAX_SIDE: int = 2048
@@ -49,13 +54,13 @@ const PAPER: Color = Color("#F4F1EA")
 ## [id, source svg in SRC, render scale, width, height, mipmaps]
 const ASSETS: Array = [
 	["tank_frame2", "tank_frame2.svg", 1.0, 480, 480, false],
-	["tank_back_blue_lagoon", "tank_back_blue_lagoon.svg", 1.0, 952, 1130, false],
-	["tank_back_sunset_reef", "tank_back_sunset_reef.svg", 1.0, 952, 1130, false],
-	["tank_back_deep_blue", "tank_back_deep_blue.svg", 1.0, 952, 1130, false],
-	["tank_back_kelp_forest", "tank_back_kelp_forest.svg", 1.0, 952, 1130, false],
+	["tank_back_blue_lagoon", "tank_back_blue_lagoon.svg", 1.0, 952, 1800, false],
+	["tank_back_sunset_reef", "tank_back_sunset_reef.svg", 1.0, 952, 1800, false],
+	["tank_back_deep_blue", "tank_back_deep_blue.svg", 1.0, 952, 1800, false],
+	["tank_back_kelp_forest", "tank_back_kelp_forest.svg", 1.0, 952, 1800, false],
 	["tank_light", "tank_light.svg", 0.5, 476, 360, false],
-	["tank_front_left", "tank_front_left.svg", 1.0, 180, 260, false],
-	["tank_front_right", "tank_front_right.svg", 1.0, 180, 260, false],
+	["tank_front_left", "tank_front_left.svg", 1.0, 260, 420, false],
+	["tank_front_right", "tank_front_right.svg", 1.0, 260, 420, false],
 	["tab_plate", "tab_plate.svg", 1.0, 160, 168, false],
 	["tab_plate_on", "tab_plate_on.svg", 1.0, 160, 168, false],
 	["tab_plants", "tab_plants.svg", 1.0, 160, 160, true],
@@ -82,11 +87,11 @@ const ASSETS: Array = [
 	["book_header_gold", "book_header_gold.svg", 1.0, 400, 120, false],
 	["book_bar_track", "book_bar_track.svg", 1.0, 200, 40, false],
 	["book_bar_fill", "book_bar_fill.svg", 1.0, 200, 40, false],
-	["book_stage_small", "book_stage_small.svg", 1.0, 900, 560, false],
-	["book_stage_medium", "book_stage_medium.svg", 1.0, 900, 560, false],
-	["book_stage_big", "book_stage_big.svg", 1.0, 900, 560, false],
-	["book_stage_giant", "book_stage_giant.svg", 1.0, 900, 560, false],
-	["book_note", "book_note.svg", 1.0, 400, 160, false],
+	["book_stage_small", "book_stage_small.svg", 1.0, 760, 700, false],
+	["book_stage_medium", "book_stage_medium.svg", 1.0, 760, 700, false],
+	["book_stage_big", "book_stage_big.svg", 1.0, 760, 700, false],
+	["book_stage_giant", "book_stage_giant.svg", 1.0, 760, 700, false],
+	["book_note", "book_note.svg", 1.0, 952, 180, false],
 	["book_stat_tile", "book_stat_tile.svg", 1.0, 200, 120, false],
 	["seal_new", "seal_new.svg", 1.0, 128, 128, true],
 	["sparkle", "sparkle.svg", 1.0, 64, 64, true],
@@ -111,7 +116,6 @@ const NINE: Dictionary = {
 	"book_header_gold": [60, 48, 60, 60],
 	"book_bar_track": [20, 18, 20, 18],
 	"book_bar_fill": [16, 14, 16, 14],
-	"book_note": [48, 40, 48, 52],
 	"book_stat_tile": [40, 36, 40, 44],
 	"panel_cream": [60, 60, 60, 72],
 	"button_back": [72, 56, 72, 74],
@@ -147,9 +151,19 @@ const GROUP_TINT: Dictionary = {
 }
 
 const TANK_W: int = 952
-const RESIDENT_SCALE: float = 0.6
 const DECOR_SCALE: float = 0.4053
 const SAND_PX: float = 147.0
+## phase2-design.md 3.2 (index = size - 1): scale per group, lane as a share of the water height (body centre),
+## start x in % of the tank width, direction (+1 right).
+const RES_SCALE: Array[float] = [0.75, 0.75, 0.75, 0.75, 0.6, 0.6, 0.6, 0.52, 0.52, 0.46, 0.46]
+const RES_LANE: Array[float] = [0.100, 0.207, 0.100, 0.207, 0.345, 0.345, 0.500, 0.500, 0.695, 0.695, 0.880]
+const RES_START: Array[float] = [20.0, 45.0, 70.0, 90.0, 15.0, 62.0, 40.0, 85.0, 20.0, 62.0, 87.0]
+const RES_DIR: Array[int] = [1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1]
+## phase2-design.md 5.1 picture radius by group is 80 / 90 / 100 / 108; the card's window is r 94 (centre (148, 118)),
+## so the mock caps the ladder at the window: 80 / 88 / 92 / 94 (flagged in the handoff).
+const BOOK_PIC_R: Dictionary = {"small": 80, "medium": 88, "big": 92, "giant": 94}
+const COIN_SHORT_HEX: String = "#B3122E"
+const BLUE_TEXT_HEX: String = "#1F5FAA"
 
 var _errors: int = 0
 var _report: PackedStringArray = PackedStringArray()
@@ -448,24 +462,24 @@ func _export_all() -> void:
 			_fail("%s: side above %d" % [id, MAX_SIDE])
 		var corner: float = img.get_pixel(0, 0).a
 		if id in BACKDROPS:
-			# opaque at the top centre, one flat colour in the top rows (the engine's upward extension samples
-			# pixel (w/2, 2)), transparent at the corner (clipped rx 48)
+			# opaque at the top centre and along the two crop rows (phase2-design.md 2.3: bottom-anchored, the top
+			# edge of a 1076 tank is y 724, of an 896 tank y 904), transparent at both top corners (clipped rx 48)
 			var w: int = img.get_width()
-			var c2: Color = img.get_pixel(w / 2, 2)
-			if c2.a < 0.999:
-				_fail("%s: top centre pixel is not opaque" % id)
-			var flat: bool = true
-			for y: int in range(0, 20):
+			var h: int = img.get_height()
+			var bad: int = 0
+			for y: int in [2, h - 1076, h - 896]:
 				for x: int in [60, w / 4, w / 2, w * 3 / 4, w - 60]:
-					var c: Color = img.get_pixel(x, y)
-					if c.a < 0.999 or absf(c.r - c2.r) > 0.012 or absf(c.g - c2.g) > 0.012 or absf(c.b - c2.b) > 0.012:
-						flat = false
-			if not flat:
-				_fail("%s: the top 20 rows are not one flat colour" % id)
+					if img.get_pixel(x, y).a < 0.999:
+						bad += 1
+			if bad > 0:
+				_fail("%s: %d sampled pixels of rows 2, %d and %d are not opaque" % [id, bad, h - 1076, h - 896])
+			var corner_r: float = img.get_pixel(w - 1, 0).a
+			if corner > 0.0 or corner_r > 0.0:
+				_fail("%s: a top corner pixel is not transparent (alpha %.2f, %.2f)" % [id, corner, corner_r])
 			else:
-				_log("ok   %s: top rows flat (%s), corner alpha %.2f" % [id, c2.to_html(false), corner])
-			if corner > 0.0:
-				_fail("%s: corner pixel (0, 0) is not transparent (alpha %.2f)" % [id, corner])
+				_log("ok   %s: opaque at the top and the crop rows, top corners clear; top centre %s, crop rows %s / %s" \
+						% [id, img.get_pixel(w / 2, 2).to_html(false), img.get_pixel(w / 2, h - 1076).to_html(false),
+						img.get_pixel(w / 2, h - 896).to_html(false)])
 		elif corner > 0.0:
 			_fail("%s: top-left pixel is not transparent (alpha %.2f)" % [id, corner])
 		if FADE.has(id):
@@ -671,6 +685,9 @@ func _label(text: String, cap_px: float, fill: String, outline: String = "", ow:
 	return _svg_image(svg, 1.0)
 
 
+## Places a label so that the CAP HEIGHT (baseline to cap line) is centred on center.y: the label image is
+## cap_px x 1.45 + padding tall with the baseline at pad + 1.08 cap, so the caps' centre sits 0.145 cap above the
+## image centre (round 2: texts sat too high in their plates).
 func _put_label(dst: Image, text: String, cap_px: float, fill: String, center: Vector2, outline: String = "",
 		ow: float = 0.0, align: String = "center") -> void:
 	var img: Image = _label(text, cap_px, fill, outline, ow)
@@ -679,7 +696,7 @@ func _put_label(dst: Image, text: String, cap_px: float, fill: String, center: V
 		x = roundi(center.x)
 	elif align == "right":
 		x = roundi(center.x - img.get_width())
-	_blend(dst, img, Vector2i(x, roundi(center.y - img.get_height() * 0.5)))
+	_blend(dst, img, Vector2i(x, roundi(center.y - img.get_height() * 0.5 + cap_px * 0.145)))
 
 
 ## Breaks a sentence into at most `max_lines` lines no wider than max_w (greedy on words).
@@ -713,10 +730,55 @@ func _creature(species: String, flip: bool, eyes_closed: bool = false) -> Image:
 	return base
 
 
-## The coin of the Home coin pill (its left cap, x 4..92, y 4..92), used as the price coin on cards and tiles.
-func _coin() -> Image:
-	var pill: Image = _load_png(HOME + "home_coin_pill.png")
-	return pill.get_region(Rect2i(4, 4, 90, 90))
+## The real coin icon (assets/ui/icons/m2/coin_small.svg, 48 x 48) rendered at `size` px, used as the price coin on
+## cards and on the Reward tile (round 2: no more cut-out of the coin pill).
+func _coin(size: int) -> Image:
+	var text: String = _text(COIN_SVG)
+	if text == "":
+		return Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	return _svg_image(text, float(size) / 48.0)
+
+
+## Clears every pixel outside a rounded rectangle of radius r (the tank's radius 48 glass, phase2-design.md 2.1).
+func _round_clip(img: Image, r: int) -> void:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	# only the four corner squares can change
+	for corner: Vector2i in [Vector2i(0, 0), Vector2i(w - r, 0), Vector2i(0, h - r), Vector2i(w - r, h - r)]:
+		for y: int in range(corner.y, corner.y + r):
+			for x: int in range(corner.x, corner.x + r):
+				var cx: int = clampi(x, r, w - 1 - r)
+				var cy: int = clampi(y, r, h - 1 - r)
+				var dx: float = x - cx
+				var dy: float = y - cy
+				var d: float = sqrt(dx * dx + dy * dy)
+				if d > r:
+					img.set_pixel(x, y, Color(0, 0, 0, 0))
+				elif d > r - 1.0:
+					var c: Color = img.get_pixel(x, y)
+					c.a *= r - d
+					img.set_pixel(x, y, c)
+
+
+## Draws src scaled to `side` so that the CENTRE OF ITS OPAQUE RECTANGLE (the body box of phase2-design.md 3.1) lands
+## on `center`; returns the drawn body rectangle.
+func _blend_body(dst: Image, src: Image, center: Vector2, side: int) -> Rect2i:
+	var img: Image = _scaled(src, side, side)
+	var used: Rect2i = img.get_used_rect()
+	var pos: Vector2i = Vector2i(roundi(center.x - used.position.x - used.size.x * 0.5),
+			roundi(center.y - used.position.y - used.size.y * 0.5))
+	_blend(dst, img, pos)
+	return Rect2i(pos + used.position, used.size)
+
+
+## A gold outline 6 px around an item (phase2-design.md 4.2: the one selection outline): the item's silhouette blended
+## at eight offsets, then the item itself on top.
+func _outlined(dst: Image, art: Image, pos: Vector2i, width: int) -> void:
+	var sil: Image = _silhouette(art, Color("#FFC531"), 1.0)
+	for o: Vector2i in [Vector2i(width, 0), Vector2i(-width, 0), Vector2i(0, width), Vector2i(0, -width),
+			Vector2i(width, width), Vector2i(-width, width), Vector2i(width, -width), Vector2i(-width, -width)]:
+		_blend(dst, sil, pos + o)
+	_blend(dst, art, pos)
 
 
 ## Home's deep water behind both screens (phase2-revamp README decision 7): far backdrop covered, rays additive,
@@ -733,19 +795,26 @@ func _deep_water(w: int, h: int) -> Image:
 	return img
 
 
-func _ribbon_title(img: Image, text: String, x: int, y: int, w: int, cap: float) -> void:
+## The title ribbon fitted into a box (aspect kept, phase2-design.md 2.1 / 5.1): left-aligned when `align` is "left",
+## else centred in the box. The title sits on the arch's centre line (file y 75 of 180 at the middle; the band is
+## y 30..120 there).
+func _ribbon_title(img: Image, text: String, box: Rect2i, cap: float, align: String = "center") -> void:
 	var rib: Image = _images["title_ribbon"]
-	var h: int = roundi(w * rib.get_height() / float(rib.get_width()))
+	var s: float = minf(float(box.size.x) / rib.get_width(), float(box.size.y) / rib.get_height())
+	var w: int = roundi(rib.get_width() * s)
+	var h: int = roundi(rib.get_height() * s)
+	var x: int = box.position.x if align == "left" else box.position.x + (box.size.x - w) / 2
+	var y: int = box.position.y + (box.size.y - h) / 2
 	_blend(img, _scaled(rib, w, h), Vector2i(x, y))
-	# the arch's centre line at u = 0 is y 75 of 180
 	_put_label(img, text, cap, "#FFFFFF", Vector2(x + w * 0.5, y + h * 75.0 / 180.0), NAVY_HEX, 6.0)
 
 
-func _coin_pill(img: Image, pill_r: int, top: int, amount: String) -> void:
+## Home's coin pill, 400 x 96, its right edge at pill_r and its centre line at cy; the amount right-aligned, NO "+"
+## (phase2-design.md 2.1 element 2).
+func _coin_pill(img: Image, pill_r: int, cy: int, amount: String) -> void:
 	var pill: Image = _load_png(HOME + "home_coin_pill.png")
-	_blend(img, pill, Vector2i(pill_r - 400, top))
-	_put_label(img, amount, 52.0 * CAP, "#FFFFFF", Vector2(pill_r - 112, top + 48), NAVY_HEX, 6.0, "right")
-	_blend_center(img, _load_png(HOME + "icon_plus.png"), Vector2(pill_r - 50, top + 48), 84, 84)
+	_blend(img, pill, Vector2i(pill_r - 400, cy - 48))
+	_put_label(img, amount, 52.0 * CAP, "#FFFFFF", Vector2(pill_r - 44, cy), NAVY_HEX, 6.0, "right")
 
 
 # --------------------------------------------------------------------------------------------- review 1: mocks
@@ -783,179 +852,223 @@ func _vs_before(mock: Image, before_file: String, out_file: String, title: Strin
 	sheet.save_png(ProjectSettings.globalize_path(REVIEW + out_file))
 
 
-## My Aquarium at 1080 x 1920 (no insets): title ribbon and coin pill, the tank x 64..1016 / y 170..1260 (1090 tall)
-## with Blue Lagoon, the light, the 11 residents spread on four rows (phase2 README decision 5 and 6: no bubble),
-## five decor items on the sand (the chest selected, with select_mark), the two front corners, the frame; the six
-## tabs (Shells and rocks selected); four cards (in tank, owned, place, selected); the Back button.
+## My Aquarium at 1080 x 1920, T = B = 0 (phase2-design.md 2.1 / 2.2): ribbon in a 560 x 120 box at (40, 24), the coin
+## pill (right 1040, centre y 84, no "+"), the tank x 64..1016 / y 168..1244 (1076 tall, water 929) with Blue Lagoon
+## bottom-anchored and top-cropped, clipped to radius 48, the light in a 952 x 600 box at the top, the 11 residents
+## on the six rows of 3.2 (body centre on the lane, start x, facing their direction; no bubble), four decor items
+## on the sand (the chest selected: one gold outline and the landing mark of 4.2), the two front corners in their
+## 260 x 420 boxes 16 px in, the frame; the six tabs 136 x 136 at y 1268 (Shells and rocks selected: gold plate,
+## icon 80; the others icon 68); the card strip at y 1424 with the four states of 4.3; Back 952 x 136 at y 1728.
 func _mock_aquarium() -> Image:
 	var w: int = 1080
 	var h: int = 1920
 	var img: Image = _deep_water(w, h)
-	_ribbon_title(img, "My Aquarium", 40, 20, 500, 40.0 * CAP)
-	_coin_pill(img, 1040, 36, "2 450")
-	# ---- the tank
+	_ribbon_title(img, "My Aquarium", Rect2i(40, 24, 560, 120), 40.0 * CAP, "left")
+	_coin_pill(img, 1040, 84, "2 450")
+	# ---- the tank, composed on its own canvas and clipped to the glass
 	var tx: int = 64
-	var ty: int = 170
-	var th: int = 1090
+	var ty: int = 168
+	var th: int = 1076
+	var tank: Image = Image.create_empty(TANK_W, th, false, Image.FORMAT_RGBA8)
 	var back: Image = _images["tank_back_blue_lagoon"]
 	var crop: int = back.get_height() - th
-	_blend(img, back.get_region(Rect2i(0, crop, TANK_W, th)), Vector2i(tx, ty))
-	_add(img, _scaled(_images["tank_light"], 952, 720), Vector2i(tx, ty))
+	_blend(tank, back.get_region(Rect2i(0, crop, TANK_W, th)), Vector2i.ZERO)
+	_add(tank, _scaled(_images["tank_light"], 952, 600), Vector2i.ZERO)
+	var water_h: float = th - SAND_PX
 	var sand_top: float = th - SAND_PX
-	# residents: [species, x, y (tank-local centre), flip]
-	var residents: Array = [
-		["plankton", 140, 90, false], ["shrimp", 320, 80, true], ["crab", 560, 110, false], ["clownfish", 820, 100, true],
-		["puffer", 130, 280, false], ["turtle", 460, 270, true], ["octopus", 800, 330, false],
-		["dolphin", 150, 520, true], ["shark", 480, 500, false],
-		["whale", 260, 760, false], ["blue_whale", 700, 740, true],
-	]
-	for r: Array in residents:
-		var species: String = r[0]
-		var size_i: int = SPECIES.find(species)
-		var radius: float = RADII[size_i] * TANK_W / 100.0 * RESIDENT_SCALE
+	for i: int in range(11):
+		var radius: float = RADII[i] * TANK_W / 100.0 * RES_SCALE[i]
 		var sprite: int = roundi(radius * 2.0 * 512.0 / 400.0)
-		_blend_center(img, _creature(species, bool(r[3])), Vector2(tx + int(r[1]), ty + int(r[2])), sprite, sprite)
+		var c: Vector2 = Vector2(RES_START[i] * TANK_W / 100.0, RES_LANE[i] * water_h)
+		_blend_body(tank, _creature(SPECIES[i], RES_DIR[i] < 0), c, sprite)
 	# decor on the sand: pivot (256, 488) of the 512 canvas at (x, sand_top + 50); the chest is selected
 	var ds: float = TANK_W * DECOR_SCALE / 512.0
 	var foot: float = sand_top + 50.0
-	var decor: Array = [["kelp", 110], ["treasure_chest", 330], ["coral_castle", 600], ["starfish", 860]]
+	var side: int = roundi(512.0 * ds)
+	var decor: Array = [["kelp", 150], ["treasure_chest", 360], ["coral_castle", 640], ["starfish", 850]]
 	for d: Array in decor:
 		var id: String = d[0]
-		var px: float = tx + float(d[1])
+		var px: float = float(d[1])
+		var art: Image = _scaled(_load_png(DECOR + id + ".png"), side, side)
+		var pos: Vector2i = Vector2i(roundi(px - 256.0 * ds), roundi(foot - 488.0 * ds))
 		if id == "treasure_chest":
-			var mw: int = roundi(TANK_W * 0.20 * 1.3)
-			_blend_center(img, _images["select_mark"], Vector2(px, ty + foot + 4.0), mw, roundi(mw * 120.0 / 320.0))
-		var art: Image = _load_png(DECOR + id + ".png")
-		var side: int = roundi(512.0 * ds)
-		_blend(img, _scaled(art, side, side), Vector2i(roundi(px - 256.0 * ds), roundi(ty + foot - 488.0 * ds)))
+			# the landing mark: 1.4 x the item's width by 0.25 x that, alpha 0.7, under the item at its base
+			var item_w: int = art.get_used_rect().size.x
+			var mw: int = maxi(roundi(item_w * 1.4), 120)
+			var mh: int = maxi(roundi(mw * 0.25), 30)
+			var mark: Image = _scaled(_images["select_mark"], mw, mh)
+			for yy: int in range(mark.get_height()):
+				for xx: int in range(mark.get_width()):
+					var mc: Color = mark.get_pixel(xx, yy)
+					mark.set_pixel(xx, yy, Color(mc.r, mc.g, mc.b, mc.a * 0.7))
+			_blend_center(tank, mark, Vector2(px, foot + 6.0), mw, mh)
+			_outlined(tank, art, pos, 6)
+		else:
+			_blend(tank, art, pos)
 	# the glow jelly lamp in the water (pivot = canvas centre), its glow behind it
-	var lamp_c: Vector2 = Vector2(tx + 880, ty + 560)
-	var lside: int = roundi(512.0 * ds)
-	_blend(img, _scaled(_load_png(DECOR + "glow_jelly_glow.png"), lside, lside), Vector2i(roundi(lamp_c.x - lside * 0.5), roundi(lamp_c.y - lside * 0.5)))
-	_blend(img, _scaled(_load_png(DECOR + "glow_jelly.png"), lside, lside), Vector2i(roundi(lamp_c.x - lside * 0.5), roundi(lamp_c.y - lside * 0.5)))
-	# front corners, then the frame over everything
-	_blend(img, _images["tank_front_left"], Vector2i(tx, ty + th - 260))
-	_blend(img, _images["tank_front_right"], Vector2i(tx + TANK_W - 180, ty + th - 260))
+	var lamp_c: Vector2 = Vector2(860, 560)
+	_blend(tank, _scaled(_load_png(DECOR + "glow_jelly_glow.png"), side, side), Vector2i(roundi(lamp_c.x - side * 0.5), roundi(lamp_c.y - side * 0.5)))
+	_blend(tank, _scaled(_load_png(DECOR + "glow_jelly.png"), side, side), Vector2i(roundi(lamp_c.x - side * 0.5), roundi(lamp_c.y - side * 0.5)))
+	# front corners (260 x 420 boxes, 16 px in from the inner edge), the clip, then the frame over everything
+	_blend(tank, _images["tank_front_left"], Vector2i(16, th - 16 - 420))
+	_blend(tank, _images["tank_front_right"], Vector2i(TANK_W - 16 - 260, th - 16 - 420))
+	_round_clip(tank, 48)
+	_blend(img, tank, Vector2i(tx, ty))
 	_blend(img, _nine("tank_frame2", TANK_W, th), Vector2i(tx, ty))
-	# ---- tabs: six at 136 x 143, gap 20 (916 wide, centred); the third (Shells and rocks) selected, its icon up 4
+	# ---- tabs: six 136 x 136 chips, 20 apart (916 wide, centred), top 1268; the third (Shells and rocks) selected
 	var tabs: Array[String] = ["tab_plants", "tab_coral", "tab_shells", "tab_fun", "tab_backdrops", "tab_trophies"]
-	var tab_y: int = 1290
+	var tab_y: int = 1268
 	for i: int in range(6):
 		var x: int = 82 + i * 156
 		var on: bool = i == 2
-		_blend(img, _scaled(_images["tab_plate_on" if on else "tab_plate"], 136, 143), Vector2i(x, tab_y))
-		_blend_center(img, _images[tabs[i]], Vector2(x + 68, tab_y + 66 - (4 if on else 0)), 80, 80)
-	# ---- cards: 232 x 280, gap 24, from x 64; [plate, decor, name, state badge, bottom text, price?]
-	var card_y: int = 1458
+		_blend(img, _nine("tab_plate_on" if on else "tab_plate", 136, 136), Vector2i(x, tab_y))
+		var icon: int = 80 if on else 68
+		_blend_center(img, _images[tabs[i]], Vector2(x + 68, tab_y + (56 if on else 60)), icon, icon)
+	# ---- the card strip: 232 x 280, 24 apart, from x 64, top 1424, clipped to the strip's 952 width (it scrolls)
+	# [plate, decor, name, state, count text, in tank, price text]; state: owned | place | buy | cant_afford
+	var card_y: int = 1424
 	var cards: Array = [
-		["card_plate", "pebbles", "Pebbles", "state_in_tank", "3 / 3", false],
-		["card_plate", "starfish", "Starfish", "state_owned", "1 / 3", false],
-		["card_plate", "spiral_shell", "Spiral shell", "state_place", "40", true],
-		["card_plate_selected", "mossy_rock", "Mossy rock", "state_place", "90", true],
+		["card_plate", "pebbles", "Pebbles", "owned", "3/3", true, ""],
+		["card_plate", "starfish", "Starfish", "place", "1/3", true, ""],
+		["card_plate", "spiral_shell", "Spiral shell", "buy", "", false, "40"],
+		["card_plate_locked", "mossy_rock", "Mossy rock", "cant_afford", "", false, "90"],
 	]
-	var coin: Image = _coin()
+	var strip: Image = Image.create_empty(TANK_W, 280, false, Image.FORMAT_RGBA8)
 	for i: int in range(cards.size()):
 		var c: Array = cards[i]
-		var x: int = 64 + i * 256
-		_blend(img, _images[c[0]], Vector2i(x, card_y))
-		_blend_fit(img, _load_png(DECOR + str(c[1]) + ".png"), Vector2(x + 116, card_y + 104), 160)
-		_blend_center(img, _images[c[3]], Vector2(x + 232 - 36, card_y + 36), 48, 48)
-		_put_label(img, str(c[2]), 30.0 * CAP, NAVY_HEX, Vector2(x + 116, card_y + 206))
+		var x: int = i * 256
+		_blend(strip, _images[c[0]], Vector2i(x, 0))
+		# picture box 176 x 148 at top 14, centred (box x 28..204, y 14..162)
+		var pic_box: int = 148
+		var art: Image = _load_png(DECOR + str(c[1]) + ".png")
+		if str(c[3]) == "cant_afford":
+			pic_box = roundi(148 * 0.78)
+		_blend_fit(strip, art, Vector2(x + 116, 88), pic_box)
 		if bool(c[5]):
-			var price: Image = _label(str(c[4]), 40.0 * CAP, NAVY_HEX)
-			var pw: int = 36 + 8 + price.get_width()
-			_blend_center(img, coin, Vector2(x + 116 - pw * 0.5 + 18, card_y + 238), 36, 36)
-			_blend(img, price, Vector2i(roundi(x + 116 - pw * 0.5 + 44), roundi(card_y + 238 - price.get_height() * 0.5)))
-		else:
-			_put_label(img, str(c[4]), 30.0 * CAP, "#3C90DB", Vector2(x + 116, card_y + 238))
-	# ---- Back
-	_blend(img, _nine("button_back", 952, 140), Vector2i(64, 1760))
-	_put_label(img, "Back", 64.0 * CAP, NAVY_HEX, Vector2(540, 1760 + 64))
-	_log("info mock aquarium: tank %d x %d at (%d, %d), 11 residents, 5 decor (chest selected), tabs y %d, cards y %d" \
+			_blend_center(strip, _images["state_in_tank"], Vector2(x + 172, 46), 36, 36)
+		if str(c[4]) != "":
+			# the count chip 72 x 36, right at card right - 14, bottom at y 162, "n/max" 26 navy
+			_blend(strip, _tinted(_nine("book_chip", 72, 36), CREAM), Vector2i(x + 146, 126))
+			_put_label(strip, str(c[4]), 26.0 * CAP, NAVY_HEX, Vector2(x + 182, 144))
+		_put_label(strip, str(c[2]), 34.0 * CAP, NAVY_HEX, Vector2(x + 116, 190))
+		# the state line at y 218, 48 tall, centred: icon 44 + text 40
+		var line_y: float = 242.0
+		match str(c[3]):
+			"owned", "place":
+				var icon_id: String = "state_owned" if str(c[3]) == "owned" else "state_place"
+				var word: String = "Owned" if str(c[3]) == "owned" else "Place"
+				var lab: Image = _label(word, 40.0 * CAP, NAVY_HEX)
+				var lw: int = 44 + 10 + lab.get_width()
+				_blend_center(strip, _images[icon_id], Vector2(x + 116 - lw * 0.5 + 22, line_y), 44, 44)
+				_put_label(strip, word, 40.0 * CAP, NAVY_HEX, Vector2(x + 116 - lw * 0.5 + 54, line_y), "", 0.0, "left")
+			_:
+				var colour: String = COIN_SHORT_HEX if str(c[3]) == "cant_afford" else NAVY_HEX
+				var price: Image = _label(str(c[6]), 44.0 * CAP, colour)
+				var pw: int = 44 + 10 + price.get_width()
+				_blend_center(strip, _coin(44), Vector2(x + 116 - pw * 0.5 + 22, line_y), 44, 44)
+				_put_label(strip, str(c[6]), 44.0 * CAP, colour, Vector2(x + 116 - pw * 0.5 + 54, line_y), "", 0.0, "left")
+	_blend(img, strip, Vector2i(64, card_y))
+	# ---- Back 952 x 136 at y 1728 (label centred in the visible body, which sits 4 px above the box centre)
+	_blend(img, _nine("button_back", 952, 136), Vector2i(64, 1728))
+	_put_label(img, "Back", 64.0 * CAP, NAVY_HEX, Vector2(540, 1728 + 62))
+	_log("info mock aquarium: tank %d x %d at (%d, %d), 11 residents on the 3.2 rows, 4 decor + lamp (chest selected), tabs y %d, cards y %d" \
 			% [TANK_W, th, tx, ty, tab_y, card_y])
 	return img
 
 
-## The Book list: title ribbon, the cream panel, the progress header (gold at 11 / 11), 11 cards in three columns
-## (group colours; new pages carry the seal; locked pages the grey card with a navy silhouette and the lock), Back.
+## The Book list (phase2-design.md 5.1, 1080 x 1920, T = B = 0): ribbon in a 640 x 130 box at the top, the header
+## 952 x 120 at y 170 ("n / 11" 52 px at x + 32; the bar 520 x 36 right-aligned, the fill clipped to n / 11; gold
+## with the crown and the shine's sparkles at 11 / 11), the grid of 296 cards, 32 apart, from y 314 on Home's water
+## (no panel), Back 952 x 136 at y 1728. Cards: the group chip 112 x 36 at (12, 12) tinted in the group colour
+## with white outlined text (approved by the Board), the picture in the card's round window, the name 42 px on the
+## plate, seal_new 64 at the top right while new; locked: the navy silhouette, "???", the lock at the lower right.
 func _mock_book_list(seen: int, with_new: bool) -> Image:
 	var w: int = 1080
 	var h: int = 1920
 	var img: Image = _deep_water(w, h)
-	_ribbon_title(img, "Ocean Book", 240, 24, 600, 42.0 * CAP)
-	_blend(img, _nine("panel_cream", 1000, 1710), Vector2i(40, 190))
+	_ribbon_title(img, "Ocean Book", Rect2i(220, 24, 640, 130), 46.0 * CAP)
 	var full: bool = seen >= 11
-	_blend(img, _nine("book_header_gold" if full else "book_header", 640, 120), Vector2i(220, 230))
-	var bar_x: int = 250
-	var bar_y: int = 230 + 54 - 20
-	_blend(img, _nine("book_bar_track", 400, 40), Vector2i(bar_x, bar_y))
-	var fill_w: int = 12 + roundi(388.0 * seen / 11.0)
-	_blend(img, _nine("book_bar_fill", maxi(fill_w, 32), 40), Vector2i(bar_x, bar_y))
-	_put_label(img, "%d / 11" % seen, 34.0 * CAP, NAVY_HEX, Vector2(690, 230 + 54), "", 0.0, "left")
+	var hx: int = 64
+	var hy: int = 170
+	_blend(img, _nine("book_header_gold" if full else "book_header", 952, 120), Vector2i(hx, hy))
+	var num_x: float = hx + 32
 	if full:
-		for p: Vector2 in [Vector2(236, 236), Vector2(846, 250), Vector2(300, 352), Vector2(800, 340)]:
-			_blend_center(img, _images["sparkle"], p, 44, 44)
+		_blend_center(img, _load_png(HOME + "icon_crown.png"), Vector2(num_x + 20, hy + 60), 40, 40)
+		num_x += 52
+	_put_label(img, "%d / 11" % seen, 52.0 * CAP, NAVY_HEX, Vector2(num_x, hy + 60), "", 0.0, "left")
+	var bar_x: int = hx + 920 - 520
+	var bar_y: int = hy + 60 - 18
+	_blend(img, _nine("book_bar_track", 520, 36), Vector2i(bar_x, bar_y))
+	var fill_w: int = roundi(520.0 * seen / 11.0)
+	if fill_w > 0:
+		var fill: Image = _nine("book_bar_fill", 520, 36)
+		_blend(img, fill.get_region(Rect2i(0, 0, fill_w, 36)), Vector2i(bar_x, bar_y))
+	if full:
+		for i: int in range(8):
+			_blend_center(img, _images["sparkle"], Vector2(hx + 60 + 120 * i, hy + (30 if i % 2 == 0 else 90)), 44, 44)
 	for i: int in range(11):
 		var col: int = i % 3
 		var row: int = i / 3
 		var x: int = 64 + col * 328
-		var y: int = 390 + row * 328
+		var y: int = 314 + row * 328
 		var size_n: int = i + 1
 		var unlocked: bool = size_n <= seen
 		var is_new: bool = with_new and unlocked and size_n > seen - 2
 		var group: String = GROUP_OF_SIZE[i]
 		_blend(img, _images["book_card_" + group if unlocked else "book_card_locked"], Vector2i(x, y))
 		var creature: Image = _creature(SPECIES[i], false)
+		var pic: int = roundi(float(BOOK_PIC_R[group]) * 2.0 * 512.0 / 400.0)
 		if unlocked:
-			_blend_center(img, creature, Vector2(x + 148, y + 118), 164, 164)
+			_blend_center(img, creature, Vector2(x + 148, y + 118), pic, pic)
 		else:
-			_blend_center(img, _silhouette(creature, NAVY, 0.45), Vector2(x + 148, y + 118), 164, 164)
-			_blend_center(img, _images["state_lock"], Vector2(x + 148, y + 160), 48, 48)
-		# the chip top-left, tinted in the group colour (the locked card keeps it grey)
+			_blend_center(img, _silhouette(creature, NAVY, 0.45), Vector2(x + 148, y + 118), pic, pic)
+			_blend_center(img, _images["state_lock"], Vector2(x + 148 + 58, y + 118 + 58), 44, 44)
+		# the group chip 112 x 36 at (12, 12), tinted in the group colour (grey on a locked card), white text 24
 		var tint: Color = GROUP_TINT[group] if unlocked else Color("#8FA6C2")
-		_blend(img, _tinted(_nine("book_chip", 110, 44), tint), Vector2i(x + 18, y + 16))
-		_put_label(img, GROUP_WORD[group], 20.0 * CAP, "#FFFFFF", Vector2(x + 18 + 55, y + 16 + 20), NAVY_HEX, 3.0)
-		_put_label(img, NAMES[i] if unlocked else "???", 34.0 * CAP, NAVY_HEX, Vector2(x + 148, y + 242))
+		_blend(img, _tinted(_nine("book_chip", 112, 36), tint), Vector2i(x + 12, y + 12))
+		_put_label(img, GROUP_WORD[group], 24.0 * CAP, "#FFFFFF", Vector2(x + 12 + 56, y + 12 + 18), NAVY_HEX, 3.0)
+		_put_label(img, NAMES[i] if unlocked else "???", 42.0 * CAP, NAVY_HEX, Vector2(x + 148, y + 242))
 		if is_new:
-			_blend_center(img, _images["seal_new"], Vector2(x + 296 - 44, y + 44), 64, 64)
-			_blend_center(img, _images["sparkle"], Vector2(x + 296 - 84, y + 20), 28, 28)
-	_blend(img, _nine("button_back", 600, 140), Vector2i(240, 1712))
-	_put_label(img, "Back", 64.0 * CAP, NAVY_HEX, Vector2(540, 1712 + 64))
+			_blend_center(img, _images["seal_new"], Vector2(x + 296 - 6 - 32, y + 6 + 32), 64, 64)
+	_blend(img, _nine("button_back", 952, 136), Vector2i(64, 1728))
+	_put_label(img, "Back", 64.0 * CAP, NAVY_HEX, Vector2(540, 1728 + 62))
 	_log("info mock book list: seen %d, new %s, header %s" % [seen, str(with_new), "gold" if full else "cream"])
 	return img
 
 
-## A Book page: the ribbon with the name, the panel, the stage of the group with the creature (or its navy silhouette
-## and the lock on a locked page), the chip and "Size n of 11", the note with the fact (or the hint), three stat
-## tiles (seen pages only), the two arrows and Back.
+## A Book page (phase2-design.md 5.2, 1080 x 1920, T = B = 0): the ribbon with the name in a 640 x 130 box, the panel
+## 1000 x 1534 at y 170, the stage 760 x 700 at y 194 with the creature at its centre at the 5.2 radius (312; a navy
+## silhouette and the lock on a locked page), the size chip 320 x 56 at y 910 (cream; "Size n of 11" 36 navy), the
+## note 952 x 180 at y 982 with the fact (or the hint), three stat tiles 296 x 150 at y 1186 ("---" on the data
+## tiles and the reward at 0.85 without the check when locked), the nav row at y 1728: arrow, Back 608, arrow.
 func _mock_book_page(size_n: int, unlocked: bool) -> Image:
 	var w: int = 1080
 	var h: int = 1920
 	var img: Image = _deep_water(w, h)
 	var i: int = size_n - 1
 	var group: String = GROUP_OF_SIZE[i]
-	_ribbon_title(img, NAMES[i] if unlocked else "???", 240, 24, 600, 42.0 * CAP)
-	var panel_h: int = 1330
-	_blend(img, _nine("panel_cream", 1000, panel_h), Vector2i(40, 190))
-	var stage_y: int = 230
-	_blend(img, _images["book_stage_" + group], Vector2i(90, stage_y))
+	_ribbon_title(img, NAMES[i] if unlocked else "???", Rect2i(220, 24, 640, 130), 46.0 * CAP)
+	var panel_h: int = 1534
+	_blend(img, _nine("panel_cream", 1000, panel_h), Vector2i(40, 170))
+	var stage_y: int = 194
+	_blend(img, _images["book_stage_" + group], Vector2i(160, stage_y))
 	var creature: Image = _creature(SPECIES[i], false)
-	var pic: int = 420
+	var pic: int = roundi(312.0 * 2.0 * 512.0 / 400.0)
+	var sc: Vector2 = Vector2(540, stage_y + 350)
 	if unlocked:
-		_blend_center(img, creature, Vector2(540, stage_y + 250), pic, pic)
-		_blend_center(img, _images["sparkle"], Vector2(540 + 170, stage_y + 110), 48, 48)
-		_blend_center(img, _images["sparkle"], Vector2(540 - 190, stage_y + 330), 32, 32)
+		_blend_center(img, creature, sc, pic, pic)
+		_blend_center(img, _images["sparkle"], Vector2(540 + 250, stage_y + 120), 48, 48)
+		_blend_center(img, _images["sparkle"], Vector2(540 - 270, stage_y + 420), 32, 32)
 	else:
-		_blend_center(img, _silhouette(creature, NAVY, 0.5), Vector2(540, stage_y + 250), pic, pic)
-		_blend_center(img, _images["state_lock"], Vector2(540, stage_y + 250), 96, 96)
-	# chip and size line
-	var chip_y: int = stage_y + 560 + 30
-	_blend(img, _tinted(_nine("book_chip", 150, 56), GROUP_TINT[group]), Vector2i(110, chip_y))
-	_put_label(img, GROUP_WORD[group], 26.0 * CAP, "#FFFFFF", Vector2(110 + 75, chip_y + 26), NAVY_HEX, 4.0)
-	_put_label(img, "Size %d of 11" % size_n, 34.0 * CAP, "#1F5FAA", Vector2(290, chip_y + 26), "", 0.0, "left")
-	# note
-	var note_y: int = chip_y + 80
-	_blend(img, _nine("book_note", 900, 200), Vector2i(90, note_y))
+		_blend_center(img, _silhouette(creature, NAVY, 0.5), sc, pic, pic)
+		_blend_center(img, _images["state_lock"], sc, 96, 96)
+	# the size chip
+	var chip_y: int = stage_y + 700 + 16
+	_blend(img, _tinted(_nine("book_chip", 320, 56), CREAM), Vector2i(380, chip_y))
+	_put_label(img, "Size %d of 11" % size_n, 36.0 * CAP, NAVY_HEX, Vector2(540, chip_y + 28))
+	# the note (a fixed picture with its tail at the top centre)
+	var note_y: int = chip_y + 56 + 16
+	_blend(img, _images["book_note"], Vector2i(64, note_y))
 	var facts: PackedStringArray = PackedStringArray([
 		"Plankton are tiny drifters, and the ocean's food starts with them.", "Shrimp flick their tails to zip backwards.",
 		"Crabs walk sideways, and they are very good at it.", "Clownfish hide in anemones that would sting other fish.",
@@ -966,35 +1079,46 @@ func _mock_book_page(size_n: int, unlocked: bool) -> Image:
 	])
 	var lines: PackedStringArray
 	if unlocked:
-		lines = _wrap(facts[i], 36.0 * CAP, 820.0, 2)
+		lines = _wrap(facts[i], 38.0 * CAP, 856.0, 2)
 	else:
 		lines = PackedStringArray(["Merge two %s." % PLURALS[i - 1], "Keep merging!"])
 	for li: int in range(lines.size()):
-		var cy: float = note_y + 100 - (lines.size() - 1) * 24.0 + li * 48.0
-		_put_label(img, lines[li], 36.0 * CAP, NAVY_HEX, Vector2(540, cy))
-	# stat tiles (seen page only)
-	var tiles_y: int = note_y + 240
-	if unlocked:
-		var tiles: Array = [["First reached", "17 Dec 2026", false], ["Made", "3 times", false], ["Reward", "+40", true]]
-		for t: int in range(3):
-			var x: int = 90 + t * 310
-			_blend(img, _nine("book_stat_tile", 280, 120), Vector2i(x, tiles_y))
-			_put_label(img, str(tiles[t][0]), 22.0 * CAP, "#1F5FAA", Vector2(x + 140, tiles_y + 36))
-			if bool(tiles[t][2]):
-				var val: Image = _label(str(tiles[t][1]), 32.0 * CAP, NAVY_HEX)
-				var vw: int = 36 + 8 + val.get_width()
-				_blend_center(img, _coin(), Vector2(x + 140 - vw * 0.5 + 18, tiles_y + 74), 36, 36)
-				_blend(img, val, Vector2i(roundi(x + 140 - vw * 0.5 + 44), roundi(tiles_y + 74 - val.get_height() * 0.5)))
-			else:
-				_put_label(img, str(tiles[t][1]), 32.0 * CAP, NAVY_HEX, Vector2(x + 140, tiles_y + 74))
-	# arrows and Back at the panel's foot
-	var nav_y: int = 190 + panel_h - 33 - 24 - 143
-	var prev: Image = _scaled(_images["button_arrow"], 136, 143)
+		var cy: float = note_y + 100 - (lines.size() - 1) * 26.0 + li * 52.0
+		_put_label(img, lines[li], 38.0 * CAP, NAVY_HEX, Vector2(540, cy))
+	# the three stat tiles 296 x 150, 32 apart: caption 30 above the value 40; the Reward tile shows the check, the
+	# real coin and "+n" (locked: "---" on the data tiles, the reward at 0.85 without the check)
+	var tiles_y: int = note_y + 180 + 24
+	var tiles: Array = [["First reached", "17 Dec 2026" if unlocked else "---"], ["Made", "3 times" if unlocked else "---"],
+			["Reward", "+40"]]
+	for t: int in range(3):
+		var x: int = 64 + t * 328
+		_blend(img, _nine("book_stat_tile", 296, 150), Vector2i(x, tiles_y))
+		_put_label(img, str(tiles[t][0]), 30.0 * CAP, BLUE_TEXT_HEX, Vector2(x + 148, tiles_y + 46))
+		if t == 2:
+			var val: Image = _label(str(tiles[t][1]), 40.0 * CAP, NAVY_HEX)
+			var check_w: int = 44 if unlocked else 0
+			var vw: int = check_w + 40 + 8 + val.get_width()
+			var row: Image = Image.create_empty(vw, 60, false, Image.FORMAT_RGBA8)
+			if unlocked:
+				_blend_center(row, _images["state_owned"], Vector2(18, 30), 36, 36)
+			_blend_center(row, _coin(40), Vector2(check_w + 20, 30), 40, 40)
+			_put_label(row, str(tiles[t][1]), 40.0 * CAP, NAVY_HEX, Vector2(check_w + 48, 30), "", 0.0, "left")
+			if not unlocked:
+				for yy: int in range(row.get_height()):
+					for xx: int in range(row.get_width()):
+						var rc: Color = row.get_pixel(xx, yy)
+						row.set_pixel(xx, yy, Color(rc.r, rc.g, rc.b, rc.a * 0.85))
+			_blend(img, row, Vector2i(roundi(x + 148 - vw * 0.5), tiles_y + 100 - 30))
+		else:
+			_put_label(img, str(tiles[t][1]), 40.0 * CAP, NAVY_HEX, Vector2(x + 148, tiles_y + 100))
+	# the nav row at y 1728: arrow 136, Back 608 (24 gaps), arrow 136
+	var nav_y: int = 1728
+	var prev: Image = _scaled(_images["button_arrow"], 129, 136)
 	prev.flip_x()
-	_blend(img, prev, Vector2i(72, nav_y))
-	_blend(img, _scaled(_images["button_arrow"], 136, 143), Vector2i(1080 - 72 - 136, nav_y))
-	_blend(img, _nine("button_back", 600, 140), Vector2i(240, nav_y))
-	_put_label(img, "Back", 64.0 * CAP, NAVY_HEX, Vector2(540, nav_y + 64))
+	_blend_center(img, prev, Vector2(64 + 68, nav_y + 68), 129, 136)
+	_blend_center(img, _scaled(_images["button_arrow"], 129, 136), Vector2(1016 - 68, nav_y + 68), 129, 136)
+	_blend(img, _nine("button_back", 608, 136), Vector2i(224, nav_y))
+	_put_label(img, "Back", 64.0 * CAP, NAVY_HEX, Vector2(540, nav_y + 62))
 	_log("info mock book page: size %d (%s), %s" % [size_n, group, "seen" if unlocked else "locked"])
 	return img
 
@@ -1024,21 +1148,30 @@ func _parts_sheet() -> void:
 	_log("ok   review: parts_sheet.png")
 
 
-## The four backdrops in the frame with the light and the front corners at half size (each its own mood).
+## The four backdrops in the frame with the light and the front corners, at the two extreme tank heights of
+## phase2-design.md 2.2: 896 (the top 904 px cropped) and 1796 (the whole 1800 shows), each at a third of its size.
 func _backdrops_sheet() -> void:
-	var th: int = 1090
-	var sheet: Image = _gradient_bg(4 * 496 + 16, 580 + 60, SHEET_BG_TOP, SHEET_BG_BOTTOM)
-	for i: int in range(BACKDROPS.size()):
-		var id: String = BACKDROPS[i]
-		var tank: Image = Image.create_empty(TANK_W, th, false, Image.FORMAT_RGBA8)
-		var back: Image = _images[id]
-		_blend(tank, back.get_region(Rect2i(0, back.get_height() - th, TANK_W, th)), Vector2i.ZERO)
-		_add(tank, _scaled(_images["tank_light"], 952, 720), Vector2i.ZERO)
-		_blend(tank, _images["tank_front_left"], Vector2i(0, th - 260))
-		_blend(tank, _images["tank_front_right"], Vector2i(TANK_W - 180, th - 260))
-		_blend(tank, _nine("tank_frame2", TANK_W, th), Vector2i.ZERO)
-		_blend(sheet, _scaled(tank, 476, 545), Vector2i(16 + i * 496, 48))
-		_put_label(sheet, id, 20.0, "#FFFFFF", Vector2(16 + i * 496 + 238, 24), NAVY_HEX, 3.0)
+	var heights: Array[int] = [896, 1796]
+	var sheet: Image = _gradient_bg(4 * 336 + 16, 48 + 4 * 16 + roundi(896 / 3.0) + roundi(1796 / 3.0) + 40, SHEET_BG_TOP, SHEET_BG_BOTTOM)
+	var y: int = 48
+	for th: int in heights:
+		for i: int in range(BACKDROPS.size()):
+			var id: String = BACKDROPS[i]
+			var tank: Image = Image.create_empty(TANK_W, th, false, Image.FORMAT_RGBA8)
+			var back: Image = _images[id]
+			_blend(tank, back.get_region(Rect2i(0, back.get_height() - th, TANK_W, th)), Vector2i.ZERO)
+			_add(tank, _scaled(_images["tank_light"], 952, 600), Vector2i.ZERO)
+			_blend(tank, _images["tank_front_left"], Vector2i(16, th - 16 - 420))
+			_blend(tank, _images["tank_front_right"], Vector2i(TANK_W - 16 - 260, th - 16 - 420))
+			_round_clip(tank, 48)
+			_blend(tank, _nine("tank_frame2", TANK_W, th), Vector2i.ZERO)
+			var sw: int = roundi(TANK_W / 3.0)
+			var sh: int = roundi(th / 3.0)
+			_blend(sheet, _scaled(tank, sw, sh), Vector2i(16 + i * 336, y))
+			if th == heights[0]:
+				_put_label(sheet, id, 18.0, "#FFFFFF", Vector2(16 + i * 336 + sw * 0.5, 24), NAVY_HEX, 3.0)
+		_put_label(sheet, "tank %d tall" % th, 18.0, "#FFFFFF", Vector2(16, y + roundi(th / 3.0) + 10), NAVY_HEX, 3.0, "left")
+		y += roundi(th / 3.0) + 32
 	sheet.save_png(ProjectSettings.globalize_path(REVIEW + "backdrops_sheet.png"))
 	_log("ok   review: backdrops_sheet.png")
 
@@ -1047,7 +1180,7 @@ func _backdrops_sheet() -> void:
 
 func _panel_sheet() -> void:
 	var ids: Array[String] = ["tank_frame2", "tab_plate", "tab_plate_on", "card_plate", "book_chip", "book_header",
-			"book_header_gold", "book_bar_track", "book_bar_fill", "book_note", "book_stat_tile", "panel_cream",
+			"book_header_gold", "book_bar_track", "book_bar_fill", "book_stat_tile", "panel_cream",
 			"button_back", "button_back_pressed"]
 	var widths: Array[int] = [300, 600, 900]
 	var total_h: int = 20

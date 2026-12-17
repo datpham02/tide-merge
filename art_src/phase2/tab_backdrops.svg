@@ -29,6 +29,8 @@
     </linearGradient>
     <clipPath id="win"><rect x="40" y="46" width="80" height="70" rx="10"/></clipPath>
   </defs>
+  <!-- round 2: the drawing (x 25..135, y 31..134) is scaled 1.38 about its centre so it fills the 160 file -->
+  <g transform="translate(80 80) scale(1.38) translate(-80 -82.5)">
   <rect x="28" y="36" width="104" height="92" rx="18" fill="#2B2D42" fill-opacity="0.2" transform="translate(2 6)"/>
   <rect x="28" y="34" width="104" height="92" rx="18" fill="url(#frame)" stroke="#2B2D42" stroke-width="6"/>
   <g clip-path="url(#win)">
@@ -45,4 +47,5 @@
   </g>
   <rect x="40" y="46" width="80" height="70" rx="10" fill="none" stroke="#2B2D42" stroke-width="4"/>
   <path d="M 36 44 C 50 40, 80 39, 104 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
 </svg>

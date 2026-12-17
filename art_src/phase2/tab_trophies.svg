@@ -19,6 +19,8 @@
       <stop offset="1" stop-color="#D98A0C"/>
     </linearGradient>
   </defs>
+  <!-- round 2: the drawing (x 29..133, y 12..141) is scaled 1.18 about its centre so it fills the 160 file -->
+  <g transform="translate(80 80) scale(1.18) translate(-81 -76.5)">
   <!-- plinth: foot band, body, top lip -->
   <path d="M 40 118 H 120 L 128 138 H 32 Z" fill="url(#gold_v)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
   <path d="M 40 118 H 120 L 122 124 H 38 Z" fill="#FFE27A"/>
@@ -35,4 +37,5 @@
   </g>
   <!-- sparkle -->
   <path d="M 122 22 L 125 30 L 133 33 L 125 36 L 122 44 L 119 36 L 111 33 L 119 30 Z" fill="#FFFFFF"/>
+  </g>
 </svg>

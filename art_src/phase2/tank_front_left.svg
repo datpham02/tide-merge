@@ -3,17 +3,19 @@
      left corner, drawn OVER the residents and the decor and under the frame. Hand-authored SVG, no image model,
      nothing traced. Painted scenery, no navy outline (the Home reef language: art_src/home/home_reef_left.svg and
      home_seabed.svg rocks, seaweed ribbons and branch corals).
-     Canvas 180 x 260 (the brief's maximum), placed with its bottom-left at the tank's bottom-left corner (the
-     bezel covers 16 px of it). Everything FADES BEFORE THE FILE'S BORDER: the exporter checks that the left and
-     right columns and the top and bottom rows are fully transparent.
+     Canvas 260 x 420 (phase2-design.md 2.3: a 260 x 420 box in the tank's bottom-left corner, 16 px in from the
+     inner edge of the glass, exported at that size so nothing is scaled up). Round 2: the approved round 1 drawing
+     (180 x 260 coordinates) sits in a translate(0 40) scale(1.46) group (x 6..259, y 49..414), and a taller
+     seaweed ribbon behind it (drawn first, its foot under the rock) rises to y 14 so the box is used.
+     Everything FADES BEFORE THE FILE'S BORDER: the exporter checks that the left and right columns and the top and
+     bottom rows are fully transparent.
        back haze  a radial blob (fades to 0 inside the canvas) behind the pieces
-       rock       a rounded boulder x 8..150, top y 176, whose fill and edge fade to alpha 0 toward the bottom
-                  (y 232..256), so no cut shows on the sand; rim light on top
-       pieces     a seaweed pair (two greens) and a pink branch coral with round tips, feet hidden under the rock
-                  (drawn before it); a small bulb coral pair and two pebbles on the rock's right foot
-     Nothing reaches above y 6, left of x 4, right of x 176 or below y 256 (all fades are at alpha 0 there).
+       rock       a rounded boulder, whose fill and edge fade to alpha 0 toward the bottom, so no cut shows on the
+                  sand; rim light on top
+       pieces     a tall ribbon, a seaweed pair (two greens) and a pink branch coral with round tips, feet hidden
+                  under the rock (drawn before it); a small bulb coral pair and two pebbles on the rock's right foot
      Provenance: original. Author: game-artist, SOU-230. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="260" viewBox="0 0 180 260">
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="420" viewBox="0 0 260 420">
   <defs>
     <radialGradient id="haze" cx="0.5" cy="0.55" r="0.5">
       <stop offset="0" stop-color="#2F8FB8" stop-opacity="0.45"/>
@@ -57,6 +59,11 @@
       <stop offset="1" stop-color="#2F52A2"/>
     </linearGradient>
   </defs>
+  <!-- the tall ribbon behind everything (root coordinates), foot at y 340 under the rock's opaque top -->
+  <path d="M 84 340 C 74 280, 100 230, 88 170 C 80 120, 100 70, 104 14 C 120 70, 122 130, 110 190 C 100 250, 122 300, 108 340 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 103 30 C 110 80, 108 130, 104 180" fill="none" stroke="#EAFFC8" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <!-- the approved round 1 drawing, scaled into the box -->
+  <g transform="translate(0 40) scale(1.46)">
   <!-- back haze -->
   <ellipse cx="82" cy="190" rx="72" ry="58" fill="url(#haze)"/>
   <!-- seaweed pair, feet at y 200 under the rock -->
@@ -92,4 +99,5 @@
     <ellipse cx="156" cy="232" rx="13" ry="8"/><ellipse cx="170" cy="222" rx="6" ry="4"/>
   </g>
   <ellipse cx="153" cy="229" rx="5" ry="2" fill="#E2EEFF" fill-opacity="0.6"/>
+  </g>
 </svg>

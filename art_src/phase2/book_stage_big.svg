@@ -2,29 +2,30 @@
 <!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK STAGE, size group BIG, VIOLET. The build of book_stage_small.svg
      (see its header) in violet water: water #E4D4FF -> #A67CE6 -> #5A36AE, haze #7A4FC4, the corals yellow-gold bulb
      trios and a purple finger coral, rocks deep blue, sand #F0D8A8 -> #CFA874. Calm middle, no creature.
-     Canvas 900 x 560, fixed size. Hand-authored SVG, no image model. Provenance: original. Author: game-artist, SOU-230. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+     Canvas 760 x 700 (round 2), fixed picture. Hand-authored SVG, no image model. Provenance: original.
+     Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="700" viewBox="0 0 760 700">
   <defs>
-    <clipPath id="pic"><rect x="4" y="4" width="892" height="552" rx="40"/></clipPath>
-    <linearGradient id="water" x1="0" y1="4" x2="0" y2="556" gradientUnits="userSpaceOnUse">
+    <clipPath id="pic"><rect x="4" y="4" width="752" height="692" rx="40"/></clipPath>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="696" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#E4D4FF"/>
       <stop offset="0.45" stop-color="#A67CE6"/>
       <stop offset="1" stop-color="#5A36AE"/>
     </linearGradient>
-    <radialGradient id="spot" cx="450" cy="240" r="330" gradientUnits="userSpaceOnUse">
+    <radialGradient id="spot" cx="380" cy="310" r="340" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
       <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.08"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="ray" x1="0" y1="4" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ray" x1="0" y1="4" x2="0" y2="540" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="vig_l" x1="0" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+    <linearGradient id="vig_l" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#2E1A6E" stop-opacity="0.32"/>
       <stop offset="1" stop-color="#2E1A6E" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="vig_r" x1="900" y1="0" x2="680" y2="0" gradientUnits="userSpaceOnUse">
+    <linearGradient id="vig_r" x1="760" y1="0" x2="560" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#2E1A6E" stop-opacity="0.32"/>
       <stop offset="1" stop-color="#2E1A6E" stop-opacity="0"/>
     </linearGradient>
@@ -57,7 +58,7 @@
       <stop offset="0.5" stop-color="#5A86D4"/>
       <stop offset="1" stop-color="#2F52A2"/>
     </linearGradient>
-    <linearGradient id="sand" x1="0" y1="456" x2="0" y2="556" gradientUnits="userSpaceOnUse">
+    <linearGradient id="sand" x1="0" y1="596" x2="0" y2="696" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#F0D8A8"/>
       <stop offset="1" stop-color="#CFA874"/>
     </linearGradient>
@@ -67,18 +68,19 @@
     </linearGradient>
   </defs>
   <g clip-path="url(#pic)">
-    <rect width="900" height="560" fill="url(#water)"/>
-    <rect x="0" y="0" width="220" height="560" fill="url(#vig_l)"/>
-    <rect x="680" y="0" width="220" height="560" fill="url(#vig_r)"/>
-    <rect width="900" height="560" fill="url(#spot)"/>
-    <path d="M 250 4 L 330 4 L 300 420 L 190 420 Z" fill="url(#ray)"/>
-    <path d="M 430 4 L 490 4 L 520 400 L 430 400 Z" fill="url(#ray)"/>
-    <path d="M 600 4 L 670 4 L 760 400 L 660 400 Z" fill="url(#ray)"/>
+    <rect width="760" height="700" fill="url(#water)"/>
+    <rect x="0" y="0" width="200" height="700" fill="url(#vig_l)"/>
+    <rect x="560" y="0" width="200" height="700" fill="url(#vig_r)"/>
+    <rect width="760" height="700" fill="url(#spot)"/>
+    <path d="M 210 4 L 290 4 L 260 540 L 150 540 Z" fill="url(#ray)"/>
+    <path d="M 360 4 L 420 4 L 450 520 L 360 520 Z" fill="url(#ray)"/>
+    <path d="M 520 4 L 590 4 L 680 520 L 580 520 Z" fill="url(#ray)"/>
     <g fill="url(#mound)">
-      <ellipse cx="40" cy="470" rx="220" ry="90"/>
-      <ellipse cx="870" cy="460" rx="230" ry="96"/>
+      <ellipse cx="30" cy="610" rx="220" ry="90"/>
+      <ellipse cx="730" cy="600" rx="230" ry="96"/>
     </g>
     <!-- left corner: seaweed, a purple finger coral, then the boulder with a bulb trio at its foot -->
+    <g transform="translate(0 130)">
     <path d="M 70 490 C 62 440, 84 410, 74 370 C 68 346, 86 322, 90 298 C 106 334, 108 366, 98 400 C 90 436, 108 462, 96 490 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
     <g stroke="#6A37AE" stroke-opacity="0.9" stroke-width="2.5" stroke-linejoin="round" fill="url(#purple)">
       <path d="M 150 490 L 150 410 C 150 384, 146 366, 140 350 C 134 334, 164 328, 166 348 C 170 370, 166 392, 168 410 L 168 490 Z"/>
@@ -92,7 +94,9 @@
       <circle cx="40" cy="470" r="18" fill="url(#bulb)"/><circle cx="64" cy="458" r="13" fill="url(#bulb)"/><circle cx="20" cy="452" r="11" fill="url(#bulb)"/>
     </g>
     <g fill="#FFF6D0" fill-opacity="0.85"><ellipse cx="34" cy="462" rx="6" ry="3.5"/><ellipse cx="60" cy="453" rx="4.5" ry="2.5"/></g>
+    </g>
     <!-- right corner: seaweed pair, a bulb trio, then the boulder -->
+    <g transform="translate(-140 130)">
     <path d="M 836 490 C 830 448, 852 418, 844 384 C 838 360, 856 338, 860 314 C 874 350, 876 382, 866 414 C 858 446, 874 466, 860 490 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M 798 490 C 796 456, 816 436, 812 402 C 810 382, 824 364, 830 346 C 840 374, 840 402, 832 428 C 826 458, 838 472, 824 490 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
     <g stroke="#B9720C" stroke-opacity="0.8" stroke-width="2">
@@ -101,18 +105,19 @@
     <g fill="#FFF6D0" fill-opacity="0.85"><ellipse cx="734" cy="458" rx="6" ry="3.5"/><ellipse cx="764" cy="447" rx="4.5" ry="2.5"/></g>
     <path d="M 920 490 C 916 440, 870 412, 820 416 C 780 420, 758 446, 764 476 C 768 490, 780 496, 800 496 L 920 496 Z" fill="url(#rock)" stroke="#27479A" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M 782 446 C 814 424, 864 420, 902 438" fill="none" stroke="#CFE2FF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
-    <g fill="#FFFFFF" fill-opacity="0.25">
-      <circle cx="120" cy="180" r="7"/><circle cx="140" cy="140" r="4"/><circle cx="790" cy="220" r="6"/><circle cx="770" cy="180" r="4"/>
     </g>
-    <path d="M 0 474 C 80 460, 160 458, 240 468 C 320 478, 400 458, 480 460 C 560 462, 620 480, 700 476 C 780 472, 840 458, 900 466 V 560 H 0 Z" fill="url(#sand)"/>
-    <path d="M 0 474 C 80 460, 160 458, 240 468 C 320 478, 400 458, 480 460 C 560 462, 620 480, 700 476 C 780 472, 840 458, 900 466" fill="none" stroke="#FFF4DC" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#FFFFFF" fill-opacity="0.25">
+      <circle cx="100" cy="200" r="7"/><circle cx="120" cy="160" r="4"/><circle cx="660" cy="250" r="6"/><circle cx="640" cy="210" r="4"/>
+    </g>
+    <path d="M 0 614 C 70 600, 140 598, 210 608 C 280 618, 340 598, 410 600 C 480 602, 530 620, 600 616 C 670 612, 710 598, 760 606 V 700 H 0 Z" fill="url(#sand)"/>
+    <path d="M 0 614 C 70 600, 140 598, 210 608 C 280 618, 340 598, 410 600 C 480 602, 530 620, 600 616 C 670 612, 710 598, 760 606" fill="none" stroke="#FFF4DC" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
     <g fill="none" stroke="#FFF6DA" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round">
-      <path d="M 300 510 C 340 500, 380 500, 420 510"/><path d="M 500 530 C 540 520, 580 520, 620 530"/><path d="M 120 524 C 160 514, 200 514, 240 524"/><path d="M 680 514 C 720 504, 760 504, 800 514"/>
+      <path d="M 250 650 C 290 640, 330 640, 370 650"/><path d="M 430 670 C 470 660, 510 660, 550 670"/><path d="M 100 664 C 140 654, 180 654, 220 664"/><path d="M 580 654 C 620 644, 660 644, 700 654"/>
     </g>
     <g fill="none" stroke="#B48A56" stroke-opacity="0.4" stroke-width="3">
-      <path d="M 304 517 C 342 508, 380 508, 416 517"/><path d="M 504 537 C 542 528, 580 528, 616 537"/>
+      <path d="M 254 657 C 292 648, 330 648, 366 657"/><path d="M 434 677 C 472 668, 510 668, 546 677"/>
     </g>
   </g>
-  <rect x="9" y="9" width="882" height="542" rx="35" fill="none" stroke="url(#rim)" stroke-width="4"/>
-  <rect x="4" y="4" width="892" height="552" rx="40" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="9" y="9" width="742" height="682" rx="35" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <rect x="4" y="4" width="752" height="692" rx="40" fill="none" stroke="#2B2D42" stroke-width="5"/>
 </svg>

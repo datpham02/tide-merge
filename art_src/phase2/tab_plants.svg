@@ -28,6 +28,9 @@
       <stop offset="1" stop-color="#E2B46E"/>
     </linearGradient>
   </defs>
+  <!-- round 2: the drawing (x 27..133, y 21..139) is scaled 1.28 about its centre so it fills the 160 file
+       (about x 12..148, y 4..156); the UI still shows it at 80 px -->
+  <g transform="translate(80 80) scale(1.28) translate(-80 -79.75)">
   <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
     <path d="M 58 126 C 50 100, 66 82, 54 58 C 48 46, 58 34, 60 20 C 72 40, 74 62, 68 84 C 62 102, 72 114, 70 126 Z" fill="url(#weed_b)"/>
     <path d="M 70 128 C 66 104, 86 90, 80 66 C 76 50, 90 36, 100 24 C 106 46, 104 68, 96 88 C 90 106, 96 118, 92 128 Z" fill="url(#weed_a)"/>
@@ -43,5 +46,6 @@
   <g stroke="#2B2D42" stroke-width="3.5">
     <ellipse cx="112" cy="129" rx="7" ry="4.5" fill="#B5D4FA"/>
     <ellipse cx="36" cy="131" rx="5" ry="3.5" fill="#FF9FC0"/>
+  </g>
   </g>
 </svg>

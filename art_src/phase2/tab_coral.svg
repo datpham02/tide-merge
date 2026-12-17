@@ -18,6 +18,8 @@
       <stop offset="1" stop-color="#2F52A2"/>
     </linearGradient>
   </defs>
+  <!-- round 2: the drawing (x 32..140, y 18..145) is scaled 1.2 about its centre so it fills the 160 file -->
+  <g transform="translate(80 80) scale(1.2) translate(-86 -81.25)">
   <!-- coral: navy pass (outline), then the pink pass, then highlights and tips -->
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g stroke="#2B2D42">
@@ -37,4 +39,5 @@
   <!-- rock under the trunk -->
   <path d="M 44 142 C 44 126, 58 116, 80 116 C 102 116, 116 126, 116 142 Z" fill="url(#rock)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
   <path d="M 56 130 C 66 122, 86 120, 104 126" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
 </svg>

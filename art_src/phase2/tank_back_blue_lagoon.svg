@@ -3,14 +3,22 @@
      Hand-authored SVG, no image model, nothing traced. Replaces art_src/aquarium/backdrops/blue_lagoon.svg in the
      Home scenery language (home_backdrop_far.svg, home_reef_left.svg): painted, NO navy outline, gradients, a thin
      darker edge of each piece's own hue, rim light from above, the back layer bluer and edgeless.
-     Canvas 952 x 1130 at 1:1 (UiTokens.AQUA_BACKDROP_SIZE), clipped rx 48 (the corner pixels are transparent and the
-     frame's bezel covers them). SAND RULE kept: the sand fills the bottom 13 % from y 983 (AQUA_SAND_PX 147), its
-     crest humps between y 968 and 992. The engine anchors the file to the tank's bottom and extends the colour of
-     pixel (476, 2) upward on a taller tank, so the TOP 24 ROWS ARE ONE FLAT COLOUR (#9BEDF0) and the rays start at
-     alpha 0 on the top edge: the extension joins without a seam. Mood: clear turquoise lagoon, bright, sunny.
+     Canvas 952 x 1800 (phase2-design.md 2.3: the box is anchored to the tank's BOTTOM and cropped at the top on a
+     shorter tank, never stretched; at 896..1076 tall the top edge falls between y 724 and 904), clipped rx 48 (the
+     corner pixels are transparent and the frame's bezel covers them). SAND RULE kept: the sand fills the bottom
+     147 px (AQUA_SAND_PX) from y 1653, its crest humps between y 1638 and 1662.
+     Round 2 (Board, 2026-12-17): the lower 1130 rows (y 670..1800) are the approved round 1 picture, kept as they
+     are inside a translate(0 670) group (its surface cues, the shimmer band and the two wave strokes that sat on the
+     old top edge, are removed, since that edge is now mid-water; the flat top band of round 1 is retired with the
+     engine's upward extension). ABOVE it (y 0..670) lies deeper, calm water: one water gradient runs over the whole
+     canvas (surface light at the very top, through the round 1 colours below y 670), a surface glow and shimmer
+     band in the top 140 rows with three wave strokes, two soft rays from the surface that fade out by y 900, side
+     vignettes, a few bubbles and far haze; nothing busy, so a crop at y 724..904 shows a quiet band of water.
+     Mood: clear turquoise lagoon, bright, sunny.
      Layers, back to front:
-       1 water     #9BEDF0 flat to y 24, then -> #5FD2DF (35 %) -> #2FAFC6 (75 %) -> #1D8FAE: deeper than today's
-       2 side vignettes, a glow from above (left of centre) and a surface shimmer band
+       1 water     #D2F9F7 (surface) -> #AEF1F2 (y 162) -> #9BEDF0 (y 670) -> #5FD2DF (y 1065) -> #2FAFC6 (y 1517)
+                   -> #1D8FAE
+       2 side vignettes, a glow from above (left of centre) in the lower picture, the surface glow at the top
        3 far layer A (haze, edgeless): rock mounds as overlapping ellipses running out of the canvas at both
                    sides, teal haze; haze seaweed ribbons that fade to 0 at their feet
        4 far layer B (nearer, painted): two blue-green boulders at the sides with rim light and a soft shade, a
@@ -20,16 +28,36 @@
        6 sand      warm gradient from the crest y 968..992, a cream rim light on the crest, a darker ripple band,
                    ripple strokes; a few pebbles at the two ends, the middle calm (decor is placed there)
      Provenance: original. Author: game-artist, SOU-230. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1800" viewBox="0 0 952 1800">
   <defs>
-    <clipPath id="tank"><rect x="0" y="0" width="952" height="1130" rx="48"/></clipPath>
-    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1130" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#9BEDF0"/>
-      <stop offset="0.022" stop-color="#9BEDF0"/>
-      <stop offset="0.35" stop-color="#5FD2DF"/>
-      <stop offset="0.75" stop-color="#2FAFC6"/>
+    <clipPath id="tank"><rect x="0" y="0" width="952" height="1800" rx="48"/></clipPath>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D2F9F7"/>
+      <stop offset="0.09" stop-color="#AEF1F2"/>
+      <stop offset="0.372" stop-color="#9BEDF0"/>
+      <stop offset="0.592" stop-color="#5FD2DF"/>
+      <stop offset="0.843" stop-color="#2FAFC6"/>
       <stop offset="1" stop-color="#1D8FAE"/>
     </linearGradient>
+    <radialGradient id="surface" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#F0FFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#F0FFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top_shimmer" x1="0" y1="0" x2="0" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="top_ray" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="top_vig" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0C5F80" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0C5F80" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="vig" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#0C5F80" stop-opacity="0.34"/>
       <stop offset="0.5" stop-color="#0C5F80" stop-opacity="0.16"/>
@@ -92,17 +120,34 @@
     </linearGradient>
   </defs>
   <g clip-path="url(#tank)">
-    <!-- 1 water, 2 vignettes, glow, shimmer -->
-    <rect width="952" height="1130" fill="url(#water)"/>
-    <!-- vignettes and the glow are ellipses that start BELOW the flat top band (y >= 30), fading to 0 at their edge -->
+    <!-- 1 water over the whole canvas -->
+    <rect width="952" height="1800" fill="url(#water)"/>
+    <!-- the upper, calm water (y 0..670): surface glow and shimmer, wave strokes, two soft rays, side vignettes,
+         far haze and a few bubbles; everything fades out well above y 900 -->
+    <ellipse cx="0" cy="420" rx="300" ry="620" fill="url(#top_vig)"/>
+    <ellipse cx="952" cy="420" rx="300" ry="620" fill="url(#top_vig)"/>
+    <ellipse cx="430" cy="0" rx="640" ry="320" fill="url(#surface)"/>
+    <rect x="0" y="0" width="952" height="150" fill="url(#top_shimmer)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity="0.26" stroke-width="7">
+      <path d="M 70 56 C 130 40, 190 72, 250 56 S 370 40, 430 56"/>
+      <path d="M 540 84 C 600 68, 660 100, 720 84 S 840 68, 900 84"/>
+      <path d="M 300 118 C 350 106, 400 130, 450 118 S 550 106, 600 118"/>
+    </g>
+    <path d="M 250 0 L 370 0 L 540 900 L 380 900 Z" fill="url(#top_ray)"/>
+    <path d="M 620 0 L 700 0 L 820 860 L 720 860 Z" fill="url(#top_ray)"/>
+    <g fill="#CFF6FF" fill-opacity="0.12">
+      <ellipse cx="120" cy="560" rx="200" ry="40"/>
+      <ellipse cx="860" cy="520" rx="220" ry="44"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.2">
+      <circle cx="110" cy="300" r="8"/><circle cx="132" cy="250" r="5"/><circle cx="850" cy="380" r="7"/><circle cx="828" cy="332" r="4"/><circle cx="470" cy="470" r="5"/>
+    </g>
+    <!-- the approved round 1 picture, y 670..1800 (its own coordinates 0..1130) -->
+    <g transform="translate(0 670)">
+    <!-- 2 vignettes and the glow: ellipses fading to 0 at their edge -->
     <ellipse cx="0" cy="760" rx="330" ry="720" fill="url(#vig)"/>
     <ellipse cx="952" cy="760" rx="330" ry="720" fill="url(#vig)"/>
     <ellipse cx="400" cy="330" rx="560" ry="300" fill="url(#glow)"/>
-    <rect x="0" y="24" width="952" height="106" fill="url(#shimmer)"/>
-    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity="0.22" stroke-width="7">
-      <path d="M 80 70 C 140 54, 200 86, 260 70 S 380 54, 440 70"/>
-      <path d="M 560 92 C 620 76, 680 108, 740 92 S 860 76, 920 92"/>
-    </g>
     <!-- 3 far layer A: haze mounds running out of the canvas, haze weeds fading at their feet -->
     <g fill="url(#mound)">
       <ellipse cx="60" cy="900" rx="300" ry="150"/>
@@ -180,5 +225,6 @@
       <ellipse cx="50" cy="1004" rx="18" ry="10"/><ellipse cx="84" cy="1008" rx="11" ry="6"/><ellipse cx="900" cy="1002" rx="16" ry="9"/><ellipse cx="928" cy="1008" rx="9" ry="5"/>
     </g>
     <g fill="#E2F4FF" fill-opacity="0.6"><ellipse cx="46" cy="1000" rx="7" ry="2.5"/><ellipse cx="896" cy="998" rx="6" ry="2.5"/></g>
+    </g>
   </g>
 </svg>

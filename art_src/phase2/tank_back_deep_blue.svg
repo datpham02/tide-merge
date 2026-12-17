@@ -1,29 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Tide Merge - UI revamp Phase 2 (SOU-230): tank backdrop DEEP BLUE. Hand-authored SVG, no image model, nothing
-     traced. Same canvas, clip, sand rule and flat top rows as tank_back_blue_lagoon.svg (952 x 1130, rx 48, sand from
-     y 983, crest y 968..992, the top 24 rows one flat colour #3FB0E4, rays start at alpha 0 on the top edge).
-     Painted scenery, no navy outline.
+     traced. Same canvas, clip and sand rule as tank_back_blue_lagoon.svg round 2 (952 x 1800, bottom-anchored and
+     top-cropped, rx 48, sand from y 1653, crest y 1638..1662; the approved round 1 picture sits in a
+     translate(0 670) group with its old mid-water rays removed; calm deeper water above it with the light at the
+     very top). Painted scenery, no navy outline.
      Mood: open deep ocean, cool and still; thin light from far above, marine snow, dark rock walls at the sides with
      cold rim light, a pale haze band behind the floor (the SOU-175 round 1 lesson: items and residents must keep
      their navy outlines readable, so the band behind the sand is lighter than the water above it).
      Layers, back to front:
-       1 water     #3FB0E4 flat to y 24 -> #1E78C8 (40 %) -> #0E4FA6 (75 %) -> #0A3C8C
-       2 a glow from above (left of centre), two thin rays, marine snow (white specks 28..35 %)
+       1 water     #9ADDF4 (surface) -> #3FB0E4 (y 670) -> #1E78C8 (y 1122) -> #0E4FA6 (y 1517) -> #0A3C8C
+       2 a cold surface glow at the top, two thin rays from the surface fading by y 900, marine snow in the upper
+                   water; in the lower picture a glow from above (left of centre) and more snow (white 28..35 %)
        3 far A     haze band #7CC8F0 35 % behind the floor, haze mounds that run out of the canvas, haze weeds
        4 far B     two dark slate boulders (#5C86C4 -> #1F3F7E) with a cold rim light #BFE4FF, a blue-grey
                    sea fan each side, a few pale finger sponges; the centre open
        5 sand      cool sand #E6D9B4 -> #BDB08A, crest light, a #A9A07E ripple band, ripples, end pebbles
      Provenance: original. Author: game-artist, SOU-230. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1130" viewBox="0 0 952 1130">
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1800" viewBox="0 0 952 1800">
   <defs>
-    <clipPath id="tank"><rect x="0" y="0" width="952" height="1130" rx="48"/></clipPath>
-    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1130" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3FB0E4"/>
-      <stop offset="0.022" stop-color="#3FB0E4"/>
-      <stop offset="0.4" stop-color="#1E78C8"/>
-      <stop offset="0.75" stop-color="#0E4FA6"/>
+    <clipPath id="tank"><rect x="0" y="0" width="952" height="1800" rx="48"/></clipPath>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9ADDF4"/>
+      <stop offset="0.1" stop-color="#6CC6EC"/>
+      <stop offset="0.372" stop-color="#3FB0E4"/>
+      <stop offset="0.623" stop-color="#1E78C8"/>
+      <stop offset="0.843" stop-color="#0E4FA6"/>
       <stop offset="1" stop-color="#0A3C8C"/>
     </linearGradient>
+    <radialGradient id="surface" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="0.5" stop-color="#E6FAFF" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#E6FAFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top_ray" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="top_vig" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#041E50" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#041E50" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
       <stop offset="0.5" stop-color="#CFF2FF" stop-opacity="0.1"/>
@@ -74,13 +91,28 @@
     </linearGradient>
   </defs>
   <g clip-path="url(#tank)">
-    <rect width="952" height="1130" fill="url(#water)"/>
-    <!-- vignettes and the glow are ellipses that start BELOW the flat top band (y >= 30), fading to 0 at their edge -->
+    <rect width="952" height="1800" fill="url(#water)"/>
+    <!-- the upper, calm water (y 0..670): a cold surface glow, two thin rays, side vignettes, marine snow -->
+    <ellipse cx="0" cy="420" rx="320" ry="640" fill="url(#top_vig)"/>
+    <ellipse cx="952" cy="420" rx="320" ry="640" fill="url(#top_vig)"/>
+    <ellipse cx="400" cy="0" rx="620" ry="300" fill="url(#surface)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity="0.2" stroke-width="6">
+      <path d="M 120 50 C 180 36, 240 64, 300 50 S 420 36, 480 50"/>
+      <path d="M 560 86 C 620 72, 680 100, 740 86 S 860 72, 920 86"/>
+    </g>
+    <path d="M 260 0 L 360 0 L 520 900 L 400 900 Z" fill="url(#top_ray)"/>
+    <path d="M 600 0 L 680 0 L 780 840 L 700 840 Z" fill="url(#top_ray)"/>
+    <g fill="#FFFFFF">
+      <circle cx="90" cy="140" r="3" fill-opacity="0.3"/><circle cx="260" cy="330" r="2" fill-opacity="0.3"/><circle cx="430" cy="210" r="2.5" fill-opacity="0.32"/>
+      <circle cx="580" cy="460" r="2" fill-opacity="0.3"/><circle cx="730" cy="280" r="3" fill-opacity="0.3"/><circle cx="870" cy="560" r="2.5" fill-opacity="0.28"/>
+      <circle cx="160" cy="600" r="2.5" fill-opacity="0.28"/><circle cx="660" cy="620" r="2" fill-opacity="0.3"/><circle cx="820" cy="120" r="2" fill-opacity="0.3"/>
+      <circle cx="350" cy="520" r="2" fill-opacity="0.3"/><circle cx="520" cy="90" r="2.5" fill-opacity="0.3"/>
+    </g>
+    <!-- the approved round 1 picture, y 670..1800 (its own coordinates 0..1130) -->
+    <g transform="translate(0 670)">
     <ellipse cx="0" cy="760" rx="320" ry="720" fill="url(#vig)"/>
     <ellipse cx="952" cy="760" rx="320" ry="720" fill="url(#vig)"/>
     <ellipse cx="380" cy="330" rx="560" ry="300" fill="url(#glow)"/>
-    <path d="M 260 24 L 360 24 L 500 720 L 380 720 Z" fill="url(#ray)"/>
-    <path d="M 600 24 L 680 24 L 760 660 L 690 660 Z" fill="url(#ray)"/>
     <g fill="#FFFFFF">
       <circle cx="80" cy="160" r="3" fill-opacity="0.3"/><circle cx="240" cy="420" r="2" fill-opacity="0.3"/><circle cx="410" cy="250" r="2.5" fill-opacity="0.35"/>
       <circle cx="560" cy="520" r="2" fill-opacity="0.3"/><circle cx="720" cy="330" r="3" fill-opacity="0.3"/><circle cx="880" cy="610" r="2.5" fill-opacity="0.28"/>
@@ -153,5 +185,6 @@
       <ellipse cx="48" cy="1004" rx="18" ry="10"/><ellipse cx="82" cy="1008" rx="11" ry="6"/><ellipse cx="898" cy="1002" rx="16" ry="9"/><ellipse cx="926" cy="1008" rx="9" ry="5"/>
     </g>
     <g fill="#CFE6FF" fill-opacity="0.55"><ellipse cx="44" cy="1000" rx="7" ry="2.5"/><ellipse cx="894" cy="998" rx="6" ry="2.5"/></g>
+    </g>
   </g>
 </svg>
