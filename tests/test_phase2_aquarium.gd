@@ -182,6 +182,17 @@ func test_the_title_and_the_coin_number_sit_inside_their_art_at_every_size() -> 
 			var label: Rect2 = screen.title_label().get_global_rect()
 			assert_true(ribbon.grow(0.5).encloses(label), "%s: the title label lies on the ribbon (%s in %s)" % [tag, label, ribbon])
 			assert_true(screen.title_label().text == "My Aquarium", "%s: the title reads My Aquarium" % tag)
+			# Board on SOU-231: the words stay between the two stars, 14 px from each. The
+			# label is as wide as its words and their outline.
+			var factor: float = ribbon.size.x / AquariumTokens.RIBBON_FILE.x
+			var left_star_end: float = ribbon.position.x + AquariumTokens.RIBBON_STAR_LEFT_END * factor
+			var right_star_start: float = ribbon.position.x + AquariumTokens.RIBBON_STAR_RIGHT_START * factor
+			var font_size: int = screen.title_label().get_theme_font_size("font_size")
+			var words: float = screen.title_label().get_theme_font("font").get_string_size("My Aquarium", HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+			assert_true(label.size.x >= words - 0.5, "%s: the label holds its words (%.1f >= %.1f)" % [tag, label.size.x, words])
+			assert_true(label.position.x - left_star_end >= 14.0 - 0.5, "%s: 14 px between the left star and the title (%.1f)" % [tag, label.position.x - left_star_end])
+			assert_true(right_star_start - label.end.x >= 14.0 - 0.5, "%s: 14 px between the title and the right star (%.1f)" % [tag, right_star_start - label.end.x])
+			assert_true(font_size >= 40 and font_size <= 46, "%s: the title is about 46 px (%d)" % [tag, font_size])
 			for balance: int in [0, 2450, 9999999]:
 				screen.coin_pill().show_balance(balance)
 				await tree().process_frame
@@ -317,7 +328,7 @@ func test_p7_the_resident_layout_is_the_table_of_3_2_read_from_the_balance_file(
 	var rules: Aquarium = _rules_with(Balance.load_default())
 	var table: Dictionary = {
 		"lane": [0.100, 0.207, 0.100, 0.207, 0.345, 0.345, 0.500, 0.500, 0.695, 0.695, 0.880],
-		"start_x": [20, 45, 70, 90, 15, 62, 40, 85, 20, 62, 87],
+		"start_x": [20, 45, 70, 90, 15, 62, 40, 85, 20, 62, 41],
 		"direction": [1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1],
 		"speed": [6, 5.5, 6, 5.5, 5, 5, 4.5, 4.5, 4, 4, 3],
 		"scale": [0.75, 0.75, 0.75, 0.75, 0.6, 0.6, 0.6, 0.52, 0.52, 0.46, 0.46],
@@ -505,10 +516,14 @@ func test_p14_selecting_shows_one_outline_and_one_landing_mark_under_the_item() 
 		assert_eq(mark.get_index(), node.get_index() - 1, "the mark is just under the item in the Items layer")
 		assert_eq(mark.get_parent(), tank.items_layer(), "in the Items layer")
 		assert_eq(mark.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it ignores touches")
-		assert_true(is_equal_approx(mark.modulate.a, 0.7), "at alpha 0.7")
+		# Board on SOU-231: was 0.7 and 1.4 x (hardly visible).
+		assert_true(is_equal_approx(mark.modulate.a, 1.0), "at full alpha")
 		var centre: Vector2 = mark.position + mark.size * 0.5
 		assert_true(_near(centre.x, node.position.x, 1.0), "the mark is under the item's x")
 		assert_true(mark.size.x >= 120.0 - 0.5 and mark.size.y >= 30.0 - 0.5, "at least 120 x 30 (%s)" % mark.size)
+		var item_id: String = String(screen.rules().placement_at(index)["id"])
+		var item_width: float = float(DecorArt.used_rect(screen.rules().texture(item_id)).size.x) * tank.canvas_scale()
+		assert_true(_near(mark.size.x, maxf(item_width * 1.9, 120.0), 0.5), "1.9 x the item's width (%.1f vs %.1f)" % [mark.size.x, item_width])
 		assert_true(_near(mark.size.y, maxf(mark.size.x * 0.25, 30.0), 0.5), "0.25 x its width tall")
 		if index == rock:
 			assert_true(_near(centre.y, node.position.y, 1.0), "a floor item's mark lies at its base point (%.1f vs %.1f)" % [centre.y, node.position.y])
@@ -581,6 +596,193 @@ func test_a_slide_moves_the_mark_with_the_item() -> bool:
 	await tree().process_frame
 	var mark: TextureRect = tank.landing_mark()
 	assert_true(_near(mark.position.x + mark.size.x * 0.5, tank.item_node(index).position.x, 1.0), "the mark slid with the item")
+	return _stop()
+
+
+## The image of a texture, decompressed, for the pixel checks below.
+func _image_of(texture: Texture2D) -> Image:
+	var image: Image = texture.get_image()
+	if image != null and image.is_compressed():
+		image.decompress()
+	return image
+
+
+## The colour of a TextureRect's picture at a point of its parent (nearest texel; its
+## material is the silhouette shader when it has one: RGB = tint, alpha = the texel's).
+func _layer_colour(layer: TextureRect, image: Image, at: Vector2) -> Color:
+	var uv: Vector2 = (at - layer.position) / layer.size
+	if uv.x < 0.0 or uv.y < 0.0 or uv.x >= 1.0 or uv.y >= 1.0:
+		return Color(0.0, 0.0, 0.0, 0.0)
+	var texel: Color = image.get_pixel(int(uv.x * image.get_width()), int(uv.y * image.get_height()))
+	var material: ShaderMaterial = layer.material as ShaderMaterial
+	if material != null:
+		var tint: Color = material.get_shader_parameter("tint") as Color
+		texel = Color(tint.r, tint.g, tint.b, texel.a)
+	return texel * layer.modulate
+
+
+## The item's layers (shadow, outline copies, art) composited over `backdrop` at a
+## point of the item node, in the order Godot draws them, with the canvas shaders the
+## copies carry (the headless run has no renderer to read back).
+func _composite(node: Control, image: Image, at: Vector2, backdrop: Color) -> Color:
+	var layers: Array[TextureRect] = [node.get_node("Shadow") as TextureRect]
+	var outline: Control = node.get_node("Outline") as Control
+	if outline.visible:
+		for copy: Node in outline.get_children():
+			layers.append(copy as TextureRect)
+	layers.append(node.get_node("Art") as TextureRect)
+	var result: Color = backdrop
+	for layer: TextureRect in layers:
+		var colour: Color = _layer_colour(layer, image, at)
+		result = Color(lerpf(result.r, colour.r, colour.a), lerpf(result.g, colour.g, colour.a), lerpf(result.b, colour.b, colour.a), 1.0)
+	return result
+
+
+func _gold_near(colour: Color) -> bool:
+	var gold: Color = UiTokens.GOLD
+	return absf(colour.r - gold.r) <= 0.06 and absf(colour.g - gold.g) <= 0.06 and absf(colour.b - gold.b) <= 0.06
+
+
+## Board on SOU-231: the outline was a GOLD modulate (it multiplies, the navy rim of the
+## art stayed dark). Now every copy is the picture as a flat gold shape, 7 px out: a
+## pixel 3 px outside the item's left and right edge is gold on a dark and on a light
+## backdrop, while selected and while held.
+func test_the_selection_outline_is_flat_gold_just_outside_the_item_edge() -> bool:
+	await _start(5000)
+	var screen: AquariumScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	var tank: AquariumTank = screen.tank()
+	tank.set_reduce_motion(true)
+	var checked: int = 0
+	# Items with no glow layer (a glow drawn over the outline is meant to tint it).
+	for entry: Array in [["treasure_chest", 3], ["mossy_rock", 2], ["fan_coral", 1]]:
+		_card(screen, String(entry[0]), int(entry[1])).pressed.emit()
+		var index: int = tank.selected_index()
+		assert_true(index >= 0, "%s placed and selected" % entry[0])
+		var grab: Vector2 = Vector2.ZERO
+		for held: bool in [false, true]:
+			var node: Control = tank.item_node(index)
+			if held:
+				var picture: TextureRect = node.get_node("Art") as TextureRect
+				var middle: Vector2 = Vector2(DecorArt.used_rect(picture.texture).get_center()) * picture.size.x / DecorArt.CANVAS
+				grab = node.position + picture.position + middle
+				tank.touch_down(grab)
+				tank.touch_move(grab + Vector2(60.0, -40.0))
+				assert_true(tank.is_dragging(), "%s: held" % entry[0])
+				node = tank.item_node(index)
+			await tree().process_frame
+			assert_true(tank.outline_visible(index), "%s: the outline shows (held %s)" % [entry[0], held])
+			var outline: Control = node.get_node("Outline") as Control
+			assert_eq(outline.get_child_count(), 8, "eight copies")
+			var art: TextureRect = node.get_node("Art") as TextureRect
+			for copy: Node in outline.get_children():
+				var material: ShaderMaterial = (copy as TextureRect).material as ShaderMaterial
+				assert_true(material != null and material.shader.code == BookPicture.SILHOUETTE_CODE, "%s: a copy draws the flat silhouette" % entry[0])
+				assert_eq(material.get_shader_parameter("tint") as Color, UiTokens.GOLD, "in gold")
+				assert_eq((copy as TextureRect).modulate, Color.WHITE, "with no multiplying tint")
+				assert_true(_near(((copy as TextureRect).position - art.position).length(), 7.0, 0.01), "7 px out")
+			var image: Image = _image_of(art.texture)
+			var scale_now: float = art.size.x / float(image.get_width())
+			var used: Rect2i = DecorArt.used_rect(art.texture)
+			var row: int = used.position.y + used.size.y / 2
+			var first: int = -1
+			var last: int = -1
+			for x: int in range(used.position.x, used.end.x):
+				if image.get_pixel(x, row).a > 0.5:
+					if first < 0:
+						first = x
+					last = x
+			assert_true(first >= 0, "%s has an opaque middle row" % entry[0])
+			for side: Vector2 in [Vector2(art.position.x + float(first) * scale_now - 3.0, art.position.y + float(row) * scale_now), Vector2(art.position.x + float(last + 1) * scale_now + 3.0, art.position.y + float(row) * scale_now)]:
+				assert_true(_layer_colour(art, image, side).a < 0.05, "%s: the point %s is outside the art" % [entry[0], side])
+				for backdrop: Color in [Color("#0B2A4A"), Color("#F3E2B5")]:
+					var seen: Color = _composite(node, image, side, backdrop)
+					assert_true(_gold_near(seen), "%s (held %s): just outside the edge is gold on %s (%s vs %s)" % [entry[0], held, backdrop.to_html(false), seen.to_html(false), UiTokens.GOLD.to_html(false)])
+					checked += 1
+			if held:
+				tank.touch_up(grab + Vector2(60.0, -40.0))
+				await tree().process_frame
+	assert_eq(checked, 24, "3 items x 2 states x 2 sides x 2 backdrops")
+	tank.set_reduce_motion(false)
+	return _stop()
+
+
+## Board on SOU-231: the landing mark shows on both sides of a chest-sized item: its
+## ring (select_mark's opaque part) reaches past the chest's own picture on the left and
+## on the right, at full alpha.
+func test_the_landing_mark_shows_on_both_sides_of_the_treasure_chest() -> bool:
+	await _start(5000)
+	for size: Vector2i in SIZES:
+		var screen: AquariumScreen = await _open_at(size, Vector2.ZERO)
+		var tank: AquariumTank = screen.tank()
+		if screen.rules().placed_count("treasure_chest") == 0:
+			_card(screen, "treasure_chest", 3).pressed.emit()
+		var index: int = -1
+		for at: int in range(screen.rules().placement_count()):
+			if String(screen.rules().placement_at(at)["id"]) == "treasure_chest":
+				index = at
+		assert_true(index >= 0, "the chest is placed")
+		tank.select(index)
+		await tree().process_frame
+		var node: Control = tank.item_node(index)
+		var art: TextureRect = node.get_node("Art") as TextureRect
+		var scale_now: float = art.size.x / DecorArt.CANVAS
+		var used: Rect2i = DecorArt.used_rect(art.texture)
+		var chest: Rect2 = Rect2(node.position + art.position + Vector2(used.position) * scale_now, Vector2(used.size) * scale_now)
+		var mark: TextureRect = tank.landing_mark()
+		var ring_px: Rect2 = MenuOceanLife.opaque_rect(mark.texture)
+		var factor: Vector2 = mark.size / mark.texture.get_size()
+		var ring: Rect2 = Rect2(mark.position + ring_px.position * factor, ring_px.size * factor)
+		var tag: String = "%dx%d" % [size.x, size.y]
+		assert_true(mark.visible and is_equal_approx(mark.modulate.a, 1.0), "%s: the mark shows at full alpha" % tag)
+		assert_true(chest.position.x - ring.position.x >= 24.0, "%s: the ring shows left of the chest (%.0f px)" % [tag, chest.position.x - ring.position.x])
+		assert_true(ring.end.x - chest.end.x >= 24.0, "%s: and right of it (%.0f px)" % [tag, ring.end.x - chest.end.x])
+		tank.deselect()
+	return _stop()
+
+
+## Board on SOU-231: the blue whale opens clear of both front plants (start_x 41), at
+## every size, its real body rectangle against the plants' drawn art.
+func test_the_blue_whale_opens_clear_of_both_front_plants() -> bool:
+	await _start(0)
+	_economy.unlock_book_entry(11)
+	for size: Vector2i in SIZES:
+		for insets: Vector2 in INSETS:
+			var screen: AquariumScreen = await _open_at(size, insets)
+			var tank: AquariumTank = screen.tank()
+			tank.set_reduce_motion(true)
+			await tree().process_frame
+			var whale: Rect2 = tank.resident_body_rect(11)
+			assert_true(whale.size.x > 0.0, "%s: the blue whale is in the tank" % _tag(size, insets))
+			for plant: TextureRect in tank.front_plants():
+				var texture_size: Vector2 = plant.texture.get_size()
+				var factor: float = minf(plant.size.x / texture_size.x, plant.size.y / texture_size.y)
+				var drawn_at: Vector2 = plant.position + (plant.size - texture_size * factor) * 0.5
+				var opaque: Rect2 = MenuOceanLife.opaque_rect(plant.texture)
+				var art: Rect2 = Rect2(drawn_at + opaque.position * factor, opaque.size * factor)
+				assert_true(whale.position.x >= art.end.x or whale.end.x <= art.position.x, "%s: the blue whale (%s) opens clear of %s (%s)" % [_tag(size, insets), whale, plant.name, art])
+			tank.set_reduce_motion(false)
+	return _stop()
+
+
+## Board on SOU-231: a backdrop card shows the picture's lower part (sand, plants and
+## rocks), not its plain top.
+func test_a_backdrop_card_shows_the_lower_part_of_its_picture() -> bool:
+	await _start(0)
+	var screen: AquariumScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	screen.select_tab(4)
+	await tree().process_frame
+	var seen: int = 0
+	for card: DecorCard in screen.cards():
+		var full: Texture2D = screen.rules().texture(card.item_id)
+		var shown: AtlasTexture = card.picture_texture() as AtlasTexture
+		assert_true(shown != null and shown.atlas == full, "%s: the card draws a part of the backdrop picture" % card.item_id)
+		var region: Rect2 = shown.region
+		var box: Vector2 = AquariumTokens.CARD_PICTURE.size
+		assert_true(_near(region.end.y, full.get_size().y, 0.5) and _near(region.size.x, full.get_size().x, 0.5), "%s: the part is the full width at the bottom (%s)" % [card.item_id, region])
+		assert_true(_near(region.size.x / region.size.y, box.x / box.y, 0.01), "%s: with the picture box's aspect" % card.item_id)
+		assert_true(region.position.y >= full.get_size().y * 0.5, "%s: the lower part, not the top" % card.item_id)
+		seen += 1
+	assert_eq(seen, 4, "the four backdrops")
 	return _stop()
 
 
