@@ -468,7 +468,9 @@ func test_card_and_dot_layout_on_phone_sizes() -> bool:
 		var levels: Rect2 = ui.menu_screen.levels_button().get_global_rect()
 		var dot: Control = ui.menu_screen.get_node("%DailyDot") as Control
 		assert_true(dot.is_visible_in_tree(), "%s: the dot shows" % tag)
-		assert_true(levels.encloses(dot.get_global_rect()), "%s: the dot %s is on the Levels button %s" % [tag, dot.get_global_rect(), levels])
+		# Home revamp 6.5 (SOU-228): the red "!" badge is centred 12 px inside the button's
+		# top right corner and reaches at most 12 px outside it (was a dot inside the button).
+		assert_true(levels.grow(12.0 + 24.0 * (dot.scale.x - 1.0) + 1.0).encloses(dot.get_global_rect()), "%s: the dot %s is on the Levels button %s" % [tag, dot.get_global_rect(), levels])
 		assert_true(screen.encloses(levels), "%s: the Levels button is on screen" % tag)
 		ui.menu_screen.levels_button().pressed.emit()
 		# Past the open animation and the scroll settle: the list as the player first sees it.

@@ -120,30 +120,120 @@ const RING_PULSE_PERIOD: float = 0.5
 const RING_WARNING_FADE: float = 0.1
 
 # --- Main menu (SOU-122; spec in docs/art/style-sheet.md §18) ---------------------------------
-## The big Play button: taller than every other button, in the lower half.
+## The level start card's Start button is as tall as the old menu Play (the Home Play
+## of the revamp is HOME_PLAY, below; the start card is not Home and keeps 220).
 const MENU_PLAY_HEIGHT: int = 220
 ## Space under the last button, above the gesture bar.
 const MENU_BOTTOM_GAP: int = 56
-## Section 10 layout, as fractions of the screen height: Play's centre, and the
-## distance from Play's centre to Settings' centre.
-const MENU_PLAY_CENTER: float = 0.70
-const MENU_SETTINGS_DROP: float = 0.12
-## Empty band between the Best score and Play, kept for the M2 daily chest (nothing
-## is drawn in it in M1), and the gap kept between it and Play.
-const MENU_CHEST_BAND: int = 180
-const MENU_CHEST_GAP: int = 32
-const MENU_SETTINGS_HEIGHT: int = 140
-## Splash Merge logo: the art box and the two word sizes (Fredoka bold, outlined).
-const LOGO_WIDTH: int = 940
-const LOGO_HEIGHT: int = 526
-const LOGO_WORD_SPLASH: int = 190
-const LOGO_WORD_MERGE: int = 210
-const LOGO_OUTLINE: int = 30
 ## Home button on Game Over: a square gloss button as tall as Play again.
 const HOME_BUTTON: int = 196
 ## Rising bubbles and bobbing creatures on the menu (kept few: it is a phone).
 const MENU_BUBBLES: int = 14
-const MENU_BOB_PX: float = 14.0
+## Home revamp 7: each creature bobs at most this far (was 14).
+const MENU_BOB_PX: float = 10.0
+
+# --- Home revamp (SOU-228; docs/design/home-revamp/home-design.md, part 0 wins) ---------------
+## The red "!" badge (6.1, 6.5); white "!" on it has a contrast of 5.0.
+const BADGE_RED: Color = Color("#D62839")
+## S_top = T + HOME_EDGE_TOP (1); S_bot = H - B - MENU_BOTTOM_GAP.
+const HOME_EDGE_TOP: int = 24
+## The top bar row: the Ranking button left, the coin pill right, in a 1000 px column (2.4).
+const HOME_TOP_BAR: int = 120
+const HOME_COLUMN: int = 1000
+## Part 0.2: the Ranking button's art, 120 x 120 at the left of the top bar. Its touch
+## area is the project's 48 dp minimum (TOUCH_MIN, 132): the same top left corner,
+## reaching 12 px further right and down over empty water.
+const HOME_RANKING: int = 120
+const HOME_RANKING_HIT: int = TOUCH_MIN
+## Coin pill (5): 400 x 96 plate, the number in x 100..300 of it, 52 px shrinking to 36.
+const HOME_COIN_PILL: Vector2 = Vector2(400.0, 96.0)
+const HOME_COIN_NUMBER_LEFT: int = 100
+const HOME_COIN_NUMBER_RIGHT: int = 300
+const HOME_COIN_FONT: int = 52
+const HOME_COIN_FONT_MIN: int = 36
+## The "+" (2.1 item 2a): a hit area at the pill's right end from S_top down, the 84 px
+## icon centred at x 350 of the pill. 132 (TOUCH_MIN, the 48 dp rule every button keeps)
+## rather than the spec's 120, which it contains.
+const HOME_PLUS_HIT: int = TOUCH_MIN
+const HOME_PLUS_ICON: int = 84
+const HOME_PLUS_ICON_X: int = 350
+## Logo block (2.1 item 3, 2.2): the 720 x 520 box, the gap above it and its share
+## of the tall screens' extra height, and how far each part gives way on short ones.
+const HOME_LOGO_BOX: Vector2 = Vector2(720.0, 520.0)
+const HOME_G_TOP: int = 40
+const HOME_G_TOP_MIN: int = 12
+const HOME_G_TOP_MAX: int = 160
+const HOME_G_TOP_SHARE: float = 0.3
+const HOME_ZONE: int = 300
+const HOME_ZONE_MIN: int = 210
+const HOME_LOGO_SCALE_MIN: float = 0.85
+## The bottom stack (2.1): Best, Play, Levels and the row hang from S_bot, 828 px in all.
+const HOME_STACK: int = 828
+const HOME_BEST: Vector2 = Vector2(600.0, 160.0)
+## Part 0.3: the Best panel grows to at most this width before its number shrinks.
+const HOME_BEST_MAX_WIDTH: int = 880
+const HOME_PLAY: Vector2 = Vector2(880.0, 240.0)
+const HOME_LEVELS: Vector2 = Vector2(880.0, 152.0)
+const HOME_GAP_BEST_PLAY: int = 32
+const HOME_GAP_PLAY_LEVELS: int = 32
+const HOME_GAP_LEVELS_ROW: int = 36
+## Type (6.1).
+const HOME_BEST_CAPTION_FONT: int = 36
+const HOME_BEST_FONT: int = 76
+const HOME_BEST_FONT_MIN: int = 44
+const HOME_PLAY_FONT: int = 112
+const HOME_PLAY_ICON: int = 96
+const HOME_LEVELS_FONT: int = 64
+const HOME_LEVELS_ICON: int = 100
+const HOME_CHEVRON: int = 56
+const HOME_TILE_ICON: int = 80
+## Best panel parts (6.2): the crown, the laurels and their inset from the panel edge;
+## the art's cream area puts the caption row's centre at y 40 and the number's at y 94.
+const HOME_CROWN: int = 40
+const HOME_LAUREL: Vector2 = Vector2(64.0, 96.0)
+const HOME_LAUREL_INSET: int = 28
+const HOME_BEST_CAPTION_Y: int = 40
+const HOME_BEST_NUMBER_Y: int = 94
+## Pressed looks (6.3, 6.4): brightness and how far the art's body sinks.
+const HOME_PRESSED_PLAY: float = 0.88
+const HOME_PRESSED: float = 0.9
+const HOME_SINK_PLAY: int = 12
+const HOME_SINK: int = 8
+## Red "!" badge (6.5): 48 px, its centre 12 px inside the owner's top right corner.
+const HOME_BADGE: int = 48
+const HOME_BADGE_INSET: int = 12
+## Creatures (3, part 0.4 and 0.5): the whale's box, how far its bottom tucks behind the
+## Best panel, the least gap to the logo, the smallest scale; the 12 px every box grows
+## by for the keep-out.
+const HOME_WHALE_BOX: Vector2 = Vector2(340.0, 290.0)
+const HOME_WHALE_TUCK: int = 40
+const HOME_WHALE_TOP_GAP: int = 16
+const HOME_WHALE_SCALE_MIN: float = 0.75
+const HOME_CREATURE_MARGIN: int = 12
+## Part 0.6 (tall screens): the largest logo and whale, the most empty water in the centre
+## column between the ribbon and the whale's top, and the room kept between two grown
+## creature boxes stacked on one side (and between the upper ones and the logo).
+const HOME_LOGO_SCALE_MAX: float = 1.25
+const HOME_WHALE_SCALE_MAX: float = 1.3
+const HOME_WATER_MAX: int = 200
+const HOME_TALL_GAP: int = 8
+## Decoration (2.5): splash box and gap above the Best panel, seabed and reef heights.
+const HOME_SPLASH: Vector2 = Vector2(420.0, 80.0)
+const HOME_SPLASH_GAP: int = 8
+const HOME_SEABED_MAX: int = 220
+const HOME_REEF_MAX: int = 1100
+## Motion (7).
+const HOME_LOGO_FLOAT_PX: float = 8.0
+const HOME_LOGO_FLOAT_S: float = 4.0
+const HOME_TILT: float = 0.04
+const HOME_TILT_RATE: float = 1.3
+const HOME_RAYS_DRIFT_PX: float = 24.0
+const HOME_RAYS_DRIFT_S: float = 9.0
+const HOME_RAYS_ALPHA_MIN: float = 0.55
+const HOME_RAYS_ALPHA_MAX: float = 0.8
+const HOME_RAYS_ALPHA_S: float = 6.0
+const HOME_BADGE_PULSE_PEAK: float = 1.1
+const HOME_BADGE_PULSE_S: float = 2.0
 
 # --- Power-up tray (M2-09, SOU-143; m2-design.md 8.2) --------------------------------------
 ## Board decision 2026-12-05: one round power-up button (the touch minimum) under
@@ -197,10 +287,11 @@ const COIN_RETURN_COUNT_S: float = 0.6
 ## above a short label. The label is smaller than FONT_BUTTON so "Settings" fits.
 const MENU_ROW_BUTTON: Vector2 = Vector2(296.0, 140.0)
 const MENU_ROW_GAP: int = 32
-const MENU_ROW_FONT: int = 40
+## Home revamp 9: 34, so the shared fitting starts two below it, at 32 (was 40).
+const MENU_ROW_FONT: int = 34
 const MENU_ROW_ICON: int = 64
-## Gold "new" dot on the Book button (a dot of this diameter, navy outline).
-const NEW_DOT: int = 40
+## The Home "!" badge on Book, Levels, Tank and Skins (Home revamp 6.5; was a 40 px gold dot).
+const NEW_DOT: int = HOME_BADGE
 ## Shop (8.3): card height, icon, Buy button, bounce of the card on a purchase.
 const SHOP_CARD_HEIGHT: int = 270
 const SHOP_ICON: int = 150
@@ -260,12 +351,10 @@ const BOOK_TOAST_COIN_FONT: int = 32
 const BOOK_TOAST_COIN_W: int = 78
 
 # --- Levels (M3-08, SOU-161; m3-design.md 7.1 to 7.3, 7.8; style sheet 21) ----------------------
-## Menu Levels button (7.1): 952 px wide (the content width), 170 to 190 px tall, centre at
-## 56% of the height; at least 48 px above Play. The Best score block ends this far above it.
-const LEVELS_BUTTON_HEIGHT: int = 180
-const LEVELS_BUTTON_CENTER: float = 0.56
+## Home Levels button (Home revamp 2.1, 6.4: 880 x 152, 32 px under Play; was 952 x 180
+## at 56 % of the height).
+const LEVELS_BUTTON_HEIGHT: int = 152
 const LEVELS_BUTTON_ICON: int = 96
-const LEVELS_BEST_GAP: int = 24
 const LEVELS_TOTAL_FONT: int = 44
 const LEVELS_TOTAL_STAR: int = 52
 ## Map (7.2): the panel is the content width, 952 px; nodes are round 136 px buttons
@@ -353,13 +442,8 @@ const AQUA_SWIPE_DEADZONE: int = 40
 
 # --- M4 leaderboard (m4-design.md 5.4, 13.2 items 6 and 11; SOU-181) ---------------
 
-## The round leaderboard button on the menu: 136 px, right of the best score and
-## vertically centred on it, its right edge this far from the screen's right edge
-## (x 884 to 1020 at 1080 wide).
-const MENU_LEADERBOARD_BUTTON: int = 136
-const MENU_LEADERBOARD_RIGHT: int = 60
-## The least room kept between the best score badge and the button.
-const MENU_LEADERBOARD_GAP: int = 16
+## The Home Ranking button is HOME_RANKING (Home revamp part 0.2: top left of the top bar;
+## the 136 px button right of the best score and its 60 px and 16 px rules are retired).
 
 # --- Ranking screen (M4-R5, SOU-199; m4-design.md 5.8.3, 5.8.5, 5.8.10) -----------------------
 ## The column of the screen: 64 px each side (952 px at 1080 wide); Back ends this far
@@ -422,9 +506,9 @@ const RANK_TEST_CHIP_PAD_X: int = 20
 const RANK_TEST_CHIP_PAD_Y: int = 6
 
 # --- Skins (M6-10, SOU-210; m6-design.md 3.2, 3.3, 6, 7.1) --------------------------
-## Menu row of five (3.2): 5 x 168 + 4 x 28 = 952 px, 140 px tall. The labels share
-## one size, shrunk (never below the minimum) until "Settings" fits.
-const MENU_ROW5_BUTTON: Vector2 = Vector2(168.0, 140.0)
+## Menu row of five (3.2): 5 x 168 + 4 x 28 = 952 px, 176 px tall (Home revamp 2.1; was
+## 140). The labels share one size, shrunk (never below the minimum) until "Settings" fits.
+const MENU_ROW5_BUTTON: Vector2 = Vector2(168.0, 176.0)
 const MENU_ROW5_GAP: int = 28
 const MENU_ROW_FONT_MIN: int = 26
 ## Category chips (3.3): round, icon only, at least 96 px (the touch minimum is 136).

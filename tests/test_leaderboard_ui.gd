@@ -109,14 +109,16 @@ func test_the_button_is_136_px_right_of_the_best_score_and_a_nine_digit_best_nev
 		var rect: Rect2 = button.get_global_rect()
 		var badge: Rect2 = (menu.get_node("Safe/Layout/BestCenter/BestPanel") as Control).get_global_rect()
 		var screen: Rect2 = menu.get_viewport().get_visible_rect()
-		assert_true(rect.size.is_equal_approx(Vector2(136.0, 136.0)), "%s: 136 px round button (%s)" % [tag, rect.size])
-		assert_true(absf(rect.position.x - 884.0) < 0.5 and absf(rect.end.x - 1020.0) < 0.5, "%s: x 884 to 1020 (%.0f to %.0f)" % [tag, rect.position.x, rect.end.x])
-		assert_true(absf(rect.get_center().y - badge.get_center().y) < 1.0, "%s: vertically centred on the best score" % tag)
+		# Home revamp part 0.2 (SOU-228): the button moved to the top bar's left, its art
+		# 120 x 120 at cx - 500, S_top, in a 132 px touch area (TOUCH_MIN). It was 136 px
+		# at x 884 to 1020, centred on the best score.
+		assert_true(rect.size.is_equal_approx(Vector2(132.0, 132.0)), "%s: a 132 px touch area (%s)" % [tag, rect.size])
+		assert_true(absf(rect.position.x - 40.0) < 0.5 and absf(rect.position.y - float(UiTokens.HOME_EDGE_TOP)) < 0.5, "%s: top left at cx - 500, S_top (%s)" % [tag, rect.position])
 		assert_true(absf(badge.get_center().x - screen.size.x * 0.5) < 1.0, "%s: the best score stays centred" % tag)
 		assert_eq(menu.best_text(), "999 999 999", "%s: the 9-digit best" % tag)
-		assert_true(badge.end.x < rect.position.x, "%s: a 9-digit best does not meet the button (%.0f < %.0f)" % [tag, badge.end.x, rect.position.x])
+		assert_true(not badge.intersects(rect), "%s: a 9-digit best does not meet the button" % tag)
 		assert_true(screen.encloses(rect), "%s: on screen" % tag)
-		assert_true(rect.size.y >= 136.0 - 0.5, "%s: a full thumb target" % tag)
+		assert_true(rect.size.y >= float(UiTokens.TOUCH_MIN) - 0.5, "%s: a full thumb target" % tag)
 	await _stop()
 	return true
 
@@ -132,8 +134,10 @@ func test_the_button_enters_with_the_best_score_and_the_entry_and_locks_are_unch
 	assert_true(not menu.focus_order().has(menu.leaderboard_button()), "and not in the focus order (no focus test asks for it)")
 	_ui.show_menu(1200, false)
 	await _frames(1)
-	var badge_group: Control = menu.get_node("Safe/Layout/BestCenter") as Control
-	assert_true(is_equal_approx(menu.leaderboard_button().modulate.a, badge_group.modulate.a), "the button fades with the best score")
+	# Home revamp part 0.2 (SOU-228): it enters with the top bar group, the logo block's
+	# group (was with the best score).
+	var badge_group: Control = menu.get_node("Safe/Layout/LogoHolder") as Control
+	assert_true(is_equal_approx(menu.leaderboard_button().modulate.a, badge_group.modulate.a), "the button fades with the top bar")
 	# A tap during the entry is lost, as for every menu button.
 	assert_true(not _ui.menu_accepts_input(), "the menu is locked during the entry")
 	menu.leaderboard_button().pressed.emit()

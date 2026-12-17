@@ -102,7 +102,7 @@ func _open_menu() -> void:
 
 # --- AC-1: the menu row of five -----------------------------------------------------------
 
-func test_the_menu_row_is_shop_book_aquarium_skins_settings_of_168_by_140() -> bool:
+func test_the_menu_row_is_shop_book_aquarium_skins_settings_of_168_by_176() -> bool:
 	await _start(0)
 	for size: Vector2i in SIZES:
 		await _resize(size)
@@ -116,13 +116,16 @@ func test_the_menu_row_is_shop_book_aquarium_skins_settings_of_168_by_140() -> b
 		for index: int in range(row.size()):
 			var rect: Rect2 = row[index].get_global_rect()
 			assert_true(is_equal_approx(rect.size.x, UiTokens.MENU_ROW5_BUTTON.x), "%s is 168 px wide (%s)" % [row[index].name, rect.size.x])
-			assert_true(rect.size.y >= float(UiTokens.TOUCH_MIN) and rect.size.y <= UiTokens.MENU_ROW5_BUTTON.y + 8.0, "%s is about 140 px tall and at least 136 (%s)" % [row[index].name, rect.size.y])
+			# Home revamp 9, m6 3.2 row (SOU-228): MENU_ROW5_BUTTON is 168 x 176 (was 140).
+			assert_true(rect.size.y >= float(UiTokens.TOUCH_MIN) and rect.size.y <= UiTokens.MENU_ROW5_BUTTON.y + 8.0, "%s is about 176 px tall and at least 132 (%s)" % [row[index].name, rect.size.y])
 			if index > 0:
 				var gap: float = rect.position.x - row[index - 1].get_global_rect().end.x
 				assert_true(is_equal_approx(gap, float(UiTokens.MENU_ROW5_GAP)), "28 px between buttons (%s)" % gap)
 		var screen_size: Vector2 = Vector2(tree().root.size)
-		var centre: float = row[0].get_global_rect().get_center().y / screen_size.y
-		assert_true(absf(centre - 0.82) < 0.01, "the row is centred at about 82 percent of the height (%s)" % centre)
+		# Home revamp 9, m6 3.2 row: the row hangs from S_bot, 56 px above the bottom edge
+		# (was centred at 82 % of the height).
+		var bottom: float = row[0].get_global_rect().end.y
+		assert_true(absf(bottom - (screen_size.y - float(UiTokens.MENU_BOTTOM_GAP))) <= 0.5, "the row ends on S_bot (%s)" % bottom)
 		assert_true(row[0].get_global_rect().position.x >= 0.0 and row[4].get_global_rect().end.x <= screen_size.x, "inside the screen")
 		assert_true(row[0].get_global_rect().end.y <= screen_size.y, "nothing under the bottom edge")
 		# Every label sits on one line in its button and shares one size.
@@ -143,7 +146,8 @@ func test_the_focus_order_has_skins_between_aquarium_and_settings() -> bool:
 	var names: Array[String] = []
 	for button: Button in order:
 		names.append(button.name)
-	assert_eq(names, ["LevelsButton", "PlayButton", "ShopButton", "BookButton", "AquariumButton", "SkinsButton", "SettingsButton"], "Levels, Play, Shop, Book, Aquarium, Skins, Settings")
+	# Home revamp 8 (SOU-228): Play first, then Levels (was Levels, Play).
+	assert_eq(names, ["PlayButton", "LevelsButton", "ShopButton", "BookButton", "AquariumButton", "SkinsButton", "SettingsButton"], "Play, Levels, Shop, Book, Aquarium, Skins, Settings")
 	for index: int in range(order.size()):
 		assert_eq(order[index].focus_next, order[(index + 1) % order.size()].get_path(), "focus_next of %s" % order[index].name)
 		assert_eq(order[index].focus_previous, order[(index + order.size() - 1) % order.size()].get_path(), "focus_previous of %s" % order[index].name)

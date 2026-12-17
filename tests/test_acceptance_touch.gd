@@ -478,13 +478,15 @@ func test_menu_entry_staggers_the_four_elements_and_play_breathes() -> bool:
 	var menu: MainMenuScreen = ui.menu_screen
 	var play: Button = menu.play_button()
 	var settings: Button = menu.settings_button()
-	var ribbon: Control = menu.get_node("%Ribbon") as Control
+	# Home revamp 7 (SOU-228): the title is the logo block (the ribbon text is in its art;
+	# was `%Ribbon`), and Play enters before Levels (was best, Levels, Play, row).
+	var ribbon: Control = menu.get_node("Safe/Layout/LogoHolder") as Control
 	var best: Control = menu.get_node("Safe/Layout/BestCenter") as Control
 	# M2 (8.1): the coin pill enters with the best score and the three-button row enters
 	# as one element, so the four steps and the 0.43 s do not change.
 	var row: Control = menu.get_node("%Row") as Control
-	# M3 7.1: the Levels button is a fifth step between the best score and Play (0.49 s).
-	var elements: Array[CanvasItem] = [ribbon, best, menu.levels_button(), play, row]
+	# M3 7.1: the Levels button is a fifth step (0.49 s); Home revamp 7: after Play.
+	var elements: Array[CanvasItem] = [ribbon, best, play, menu.levels_button(), row]
 	assert_true(not ui.menu_accepts_input() and menu.is_entering(), "the entry is running")
 	# Replay it from a known frame so the times below start with the entry.
 	await _wait_menu_ready(main)
@@ -591,9 +593,12 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 		await tree().process_frame
 		var screen: Vector2 = game.get_viewport().get_visible_rect().size
 		assert_true(is_equal_approx(screen.x, 1080.0) and is_equal_approx(screen.y, float(size.y)), "the viewport is %s (got %s)" % [size, screen])
-		var play: Rect2 = ui.menu_screen.play_button().get_global_rect()
+		# Rectangles at rest: Play breathes about its centre (`get_global_rect` scales).
+		var play_button: Button = ui.menu_screen.play_button()
+		var play: Rect2 = Rect2(play_button.global_position - play_button.pivot_offset * (Vector2.ONE - play_button.scale), play_button.size)
 		var settings: Rect2 = ui.menu_screen.settings_button().get_global_rect()
-		var ribbon: Rect2 = (ui.menu_screen.get_node("%Ribbon") as Control).get_global_rect()
+		# Home revamp (SOU-228): the title is the logo block (the ribbon is in its art).
+		var ribbon: Rect2 = (ui.menu_screen.get_node("Safe/Layout/LogoHolder") as Control).get_global_rect()
 		var best: Rect2 = (ui.menu_screen.get_node("%BestLabel") as Control).get_global_rect()
 		var tag: String = "%dx%d" % [size.x, size.y]
 		assert_true(ribbon.position.y < best.position.y and best.position.y < play.position.y and play.position.y < settings.position.y, "%s: title, best score, Play, Settings from top to bottom" % tag)
@@ -603,34 +608,41 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 		assert_true(ribbon.position.y < screen.y / 3.0, "%s: the title starts in the upper third (top edge at %.0f px of %.0f)" % [tag, ribbon.position.y, screen.y])
 		assert_true(play.size.x >= screen.x * 2.0 / 3.0 - 0.5, "%s: Play is at least two thirds of the width (%.0f px)" % [tag, play.size.x])
 		assert_true(play.size.y >= 200.0 - 0.5, "%s: Play is at least 200 px tall (%.0f px)" % [tag, play.size.y])
-		assert_true(absf(play.get_center().y / screen.y - 0.70) < 0.03, "%s: Play's centre is at about 70%% of the height (%.1f%%)" % [tag, play.get_center().y / screen.y * 100.0])
-		assert_true(screen.y - play.end.y >= screen.y * 0.08 - 0.5, "%s: Play is at least 8%% of the height above the bottom edge (%.0f px)" % [tag, screen.y - play.end.y])
+		# Home revamp 9 (m1 10, Play: size and place): Play is 880 x 240 hanging from the
+		# bottom; its centre is 67 to 78 % of H (was about 70 %, +/- 3) and its bottom at
+		# least 452 px above the bottom edge (was 8 % of H).
+		var centre_share: float = play.get_center().y / screen.y * 100.0
+		assert_true(centre_share >= 67.0 and centre_share <= 79.0, "%s: Play's centre is at 67 to 79%% of the height (%.1f%%)" % [tag, centre_share])
+		assert_true(screen.y - play.end.y >= 452.0 - 0.5, "%s: Play's bottom is at least 452 px above the bottom edge (%.0f px)" % [tag, screen.y - play.end.y])
 		assert_true(settings.size.y >= 136.0 - 0.5, "%s: Settings is at least 136 px tall (%.0f px)" % [tag, settings.size.y])
 		assert_true(settings.size.x <= play.size.x and settings.size.y <= play.size.y, "%s: Settings is smaller than Play" % tag)
 		assert_true(not play.intersects(settings), "%s: Play and Settings do not overlap" % tag)
-		var offset: float = (settings.get_center().y - play.get_center().y) / screen.y
-		assert_true(absf(offset - 0.12) < 0.02, "%s: Settings' centre is about 12%% of the height below Play's (%.1f%%)" % [tag, offset * 100.0])
+		# Home revamp 9 (m1 10): the row hangs from S_bot, 56 px above the bottom edge
+		# (was Settings' centre 12 % of H under Play's).
+		assert_true(absf(settings.end.y - (screen.y - float(UiTokens.MENU_BOTTOM_GAP))) <= 0.5, "%s: the row ends 56 px above the bottom edge (%.0f)" % [tag, settings.end.y])
 		assert_true(settings.end.y <= screen.y, "%s: Settings is on screen" % tag)
-		# SOU-125: the decorative creatures are large, clear of the text and buttons, and take no input.
-		var logo: Rect2 = (ui.menu_screen.get_node("Safe/Layout/LogoHolder") as Control).get_global_rect()
-		var blockers: Array[Rect2] = [logo, ribbon, best, play, settings]
+		# SOU-125, Home revamp 3: the creatures are large, clear of the words, the panels
+		# and the buttons (their boxes grown by 12 px), and take no input.
+		var logo: Rect2 = ribbon
+		var words: Rect2 = Rect2(screen.x * 0.5 - 260.0, logo.position.y, 520.0, logo.size.y)
+		var blockers: Array[Rect2] = [words, best, play, settings]
 		var life: MenuOceanLife = ui.menu_screen.get_node("%Life") as MenuOceanLife
 		assert_eq(life.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s: the creature layer takes no input" % tag)
 		var seen: int = 0
-		for child: Node in life.get_children():
-			var view: PieceVisual = child as PieceVisual
-			if view == null:
-				continue
+		for index: int in range(life.views().size()):
 			seen += 1
-			var radius: float = view.radius_px * view.get_global_transform().get_scale().x
-			var centre: Vector2 = view.get_global_transform().origin
-			var body: Rect2 = Rect2(centre - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+			var body: Rect2 = life.box(index).grow(float(UiTokens.HOME_CREATURE_MARGIN))
 			for blocker: Rect2 in blockers:
-				assert_true(not body.intersects(blocker), "%s: a creature (centre %s, radius %.0f) clears %s" % [tag, centre, radius, blocker])
+				# Home revamp part 0.5 (Board, 2026-12-17): the whale's bottom tucks 40 px
+				# behind the Best panel, which is drawn over it; test_home_revamp checks that.
+				if index == 4 and blocker == best:
+					continue
+				assert_true(not body.intersects(blocker), "%s: creature %d (%s) clears %s" % [tag, index, body, blocker])
 			assert_true(body.position.x >= 0.0 and body.end.x <= screen.x, "%s: a creature is inside the screen width (%s)" % [tag, body])
-			assert_true(radius >= MenuOceanLife.RADIUS_MIN * 0.72 * MainMenuScreen.CREATURE_SCALE - 0.5, "%s: the creature is drawn %.1f times larger (radius %.0f)" % [tag, MainMenuScreen.CREATURE_SCALE, radius])
-		assert_eq(seen, 3, "%s: three creatures" % tag)
-	# Nothing else: the reserved chest slot is empty and no other control is on the menu.
+			assert_true(body.size.x >= 150.0, "%s: creature %d is large (%s)" % [tag, index, body.size])
+		# Home revamp 3: five creatures (was three).
+		assert_eq(seen, 5, "%s: five creatures" % tag)
+	# Nothing else: no other control is on the menu (Home revamp 9: the chest band goes).
 	var visible_buttons: int = 0
 	for button: Button in ui.menu_screen.buttons():
 		if button.is_visible_in_tree():
@@ -638,9 +650,7 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 	# SOU-179 (m4 3.2): this line (638 before the edit) said four buttons, Play and a row of three.
 	# SOU-210 (m6 3.2): Play and the row of five, Skins added between Aquarium and Settings.
 	assert_eq(visible_buttons, 6, "the menu has exactly six buttons: Play and the row Shop, Book, Aquarium, Skins, Settings (M6 3.2)")
-	var chest: Control = ui.menu_screen.get_node("%ChestBand") as Control
-	for child: Node in chest.get_children():
-		assert_true(not (child is CanvasItem and (child as CanvasItem).visible), "the reserved chest band draws nothing")
+	assert_eq(ui.menu_screen.get_node_or_null("%ChestBand"), null, "no reserved chest band (Home revamp 9)")
 	window.size = original
 	await _shut_down(main)
 	return true
