@@ -325,6 +325,8 @@ Pause --Home--> Main menu          Game --loss--> Game Over --Play again--> Game
 
 ### Main menu
 
+*(Layout, Play's place and the button order below: replaced by `home-revamp/home-design.md` 2.1 to 2.3, 6.3 and 8, Board 2026-12-17.)*
+
 **What it shows, top to bottom** (all centred; `ui-designer` fixes exact sizes and art, within the limits below):
 1. **Title / logo.** The game's title as one image or text asset, in the upper third of the screen. It shows the store name the Board chose on 2026-12-03, **"Splash Merge: Ocean Animals"** (`docs/design/naming.md`, option 2; the logo is in SOU-122); it stays one swappable asset, so a later rename changes one file. "Tide Merge" is not shown on screen. No version number, no subtitle.
 2. **Best score.** The saved best score, with the same star icon and caption as the Best pill on the HUD, larger. See "Best score" below for the value and for 0.
@@ -340,7 +342,7 @@ Pause --Home--> Main menu          Game --loss--> Game Over --Play again--> Game
 - **What this prevents.** A tap on a Play that is still invisible, and two quick Back presses on Game Over going Home and then straight out of the app: the second press falls inside the lock and does nothing.
 - **Settings.** When Settings opened from the menu returns to the menu, the entry does **not** play again and there is no lock: the menu was never hidden, only covered, so Play, Settings and Back work at once.
 
-**What is behind it.** The same ocean background as the game screen (sky and water, `scenes/ui/background`), full screen. **No pool, no pieces, no limit line or tide line, no HUD and no waiting piece.** Purely cosmetic motion is allowed (a gently moving water surface, rising bubbles) as long as it has no physics bodies, takes no input and costs nothing at 60 fps; it must not show anything that looks like a playable creature in a pool. A tap on the background, or anywhere that is not a button, does nothing (it never drops a piece, because there is no game).
+**What is behind it.** *(The backdrop is replaced by Home's own, `home-revamp/home-design.md` 2.5; the rest stays.)* The same ocean background as the game screen (sky and water, `scenes/ui/background`), full screen. **No pool, no pieces, no limit line or tide line, no HUD and no waiting piece.** Purely cosmetic motion is allowed (a gently moving water surface, rising bubbles) as long as it has no physics bodies, takes no input and costs nothing at 60 fps; it must not show anything that looks like a playable creature in a pool. A tap on the background, or anywhere that is not a button, does nothing (it never drops a piece, because there is no game).
 
 **Best score.**
 - It is the same saved value as the Best pill on the HUD and the "best" on Game Over (`user://best_score.cfg`).
@@ -409,7 +411,7 @@ Pillar 2 needs these in M1, not later.
 
 | Event | Feedback | Tunable |
 | --- | --- | --- |
-| Menu entry (revision 4) | On launch and on every return to the menu by Home (not on return from Settings), starting when the cross-fade ends (on launch, on the first frame), the title, the best score, Play and Settings each rise 24 px into place while fading in from 0 to 1 over 0.25 s, one after another 0.06 s apart, in that order. The ocean background is already there, not animated in. Under Reduce Motion or on a slow device it may be cut to a plain 0.1 s fade; nothing depends on it. | UI constants (`UiMotion`), not in the data file |
+| Menu entry (revision 4) | On launch and on every return to the menu by Home (not on return from Settings), starting when the cross-fade ends (on launch, on the first frame), the title, the best score, Play and Settings each rise 24 px into place while fading in from 0 to 1 over 0.25 s, one after another 0.06 s apart, in that order. The ocean background is already there, not animated in. Under Reduce Motion or on a slow device it may be cut to a plain 0.1 s fade; nothing depends on it. *(The groups are replaced by `home-revamp/home-design.md` 7; the 0.25 s, 0.06 s and 24 px do not change.)* | UI constants (`UiMotion`), not in the data file |
 | Menu buttons (revision 4) | The same press feedback as every other button (`UiMotion`: scale to 0.95 on press and back). Play also breathes while idle, scaling from 1.0 to 1.04 and back over 1.6 s, and stops while it is pressed. No haptic; the sound is the `ui_tap` cue of every button (Board decision 2026-12-05). | UI constants |
 | Menu to game, and Home to menu (revision 4) | A 0.2 s cross-fade: the menu fades out and the HUD and pool fade in for Play; the reverse for Home. Touches are ignored during it (section 10). The first waiting piece appears when it ends. For Home, the menu entry above starts when this cross-fade ends (not during it), and the menu's buttons and Back ignore input until the whole entry has finished (section 10, "When the menu accepts input"). | UI constant |
 | Tap drop | The picture of the piece appears at the tapped x at once, with the collider, and falls; no slide (`drop_snap_visual_s` = 0, Board decision 2026-12-04); sound `drop`, light haptic | `drop_snap_visual_s` |
