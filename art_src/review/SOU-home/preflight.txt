@@ -7,15 +7,15 @@ ok   font weight 700 applied, cap height 180.0 at size 256, flip_y false
 info advance/outline ratio of O: 1.045 -> advances
 info logo word splash: scale 0.7581, box x 95..804 y 205..364
 info logo word merge: scale 0.8997, box x 73..841 y 368..561
-info logo word ribbon: scale 0.2443, box x 236..663 y 612..669
+info logo word ribbon: scale 0.2443, box x 236..663 y 584..641
 ok   wrote res://art_src/home/generated/home_logo.svg
-ok   home_backdrop_far             720 x 1320    81447 B  mipmaps false
-ok   home_rays                     720 x 900     30376 B  mipmaps false
-ok   home_reef_left                320 x 1500   102482 B  mipmaps false
-ok   home_reef_right               320 x 1500   106207 B  mipmaps false
-ok   home_seabed                  1440 x 460    134729 B  mipmaps false
-ok   home_logo                     900 x 760    203267 B  mipmaps true
-ok   splash_front                  640 x 220     28794 B  mipmaps true
+ok   home_backdrop_far             720 x 1320   152791 B  mipmaps false
+ok   home_rays                     720 x 900     19477 B  mipmaps false
+ok   home_reef_left                320 x 1100   107460 B  mipmaps false
+ok   home_reef_right               320 x 1100   115535 B  mipmaps false
+ok   home_seabed                  1440 x 220    103428 B  mipmaps false
+ok   home_logo                     900 x 760    194322 B  mipmaps true
+ok   splash_front                  640 x 160     19588 B  mipmaps true
 ok   home_play                     440 x 264     23800 B  mipmaps false
 ok   home_play_pressed             440 x 264     22194 B  mipmaps false
 ok   home_panel_best               400 x 176     17529 B  mipmaps false
@@ -37,7 +37,9 @@ ok   badge_alert                   112 x 112      9020 B  mipmaps true
 ok   badge_level                   128 x 128      8706 B  mipmaps true
 ok   laurel                        112 x 160     13333 B  mipmaps true
 ok   ranking_button                180 x 180     18578 B  mipmaps true
-info total runtime weight 942317 B (0.90 MB), limit 4194304 B
+info total runtime weight 967616 B (0.92 MB), limit 4194304 B
+info mock 1080x1920 insets 0/0: g_top 50, zone 322, logo scale 1.000, whale scale 1.00, row label 30
+info mock 1080x2400 insets 120/60: g_top 140, zone 532, logo scale 1.000, whale scale 1.00, row label 30
 ok   review: home_mock_1080x1920.png, home_mock_1080x2400.png, home_mock_vs_concept.png
 ok   review: icons_sheet.png, icons_nav_half.png
 ok   review: panels_stretch_sheet.png

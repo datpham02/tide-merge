@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c1qd1y66242k8"
+path="res://.godot/imported/home_profile_card.png-5667b16ea5d637174cbd9f40e087e9db.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_profile_card.png"
+dest_files=["res://.godot/imported/home_profile_card.png-5667b16ea5d637174cbd9f40e087e9db.ctex"]
 
 [params]
 

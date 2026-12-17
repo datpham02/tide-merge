@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bmyddv3mfj4ov"
+path="res://.godot/imported/icon_plus.png-86b0984d5c2424cfc1ae0de26a88de9e.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/icon_plus.png"
+dest_files=["res://.godot/imported/icon_plus.png-86b0984d5c2424cfc1ae0de26a88de9e.ctex"]
 
 [params]
 

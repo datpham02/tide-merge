@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cjuvvar47g4v2"
+path="res://.godot/imported/home_panel_levels_pressed.png-b250c3d5c2be9623390deda0c84938ff.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_panel_levels_pressed.png"
+dest_files=["res://.godot/imported/home_panel_levels_pressed.png-b250c3d5c2be9623390deda0c84938ff.ctex"]
 
 [params]
 

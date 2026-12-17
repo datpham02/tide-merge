@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bsipo6u2ysqw6"
+path="res://.godot/imported/home_backdrop_far.png-939be64c98081b72eafd5126a12dd4da.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_backdrop_far.png"
+dest_files=["res://.godot/imported/home_backdrop_far.png-939be64c98081b72eafd5126a12dd4da.ctex"]
 
 [params]
 

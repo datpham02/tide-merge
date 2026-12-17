@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://b6rh5k6j3qi5i"
+path="res://.godot/imported/home_seabed.png-4d91147993ee380334df1014b3e5f50a.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_seabed.png"
+dest_files=["res://.godot/imported/home_seabed.png-4d91147993ee380334df1014b3e5f50a.ctex"]
 
 [params]
 

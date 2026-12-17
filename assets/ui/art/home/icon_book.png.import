@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cbmw0dokhp3og"
+path="res://.godot/imported/icon_book.png-4987dfd4633f74606e21af0ac9590703.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/icon_book.png"
+dest_files=["res://.godot/imported/icon_book.png-4987dfd4633f74606e21af0ac9590703.ctex"]
 
 [params]
 

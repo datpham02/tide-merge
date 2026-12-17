@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dp442emg5p0ou"
+path="res://.godot/imported/home_play_pressed.png-706c36c17c83e39e3aecaa6b304a6b07.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_play_pressed.png"
+dest_files=["res://.godot/imported/home_play_pressed.png-706c36c17c83e39e3aecaa6b304a6b07.ctex"]
 
 [params]
 

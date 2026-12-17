@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dinom6e843oh2"
+path="res://.godot/imported/home_logo.png-fef649966e8daa556bf6ffe2ce15e01f.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_logo.png"
+dest_files=["res://.godot/imported/home_logo.png-fef649966e8daa556bf6ffe2ce15e01f.ctex"]
 
 [params]
 

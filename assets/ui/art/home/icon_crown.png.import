@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c8h71hp8hxfvc"
+path="res://.godot/imported/icon_crown.png-91795140caaa806bb0a5bfb120780cf8.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/icon_crown.png"
+dest_files=["res://.godot/imported/icon_crown.png-91795140caaa806bb0a5bfb120780cf8.ctex"]
 
 [params]
 

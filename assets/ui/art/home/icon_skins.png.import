@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bkmp1e7gh6enu"
+path="res://.godot/imported/icon_skins.png-1fc51ce617c6bb26a534fd8cffe7fdec.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/icon_skins.png"
+dest_files=["res://.godot/imported/icon_skins.png-1fc51ce617c6bb26a534fd8cffe7fdec.ctex"]
 
 [params]
 

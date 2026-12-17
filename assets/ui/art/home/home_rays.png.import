@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dmedefovjguoo"
+path="res://.godot/imported/home_rays.png-fb168cc12bd396fa0fad6ee0a99aebf9.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_rays.png"
+dest_files=["res://.godot/imported/home_rays.png-fb168cc12bd396fa0fad6ee0a99aebf9.ctex"]
 
 [params]
 

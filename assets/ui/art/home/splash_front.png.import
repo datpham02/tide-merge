@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bq2tp2nd6eook"
+path="res://.godot/imported/splash_front.png-2bc5e745097bf10653cbe8d79ad0d2eb.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/splash_front.png"
+dest_files=["res://.godot/imported/splash_front.png-2bc5e745097bf10653cbe8d79ad0d2eb.ctex"]
 
 [params]
 

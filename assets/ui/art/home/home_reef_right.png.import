@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cxt7lbtnnm44e"
+path="res://.godot/imported/home_reef_right.png-7acbdedc6b1e19be5723ad651ab0c8d1.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_reef_right.png"
+dest_files=["res://.godot/imported/home_reef_right.png-7acbdedc6b1e19be5723ad651ab0c8d1.ctex"]
 
 [params]
 

@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://fx1oy3h182u8"
+path="res://.godot/imported/laurel.png-18dc7482dbbed65527f458cad8e3eba4.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/laurel.png"
+dest_files=["res://.godot/imported/laurel.png-18dc7482dbbed65527f458cad8e3eba4.ctex"]
 
 [params]
 

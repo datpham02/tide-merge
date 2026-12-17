@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cit7ud37r5rms"
+path="res://.godot/imported/ranking_button.png-ff4a87f1d89cd5e457aedf68b88c43a8.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/ranking_button.png"
+dest_files=["res://.godot/imported/ranking_button.png-ff4a87f1d89cd5e457aedf68b88c43a8.ctex"]
 
 [params]
 

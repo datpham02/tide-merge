@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://ohdfmivca41w"
+path="res://.godot/imported/home_coin_pill.png-18963afee8db206422aa0626cadedf8e.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_coin_pill.png"
+dest_files=["res://.godot/imported/home_coin_pill.png-18963afee8db206422aa0626cadedf8e.ctex"]
 
 [params]
 

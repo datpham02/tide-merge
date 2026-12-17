@@ -2,10 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://ijqdclbq6t7r"
+path="res://.godot/imported/home_nav_tile.png-dfcb7c864ba994ed1e1b842a0048b013.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/art/home/home_nav_tile.png"
+dest_files=["res://.godot/imported/home_nav_tile.png-dfcb7c864ba994ed1e1b842a0048b013.ctex"]
 
 [params]
 
