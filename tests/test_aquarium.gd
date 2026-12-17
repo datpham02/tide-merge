@@ -346,41 +346,56 @@ func test_a_new_install_has_no_resident_and_each_unlocked_entry_adds_exactly_one
 	return _finish()
 
 
-func test_the_resident_layout_follows_the_rule_of_2_3_and_depends_only_on_the_size() -> bool:
+## SOU-231 (phase2-design.md 7, row "test_aquarium.gd 349 to 365"): was lanes 0.12 /
+## 0.45 / 0.78, speeds 5 and 3, start (s x 9) mod 100 and the direction by parity (the
+## m4 2.3 rule). Now the values of the table of 3.2 for sizes 1, 6 and 11; "two runs,
+## one picture" is kept.
+func test_the_resident_layout_follows_the_table_of_3_2_and_depends_only_on_the_size() -> bool:
 	var aquarium: Aquarium = _new()
 	var plankton: Dictionary = aquarium.resident_layout(1)
+	var turtle: Dictionary = aquarium.resident_layout(6)
 	var blue_whale: Dictionary = aquarium.resident_layout(11)
-	assert_true(is_equal_approx(float(plankton["lane"]), 0.12), "plankton swims high (12 %%)")
-	assert_true(is_equal_approx(float(blue_whale["lane"]), 0.78), "the blue whale low (78 %%)")
-	assert_true(is_equal_approx(float(aquarium.resident_layout(6)["lane"]), 0.45), "size 6 on the middle line")
-	assert_true(is_equal_approx(float(plankton["speed"]), 5.0), "5 %% of the width per second")
-	assert_true(is_equal_approx(float(aquarium.resident_layout(8)["speed"]), 5.0), "size 8 is not slowed")
-	for size: int in [9, 10, 11]:
-		assert_true(is_equal_approx(float(aquarium.resident_layout(size)["speed"]), 3.0), "size %d at 0.6 times" % size)
-	for size: int in range(1, 12):
-		var layout: Dictionary = aquarium.resident_layout(size)
-		assert_eq(int(layout["direction"]), 1 if size % 2 == 1 else -1, "size %d direction" % size)
-		assert_true(is_equal_approx(float(layout["start_x"]), float((size * 9) % 100)), "size %d starts at (s x 9) mod 100" % size)
+	assert_true(is_equal_approx(float(plankton["lane"]), 0.100), "plankton on lane 0.100 (%s)" % plankton)
+	assert_true(is_equal_approx(float(plankton["speed"]), 6.0), "plankton at 6 %% of the width per second")
+	assert_eq(int(plankton["direction"]), 1, "plankton swims right")
+	assert_true(is_equal_approx(float(plankton["start_x"]), 20.0), "plankton starts at 20 %%")
+	assert_true(is_equal_approx(float(plankton["scale"]), 0.75), "plankton at the Small scale 0.75")
+	assert_true(is_equal_approx(float(turtle["lane"]), 0.345) and is_equal_approx(float(turtle["speed"]), 5.0), "the turtle on lane 0.345 at 5 %%/s")
+	assert_true(int(turtle["direction"]) == 1 and is_equal_approx(float(turtle["start_x"]), 62.0), "the turtle swims right from 62 %%")
+	assert_true(is_equal_approx(float(turtle["scale"]), 0.6), "the turtle at the Medium scale 0.6")
+	assert_true(is_equal_approx(float(blue_whale["lane"]), 0.880) and is_equal_approx(float(blue_whale["speed"]), 3.0), "the blue whale on lane 0.880 at 3 %%/s")
+	assert_true(int(blue_whale["direction"]) == -1 and is_equal_approx(float(blue_whale["start_x"]), 87.0), "the blue whale swims left from 87 %%")
+	assert_true(is_equal_approx(float(blue_whale["scale"]), 0.46), "the blue whale at the Giant scale 0.46")
 	assert_eq(aquarium.resident_layout(4), _new().resident_layout(4), "two runs, one picture")
 	return _finish()
 
 
-func test_residents_turn_at_the_walls_stay_inside_and_stand_still_under_reduce_motion() -> bool:
+## SOU-231 (phase2-design.md 7, row "test_aquarium.gd 368 to 388"): was "size 1 starts at
+## 9 %, reaches 94 % after 17 s at 5 %/s" with a half width of 6. Now size 1 starts at
+## 20 %, goes right at 6 %/s and turns at high_1 = 94.3 % (the row R1's turn point with
+## the Classic bodies: crab 90 px of 952 = 9.45 %, / 2 + 1); it stays inside the row span;
+## Reduce Motion is kept.
+func test_residents_turn_at_the_row_turn_points_stay_inside_and_stand_still_under_reduce_motion() -> bool:
 	var aquarium: Aquarium = _new()
-	var half: float = 6.0
-	# Size 1: starts at 9 %, goes right at 5 %/s: the right wall (94 %) after 17 s.
-	var early: Dictionary = aquarium.resident_state(1, 1.0, half)
-	assert_true(is_equal_approx(float(early["x"]), 14.0) and int(early["direction"]) == 1, "heading right at 14 %")
-	var at_wall: Dictionary = aquarium.resident_state(1, 17.0, half)
-	assert_true(is_equal_approx(float(at_wall["x"]), 94.0), "it reaches the right wall (%.1f)" % float(at_wall["x"]))
-	var back: Dictionary = aquarium.resident_state(1, 18.0, half)
+	var widths: Dictionary = {1: 49.0 / 9.52, 3: 90.0 / 9.52}
+	var low: float = aquarium.row_turn_low(1, widths)
+	assert_true(absf(low - 5.73) <= 0.01, "R1 turns at the crab's half width + 1 %% (%.2f)" % low)
+	assert_true(is_equal_approx(aquarium.row_turn_low(3, widths), low), "the crab shares the plankton's turn points")
+	var high: float = 100.0 - low
+	var early: Dictionary = aquarium.resident_state(1, 1.0, low)
+	assert_true(is_equal_approx(float(early["x"]), 26.0) and int(early["direction"]) == 1, "heading right at 26 %% after 1 s (%.2f)" % float(early["x"]))
+	var to_wall: float = (high - 20.0) / 6.0
+	var at_wall: Dictionary = aquarium.resident_state(1, to_wall, low)
+	assert_true(absf(float(at_wall["x"]) - 94.27) <= 0.01, "it reaches high_1 = 94.3 %% (%.2f)" % float(at_wall["x"]))
+	var back: Dictionary = aquarium.resident_state(1, to_wall + 1.0, low)
 	assert_eq(int(back["direction"]), -1, "and turns round")
 	assert_true(float(back["turn"]) < Aquarium.TURN_S + 1.0 and float(back["turn"]) >= 0.0, "the eyes are easing")
-	assert_true(is_equal_approx(float(back["x"]), 89.0), "swimming back (%.1f)" % float(back["x"]))
-	for tick: int in range(0, 600):
-		var state: Dictionary = aquarium.resident_state(2, float(tick) * 0.37, half)
-		assert_true(float(state["x"]) >= half - 0.001 and float(state["x"]) <= 100.0 - half + 0.001, "size 2 stays inside the tank at %d" % tick)
+	assert_true(absf(float(back["x"]) - (high - 6.0)) <= 0.01, "swimming back (%.2f)" % float(back["x"]))
+	for tick: int in range(0, 1200):
+		var state: Dictionary = aquarium.resident_state(2, float(tick) * 0.1, low)
+		assert_true(float(state["x"]) >= low - 0.001 and float(state["x"]) <= high + 0.001, "size 2 stays inside the row span at %d" % tick)
 		assert_true(absf(float(state["bob"])) <= 0.0201, "the bob is 2 %% of the water height")
+	var half: float = low
 	var still_a: Dictionary = aquarium.resident_state(5, 0.0, half, true)
 	var still_b: Dictionary = aquarium.resident_state(5, 30.0, half, true)
 	assert_eq(still_a, still_b, "Reduce Motion: it stands at its start x with no bob")

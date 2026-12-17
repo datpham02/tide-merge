@@ -285,13 +285,7 @@
     "aquarium_swim_speeds": [6, 5.5, 6, 5.5, 5, 5, 4.5, 4.5, 4, 4, 3],
     "aquarium_wall_margin": 1,
     "aquarium_bob_amplitude": 2,
-    "aquarium_bob_period_s": 4,
-    "_comment_retired": "The five keys below are the M4 values the code on main still reads; the Phase 2 build Task (phase2-design.md 7) switches the code to the arrays above and deletes them.",
-    "aquarium_resident_scale": 0.6,
-    "aquarium_swim_speed": 5,
-    "aquarium_swim_big_factor": 0.6,
-    "aquarium_lane_top": 12,
-    "aquarium_lane_bottom": 78
+    "aquarium_bob_period_s": 4
   },
 
   "ads": {

@@ -526,42 +526,74 @@ func residents() -> Array[int]:
 	return sizes
 
 
-## The fixed swim of one size: {"lane", "speed", "direction", "start_x"}. `lane`
-## is the centre line as a share (0 to 1) of the water height from its top;
-## `speed` percent of the tank width per second; `direction` +1 right (odd
-## sizes) or -1 left (even); `start_x` percent of the tank width. A function of
-## the size and the balance only: two runs show the same picture.
+## The fixed swim of one size (phase2-design.md 3.2), read from the balance file
+## (index = size - 1): {"lane", "speed", "direction", "start_x", "scale", "row"}.
+## `lane` is the body centre as a share (0 to 1) of the water height from its top;
+## `speed` percent of the tank width per second; `direction` +1 right or -1 left;
+## `start_x` the body centre in percent of the tank width; `scale` the resident's
+## share of its pool radius; `row` the sizes that share this lane, direction and
+## speed, smallest first. A function of the size and the balance only: two runs
+## show the same picture. The row's turn points need the bodies' widths, which only
+## the drawn art knows: `row_turn_low` takes them.
 func resident_layout(size: int) -> Dictionary:
-	var top: float = balance.get_float("aquarium_lane_top")
-	var bottom: float = balance.get_float("aquarium_lane_bottom")
-	var steps: float = float(maxi(store.size_count() - 1, 1))
-	var speed: float = balance.get_float("aquarium_swim_speed")
-	if size >= 9:
-		speed *= balance.get_float("aquarium_swim_big_factor")
 	return {
-		"lane": (top + float(size - 1) * (bottom - top) / steps) / 100.0,
-		"speed": speed,
-		"direction": 1 if size % 2 == 1 else -1,
-		"start_x": float((size * 9) % 100),
+		"lane": _resident_value("aquarium_lanes", size),
+		"speed": _resident_value("aquarium_swim_speeds", size),
+		"direction": 1 if _resident_value("aquarium_directions", size) >= 0.0 else -1,
+		"start_x": _resident_value("aquarium_start_x", size),
+		"scale": _resident_value("aquarium_resident_scales", size),
+		"row": resident_row(size),
 	}
 
 
+## The sizes of one row (3.2): every size whose lane, direction and speed equal
+## those of `size`, smallest first. The rows come from the table, never typed in.
+func resident_row(size: int) -> Array[int]:
+	var row: Array[int] = []
+	var lane: float = _resident_value("aquarium_lanes", size)
+	var speed: float = _resident_value("aquarium_swim_speeds", size)
+	var direction: float = signf(_resident_value("aquarium_directions", size))
+	for other: int in range(1, store.size_count() + 1):
+		if is_equal_approx(_resident_value("aquarium_lanes", other), lane) \
+				and is_equal_approx(_resident_value("aquarium_swim_speeds", other), speed) \
+				and is_equal_approx(signf(_resident_value("aquarium_directions", other)), direction):
+			row.append(other)
+	return row
+
+
+## The low turn point of the row of `size` in percent of the tank width (3.2):
+## half the widest body of the row plus `aquarium_wall_margin`. `body_widths` maps a
+## size to its body width in percent of the tank width; a size missing from it
+## counts 0. The high turn point is 100 minus this.
+func row_turn_low(size: int, body_widths: Dictionary) -> float:
+	var widest: float = 0.0
+	for other: int in resident_row(size):
+		widest = maxf(widest, float(body_widths.get(other, 0.0)))
+	return minf(widest * 0.5 + balance.get_float("aquarium_wall_margin"), 50.0)
+
+
+func _resident_value(key: String, size: int) -> float:
+	var values: PackedFloat64Array = balance.get_float_array(key)
+	if values.is_empty():
+		return 0.0
+	return values[clampi(size - 1, 0, values.size() - 1)]
+
+
 ## Where a resident is `seconds` after the screen opened: {"x" (percent of the
-## tank width, the centre), "direction" (+1 or -1, the way it is going), "turn"
-## (seconds since it last reached a wall, or a large number before the first
-## turn: the eyes ease over `TURN_S`), "bob" (water height share, +/-)}.
-## `half_width` is the resident's half width in percent, so it stays inside.
+## tank width, the body centre), "direction" (+1 or -1, the way it is going),
+## "turn" (seconds since it last reached a turn point, or a large number before
+## the first: the eyes ease over `TURN_S`), "bob" (water height share, +/-)}.
+## `low` is the row's low turn point in percent (`row_turn_low`); the high one is
+## 100 - low, so every creature of a row turns at the same two points.
 ## `still` (Reduce Motion): it stands at its start x with no bob.
-func resident_state(size: int, seconds: float, half_width: float, still: bool = false) -> Dictionary:
-	var layout: Dictionary = resident_layout(size)
-	var low: float = half_width
-	var high: float = 100.0 - half_width
+func resident_state(size: int, seconds: float, low: float, still: bool = false) -> Dictionary:
+	var high: float = 100.0 - low
 	var span: float = maxf(high - low, 0.001)
-	var start: float = clampf(float(layout["start_x"]), low, high)
-	var direction: int = int(layout["direction"])
+	var start: float = clampf(_resident_value("aquarium_start_x", size), low, high)
+	var direction: int = 1 if _resident_value("aquarium_directions", size) >= 0.0 else -1
 	if still:
 		return {"x": start, "direction": direction, "turn": 1000.0, "bob": 0.0}
-	var speed: float = float(layout["speed"])
+	var speed: float = _resident_value("aquarium_swim_speeds", size)
 	# Unfold the swim on a line, then fold it back at the walls.
 	var travelled: float = speed * maxf(seconds, 0.0)
 	var unfolded: float = (start - low if direction > 0 else high - start) + travelled

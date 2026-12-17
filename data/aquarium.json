@@ -46,10 +46,10 @@
     { "id": "sea_arch",       "name": "Sea arch",         "kind": "floor", "group": "shells_rocks", "price": 300, "max_owned": 1, "width": 34, "anim": "none",    "art": "res://assets/aquarium/sea_arch.png" },
     { "id": "coral_castle",   "name": "Coral castle",     "kind": "floor", "group": "coral",        "price": 450, "max_owned": 1, "width": 38, "anim": "none",    "art": "res://assets/aquarium/coral_castle.png" },
 
-    { "id": "blue_lagoon",    "name": "Blue Lagoon",      "kind": "backdrop", "group": "backdrops", "price": 0,   "max_owned": 1, "width": null, "anim": "none", "default": true, "art": "res://assets/aquarium/backdrops/blue_lagoon.png" },
-    { "id": "sunset_reef",    "name": "Sunset Reef",      "kind": "backdrop", "group": "backdrops", "price": 150, "max_owned": 1, "width": null, "anim": "none", "art": "res://assets/aquarium/backdrops/sunset_reef.png" },
-    { "id": "deep_blue",      "name": "Deep Blue",        "kind": "backdrop", "group": "backdrops", "price": 150, "max_owned": 1, "width": null, "anim": "none", "art": "res://assets/aquarium/backdrops/deep_blue.png" },
-    { "id": "kelp_forest",    "name": "Kelp Forest",      "kind": "backdrop", "group": "backdrops", "price": 250, "max_owned": 1, "width": null, "anim": "none", "art": "res://assets/aquarium/backdrops/kelp_forest.png" },
+    { "id": "blue_lagoon",    "name": "Blue Lagoon",      "kind": "backdrop", "group": "backdrops", "price": 0,   "max_owned": 1, "width": null, "anim": "none", "default": true, "art": "res://assets/ui/art/phase2/tank_back_blue_lagoon.png" },
+    { "id": "sunset_reef",    "name": "Sunset Reef",      "kind": "backdrop", "group": "backdrops", "price": 150, "max_owned": 1, "width": null, "anim": "none", "art": "res://assets/ui/art/phase2/tank_back_sunset_reef.png" },
+    { "id": "deep_blue",      "name": "Deep Blue",        "kind": "backdrop", "group": "backdrops", "price": 150, "max_owned": 1, "width": null, "anim": "none", "art": "res://assets/ui/art/phase2/tank_back_deep_blue.png" },
+    { "id": "kelp_forest",    "name": "Kelp Forest",      "kind": "backdrop", "group": "backdrops", "price": 250, "max_owned": 1, "width": null, "anim": "none", "art": "res://assets/ui/art/phase2/tank_back_kelp_forest.png" },
 
     { "id": "trophy_1", "name": "Golden starfish",    "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 9,  "anim": "none", "trophy": true, "tier": 1, "tier_name": "Shallows",   "art": "res://assets/aquarium/trophies/trophy_1.png" },
     { "id": "trophy_2", "name": "Sandbar lighthouse", "kind": "floor", "group": "trophies", "price": 0, "max_owned": 1, "width": 10, "anim": "none", "trophy": true, "tier": 2, "tier_name": "Sandbar",    "art": "res://assets/aquarium/trophies/trophy_2.png" },
