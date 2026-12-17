@@ -48,13 +48,13 @@ Sizes are display pixels at the 1080 base width.
 
 | File | Size | Use | Mipmaps | Nine-patch L / T / R / B |
 | --- | --- | --- | --- | --- |
-| `home_backdrop_far.png` | 720 x 1320 | far water, drawn ×1.5–2 with "keep aspect covered", centred; soft, no outline | no | – |
-| `home_rays.png` | 720 x 900 | light rays, drawn ×2 (1440 x 1800), top-anchored, centred; **additive** (`CanvasItemMaterial` blend ADD) or normal mix, both safe | no | – |
-| `home_reef_left.png` | 320 x 1500 | left edge, bottom-anchored (canvas bottom = screen bottom), behind the seabed | no | – |
-| `home_reef_right.png` | 320 x 1500 | right edge, the same | no | – |
-| `home_seabed.png` | 1440 x 460 | bottom-anchored, centred (x 180..1260 shows on 1080) | no | – |
-| `home_logo.png` | 900 x 760 | logo, drawn about 0.78 (702 x 593) at 1080 x 1920; larger where room allows | yes | – |
-| `splash_front.png` | 640 x 220 | in front of the centre creature; its low middle wave (canvas y 118..140) crosses the creature's belly | yes | – |
+| `home_backdrop_far.png` | 720 x 1320 | far water, drawn ×1.5–2 with "keep aspect covered", centred; soft, no outline; darker at the sides | no | – |
+| `home_rays.png` | 720 x 900 | light rays, drawn ×2 (1440 x 1800), top-anchored, centred; they fade out by a third of the height; **additive** (`CanvasItemMaterial` blend ADD) or normal mix, both safe | no | – |
+| `home_reef_left.png` | 320 x 1100 | left edge, bottom at the Levels button's top (spec 2.5); its bottom 180 px fade into water blue, so the cut does not show | no | – |
+| `home_reef_right.png` | 320 x 1100 | right edge, the same | no | – |
+| `home_seabed.png` | 1440 x 220 | full width, bottom-anchored, centred (x 180..1260 shows on 1080); the sand strip under the row and the two bottom corners carry the decoration, the centre is calm | no | – |
+| `home_logo.png` | 900 x 760 | logo block; the spec's 720 x 520 box fits it as 616 x 520; the ribbon text is inside the file | yes | – |
+| `splash_front.png` | 640 x 160 | in front of the centre creature; the spec's 420 x 80 box fits it as 320 x 80; the middle dip (canvas y 76..96) holds the whale's belly | yes | – |
 | `home_play.png` / `_pressed` | 440 x 264 | Play, drawn 960 x 264 | no | 150 / 118 / 150 / 124 |
 | `home_panel_best.png` | 400 x 176 | Best Score, drawn about 590 x 176 | no | 90 / 70 / 90 / 86 |
 | `home_panel_levels.png` / `_pressed` | 360 x 140 | Levels bar, drawn about 830 x 140 | no | 72 / 56 / 72 / 74 |
@@ -75,6 +75,21 @@ nav tile 8 px. The UI moves the content down by the same amount. Nine-patch pane
 native height. Mipmaps only help if the node's texture filter uses them (`TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`); that
 is the `gameplay-programmer`'s import and filter setting, flagged in the hand-off.
 
+### Spec boxes (`docs/design/home-revamp/home-design.md` 2.1, merged after the panels were drawn)
+
+The spec's boxes and the panel files differ in height: Play 880 x **240** (file 264 tall, margins 118 + 124 > 240),
+profile card 520 x **120** (file 150), coin pill 400 x **96** (file 112), Best 600 x **160** (file 176), Levels
+880 x 152 (file 140, stretches by 12 in the plain middle band, fine), nav tile 168 x 176 (file 200 x 216, fine).
+The mock draws Play, the card, the pill and the Best panel at their native height, centred on the spec's box. The
+hand-off asks the Director whether the art is re-exported at the spec heights (an L0 size fix, one round) or the
+`gameplay-programmer` draws those four at the native height (spec part 11 allows a different box).
+
+### Scenery rule (round 3)
+
+Navy `#2B2D42` outlines belong to the UI, the logo, the creatures and `splash_front` only. Scenery (rocks, corals,
+seaweed, shells, the starfish, the sand) is painted: gradient fills, a thin darker edge of each piece's own hue,
+rim light from above, a soft shade below, several tones per piece; the back layer is bluer, softer and has no edge.
+
 ### Values for the UI (not drawn in the art)
 
 - **XP bar fill:** a gold rounded bar inside the trough, x 156..436, y 86..108, rx 11, gradient `#FFF3A0` → `#FFC531` → `#F0A010`.
@@ -88,7 +103,16 @@ is the `gameplay-programmer`'s import and filter setting, flagged in the hand-of
 - The starfish uses the five-arm, round-tip build of `art_src/aquarium/decor/starfish.svg`.
 - The coin keeps the game's own scallop-shell coin of `art_src/icons/coin.svg`.
 
-All of these are repainted with gradients, rim light, soft shade and gloss.
+All of these are repainted with gradients, rim light, soft shade and gloss (scenery without navy, see above).
+
+## Review sheets (`art_src/review/SOU-home/`)
+
+The Home mocks are laid out by the exporter from the spec: S_top, S_bot, the 828 px bottom stack, the middle band
+rule (g_top, zone, logo scale), the creature lanes of part 3, the text sizes of 6.1 (row labels shrink from 32 in
+steps of 2 until "Settings" fits), the 48 px badges of 6.5. The whale shows its closed-eye smile. The sheets are
+`home_mock_1080x1920.png` (no insets), `home_mock_1080x2400.png` (insets 120 / 60), `home_mock_vs_concept.png`,
+`icons_sheet.png` (display size and half size, the five nav icons on 168 x 176 tiles at 80 px), `icons_nav_half.png`
+and `panels_stretch_sheet.png` (600 / 800 / 960).
 
 ## Lane and candidates
 

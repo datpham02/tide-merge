@@ -45,11 +45,11 @@ const CREAM: Color = Color("#FFF3D6")
 const ASSETS: Array = [
 	["home_backdrop_far", "home_backdrop_far.svg", 0.5, 720, 1320, false],
 	["home_rays", "home_rays.svg", 0.5, 720, 900, false],
-	["home_reef_left", "home_reef_left.svg", 1.0, 320, 1500, false],
-	["home_reef_right", "home_reef_right.svg", 1.0, 320, 1500, false],
-	["home_seabed", "home_seabed.svg", 1.0, 1440, 460, false],
+	["home_reef_left", "home_reef_left.svg", 1.0, 320, 1100, false],
+	["home_reef_right", "home_reef_right.svg", 1.0, 320, 1100, false],
+	["home_seabed", "home_seabed.svg", 1.0, 1440, 220, false],
 	["home_logo", "", 1.0, 900, 760, true],
-	["splash_front", "splash_front.svg", 1.0, 640, 220, true],
+	["splash_front", "splash_front.svg", 1.0, 640, 160, true],
 	["home_play", "home_play.svg", 1.0, 440, 264, false],
 	["home_play_pressed", "home_play_pressed.svg", 1.0, 440, 264, false],
 	["home_panel_best", "home_panel_best.svg", 1.0, 400, 176, false],
@@ -172,9 +172,11 @@ func _setup_font() -> bool:
 		if _contour_count(_ts.font_get_glyph_contours(_rid, GLYPH_SIZE, code)) == want:
 			score_code += 1
 	_log("info contour probe: by glyph index %d/5, by char code %d/5" % [score_index, score_code])
-	if score_index == 5:
+	# Fredoka is a variable font with overlapping contours, so some letters have more contours than the
+	# probe expects (Board, round 2): the better score decides, not a perfect one.
+	if score_index > score_code:
 		_by_char_code = false
-	elif score_code == 5:
+	elif score_code > score_index:
 		_by_char_code = true
 	else:
 		_fail("cannot identify how font_get_glyph_contours indexes glyphs")
@@ -463,9 +465,10 @@ func _build_logo() -> void:
 		"side_color": "#C9700A", "shadow": 24.0, "shadow_color": "#0A2E70", "shadow_opacity": 0.35,
 		"stops": [[0, "#FFF7A8"], [0.45, "#FFD43A"], [1, "#F29A16"]], "gloss": true,
 	})
-	# Ribbon words sit on the ribbon's centre line: mid(x) = 655 - 22 (1 - u^2), u = (x - 450) / 300.
+	# Ribbon words sit on the ribbon's centre line: mid(x) = 627 - 22 (1 - u^2), u = (x - 450) / 300
+	# (round 2: the ribbon moved up 28 px, tucked under MERGE, so the logo is one block).
 	var ribbon: String = _logo_word("Ocean Animals", {
-		"id": "ribbon", "cx": 450.0, "base_y": 655.0 + 24.0, "width": 420.0, "cap": 48.0, "arch": 22.0,
+		"id": "ribbon", "cx": 450.0, "base_y": 627.0 + 24.0, "width": 420.0, "cap": 48.0, "arch": 22.0,
 		"arch_half": 300.0, "tilt": 0.0, "bounce": 0.0, "gap_px": 0.0, "mode": "advance", "outline": 6.5,
 		"fatten": 2.0, "side": 0.0, "side_color": "", "shadow": 5.0, "shadow_color": "#2A1460",
 		"shadow_opacity": 0.55, "stops": [[0, "#FFFFFF"], [1, "#EFE6FF"]], "gloss": false,
@@ -698,9 +701,9 @@ func _put_label(dst: Image, text: String, cap_px: float, fill: String, center: V
 	_blend(dst, img, Vector2i(x, roundi(center.y - img.get_height() * 0.5)))
 
 
-func _creature(species: String, flip: bool) -> Image:
+func _creature(species: String, flip: bool, eyes_closed: bool = false) -> Image:
 	var base: Image = _load_png(CREATURES + species + "_base.png")
-	var eyes: Image = _load_png(CREATURES + species + "_eyes_open.png")
+	var eyes: Image = _load_png(CREATURES + species + ("_eyes_closed.png" if eyes_closed else "_eyes_open.png"))
 	if base.get_size() == eyes.get_size():
 		_blend(base, eyes, Vector2i.ZERO)
 	if flip:
@@ -733,93 +736,170 @@ func _review_mocks() -> void:
 	_log("ok   review: home_mock_1080x1920.png, home_mock_1080x2400.png, home_mock_vs_concept.png")
 
 
-## The Home screen composed from the exported files at 1080 wide. Positions follow the Board's concept scaled to
-## 1080 (x 1.148); on taller screens the top group moves down by the top inset, the bottom group stays anchored
-## to the bottom inset and the logo group sits in between.
+## Fredoka's cap height as a share of the font size: the sizes of home-design.md 6.1 are font sizes, _label takes caps.
+const CAP: float = 0.7
+
+
+## The font size, shrunk in steps of 2 (never below min_size) until the text is at most max_w wide (home-design.md 6.1).
+func _fit_size(text: String, size: float, min_size: float, max_w: float) -> float:
+	var s: float = size
+	while s > min_size and _label(text, s * CAP, NAVY_HEX).get_width() > max_w:
+		s -= 2.0
+	return s
+
+
+## The Home screen composed from the exported files at 1080 wide, laid out from the merged spec
+## docs/design/home-revamp/home-design.md (2.1 to 2.3, 2.5, 3, 4, 5, 6.1 to 6.5): the bottom stack hangs from
+## S_bot, the logo block and the creature zone share the middle band, the creatures sit in their lanes.
 func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	var w: int = 1080
+	var cx: float = 540.0
 	var img: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
-	# backdrop: keep aspect covered, centred
+	# ---- 2.1 / 2.2 symbols
+	var s_top: int = inset_top + 24
+	var s_bot: int = h - inset_bottom - 56
+	var best_top: int = s_bot - 828
+	var play_top: int = s_bot - 636
+	var levels_top: int = s_bot - 364
+	var row_top: int = s_bot - 176
+	var m_free: int = best_top - (s_top + 120)
+	var g_top: int = 40
+	var zone: int = 300
+	var s_logo: float = 1.0
+	if m_free >= 860:
+		g_top = 40 + mini(roundi((m_free - 860) * 0.3), 120)
+		zone = m_free - g_top - 520
+	else:
+		var short: int = 860 - m_free
+		var a: int = mini(short, 28)
+		g_top = 40 - a
+		short -= a
+		var b: int = mini(short, 90)
+		zone = 300 - b
+		short -= b
+		s_logo = (520.0 - short) / 520.0
+	var logo_h: int = roundi(520.0 * s_logo)
+	var logo_top: int = s_top + 120 + g_top
+	var whale_scale: float = clampf((zone - 40) / 220.0, 0.75, 1.0)
+
+	# ---- 2.5 layers 1, 2, 3, 6: backdrop (covers), rays (top-anchored, full width), reefs (bottom at Levels' top),
+	# seabed (bottom-anchored, full width; the 1440 canvas is centred)
 	var far: Image = _images["home_backdrop_far"]
 	var sc: float = maxf(float(w) / far.get_width(), float(h) / far.get_height())
 	var fw: int = ceili(far.get_width() * sc)
 	var fh: int = ceili(far.get_height() * sc)
 	_blend(img, _scaled(far, fw, fh), Vector2i((w - fw) / 2, (h - fh) / 2))
 	_add(img, _scaled(_images["home_rays"], 1440, 1800), Vector2i((w - 1440) / 2, 0))
-	_blend(img, _images["home_reef_left"], Vector2i(0, h - 1500))
-	_blend(img, _images["home_reef_right"], Vector2i(w - 320, h - 1500))
-	_blend(img, _images["home_seabed"], Vector2i((w - 1440) / 2, h - 460))
+	_blend(img, _images["home_reef_left"], Vector2i(0, levels_top - 1100))
+	_blend(img, _images["home_reef_right"], Vector2i(w - 320, levels_top - 1100))
+	_blend(img, _images["home_seabed"], Vector2i((w - 1440) / 2, h - 220))
 
-	var extra: int = h - 1920 - inset_top - inset_bottom
-	var dt: int = inset_top
-	var dm: int = inset_top + roundi(extra * 0.45)
-	var db: int = h - 1920 - inset_bottom
+	# ---- 3 creatures (lanes are offsets from cx); the whale shows its closed-eye smile as in the concept
+	var whale_size: int = roundi(500.0 * whale_scale)
+	var whale_cy: float = best_top - 24.0 - 0.145 * whale_size
+	var whale_body_cy: float = best_top - 24.0 - 110.0 * whale_scale
+	_blend_center(img, _creature("shark", false), Vector2(cx - 400, logo_top + 0.42 * logo_h), 240, 240)
+	_blend_center(img, _creature("puffer", true), Vector2(cx + 400, logo_top + 0.38 * logo_h), 200, 200)
+	_blend_center(img, _creature("crab", false), Vector2(cx - 350, whale_body_cy - 10), 176, 176)
+	_blend_center(img, _creature("octopus", false), Vector2(cx + 375, whale_body_cy - 30), 200, 200)
+	_blend_center(img, _creature("whale", false, true), Vector2(cx, whale_cy), whale_size, whale_size)
+	# 2.5 layer 5: splash_front in a 420 x 80 box, bottom = Best.top - 8 (the 640 x 160 file fits as 320 x 80)
+	_blend_center(img, _images["splash_front"], Vector2(cx, best_top - 8 - 40), 320, 80)
 
-	# top group: profile card and coin pill
-	_blend(img, _images["home_profile_card"], Vector2i(24, 36 + dt))
-	_blend_center(img, _creature("clownfish", false), Vector2(98, 111 + dt), 124, 124)
-	_blend_center(img, _images["badge_level"], Vector2(150, 152 + dt), 70, 70)
-	_put_label(img, "12", 30.0, "#FFFFFF", Vector2(150, 156 + dt), NAVY_HEX, 4.0)
-	_put_label(img, "Player", 32.0, "#FFFFFF", Vector2(178, 66 + dt), NAVY_HEX, 5.0, "left")
-	var bar: String = '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="22" viewBox="0 0 280 22">' \
+	# ---- the logo block: 720 x 520 x s_logo, the 900 x 760 file fitted into it, centred
+	var fit: float = minf(720.0 * s_logo / 900.0, logo_h / 760.0)
+	var lw: int = roundi(900.0 * fit)
+	var lh: int = roundi(760.0 * fit)
+	_blend_center(img, _images["home_logo"], Vector2(cx, logo_top + logo_h * 0.5), lw, lh)
+
+	# ---- 4 profile card 520 x 120 at (cx - 500, S_top): avatar disc 104 at left + 8, badge 56, name 44, bar 40
+	var card_x: int = roundi(cx - 500)
+	_blend(img, _nine("home_profile_card", 520, 150), Vector2i(card_x, s_top - 15))
+	var av: Vector2 = Vector2(card_x + 8 + 52, s_top + 60)
+	_blend_center(img, _creature("clownfish", false), av, 118, 118)
+	_blend_center(img, _images["badge_level"], av + Vector2(36, 36), 56, 56)
+	_put_label(img, "12", 40.0 * CAP, NAVY_HEX, av + Vector2(36, 39))
+	_put_label(img, "Player", 44.0 * CAP, "#FFFFFF", Vector2(card_x + 128, s_top + 14 + 22), NAVY_HEX, 6.0, "left")
+	var trough_l: int = card_x + 152
+	var trough_r: int = card_x + 520 - 40
+	var fill_w: int = roundi((trough_r - trough_l - 8) * 7.0 / 15.0)
+	var bar: String = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="22" viewBox="0 0 %d 22">' \
 			+ '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="22" gradientUnits="userSpaceOnUse">' \
 			+ '<stop offset="0" stop-color="#FFF3A0"/><stop offset="0.5" stop-color="#FFC531"/>' \
 			+ '<stop offset="1" stop-color="#F0A010"/></linearGradient></defs>' \
-			+ '<rect x="0" y="0" width="131" height="22" rx="11" fill="url(#g)"/></svg>'
-	_blend(img, _svg_image(bar, 1.0), Vector2i(24 + 156, 36 + 86 + dt))
-	_put_label(img, "7 / 15", 20.0, "#FFFFFF", Vector2(24 + 296, 36 + 97 + dt), NAVY_HEX, 4.0)
-	_blend(img, _images["home_coin_pill"], Vector2i(700, 34 + dt))
-	_put_label(img, "2 450", 36.0, "#FFFFFF", Vector2(700 + 268, 34 + 56 + dt), NAVY_HEX, 5.0, "right")
-	_blend_center(img, _images["icon_plus"], Vector2(1006, 90 + dt), 84, 84)
+			+ '<rect x="0" y="0" width="%d" height="22" rx="11" fill="url(#g)"/></svg>') % [fill_w, fill_w, fill_w]
+	_blend(img, _svg_image(bar, 1.0), Vector2i(trough_l + 4, s_top + 71))
+	_put_label(img, "7 / 15", 30.0 * CAP, "#FFFFFF", Vector2((trough_l + trough_r) * 0.5, s_top + 82), NAVY_HEX, 5.0)
 
-	# middle group: creatures, logo, the centre creature and its splash
-	_blend_center(img, _creature("shark", false), Vector2(140, 500 + dm), 330, 330)
-	_blend_center(img, _creature("puffer", true), Vector2(915, 560 + dm), 230, 230)
-	_blend_center(img, _creature("crab", false), Vector2(250, 715 + dm), 200, 200)
-	_blend_center(img, _creature("octopus", false), Vector2(955, 745 + dm), 220, 220)
-	var logo: Image = _images["home_logo"]
-	_blend_center(img, logo, Vector2(540, 150 + dm + 593 * 0.5), 702, 593)
-	# round 2: the whale sits below the ribbon (logo bottom is at about 688 + dm) and is closer to the concept's size
-	_blend_center(img, _creature("whale", false), Vector2(540, 870 + dm), 360, 360)
-	_blend_center(img, _images["splash_front"], Vector2(540, 950 + dm + 90), 563, 194)
+	# ---- 5 coin pill 400 x 96, right = cx + 500, centred on S_top + 60; number 52; "+" 84 at the right end
+	var pill_r: int = roundi(cx + 500)
+	_blend(img, _nine("home_coin_pill", 400, 112), Vector2i(pill_r - 400, s_top + 60 - 56))
+	_put_label(img, "2 450", 52.0 * CAP, "#FFFFFF", Vector2(pill_r - 112, s_top + 60), NAVY_HEX, 6.0, "right")
+	_blend_center(img, _images["icon_plus"], Vector2(pill_r - 50, s_top + 60), 84, 84)
 
-	# bottom group: best score, ranking, play, levels, nav row
-	var best: Image = _nine("home_panel_best", 590, 176)
-	_blend(img, best, Vector2i(245, 880 + db))
-	_blend_center(img, _images["laurel"], Vector2(335, 970 + db), 70, 100)
+	# ---- 6.2 Best panel 600 x 160 (the 176-tall file centred on the box), laurels 64 x 96, crown 40, 36 / 76
+	var best_cy: float = best_top + 80.0
+	_blend(img, _nine("home_panel_best", 600, 176), Vector2i(roundi(cx - 300), best_top - 8))
+	_blend_center(img, _images["laurel"], Vector2(cx - 300 + 28 + 32, best_cy), 64, 96)
 	var laurel_r: Image = _img("laurel")
 	laurel_r.flip_x()
-	_blend_center(img, laurel_r, Vector2(745, 970 + db), 70, 100)
-	_blend_center(img, _images["icon_crown"], Vector2(406, 930 + db), 46, 46)
-	_put_label(img, "BEST SCORE", 28.0, NAVY_HEX, Vector2(560, 930 + db))
-	_put_label(img, "581", 68.0, NAVY_HEX, Vector2(540, 1000 + db))
-	_blend_center(img, _images["ranking_button"], Vector2(965, 962 + db), 124, 124)
-	_blend(img, _nine("home_play", 960, 264), Vector2i(60, 1060 + db))
-	var tri: String = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="90" viewBox="0 0 80 90">' \
-			+ '<path d="M 14 10 L 70 45 L 14 80 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round"/></svg>'
-	_blend(img, _svg_image(tri, 1.0), Vector2i(370, 1060 + 118 - 45 + db))
-	_put_label(img, "Play", 88.0, NAVY_HEX, Vector2(470, 1060 + 112 + db), "", 0.0, "left")
-	var levels_y: int = 1340 + db
-	_blend(img, _nine("home_panel_levels", 830, 140), Vector2i(125, levels_y))
+	_blend_center(img, laurel_r, Vector2(cx + 300 - 28 - 32, best_cy), 64, 96)
+	var cap_img: Image = _label("BEST SCORE", 36.0 * CAP, NAVY_HEX)
+	var cap_w: int = cap_img.get_width() + 12 + 40
+	_blend_center(img, _images["icon_crown"], Vector2(cx - cap_w * 0.5 + 20, best_top + 42), 40, 40)
+	_blend(img, cap_img, Vector2i(roundi(cx - cap_w * 0.5 + 52), roundi(best_top + 42 - cap_img.get_height() * 0.5)))
+	_put_label(img, "581", 76.0 * CAP, NAVY_HEX, Vector2(cx, best_top + 110))
+	# 6.2 / 2.1 Ranking button 136, right edge cx + 480, on the panel's centre line
+	_blend_center(img, _images["ranking_button"], Vector2(cx + 480 - 68, best_cy), 136, 136)
+
+	# ---- 6.3 Play 880 x 240 (the 264-tall file centred on the box): icon 96 + "Play" 112
+	_blend(img, _nine("home_play", 880, 264), Vector2i(roundi(cx - 440), play_top - 12))
+	var play_img: Image = _label("Play", 112.0 * CAP, NAVY_HEX)
+	var play_w: int = 96 + 20 + play_img.get_width()
+	var tri: String = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">' \
+			+ '<path d="M 20 14 L 82 48 L 20 82 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="18" stroke-linejoin="round"/></svg>'
+	_blend(img, _svg_image(tri, 1.0), Vector2i(roundi(cx - play_w * 0.5), play_top + 120 - 48))
+	_blend(img, play_img, Vector2i(roundi(cx - play_w * 0.5 + 116), roundi(play_top + 120 - play_img.get_height() * 0.5)))
+
+	# ---- 6.4 Levels 880 x 152: icon 100, "Levels" 64, star pill (star 52 + "n / 120" 44), chevron 56
+	var lv_l: int = roundi(cx - 440)
+	var lv_r: int = roundi(cx + 440)
+	var lv_cy: float = levels_top + 76.0
+	_blend(img, _nine("home_panel_levels", 880, 152), Vector2i(lv_l, levels_top))
 	var lv_svg: String = _text(LEVELS_ICON)
 	if lv_svg != "":
 		var lv: Image = _svg_image(lv_svg, 1.0)
-		_blend_center(img, lv, Vector2(205, levels_y + 62), 64, roundi(64.0 * lv.get_height() / maxf(lv.get_width(), 1.0)))
-	_put_label(img, "Levels", 46.0, NAVY_HEX, Vector2(252, levels_y + 62), "", 0.0, "left")
-	_blend_center(img, _images["badge_level"], Vector2(728, levels_y + 60), 54, 54)
-	_put_label(img, "0 / 120", 36.0, NAVY_HEX, Vector2(825, levels_y + 62))
-	_blend_center(img, _images["icon_chevron"], Vector2(910, levels_y + 62), 52, 52)
+		_blend_center(img, lv, Vector2(lv_l + 36 + 50, lv_cy), 100, roundi(100.0 * lv.get_height() / maxf(lv.get_width(), 1.0)))
+	_put_label(img, "Levels", 64.0 * CAP, NAVY_HEX, Vector2(lv_l + 160, lv_cy), "", 0.0, "left")
+	var chev_cx: float = lv_r - 24 - 28
+	_blend_center(img, _images["icon_chevron"], Vector2(chev_cx, lv_cy), 56, 56)
+	var total_img: Image = _label("0 / 120", 44.0 * CAP, NAVY_HEX)
+	var pill_w: int = 16 + 52 + 10 + total_img.get_width() + 20
+	var pill_x: int = roundi(chev_cx - 28 - 16 - pill_w)
+	var pill_svg: String = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="72" viewBox="0 0 %d 72">' \
+			+ '<rect x="0" y="0" width="%d" height="72" rx="36" fill="#F1DDB0"/></svg>') % [pill_w, pill_w, pill_w]
+	_blend(img, _svg_image(pill_svg, 1.0), Vector2i(pill_x, roundi(lv_cy - 36)))
+	_blend_center(img, _images["badge_level"], Vector2(pill_x + 16 + 26, lv_cy), 52, 52)
+	_blend(img, total_img, Vector2i(pill_x + 16 + 52 + 10, roundi(lv_cy - total_img.get_height() * 0.5)))
+
+	# ---- 6.4 the row: five tiles 168 x 176, 28 apart (952 wide, centred); icon 80, label 32 (shrinks to 26, one size)
 	var nav_icons: Array[String] = ["icon_shop", "icon_book", "icon_tank", "icon_skins", "icon_settings"]
 	var nav_words: Array[String] = ["Shop", "Book", "Tank", "Skins", "Settings"]
-	var tile: Image = _nine("home_nav_tile", 184, 216)
+	var tile: Image = _nine("home_nav_tile", 168, 176)
+	# the tile's plate (art x 20..180 of 200, so 20..148 after the nine-patch) is 128 wide; labels keep 8 px clear
+	var label_size: float = 32.0
+	for word: String in nav_words:
+		label_size = minf(label_size, _fit_size(word, 32.0, 26.0, 120.0))
 	for i: int in range(5):
-		var x: int = 28 + i * (184 + 26)
-		var y: int = 1520 + db
-		_blend(img, tile, Vector2i(x, y))
-		_blend_center(img, _images[nav_icons[i]], Vector2(x + 92, y + 74), 116, 116)
-		_put_label(img, nav_words[i], 28.0, NAVY_HEX, Vector2(x + 92, y + 158))
+		var x: int = roundi(cx - 476) + i * 196
+		_blend(img, tile, Vector2i(x, row_top))
+		_blend_center(img, _images[nav_icons[i]], Vector2(x + 84, row_top + 54), 80, 80)
+		_put_label(img, nav_words[i], label_size * CAP, NAVY_HEX, Vector2(x + 84, row_top + 118))
 		if i == 1 or i == 3:
-			_blend_center(img, _images["badge_alert"], Vector2(x + 170, y + 14), 58, 58)
+			# 6.5: 48 x 48, centre 12 px inside the tile's top right corner
+			_blend_center(img, _images["badge_alert"], Vector2(x + 168 - 12, row_top + 12), 48, 48)
+	_log("info mock %dx%d insets %d/%d: g_top %d, zone %d, logo scale %.3f, whale scale %.2f, row label %d" \
+			% [w, h, inset_top, inset_bottom, g_top, zone, s_logo, whale_scale, int(label_size)])
 	return img
 
 
@@ -828,12 +908,12 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 func _icon_sheet() -> void:
 	## [id, display w, display h, label]
 	var icons: Array = [
-		["icon_shop", 116, 116, "icon_shop 116"], ["icon_book", 116, 116, "icon_book 116"],
-		["icon_tank", 116, 116, "icon_tank 116"], ["icon_skins", 116, 116, "icon_skins 116"],
-		["icon_settings", 116, 116, "icon_settings 116"], ["ranking_button", 124, 124, "ranking_button 124"],
-		["icon_crown", 48, 48, "icon_crown 48"], ["icon_plus", 84, 84, "icon_plus 84"],
-		["icon_chevron", 52, 52, "icon_chevron 52"], ["badge_alert", 58, 58, "badge_alert 58"],
-		["badge_level", 70, 70, "badge_level 70"], ["laurel", 70, 100, "laurel 70 x 100"],
+		["icon_shop", 80, 80, "icon_shop 80"], ["icon_book", 80, 80, "icon_book 80"],
+		["icon_tank", 80, 80, "icon_tank 80"], ["icon_skins", 80, 80, "icon_skins 80"],
+		["icon_settings", 80, 80, "icon_settings 80"], ["ranking_button", 136, 136, "ranking_button 136"],
+		["icon_crown", 40, 40, "icon_crown 40"], ["icon_plus", 84, 84, "icon_plus 84"],
+		["icon_chevron", 56, 56, "icon_chevron 56"], ["badge_alert", 48, 48, "badge_alert 48"],
+		["badge_level", 56, 56, "badge_level 56"], ["laurel", 64, 96, "laurel 64 x 96"],
 	]
 	var cols: int = 3
 	var cell: Vector2i = Vector2i(360, 250)
@@ -851,18 +931,19 @@ func _icon_sheet() -> void:
 	# the five nav icons on their tiles, at display size, then at half size (a 0.5 phone scale check)
 	var y0: int = rows * cell.y + 30
 	var nav_icons: Array[String] = ["icon_shop", "icon_book", "icon_tank", "icon_skins", "icon_settings"]
-	var tile: Image = _nine("home_nav_tile", 184, 216)
-	var tile_half: Image = _scaled(tile, 92, 108)
+	# home-design.md 6.4: tile 168 x 176, icon 80 (round 3)
+	var tile: Image = _nine("home_nav_tile", 168, 176)
+	var tile_half: Image = _scaled(tile, 84, 88)
 	for i: int in range(5):
 		var x: int = 20 + i * 196
 		_blend(sheet, tile, Vector2i(x, y0))
-		_blend_center(sheet, _images[nav_icons[i]], Vector2(x + 92, y0 + 74), 116, 116)
+		_blend_center(sheet, _images[nav_icons[i]], Vector2(x + 84, y0 + 54), 80, 80)
 	sheet.save_png(ProjectSettings.globalize_path(REVIEW + "icons_sheet.png"))
 	var half: Image = _gradient_bg(560, 160, SHEET_BG_TOP, SHEET_BG_BOTTOM)
 	for i: int in range(5):
 		var x: int = 10 + i * 110
 		_blend(half, tile_half, Vector2i(x, 20))
-		_blend_center(half, _images[nav_icons[i]], Vector2(x + 46, 20 + 37), 58, 58)
+		_blend_center(half, _images[nav_icons[i]], Vector2(x + 42, 20 + 27), 40, 40)
 	half.save_png(ProjectSettings.globalize_path(REVIEW + "icons_nav_half.png"))
 	_log("ok   review: icons_sheet.png, icons_nav_half.png")
 

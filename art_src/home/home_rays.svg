@@ -2,37 +2,49 @@
 <!-- Tide Merge - Home revamp (SOU-227): light rays, ADDITIVE-SAFE. Hand-authored SVG, no image model.
      Design space 1440 x 1800, exported at scale 0.5 (720 x 900), drawn top-anchored and centred at x2 by the engine.
      Additive-safe: only white with alpha on a fully transparent canvas (colour = white, so an ADD blend adds
-     white x alpha and a MIX blend gives the same picture); the brightest point is alpha 0.30, so ADD never clips
-     the cyan surface water to flat white. Every ray fades to 0 before its lower end, so no hard edge shows.
-     Source of light: above the screen at about (650, -260), slightly left of centre (over the logo).
-     Seven rays of different widths; the two widest fall on the sides, so the logo is lit but not washed out.
+     white x alpha and a MIX blend gives the same picture); the brightest point is alpha 0.20, so ADD never clips
+     the surface water to flat white.
+     Round 3 (Board critique of the first render): thinner, softer rays that fade out by about a third of the
+     screen height (620 design px of 1800), so the lower two thirds stay calm and white text and the pale SPLASH
+     stand out. Each ray is a soft halo quad under a narrow core quad; both end in alpha 0 (no hard edge).
+     Light source above the screen, slightly left of centre (over the logo); the rays fan out gently from it.
      Provenance: original. Author: game-artist, SOU-227. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1800" viewBox="0 0 1440 1800">
   <defs>
-    <!-- Round 2 (critique on the first render): the rays ran almost to the seabed and read as vertical stripes.
-         They now fade out by 1100 (long), 800 (mid) and 550 (short) in design space, about 55% of a 1920 screen,
-         so the lower half of the Home screen stays calm and the light sits above the logo as in the concept. -->
-    <linearGradient id="ray_long" x1="0" y1="0" x2="0" y2="1100" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
-      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="ray_mid" x1="0" y1="0" x2="0" y2="800" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.24"/>
-      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.09"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="ray_short" x1="0" y1="0" x2="0" y2="550" gradientUnits="userSpaceOnUse">
+    <linearGradient id="core_long" x1="0" y1="0" x2="0" y2="620" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="halo_long" x1="0" y1="0" x2="0" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="core_short" x1="0" y1="0" x2="0" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.15"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="halo_short" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.07"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <!-- each ray is a quad from a narrow top to a wider bottom, aimed away from (650, -260) -->
-  <path d="M 380 0 L 470 0 L 212 1100 L 52 1100 Z" fill="url(#ray_long)"/>
-  <path d="M 520 0 L 560 0 L 456 800 L 398 800 Z" fill="url(#ray_mid)"/>
-  <path d="M 600 0 L 640 0 L 627 550 L 574 550 Z" fill="url(#ray_short)"/>
-  <path d="M 700 0 L 760 0 L 850 800 L 758 800 Z" fill="url(#ray_mid)"/>
-  <path d="M 820 0 L 850 0 L 940 550 L 898 550 Z" fill="url(#ray_short)"/>
-  <path d="M 900 0 L 1010 0 L 1340 1100 L 1140 1100 Z" fill="url(#ray_long)"/>
-  <path d="M 1080 0 L 1120 0 L 1300 550 L 1248 550 Z" fill="url(#ray_short)"/>
+  <!-- halos first (wide, faint), then the cores (narrow) -->
+  <path d="M 350 0 L 446 0 L 360 560 L 190 560 Z" fill="url(#halo_long)"/>
+  <path d="M 590 0 L 670 0 L 720 560 L 560 560 Z" fill="url(#halo_long)"/>
+  <path d="M 836 0 L 928 0 L 1100 560 L 920 560 Z" fill="url(#halo_long)"/>
+  <path d="M 1076 0 L 1170 0 L 1400 560 L 1240 560 Z" fill="url(#halo_long)"/>
+  <path d="M 505 0 L 560 0 L 520 400 L 430 400 Z" fill="url(#halo_short)"/>
+  <path d="M 728 0 L 776 0 L 840 400 L 750 400 Z" fill="url(#halo_short)"/>
+  <path d="M 990 0 L 1034 0 L 1160 400 L 1070 400 Z" fill="url(#halo_short)"/>
+
+  <path d="M 380 0 L 416 0 L 320 620 L 236 620 Z" fill="url(#core_long)"/>
+  <path d="M 612 0 L 648 0 L 674 620 L 604 620 Z" fill="url(#core_long)"/>
+  <path d="M 862 0 L 902 0 L 1050 620 L 960 620 Z" fill="url(#core_long)"/>
+  <path d="M 1104 0 L 1142 0 L 1350 620 L 1270 620 Z" fill="url(#core_long)"/>
+  <path d="M 520 0 L 544 0 L 500 430 L 452 430 Z" fill="url(#core_short)"/>
+  <path d="M 742 0 L 762 0 L 816 430 L 774 430 Z" fill="url(#core_short)"/>
+  <path d="M 1000 0 L 1024 0 L 1134 430 L 1096 430 Z" fill="url(#core_short)"/>
 </svg>
