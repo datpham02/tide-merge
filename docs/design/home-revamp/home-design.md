@@ -6,6 +6,15 @@ Board's words, binding: preserve the game's identity; **do not modify core gamep
 
 Art file names are the ones of the art Task (`assets/ui/art/home/`). Sizes in this document are **boxes the art is fitted into** (keep aspect, centred); the box here wins over the file's own pixel size. Part 11 lists what depends on the art.
 
+## 0. Board changes after the first mock (2026-12-17): these win over every part below
+
+Board's words: "bỏ thẻ đi, chuyển nút Ranking lên đó" (remove the card, move the Ranking button there).
+
+1. **No profile card.** Part 4, the avatar, the level badge, the bar, the text "Player" and every rule, value or acceptance criterion about them are void. No profile data is read or pushed.
+2. **The Ranking button takes its place**: 120 x 120, left = cx - 500, top = S_top (the top bar row; the coin pill stays on the right). Same signal, same visibility rule (`set_leaderboard_visible`), same focus rule (click only), art `ranking_button`. It enters with the top bar group. When it is hidden its place stays empty.
+3. **The Best panel stands alone**: centred, 600 wide, growing to at most 880 before its number shrinks. `MENU_LEADERBOARD_GAP` and the "right edge = cx + 480" rule no longer apply.
+4. **Creatures are larger**, close to the concept. Body boxes (the creature is fitted inside, aspect kept): shark 220 x 200, crab 170 x 150, puffer 190 x 190, octopus 190 x 190. Centres, the whale and the keep-out rules of part 3 stay.
+
 ## 1. Symbols
 
 Every number is in base px, the viewport size after `canvas_items` / `expand` (1080 wide on phones, 1440 x 1920 on the tablet).
