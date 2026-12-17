@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tab icon BACKDROPS, full colour. A framed picture (the subject of
+     art_src/icons/m4/tab_backdrops.svg): a cream frame with a navy #2B2D42 outline 6 and a rounded window that holds
+     a tiny sunset-over-water scene (sky gradient, a sun, two wave crests of round lobes, a sand strip), clipped
+     inside the window; a gloss across the window's top. Hand-authored SVG, no image model.
+     Canvas 160 x 160, drawn 80 px; mipmaps. Live area x 24..136, y 30..130.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="32" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF4"/>
+      <stop offset="1" stop-color="#EAD3A4"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="46" x2="0" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD9A8"/>
+      <stop offset="1" stop-color="#F7A58E"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="86" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6CC8F4"/>
+      <stop offset="1" stop-color="#2E8FDB"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="1" stop-color="#FFC531"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="46" x2="0" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="win"><rect x="40" y="46" width="80" height="70" rx="10"/></clipPath>
+  </defs>
+  <!-- round 2: the drawing (x 25..135, y 31..134) is scaled 1.38 about its centre so it fills the 160 file -->
+  <g transform="translate(80 80) scale(1.38) translate(-80 -82.5)">
+  <rect x="28" y="36" width="104" height="92" rx="18" fill="#2B2D42" fill-opacity="0.2" transform="translate(2 6)"/>
+  <rect x="28" y="34" width="104" height="92" rx="18" fill="url(#frame)" stroke="#2B2D42" stroke-width="6"/>
+  <g clip-path="url(#win)">
+    <rect x="40" y="46" width="80" height="46" fill="url(#sky)"/>
+    <circle cx="96" cy="76" r="12" fill="url(#sun)"/>
+    <rect x="40" y="86" width="80" height="30" fill="url(#sea)"/>
+    <!-- wave crests: round lobes -->
+    <g fill="#A8E0FF">
+      <circle cx="46" cy="90" r="8"/><circle cx="60" cy="88" r="9"/><circle cx="74" cy="90" r="8"/><circle cx="88" cy="88" r="9"/><circle cx="102" cy="90" r="8"/><circle cx="116" cy="88" r="9"/>
+    </g>
+    <rect x="40" y="90" width="80" height="6" fill="#A8E0FF"/>
+    <path d="M 40 108 C 60 102, 100 102, 120 108 V 116 H 40 Z" fill="#F3D690"/>
+    <rect x="40" y="46" width="80" height="24" fill="url(#gloss)"/>
+  </g>
+  <rect x="40" y="46" width="80" height="70" rx="10" fill="none" stroke="#2B2D42" stroke-width="4"/>
+  <path d="M 36 44 C 50 40, 80 39, 104 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

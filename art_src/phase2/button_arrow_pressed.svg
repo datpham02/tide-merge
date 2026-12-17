@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BUTTON ARROW, PRESSED state. Same canvas (160 x 168) as button_arrow.svg. The
+     tile and the chevron sink 8 px (lip visible 2), the blue is a step deeper, the gloss softer, the shadow tighter.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="168" viewBox="0 0 160 168">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="16" x2="0" y2="156" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#94DAFC"/>
+      <stop offset="0.45" stop-color="#5BB2EE"/>
+      <stop offset="1" stop-color="#3285D2"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="100" x2="0" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2670BA"/>
+      <stop offset="1" stop-color="#18508F"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="20" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="22" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+    <clipPath id="tile_clip"><rect x="8" y="16" width="144" height="140" rx="36"/></clipPath>
+  </defs>
+  <rect x="10" y="26" width="140" height="136" rx="36" fill="#2B2D42" fill-opacity="0.16"/>
+  <rect x="8" y="18" width="144" height="140" rx="36" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="16" width="144" height="140" rx="36" fill="url(#tile)"/>
+  <rect x="13" y="21" width="134" height="130" rx="31" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g clip-path="url(#tile_clip)">
+    <rect x="20" y="22" width="120" height="38" rx="19" fill="url(#gloss)"/>
+  </g>
+  <rect x="8" y="16" width="144" height="140" rx="36" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 66 54 L 98 86 L 66 118" fill="none" stroke="#2B2D42" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 64 52 L 92 80" fill="none" stroke="#7A7C90" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

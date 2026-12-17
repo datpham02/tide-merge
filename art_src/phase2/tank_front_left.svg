@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): TANK FRONT LEFT, low foreground plants and stones for the tank's bottom
+     left corner, drawn OVER the residents and the decor and under the frame. Hand-authored SVG, no image model,
+     nothing traced. Painted scenery, no navy outline (the Home reef language: art_src/home/home_reef_left.svg and
+     home_seabed.svg rocks, seaweed ribbons and branch corals).
+     Canvas 260 x 420 (phase2-design.md 2.3: a 260 x 420 box in the tank's bottom-left corner, 16 px in from the
+     inner edge of the glass, exported at that size so nothing is scaled up). Round 2: the approved round 1 drawing
+     (180 x 260 coordinates) sits in a translate(0 40) scale(1.46) group (x 6..259, y 49..414), and a taller
+     seaweed ribbon behind it (drawn first, its foot under the rock) rises to y 14 so the box is used.
+     Everything FADES BEFORE THE FILE'S BORDER: the exporter checks that the left and right columns and the top and
+     bottom rows are fully transparent.
+       back haze  a radial blob (fades to 0 inside the canvas) behind the pieces
+       rock       a rounded boulder, whose fill and edge fade to alpha 0 toward the bottom, so no cut shows on the
+                  sand; rim light on top
+       pieces     a tall ribbon, a seaweed pair (two greens) and a pink branch coral with round tips, feet hidden
+                  under the rock (drawn before it); a small bulb coral pair and two pebbles on the rock's right foot
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="420" viewBox="0 0 260 420">
+  <defs>
+    <radialGradient id="haze" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#2F8FB8" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#2F8FB8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#2F8FB8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rock_fade" x1="0" y1="176" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.4" stop-color="#4F78C8"/>
+      <stop offset="0.7" stop-color="#2E4F9E" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#2E4F9E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge_fade" x1="0" y1="176" x2="0" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#27479A" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#27479A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#27479A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="weed_a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C2F48A"/>
+      <stop offset="0.5" stop-color="#5BC75C"/>
+      <stop offset="1" stop-color="#2B9448"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="60" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC2DA"/>
+      <stop offset="0.5" stop-color="#FF7FB0"/>
+      <stop offset="1" stop-color="#D94E8A"/>
+    </linearGradient>
+    <radialGradient id="bulb" cx="0.38" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#D2F8A4"/>
+      <stop offset="0.55" stop-color="#6CCB62"/>
+      <stop offset="1" stop-color="#2F9448"/>
+    </radialGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.5" stop-color="#5A86D4"/>
+      <stop offset="1" stop-color="#2F52A2"/>
+    </linearGradient>
+  </defs>
+  <!-- the tall ribbon behind everything (root coordinates), foot at y 340 under the rock's opaque top -->
+  <path d="M 84 340 C 74 280, 100 230, 88 170 C 80 120, 100 70, 104 14 C 120 70, 122 130, 110 190 C 100 250, 122 300, 108 340 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 103 30 C 110 80, 108 130, 104 180" fill="none" stroke="#EAFFC8" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <!-- the approved round 1 drawing, scaled into the box -->
+  <g transform="translate(0 40) scale(1.46)">
+  <!-- back haze -->
+  <ellipse cx="82" cy="190" rx="72" ry="58" fill="url(#haze)"/>
+  <!-- seaweed pair, feet at y 200 under the rock -->
+  <path d="M 30 200 C 20 150, 44 120, 32 80 C 26 58, 40 36, 44 14 C 58 44, 60 76, 50 110 C 40 150, 62 170, 52 200 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M 58 200 C 56 162, 76 140, 70 104 C 66 84, 80 66, 86 46 C 96 76, 96 104, 88 132 C 80 160, 92 178, 80 200 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#EAFFC8" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round">
+    <path d="M 46 24 C 50 56, 42 86, 46 116"/>
+    <path d="M 84 58 C 86 84, 80 104, 82 128"/>
+  </g>
+  <!-- pink branch coral, trunk from y 200 (under the rock), round tips -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 118 200 C 118 168, 114 140, 106 114" stroke="#B9336E" stroke-width="22"/>
+    <path d="M 110 136 C 98 124, 88 112, 86 92 M 114 160 C 128 142, 142 126, 146 100" stroke="#B9336E" stroke-width="16"/>
+    <path d="M 106 114 C 104 98, 108 84, 114 70 M 146 100 C 154 92, 162 82, 166 68 M 86 92 C 82 82, 82 72, 86 62" stroke="#B9336E" stroke-width="12"/>
+    <path d="M 118 200 C 118 168, 114 140, 106 114" stroke="url(#pink)" stroke-width="15"/>
+    <path d="M 110 136 C 98 124, 88 112, 86 92 M 114 160 C 128 142, 142 126, 146 100" stroke="url(#pink)" stroke-width="11"/>
+    <path d="M 106 114 C 104 98, 108 84, 114 70 M 146 100 C 154 92, 162 82, 166 68 M 86 92 C 82 82, 82 72, 86 62" stroke="url(#pink)" stroke-width="7.5"/>
+    <path d="M 114 190 C 113 164, 110 140, 103 118 M 104 108 C 103 94, 106 84, 112 74 M 118 152 C 130 138, 140 124, 143 104" stroke="#FFD6E6" stroke-opacity="0.85" stroke-width="3"/>
+  </g>
+  <g fill="#FFCFE0"><circle cx="114" cy="70" r="6"/><circle cx="166" cy="68" r="6"/><circle cx="86" cy="62" r="5.5"/></g>
+  <g fill="#FFFFFF" fill-opacity="0.8"><circle cx="112" cy="68" r="2"/><circle cx="164" cy="66" r="2"/></g>
+  <!-- rock: fill and edge fade to 0 toward the bottom -->
+  <path d="M 8 236 C 8 200, 44 176, 84 176 C 124 176, 152 200, 150 236 C 150 246, 146 252, 140 254 L 18 254 C 12 252, 8 246, 8 236 Z" fill="url(#rock_fade)" stroke="url(#edge_fade)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 24 206 C 44 186, 92 180, 132 198" fill="none" stroke="#CFE2FF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="60" cy="206" rx="20" ry="6" fill="#E2EEFF" fill-opacity="0.55"/>
+  <!-- bulb coral pair and pebbles at the rock's right foot -->
+  <g stroke="#2D8A42" stroke-opacity="0.85" stroke-width="2">
+    <circle cx="150" cy="212" r="14" fill="url(#bulb)"/>
+    <circle cx="166" cy="200" r="10" fill="url(#bulb)"/>
+  </g>
+  <g fill="#EEFFD6" fill-opacity="0.85"><ellipse cx="145" cy="206" rx="5" ry="3"/><ellipse cx="163" cy="196" rx="3.5" ry="2"/></g>
+  <g fill="url(#rock)" stroke="#27479A" stroke-opacity="0.8" stroke-width="2">
+    <ellipse cx="156" cy="232" rx="13" ry="8"/><ellipse cx="170" cy="222" rx="6" ry="4"/>
+  </g>
+  <ellipse cx="153" cy="229" rx="5" ry="2" fill="#E2EEFF" fill-opacity="0.6"/>
+  </g>
+</svg>

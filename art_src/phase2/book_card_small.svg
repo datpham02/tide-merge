@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK CARD, size group SMALL (sizes 1 to 4), AQUA. Hand-authored SVG, no
+     image model. One build for the five Book cards (book_card_small / _medium / _big / _giant / _locked): a coloured
+     tile in the Home nav-tile language (art_src/home/home_nav_tile.svg): soft shadow, a deeper lower lip (10 px
+     visible), the body x 8..288, y 8..272 rx 40 with a vertical gradient, a rim light fading downward, a white gloss
+     band across the top clipped inside, navy #2B2D42 outline 6; a ROUND WINDOW for the creature, centre (148, 118)
+     r 94 (UiTokens.BOOK_CARD_RADIUS_PX): near-white radial fill tinted at the edge, a coloured inner seam and an
+     inner shadow arc at the top so it reads recessed, navy outline 4; a cream NAME PLATE x 28..268, y 220..264
+     rx 22 (navy 4, warm inset line). No creature, no name, no chip (the UI places them; book_chip goes top-left).
+     Canvas 296 x 296 = UiTokens.BOOK_CARD. Not a nine-patch (fixed size).
+     Colours: body #9FF0F4 -> #4FD3E6 -> #1FA6C8, lip #167F9E -> #0F5F7A, window edge #DCF7FA, seam #1FA6C8.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="296" height="296" viewBox="0 0 296 296">
+  <defs>
+    <linearGradient id="body" x1="0" y1="8" x2="0" y2="272" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9FF0F4"/>
+      <stop offset="0.45" stop-color="#4FD3E6"/>
+      <stop offset="1" stop-color="#1FA6C8"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="200" x2="0" y2="282" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#167F9E"/>
+      <stop offset="1" stop-color="#0F5F7A"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="12" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="16" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <radialGradient id="win" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.7" stop-color="#F6FDFE"/>
+      <stop offset="1" stop-color="#DCF7FA"/>
+    </radialGradient>
+    <linearGradient id="plate" x1="0" y1="220" x2="0" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF4"/>
+      <stop offset="1" stop-color="#F6E3BC"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="8" y="8" width="280" height="264" rx="40"/></clipPath>
+    <clipPath id="win_clip"><circle cx="148" cy="118" r="94"/></clipPath>
+    <clipPath id="plate_clip"><rect x="28" y="220" width="240" height="44" rx="22"/></clipPath>
+  </defs>
+  <rect x="12" y="22" width="272" height="266" rx="40" fill="#2B2D42" fill-opacity="0.22"/>
+  <rect x="8" y="18" width="280" height="264" rx="40" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="280" height="264" rx="40" fill="url(#body)"/>
+  <rect x="13" y="13" width="270" height="254" rx="35" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="22" y="16" width="252" height="48" rx="24" fill="url(#gloss)"/>
+  </g>
+  <rect x="8" y="8" width="280" height="264" rx="40" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <!-- window -->
+  <circle cx="148" cy="118" r="94" fill="url(#win)"/>
+  <g clip-path="url(#win_clip)">
+    <circle cx="148" cy="124" r="94" fill="none" stroke="#1FA6C8" stroke-opacity="0.3" stroke-width="12"/>
+  </g>
+  <circle cx="148" cy="118" r="90" fill="none" stroke="#1FA6C8" stroke-opacity="0.5" stroke-width="2.5"/>
+  <circle cx="148" cy="118" r="94" fill="none" stroke="#2B2D42" stroke-width="4"/>
+  <!-- name plate -->
+  <rect x="28" y="220" width="240" height="44" rx="22" fill="url(#plate)"/>
+  <g clip-path="url(#plate_clip)">
+    <rect x="29" y="223" width="238" height="44" rx="22" fill="none" stroke="#D9C08E" stroke-opacity="0.6" stroke-width="4"/>
+  </g>
+  <rect x="28" y="220" width="240" height="44" rx="22" fill="none" stroke="#2B2D42" stroke-width="4"/>
+</svg>

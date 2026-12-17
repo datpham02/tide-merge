@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): TAB PLATE, the normal (unselected) state of the six aquarium tabs. The
+     Home nav tile build (art_src/home/home_nav_tile.svg) without the cream label plate: the full-colour tab icon
+     sits on the blue tile. No icon painted in (the UI places tab_<group>).
+     Canvas 160 x 168 at display size (UiTokens.AQUA_TAB 136: the UI draws it 136 x 143, or at 160 x 168 when the
+     row has room). NINE-PATCH: left 44, top 44, right 44, bottom 60 (the lip and the shadow are in the bottom row;
+     sum 88 < 160, 104 < 168).
+     Build: soft shadow; deep blue lip y 18..158 (10 px visible); the tile x 8..152, y 8..148 rx 32 (sky-to-ocean
+     gradient, navy outline 6); a rim light stroke fading downward; a white gloss band across the top, clipped to
+     the tile. Icon centre (80, 78) at 80 px.
+     Selected version: tab_plate_on.svg (same canvas and margins; gold rim, raised 6 px, brighter).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="168" viewBox="0 0 160 168">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="8" x2="0" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#AEE6FF"/>
+      <stop offset="0.45" stop-color="#6CC0F5"/>
+      <stop offset="1" stop-color="#3A92DE"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="100" x2="0" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2C7BC8"/>
+      <stop offset="1" stop-color="#1D5AA4"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="12" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="14" x2="0" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <clipPath id="tile_clip"><rect x="8" y="8" width="144" height="140" rx="32"/></clipPath>
+  </defs>
+  <rect x="10" y="24" width="140" height="140" rx="32" fill="#2B2D42" fill-opacity="0.22"/>
+  <rect x="8" y="18" width="144" height="140" rx="32" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="144" height="140" rx="32" fill="url(#tile)"/>
+  <rect x="13" y="13" width="134" height="130" rx="27" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g clip-path="url(#tile_clip)">
+    <rect x="20" y="14" width="120" height="38" rx="19" fill="url(#gloss)"/>
+  </g>
+  <rect x="8" y="8" width="144" height="140" rx="32" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

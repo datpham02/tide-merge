@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK NOTE, the panel behind a page's fact text (and the locked page's
+     hint). Round 2 (phase2-design.md 5.2 and part 8): a FIXED 952 x 180 PICTURE, not a nine-patch, shaped like a
+     speech bubble with its TAIL AT THE TOP CENTRE (it points up at the stage and the size chip): body x 6..946,
+     y 28..170 rx 28, tail x 452..500 rising to y 8 at x 476. A quiet cream note, flatter than a button: cream
+     gradient (#FFFAEC -> #F6E7C4), a short sand lip (6 px, #E2C892) and a soft shadow, navy #2B2D42 outline 4 around
+     the whole shape including the tail, a warm inset line under the top edge, a soft white gloss at the top.
+     No text painted in. Text area x 48..904, y 44..156 (row centre y 100).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="180" viewBox="0 0 952 180">
+  <defs>
+    <linearGradient id="cream" x1="0" y1="8" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFAEC"/>
+      <stop offset="1" stop-color="#F6E7C4"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="30" x2="0" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="note_clip"><path d="M 34 28 H 452 L 476 8 L 500 28 H 918 A 28 28 0 0 1 946 56 V 142 A 28 28 0 0 1 918 170 H 34 A 28 28 0 0 1 6 142 V 56 A 28 28 0 0 1 34 28 Z"/></clipPath>
+  </defs>
+  <!-- shadow, lip, body -->
+  <path d="M 34 28 H 452 L 476 8 L 500 28 H 918 A 28 28 0 0 1 946 56 V 142 A 28 28 0 0 1 918 170 H 34 A 28 28 0 0 1 6 142 V 56 A 28 28 0 0 1 34 28 Z" transform="translate(3 8)" fill="#2B2D42" fill-opacity="0.14"/>
+  <path d="M 34 28 H 452 L 476 8 L 500 28 H 918 A 28 28 0 0 1 946 56 V 142 A 28 28 0 0 1 918 170 H 34 A 28 28 0 0 1 6 142 V 56 A 28 28 0 0 1 34 28 Z" transform="translate(0 6)" fill="#E2C892" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 34 28 H 452 L 476 8 L 500 28 H 918 A 28 28 0 0 1 946 56 V 142 A 28 28 0 0 1 918 170 H 34 A 28 28 0 0 1 6 142 V 56 A 28 28 0 0 1 34 28 Z" fill="url(#cream)"/>
+  <g clip-path="url(#note_clip)">
+    <path d="M 36 31 H 450 L 476 10 L 502 31 H 916 A 26 26 0 0 1 942 57 V 141 A 26 26 0 0 1 916 167 H 36 A 26 26 0 0 1 10 141 V 57 A 26 26 0 0 1 36 31 Z" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="30" y="30" width="892" height="40" rx="20" fill="url(#gloss)"/>
+  </g>
+  <path d="M 34 28 H 452 L 476 8 L 500 28 H 918 A 28 28 0 0 1 946 56 V 142 A 28 28 0 0 1 918 170 H 34 A 28 28 0 0 1 6 142 V 56 A 28 28 0 0 1 34 28 Z" fill="none" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+</svg>

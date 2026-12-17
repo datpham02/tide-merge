@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK CHIP, the small pill that names the size group on a card and a page
+     ("Small", "Medium", "Big", "Giant"; the UI sets the word). Drawn WHITE so the UI tints it with modulate in the
+     group's colour: the body is white-to-light-grey (#FFFFFF -> #ECEFF5) so the tint keeps a gradient, the lower lip is
+     mid grey (#C9CFDA, 4 px visible) so it becomes a darker tone of the tint, the outline is navy at 45 % (a dark
+     tone of the tint after modulate), and the gloss is pure white at 80 % (stays bright). Hand-authored SVG.
+     Canvas 120 x 48. NINE-PATCH: left 24, top 20, right 24, bottom 26. Text row centre y 22 (body y 4..40).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="48" viewBox="0 0 120 48">
+  <defs>
+    <linearGradient id="body" x1="0" y1="4" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#ECEFF5"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="6" x2="0" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="4" y="4" width="112" height="36" rx="18"/></clipPath>
+  </defs>
+  <rect x="4" y="8" width="112" height="36" rx="18" fill="#C9CFDA" stroke="#2B2D42" stroke-opacity="0.45" stroke-width="3"/>
+  <rect x="4" y="4" width="112" height="36" rx="18" fill="url(#body)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="10" y="6" width="100" height="16" rx="8" fill="url(#gloss)"/>
+  </g>
+  <rect x="4" y="4" width="112" height="36" rx="18" fill="none" stroke="#2B2D42" stroke-opacity="0.45" stroke-width="3"/>
+</svg>

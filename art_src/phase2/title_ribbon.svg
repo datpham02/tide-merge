@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): TITLE RIBBON, the purple ribbon of the Home logo
+     (art_src/home/home_logo_template.svg, layer 5 and 7) on its own, WITHOUT TEXT, for the screen titles ("My
+     Aquarium", "Ocean Book", a creature's name; the UI sets the words in white with a navy outline on the arch). The
+     geometry is the logo's ribbon moved by (-86, -530): folded tails in the deepest purple with fold triangles, the
+     arched band (gradient #B58CFF -> #8255E0 -> #5A33B4), a light line along the top arch and a shade line along the
+     bottom, navy #2B2D42 outline 7, and the two gold stars at the ends (x 110 and 618). The middle (x 150..578) is
+     free for the title. Hand-authored SVG.
+     Canvas 728 x 180 (drawn about 600 x 148 at 1080 width; the text's centre line is the arch: y = 97 - 22 (1 - u^2),
+     u = (x - 364) / 300). Mipmaps.
+     Provenance: original. Author: game-artist, SOU-230 (from SOU-227). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="180" viewBox="0 0 728 180">
+  <defs>
+    <linearGradient id="ribbon" x1="0" y1="28" x2="0" y2="162" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B58CFF"/>
+      <stop offset="0.45" stop-color="#8255E0"/>
+      <stop offset="1" stop-color="#5A33B4"/>
+    </linearGradient>
+    <linearGradient id="ribbon_tail" x1="0" y1="52" x2="0" y2="182" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C4FD9"/>
+      <stop offset="1" stop-color="#4A2898"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.55" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E5900E"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-86 -530)">
+    <g stroke="#2B2D42" stroke-width="7" stroke-linejoin="round">
+      <path d="M 196 600 L 96 612 L 128 656 L 92 702 L 204 690 Z" fill="url(#ribbon_tail)"/>
+      <path d="M 704 600 L 804 612 L 772 656 L 808 702 L 696 690 Z" fill="url(#ribbon_tail)"/>
+      <path d="M 160 662 L 204 690 L 196 662 Z" fill="#3A1F7A"/>
+      <path d="M 740 662 L 696 690 L 704 662 Z" fill="#3A1F7A"/>
+    </g>
+    <path d="M 150 582 Q 450 538 750 582 L 750 672 Q 450 628 150 672 Z" fill="url(#ribbon)"/>
+    <path d="M 164 594 Q 450 552 736 594" fill="none" stroke="#E2D2FF" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 164 662 Q 450 620 736 662" fill="none" stroke="#3E2290" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 150 582 Q 450 538 750 582 L 750 672 Q 450 628 150 672 Z" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+    <g transform="translate(196 624) rotate(-8)">
+      <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+      <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(704 624) rotate(8)">
+      <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+      <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

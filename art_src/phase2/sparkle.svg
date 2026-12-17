@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): SPARKLE, the particle of the Book's milestone effects (a short sparkle
+     when a never-seen page is opened for the first time; a few on the completed gold header). A four-point star with
+     concave sides, white with a warm gold tint at the tips, over a soft radial glow (white 45 % -> 0). The UI scales,
+     rotates and fades it. FADE RULE: every border row and column is fully transparent (checked).
+     Canvas 64 x 64; mipmaps. Hand-authored SVG.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#FFF3A0" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFF3A0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="star" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFE27A"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#glow)"/>
+  <path d="M 32 8 C 33 24, 40 31, 56 32 C 40 33, 33 40, 32 56 C 31 40, 24 33, 8 32 C 24 31, 31 24, 32 8 Z" fill="url(#star)"/>
+  <path d="M 24 20 C 25 23, 27 25, 30 26 C 27 27, 25 29, 24 32 C 23 29, 21 27, 18 26 C 21 25, 23 23, 24 20 Z" fill="#FFFFFF" fill-opacity="0.85"/>
+</svg>

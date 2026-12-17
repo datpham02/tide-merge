@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tank backdrop BLUE LAGOON (the free default of data/aquarium.json).
+     Hand-authored SVG, no image model, nothing traced. Replaces art_src/aquarium/backdrops/blue_lagoon.svg in the
+     Home scenery language (home_backdrop_far.svg, home_reef_left.svg): painted, NO navy outline, gradients, a thin
+     darker edge of each piece's own hue, rim light from above, the back layer bluer and edgeless.
+     Canvas 952 x 1800 (phase2-design.md 2.3: the box is anchored to the tank's BOTTOM and cropped at the top on a
+     shorter tank, never stretched; at 896..1076 tall the top edge falls between y 724 and 904), clipped rx 48 (the
+     corner pixels are transparent and the frame's bezel covers them). SAND RULE kept: the sand fills the bottom
+     147 px (AQUA_SAND_PX) from y 1653, its crest humps between y 1638 and 1662.
+     Round 2 (Board, 2026-12-17): the lower 1130 rows (y 670..1800) are the approved round 1 picture, kept as they
+     are inside a translate(0 670) group (its surface cues, the shimmer band and the two wave strokes that sat on the
+     old top edge, are removed, since that edge is now mid-water; the flat top band of round 1 is retired with the
+     engine's upward extension). ABOVE it (y 0..670) lies deeper, calm water: one water gradient runs over the whole
+     canvas (surface light at the very top, through the round 1 colours below y 670), a surface glow and shimmer
+     band in the top 140 rows with three wave strokes, two soft rays from the surface that fade out by y 900, side
+     vignettes, a few bubbles and far haze; nothing busy, so a crop at y 724..904 shows a quiet band of water.
+     Mood: clear turquoise lagoon, bright, sunny.
+     Layers, back to front:
+       1 water     #D2F9F7 (surface) -> #AEF1F2 (y 162) -> #9BEDF0 (y 670) -> #5FD2DF (y 1065) -> #2FAFC6 (y 1517)
+                   -> #1D8FAE
+       2 side vignettes, a glow from above (left of centre) in the lower picture, the surface glow at the top
+       3 far layer A (haze, edgeless): rock mounds as overlapping ellipses running out of the canvas at both
+                   sides, teal haze; haze seaweed ribbons that fade to 0 at their feet
+       4 far layer B (nearer, painted): two blue-green boulders at the sides with rim light and a soft shade, a
+                   pink and a purple branch coral, seaweed in three greens; feet under the sand; the centre
+                   (x 260..690) stays open for the residents' lanes and the decor
+       5 bubbles   white 22 %
+       6 sand      warm gradient from the crest y 968..992, a cream rim light on the crest, a darker ripple band,
+                   ripple strokes; a few pebbles at the two ends, the middle calm (decor is placed there)
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1800" viewBox="0 0 952 1800">
+  <defs>
+    <clipPath id="tank"><rect x="0" y="0" width="952" height="1800" rx="48"/></clipPath>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D2F9F7"/>
+      <stop offset="0.09" stop-color="#AEF1F2"/>
+      <stop offset="0.372" stop-color="#9BEDF0"/>
+      <stop offset="0.592" stop-color="#5FD2DF"/>
+      <stop offset="0.843" stop-color="#2FAFC6"/>
+      <stop offset="1" stop-color="#1D8FAE"/>
+    </linearGradient>
+    <radialGradient id="surface" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#F0FFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#F0FFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top_shimmer" x1="0" y1="0" x2="0" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="top_ray" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="top_vig" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0C5F80" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0C5F80" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0C5F80" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#0C5F80" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#0C5F80" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#E6FFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#E6FFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shimmer" x1="0" y1="24" x2="0" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mound" cx="0.5" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#3FB7CC" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#1E8EAC" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="haze_weed" x1="0" y1="640" x2="0" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2E9FA8" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#2E9FA8" stop-opacity="0.45"/>
+      <stop offset="0.85" stop-color="#2E9FA8" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#2E9FA8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FD2E8"/>
+      <stop offset="0.45" stop-color="#4E9BC4"/>
+      <stop offset="1" stop-color="#2C6AA0"/>
+    </linearGradient>
+    <linearGradient id="weed_a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C2F48A"/>
+      <stop offset="0.5" stop-color="#5BC75C"/>
+      <stop offset="1" stop-color="#2B9448"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="weed_c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F78E"/>
+      <stop offset="0.5" stop-color="#A3CF48"/>
+      <stop offset="1" stop-color="#5E9B2C"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="760" x2="0" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC2DA"/>
+      <stop offset="0.5" stop-color="#FF7FB0"/>
+      <stop offset="1" stop-color="#D94E8A"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="780" x2="0" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E2BDFF"/>
+      <stop offset="0.5" stop-color="#AA72E6"/>
+      <stop offset="1" stop-color="#7A47BF"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="968" x2="0" y2="1130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBE9BE"/>
+      <stop offset="0.5" stop-color="#F1D39A"/>
+      <stop offset="1" stop-color="#DDB474"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tank)">
+    <!-- 1 water over the whole canvas -->
+    <rect width="952" height="1800" fill="url(#water)"/>
+    <!-- the upper, calm water (y 0..670): surface glow and shimmer, wave strokes, two soft rays, side vignettes,
+         far haze and a few bubbles; everything fades out well above y 900 -->
+    <ellipse cx="0" cy="420" rx="300" ry="620" fill="url(#top_vig)"/>
+    <ellipse cx="952" cy="420" rx="300" ry="620" fill="url(#top_vig)"/>
+    <ellipse cx="430" cy="0" rx="640" ry="320" fill="url(#surface)"/>
+    <rect x="0" y="0" width="952" height="150" fill="url(#top_shimmer)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity="0.26" stroke-width="7">
+      <path d="M 70 56 C 130 40, 190 72, 250 56 S 370 40, 430 56"/>
+      <path d="M 540 84 C 600 68, 660 100, 720 84 S 840 68, 900 84"/>
+      <path d="M 300 118 C 350 106, 400 130, 450 118 S 550 106, 600 118"/>
+    </g>
+    <path d="M 250 0 L 370 0 L 540 900 L 380 900 Z" fill="url(#top_ray)"/>
+    <path d="M 620 0 L 700 0 L 820 860 L 720 860 Z" fill="url(#top_ray)"/>
+    <g fill="#CFF6FF" fill-opacity="0.12">
+      <ellipse cx="120" cy="560" rx="200" ry="40"/>
+      <ellipse cx="860" cy="520" rx="220" ry="44"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.2">
+      <circle cx="110" cy="300" r="8"/><circle cx="132" cy="250" r="5"/><circle cx="850" cy="380" r="7"/><circle cx="828" cy="332" r="4"/><circle cx="470" cy="470" r="5"/>
+    </g>
+    <!-- the approved round 1 picture, y 670..1800 (its own coordinates 0..1130) -->
+    <g transform="translate(0 670)">
+    <!-- 2 vignettes and the glow: ellipses fading to 0 at their edge -->
+    <ellipse cx="0" cy="760" rx="330" ry="720" fill="url(#vig)"/>
+    <ellipse cx="952" cy="760" rx="330" ry="720" fill="url(#vig)"/>
+    <ellipse cx="400" cy="330" rx="560" ry="300" fill="url(#glow)"/>
+    <!-- 3 far layer A: haze mounds running out of the canvas, haze weeds fading at their feet -->
+    <g fill="url(#mound)">
+      <ellipse cx="60" cy="900" rx="300" ry="150"/>
+      <ellipse cx="300" cy="960" rx="200" ry="110"/>
+      <ellipse cx="900" cy="880" rx="320" ry="160"/>
+      <ellipse cx="680" cy="970" rx="190" ry="100"/>
+    </g>
+    <g fill="#CFF6FF" fill-opacity="0.18">
+      <ellipse cx="60" cy="790" rx="150" ry="34"/>
+      <ellipse cx="900" cy="770" rx="160" ry="36"/>
+    </g>
+    <g fill="url(#haze_weed)">
+      <path d="M 178 990 C 168 920, 198 870, 188 810 C 182 770, 202 730, 208 690 C 224 740, 228 790, 218 840 C 208 900, 228 940, 216 990 Z"/>
+      <path d="M 232 990 C 230 940, 256 900, 252 850 C 248 820, 264 790, 272 762 C 282 800, 282 840, 276 880 C 268 920, 278 950, 266 990 Z"/>
+      <path d="M 700 990 C 696 940, 720 896, 712 846 C 708 816, 724 790, 730 760 C 742 796, 744 836, 736 876 C 728 916, 742 950, 730 990 Z"/>
+      <path d="M 760 990 C 752 930, 776 890, 766 840 C 760 806, 782 772, 790 740 C 806 784, 808 834, 798 880 C 788 930, 806 952, 792 990 Z"/>
+    </g>
+    <!-- 4 far layer B: pieces growing from the boulders (drawn before them), then the boulders -->
+    <!-- left: seaweed trio and a pink branch coral, feet at y 990 under the sand -->
+    <path d="M 60 990 C 48 920, 76 860, 62 800 C 50 750, 76 700, 72 650 C 92 700, 98 760, 84 810 C 72 870, 102 920, 86 990 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 96 990 C 92 940, 118 890, 112 840 C 108 800, 130 760, 136 720 C 148 764, 148 810, 140 850 C 132 900, 146 940, 128 990 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 26 990 C 22 940, 42 900, 36 860 C 32 834, 44 810, 50 786 C 62 820, 64 850, 56 880 C 48 920, 62 950, 48 990 Z" fill="url(#weed_c)" stroke="#3F7A22" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke="#EAFFC8" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round">
+      <path d="M 74 670 C 80 720, 68 770, 74 820"/>
+      <path d="M 134 740 C 136 780, 128 810, 130 850"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 210 990 C 208 940, 202 900, 192 860" stroke="#B9336E" stroke-width="30"/>
+      <path d="M 196 880 C 178 862, 162 844, 156 810 M 204 912 C 224 886, 244 860, 252 820" stroke="#B9336E" stroke-width="22"/>
+      <path d="M 192 860 C 188 836, 192 812, 200 790 M 252 820 C 266 808, 280 794, 288 768 M 156 810 C 150 794, 150 778, 156 762" stroke="#B9336E" stroke-width="16"/>
+      <path d="M 210 990 C 208 940, 202 900, 192 860" stroke="url(#pink)" stroke-width="21"/>
+      <path d="M 196 880 C 178 862, 162 844, 156 810 M 204 912 C 224 886, 244 860, 252 820" stroke="url(#pink)" stroke-width="15"/>
+      <path d="M 192 860 C 188 836, 192 812, 200 790 M 252 820 C 266 808, 280 794, 288 768 M 156 810 C 150 794, 150 778, 156 762" stroke="url(#pink)" stroke-width="10"/>
+      <path d="M 204 960 C 202 930, 198 900, 190 872 M 190 850 C 184 830, 188 810, 196 796 M 212 900 C 228 878, 240 858, 246 830" stroke="#FFD6E6" stroke-opacity="0.8" stroke-width="4"/>
+    </g>
+    <g fill="#FFCFE0"><circle cx="200" cy="790" r="8"/><circle cx="288" cy="768" r="8"/><circle cx="156" cy="762" r="7"/></g>
+    <g fill="#FFFFFF" fill-opacity="0.75"><circle cx="197" cy="787" r="2.5"/><circle cx="285" cy="765" r="2.5"/></g>
+    <!-- left boulder -->
+    <path d="M -30 990 C -24 900, 60 850, 150 856 C 220 862, 260 910, 250 960 C 244 990, 220 1000, 190 1000 L -30 1000 Z" fill="url(#rock)" stroke="#27579A" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 0 900 C 50 866, 130 858, 210 884" fill="none" stroke="#D6F0FF" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="80" cy="900" rx="40" ry="12" fill="#E2F4FF" fill-opacity="0.45"/>
+    <path d="M 10 960 C 80 996, 180 992, 240 956 C 220 986, 140 1000, 40 992 Z" fill="#1E4F8C" fill-opacity="0.35"/>
+    <!-- right: purple finger coral, seaweed, then the boulder -->
+    <g stroke="#6A37AE" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round" fill="url(#purple)">
+      <path d="M 720 990 L 720 900 C 720 870, 716 850, 710 832 C 704 816, 736 810, 738 830 C 742 854, 738 880, 740 900 L 740 990 Z"/>
+      <path d="M 742 990 L 744 910 C 748 886, 760 870, 774 858 C 786 846, 808 858, 798 874 C 786 892, 770 904, 768 922 L 766 990 Z"/>
+      <path d="M 696 990 L 698 916 C 694 896, 682 882, 672 870 C 662 858, 684 848, 694 860 C 708 874, 716 894, 718 916 L 718 990 Z"/>
+    </g>
+    <g fill="#F1DDFF" fill-opacity="0.9"><ellipse cx="724" cy="826" rx="7" ry="4"/><ellipse cx="788" cy="858" rx="6" ry="4"/><ellipse cx="680" cy="856" rx="6" ry="4"/></g>
+    <path d="M 850 990 C 842 930, 866 880, 856 830 C 850 796, 870 760, 876 724 C 892 770, 896 820, 884 870 C 874 920, 892 950, 878 990 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 900 990 C 898 946, 920 910, 916 870 C 912 844, 926 820, 934 796 C 944 830, 944 866, 938 900 C 930 940, 942 960, 928 990 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 878 740 C 882 790, 870 840, 876 890" fill="none" stroke="#EAFFC8" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 982 990 C 980 910, 910 866, 830 872 C 770 878, 736 920, 744 964 C 748 990, 770 1000, 800 1000 L 982 1000 Z" fill="url(#rock)" stroke="#27579A" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 780 910 C 830 880, 900 874, 960 900" fill="none" stroke="#D6F0FF" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="860" cy="912" rx="36" ry="11" fill="#E2F4FF" fill-opacity="0.45"/>
+    <path d="M 760 966 C 820 996, 920 992, 960 960 C 930 988, 850 1000, 780 992 Z" fill="#1E4F8C" fill-opacity="0.35"/>
+    <!-- 5 bubbles -->
+    <g fill="#FFFFFF" fill-opacity="0.22">
+      <circle cx="90" cy="320" r="9"/><circle cx="112" cy="268" r="5"/><circle cx="870" cy="440" r="8"/><circle cx="850" cy="392" r="5"/><circle cx="480" cy="600" r="5"/>
+    </g>
+    <!-- 6 sand: crest y 968..992, fill to the bottom -->
+    <path d="M 0 985 C 60 970, 120 970, 180 980 C 260 992, 320 970, 400 972 C 480 974, 540 990, 620 986 C 700 980, 760 968, 840 974 C 890 978, 920 984, 952 980 V 1130 H 0 Z" fill="url(#sand)"/>
+    <path d="M 0 985 C 60 970, 120 970, 180 980 C 260 992, 320 970, 400 972 C 480 974, 540 990, 620 986 C 700 980, 760 968, 840 974 C 890 978, 920 984, 952 980" fill="none" stroke="#FFF7DC" stroke-opacity="0.9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 0 1062 C 120 1048, 240 1054, 360 1064 C 480 1074, 600 1052, 720 1058 C 820 1062, 900 1070, 952 1064 V 1130 H 0 Z" fill="#D9B26A" fill-opacity="0.4"/>
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#FFF6DA" stroke-opacity="0.8" stroke-width="5">
+        <path d="M 90 1020 C 130 1010, 170 1010, 210 1020"/><path d="M 430 1030 C 480 1018, 530 1018, 580 1030"/><path d="M 760 1016 C 800 1006, 840 1006, 880 1016"/><path d="M 300 1090 C 350 1078, 400 1078, 450 1090"/><path d="M 600 1100 C 650 1088, 700 1088, 750 1100"/>
+      </g>
+      <g stroke="#D3A35C" stroke-opacity="0.4" stroke-width="4">
+        <path d="M 94 1028 C 132 1019, 170 1019, 206 1028"/><path d="M 434 1038 C 482 1027, 530 1027, 576 1038"/><path d="M 764 1024 C 802 1015, 840 1015, 876 1024"/>
+      </g>
+    </g>
+    <g fill="#B4874A" fill-opacity="0.25"><ellipse cx="60" cy="1012" rx="40" ry="8"/><ellipse cx="900" cy="1010" rx="36" ry="7"/></g>
+    <g fill="url(#rock)" stroke="#27579A" stroke-opacity="0.8" stroke-width="2.5">
+      <ellipse cx="50" cy="1004" rx="18" ry="10"/><ellipse cx="84" cy="1008" rx="11" ry="6"/><ellipse cx="900" cy="1002" rx="16" ry="9"/><ellipse cx="928" cy="1008" rx="9" ry="5"/>
+    </g>
+    <g fill="#E2F4FF" fill-opacity="0.6"><ellipse cx="46" cy="1000" rx="7" ry="2.5"/><ellipse cx="896" cy="998" rx="6" ry="2.5"/></g>
+    </g>
+  </g>
+</svg>

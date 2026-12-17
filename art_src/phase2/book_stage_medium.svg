@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BOOK STAGE, size group MEDIUM, CORAL PINK. The build of book_stage_small.svg
+     (see its header) in warm pink water with an evening glow: water #FFE0E4 -> #FFA2B0 -> #D2607A, haze #C95C7E, the
+     corals orange (#FFD08A -> #FF9448 -> #E35F22), rocks plum, sand #FBE6C0 -> #E8C28A. Calm middle, no creature.
+     Canvas 760 x 700 (round 2), fixed picture. Hand-authored SVG, no image model. Provenance: original.
+     Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="700" viewBox="0 0 760 700">
+  <defs>
+    <clipPath id="pic"><rect x="4" y="4" width="752" height="692" rx="40"/></clipPath>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="696" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE0E4"/>
+      <stop offset="0.45" stop-color="#FFA2B0"/>
+      <stop offset="1" stop-color="#D2607A"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="380" cy="310" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ray" x1="0" y1="4" x2="0" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vig_l" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8A2E50" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#8A2E50" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vig_r" x1="760" y1="0" x2="560" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8A2E50" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#8A2E50" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mound" cx="0.5" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#E07A98" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#C95C7E" stop-opacity="0.5"/>
+    </radialGradient>
+    <linearGradient id="weed_a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F78E"/>
+      <stop offset="0.5" stop-color="#A3CF48"/>
+      <stop offset="1" stop-color="#5E9B2C"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="300" x2="0" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD08A"/>
+      <stop offset="0.5" stop-color="#FF9448"/>
+      <stop offset="1" stop-color="#E35F22"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2A58E"/>
+      <stop offset="0.5" stop-color="#A86A86"/>
+      <stop offset="1" stop-color="#6A467E"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="596" x2="0" y2="696" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBE6C0"/>
+      <stop offset="1" stop-color="#E8C28A"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#pic)">
+    <rect width="760" height="700" fill="url(#water)"/>
+    <rect x="0" y="0" width="200" height="700" fill="url(#vig_l)"/>
+    <rect x="560" y="0" width="200" height="700" fill="url(#vig_r)"/>
+    <rect width="760" height="700" fill="url(#spot)"/>
+    <path d="M 210 4 L 290 4 L 260 540 L 150 540 Z" fill="url(#ray)"/>
+    <path d="M 360 4 L 420 4 L 450 520 L 360 520 Z" fill="url(#ray)"/>
+    <path d="M 520 4 L 590 4 L 680 520 L 580 520 Z" fill="url(#ray)"/>
+    <g fill="url(#mound)">
+      <ellipse cx="30" cy="610" rx="220" ry="90"/>
+      <ellipse cx="730" cy="600" rx="230" ry="96"/>
+    </g>
+    <g transform="translate(0 130)">
+    <path d="M 70 490 C 62 440, 84 410, 74 370 C 68 346, 86 322, 90 298 C 106 334, 108 366, 98 400 C 90 436, 108 462, 96 490 Z" fill="url(#weed_a)" stroke="#3F7A22" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 104 490 C 102 456, 122 436, 118 402 C 116 382, 130 364, 136 346 C 146 374, 146 402, 138 428 C 132 458, 144 472, 130 490 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 170 490 C 170 460, 166 436, 158 412" stroke="#C24A1A" stroke-width="22"/>
+      <path d="M 164 436 C 152 424, 142 412, 140 392 M 168 456 C 182 440, 194 426, 198 400" stroke="#C24A1A" stroke-width="16"/>
+      <path d="M 158 412 C 156 398, 160 384, 166 370 M 198 400 C 206 390, 214 380, 218 366" stroke="#C24A1A" stroke-width="12"/>
+      <path d="M 170 490 C 170 460, 166 436, 158 412" stroke="url(#coral)" stroke-width="15"/>
+      <path d="M 164 436 C 152 424, 142 412, 140 392 M 168 456 C 182 440, 194 426, 198 400" stroke="url(#coral)" stroke-width="11"/>
+      <path d="M 158 412 C 156 398, 160 384, 166 370 M 198 400 C 206 390, 214 380, 218 366" stroke="url(#coral)" stroke-width="7.5"/>
+      <path d="M 166 480 C 166 456, 162 436, 156 418 M 172 452 C 184 438, 192 426, 194 406" stroke="#FFE3BF" stroke-opacity="0.85" stroke-width="3"/>
+    </g>
+    <g fill="#FFD9A8"><circle cx="166" cy="370" r="6"/><circle cx="218" cy="366" r="6"/><circle cx="140" cy="392" r="5.5"/></g>
+    <path d="M -20 490 C -16 440, 30 412, 80 416 C 120 420, 142 446, 136 476 C 132 490, 120 496, 100 496 L -20 496 Z" fill="url(#rock)" stroke="#5C3A6E" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M -2 446 C 30 424, 80 420, 120 438" fill="none" stroke="#FFE2C8" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-140 130)">
+    <path d="M 836 490 C 830 448, 852 418, 844 384 C 838 360, 856 338, 860 314 C 874 350, 876 382, 866 414 C 858 446, 874 466, 860 490 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 760 490 C 760 460, 764 436, 772 412" stroke="#C24A1A" stroke-width="22"/>
+      <path d="M 766 436 C 778 424, 788 412, 790 392 M 762 456 C 748 440, 736 426, 732 400" stroke="#C24A1A" stroke-width="16"/>
+      <path d="M 772 412 C 774 398, 770 384, 764 370 M 732 400 C 724 390, 716 380, 712 366" stroke="#C24A1A" stroke-width="12"/>
+      <path d="M 760 490 C 760 460, 764 436, 772 412" stroke="url(#coral)" stroke-width="15"/>
+      <path d="M 766 436 C 778 424, 788 412, 790 392 M 762 456 C 748 440, 736 426, 732 400" stroke="url(#coral)" stroke-width="11"/>
+      <path d="M 772 412 C 774 398, 770 384, 764 370 M 732 400 C 724 390, 716 380, 712 366" stroke="url(#coral)" stroke-width="7.5"/>
+      <path d="M 756 480 C 756 456, 760 436, 766 418 M 758 452 C 746 438, 738 426, 736 406" stroke="#FFE3BF" stroke-opacity="0.85" stroke-width="3"/>
+    </g>
+    <g fill="#FFD9A8"><circle cx="764" cy="370" r="6"/><circle cx="712" cy="366" r="6"/><circle cx="790" cy="392" r="5.5"/></g>
+    <path d="M 920 490 C 916 440, 870 412, 820 416 C 780 420, 758 446, 764 476 C 768 490, 780 496, 800 496 L 920 496 Z" fill="url(#rock)" stroke="#5C3A6E" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 782 446 C 814 424, 864 420, 902 438" fill="none" stroke="#FFE2C8" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.25">
+      <circle cx="100" cy="200" r="7"/><circle cx="120" cy="160" r="4"/><circle cx="660" cy="250" r="6"/><circle cx="640" cy="210" r="4"/>
+    </g>
+    <path d="M 0 614 C 70 600, 140 598, 210 608 C 280 618, 340 598, 410 600 C 480 602, 530 620, 600 616 C 670 612, 710 598, 760 606 V 700 H 0 Z" fill="url(#sand)"/>
+    <path d="M 0 614 C 70 600, 140 598, 210 608 C 280 618, 340 598, 410 600 C 480 602, 530 620, 600 616 C 670 612, 710 598, 760 606" fill="none" stroke="#FFF8E4" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
+    <g fill="none" stroke="#FFF6DA" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round">
+      <path d="M 250 650 C 290 640, 330 640, 370 650"/><path d="M 430 670 C 470 660, 510 660, 550 670"/><path d="M 100 664 C 140 654, 180 654, 220 664"/><path d="M 580 654 C 620 644, 660 644, 700 654"/>
+    </g>
+    <g fill="none" stroke="#C9955A" stroke-opacity="0.4" stroke-width="3">
+      <path d="M 254 657 C 292 648, 330 648, 366 657"/><path d="M 434 677 C 472 668, 510 668, 546 677"/>
+    </g>
+  </g>
+  <rect x="9" y="9" width="742" height="682" rx="35" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <rect x="4" y="4" width="752" height="692" rx="40" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>

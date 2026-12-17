@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): BUTTON ARROW, normal state: the Book page's next / previous button in Home's
+     blue button style (art_src/home/home_nav_tile.svg) with a chunky navy chevron painted in, pointing RIGHT (the UI
+     flips it horizontally for "previous": the gloss and the rim are symmetric, so the flip shows no seam). The chevron
+     is the Home icon_chevron build: navy #2B2D42 stroke 18 with round caps and joins and a thin lighter top-edge
+     highlight.
+     Canvas 160 x 168 at display size (UiTokens.BOOK_ARROW 136: drawn 136 x 143). Not a nine-patch (square button).
+     Build: soft shadow; deep blue lip y 18..158; the tile x 8..152, y 8..148 rx 36 (sky-to-ocean gradient, navy
+     outline 6); a rim light stroke fading downward; a white gloss band across the top, clipped; the chevron centred
+     on (80, 78).
+     Pressed version: button_arrow_pressed.svg (tile and chevron 8 px lower).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="168" viewBox="0 0 160 168">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="8" x2="0" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#AEE6FF"/>
+      <stop offset="0.45" stop-color="#6CC0F5"/>
+      <stop offset="1" stop-color="#3A92DE"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="100" x2="0" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2C7BC8"/>
+      <stop offset="1" stop-color="#1D5AA4"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="12" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="14" x2="0" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <clipPath id="tile_clip"><rect x="8" y="8" width="144" height="140" rx="36"/></clipPath>
+  </defs>
+  <rect x="10" y="24" width="140" height="140" rx="36" fill="#2B2D42" fill-opacity="0.22"/>
+  <rect x="8" y="18" width="144" height="140" rx="36" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="144" height="140" rx="36" fill="url(#tile)"/>
+  <rect x="13" y="13" width="134" height="130" rx="31" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g clip-path="url(#tile_clip)">
+    <rect x="20" y="14" width="120" height="38" rx="19" fill="url(#gloss)"/>
+  </g>
+  <rect x="8" y="8" width="144" height="140" rx="36" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 66 46 L 98 78 L 66 110" fill="none" stroke="#2B2D42" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 64 44 L 92 72" fill="none" stroke="#7A7C90" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

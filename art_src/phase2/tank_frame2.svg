@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): TANK FRAME 2, the glass bezel drawn over the backdrop, the residents and
+     the decor. Hand-authored SVG, no image model, nothing traced. Replaces art_src/aquarium/frame/tank_frame.svg
+     (bezel 18 + rim 12) with a thinner bezel in the Home glass language (home_panel_best.svg rim: light blue gradient,
+     navy outline, rim light, gloss, lower lip).
+     Canvas 480 x 480, NINE-PATCH: left 96, top 96, right 96, bottom 104 (the lip and the shadow are in the bottom row).
+     Stretched by the UI to 952 x (1090..1800). The gloss pills lie wholly in the top-left corner patch, so they never
+     stretch; the top, bottom and side bands hold only gradients.
+     Build, back to front:
+       shadow    a ring (outer x 7..473 rx 24, offset 6 down) minus the window shifted 6 down: navy 18 %; inside the
+                 window only a 6 px band under the top bezel shows (an inner shadow, depth)
+       lip       a ring 8 px lower than the body: deep blue gradient, navy outline 5 (shows under the bottom bezel)
+       body      a ring: outer rounded rect x 3..477, y 3..469 rx 22 minus the WINDOW x 16..464, y 16..456 rx 34
+                 (bezel 13 px plus the outlines); light glass gradient #F2FBFF -> #9DD6F8 -> #5FAEEA; navy outline 5
+                 outside, navy 3 at 75 % along the window
+       rim light an inset stroke 3, white 90 % at the top fading to 0 by the lower third
+       inner glow white 28 % -> 0 over 26 px along the four sides of the window, clipped to the window
+       gloss     two white pills on the top-left bezel (x 36..88 and a dot) and one down the left bezel (y 40..92)
+     OUTSIDE CORNERS FULLY COVERED: the backdrop files are clipped rx 48 and the engine's top extension is rounded
+     r 48 (UiTokens.AQUA_RADIUS). Their corner arcs (centre (48, 48), r 48) reach x = y = 14.1 at the diagonal; the
+     bezel's outer edge (centre (25, 25), r 22, plus the 5 px outline) reaches x = y = 7.7 there, so the bezel covers
+     every corner pixel of the picture below. Everything outside the outer outline is transparent.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="3" x2="0" y2="469" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FBFF"/>
+      <stop offset="0.45" stop-color="#9DD6F8"/>
+      <stop offset="1" stop-color="#5FAEEA"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="300" x2="0" y2="477" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3A86D0"/>
+      <stop offset="1" stop-color="#1F5FAA"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="8" x2="0" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g_top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g_bottom" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g_left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g_right" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="window"><path d="M 50 16 H 430 A 34 34 0 0 1 464 50 V 422 A 34 34 0 0 1 430 456 H 50 A 34 34 0 0 1 16 422 V 50 A 34 34 0 0 1 50 16 Z"/></clipPath>
+  </defs>
+  <!-- shadow ring (offset 6 down), the window hole shifted with it -->
+  <path fill-rule="evenodd" fill="#2B2D42" fill-opacity="0.18" d="M 31 15 H 449 A 24 24 0 0 1 473 39 V 451 A 24 24 0 0 1 449 475 H 31 A 24 24 0 0 1 7 451 V 39 A 24 24 0 0 1 31 15 Z M 50 22 H 430 A 34 34 0 0 1 464 56 V 428 A 34 34 0 0 1 430 462 H 50 A 34 34 0 0 1 16 428 V 56 A 34 34 0 0 1 50 22 Z"/>
+  <!-- lip ring: 8 px lower than the body, same window -->
+  <path fill-rule="evenodd" fill="url(#lip)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round" d="M 25 11 H 455 A 22 22 0 0 1 477 33 V 455 A 22 22 0 0 1 455 477 H 25 A 22 22 0 0 1 3 455 V 33 A 22 22 0 0 1 25 11 Z M 50 16 H 430 A 34 34 0 0 1 464 50 V 422 A 34 34 0 0 1 430 456 H 50 A 34 34 0 0 1 16 422 V 50 A 34 34 0 0 1 50 16 Z"/>
+  <!-- body ring -->
+  <path fill-rule="evenodd" fill="url(#glass)" d="M 25 3 H 455 A 22 22 0 0 1 477 25 V 447 A 22 22 0 0 1 455 469 H 25 A 22 22 0 0 1 3 447 V 25 A 22 22 0 0 1 25 3 Z M 50 16 H 430 A 34 34 0 0 1 464 50 V 422 A 34 34 0 0 1 430 456 H 50 A 34 34 0 0 1 16 422 V 50 A 34 34 0 0 1 50 16 Z"/>
+  <!-- inner glow along the window's four sides -->
+  <g clip-path="url(#window)">
+    <rect x="16" y="16" width="448" height="26" fill="url(#g_top)"/>
+    <rect x="16" y="430" width="448" height="26" fill="url(#g_bottom)"/>
+    <rect x="16" y="16" width="26" height="440" fill="url(#g_left)"/>
+    <rect x="438" y="16" width="26" height="440" fill="url(#g_right)"/>
+  </g>
+  <!-- rim light inset in the bezel -->
+  <path d="M 26 8 H 454 A 18 18 0 0 1 472 26 V 446 A 18 18 0 0 1 454 464 H 26 A 18 18 0 0 1 8 446 V 26 A 18 18 0 0 1 26 8 Z" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  <!-- outlines: navy 5 outside, navy 3 at 75 % along the window -->
+  <path d="M 50 16 H 430 A 34 34 0 0 1 464 50 V 422 A 34 34 0 0 1 430 456 H 50 A 34 34 0 0 1 16 422 V 50 A 34 34 0 0 1 50 16 Z" fill="none" stroke="#2B2D42" stroke-opacity="0.75" stroke-width="3"/>
+  <path d="M 25 3 H 455 A 22 22 0 0 1 477 25 V 447 A 22 22 0 0 1 455 469 H 25 A 22 22 0 0 1 3 447 V 25 A 22 22 0 0 1 25 3 Z" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <!-- gloss pills, all inside the top-left corner patch (x < 96, y < 96) -->
+  <g stroke="#FFFFFF" stroke-linecap="round" stroke-width="5">
+    <path d="M 36 9.5 H 84" stroke-opacity="0.75"/>
+    <path d="M 92 9.5 H 93" stroke-opacity="0.5"/>
+    <path d="M 9.5 40 V 92" stroke-opacity="0.5"/>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): DECOR CARD PLATE, SELECTED (the card of the decor item the player has
+     tapped or is placing). Same canvas (232 x 280), geometry and nine-patch margins as card_plate.svg (left 40, top 40,
+     right 40, bottom 48), so the UI only swaps the texture. The rim is GOLD (#FFF3A0 -> #FFC531 -> #E08E0C) with an
+     amber lip, a soft gold halo rings the outline (gold 35 % and 15 %), the cream is a touch warmer, and a sparkle
+     sits on the rim's upper left.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="280" viewBox="0 0 232 280">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="200" x2="0" y2="272" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E58A0A"/>
+      <stop offset="1" stop-color="#B9650A"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="15" x2="0" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFEF8"/>
+      <stop offset="0.55" stop-color="#FFF6DC"/>
+      <stop offset="1" stop-color="#FAE4B4"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="15" y="15" width="202" height="240" rx="27"/></clipPath>
+  </defs>
+  <rect x="10" y="18" width="212" height="258" rx="36" fill="#2B2D42" fill-opacity="0.22"/>
+  <!-- gold halo (12 at 15 %, 6 at 35 %), inside the canvas -->
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="none" stroke="#FFD54A" stroke-opacity="0.15" stroke-width="12"/>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="none" stroke="#FFD54A" stroke-opacity="0.35" stroke-width="6"/>
+  <rect x="6" y="14" width="220" height="258" rx="36" fill="url(#lip)" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="url(#rim)"/>
+  <rect x="10" y="10" width="212" height="250" rx="32" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="15" y="15" width="202" height="240" rx="27" fill="url(#cream)" stroke="#D98A0C" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="17" y="17" width="198" height="240" rx="27" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <rect x="6" y="6" width="220" height="258" rx="36" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <path d="M 26 20 L 29 28 L 37 31 L 29 34 L 26 42 L 23 34 L 15 31 L 23 28 Z" fill="#FFFFFF"/>
+</svg>

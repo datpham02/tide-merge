@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tab icon SHELLS AND ROCKS, full colour. A spiral shell (the whorl of
+     art_src/aquarium/decor/spiral_shell.svg: a round body with a spiral line and a wide lip opening) in peach-pink
+     with a cream band, beside a small blue pebble pair, so the tab reads "shells and rocks". Navy #2B2D42 outline 6,
+     gradient fills, a gloss at the upper left, a pearl in the opening. Hand-authored SVG, no image model.
+     Canvas 160 x 160, drawn 80 px; mipmaps. Live area x 24..138, y 26..136.
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="shell" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#FFE1D6"/>
+      <stop offset="0.5" stop-color="#FFAD98"/>
+      <stop offset="1" stop-color="#E0705C"/>
+    </radialGradient>
+    <linearGradient id="lipg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3E6"/>
+      <stop offset="1" stop-color="#F3C9B6"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#E8F2FF"/>
+      <stop offset="1" stop-color="#B9D0F0"/>
+    </radialGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="0.5" stop-color="#5A86D4"/>
+      <stop offset="1" stop-color="#2F52A2"/>
+    </linearGradient>
+  </defs>
+  <!-- round 2: the drawing (x 31..146, y 33..137) is scaled 1.32 about its centre so it fills the 160 file -->
+  <g transform="translate(80 80) scale(1.32) translate(-88.25 -85)">
+  <!-- pebbles behind the shell -->
+  <g stroke="#2B2D42" stroke-width="5" stroke-linejoin="round">
+    <ellipse cx="118" cy="122" rx="18" ry="11" fill="url(#rock)"/>
+    <ellipse cx="134" cy="110" rx="9" ry="6" fill="url(#rock)"/>
+  </g>
+  <g fill="#E2EEFF" fill-opacity="0.75"><ellipse cx="112" cy="117" rx="7" ry="2.5"/><ellipse cx="131" cy="107" rx="3.5" ry="1.5"/></g>
+  <!-- shell: the whorl body, the lip opening on the lower right, the spiral line -->
+  <path d="M 34 86 C 34 56, 58 34, 88 36 C 116 38, 132 60, 128 86 C 126 102, 116 112, 104 116 C 112 122, 118 128, 118 134 L 70 134 C 50 128, 34 110, 34 86 Z" fill="url(#shell)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 70 134 C 76 118, 90 110, 104 116 C 112 122, 118 128, 118 134 Z" fill="url(#lipg)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 104 116 C 108 100, 100 84, 84 80 C 70 76, 56 84, 56 96 C 56 106, 66 112, 76 108 C 84 104, 86 96, 80 92" fill="none" stroke="#C25A4A" stroke-opacity="0.8" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 108 86 C 104 66, 92 52, 72 52" fill="none" stroke="#C25A4A" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round"/>
+  <!-- pearl in the opening -->
+  <circle cx="92" cy="126" r="7" fill="url(#pearl)" stroke="#2B2D42" stroke-width="3.5"/>
+  <circle cx="89.5" cy="123.5" r="2" fill="#FFFFFF"/>
+  <!-- gloss -->
+  <path d="M 46 70 C 50 56, 62 46, 76 44" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="50" cy="86" r="3.5" fill="#FFFFFF" fill-opacity="0.9"/>
+  </g>
+</svg>

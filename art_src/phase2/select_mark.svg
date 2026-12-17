@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): SELECT MARK, a soft gold ellipse drawn ON THE SAND under the selected decor
+     item (replaces the white selection rings of the old screen). Hand-authored SVG, no image model.
+     Canvas 320 x 120; the UI scales it to about 1.3 x the item's width and centres it on the item's foot. A radial
+     glow (gold #FFF3A0 55 % at the centre -> #FFC531 35 % -> 0 at the edge; the gradient follows the ellipse's own
+     bounding box, so it is elliptical) with a soft ring (two gold strokes, 8 at 30 % and 3 at 75 %) and a brighter
+     short arc at the front edge. FADE RULE: every border row and column is fully transparent (checked).
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="120" viewBox="0 0 320 120">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF3A0" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#FFC531" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFC531" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="160" cy="60" rx="150" ry="52" fill="url(#glow)"/>
+  <ellipse cx="160" cy="60" rx="118" ry="38" fill="none" stroke="#FFC531" stroke-opacity="0.3" stroke-width="8"/>
+  <ellipse cx="160" cy="60" rx="118" ry="38" fill="none" stroke="#FFE27A" stroke-opacity="0.75" stroke-width="3"/>
+  <path d="M 100 88 C 130 100, 190 100, 220 88" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+</svg>

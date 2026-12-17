@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 2 (SOU-230): tank backdrop KELP FOREST. Hand-authored SVG, no image model, nothing
+     traced. Same canvas, clip and sand rule as tank_back_blue_lagoon.svg round 2 (952 x 1800, bottom-anchored and
+     top-cropped, rx 48, sand from y 1653, crest y 1638..1662; the approved round 1 picture sits in a
+     translate(0 670) group with its old mid-water rays removed; calm deeper water above it with the light at the
+     very top). Painted scenery, no navy outline.
+     Mood: green-teal water under a canopy; tall kelp stems with round leaf lobes rise along both walls in two
+     depths, dappled light between them. The middle (x 280..670) stays clear for the residents and the decor.
+     Round 2: the two outer FAR stems continue up through the new water to y 24 (round tips, lobes all the way, the
+     haze fill fades in from the surface), so a tall tank still reads as a forest; the inner far stems got round
+     tops; the near kelp keeps its round tips at y 1030.
+     Layers, back to front:
+       1 water     #D6F6DF (surface) -> #B4EBC9 (y 670) -> #6CC6A4 (y 1122) -> #2C8E86 (y 1517) -> #1C6E72
+       2 a surface glow at the top, three soft rays from the surface fading by y 900, dappled wave strokes, bubbles;
+                   in the lower picture the glow from above
+       3 far A     haze mounds at the foot of the walls; a far row of kelp (stem 14, leaf lobes as round ellipses),
+                   #1F7F86 at 22 %, edgeless, fading at the feet and at the surface
+       4 far B     a nearer kelp each side (stem 20, lobes 40 x 16) in a green gradient with a lighter edge and a
+                   rim light on every lobe; a mossy boulder each side with seaweed; feet under the sand
+       5 sand      #F3D690 -> #D9B26A, crest light, ripple band and strokes, end pebbles
+     Provenance: original. Author: game-artist, SOU-230. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1800" viewBox="0 0 952 1800">
+  <defs>
+    <clipPath id="tank"><rect x="0" y="0" width="952" height="1800" rx="48"/></clipPath>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D6F6DF"/>
+      <stop offset="0.1" stop-color="#C4F0D2"/>
+      <stop offset="0.372" stop-color="#B4EBC9"/>
+      <stop offset="0.623" stop-color="#6CC6A4"/>
+      <stop offset="0.843" stop-color="#2C8E86"/>
+      <stop offset="1" stop-color="#1C6E72"/>
+    </linearGradient>
+    <radialGradient id="surface" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#F2FFE6" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#F2FFE6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top_ray" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="top_vig" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0E4A48" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#0E4A48" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#F2FFE6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#F2FFE6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0E4A48" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#0E4A48" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#0E4A48" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ray" x1="0" y1="24" x2="0" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.12" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mound" cx="0.5" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#3FA894" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#1F7F7A" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="far_kelp" x1="0" y1="-646" x2="0" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1F7F86" stop-opacity="0"/>
+      <stop offset="0.08" stop-color="#1F7F86" stop-opacity="0.22"/>
+      <stop offset="0.94" stop-color="#1F7F86" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#1F7F86" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="kelp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B9E86A"/>
+      <stop offset="0.5" stop-color="#5BB84A"/>
+      <stop offset="1" stop-color="#2E7F3E"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ABFB0"/>
+      <stop offset="0.45" stop-color="#5A8A86"/>
+      <stop offset="1" stop-color="#2F5E62"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="968" x2="0" y2="1130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8E4B0"/>
+      <stop offset="0.5" stop-color="#EBCF92"/>
+      <stop offset="1" stop-color="#D1AE68"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tank)">
+    <rect width="952" height="1800" fill="url(#water)"/>
+    <!-- the upper, calm water (y 0..670): surface glow, dappled wave strokes, three soft rays, side vignettes,
+         bubbles; the far kelp of the lower picture continues up here (drawn in the translated group below) -->
+    <ellipse cx="0" cy="420" rx="320" ry="640" fill="url(#top_vig)"/>
+    <ellipse cx="952" cy="420" rx="320" ry="640" fill="url(#top_vig)"/>
+    <ellipse cx="476" cy="0" rx="640" ry="320" fill="url(#surface)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity="0.24" stroke-width="7">
+      <path d="M 180 54 C 240 38, 300 70, 360 54 S 480 38, 540 54"/>
+      <path d="M 520 96 C 580 80, 640 112, 700 96 S 820 80, 880 96"/>
+      <path d="M 260 130 C 310 118, 360 142, 410 130 S 510 118, 560 130"/>
+    </g>
+    <path d="M 300 0 L 400 0 L 520 900 L 400 900 Z" fill="url(#top_ray)"/>
+    <path d="M 520 0 L 600 0 L 680 840 L 600 840 Z" fill="url(#top_ray)"/>
+    <path d="M 160 0 L 230 0 L 320 780 L 250 780 Z" fill="url(#top_ray)"/>
+    <g fill="#FFFFFF" fill-opacity="0.2">
+      <circle cx="420" cy="260" r="7"/><circle cx="620" cy="440" r="5"/><circle cx="170" cy="180" r="6"/><circle cx="790" cy="320" r="5"/><circle cx="500" cy="560" r="4"/>
+    </g>
+    <!-- the approved round 1 picture, y 670..1800 (its own coordinates 0..1130; the far outer kelp reaches y -646) -->
+    <g transform="translate(0 670)">
+    <ellipse cx="0" cy="760" rx="320" ry="720" fill="url(#vig)"/>
+    <ellipse cx="952" cy="760" rx="320" ry="720" fill="url(#vig)"/>
+    <ellipse cx="476" cy="320" rx="560" ry="290" fill="url(#glow)"/>
+    <g fill="#FFFFFF" fill-opacity="0.22">
+      <circle cx="400" cy="300" r="7"/><circle cx="600" cy="480" r="5"/><circle cx="160" cy="200" r="6"/><circle cx="780" cy="360" r="5"/>
+    </g>
+    <!-- 3 far A: mounds, far kelp row (stem + round lobes, one fill so no seam); the two outer stems run up to
+         y -646 (the surface) with round tips and lobes all the way, the inner two end in round tips -->
+    <g fill="url(#mound)">
+      <ellipse cx="40" cy="920" rx="260" ry="130"/>
+      <ellipse cx="920" cy="900" rx="280" ry="140"/>
+      <ellipse cx="250" cy="975" rx="160" ry="80"/>
+      <ellipse cx="720" cy="980" rx="150" ry="76"/>
+    </g>
+    <g fill="url(#far_kelp)">
+      <path d="M 78 990 C 60 800, 110 600, 82 24 C 76 -200, 100 -420, 82 -646 A 11 11 0 0 1 104 -646 C 122 -420, 98 -200, 104 24 C 132 600, 84 800, 102 990 Z"/>
+      <ellipse cx="60" cy="520" rx="38" ry="14" transform="rotate(-38 60 520)"/>
+      <ellipse cx="116" cy="420" rx="38" ry="14" transform="rotate(38 116 420)"/>
+      <ellipse cx="64" cy="300" rx="36" ry="13" transform="rotate(-38 64 300)"/>
+      <ellipse cx="118" cy="180" rx="36" ry="13" transform="rotate(38 118 180)"/>
+      <ellipse cx="72" cy="700" rx="36" ry="13" transform="rotate(-38 72 700)"/>
+      <ellipse cx="66" cy="60" rx="36" ry="13" transform="rotate(-38 66 60)"/>
+      <ellipse cx="118" cy="-60" rx="36" ry="13" transform="rotate(38 118 -60)"/>
+      <ellipse cx="62" cy="-180" rx="34" ry="12" transform="rotate(-38 62 -180)"/>
+      <ellipse cx="116" cy="-300" rx="34" ry="12" transform="rotate(38 116 -300)"/>
+      <ellipse cx="64" cy="-420" rx="32" ry="12" transform="rotate(-38 64 -420)"/>
+      <ellipse cx="114" cy="-530" rx="30" ry="11" transform="rotate(38 114 -530)"/>
+      <path d="M 232 990 C 250 820, 208 640, 236 300 A 10 10 0 0 1 256 300 C 230 640, 272 820, 254 990 Z"/>
+      <ellipse cx="214" cy="600" rx="34" ry="12" transform="rotate(-38 214 600)"/>
+      <ellipse cx="268" cy="460" rx="34" ry="12" transform="rotate(38 268 460)"/>
+      <ellipse cx="226" cy="800" rx="32" ry="12" transform="rotate(-38 226 800)"/>
+      <path d="M 698 990 C 680 830, 730 650, 708 320 A 11 11 0 0 1 730 320 C 752 650, 702 830, 720 990 Z"/>
+      <ellipse cx="738" cy="560" rx="34" ry="12" transform="rotate(38 738 560)"/>
+      <ellipse cx="690" cy="440" rx="34" ry="12" transform="rotate(-38 690 440)"/>
+      <ellipse cx="736" cy="780" rx="32" ry="12" transform="rotate(38 736 780)"/>
+      <path d="M 860 990 C 880 800, 838 600, 868 24 C 874 -200, 850 -420, 868 -646 A 11 11 0 0 1 890 -646 C 872 -420, 896 -200, 890 24 C 862 600, 906 800, 884 990 Z"/>
+      <ellipse cx="846" cy="470" rx="38" ry="14" transform="rotate(-38 846 470)"/>
+      <ellipse cx="900" cy="360" rx="38" ry="14" transform="rotate(38 900 360)"/>
+      <ellipse cx="850" cy="230" rx="36" ry="13" transform="rotate(-38 850 230)"/>
+      <ellipse cx="904" cy="640" rx="36" ry="13" transform="rotate(38 904 640)"/>
+      <ellipse cx="902" cy="100" rx="36" ry="13" transform="rotate(38 902 100)"/>
+      <ellipse cx="848" cy="-30" rx="36" ry="13" transform="rotate(-38 848 -30)"/>
+      <ellipse cx="904" cy="-150" rx="34" ry="12" transform="rotate(38 904 -150)"/>
+      <ellipse cx="850" cy="-270" rx="34" ry="12" transform="rotate(-38 850 -270)"/>
+      <ellipse cx="902" cy="-390" rx="32" ry="12" transform="rotate(38 902 -390)"/>
+      <ellipse cx="852" cy="-510" rx="30" ry="11" transform="rotate(-38 852 -510)"/>
+    </g>
+    <!-- 4 far B: near kelp each side (stem then lobes, each lobe with a thin edge and a rim light) -->
+    <path d="M 20 990 C 2 860, 54 740, 26 600 C 10 520, 50 440, 34 360 A 12 12 0 0 1 58 360 C 74 440, 34 520, 50 600 C 78 740, 26 860, 44 990 Z" fill="url(#kelp)" stroke="#2B7A3A" stroke-opacity="0.7" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="url(#kelp)" stroke="#2B7A3A" stroke-opacity="0.7" stroke-width="3">
+      <ellipse cx="68" cy="770" rx="42" ry="16" transform="rotate(38 68 770)"/>
+      <ellipse cx="10" cy="660" rx="40" ry="15" transform="rotate(-38 10 660)"/>
+      <ellipse cx="72" cy="540" rx="42" ry="16" transform="rotate(38 72 540)"/>
+      <ellipse cx="18" cy="440" rx="38" ry="14" transform="rotate(-38 18 440)"/>
+      <ellipse cx="76" cy="380" rx="36" ry="14" transform="rotate(38 76 380)"/>
+    </g>
+    <g fill="none" stroke="#EAFFC8" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round">
+      <path d="M 44 752 C 56 744, 70 744, 84 752"/><path d="M 48 522 C 60 514, 74 514, 88 522"/><path d="M 56 364 C 66 358, 78 358, 90 364"/>
+    </g>
+    <path d="M 932 990 C 950 870, 898 750, 926 620 C 942 540, 902 460, 918 380 A 12 12 0 0 0 894 380 C 878 460, 918 540, 902 620 C 874 750, 926 870, 908 990 Z" fill="url(#kelp)" stroke="#2B7A3A" stroke-opacity="0.7" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="url(#kelp)" stroke="#2B7A3A" stroke-opacity="0.7" stroke-width="3">
+      <ellipse cx="884" cy="790" rx="42" ry="16" transform="rotate(-38 884 790)"/>
+      <ellipse cx="942" cy="680" rx="40" ry="15" transform="rotate(38 942 680)"/>
+      <ellipse cx="880" cy="560" rx="42" ry="16" transform="rotate(-38 880 560)"/>
+      <ellipse cx="934" cy="460" rx="38" ry="14" transform="rotate(38 934 460)"/>
+      <ellipse cx="876" cy="400" rx="36" ry="14" transform="rotate(-38 876 400)"/>
+    </g>
+    <g fill="none" stroke="#EAFFC8" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round">
+      <path d="M 868 772 C 880 764, 894 764, 908 772"/><path d="M 864 542 C 876 534, 890 534, 904 542"/><path d="M 862 384 C 872 378, 884 378, 896 384"/>
+    </g>
+    <!-- seaweed before the boulders, then the boulders -->
+    <path d="M 150 990 C 142 930, 166 880, 156 830 C 150 796, 170 760, 176 724 C 192 770, 196 820, 184 870 C 174 920, 192 950, 178 990 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 780 990 C 778 946, 800 910, 796 870 C 792 844, 806 820, 814 796 C 824 830, 824 866, 818 900 C 810 940, 822 960, 808 990 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -30 990 C -26 910, 40 866, 116 872 C 176 878, 210 920, 202 962 C 198 990, 176 1000, 146 1000 L -30 1000 Z" fill="url(#rock)" stroke="#1E4A4C" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -4 918 C 36 886, 110 878, 172 900" fill="none" stroke="#D8F3E6" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="60" cy="916" rx="34" ry="10" fill="#E0F6EA" fill-opacity="0.4"/>
+    <path d="M 6 964 C 60 996, 150 992, 196 960 C 176 986, 110 1000, 36 992 Z" fill="#163C3E" fill-opacity="0.4"/>
+    <path d="M 982 990 C 978 916, 918 876, 846 880 C 794 884, 762 922, 770 962 C 774 990, 796 1000, 826 1000 L 982 1000 Z" fill="url(#rock)" stroke="#1E4A4C" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 804 918 C 846 890, 910 884, 960 906" fill="none" stroke="#D8F3E6" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="874" cy="918" rx="32" ry="10" fill="#E0F6EA" fill-opacity="0.4"/>
+    <path d="M 786 964 C 840 996, 930 990, 968 960 C 940 988, 866 1000, 800 992 Z" fill="#163C3E" fill-opacity="0.4"/>
+    <!-- 5 sand -->
+    <path d="M 0 982 C 80 970, 160 972, 240 982 C 320 992, 400 972, 480 974 C 560 976, 620 990, 700 986 C 780 982, 860 968, 952 978 V 1130 H 0 Z" fill="url(#sand)"/>
+    <path d="M 0 982 C 80 970, 160 972, 240 982 C 320 992, 400 972, 480 974 C 560 976, 620 990, 700 986 C 780 982, 860 968, 952 978" fill="none" stroke="#FFF7DC" stroke-opacity="0.9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 0 1062 C 120 1048, 240 1054, 360 1064 C 480 1074, 600 1052, 720 1058 C 820 1062, 900 1070, 952 1064 V 1130 H 0 Z" fill="#D9B26A" fill-opacity="0.4"/>
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#FFF6DA" stroke-opacity="0.8" stroke-width="5">
+        <path d="M 110 1020 C 150 1010, 190 1010, 230 1020"/><path d="M 440 1030 C 490 1018, 540 1018, 590 1030"/><path d="M 750 1016 C 790 1006, 830 1006, 870 1016"/><path d="M 300 1092 C 350 1080, 400 1080, 450 1092"/><path d="M 620 1100 C 670 1088, 720 1088, 770 1100"/>
+      </g>
+      <g stroke="#C9955A" stroke-opacity="0.4" stroke-width="4">
+        <path d="M 114 1028 C 152 1019, 190 1019, 226 1028"/><path d="M 444 1038 C 492 1027, 540 1027, 586 1038"/><path d="M 754 1024 C 792 1015, 830 1015, 866 1024"/>
+      </g>
+    </g>
+    <g fill="#8E7A48" fill-opacity="0.25"><ellipse cx="58" cy="1012" rx="40" ry="8"/><ellipse cx="898" cy="1010" rx="36" ry="7"/></g>
+    <g fill="url(#rock)" stroke="#1E4A4C" stroke-opacity="0.8" stroke-width="2.5">
+      <ellipse cx="48" cy="1004" rx="18" ry="10"/><ellipse cx="82" cy="1008" rx="11" ry="6"/><ellipse cx="898" cy="1002" rx="16" ry="9"/><ellipse cx="926" cy="1008" rx="9" ry="5"/>
+    </g>
+    <g fill="#E0F6EA" fill-opacity="0.55"><ellipse cx="44" cy="1000" rx="7" ry="2.5"/><ellipse cx="894" cy="998" rx="6" ry="2.5"/></g>
+    </g>
+  </g>
+</svg>
