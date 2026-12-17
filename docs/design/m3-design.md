@@ -398,6 +398,8 @@ All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designe
 
 ### 7.1 Main menu (adds one button to M2 8.1)
 
+*(Levels' place, size, entry step and focus order: replaced by `home-revamp/home-design.md` 2.1, 6.4, 7 and 8, Board 2026-12-17.)*
+
 Top to bottom: title, best score, **Levels** (new), **Play** (unchanged), the row Shop, Ocean Book, Settings (unchanged).
 - **Levels** is a wide secondary button of the content width (952 px), 170 to 190 px tall, **centre at about 56% of the height**, in the band that M2 reserved for the daily chest (the chest is not planned; decision 12). Icon on the left (a small path with a flag), the label "Levels", and on the right the star total "★ 24 / 90" small. A **gold dot** appears on it while today's daily challenge is unplayed (12.1).
 - **Play** stays the primary gold button, centre 70%, at least 200 px tall, **and is not moved**. The gap between the Levels button and Play is at least 48 px at every screen size. The endless game keeps the headline button (decision 12).
