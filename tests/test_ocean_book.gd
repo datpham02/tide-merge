@@ -316,8 +316,10 @@ func test_an_unlocked_page_shows_art_name_size_fact_date_count_and_the_earned_re
 	assert_eq(book.page_name(), "Turtle", "the name")
 	assert_eq(book.size_text(), "Size 6 of 11", "the size line")
 	assert_eq(book.fact_text(), FACTS[5], "the exact fact")
-	assert_eq(book.date_text(), "First reached: 5 Dec 2026", "the first-reached date")
-	assert_eq(book.count_text(), "Made 63 times", "the count")
+	# phase2-design.md 5.2: the date and the count are the values of the "First reached"
+	# and "Made" tiles (the captions are the tiles'); the words are unchanged.
+	assert_eq(book.date_text(), "5 Dec 2026", "the first-reached date")
+	assert_eq(book.count_text(), "63 times", "the count")
 	assert_true(book.date_visible() and book.count_visible(), "date and count are shown")
 	assert_eq(book.reward_text(), "+18", "the reward of size 6 (book_unlock_coins)")
 	assert_true(book.reward_check_visible(), "earned: a check mark")
@@ -363,7 +365,8 @@ func test_every_fact_fits_two_lines_on_the_page_at_the_three_sizes() -> bool:
 			await tree().process_frame
 			var label: Label = book.fact_label()
 			assert_true(label.get_line_count() <= 2, "%dx%d: fact %d takes at most two lines (%d)" % [size.x, size.y, number, label.get_line_count()])
-			assert_true(label.get_theme_font_size("font_size") >= UiTokens.FONT_CAPTION, "fact %d is not below the caption size" % number)
+			# phase2-design.md 5.2 / P22: the fact is 42 px shrinking to 34 (was the caption size, 42).
+			assert_true(label.get_theme_font_size("font_size") >= BookTokens.FACT_FONT_MIN, "fact %d is not below 34 px" % number)
 	await _finish()
 	return true
 
@@ -383,7 +386,10 @@ func test_the_page_layout_at_the_three_sizes() -> bool:
 		var next: Rect2 = book.next_button().get_global_rect()
 		var back: Rect2 = book.page_back_button().get_global_rect()
 		assert_true(banner.position.y >= 0.0, "%s: the name ribbon is on screen (top %.0f)" % [tag, banner.position.y])
-		assert_true(picture.size.y >= 540.0 and picture.size.y <= 580.0, "%s: the picture is about 560 px (%.0f)" % [tag, picture.size.y])
+		# phase2-design.md 5.2 with the Board's note: the picture is the stage, 560 to 780 tall
+		# (was a 560 px picture box).
+		var stage: Rect2 = book.stage().get_global_rect()
+		assert_true(stage.size.y >= 560.0 - 0.5 and stage.size.y <= 780.0 + 0.5, "%s: the stage is 560 to 780 px tall (%.0f)" % [tag, stage.size.y])
 		assert_true(picture.position.y >= banner.end.y - 90.0, "%s: the picture is under the ribbon" % tag)
 		assert_true(prev.size.x >= 136.0 - 0.5 and prev.size.y >= 136.0 - 0.5, "%s: the left arrow is at least 136 px (%s)" % [tag, prev.size])
 		assert_true(next.size.x >= 136.0 - 0.5 and next.size.y >= 136.0 - 0.5, "%s: the right arrow is at least 136 px (%s)" % [tag, next.size])

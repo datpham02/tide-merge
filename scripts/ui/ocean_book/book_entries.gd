@@ -93,4 +93,33 @@ static func first_reached_text(iso_date: String) -> String:
 
 ## "Made 23 times" ("Made 1 time").
 static func made_text(times: int) -> String:
-	return "Made %s %s" % [UiFormat.score(times), "time" if times == 1 else "times"]
+	return "Made %s" % times_text(times)
+
+
+## The value of the page's "Made" tile: "23 times" ("1 time").
+static func times_text(times: int) -> String:
+	return "%s %s" % [UiFormat.score(times), "time" if times == 1 else "times"]
+
+
+## The size group of an entry (phase2-design.md 5.1), derived from its number and never
+## saved: 0 Small (sizes 1 to 4), 1 Medium (5 to 7), 2 Big (8, 9), 3 Giant (10, 11);
+## -1 outside the book.
+static func group_of(size: int) -> int:
+	if not has(size):
+		return -1
+	if size <= 4:
+		return 0
+	if size <= 7:
+		return 1
+	if size <= 9:
+		return 2
+	return 3
+
+
+const GROUP_NAMES: PackedStringArray = ["Small", "Medium", "Big", "Giant"]
+
+
+## "Small", "Medium", "Big" or "Giant"; "" outside the book.
+static func group_name(size: int) -> String:
+	var group: int = group_of(size)
+	return GROUP_NAMES[group] if group >= 0 else ""
