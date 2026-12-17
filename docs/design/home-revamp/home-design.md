@@ -82,7 +82,7 @@ Content never grows with the screen: the top bar is a 1000 px column (cx - 500 t
 
 ### 2.6 Nothing overlaps
 
-No two of these rectangles intersect, at every size of 2.3 and every combination of the Ranking button shown or hidden, a 9-digit best and a 7-digit balance: profile card, coin pill together with the "+" hit area, logo block, Best panel, Ranking button, Play, Levels, each of the five tiles. Badges (6.5) lie inside the gap beside their button, never over another element. Allowed overlaps: the parts of one widget (the level badge on the avatar, the laurels in the Best panel) and decoration behind any UI. Tapping anywhere that is not a control (the creature zone included) does nothing.
+No two of these rectangles intersect, at every size of 2.3 and every combination of the Ranking button shown or hidden, a 9-digit best and a 7-digit balance: profile card, coin pill together with the "+" hit area, logo block, Best panel, Ranking button, Play, Levels, each of the five tiles. Badges (6.5) lie inside the gap beside their button, never over another element. Allowed overlaps: the parts of one widget (the level badge on the avatar, the laurels in the Best panel) and decoration behind any UI. The creatures (part 3) are decoration: they may overlap the logo block outside its central 520 px (cx - 260 to cx + 260), never the words or the ribbon text, and never any other element of this list. Tapping anywhere that is not a control (the creature zone included) does nothing.
 
 ## 3. Creatures
 
@@ -93,12 +93,12 @@ Five creatures, the equipped set, drawn by `PieceVisual` with the textures of `S
 | Shark | 9 | left | 210 x 130 | x = cx - 400, y = logo.top + 0.42 x logo height |
 | Crab | 3 | left | 150 x 110 | x = cx - 350, y = whale centre y - 10 |
 | Puffer | 5 | right | 170 x 170 | x = cx + 400, y = logo.top + 0.38 x logo height |
-| Octopus | 7 | right | 170 x 170 | x = cx + 360, y = whale centre y - 30 |
+| Octopus | 7 | right | 170 x 170 | x = cx + 375, y = whale centre y - 30 |
 | Whale | 10 | centre | 340 x 220 x whale scale | x = cx, bottom = Best.top - 24 |
 
 - Whale scale = min(1, (zone - 24 - 16) / 220) and never below 0.75 (zone at least 210 gives 0.77). The whale's top stays at least 16 px under the logo block's bottom.
 - **No bubble circle.** The art already has the layers: hide `BubbleBack` and `BubbleFront` on all five, keep `Base` and the eyes. The radius passed to `set_radius` is scaled so the visible body matches the box above; the programmer fixes that factor by screenshot (H11).
-- **Keep-out.** Each creature's box, grown by 12 px (room for the 10 px bob and the tilt), must not meet: any control or badge rectangle, the profile card, the coin pill, the central **520 px of the logo block** (cx - 260 to cx + 260, full block height: the words and the ribbon text), another creature, the Best panel, the Ranking button, the screen edge. With the lanes above the margins are at least 15 px at 1080.
+- **Keep-out.** Each creature's box, grown by 12 px (room for the 10 px bob and the tilt), must not meet: any control or badge rectangle, the profile card, the coin pill, the central **520 px of the logo block** (cx - 260 to cx + 260, full block height: the words and the ribbon text), another creature, the Best panel, the Ranking button, the screen edge. The rest of the logo block (outside its central 520 px) is not protected: the creatures are decoration behind it (2.6) and the shark and the puffer sit inside the 720 px block at every size. With the lanes above the margins are at least 15 px at 1080; the smallest is the octopus's grown box (cx + 278 to cx + 472) to the keep-out edge cx + 260, 18 px, at 1080 x 1920 with insets, where its grown top (Best.top - 236) lies 26 px above the logo block's bottom (Best.top - 210) and outside the central 520 px.
 - The creatures sit behind all UI (they are in the `Life` layer under `%Safe` and the buttons), above the reefs. They take no input.
 - They follow the equipped creature set exactly as today: `UiRoot.show_menu` calls `refresh_skin()` on every opening; a change of the set while Home is hidden shows on the next opening.
 
@@ -239,7 +239,7 @@ Tokens in `ui_tokens.gd`: retired `MENU_PLAY_CENTER` (0.70), `MENU_SETTINGS_DROP
 | `test_shop_and_menu_m2.gd` | 100, 101 | the menu has no `CoinPill`, no `coin_pill()` / `coin_text()` | exactly one `CoinPill` on the menu; `coin_pill()` and `coin_text()` exist |
 | same | 124, 125 | tile at least 136 tall, about 168 wide | at least 176 tall (H4: at least 120), about 168 wide (unchanged) |
 | same | 129, 130 | row centre at 82 % of H +/- 2 | row top = S_bot - 176 (2.1) |
-| same | 131 | Play centre at 70 % +/- 3 | Play top = S_bot - 636 (2.1); centre 67 to 79 % of H |
+| same | 131 | Play centre at 70 % +/- 3 | Play top = S_bot - 636 (2.1); centre 67 to 78 % of H by 2.3 (the test accepts 67 to 79 as its tolerance) |
 | same | 134 | Play at least 200 tall and 2/3 wide | unchanged value still true (880 x 240); keep |
 | same | 149 to 184 (`test_menu_buttons_are_the_four_in_focus_order...`) | `buttons()` names; 8 visible buttons; `focus_order()[0]` is "Levels"; `%ChestBand` stays empty | 9 visible buttons (adds the "+"); `focus_order()` is Play, Levels, Shop, Book, Tank, Skins, Settings; no `%ChestBand` (the node and the check go) |
 | same | 238 to 247 (`test_the_menu_shows_no_coin_balance...`) | no coin pill at launch or after a game | the pill shows the balance at launch; after a game it counts to the new one (H15); the test is rewritten, not deleted |
@@ -265,7 +265,7 @@ A test is never deleted only to pass; each changes with the rule it checks.
 - **H8** Play is the control with the largest area, the only gold one, and the tallest (Play 211 200 px2, Levels 133 760, a tile 29 568).
 
 **Creatures**
-- **H9** Five creatures of chain sizes 9, 3 (left), 5, 7 (right) and 10 (centre) are visible; their grown boxes (3) do not meet any element of 2.6, the central 520 px of the logo block, each other or the screen edge, at every size, at 12 points in time over one bob period.
+- **H9** Five creatures of chain sizes 9, 3 (left), 5, 7 (right) and 10 (centre) are visible; their grown boxes (3) do not meet any element of 2.6 other than the logo block, nor the central 520 px of the logo block (cx - 260 to cx + 260, full block height), each other or the screen edge, at every size, at 12 points in time over one bob period. Meeting the logo block outside its central 520 px is allowed (2.6).
 - **H10** Equipping the other creature set and reopening Home changes the textures of all five creatures and of the avatar to that set's.
 - **H11** `BubbleBack` and `BubbleFront` are hidden on the five creatures and the avatar; `Base` is visible. A screenshot shows each body at its box size +/- 15 %.
 
