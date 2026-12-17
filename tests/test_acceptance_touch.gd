@@ -633,6 +633,10 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 			seen += 1
 			var body: Rect2 = life.box(index).grow(float(UiTokens.HOME_CREATURE_MARGIN))
 			for blocker: Rect2 in blockers:
+				# Home revamp part 0.5 (Board, 2026-12-17): the whale's bottom tucks 40 px
+				# behind the Best panel, which is drawn over it; test_home_revamp checks that.
+				if index == 4 and blocker == best:
+					continue
 				assert_true(not body.intersects(blocker), "%s: creature %d (%s) clears %s" % [tag, index, body, blocker])
 			assert_true(body.position.x >= 0.0 and body.end.x <= screen.x, "%s: a creature is inside the screen width (%s)" % [tag, body])
 			assert_true(body.size.x >= 150.0, "%s: creature %d is large (%s)" % [tag, index, body.size])

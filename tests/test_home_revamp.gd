@@ -125,18 +125,20 @@ func _near(actual: float, expected: float, tolerance: float = 2.0) -> bool:
 
 # --- 2.3: the table ----------------------------------------------------------------------
 
-## H1, H7 on the layout alone: every row of the table of 2.3 (+/- 2 px).
+## H1, H7 on the layout alone: every row of the table of 2.3 (+/- 2 px), with the Board
+## changes of part 0.5 (whale box 340 x 290 tucked 40 px behind the panel: whale scale
+## 0.807 at 1920 with insets) and 0.6 (tall screens: the rows of 2400 and 2640).
 func test_the_layout_matches_the_table_of_2_3() -> bool:
-	# W, H, T, B, Play top, Best top, M, g_top, zone, logo top, logo bottom, whale scale
+	# W, H, T, B, Play top, Best top, M, g_top, zone, logo top, logo bottom, whale scale, logo scale
 	var rows: Array[Array] = [
-		[1080, 1920, 0, 0, 1228, 1036, 892, 50, 322, 194, 714, 1.0],
-		[1080, 1920, 120, 60, 1168, 976, 712, 12, 210, 276, 766, 0.77],
-		[1080, 2400, 0, 0, 1708, 1516, 1372, 160, 692, 304, 824, 1.0],
-		[1080, 2400, 120, 60, 1648, 1456, 1192, 140, 532, 404, 924, 1.0],
-		[1080, 2640, 0, 0, 1948, 1756, 1612, 160, 932, 304, 824, 1.0],
-		[1080, 2640, 120, 60, 1888, 1696, 1432, 160, 752, 424, 944, 1.0],
-		[1440, 1920, 0, 0, 1228, 1036, 892, 50, 322, 194, 714, 1.0],
-		[1440, 1920, 120, 60, 1168, 976, 712, 12, 210, 276, 766, 0.77],
+		[1080, 1920, 0, 0, 1228, 1036, 892, 50, 322, 194, 714, 1.0, 1.0],
+		[1080, 1920, 120, 60, 1168, 976, 712, 12, 210, 276, 766, 0.807, 0.942],
+		[1080, 2400, 0, 0, 1708, 1516, 1372, 206.5, 515.5, 350.5, 1000.5, 1.3, 1.25],
+		[1080, 2400, 120, 60, 1648, 1456, 1192, 40, 515.5, 304, 940.5, 1.3, 1.224],
+		[1080, 2640, 0, 0, 1948, 1756, 1612, 446.5, 515.5, 590.5, 1240.5, 1.3, 1.25],
+		[1080, 2640, 120, 60, 1888, 1696, 1432, 266.5, 515.5, 530.5, 1180.5, 1.3, 1.25],
+		[1440, 1920, 0, 0, 1228, 1036, 892, 50, 322, 194, 714, 1.0, 1.0],
+		[1440, 1920, 120, 60, 1168, 976, 712, 12, 210, 276, 766, 0.807, 0.942],
 	]
 	for row: Array in rows:
 		var s_top: float = float(row[2]) + float(UiTokens.HOME_EDGE_TOP)
@@ -155,8 +157,21 @@ func test_the_layout_matches_the_table_of_2_3() -> bool:
 		assert_true(_near(home.logo.position.y + s_top, float(row[9])), "%s: logo top %.1f" % [tag, home.logo.position.y + s_top])
 		assert_true(_near(home.logo.end.y + s_top, float(row[10])), "%s: logo bottom %.1f" % [tag, home.logo.end.y + s_top])
 		assert_true(absf(home.whale_scale - float(row[11])) < 0.01, "%s: whale scale %.3f" % [tag, home.whale_scale])
+		assert_true(absf(home.logo_scale - float(row[12])) < 0.002, "%s: logo scale %.3f" % [tag, home.logo_scale])
 		assert_true(home.whale_scale >= UiTokens.HOME_WHALE_SCALE_MIN, "%s: whale scale at least 0.75" % tag)
-		assert_true(home.g_top <= float(UiTokens.HOME_G_TOP_MAX), "%s: g_top at most 160" % tag)
+		# Part 0.5: the whale's box is 340 x 290 x scale, its bottom 40 px under the panel's top.
+		var whale: Rect2 = home.creatures[4]
+		assert_true(whale.size.is_equal_approx(Vector2(340.0, 290.0) * home.whale_scale), "%s: whale box 340 x 290 x scale" % tag)
+		assert_true(_near(whale.end.y, home.best.position.y + 40.0, 0.01), "%s: the whale tucks 40 px behind the Best panel" % tag)
+		assert_true(whale.position.y >= home.logo.end.y + 16.0 - 0.01, "%s: the whale's top stays 16 px under the logo" % tag)
+		# Part 0.6: the tall layout from 2400; 1920 and the tablet keep the rule of 2.2.
+		assert_eq(home.tall, int(row[1]) >= 2400, "%s: tall layout" % tag)
+		if home.tall:
+			assert_true(home.water() <= float(UiTokens.HOME_WATER_MAX), "%s: water between the ribbon and the whale %.1f <= 200" % [tag, home.water()])
+			assert_true(home.creatures[0].position.y >= home.logo.end.y and home.creatures[2].position.y >= home.logo.end.y, "%s: shark and puffer in the creature zone" % tag)
+			assert_true(home.creatures[0].end.y < home.creatures[1].position.y and home.creatures[2].end.y < home.creatures[3].position.y, "%s: shark above the crab, puffer above the octopus" % tag)
+		else:
+			assert_true(home.g_top <= float(UiTokens.HOME_G_TOP_MAX), "%s: g_top at most 160" % tag)
 		# Part 0.2: the Ranking button and the pill in the 1000 px column.
 		var cx: float = float(row[0]) * 0.5
 		# The art is the spec's 120 x 120; the touch areas keep the 48 dp minimum (132).
@@ -266,17 +281,28 @@ func _check_creatures(menu: MainMenuScreen, elements: Dictionary, screen: Rect2,
 	var life: MenuOceanLife = menu.ocean_life()
 	var logo: Rect2 = elements["logo"]
 	var cx: float = screen.size.x * 0.5
-	var words: Rect2 = Rect2(cx - 260.0, logo.position.y, 520.0, logo.size.y)
+	# The words and the ribbon text: the central 520 px of the block, scaled with it.
+	var words_width: float = 520.0 * menu.home_layout().logo_scale
+	var words: Rect2 = Rect2(cx - words_width * 0.5, logo.position.y, words_width, logo.size.y)
 	var margin: float = float(UiTokens.HOME_CREATURE_MARGIN)
 	var grown: Array[Rect2] = []
 	for index: int in range(5):
 		grown.append(life.box(index).grow(margin))
+	# Part 0.5: the whale's bottom tucks 40 px behind the Best panel, which is drawn over it
+	# (the creature layer comes before the UI), so the panel's text stays clear.
+	var best: Rect2 = elements["best"]
+	assert_true(_near(life.box(4).end.y, best.position.y + 40.0, 0.5), "%s: the whale's box ends 40 px under the panel's top" % tag)
+	assert_true(life.get_index() < (menu.get_node("Safe") as Node).get_index(), "%s: the creatures are drawn behind the UI" % tag)
+	# Part 0.6: on the tall screens the water between the ribbon and the whale is at most 200.
+	if screen.size.y >= 2400.0:
+		var water: float = life.box(4).position.y - logo.end.y
+		assert_true(water <= 200.0, "%s: %.1f px of water between the ribbon and the whale (at most 200)" % [tag, water])
 	for index: int in range(5):
 		var box: Rect2 = grown[index]
 		assert_true(screen.encloses(box), "%s: creature %d's grown box is on screen (%s)" % [tag, index, box])
-		assert_true(not box.intersects(words), "%s: creature %d clears the logo's central 520 px" % [tag, index])
+		assert_true(not box.intersects(words), "%s: creature %d clears the logo's words (%.0f px)" % [tag, index, words_width])
 		for name: Variant in elements.keys():
-			if name == "logo":
+			if name == "logo" or (index == 4 and name == "best"):
 				continue
 			assert_true(not box.intersects(elements[name]), "%s: creature %d clears %s" % [tag, index, name])
 		for other: int in range(index + 1, 5):
@@ -317,10 +343,18 @@ func test_five_creatures_fill_their_boxes_without_bubbles_and_follow_the_set() -
 		assert_true(absf(fill - 1.0) < 0.02, "creature %d's visible body fills its box (%.3f)" % [index, fill])
 		assert_true(box.grow(0.5).encloses(body), "creature %d's body is inside its box" % index)
 		assert_true(_near(body.get_center().x, box.get_center().x, 1.0) and _near(body.get_center().y, box.get_center().y, 1.0), "creature %d's body is centred in its box" % index)
-	# The whale sits above the Best panel: its box ends 24 px over the panel.
+	# Part 0.5: the whale's box is 340 x 290 (scale 1 here) and tucks 40 px behind the
+	# Best panel; the splash crosses its lower body, under the mouth (the art's waterline
+	# lies at 85 % of the splash's height).
 	var whale: Rect2 = life.box(4)
 	var best: Rect2 = _rect(menu.get_node("Safe/Layout/BestCenter/BestPanel") as Control)
-	assert_true(_near(best.position.y - whale.end.y, 24.0, 0.5), "the whale ends 24 px above the Best panel")
+	assert_true(whale.size.is_equal_approx(Vector2(340.0, 290.0)), "the whale's box is 340 x 290 (%s)" % whale.size)
+	assert_true(_near(whale.end.y - best.position.y, 40.0, 0.5), "the whale's bottom is 40 px behind the Best panel")
+	var splash: Rect2 = _rect(menu.decor().splash)
+	var waterline: float = splash.position.y + 0.85 * splash.size.y
+	assert_true(_near(splash.get_center().x, whale.get_center().x, 0.5), "the splash is centred on the whale")
+	assert_true(waterline > whale.position.y + 0.7 * whale.size.y and waterline < best.position.y, "the splash crosses the whale's lower body above the panel (%.0f)" % waterline)
+	assert_true(menu.decor().splash.get_index() > life.get_index(), "the splash is drawn in front of the whale")
 	# H10: another set changes every creature's texture.
 	var before: Array[Texture2D] = []
 	for view: PieceVisual in views:
@@ -424,6 +458,64 @@ func test_there_is_no_profile_card_and_the_ranking_button_is_top_left() -> bool:
 	assert_eq(seen[0], 1, "same signal: leaderboard_pressed")
 	_ui.close_ranking()
 	return await _stop()
+
+
+# --- Board review of the renders (2026-12-17), points 1 to 3 and 6 ------------------------------
+
+## 1: every row label's real rectangle (not the computed text width) lies inside its
+## tile's cream strip and is centred on it; its minimum size does not force it larger.
+## 2: Play's icon and word are one group centred on the button. 3: the Ranking art's
+## visible disc fills its 120 px box.
+func test_row_labels_play_group_and_ranking_art_sit_where_the_mock_has_them() -> bool:
+	await _start(0)
+	for size: Vector2i in [Vector2i(1080, 1920), Vector2i(1440, 1920)]:
+		var menu: MainMenuScreen = await _home_at(size, Vector2(120.0, 60.0))
+		var tag: String = "%dx%d" % [size.x, size.y]
+		for button: Button in menu.row_buttons():
+			var tile: HomeNavTile = button as HomeNavTile
+			var label: Label = tile.label()
+			var strip: Rect2 = tile.strip_rect()
+			var real: Rect2 = Rect2(label.position, label.size)
+			assert_true(strip.grow(0.5).encloses(real), "%s %s: the label %s lies inside its strip %s" % [tag, button.name, real, strip])
+			assert_true(_near(real.get_center().x, strip.get_center().x, 2.0) and _near(real.get_center().y, strip.get_center().y, 2.0), "%s %s: the label is centred on its strip" % [tag, button.name])
+			var least: Vector2 = label.get_combined_minimum_size()
+			assert_true(least.x <= strip.size.x + 0.5 and least.y <= strip.size.y + 0.5, "%s %s: its text fits the strip (minimum %s)" % [tag, button.name, least])
+		var play: HomeArtButton = menu.play_button() as HomeArtButton
+		var group: HBoxContainer = play.group()
+		assert_true(group != null and group.get_child_count() == 2, "%s: Play draws its icon and word as one group" % tag)
+		var icon: Control = group.get_node("Icon") as Control
+		var word: Label = group.get_node("Word") as Label
+		assert_eq(word.text, "Play", "%s: the word is Play" % tag)
+		assert_eq(word.get_theme_font_size("font_size"), 112, "%s: at 112" % tag)
+		assert_true(play.icon == null and play.get_theme_color("font_color").a == 0.0, "%s: the button draws neither its own icon nor its text" % tag)
+		# In Play's own coordinates, so the breath's scale does not matter.
+		var both: Rect2 = Rect2(group.position + icon.position, icon.size).merge(Rect2(group.position + word.position, word.size))
+		assert_true(_near(both.get_center().x, play.size.x * 0.5, 4.0), "%s: the icon and the word are centred on Play (%.1f vs %.1f)" % [tag, both.get_center().x, play.size.x * 0.5])
+		assert_true(Rect2(Vector2.ZERO, play.size).encloses(both), "%s: the group lies inside Play" % tag)
+		assert_true(icon.size.x >= 80.0, "%s: the icon is not shrunk (%.0f)" % [tag, icon.size.x])
+		var art: TextureRect = menu.get_node("%RankingArt") as TextureRect
+		var used: Rect2 = MenuOceanLife.opaque_rect(art.texture)
+		var fit: float = art.size.x / float(art.texture.get_width())
+		var disc: Rect2 = Rect2(art.position + used.position * fit, used.size * fit)
+		assert_true(disc.size.x >= 112.0 and disc.size.y >= 112.0, "%s: the visible Ranking art is %s (at least 112)" % [tag, disc.size])
+		assert_true(_near(disc.position.x, 0.0, 0.5) and _near(disc.end.x, 120.0, 0.5) and _near(disc.position.y, 0.0, 0.5), "%s: it spans its 120 px box from the top left corner (%s)" % [tag, disc])
+		var hit: Vector2 = menu.leaderboard_button().size
+		assert_true(Rect2(Vector2.ZERO, hit).grow(0.5).encloses(disc), "%s: its rim's shadow stays in the 132 px touch area (%s)" % [tag, disc])
+	return await _stop()
+
+
+## 6: a `--script` main script is compiled before the autoloads exist, so the render tool
+## must not name the classes whose scripts use them (UiRoot, MainMenuScreen, MenuOceanLife).
+func test_the_render_tool_does_not_type_nodes_by_classes_that_need_autoloads() -> bool:
+	var source: String = FileAccess.get_file_as_string("res://tools/render_home.gd")
+	assert_true(not source.is_empty(), "the tool is there")
+	var code: String = ""
+	for line: String in source.split("\n"):
+		var cut: int = line.find("#")
+		code += (line if cut < 0 else line.substr(0, cut)) + "\n"
+	for name: String in ["UiRoot", "MainMenuScreen", "MenuOceanLife"]:
+		assert_true(not code.contains(name), "the tool's code does not name %s" % name)
+	return true
 
 
 # --- H14, H18: the coin pill and the Best panel --------------------------------------------
@@ -705,8 +797,9 @@ func test_text_sizes_contrast_press_focus_and_budget() -> bool:
 					var box: StyleBox = (node as Control).get_theme_stylebox(state)
 					if box is StyleBoxTexture and (box as StyleBoxTexture).texture != null:
 						textures[(box as StyleBoxTexture).texture.resource_path] = (box as StyleBoxTexture).texture
-	# The creature layers are the game's own textures (the pool loads the same files);
-	# the budget of 2.5 (c) is the art Home adds. Both sums are printed.
+	# H27 as the Board decided it (part 0.7, 2026-12-17): the 32 MB counts the textures
+	# only Home uses; the creature set is shared with the game and does not count. Both
+	# sums are printed.
 	var shared_bytes: int = 0
 	var home_files: int = 0
 	for path: Variant in textures.keys():
