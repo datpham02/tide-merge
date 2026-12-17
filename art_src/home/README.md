@@ -53,10 +53,10 @@ Sizes are display pixels at the 1080 base width.
 | `home_reef_left.png` | 320 x 1100 | left edge, bottom at the Levels button's top (spec 2.5); its bottom 180 px fade into water blue, so the cut does not show | no | – |
 | `home_reef_right.png` | 320 x 1100 | right edge, the same | no | – |
 | `home_seabed.png` | 1440 x 220 | full width, bottom-anchored, centred (x 180..1260 shows on 1080); the sand strip under the row and the two bottom corners carry the decoration, the centre is calm | no | – |
-| `home_logo.png` | 900 x 760 | logo block; the spec's 720 x 520 box fits it as 616 x 520; the ribbon text is inside the file | yes | – |
-| `splash_front.png` | 640 x 160 | in front of the centre creature; the spec's 420 x 80 box fits it as 320 x 80; low in the middle (crest y 118), high at the sides, the fill fades to 0 at the bottom (no hard line; it tucks behind the Best panel) | yes | – |
+| `home_logo.png` | 800 x 670 | logo block, cropped to the drawing; the spec's 720 x 520 box fits it as 621 x 520; the ribbon text is inside the file | yes | – |
+| `splash_front.png` | 672 x 128 | in front of the centre creature; exactly the spec's 420 x 80 box aspect (shown 420 x 80, wider than the whale); the middle band stays below the mouth (crest at 65 of 80), the side crests curl outward past the whale and fade out; the fill fades to 0 at the bottom (no hard line) | yes | – |
 | `home_play.png` / `_pressed` | 440 x 240 | Play, drawn 880 x 240 (spec 2.1) | no | 150 / 100 / 150 / 110 |
-| `home_panel_best.png` | 400 x 160 | Best Score, drawn 600 x 160, grows to 656 (spec 2.1) | no | 90 / 60 / 90 / 70 |
+| `home_panel_best.png` | 400 x 160 | Best Score, drawn 600 x 160, grows to 880 (spec part 0); **centre the caption row and the number row in the cream area, file y 17..131 (centre 74), not in the whole file**: caption row centre y 40, number row centre y 94 | no | 90 / 60 / 90 / 70 |
 | `home_panel_levels.png` / `_pressed` | 360 x 140 | Levels bar, drawn about 830 x 140 | no | 72 / 56 / 72 / 74 |
 | `home_nav_tile.png` / `_pressed` | 200 x 216 | nav tile, drawn about 184 x 216; icon area x 36..164, y 18..130; plate x 20..180, y 134..182 | no | 48 / 48 / 48 / 92 |
 | `home_coin_pill.png` | 400 x 96 | coin pill (spec 2.1 / 5); coin centre (48, 48); number x 100..300; `icon_plus` (84) centred at (350, 48) | no | 100 / 36 / 56 / 36 |

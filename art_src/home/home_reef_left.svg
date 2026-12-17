@@ -38,6 +38,16 @@
       <stop offset="0.6" stop-color="#27479A" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#27479A" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="haze_weed" x1="0" y1="300" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55AEEA" stop-opacity="0.5"/>
+      <stop offset="0.7" stop-color="#55AEEA" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#55AEEA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="haze_coral" x1="0" y1="490" x2="0" y2="662" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3F93DA" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#3F93DA" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#3F93DA" stop-opacity="0"/>
+    </linearGradient>
     <radialGradient id="haze_r" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#4F9FE4" stop-opacity="0.75"/>
       <stop offset="0.55" stop-color="#4F9FE4" stop-opacity="0.5"/>
@@ -84,12 +94,13 @@
   <ellipse cx="100" cy="440" rx="120" ry="90" fill="url(#haze_r)"/>
   <ellipse cx="226" cy="646" rx="86" ry="110" fill="url(#haze_r)"/>
   <ellipse cx="60" cy="920" rx="230" ry="150" fill="url(#haze_r)"/>
-  <g fill="#55AEEA" fill-opacity="0.5">
+  <!-- round 5: the haze weeds and the haze coral fade to alpha 0 at their feet (no straight edge at y 640) -->
+  <g fill="url(#haze_weed)">
     <path d="M 216 640 C 206 570, 236 520, 226 460 C 220 420, 240 380, 246 340 C 262 390, 266 440, 256 490 C 246 550, 266 590, 254 640 Z"/>
     <path d="M 252 640 C 250 590, 276 550, 272 500 C 268 470, 284 440, 292 412 C 302 450, 302 490, 296 530 C 288 570, 298 600, 286 640 Z"/>
     <path d="M 186 640 C 180 600, 198 570, 192 530 C 190 510, 200 488, 206 470 C 216 500, 216 530, 210 560 C 204 590, 214 615, 204 640 Z"/>
   </g>
-  <g fill="none" stroke="#3F93DA" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="url(#haze_coral)" stroke-linecap="round" stroke-linejoin="round">
     <path d="M 262 660 C 262 620, 258 590, 248 560" stroke-width="20"/>
     <path d="M 254 600 C 270 580, 284 566, 288 540 M 248 560 C 242 544, 242 530, 248 516 M 288 540 C 294 528, 300 518, 300 506 M 256 620 C 246 612, 238 608, 228 606" stroke-width="13"/>
   </g>

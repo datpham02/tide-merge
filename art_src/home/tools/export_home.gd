@@ -48,8 +48,8 @@ const ASSETS: Array = [
 	["home_reef_left", "home_reef_left.svg", 1.0, 320, 1100, false],
 	["home_reef_right", "home_reef_right.svg", 1.0, 320, 1100, false],
 	["home_seabed", "home_seabed.svg", 1.0, 1440, 220, false],
-	["home_logo", "", 1.0, 900, 760, true],
-	["splash_front", "splash_front.svg", 1.0, 640, 160, true],
+	["home_logo", "", 1.0, 800, 670, true],
+	["splash_front", "splash_front.svg", 1.0, 672, 128, true],
 	["home_play", "home_play.svg", 1.0, 440, 240, false],
 	["home_play_pressed", "home_play_pressed.svg", 1.0, 440, 240, false],
 	["home_panel_best", "home_panel_best.svg", 1.0, 400, 160, false],
@@ -819,13 +819,14 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	_blend_center(img, _creature("crab", false), Vector2(cx - 350, whale_body_cy - 10), 198, 198)
 	_blend_center(img, _creature("octopus", false), Vector2(cx + 375, whale_body_cy - 30), 222, 222)
 	_blend_center(img, _creature("whale", false, true), Vector2(cx, whale_cy), whale_size, whale_size)
-	# 2.5 layer 5: splash_front in a 420 x 80 box, bottom = Best.top - 8 (the 640 x 160 file fits as 320 x 80)
-	_blend_center(img, _images["splash_front"], Vector2(cx, best_top - 8 - 40), 320, 80)
+	# 2.5 layer 5: splash_front in a 420 x 80 box, bottom = Best.top - 8 (the 672 x 128 file is exactly 5.25:1)
+	_blend_center(img, _images["splash_front"], Vector2(cx, best_top - 8 - 40), 420, 80)
 
-	# ---- the logo block: 720 x 520 x s_logo, the 900 x 760 file fitted into it, centred
-	var fit: float = minf(720.0 * s_logo / 900.0, logo_h / 760.0)
-	var lw: int = roundi(900.0 * fit)
-	var lh: int = roundi(760.0 * fit)
+	# ---- the logo block: 720 x 520 x s_logo, the logo file (800 x 670 after the crop) fitted into it, centred
+	var li: Image = _images["home_logo"]
+	var fit: float = minf(720.0 * s_logo / li.get_width(), logo_h / float(li.get_height()))
+	var lw: int = roundi(li.get_width() * fit)
+	var lh: int = roundi(li.get_height() * fit)
 	_blend_center(img, _images["home_logo"], Vector2(cx, logo_top + logo_h * 0.5), lw, lh)
 
 	# ---- part 0 (Board, 2026-12-17): no profile card; the Ranking button 120 x 120 takes its place, top left
@@ -846,9 +847,11 @@ func _mock(h: int, inset_top: int, inset_bottom: int) -> Image:
 	_blend_center(img, laurel_r, Vector2(cx + 300 - 28 - 32, best_cy), 64, 96)
 	var cap_img: Image = _label("BEST SCORE", 36.0 * CAP, NAVY_HEX)
 	var cap_w: int = cap_img.get_width() + 12 + 40
-	_blend_center(img, _images["icon_crown"], Vector2(cx - cap_w * 0.5 + 20, best_top + 42), 40, 40)
-	_blend(img, cap_img, Vector2i(roundi(cx - cap_w * 0.5 + 52), roundi(best_top + 42 - cap_img.get_height() * 0.5)))
-	_put_label(img, "581", 76.0 * CAP, NAVY_HEX, Vector2(cx, best_top + 110))
+	# round 5: the two rows are centred in the CREAM area (file y 17..131 of 160, centre 74), not in the whole file:
+	# caption row centre y 40, number row centre y 94
+	_blend_center(img, _images["icon_crown"], Vector2(cx - cap_w * 0.5 + 20, best_top + 40), 40, 40)
+	_blend(img, cap_img, Vector2i(roundi(cx - cap_w * 0.5 + 52), roundi(best_top + 40 - cap_img.get_height() * 0.5)))
+	_put_label(img, "581", 76.0 * CAP, NAVY_HEX, Vector2(cx, best_top + 94))
 	# part 0: the Best panel stands alone (no Ranking button beside it)
 
 	# ---- 6.3 Play 880 x 240: icon 96 + "Play" 112

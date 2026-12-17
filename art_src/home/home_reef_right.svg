@@ -37,6 +37,16 @@
       <stop offset="0.6" stop-color="#27479A" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#27479A" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="haze_weed" x1="0" y1="240" x2="0" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55AEEA" stop-opacity="0.5"/>
+      <stop offset="0.7" stop-color="#55AEEA" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#55AEEA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="haze_coral" x1="0" y1="430" x2="0" y2="602" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3F93DA" stop-opacity="0.7"/>
+      <stop offset="0.75" stop-color="#3F93DA" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#3F93DA" stop-opacity="0"/>
+    </linearGradient>
     <radialGradient id="haze_r" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#4F9FE4" stop-opacity="0.75"/>
       <stop offset="0.55" stop-color="#4F9FE4" stop-opacity="0.5"/>
@@ -90,11 +100,12 @@
     <ellipse cx="110" cy="400" rx="120" ry="90" fill="url(#haze_r)"/>
     <ellipse cx="230" cy="600" rx="82" ry="110" fill="url(#haze_r)"/>
     <ellipse cx="50" cy="910" rx="230" ry="150" fill="url(#haze_r)"/>
-    <g fill="#55AEEA" fill-opacity="0.5">
+    <!-- round 5: the haze weeds and the haze coral fade to alpha 0 at their feet (no straight edge at y 580) -->
+    <g fill="url(#haze_weed)">
       <path d="M 226 580 C 216 510, 246 460, 236 400 C 230 360, 250 320, 256 280 C 272 330, 276 380, 266 430 C 256 490, 276 530, 264 580 Z"/>
       <path d="M 262 580 C 260 530, 286 490, 282 440 C 278 410, 294 380, 302 352 C 314 390, 314 430, 306 470 C 298 510, 310 540, 296 580 Z"/>
     </g>
-    <g fill="none" stroke="#3F93DA" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="url(#haze_coral)" stroke-linecap="round" stroke-linejoin="round">
       <path d="M 150 600 C 150 560, 146 530, 134 500" stroke-width="20"/>
       <path d="M 142 540 C 158 520, 172 506, 176 480 M 134 500 C 128 484, 128 470, 134 456 M 176 480 C 182 468, 188 458, 188 446" stroke-width="13"/>
     </g>
