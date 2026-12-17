@@ -228,6 +228,8 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 
 ### 4.1 Entry point and structure
 
+*(The look of the list and the page of 4.1, 4.2 and 8.4, the header and the card looks: replaced by `phase2-revamp/phase2-design.md` 5, Board 2026-12-17; the data, texts, unlock rules and navigation stay.)*
+
 - **Entry:** the **Book** button on the main menu (8.1). It opens the book **list**.
 - **List:** 11 cards, one per creature, in chain order (plankton first), in a grid of 3 columns, scrolling if the screen is short. A header shows progress as "n / 11" with a small star. A card is tapped to open its page.
 - **Page:** one page per creature (11 pages) with a left and a right arrow and a horizontal swipe to go to the neighbour (locked pages included), and Back to return to the list. Android Back closes the page, then the list (8.5).
@@ -469,6 +471,8 @@ A modal screen (`UiScreen`, opened over the menu or over Game Over). Top to bott
 Back returns to the screen that opened it (the menu, or Game Over with its count-up already finished, not replayed). Android Back is Back. The Shop shows no ad, no real-money price and no text beyond the above. States of Buy: 3.6.
 
 ### 8.4 Ocean Book
+
+*(Layout replaced by `phase2-revamp/phase2-design.md` 5.1 and 5.2, Board 2026-12-17; the 296 px cards, 32 px gaps, arrows and swipe stay.)*
 
 - **List screen:** header "Ocean Book" and "n / 11". A 3-column grid of 296 × 296 px cards with 32 px gaps (3 + 3 + 3 + 2), scrolling vertically when the screen is short; Back at the bottom. The grid fits at 1920 without scrolling (4 rows = 1,280 px + header + Back).
 - **Page screen:** the picture at about 560 px **(M6: an unlocked page and a list card draw the creature in the equipped creature set; a locked page keeps the silhouette, m6-design.md 7.3)**, the name, "Size n of 11", the fact (two lines at most), "First reached" and "Made n times" (locked: the hint and the reward), the arrows left and right (each at least 136 px, in the lower half) and Back. A horizontal swipe changes page; the swipe is a convenience, the arrows are the complete control.
