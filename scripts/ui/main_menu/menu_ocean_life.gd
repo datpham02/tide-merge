@@ -1,22 +1,26 @@
 class_name MenuOceanLife
 extends Control
-## The light ambient life of the main menu (SOU-122): a few bubbles rising and
-## three creatures in their bubbles bobbing in `set_area`. Purely decorative: it
-## ignores the mouse and only runs while it is on screen. About 14 circles and
-## three sprites, so it is cheap on a phone.
+## The ambient life of Home (home-design.md 3, 7): a few bubbles rising and five
+## creatures of the equipped set (shark, crab, puffer, octopus, whale) bobbing in their
+## boxes. No bubble circle round the creatures: only `Base` and the eyes are drawn, and
+## each creature's visible body (not its texture square) is fitted into its box, aspect
+## kept, filling it. Purely decorative: it ignores the mouse and only runs while it is
+## on screen. The bubbles are the one layer that redraws per frame.
 
-## Creature sizes shown (turtle, whale, octopus): left, centre, right.
-const CREATURE_SIZES: Array[int] = [6, 10, 7]
-## Centre of each creature in the area (x, y as fractions) and its relative radius.
-const SLOTS: Array[Vector3] = [Vector3(0.17, 0.58, 0.72), Vector3(0.5, 0.45, 1.0), Vector3(0.83, 0.6, 0.72)]
-const BOB_PERIODS: Array[float] = [2.4, 3.1, 2.7]
-const RADIUS_MIN: float = 56.0
-const RADIUS_MAX: float = 170.0
+## Chain sizes in the order of `HomeLayout.creatures`: shark, crab, puffer, octopus, whale.
+const CREATURE_SIZES: Array[int] = [9, 3, 5, 7, 10]
+## Bob period of each (s), in the same order (7).
+const BOB_PERIODS: Array[float] = [3.4, 2.6, 2.9, 3.1, 3.8]
+
+## Visible body rectangle of a base texture, in texture pixels, by instance id.
+static var _body_cache: Dictionary = {}
 
 var _time: float = 0.0
-var _area: Rect2 = Rect2()
+var _boxes: Array[Rect2] = []
 var _views: Array[PieceVisual] = []
+var _bodies: Array[Rect2] = []
 var _bubbles: Array[Vector4] = []
+var _textures: CreatureTextures = null
 
 
 func _ready() -> void:
@@ -32,36 +36,70 @@ func _ready() -> void:
 	_place()
 
 
-## The three creatures in the equipped creature set (m6 7.2): read when the menu
-## opens (`refresh_skin`), never while it shows.
+## The five creatures in the equipped creature set (m6 7.2): read when Home opens
+## (`refresh_skin`), never while it shows.
 func _build_views() -> void:
 	var balance: Balance = Balance.load_default()
-	var textures: CreatureTextures = SkinTextures.equipped()
+	var textures: CreatureTextures = _textures if _textures != null else SkinTextures.equipped()
 	for view: PieceVisual in _views:
 		remove_child(view)
 		view.queue_free()
 	_views.clear()
-	for index: int in range(CREATURE_SIZES.size()):
+	_bodies.clear()
+	for size: int in CREATURE_SIZES:
 		var view: PieceVisual = PieceVisual.new()
-		view.setup(CREATURE_SIZES[index], balance, textures, RADIUS_MIN)
+		view.setup(size, balance, textures, CreatureTextures.BUBBLE_RADIUS)
+		for layer: String in ["Squash/BubbleBack", "Squash/BubbleFront"]:
+			(view.get_node(layer) as CanvasItem).visible = false
 		add_child(view)
 		_views.append(view)
+		_bodies.append(_body_rect(view))
+	_update_processing()
 
 
-## Draws the creatures again in the set that is equipped now.
-func refresh_skin() -> void:
+## Draws the creatures again in the set that is equipped now, or in `textures`.
+func refresh_skin(textures: CreatureTextures = null) -> void:
+	_textures = textures
 	_build_views()
 	_place()
 
 
-## The rectangle (in this Control's coordinates) the creatures live in.
-func set_area(area: Rect2) -> void:
-	_area = area
+## The body boxes (in this Control's coordinates), in the order of CREATURE_SIZES.
+func set_boxes(boxes: Array[Rect2]) -> void:
+	_boxes = boxes
 	_place()
 
 
+func views() -> Array[PieceVisual]:
+	return _views
+
+
+## Puts the bob and the bubbles at `seconds` (the checks sample a bob period; the
+## render tool takes still frames).
+func set_time(seconds: float) -> void:
+	_time = seconds
+	_place()
+	queue_redraw()
+
+
+## The box creature `index` is fitted into (without its bob).
+func box(index: int) -> Rect2:
+	return _boxes[index] if index < _boxes.size() else Rect2()
+
+
+## The visible body of creature `index` on screen now (bob included, tilt ignored).
+func body_rect(index: int) -> Rect2:
+	var view: PieceVisual = _views[index]
+	var scale_now: float = CreatureTextures.scale_for_radius(view.radius_px)
+	var body: Rect2 = _bodies[index]
+	return Rect2(view.position + body.position * scale_now, body.size * scale_now)
+
+
 func _update_processing() -> void:
-	set_process(is_visible_in_tree())
+	var on: bool = is_visible_in_tree()
+	set_process(on)
+	for view: PieceVisual in _views:
+		view.set_process(on)
 
 
 func _process(delta: float) -> void:
@@ -70,16 +108,61 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Bob and tilt of creature `index` at time `time` (7): +/- MENU_BOB_PX, +/- HOME_TILT.
+static func bob_at(index: int, time: float) -> float:
+	return sin(time * TAU / BOB_PERIODS[index] + float(index)) * UiTokens.MENU_BOB_PX
+
+
+static func tilt_at(index: int, time: float) -> float:
+	return sin(time * UiTokens.HOME_TILT_RATE + float(index) * 2.0) * UiTokens.HOME_TILT
+
+
 func _place() -> void:
-	if _views.is_empty() or _area.size.y < 1.0:
+	if _views.is_empty() or _boxes.size() < _views.size():
 		return
-	var base: float = clampf(_area.size.y * 0.3, RADIUS_MIN, RADIUS_MAX)
 	for index: int in range(_views.size()):
-		var slot: Vector3 = SLOTS[index]
-		var bob: float = sin(_time * TAU / BOB_PERIODS[index] + float(index)) * UiTokens.MENU_BOB_PX
-		_views[index].set_radius(base * slot.z)
-		_views[index].position = _area.position + _area.size * Vector2(slot.x, slot.y) + Vector2(0.0, bob)
-		_views[index].rotation = sin(_time * 1.3 + float(index) * 2.0) * 0.05
+		var target: Rect2 = _boxes[index]
+		var body: Rect2 = _bodies[index]
+		if body.size.x < 1.0 or body.size.y < 1.0:
+			continue
+		var fit: float = minf(target.size.x / body.size.x, target.size.y / body.size.y)
+		var view: PieceVisual = _views[index]
+		if not is_equal_approx(view.radius_px, fit * CreatureTextures.BUBBLE_RADIUS):
+			view.set_radius(fit * CreatureTextures.BUBBLE_RADIUS)
+		# The body's centre (not the texture's) lands on the box's centre.
+		view.position = target.get_center() - body.get_center() * fit + Vector2(0.0, bob_at(index, _time))
+		view.rotation = tilt_at(index, _time)
+
+
+## The visible body of a creature's base layer, relative to the texture's centre (the
+## sprites are centred), in texture pixels. Read once per texture.
+static func _body_rect(view: PieceVisual) -> Rect2:
+	var base: Sprite2D = view.get_node("Squash/Base") as Sprite2D
+	var texture: Texture2D = base.texture
+	if texture == null:
+		var side: float = CreatureTextures.BUBBLE_RADIUS * 2.0
+		return Rect2(Vector2.ONE * -side * 0.5, Vector2.ONE * side)
+	var key: int = texture.get_instance_id()
+	if not _body_cache.has(key):
+		var image: Image = texture.get_image()
+		# A renderer that cannot read textures back (the headless one) gives no image;
+		# the imported file's source PNG then stands in for it.
+		if (image == null or image.is_empty()) and texture.resource_path.get_extension() == "png" \
+				and FileAccess.file_exists(texture.resource_path):
+			image = Image.new()
+			if image.load_png_from_buffer(FileAccess.get_file_as_bytes(texture.resource_path)) != OK:
+				image = null
+		var used: Rect2 = Rect2(Vector2.ZERO, texture.get_size())
+		if image != null and not image.is_empty():
+			if image.is_compressed():
+				image.decompress()
+			# Native and fast: the bounding box of every pixel that is not fully transparent.
+			var opaque: Rect2i = image.get_used_rect()
+			if opaque.size.x > 0 and opaque.size.y > 0:
+				var factor: Vector2 = texture.get_size() / Vector2(image.get_size())
+				used = Rect2(Vector2(opaque.position) * factor, Vector2(opaque.size) * factor)
+		_body_cache[key] = Rect2(used.position - texture.get_size() * 0.5, used.size)
+	return _body_cache[key]
 
 
 func _draw() -> void:

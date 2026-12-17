@@ -1,36 +1,62 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/ui/background/ocean_background.gd" id="3_ocean"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu/home_decor.gd" id="3_decor"]
 [ext_resource type="Script" path="res://scripts/ui/main_menu/menu_ocean_life.gd" id="4_life"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/logo_splash.svg" id="5_logo"]
-[ext_resource type="Script" path="res://scripts/ui/components/title_banner.gd" id="6_banner"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/primary_button.tscn" id="7_primary"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/secondary_button.tscn" id="8_secondary"]
-[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="9_play"]
-[ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="10_settings"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="11_star"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_shop.svg" id="12_shop"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/m2/menu_book.svg" id="13_book"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/levels/menu_levels.svg" id="14_levels"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/m4/menu_aquarium.png" id="15_aquarium"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/m6/menu_skins.svg" id="16_skins"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_backdrop_far.png" id="5_backdrop"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_rays.png" id="6_rays"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_reef_left.png" id="7_reef_left"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_reef_right.png" id="8_reef_right"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/splash_front.png" id="9_splash"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_seabed.png" id="10_seabed"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_logo.png" id="11_logo"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu/home_coin_pill.gd" id="12_pill"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_plus.png" id="13_plus"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/ranking_button.png" id="14_ranking"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_panel_best.png" id="15_best"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_crown.png" id="16_crown"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/laurel.png" id="17_laurel"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu/home_art_button.gd" id="18_art_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_play.png" id="19_play"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_play_pressed.png" id="20_play_pressed"]
+[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="21_play_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_panel_levels.png" id="22_levels"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/home_panel_levels_pressed.png" id="23_levels_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/levels/menu_levels.svg" id="24_levels_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/star.svg" id="25_star"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_chevron.png" id="26_chevron"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu/home_alert_badge.gd" id="27_badge"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu/home_nav_tile.gd" id="28_tile"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_shop.png" id="29_shop"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_book.png" id="30_book"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_tank.png" id="31_tank"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_skins.png" id="32_skins"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/home/icon_settings.png" id="33_settings"]
 
-[sub_resource type="StyleBoxFlat" id="new_dot"]
-bg_color = Color(1, 0.772549, 0.192157, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.168627, 0.176471, 0.258824, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxEmpty" id="ranking_pad"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="star_pill"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.945098, 0.866667, 0.690196, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+anti_aliasing = true
 
 [node name="MainMenu" type="Control"]
 visible = false
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,10 +65,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
-edge_top = 16
+edge_top = 24
 edge_bottom = 56
 
-[node name="Backdrop" type="Control" parent="."]
+[node name="Decor" type="Control" parent="." node_paths=PackedStringArray("backdrop", "rays", "reef_left", "reef_right", "splash", "seabed")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -50,7 +76,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("3_ocean")
+script = ExtResource("3_decor")
+backdrop = NodePath("Backdrop")
+rays = NodePath("Rays")
+reef_left = NodePath("ReefLeft")
+reef_right = NodePath("ReefRight")
+splash = NodePath("../Splash")
+seabed = NodePath("../Seabed")
+
+[node name="Backdrop" type="TextureRect" parent="Decor"]
+mouse_filter = 2
+texture = ExtResource("5_backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Rays" type="TextureRect" parent="Decor"]
+mouse_filter = 2
+texture = ExtResource("6_rays")
+expand_mode = 1
+
+[node name="ReefLeft" type="TextureRect" parent="Decor"]
+mouse_filter = 2
+texture = ExtResource("7_reef_left")
+expand_mode = 1
+
+[node name="ReefRight" type="TextureRect" parent="Decor"]
+mouse_filter = 2
+texture = ExtResource("8_reef_right")
+expand_mode = 1
 
 [node name="Life" type="Control" parent="."]
 unique_name_in_owner = true
@@ -63,6 +116,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_life")
 
+[node name="Splash" type="TextureRect" parent="."]
+mouse_filter = 2
+texture = ExtResource("9_splash")
+expand_mode = 1
+
+[node name="Seabed" type="TextureRect" parent="."]
+mouse_filter = 2
+texture = ExtResource("10_seabed")
+expand_mode = 1
+
 [node name="Safe" type="MarginContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -72,20 +135,20 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 64
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 64
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 56
 
-[node name="Layout" type="VBoxContainer" parent="Safe"]
+[node name="Layout" type="Control" parent="Safe"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+
+[node name="Fill" type="Control" parent="Safe/Layout"]
+unique_name_in_owner = true
+mouse_filter = 2
 
 [node name="LogoHolder" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(808, 452)
-layout_mode = 2
-size_flags_horizontal = 4
 mouse_filter = 2
 
 [node name="LogoArt" type="TextureRect" parent="Safe/Layout/LogoHolder"]
@@ -96,344 +159,276 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("5_logo")
+texture = ExtResource("11_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SplashWord" type="Label" parent="Safe/Layout/LogoHolder"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 101.0
-offset_bottom = 301.0
-grow_horizontal = 2
+[node name="LeaderboardButton" type="Button" parent="Safe/Layout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(132, 132)
+focus_mode = 1
+theme_override_styles/normal = SubResource("ranking_pad")
+theme_override_styles/hover = SubResource("ranking_pad")
+theme_override_styles/pressed = SubResource("ranking_pad")
+theme_override_styles/hover_pressed = SubResource("ranking_pad")
+theme_override_styles/disabled = SubResource("ranking_pad")
+theme_override_styles/focus = SubResource("empty")
+icon = ExtResource("14_ranking")
+icon_alignment = 1
+vertical_icon_alignment = 1
+expand_icon = true
+
+[node name="CoinPill" type="PanelContainer" parent="Safe/Layout"]
+unique_name_in_owner = true
 mouse_filter = 2
-theme_type_variation = &"TitleLabel"
-theme_override_constants/outline_size = 26
-theme_override_font_sizes/font_size = 163
-text = "SPLASH"
+script = ExtResource("12_pill")
+
+[node name="Icon" type="TextureRect" parent="Safe/Layout/CoinPill"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Safe/Layout/CoinPill"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 52
+text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MergeWord" type="Label" parent="Safe/Layout/LogoHolder"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 258.0
-offset_bottom = 464.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_color = Color(1, 0.772549, 0.192157, 1)
-theme_override_constants/outline_size = 26
-theme_override_font_sizes/font_size = 181
-text = "MERGE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="RibbonGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Ribbon" type="Control" parent="Safe/Layout"]
+[node name="PlusButton" type="Button" parent="Safe/Layout"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-script = ExtResource("6_banner")
-kind = 1
-title = "Ocean Animals"
+custom_minimum_size = Vector2(132, 132)
+focus_mode = 1
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
 
-[node name="Fill" type="Control" parent="Safe/Layout"]
+[node name="PlusIcon" type="TextureRect" parent="Safe/Layout/PlusButton"]
+offset_left = 40.0
+offset_top = 18.0
+offset_right = 124.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("13_plus")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BestCenter" type="Control" parent="Safe/Layout"]
+mouse_filter = 2
+
+[node name="BestPanel" type="NinePatchRect" parent="Safe/Layout/BestCenter"]
+mouse_filter = 2
+texture = ExtResource("15_best")
+patch_margin_left = 90
+patch_margin_top = 60
+patch_margin_right = 90
+patch_margin_bottom = 70
+
+[node name="LaurelLeft" type="TextureRect" parent="Safe/Layout/BestCenter/BestPanel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
-layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
+texture = ExtResource("17_laurel")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="BestCenter" type="CenterContainer" parent="Safe/Layout"]
-layout_mode = 2
+[node name="LaurelRight" type="TextureRect" parent="Safe/Layout/BestCenter/BestPanel"]
+unique_name_in_owner = true
 mouse_filter = 2
+texture = ExtResource("17_laurel")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
 
-[node name="BestPanel" type="PanelContainer" parent="Safe/Layout/BestCenter"]
-custom_minimum_size = Vector2(440, 126)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPanel"
-
-[node name="BestMargin" type="MarginContainer" parent="Safe/Layout/BestCenter/BestPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 10
-
-[node name="BestBox" type="VBoxContainer" parent="Safe/Layout/BestCenter/BestPanel/BestMargin"]
-layout_mode = 2
-mouse_filter = 2
-size_flags_vertical = 4
-theme_override_constants/separation = -6
-
-[node name="BestRow" type="HBoxContainer" parent="Safe/Layout/BestCenter/BestPanel/BestMargin/BestBox"]
-layout_mode = 2
+[node name="BestRow" type="HBoxContainer" parent="Safe/Layout/BestCenter/BestPanel"]
+unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 10
-alignment = 1
 
-[node name="BestIcon" type="TextureRect" parent="Safe/Layout/BestCenter/BestPanel/BestMargin/BestBox/BestRow"]
+[node name="BestIcon" type="TextureRect" parent="Safe/Layout/BestCenter/BestPanel/BestRow"]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("11_star")
+texture = ExtResource("16_crown")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BestCaption" type="Label" parent="Safe/Layout/BestCenter/BestPanel/BestMargin/BestBox/BestRow"]
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "BEST SCORE"
-vertical_alignment = 1
-
-[node name="BestLabel" type="Label" parent="Safe/Layout/BestCenter/BestPanel/BestMargin/BestBox"]
-unique_name_in_owner = true
+[node name="BestCaption" type="Label" parent="Safe/Layout/BestCenter/BestPanel/BestRow"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 36
+text = "BEST SCORE"
+vertical_alignment = 1
+
+[node name="BestLabel" type="Label" parent="Safe/Layout/BestCenter/BestPanel"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"SectionLabel"
+theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_font_sizes/font_size = 76
 text = "0"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ChestBand" type="Control" parent="Safe/Layout"]
+[node name="PlayButton" type="Button" parent="Safe/Layout"]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Buttons" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="LevelsButton" parent="Buttons" instance=ExtResource("8_secondary")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 170)
-layout_mode = 1
-anchors_preset = 10
-anchor_top = 0.56
-anchor_right = 1.0
-anchor_bottom = 0.56
-offset_left = 64.0
-offset_top = -90.0
-offset_right = -64.0
-offset_bottom = 90.0
-grow_horizontal = 2
+custom_minimum_size = Vector2(880, 240)
+theme_override_constants/h_separation = 24
 theme_override_constants/icon_max_width = 96
-text = "Levels"
-icon = ExtResource("14_levels")
+theme_override_font_sizes/font_size = 112
+text = "Play"
+icon = ExtResource("21_play_icon")
 expand_icon = true
+script = ExtResource("18_art_button")
+normal_art = ExtResource("19_play")
+pressed_art = ExtResource("20_play_pressed")
+art_margins = Vector4(150, 100, 150, 110)
+content_margins = Vector4(40, 0, 40, 30)
+pressed_brightness = 0.88
+sink_px = 12
+gold_focus = false
 
-[node name="StarTotal" type="HBoxContainer" parent="Buttons/LevelsButton"]
+[node name="LevelsButton" type="Button" parent="Safe/Layout"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(880, 152)
+theme_override_constants/h_separation = 24
+theme_override_constants/icon_max_width = 100
+theme_override_font_sizes/font_size = 64
+text = "Levels"
+icon = ExtResource("24_levels_icon")
+alignment = 0
+expand_icon = true
+script = ExtResource("18_art_button")
+normal_art = ExtResource("22_levels")
+pressed_art = ExtResource("23_levels_pressed")
+art_margins = Vector4(72, 56, 72, 74)
+content_margins = Vector4(40, 16, 40, 28)
+
+[node name="StarPill" type="PanelContainer" parent="Safe/Layout/LevelsButton"]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -250.0
-offset_top = -30.0
-offset_right = -36.0
-offset_bottom = 30.0
+offset_left = -112.0
+offset_top = -40.0
+offset_right = -112.0
+offset_bottom = 28.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 2
+theme_override_styles/panel = SubResource("star_pill")
 
-[node name="TotalStar" type="TextureRect" parent="Buttons/LevelsButton/StarTotal"]
+[node name="StarTotal" type="HBoxContainer" parent="Safe/Layout/LevelsButton/StarPill"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TotalStar" type="TextureRect" parent="Safe/Layout/LevelsButton/StarPill/StarTotal"]
 custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("11_star")
+texture = ExtResource("25_star")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TotalLabel" type="Label" parent="Buttons/LevelsButton/StarTotal"]
+[node name="TotalLabel" type="Label" parent="Safe/Layout/LevelsButton/StarPill/StarTotal"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CaptionLabel"
+theme_type_variation = &"SectionLabel"
 theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
 theme_override_font_sizes/font_size = 44
-text = "0 / 90"
+text = "0 / 120"
 vertical_alignment = 1
 
-[node name="DailyDot" type="Panel" parent="Buttons/LevelsButton"]
+[node name="Chevron" type="TextureRect" parent="Safe/Layout/LevelsButton"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -96.0
+offset_top = -34.0
+offset_right = -40.0
+offset_bottom = 22.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("26_chevron")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DailyDot" type="TextureRect" parent="Safe/Layout/LevelsButton"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -52.0
-offset_top = 8.0
-offset_right = -12.0
-offset_bottom = 48.0
-grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("new_dot")
+script = ExtResource("27_badge")
 
-[node name="PlayButton" parent="Buttons" instance=ExtResource("7_primary")]
+[node name="Row" type="Control" parent="Safe/Layout"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_top = 0.7
-anchor_right = 1.0
-anchor_bottom = 0.7
-offset_left = 64.0
-offset_top = -110.0
-offset_right = -64.0
-offset_bottom = 110.0
-grow_horizontal = 2
-text = "Play"
-icon = ExtResource("9_play")
-
-[node name="Row" type="HBoxContainer" parent="Buttons"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_top = 0.82
-anchor_right = 1.0
-anchor_bottom = 0.82
-offset_left = 64.0
-offset_top = -72.0
-offset_right = -64.0
-offset_bottom = 72.0
-grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 28
 
-[node name="ShopButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
+[node name="ShopButton" type="Button" parent="Safe/Layout/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(168, 140)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/icon_max_width = 64
-clip_text = true
-theme_override_font_sizes/font_size = 38
 text = "Shop"
-icon = ExtResource("12_shop")
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
+script = ExtResource("28_tile")
+tile_icon = ExtResource("29_shop")
 
-[node name="BookButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
+[node name="BookButton" type="Button" parent="Safe/Layout/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(168, 140)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/icon_max_width = 64
-clip_text = true
-theme_override_font_sizes/font_size = 38
-text = "Ocean Book"
-icon = ExtResource("13_book")
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
+text = "Book"
+script = ExtResource("28_tile")
+tile_icon = ExtResource("30_book")
 
-[node name="NewDot" type="Panel" parent="Buttons/Row/BookButton"]
+[node name="NewDot" type="TextureRect" parent="Safe/Layout/Row/BookButton"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -52.0
-offset_top = 8.0
-offset_right = -12.0
-offset_bottom = 48.0
-grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("new_dot")
+script = ExtResource("27_badge")
 
-[node name="AquariumButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
+[node name="AquariumButton" type="Button" parent="Safe/Layout/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(168, 140)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/icon_max_width = 64
-clip_text = true
-theme_override_font_sizes/font_size = 38
-text = "Aquarium"
-icon = ExtResource("15_aquarium")
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
+text = "Tank"
+script = ExtResource("28_tile")
+tile_icon = ExtResource("31_tank")
 
-[node name="AquariumDot" type="Panel" parent="Buttons/Row/AquariumButton"]
+[node name="AquariumDot" type="TextureRect" parent="Safe/Layout/Row/AquariumButton"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -52.0
-offset_top = 8.0
-offset_right = -12.0
-offset_bottom = 48.0
-grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("new_dot")
+script = ExtResource("27_badge")
 
-[node name="SkinsButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
+[node name="SkinsButton" type="Button" parent="Safe/Layout/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(168, 140)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/icon_max_width = 64
-clip_text = true
-theme_override_font_sizes/font_size = 38
 text = "Skins"
-icon = ExtResource("16_skins")
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
+script = ExtResource("28_tile")
+tile_icon = ExtResource("32_skins")
 
-[node name="SkinsDot" type="Panel" parent="Buttons/Row/SkinsButton"]
+[node name="SkinsDot" type="TextureRect" parent="Safe/Layout/Row/SkinsButton"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -52.0
-offset_top = 8.0
-offset_right = -12.0
-offset_bottom = 48.0
-grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("new_dot")
+script = ExtResource("27_badge")
 
-[node name="SettingsButton" parent="Buttons/Row" instance=ExtResource("8_secondary")]
+[node name="SettingsButton" type="Button" parent="Safe/Layout/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(168, 140)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/icon_max_width = 64
-clip_text = true
-theme_override_font_sizes/font_size = 38
 text = "Settings"
-icon = ExtResource("10_settings")
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
+script = ExtResource("28_tile")
+tile_icon = ExtResource("33_settings")

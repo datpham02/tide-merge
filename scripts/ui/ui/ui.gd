@@ -447,6 +447,14 @@ func close_book() -> void:
 		return
 	book_screen.close()
 	_refresh_book_dot()
+	_refresh_menu_coins()
+
+
+## Home revamp 5: after a screen opened from Home closes, the pill shows the current
+## balance at once (no count; a purchase counted only inside its own screen).
+func _refresh_menu_coins() -> void:
+	if menu_screen.is_open():
+		menu_screen.set_coins(economy().coins())
 
 
 func book_open() -> bool:
@@ -477,6 +485,7 @@ func close_aquarium() -> void:
 		return
 	aquarium_screen.close()
 	_refresh_aquarium_dot()
+	_refresh_menu_coins()
 
 
 func aquarium_open() -> bool:
@@ -509,6 +518,7 @@ func close_skins() -> void:
 	skins_screen.close()
 	_refresh_skins_dot()
 	menu_screen.refresh_skin()
+	_refresh_menu_coins()
 
 
 func skins_open() -> bool:
@@ -571,6 +581,7 @@ func close_ranking() -> void:
 	if not ranking_screen.is_open():
 		return
 	ranking_screen.close()
+	_refresh_menu_coins()
 	menu_screen.focus_leaderboard_button()
 
 
@@ -679,6 +690,7 @@ func close_levels() -> void:
 		return
 	level_map_screen.close()
 	_refresh_star_total()
+	_refresh_menu_coins()
 
 
 func levels_open() -> bool:
@@ -761,6 +773,8 @@ func close_settings() -> void:
 	settings_screen.close()
 	if not _settings_from_menu:
 		pause_screen.open()
+	else:
+		_refresh_menu_coins()
 	_sync_hud()
 
 
