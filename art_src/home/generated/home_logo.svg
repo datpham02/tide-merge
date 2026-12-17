@@ -25,6 +25,16 @@
      Provenance: original. Author: game-artist, SOU-227. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="670" viewBox="40 40 820 670">
   <defs>
+    <clipPath id="crest_clip">
+      <rect x="120" y="200" width="660" height="172" rx="30"/>
+      <circle cx="150" cy="222" r="45"/>
+      <circle cx="250" cy="206" r="58"/>
+      <circle cx="350" cy="190" r="68"/>
+      <circle cx="450" cy="177" r="75"/>
+      <circle cx="550" cy="190" r="68"/>
+      <circle cx="650" cy="206" r="58"/>
+      <circle cx="750" cy="222" r="45"/>
+    </clipPath>
     <linearGradient id="crest" x1="0" y1="102" x2="0" y2="230" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="0.45" stop-color="#D4F1FF"/>
@@ -75,15 +85,15 @@
 
   <!-- ===== 1 splash: a SCALLOPED FOAM CREST (round 6, Board): one closed silhouette behind SPLASH made of seven
        overlapping round lobes in a fan (radius 45 at the outer ends growing to 75 in the middle), from the middle
-       of the S to the middle of the H, rising about 103 px above the letters at the centre; a flat base band
-       hides behind the lettering. Build: every lobe and the band are drawn once with a mid-blue stroke 16, then
+       of the S to the middle of the H, rising about 103 px above the letters at the centre; a base band reaches
+       down to y 372 behind SPLASH and under MERGE's outline, so no bottom edge shows in the letter gaps (round 7). Build: every lobe and the band are drawn once with a mid-blue stroke 16, then
        again with the fill only, so one 8 px outline runs around the union and no inner seam shows. Fill: white at
        the lobe tops to light blue #7FD4F7 at the letters. Inside, five short "C" curl strokes in #4FB3E8, no line
        down the middle. The crown sits tilted on the middle lobe; drops fly out in an arc above. The two side
        waves (section 1b) sit BEHIND the letters and curl outward, away from the word. ===== -->
   <!-- pass 1: the outline (stroke 16, half of it shows) -->
   <g fill="#7FD4F7" stroke="#2A7CC9" stroke-width="16" stroke-linejoin="round">
-    <rect x="120" y="200" width="660" height="68" rx="30"/>
+    <rect x="120" y="200" width="660" height="172" rx="30"/>
     <circle cx="150" cy="222" r="45"/>
     <circle cx="250" cy="206" r="58"/>
     <circle cx="350" cy="190" r="68"/>
@@ -94,7 +104,7 @@
   </g>
   <!-- pass 2: the fill (covers the inner strokes) -->
   <g fill="url(#crest)">
-    <rect x="120" y="200" width="660" height="68" rx="30"/>
+    <rect x="120" y="200" width="660" height="172" rx="30"/>
     <circle cx="150" cy="222" r="45"/>
     <circle cx="250" cy="206" r="58"/>
     <circle cx="350" cy="190" r="68"/>
@@ -111,15 +121,15 @@
     <path d="M 566 162 C 534 156, 522 184, 540 206"/>
     <path d="M 662 184 C 636 178, 626 200, 640 218"/>
   </g>
-  <!-- white edge lights on the lobe tops -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round">
-    <path d="M 118 206 C 124 190, 136 180, 152 178"/>
-    <path d="M 206 178 C 218 158, 236 150, 254 150"/>
-    <path d="M 296 150 C 312 130, 332 124, 352 124"/>
-    <path d="M 392 128 C 408 108, 430 102, 452 104"/>
-    <path d="M 508 128 C 524 112, 546 106, 566 110"/>
-    <path d="M 610 160 C 624 144, 642 138, 660 142"/>
-    <path d="M 710 198 C 720 184, 734 178, 750 180"/>
+  <!-- white edge lights on the lobe tops, clipped to the inside of the crest (round 7: no spill past the outline) -->
+  <g clip-path="url(#crest_clip)" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round">
+    <path d="M 120 208 C 126 192, 138 182, 154 180"/>
+    <path d="M 208 180 C 220 160, 238 152, 256 152"/>
+    <path d="M 298 152 C 314 132, 334 126, 354 126"/>
+    <path d="M 394 130 C 410 110, 432 104, 454 106"/>
+    <path d="M 506 130 C 522 114, 544 108, 564 112"/>
+    <path d="M 608 162 C 622 146, 640 140, 658 144"/>
+    <path d="M 708 200 C 718 186, 732 180, 748 182"/>
   </g>
   <!-- drops of different sizes flying out in an arc above the crest -->
   <g stroke="#2A7CC9" stroke-width="4.5" stroke-linejoin="round" fill="url(#drop)">
