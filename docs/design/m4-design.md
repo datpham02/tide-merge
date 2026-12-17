@@ -64,6 +64,7 @@ Residents swim behind the floor decor, so a tall plant can hide a small fish for
 
 - Every **unlocked** entry of the Ocean Book (M2 section 4) adds **one resident**: a creature swimming in the tank in its normal art, in its bubble, at `aquarium_resident_scale` = 0.6 of its pool size. A new install has none; every unlock adds one from the next time the aquarium opens (it does not appear mid-game: the aquarium is not open then). 11 residents at most. A locked entry shows nothing: no silhouette in the tank (the book has the silhouettes).
 - **Why free and automatic.** The book already pays coins for the first unlock (328 in all); the tank is where the player sees the result. Making the residents a purchase would tax the same achievement twice, and a player who has made a blue whale would not be able to show it. No coins, no placing, nothing to manage.
+- *(The lane, speed, start, direction, scale and the bubble of the residents: replaced by `phase2-revamp/phase2-design.md` 3, Board 2026-12-17.)*
 - **Motion** (a tween, no physics, no random numbers, so it is identical on every device and testable): each resident has a lane and a direction fixed by its size *s* (1 to 11).
   - Lane (the centre line of its swim, as a share of the water height measured from the top of the water): `lane_top` + (*s* − 1) × (`lane_bottom` − `lane_top`) / 10, with `aquarium_lane_top` = 12 and `aquarium_lane_bottom` = 78. A plankton swims high, a blue whale low.
   - Speed: `aquarium_swim_speed` = 5 (percent of the tank width per second), times `aquarium_swim_big_factor` = 0.6 for sizes 9 to 11.
@@ -171,6 +172,8 @@ M2 8.1 has one row of three secondary buttons (Shop, Ocean Book, Settings), each
 All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designer`**, who fixes exact sizes within them. Every screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640 with the safe-area insets; on a taller screen the extra height goes to the tank, and the tabs, the strip and the bottom bar stay anchored to the bottom.
 
 ### 4.1 Layout, top to bottom
+
+*(The rectangles of 4.1, the selection look of 4.2 and the card looks of 4.3: replaced by `phase2-revamp/phase2-design.md` 2 and 4, Board 2026-12-17; the rules of a tap, the bar and Android Back stay.)*
 
 1. **Header** (y 0 to 150): the title "My Aquarium" and the coin pill (the M2 component) at the top right. The pill shows the balance, so a purchase is seen to cost.
 2. **The tank** (x 64 to 1016, about y 170 to 1300 at 1920, a rounded glass panel): the backdrop, the sand band (the bottom 13%), residents, decor. Everything in 2.2 is drawn here. This is where the finger works.
