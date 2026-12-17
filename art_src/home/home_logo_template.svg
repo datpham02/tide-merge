@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): LOGO template "SPLASH MERGE / Ocean Animals". Hand-authored SVG, no image model,
+     nothing traced, nothing copied from another game. Canvas 900 x 760, transparent.
+     This file holds everything except the lettering. The three marked comments below (WORD markers) are replaced by
+     art_src/home/tools/export_home.gd with the lettering as PATHS: the script reads the glyph outlines of the game's
+     own font Fredoka (assets/ui/fonts/Fredoka-Variable.ttf, SIL Open Font License, licence file
+     assets/ui/fonts/OFL.txt; weight axis 700) through Godot's TextServer, reshapes them (arched baseline, per-letter
+     tilt and size bounce, tight overlap) and writes art_src/home/generated/home_logo.svg, which contains no text node.
+     The OFL allows this: the logo is artwork made with the font, not a modified font, and no font file is shipped
+     inside the art.
+     Layers, back to front:
+       1 splash crown   a symmetric water crown of seven spikes behind the letters (y 50..340), white-to-sky gradient,
+                        navy outline 8, white edge lights, a deeper inner band, flying droplets and sparkles
+       2 gold crown     small, on the centre spike (x 404..496, y 12..88)
+       3 SPLASH         icy white-blue faces, blue bevel side, navy outline 12 (generated, box x 110..790, baseline ~360)
+       4 MERGE          gold faces, amber bevel side, navy outline 12 (generated, box x 90..810, baseline ~552)
+       5 ribbon         purple arched band with folded tails (y 586..736), gloss, navy outline 7
+       6 Ocean Animals  white lettering with a navy outline 7 on the ribbon's arch (generated)
+       7 two gold stars on the ribbon, either side of the words
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760">
+  <defs>
+    <linearGradient id="splash" x1="0" y1="50" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#C9F0FF"/>
+      <stop offset="0.75" stop-color="#6CC8F4"/>
+      <stop offset="1" stop-color="#3EA6EA"/>
+    </linearGradient>
+    <linearGradient id="splash_inner" x1="0" y1="200" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A86D6" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2A86D6" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#7FD0F7"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="12" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="586" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B58CFF"/>
+      <stop offset="0.45" stop-color="#8255E0"/>
+      <stop offset="1" stop-color="#5A33B4"/>
+    </linearGradient>
+    <linearGradient id="ribbon_tail" x1="0" y1="610" x2="0" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C4FD9"/>
+      <stop offset="1" stop-color="#4A2898"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.55" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E5900E"/>
+    </linearGradient>
+    <clipPath id="splash_clip">
+      <path d="M 150 340 C 122 292, 110 232, 146 176 C 152 214, 170 240, 200 252 C 190 204, 212 146, 262 116 C 254 154, 262 192, 290 214 C 300 166, 338 118, 398 96 C 390 126, 398 154, 418 168 C 426 122, 436 90, 450 62 C 464 90, 474 122, 482 168 C 502 154, 510 126, 502 96 C 562 118, 600 166, 610 214 C 638 192, 646 154, 638 116 C 688 146, 710 204, 700 252 C 730 240, 748 214, 754 176 C 790 232, 778 292, 750 340 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ===== 1 splash crown ===== -->
+  <!-- side curls (low, outward), behind the crown -->
+  <path d="M 170 330 C 130 330, 92 310, 70 276 C 100 290, 130 292, 150 284 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 730 330 C 770 330, 808 310, 830 276 C 800 290, 770 292, 750 284 Z" fill="url(#splash)" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 150 340 C 122 292, 110 232, 146 176 C 152 214, 170 240, 200 252 C 190 204, 212 146, 262 116 C 254 154, 262 192, 290 214 C 300 166, 338 118, 398 96 C 390 126, 398 154, 418 168 C 426 122, 436 90, 450 62 C 464 90, 474 122, 482 168 C 502 154, 510 126, 502 96 C 562 118, 600 166, 610 214 C 638 192, 646 154, 638 116 C 688 146, 710 204, 700 252 C 730 240, 748 214, 754 176 C 790 232, 778 292, 750 340 Z" fill="url(#splash)"/>
+  <g clip-path="url(#splash_clip)">
+    <rect x="100" y="200" width="700" height="150" fill="url(#splash_inner)"/>
+    <!-- inner curl lines (deeper blue) give the water some volume -->
+    <g fill="none" stroke="#3E9FE4" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round">
+      <path d="M 200 300 C 230 270, 260 262, 290 270"/>
+      <path d="M 610 270 C 640 262, 670 270, 700 300"/>
+      <path d="M 360 250 C 400 228, 430 226, 450 234 C 470 226, 500 228, 540 250"/>
+    </g>
+  </g>
+  <path d="M 150 340 C 122 292, 110 232, 146 176 C 152 214, 170 240, 200 252 C 190 204, 212 146, 262 116 C 254 154, 262 192, 290 214 C 300 166, 338 118, 398 96 C 390 126, 398 154, 418 168 C 426 122, 436 90, 450 62 C 464 90, 474 122, 482 168 C 502 154, 510 126, 502 96 C 562 118, 600 166, 610 214 C 638 192, 646 154, 638 116 C 688 146, 710 204, 700 252 C 730 240, 748 214, 754 176 C 790 232, 778 292, 750 340 Z" fill="none" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round"/>
+  <!-- white edge lights on the left flank of each spike -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round">
+    <path d="M 140 236 C 140 214, 144 198, 150 186"/>
+    <path d="M 212 196 C 220 168, 236 146, 254 130"/>
+    <path d="M 322 150 C 340 130, 362 116, 386 106"/>
+    <path d="M 434 130 C 438 106, 444 88, 450 76"/>
+    <path d="M 514 108 C 540 120, 562 138, 578 160"/>
+    <path d="M 652 134 C 668 150, 680 170, 686 194"/>
+    <path d="M 760 196 C 766 210, 770 226, 770 240"/>
+  </g>
+  <!-- droplets: teardrops (point up) and round drops -->
+  <g stroke="#2B2D42" stroke-width="5" stroke-linejoin="round" fill="url(#drop)">
+    <path d="M 108 126 C 120 140, 128 152, 128 162 C 128 174, 118 182, 108 182 C 98 182, 88 174, 88 162 C 88 152, 96 140, 108 126 Z"/>
+    <path d="M 792 126 C 804 140, 812 152, 812 162 C 812 174, 802 182, 792 182 C 782 182, 772 174, 772 162 C 772 152, 780 140, 792 126 Z"/>
+    <path d="M 214 56 C 222 66, 228 74, 228 82 C 228 90, 222 96, 214 96 C 206 96, 200 90, 200 82 C 200 74, 206 66, 214 56 Z"/>
+    <path d="M 686 56 C 694 66, 700 74, 700 82 C 700 90, 694 96, 686 96 C 678 96, 672 90, 672 82 C 672 74, 678 66, 686 56 Z"/>
+    <circle cx="322" cy="70" r="11"/>
+    <circle cx="578" cy="70" r="11"/>
+    <circle cx="60" cy="214" r="8"/>
+    <circle cx="840" cy="214" r="8"/>
+  </g>
+  <g fill="#FFFFFF">
+    <ellipse cx="102" cy="160" rx="5" ry="7"/><ellipse cx="786" cy="160" rx="5" ry="7"/>
+    <circle cx="210" cy="80" r="3.5"/><circle cx="682" cy="80" r="3.5"/>
+    <circle cx="318" cy="66" r="3.5"/><circle cx="574" cy="66" r="3.5"/>
+  </g>
+  <!-- sparkles (four-point stars, white) -->
+  <g fill="#FFFFFF">
+    <path d="M 150 64 L 155 80 L 171 85 L 155 90 L 150 106 L 145 90 L 129 85 L 145 80 Z"/>
+    <path d="M 760 40 L 764 53 L 777 57 L 764 61 L 760 74 L 756 61 L 743 57 L 756 53 Z"/>
+    <path d="M 846 330 L 849 340 L 859 343 L 849 346 L 846 356 L 843 346 L 833 343 L 843 340 Z"/>
+    <path d="M 46 360 L 49 370 L 59 373 L 49 376 L 46 386 L 43 376 L 33 373 L 43 370 Z"/>
+  </g>
+
+  <!-- ===== 2 gold crown on the centre spike ===== -->
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 410 76 L 402 30 L 428 50 L 450 16 L 472 50 L 498 30 L 490 76 Z" fill="url(#gold)"/>
+    <rect x="406" y="70" width="88" height="18" rx="7" fill="url(#gold)"/>
+  </g>
+  <path d="M 414 66 L 410 44 M 432 58 L 446 34" fill="none" stroke="#FFFBD6" stroke-width="4" stroke-linecap="round" stroke-opacity="0.9"/>
+  <g stroke="#2B2D42" stroke-width="4">
+    <circle cx="402" cy="30" r="6" fill="#FFE27A"/>
+    <circle cx="450" cy="16" r="7" fill="#FFE27A"/>
+    <circle cx="498" cy="30" r="6" fill="#FFE27A"/>
+    <circle cx="450" cy="79" r="5" fill="#FF6F9E"/>
+    <circle cx="426" cy="79" r="3.5" fill="#6CC8F4"/>
+    <circle cx="474" cy="79" r="3.5" fill="#6CC8F4"/>
+  </g>
+
+  <!-- ===== 3 SPLASH (generated) ===== -->
+  <!--@WORD:SPLASH@-->
+
+  <!-- ===== 4 MERGE (generated) ===== -->
+  <!--@WORD:MERGE@-->
+
+  <!-- ===== 5 ribbon ===== -->
+  <!-- tails behind the band: a fold triangle in the deepest purple, then the swallow tail -->
+  <g stroke="#2B2D42" stroke-width="7" stroke-linejoin="round">
+    <path d="M 196 628 L 96 640 L 128 684 L 92 730 L 204 718 Z" fill="url(#ribbon_tail)"/>
+    <path d="M 704 628 L 804 640 L 772 684 L 808 730 L 696 718 Z" fill="url(#ribbon_tail)"/>
+    <path d="M 160 690 L 204 718 L 196 690 Z" fill="#3A1F7A"/>
+    <path d="M 740 690 L 696 718 L 704 690 Z" fill="#3A1F7A"/>
+  </g>
+  <path d="M 150 610 Q 450 566 750 610 L 750 700 Q 450 656 150 700 Z" fill="url(#ribbon)"/>
+  <path d="M 164 622 Q 450 580 736 622" fill="none" stroke="#E2D2FF" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 164 690 Q 450 648 736 690" fill="none" stroke="#3E2290" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 150 610 Q 450 566 750 610 L 750 700 Q 450 656 150 700 Z" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- ===== 6 Ocean Animals (generated) ===== -->
+  <!--@WORD:RIBBON@-->
+
+  <!-- ===== 7 stars on the ribbon (outer r 22, inner r 10; merged build: navy 14 under gold 4) ===== -->
+  <g transform="translate(196 652) rotate(-8)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(704 652) rotate(8)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

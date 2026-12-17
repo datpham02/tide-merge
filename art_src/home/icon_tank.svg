@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): nav icon TANK (My Aquarium), a round fish bowl with water, sand, two seaweeds,
+     pebbles and bubbles. No fish (the Book icon owns the fish mark; the bowl reads by its shape). Full colour,
+     hand-authored SVG. Canvas 160 x 160 (drawn 112-120 px). Navy #2B2D42 outline 6 / 5 / 4.
+     Parts: glass bowl (pale tint, navy outline), water clipped to the bowl below y 74 (sky-to-ocean gradient) with a
+     light surface line, sand mound, seaweed, pebbles, bubbles, a rim ellipse at the opening, a long white glass
+     highlight on the left and a dot.
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="water" x1="0" y1="74" x2="0" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FE0FF"/>
+      <stop offset="1" stop-color="#2E8FDB"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="120" x2="0" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE8B0"/>
+      <stop offset="1" stop-color="#E2B46E"/>
+    </linearGradient>
+    <linearGradient id="weed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A6EE7A"/>
+      <stop offset="1" stop-color="#2E9447"/>
+    </linearGradient>
+    <clipPath id="bowl_clip">
+      <path d="M 52 44 C 22 60, 16 112, 40 134 C 52 145, 66 148, 80 148 C 94 148, 108 145, 120 134 C 144 112, 138 60, 108 44 Z"/>
+    </clipPath>
+  </defs>
+  <!-- glass back tint -->
+  <path d="M 52 44 C 22 60, 16 112, 40 134 C 52 145, 66 148, 80 148 C 94 148, 108 145, 120 134 C 144 112, 138 60, 108 44 Z" fill="#DFF6FF" fill-opacity="0.55"/>
+  <g clip-path="url(#bowl_clip)">
+    <rect x="10" y="74" width="140" height="80" fill="url(#water)"/>
+    <path d="M 20 76 C 50 70, 110 70, 140 76" fill="none" stroke="#E6FBFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 20 132 C 50 118, 110 118, 140 132 L 140 154 L 20 154 Z" fill="url(#sand)"/>
+    <g stroke="#2B2D42" stroke-width="4" stroke-linejoin="round" fill="url(#weed)">
+      <path d="M 56 128 C 50 112, 62 100, 56 86 C 70 98, 70 114, 66 128 Z"/>
+      <path d="M 96 126 C 94 112, 104 104, 102 90 C 114 102, 112 116, 106 126 Z"/>
+      <path d="M 66 128 C 70 116, 78 110, 80 100 C 86 112, 82 122, 76 130 Z"/>
+    </g>
+    <g stroke="#2B2D42" stroke-width="3.5">
+      <ellipse cx="84" cy="132" rx="8" ry="5" fill="#FF9FC0"/>
+      <ellipse cx="114" cy="130" rx="6" ry="4" fill="#B5D4FA"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.85">
+      <circle cx="92" cy="96" r="4"/><circle cx="98" cy="84" r="3"/><circle cx="90" cy="82" r="2"/>
+    </g>
+  </g>
+  <path d="M 52 44 C 22 60, 16 112, 40 134 C 52 145, 66 148, 80 148 C 94 148, 108 145, 120 134 C 144 112, 138 60, 108 44 Z" fill="none" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <!-- glass highlight -->
+  <path d="M 40 78 C 36 94, 38 110, 46 122" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-opacity="0.9"/>
+  <circle cx="46" cy="66" r="4.5" fill="#FFFFFF" fill-opacity="0.9"/>
+  <!-- rim -->
+  <ellipse cx="80" cy="44" rx="34" ry="10" fill="#E9F9FF" stroke="#2B2D42" stroke-width="5"/>
+  <path d="M 56 42 C 66 38, 80 37, 92 38" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

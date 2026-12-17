@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - Home revamp (SOU-227): PLAY button, normal state. Hand-authored SVG, no image model. No label, no glyph
+     (the play triangle and the word are set by the UI).
+     Canvas 440 x 264 at display size (the button is drawn about 960 x 264 at 1080 width: nine-patch, horizontal stretch).
+     Build, back to front:
+       soft drop shadow  pill y 34..258, navy 22 %
+       amber lip         pill y 28..250 (the dimensional lower edge, 24 px visible under the body), amber gradient,
+                         navy outline 7
+       body              pill x 10..430, y 10..226 (h 216, r 108), gold gradient light-to-deep, navy outline 7
+       lower shade       the body's lower third, deep amber 35 %, clipped to the body
+       rim light         an inset pill stroke 5, pale yellow fading out toward the bottom
+       gloss             a rounded band x 56..384, y 24..92, white 80 % -> 12 %
+       bubbles           in the gloss and the caps: one ring bubble lower left (the concept's), five small dots
+     NINE-PATCH (hand-off): left 150, right 150, top 118, bottom 124. The centre column x 150..290 changes only
+     vertically (no bubble, no dot in it), so any width >= 300 stretches cleanly. Keep the native height 264
+     (the centre row y 118..140 is plain body gradient, a few px of vertical stretch are invisible).
+     Provenance: original. Author: game-artist, SOU-227. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="264" viewBox="0 0 440 264">
+  <defs>
+    <linearGradient id="body" x1="0" y1="10" x2="0" y2="226" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFEE8A"/>
+      <stop offset="0.38" stop-color="#FFD436"/>
+      <stop offset="0.78" stop-color="#FFB61C"/>
+      <stop offset="1" stop-color="#F7A00E"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="150" x2="0" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E58A0A"/>
+      <stop offset="1" stop-color="#B9650A"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="16" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBD6" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#FFF3A8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFF3A8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="24" x2="0" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="150" x2="0" y2="226" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E07C00" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E07C00" stop-opacity="0.38"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="10" y="10" width="420" height="216" rx="108"/></clipPath>
+  </defs>
+  <rect x="14" y="34" width="412" height="224" rx="108" fill="#2B2D42" fill-opacity="0.22"/>
+  <rect x="10" y="28" width="420" height="222" rx="108" fill="url(#lip)" stroke="#2B2D42" stroke-width="7"/>
+  <rect x="10" y="10" width="420" height="216" rx="108" fill="url(#body)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="0" y="150" width="440" height="80" fill="url(#shade)"/>
+  </g>
+  <rect x="19" y="19" width="402" height="198" rx="99" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  <rect x="56" y="24" width="328" height="68" rx="34" fill="url(#gloss)"/>
+  <rect x="10" y="10" width="420" height="216" rx="108" fill="none" stroke="#2B2D42" stroke-width="7"/>
+  <!-- bubbles: a ring bubble with its own catch-light, and small dots; all inside the caps (x < 150 or x > 290) -->
+  <circle cx="58" cy="168" r="15" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="4"/>
+  <circle cx="52" cy="162" r="4" fill="#FFFFFF"/>
+  <circle cx="44" cy="104" r="5.5" fill="#FFFFFF" fill-opacity="0.85"/>
+  <circle cx="92" cy="186" r="4" fill="#FFFFFF" fill-opacity="0.7"/>
+  <circle cx="108" cy="50" r="6" fill="#FFFFFF" fill-opacity="0.95"/>
+  <circle cx="398" cy="150" r="6" fill="#FFFFFF" fill-opacity="0.8"/>
+  <circle cx="378" cy="186" r="4" fill="#FFFFFF" fill-opacity="0.65"/>
+</svg>
