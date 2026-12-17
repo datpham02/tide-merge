@@ -146,38 +146,63 @@ func test_the_aquarium_button_has_a_gold_dot_while_an_earned_trophy_is_unseen() 
 	return _stop()
 
 
-# --- AC-3: the screen at the three sizes ------------------------------------------------------
+# --- AC-3: the screen at the sizes ------------------------------------------------------------
 
-func test_the_screen_fits_the_three_sizes_with_the_cards_and_the_bar_in_the_lower_part() -> bool:
+## SOU-231 (phase2-design.md 7, row "test_aquarium_ui.gd 151 to 182"): was "tank at x 64,
+## 952 wide, >= 560 tall; order; strip >= 70 % of H; tabs >= 96" at three sizes. Now the
+## rectangles of the table of 2.2 (+/- 2) at the 8 sizes (1440 x 1920 and the insets
+## added); the rest (order, six tabs of at least 132 px on screen, Back at least 136
+## tall and clear of the bottom edge, cards 232 x 280) is kept.
+const TABLE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]
+const TABLE_INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
+## 2.2, by "height/top inset": [tank top, tank bottom, tabs top, strip top, bar top].
+const TABLE: Dictionary = {
+	"1920/0": [168.0, 1244.0, 1268.0, 1424.0, 1728.0],
+	"1920/120": [288.0, 1184.0, 1208.0, 1364.0, 1668.0],
+	"2400/0": [168.0, 1724.0, 1748.0, 1904.0, 2208.0],
+	"2400/120": [288.0, 1664.0, 1688.0, 1844.0, 2148.0],
+	"2640/0": [168.0, 1964.0, 1988.0, 2144.0, 2448.0],
+	"2640/120": [288.0, 1904.0, 1928.0, 2084.0, 2388.0],
+}
+
+
+func test_the_screen_fits_the_table_of_2_2_at_the_eight_sizes() -> bool:
 	await _start(300)
 	await _open()
 	var screen: AquariumScreen = _ui.aquarium_screen
-	for size: Vector2i in SIZES:
-		await _resize(size)
-		var tag: String = "%dx%d" % [size.x, size.y]
-		var height: float = float(size.y)
-		var tank: Rect2 = screen.tank().get_global_rect()
-		var tabs: Rect2 = screen.tabs_row().get_global_rect()
-		var strip: Rect2 = screen.strip().get_global_rect()
-		var bar: Rect2 = screen.back_button().get_global_rect()
-		var pill: Rect2 = screen.coin_pill().get_global_rect()
-		assert_true(absf(tank.size.x - 952.0) <= 2.0 and absf(tank.position.x - 64.0) <= 2.0, "%s: the tank is the 952 px content width (%s)" % [tag, tank])
-		assert_true(tank.size.y >= 560.0, "%s: the tank is tall enough (%.0f)" % [tag, tank.size.y])
-		assert_true(tank.end.y <= tabs.position.y and tabs.end.y <= strip.position.y and strip.end.y <= bar.position.y, "%s: tank, tabs, strip, bar from top to bottom with no overlap" % tag)
-		assert_true(pill.end.y <= tank.position.y, "%s: the coin pill is above the tank" % tag)
-		assert_eq(screen.tab_buttons().size(), 6, "%s: six tabs" % tag)
-		for button: Button in screen.tab_buttons():
-			var rect: Rect2 = button.get_global_rect()
-			assert_true(rect.size.x >= 96.0 and rect.size.y >= 96.0, "%s: a tab is at least 96 px (%s)" % [tag, rect.size])
-			assert_true(rect.size.x >= 132.0, "%s: and 48 dp (%.0f px)" % [tag, rect.size.x])
-			assert_true(Rect2(Vector2.ZERO, Vector2(1080.0, height)).encloses(rect), "%s: a tab is on screen" % tag)
-		assert_true(bar.size.y >= 136.0 - 0.5, "%s: Back is at least 136 px tall (%.0f)" % [tag, bar.size.y])
-		assert_true(strip.position.y >= height * 0.70 - 1.0, "%s: the cards are in the lower 30%% (%.0f of %.0f)" % [tag, strip.position.y, height])
-		assert_true(bar.position.y >= height * 0.70, "%s: the bottom bar is in the lower 30%%" % tag)
-		assert_true(height - bar.end.y >= 32.0 - 0.5, "%s: the bar keeps clear of the bottom edge" % tag)
-		for card: DecorCard in screen.cards():
-			var rect: Rect2 = card.get_global_rect()
-			assert_true(absf(rect.size.x - 232.0) <= 1.0 and absf(rect.size.y - 280.0) <= 1.0, "%s: a card is 232 x 280 (%s)" % [tag, rect.size])
+	for size: Vector2i in TABLE_SIZES:
+		for insets: Vector2 in TABLE_INSETS:
+			await _resize(size)
+			screen.set_insets(insets.x, insets.y)
+			await step_physics(4)
+			await tree().process_frame
+			var tag: String = "%dx%d T%d/B%d" % [size.x, size.y, int(insets.x), int(insets.y)]
+			var height: float = float(size.y)
+			var row: Array = TABLE["%d/%d" % [size.y, int(insets.x)]]
+			var shift: float = float(size.x) * 0.5 - 540.0
+			var tank: Rect2 = screen.tank().get_global_rect()
+			var tabs: Rect2 = screen.tabs_row().get_global_rect()
+			var strip: Rect2 = screen.strip().get_global_rect()
+			var bar: Rect2 = screen.back_button().get_global_rect()
+			var pill: Rect2 = screen.coin_pill().get_global_rect()
+			assert_true(absf(tank.size.x - 952.0) <= 2.0 and absf(tank.position.x - (64.0 + shift)) <= 2.0, "%s: the tank is 952 wide at cx - 476 (%s)" % [tag, tank])
+			assert_true(absf(tank.position.y - float(row[0])) <= 2.0 and absf(tank.end.y - float(row[1])) <= 2.0, "%s: the tank is %s to %s (%s)" % [tag, row[0], row[1], tank])
+			assert_true(absf(tabs.position.y - float(row[2])) <= 2.0 and absf(tabs.size.y - 136.0) <= 2.0, "%s: the tabs start at %s (%s)" % [tag, row[2], tabs])
+			assert_true(absf(strip.position.y - float(row[3])) <= 2.0 and absf(strip.size.y - 280.0) <= 2.0, "%s: the strip starts at %s (%s)" % [tag, row[3], strip])
+			assert_true(absf(bar.position.y - float(row[4])) <= 2.0 and absf(bar.size.y - 136.0) <= 2.0, "%s: the bar starts at %s (%s)" % [tag, row[4], bar])
+			assert_true(tank.end.y <= tabs.position.y and tabs.end.y <= strip.position.y and strip.end.y <= bar.position.y, "%s: tank, tabs, strip, bar from top to bottom with no overlap" % tag)
+			assert_true(pill.end.y <= tank.position.y, "%s: the coin pill is above the tank" % tag)
+			assert_eq(screen.tab_buttons().size(), 6, "%s: six tabs" % tag)
+			for button: Button in screen.tab_buttons():
+				var rect: Rect2 = button.get_global_rect()
+				assert_true(rect.size.x >= 132.0 and rect.size.y >= 132.0, "%s: a tab is at least 132 px (%s)" % [tag, rect.size])
+				assert_true(Rect2(Vector2.ZERO, Vector2(float(size.x), height)).encloses(rect), "%s: a tab is on screen" % tag)
+			assert_true(bar.size.y >= 136.0 - 0.5, "%s: Back is at least 136 px tall (%.0f)" % [tag, bar.size.y])
+			assert_true(height - bar.end.y >= 32.0 - 0.5, "%s: the bar keeps clear of the bottom edge" % tag)
+			for card: DecorCard in screen.cards():
+				var rect: Rect2 = card.get_global_rect()
+				assert_true(absf(rect.size.x - 232.0) <= 1.0 and absf(rect.size.y - 280.0) <= 1.0, "%s: a card is 232 x 280 (%s)" % [tag, rect.size])
+	screen.set_insets(0.0, 0.0)
 	await _resize(Vector2i(1080, 1920))
 	return _stop()
 
@@ -201,7 +226,10 @@ func test_the_bar_shows_back_or_put_away_and_done_and_the_extra_height_goes_to_t
 	await _resize(Vector2i(1080, 1920))
 	var tall: float = screen.tank().get_global_rect().size.y
 	await _resize(Vector2i(1080, 2640))
-	assert_true(screen.tank().get_global_rect().size.y > tall + 500.0, "on a taller screen the extra height goes to the tank")
+	# SOU-231 (phase2-design.md 7, row "test_aquarium_ui.gd 202 to 204"): was "> tall + 500";
+	# the stack hangs from S_bot, so the tank takes all 720 px (2.2: 1076 to 1796).
+	var grown: float = screen.tank().get_global_rect().size.y - tall
+	assert_true(absf(grown - 720.0) <= 2.0, "on a taller screen all the extra height goes to the tank (%.0f)" % grown)
 	await _resize(Vector2i(1080, 1920))
 	return _stop()
 
@@ -528,10 +556,14 @@ func test_each_unlocked_book_entry_is_one_resident_drawn_behind_the_decor_and_a_
 	var visual: PieceVisual = tank.resident_node(6)
 	assert_true(visual != null, "the size 6 resident is drawn")
 	assert_true(tank.get_node("Residents").get_index() < tank.get_node("Items").get_index(), "the residents are behind the decor")
-	# The pool radius at 0.6: the blue whale is about a third of the tank wide.
-	var whale_width: float = tank.resident_radius(11) * 2.0 / tank.size.x
-	assert_true(whale_width > 0.25 and whale_width < 0.45, "the blue whale is about a third of the tank (%.2f)" % whale_width)
-	var point: Vector2 = visual.position
+	# SOU-231 (phase2-design.md 7, row "test_aquarium_ui.gd 531 to 533"): was "the blue
+	# whale is 0.25 to 0.45 of the tank wide" (its bubble). Now its body is 219 px wide
+	# (+/- 10 %) and its bubble layers are hidden.
+	var whale_body: Rect2 = tank.resident_body_rect(11)
+	assert_true(absf(whale_body.size.x - 219.0) <= 21.9, "the blue whale's body is 219 px wide (%.0f)" % whale_body.size.x)
+	var whale: PieceVisual = tank.resident_node(11)
+	assert_true(not (whale.get_node("Squash/BubbleBack") as CanvasItem).visible and not (whale.get_node("Squash/BubbleFront") as CanvasItem).visible, "its bubble layers are hidden")
+	var point: Vector2 = tank.resident_body_rect(6).get_center()
 	var taps: int = screen.sound().count("ui_tap")
 	tank.touch_down(point)
 	tank.touch_up(point)
@@ -549,8 +581,12 @@ func test_residents_swim_the_same_way_twice_and_stand_still_under_reduce_motion(
 	var screen: AquariumScreen = await _open()
 	var tank: AquariumTank = screen.tank()
 	var visual: PieceVisual = tank.resident_node(4)
+	# SOU-231 (phase2-design.md 7, row "test_aquarium_ui.gd 546 to 561"): was the bubble
+	# centre on the lane; now the body centre at 0.207 of the water (+/- 0.03).
 	var lane: float = float(screen.rules().resident_layout(4)["lane"])
-	assert_true(absf(visual.position.y / tank.sand_top() - lane) <= 0.03, "size 4 swims on its lane (%.3f)" % (visual.position.y / tank.sand_top()))
+	assert_true(is_equal_approx(lane, 0.207), "size 4's lane is 0.207")
+	var body_y: float = tank.resident_body_rect(4).get_center().y / tank.water_height()
+	assert_true(absf(body_y - lane) <= 0.03, "size 4's body centre swims on its lane (%.3f)" % body_y)
 	tank.reduce_motion = true
 	tank._time = 0.0
 	tank._process(0.5)

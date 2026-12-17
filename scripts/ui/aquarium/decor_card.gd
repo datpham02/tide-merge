@@ -1,41 +1,52 @@
 class_name DecorCard
 extends Button
-## One card of the aquarium's strip (m4-design.md 4.1, 4.3): the item's picture,
-## its name on one line, and the price or a state. It is used for decor, backdrops
-## and trophies. It shows what `Aquarium` says (`show_item`) and reports a tap as
-## `pressed`; the screen does the buying, placing and shaking. 232 x 280 px.
+## One card of the aquarium's strip (phase2-design.md 4.3, m4-design.md 4.3): the
+## `card_plate` nine-patch, the item's picture in a 176 x 148 box, its name on one
+## line and a state line (icon and text as one centred group). It is used for decor,
+## backdrops and trophies. It shows what `Aquarium` says (`show_item`) and reports a
+## tap as `pressed`; the screen does the buying, placing and shaking. 232 x 280 px.
 ##
-## States (4.3): buyable (coin and price), can't afford (greyed, price in the
-## "short" colour), in storage (the "place" badge), all copies owned (a check),
-## tank full (as buyable or in storage; the screen shakes the tank), backdrop
-## active (gold ring), locked trophy (navy silhouette, lock, tier name), owned
-## trophy. A small "n/max" count shows on decor that can be owned more than once
-## and the cyan "in tank" dot while a copy is placed.
+## States (4.3): buyable (coin and price), can't afford (the grey hatched plate, the
+## picture dimmed, the price in the "short" colour), in storage ("Place"), all copies
+## owned ("Owned"), tank full (as buyable or in storage; the screen shakes the tank),
+## backdrop active (the gold plate, "In use"), backdrop owned ("Owned"), locked
+## trophy (the hatched plate, a navy silhouette, the lock and the tier name), trophy
+## placed ("Placed"). The "n/max" count chip shows on decor that can be owned more
+## than once, inside the picture box's lower right; the in-tank mark shows in the
+## card's top right corner while a copy is placed.
 
+const PLATE: Texture2D = preload("res://assets/ui/art/phase2/card_plate.png")
+const PLATE_SELECTED: Texture2D = preload("res://assets/ui/art/phase2/card_plate_selected.png")
+const PLATE_LOCKED: Texture2D = preload("res://assets/ui/art/phase2/card_plate_locked.png")
+const CHIP: Texture2D = preload("res://assets/ui/art/phase2/book_chip.png")
 const COIN_ICON: Texture2D = preload("res://assets/ui/icons/m2/coin_small.svg")
-const CHECK_ICON: Texture2D = preload("res://assets/ui/icons/powerups/check.svg")
-const LOCK_ICON: Texture2D = preload("res://assets/ui/icons/m2/lock.svg")
-const PLACE_BADGE: Texture2D = preload("res://assets/ui/art/m4/place_badge.png")
-const IN_TANK_DOT: Texture2D = preload("res://assets/ui/art/m4/in_tank_dot.png")
+const OWNED_ICON: Texture2D = preload("res://assets/ui/art/phase2/state_owned.png")
+const PLACE_ICON: Texture2D = preload("res://assets/ui/art/phase2/state_place.png")
+const IN_TANK_ICON: Texture2D = preload("res://assets/ui/art/phase2/state_in_tank.png")
+const LOCK_ICON: Texture2D = preload("res://assets/ui/art/phase2/state_lock.png")
+## Brightness of the pressed plate.
+const PRESSED_BRIGHTNESS: float = 0.92
 
 var item_id: String = ""
 var state: Aquarium.CardState = Aquarium.CardState.BUYABLE
 
+var _plate: Texture2D = PLATE
 var _content: Control = null
+var _picture: Panel = null
 var _disc: Panel = null
 var _art: TextureRect = null
 var _name: Label = null
+var _chip: PanelContainer = null
 var _count: Label = null
-var _dot: TextureRect = null
-var _lock: PanelContainer = null
-var _bottom: HBoxContainer = null
-var _bottom_icon: TextureRect = null
-var _bottom_label: Label = null
+var _in_tank: TextureRect = null
+var _line: HBoxContainer = null
+var _line_icon: TextureRect = null
+var _line_label: Label = null
 var _tween: Tween = null
 
 
 func _init() -> void:
-	custom_minimum_size = UiTokens.AQUA_CARD
+	custom_minimum_size = AquariumTokens.CARD
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	focus_mode = Control.FOCUS_ALL
@@ -44,32 +55,48 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	clip_text = true
 	text = ""
-	_set_styles(UiTokens.NAVY)
+	_set_plate(PLATE)
+	add_theme_stylebox_override("focus", _focus_style())
 	_content = Control.new()
 	_content.name = "Content"
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_content)
-	var box: float = float(UiTokens.AQUA_CARD_PICTURE)
-	var box_left: float = (UiTokens.AQUA_CARD.x - box) * 0.5
+	var box: Rect2 = AquariumTokens.CARD_PICTURE
 	_disc = Panel.new()
 	_disc.name = "WaterDisc"
 	_disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var disc_style: StyleBoxFlat = StyleBoxFlat.new()
 	disc_style.bg_color = UiTokens.AQUA_WATER_DISC
 	disc_style.set_corner_radius_all(UiTokens.RADIUS_PILL)
+	disc_style.anti_aliasing = true
 	_disc.add_theme_stylebox_override("panel", disc_style)
-	_disc.position = Vector2(box_left, 12.0)
-	_disc.size = Vector2.ONE * box
+	var disc_side: float = minf(box.size.x, box.size.y)
+	_disc.size = Vector2.ONE * disc_side
+	_disc.position = box.position + (box.size - _disc.size) * 0.5
+	_disc.visible = false
 	_content.add_child(_disc)
+	# The picture box: a rounded mask (radius 12) so a backdrop's cover-fit stays inside.
+	_picture = Panel.new()
+	_picture.name = "Picture"
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	var mask: StyleBoxFlat = StyleBoxFlat.new()
+	mask.bg_color = Color.WHITE
+	mask.set_corner_radius_all(AquariumTokens.BACKDROP_PICTURE_RADIUS)
+	mask.anti_aliasing = true
+	_picture.add_theme_stylebox_override("panel", mask)
+	_picture.position = box.position
+	_picture.size = box.size
+	_content.add_child(_picture)
 	_art = TextureRect.new()
 	_art.name = "Art"
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_art.position = Vector2(box_left + 12.0, 24.0)
-	_art.size = Vector2.ONE * (box - 24.0)
-	_content.add_child(_art)
+	_art.size = box.size
+	_picture.add_child(_art)
+	var cream: Rect2 = AquariumTokens.CARD_CREAM
 	_name = Label.new()
 	_name.name = "Name"
 	_name.theme_type_variation = &"CaptionLabel"
@@ -77,111 +104,102 @@ func _init() -> void:
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name.position = Vector2(8.0, 184.0)
-	_name.size = Vector2(UiTokens.AQUA_CARD.x - 16.0, 40.0)
+	_name.clip_text = true
+	_name.position = Vector2(cream.position.x, AquariumTokens.CARD_NAME_Y)
+	_name.size = Vector2(cream.size.x, AquariumTokens.CARD_NAME_HEIGHT)
 	_content.add_child(_name)
-	_bottom = HBoxContainer.new()
-	_bottom.name = "Bottom"
-	_bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	_bottom.add_theme_constant_override("separation", 8)
-	_bottom.position = Vector2(8.0, 226.0)
-	_bottom.size = Vector2(UiTokens.AQUA_CARD.x - 16.0, 48.0)
-	_content.add_child(_bottom)
-	_bottom_icon = TextureRect.new()
-	_bottom_icon.name = "Icon"
-	_bottom_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom_icon.custom_minimum_size = Vector2.ONE * float(UiTokens.AQUA_CARD_BADGE)
-	_bottom_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bottom_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_bottom_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_bottom.add_child(_bottom_icon)
-	_bottom_label = Label.new()
-	_bottom_label.name = "Price"
-	_bottom_label.theme_type_variation = &"SectionLabel"
-	_bottom_label.add_theme_font_size_override("font_size", UiTokens.AQUA_CARD_PRICE_FONT)
-	_bottom_label.add_theme_color_override("font_color", UiTokens.NAVY)
-	_bottom_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_bottom_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom.add_child(_bottom_label)
+	_line = HBoxContainer.new()
+	_line.name = "StateLine"
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line.alignment = BoxContainer.ALIGNMENT_CENTER
+	_line.add_theme_constant_override("separation", AquariumTokens.CARD_STATE_GAP)
+	_content.add_child(_line)
+	_line_icon = TextureRect.new()
+	_line_icon.name = "Icon"
+	_line_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line_icon.custom_minimum_size = Vector2.ONE * AquariumTokens.CARD_STATE_ICON
+	_line_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_line_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_line_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_line.add_child(_line_icon)
+	_line_label = Label.new()
+	_line_label.name = "Price"
+	_line_label.theme_type_variation = &"SectionLabel"
+	_line_label.add_theme_color_override("font_color", UiTokens.NAVY)
+	_line_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_line_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_line_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line.add_child(_line_label)
+	_chip = PanelContainer.new()
+	_chip.name = "CountChip"
+	_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var chip_style: StyleBoxTexture = StyleBoxTexture.new()
+	chip_style.texture = CHIP
+	chip_style.texture_margin_left = AquariumTokens.CHIP_MARGINS.x
+	chip_style.texture_margin_top = AquariumTokens.CHIP_MARGINS.y
+	chip_style.texture_margin_right = AquariumTokens.CHIP_MARGINS.z
+	chip_style.texture_margin_bottom = AquariumTokens.CHIP_MARGINS.w
+	chip_style.content_margin_left = 0.0
+	chip_style.content_margin_right = 0.0
+	chip_style.content_margin_top = 0.0
+	chip_style.content_margin_bottom = 0.0
+	# The chip file is white; the count chip is tinted cream (art README).
+	chip_style.modulate_color = UiTokens.CREAM
+	_chip.add_theme_stylebox_override("panel", chip_style)
+	_chip.size = AquariumTokens.CHIP_SIZE
+	_chip.custom_minimum_size = AquariumTokens.CHIP_SIZE
+	_chip.position = box.end - AquariumTokens.CHIP_SIZE
+	_content.add_child(_chip)
 	_count = Label.new()
 	_count.name = "Count"
 	_count.theme_type_variation = &"CaptionLabel"
-	_count.add_theme_font_size_override("font_size", UiTokens.AQUA_CARD_COUNT_FONT)
 	_count.add_theme_color_override("font_color", UiTokens.NAVY)
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_count.position = Vector2(14.0, 8.0)
-	_count.size = Vector2(80.0, 36.0)
-	_content.add_child(_count)
-	_dot = TextureRect.new()
-	_dot.name = "InTankDot"
-	_dot.texture = IN_TANK_DOT
-	_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_dot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_dot.position = Vector2(UiTokens.AQUA_CARD.x - 52.0, 10.0)
-	_dot.size = Vector2.ONE * 40.0
-	_content.add_child(_dot)
-	_lock = _make_lock_plate()
-	_content.add_child(_lock)
-	_dot.visible = false
-	_lock.visible = false
-	_disc.visible = false
+	_chip.add_child(_count)
+	_in_tank = TextureRect.new()
+	_in_tank.name = "InTankMark"
+	_in_tank.texture = IN_TANK_ICON
+	_in_tank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_in_tank.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_in_tank.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_in_tank.size = Vector2.ONE * AquariumTokens.IN_TANK
+	_in_tank.position = Vector2(AquariumTokens.CARD.x - AquariumTokens.IN_TANK_INSET - AquariumTokens.IN_TANK, AquariumTokens.IN_TANK_INSET)
+	_content.add_child(_in_tank)
+	_in_tank.visible = false
+	_chip.visible = false
 
 
-func _make_lock_plate() -> PanelContainer:
-	var plate: PanelContainer = PanelContainer.new()
-	plate.name = "LockPlate"
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = UiTokens.SKY_LIGHT
-	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
-	style.set_border_width_all(UiTokens.BORDER_THIN)
-	style.border_color = UiTokens.NAVY
-	plate.add_theme_stylebox_override("panel", style)
-	var plate_size: float = float(UiTokens.BOOK_LOCK_PLATE)
-	plate.position = Vector2(UiTokens.AQUA_CARD.x - plate_size - 20.0, 130.0)
-	plate.size = Vector2.ONE * plate_size
-	var icon: TextureRect = TextureRect.new()
-	icon.name = "Lock"
-	icon.texture = LOCK_ICON
-	icon.custom_minimum_size = Vector2.ONE * float(UiTokens.BOOK_LOCK_ICON)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_child(icon)
-	return plate
+## The plate of the state (4.3): every style of the button draws it; the pressed one
+## a little darker.
+func _set_plate(texture: Texture2D) -> void:
+	_plate = texture
+	for style_name: String in ["normal", "hover", "disabled"]:
+		add_theme_stylebox_override(style_name, _plate_style(texture, 1.0))
+	for style_name: String in ["pressed", "hover_pressed"]:
+		add_theme_stylebox_override(style_name, _plate_style(texture, PRESSED_BRIGHTNESS))
 
 
-## Cream card with a navy border; the active backdrop gets the gold ring.
-func _set_styles(border: Color) -> void:
-	add_theme_stylebox_override("normal", _style(UiTokens.CREAM, border))
-	add_theme_stylebox_override("hover", _style(UiTokens.CREAM, border))
-	add_theme_stylebox_override("pressed", _style(UiTokens.CREAM_SHADE, border))
-	add_theme_stylebox_override("disabled", _style(UiTokens.CREAM, border))
-	add_theme_stylebox_override("focus", _focus_style())
-
-
-func _style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(UiTokens.BORDER if border == UiTokens.NAVY else UiTokens.BORDER + 4)
-	style.set_corner_radius_all(UiTokens.RADIUS_M)
-	style.shadow_color = UiTokens.SHADOW
-	style.shadow_offset = Vector2(0.0, float(UiTokens.SHADOW_OFFSET_Y))
-	style.shadow_size = 4
+func _plate_style(texture: Texture2D, brightness: float) -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = texture
+	style.texture_margin_left = AquariumTokens.CARD_MARGINS.x
+	style.texture_margin_top = AquariumTokens.CARD_MARGINS.y
+	style.texture_margin_right = AquariumTokens.CARD_MARGINS.z
+	style.texture_margin_bottom = AquariumTokens.CARD_MARGINS.w
+	style.modulate_color = Color(brightness, brightness, brightness, 1.0)
 	return style
 
 
 func _focus_style() -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	style.draw_center = false
 	style.border_color = UiTokens.GOLD
 	style.set_border_width_all(UiTokens.BORDER + 4)
 	style.set_corner_radius_all(UiTokens.RADIUS_M)
+	style.anti_aliasing = true
 	return style
 
 
@@ -190,71 +208,111 @@ func show_item(aquarium: Aquarium, id: String) -> void:
 	item_id = id
 	state = aquarium.card_state(id)
 	_name.text = aquarium.item_name(id)
-	_fit_name()
 	var texture: Texture2D = aquarium.texture(id)
-	_art.texture = DecorArt.cropped(texture)
 	var locked: bool = state == Aquarium.CardState.LOCKED_TROPHY
 	_art.material = _silhouette() if locked else null
 	_disc.visible = aquarium.item_kind(id) == Aquarium.KIND_WATER
-	_art.position = Vector2((UiTokens.AQUA_CARD.x - float(UiTokens.AQUA_CARD_PICTURE)) * 0.5 + 12.0, 24.0)
-	_art.size = Vector2.ONE * (float(UiTokens.AQUA_CARD_PICTURE) - 24.0)
 	if aquarium.is_backdrop(id):
-		# A backdrop is a wide picture: it fills the box.
-		_art.texture = texture
+		# A backdrop is a tall picture whose top is plain water: the box shows its bottom
+		# (the sand, plants and rocks, Board on SOU-231), full width, clipped to its 12 px
+		# corners.
+		_art.texture = backdrop_crop(texture)
 		_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		_art.size = Vector2(float(UiTokens.AQUA_CARD_PICTURE) - 24.0, float(UiTokens.AQUA_CARD_PICTURE) - 24.0)
-		_art.clip_contents = true
 	else:
+		_art.texture = DecorArt.cropped(texture)
 		_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_lock.visible = locked
-	_dot.visible = aquarium.placed_count(id) > 0 and not aquarium.is_backdrop(id)
+	var dim: float = AquariumTokens.CANT_AFFORD_PICTURE if state == Aquarium.CardState.CANT_AFFORD else 1.0
+	_art.modulate = Color(dim, dim, dim, 1.0)
+	_in_tank.visible = aquarium.placed_count(id) > 0 and not aquarium.is_backdrop(id)
 	var decor: bool = aquarium.is_decor(id)
-	_count.visible = decor and aquarium.max_owned(id) > 1
+	_chip.visible = decor and aquarium.max_owned(id) > 1
 	_count.text = "%d/%d" % [aquarium.owned(id), aquarium.max_owned(id)]
-	_set_styles(UiTokens.GOLD if state == Aquarium.CardState.BACKDROP_ACTIVE else UiTokens.NAVY)
-	_show_bottom(aquarium, id)
-	modulate = Color(0.78, 0.78, 0.84, 1.0) if state == Aquarium.CardState.CANT_AFFORD else Color.WHITE
+	_fit_count()
+	match state:
+		Aquarium.CardState.BACKDROP_ACTIVE:
+			_set_plate(PLATE_SELECTED)
+		Aquarium.CardState.CANT_AFFORD, Aquarium.CardState.LOCKED_TROPHY:
+			_set_plate(PLATE_LOCKED)
+		_:
+			_set_plate(PLATE)
+	_show_line(aquarium, id)
+	_fit_name()
 
 
-func _show_bottom(aquarium: Aquarium, id: String) -> void:
-	var price_colour: Color = UiTokens.NAVY
-	_bottom_icon.visible = true
-	_bottom_label.add_theme_font_size_override("font_size", UiTokens.AQUA_CARD_PRICE_FONT)
+## The lower part of a backdrop picture with the picture box's aspect: the whole width,
+## anchored to the bottom (where the sand, plants and rocks are). Null stays null.
+static func backdrop_crop(texture: Texture2D) -> Texture2D:
+	if texture == null:
+		return null
+	var box: Vector2 = AquariumTokens.CARD_PICTURE.size
+	var full: Vector2 = texture.get_size()
+	var height: float = minf(full.y, full.x * box.y / box.x)
+	var crop: AtlasTexture = AtlasTexture.new()
+	crop.atlas = texture
+	crop.region = Rect2(0.0, full.y - height, full.x, height)
+	return crop
+
+
+## The picture drawn in the card's box (tests).
+func picture_texture() -> Texture2D:
+	return _art.texture
+
+
+func _show_line(aquarium: Aquarium, id: String) -> void:
+	var navy: Color = UiTokens.NAVY
 	match state:
 		Aquarium.CardState.BUYABLE:
-			_set_bottom(COIN_ICON, str(aquarium.price(id)), price_colour)
+			_set_line(COIN_ICON, str(aquarium.price(id)), navy, AquariumTokens.CARD_PRICE_FONT)
 		Aquarium.CardState.CANT_AFFORD:
-			_set_bottom(COIN_ICON, str(aquarium.price(id)), UiTokens.COIN_SHORT)
+			_set_line(COIN_ICON, str(aquarium.price(id)), UiTokens.COIN_SHORT, AquariumTokens.CARD_PRICE_FONT)
 		Aquarium.CardState.IN_STORAGE, Aquarium.CardState.TROPHY_STORAGE:
-			_set_bottom(PLACE_BADGE, "Place", price_colour)
+			_set_line(PLACE_ICON, "Place", navy, AquariumTokens.CARD_STATE_FONT)
 		Aquarium.CardState.TANK_FULL:
-			# The state of the copy: a storage copy shows the badge, a buyable one its price.
+			# The state of the copy: a storage copy offers "Place", a buyable one its price.
 			if aquarium.in_storage(id) > 0:
-				_set_bottom(PLACE_BADGE, "Place", price_colour)
+				_set_line(PLACE_ICON, "Place", navy, AquariumTokens.CARD_STATE_FONT)
 			else:
-				_set_bottom(COIN_ICON, str(aquarium.price(id)), price_colour)
-		Aquarium.CardState.ALL_OWNED:
-			_set_bottom(CHECK_ICON, "", price_colour)
+				_set_line(COIN_ICON, str(aquarium.price(id)), navy, AquariumTokens.CARD_PRICE_FONT)
+		Aquarium.CardState.ALL_OWNED, Aquarium.CardState.BACKDROP_OWNED:
+			_set_line(OWNED_ICON, "Owned", navy, AquariumTokens.CARD_STATE_FONT)
 		Aquarium.CardState.BACKDROP_ACTIVE:
-			_set_bottom(CHECK_ICON, "In use", price_colour)
-		Aquarium.CardState.BACKDROP_OWNED:
-			_set_bottom(null, "Owned", price_colour)
+			_set_line(IN_TANK_ICON, "In use", navy, AquariumTokens.CARD_STATE_FONT)
 		Aquarium.CardState.LOCKED_TROPHY:
 			_name.text = "Tier %d" % aquarium.trophy_tier(id)
-			_set_bottom(null, aquarium.tier_name(id), price_colour)
-			_bottom_label.add_theme_font_size_override("font_size", UiTokens.AQUA_CARD_NAME_FONT)
+			_set_line(LOCK_ICON, aquarium.tier_name(id), navy, AquariumTokens.CARD_STATE_FONT)
 		Aquarium.CardState.TROPHY_PLACED:
-			_set_bottom(CHECK_ICON, "Placed", price_colour)
+			_set_line(IN_TANK_ICON, "Placed", navy, AquariumTokens.CARD_STATE_FONT)
 		_:
-			_set_bottom(null, "", price_colour)
+			_set_line(null, "", navy, AquariumTokens.CARD_STATE_FONT)
 
 
-func _set_bottom(icon: Texture2D, label: String, colour: Color) -> void:
-	_bottom_icon.texture = icon
-	_bottom_icon.visible = icon != null
-	_bottom_label.text = label
-	_bottom_label.visible = not label.is_empty()
-	_bottom_label.add_theme_color_override("font_color", colour)
+## The state line: the icon and the text as one group, centred in the cream area with
+## at least 14 px to its edges (Board); the text shrinks in steps of 2 until it fits.
+## The group is placed again after the font size changed.
+func _set_line(icon: Texture2D, label: String, colour: Color, font_size: int) -> void:
+	_line_icon.texture = icon
+	_line_icon.visible = icon != null
+	_line_label.text = label
+	_line_label.visible = not label.is_empty()
+	_line_label.add_theme_color_override("font_color", colour)
+	var cream: Rect2 = AquariumTokens.CARD_CREAM
+	var room: float = cream.size.x - 2.0 * AquariumTokens.CARD_STATE_PAD
+	var font: Font = _line_label.get_theme_font("font")
+	var icon_room: float = (AquariumTokens.CARD_STATE_ICON + float(AquariumTokens.CARD_STATE_GAP)) if icon != null else 0.0
+	var fitted: int = font_size
+	while fitted > AquariumTokens.CARD_STATE_FONT_MIN and icon_room + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	_line_label.add_theme_font_size_override("font_size", fitted)
+	_place_line()
+
+
+func _place_line() -> void:
+	_line.reset_size()
+	var group: Vector2 = _line.get_combined_minimum_size()
+	_line.size = group
+	var cream: Rect2 = AquariumTokens.CARD_CREAM
+	_line.position = Vector2(cream.position.x + (cream.size.x - group.x) * 0.5,
+			AquariumTokens.CARD_STATE_Y + (AquariumTokens.CARD_STATE_HEIGHT - group.y) * 0.5)
 
 
 ## The locked trophy is the picture as a flat navy shape (style sheet 22.4: the
@@ -268,14 +326,28 @@ func _silhouette() -> ShaderMaterial:
 	return material
 
 
-## The name stays on one line of the card: the font shrinks for a long one.
+## The name stays on one line inside the cream area: the font shrinks for a long one.
 func _fit_name() -> void:
 	var font: Font = _name.get_theme_font("font")
-	var room: float = UiTokens.AQUA_CARD.x - 20.0
-	var fitted: int = UiTokens.AQUA_CARD_NAME_FONT
-	while fitted > UiTokens.AQUA_CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+	var room: float = AquariumTokens.CARD_CREAM.size.x - 8.0
+	var fitted: int = AquariumTokens.CARD_NAME_FONT
+	while fitted > AquariumTokens.CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
 		fitted -= 2
 	_name.add_theme_font_size_override("font_size", fitted)
+	_name.position = Vector2(AquariumTokens.CARD_CREAM.position.x, AquariumTokens.CARD_NAME_Y)
+	_name.size = Vector2(AquariumTokens.CARD_CREAM.size.x, AquariumTokens.CARD_NAME_HEIGHT)
+
+
+## The count stays inside its 72 x 36 chip.
+func _fit_count() -> void:
+	var font: Font = _count.get_theme_font("font")
+	var room: float = AquariumTokens.CHIP_SIZE.x - 12.0
+	var fitted: int = AquariumTokens.CHIP_FONT
+	while fitted > AquariumTokens.CHIP_FONT_MIN and font.get_string_size(_count.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	_count.add_theme_font_size_override("font_size", fitted)
+	_chip.size = AquariumTokens.CHIP_SIZE
+	_chip.position = AquariumTokens.CARD_PICTURE.end - AquariumTokens.CHIP_SIZE
 
 
 ## A refused tap: the card shakes 0.15 s (4.3).
@@ -305,47 +377,93 @@ func name_text() -> String:
 	return _name.text
 
 
-## The price line as read: "30", "Place", "In use", ... ("" when only an icon shows).
+## The state line's text as read: "30", "Place", "In use", ... ("" when only an icon shows).
 func bottom_text() -> String:
-	return _bottom_label.text if _bottom_label.visible else ""
+	return _line_label.text if _line_label.visible else ""
 
 
 func price_colour() -> Color:
-	return _bottom_label.get_theme_color("font_color")
+	return _line_label.get_theme_color("font_color")
 
 
 func count_text() -> String:
-	return _count.text if _count.visible else ""
+	return _count.text if _chip.visible else ""
 
 
+## The state line shows `state_owned` (all copies owned, a backdrop owned).
 func check_visible() -> bool:
-	return _bottom_icon.visible and _bottom_icon.texture == CHECK_ICON
+	return line_icon() == OWNED_ICON
 
 
 func coin_visible() -> bool:
-	return _bottom_icon.visible and _bottom_icon.texture == COIN_ICON
+	return line_icon() == COIN_ICON
 
 
+## The state line shows `state_place` ("Place").
 func place_badge_visible() -> bool:
-	return _bottom_icon.visible and _bottom_icon.texture == PLACE_BADGE
+	return line_icon() == PLACE_ICON
 
 
+## The in-tank mark (`state_in_tank`, the card's corner) shows: a copy is placed.
 func dot_visible() -> bool:
-	return _dot.visible
+	return _in_tank.visible
 
 
+## The state line shows `state_lock` (a locked trophy).
 func lock_visible() -> bool:
-	return _lock.visible
+	return line_icon() == LOCK_ICON
+
+
+## The icon of the state line now, null when none shows.
+func line_icon() -> Texture2D:
+	return _line_icon.texture if _line_icon.visible else null
+
+
+## The plate drawn now (`card_plate`, `_selected` or `_locked`).
+func plate() -> Texture2D:
+	return _plate
 
 
 func is_greyed() -> bool:
-	return modulate != Color.WHITE
+	return _plate == PLATE_LOCKED
 
 
 func has_gold_ring() -> bool:
-	var normal: StyleBoxFlat = get_theme_stylebox("normal") as StyleBoxFlat
-	return normal != null and normal.border_color == UiTokens.GOLD
+	return _plate == PLATE_SELECTED
 
 
 func silhouette_shown() -> bool:
 	return _art.material != null
+
+
+func picture_modulate() -> Color:
+	return _art.modulate
+
+
+## The nodes whose real rectangles the layout checks read.
+func picture_box() -> Control:
+	return _picture
+
+
+func name_label() -> Label:
+	return _name
+
+
+func state_line() -> HBoxContainer:
+	return _line
+
+
+func state_icon() -> TextureRect:
+	return _line_icon
+
+
+func state_label() -> Label:
+	return _line_label
+
+
+func count_chip() -> Control:
+	return _chip
+
+
+func in_tank_mark() -> TextureRect:
+	return _in_tank

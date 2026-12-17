@@ -90,9 +90,11 @@ Eleven bodies at one scale of 0.6 do not fit the shortest water (749 px): the gi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `aquarium_resident_scales` | 0.75 | 0.75 | 0.75 | 0.75 | 0.6 | 0.6 | 0.6 | 0.52 | 0.52 | 0.46 | 0.46 |
 | `aquarium_lanes` (body centre, share of the water height from its top) | 0.100 | 0.207 | 0.100 | 0.207 | 0.345 | 0.345 | 0.500 | 0.500 | 0.695 | 0.695 | 0.880 |
-| `aquarium_start_x` (body centre, % of the tank width) | 20 | 45 | 70 | 90 | 15 | 62 | 40 | 85 | 20 | 62 | 87 |
+| `aquarium_start_x` (body centre, % of the tank width) | 20 | 45 | 70 | 90 | 15 | 62 | 40 | 85 | 20 | 62 | 41 |
 | `aquarium_directions` (+1 right, -1 left) | 1 | -1 | 1 | -1 | 1 | 1 | -1 | -1 | 1 | 1 | -1 |
 | `aquarium_swim_speeds` (% of the tank width per s) | 6 | 5.5 | 6 | 5.5 | 5 | 5 | 4.5 | 4.5 | 4 | 4 | 3 |
+
+Blue whale `start_x` 41 (Board on SOU-231, 2026-12-17; was 87): at 87 the biggest prize of the game opened behind the orange front coral with its face covered. It must open clear of both front plants (2.3, 200 x 323 in the corners: their art covers tank x 23 to 215 and 740 to 931 of 952) and of the R5 bodies above it (Rule A). Measured on the real bodies, the only start that does both is 41 % (body x 286 to 494, between the shark's 281 and the whale's 497); the Board's "about 48" overlaps the whale at opening (x 353 to 561).
 
 Six **rows**: R1 {1, 3}, R2 {2, 4}, R3 {5, 6}, R4 {7, 8}, R5 {9, 10}, R6 {11}. Every creature of a row shares its lane, its direction and its speed. Rows alternate direction. Bob: `aquarium_bob_amplitude` 2 (% of the water height) and `aquarium_bob_period_s` 4, phase size / 11, unchanged. `aquarium_wall_margin` = 1 (% of the tank width).
 
@@ -102,7 +104,7 @@ Six **rows**: R1 {1, 3}, R2 {2, 4}, R3 {5, 6}, R4 {7, 8}, R5 {9, 10}, R6 {11}. E
 
 Water heights per size: 2.2. Body heights above. Bob: 2 % of the water = 15 px at 749, 19 at 929, 33 at 1649; two sizes k apart in the chain bob out of phase by at most 2 x sin(k x pi / 11) x amplitude.
 
-**Rule A: at opening no two bodies overlap** (all 11 unlocked, t = 0, worst water 749; the x positions do not depend on the height, the y gaps only grow with it). Body x ranges at t = 0 (px): plankton 166 to 215, crab 621 to 711; shrimp 402 to 455, clownfish 802 to 912; puffer 86 to 200, turtle 520 to 660; octopus 306 to 456, dolphin 725 to 894; shark 99 to 282, whale 496 to 685; blue whale 719 to 938 (its start 87 % is inside high_6 = 87.5 %, not clamped). Creatures of one row never share x; creatures of adjacent rows have disjoint x ranges (the nearest: octopus 306 to shark 282, gap 24; whale 685 to blue whale 719, gap 34); rows two apart have disjoint y ranges, bob included (R1 bottom 129 < R3 top 183; R2 216 < R4 282; R3 337 < R5 407; R4 467 < R6 579). So no intersection at t = 0, at every size. Reduce Motion shows exactly this picture.
+**Rule A: at opening no two bodies overlap** (all 11 unlocked, t = 0, worst water 749; the x positions do not depend on the height, the y gaps only grow with it). Body x ranges at t = 0 (px): plankton 166 to 215, crab 621 to 711; shrimp 402 to 455, clownfish 802 to 912; puffer 86 to 200, turtle 520 to 660; octopus 306 to 456, dolphin 725 to 894; shark 99 to 282, whale 496 to 685; blue whale 286 to 494 (start 41 %, measured on the real body, 208 wide). Creatures of one row never share x; creatures of adjacent rows have disjoint x ranges (the nearest: octopus 306 to shark 282, gap 24; with the real bodies shark 281 to blue whale 286, gap 5, and blue whale 494 to whale 497, gap 3); rows two apart have disjoint y ranges, bob included (R1 bottom 129 < R3 top 183; R2 216 < R4 282; R3 337 < R5 407; R4 467 < R6 579). So no intersection at t = 0, at every size. Reduce Motion shows exactly this picture.
 
 **Rule B: no pair over 35 % of the smaller body for longer than 4 s.** Two kinds of pair:
 
