@@ -97,7 +97,10 @@ func _mid_progress() -> Dictionary:
 
 # --- 7.1 The menu ----------------------------------------------------------------------------
 
-func test_the_menu_has_levels_above_play_at_the_three_sizes_and_play_is_unmoved() -> bool:
+## Home revamp 9, m3 7.1 row (SOU-228): Levels is now **below** Play, 880 x 152, 32 px
+## under it; Play hangs from S_bot (centre 67 to 78 % of H); the row ends on S_bot. Before
+## the edit: Levels 952 x 170..190 at 56 %, at least 48 px above Play at 70 %, row at 82 %.
+func test_the_menu_has_levels_under_play_at_the_three_sizes() -> bool:
 	await _start(1, {})
 	await _open_menu()
 	var menu: MainMenuScreen = _ui.menu_screen
@@ -106,17 +109,18 @@ func test_the_menu_has_levels_above_play_at_the_three_sizes_and_play_is_unmoved(
 		var screen: Vector2 = tree().root.get_visible_rect().size
 		var tag: String = "%dx%d" % [size.x, size.y]
 		var levels: Rect2 = menu.levels_button().get_global_rect()
-		var play: Rect2 = menu.play_button().get_global_rect()
+		var play_button: Button = menu.play_button()
+		var play: Rect2 = Rect2(play_button.global_position - play_button.pivot_offset * (Vector2.ONE - play_button.scale), play_button.size)
 		var row: Rect2 = menu.shop_button().get_global_rect()
 		var best: Rect2 = (menu.get_node("Safe/Layout/BestCenter/BestPanel") as Control).get_global_rect()
-		assert_true(absf(levels.size.x - 952.0) < 1.0, "%s: Levels is the content width, 952 px (%.0f)" % [tag, levels.size.x])
-		assert_true(levels.size.y >= 170.0 - 0.5 and levels.size.y <= 190.0 + 0.5, "%s: Levels is 170 to 190 px tall (%.0f)" % [tag, levels.size.y])
-		assert_true(absf(levels.get_center().y / screen.y - 0.56) < 0.02, "%s: Levels' centre is at about 56%% (%.1f%%)" % [tag, levels.get_center().y / screen.y * 100.0])
-		assert_true(absf(play.get_center().y / screen.y - 0.70) < 0.02, "%s: Play stays at 70%% (%.1f%%)" % [tag, play.get_center().y / screen.y * 100.0])
+		assert_true(absf(levels.size.x - 880.0) < 1.0, "%s: Levels is 880 px wide (%.0f)" % [tag, levels.size.x])
+		assert_true(absf(levels.size.y - 152.0) < 0.5, "%s: Levels is 152 px tall (%.0f)" % [tag, levels.size.y])
+		var play_share: float = play.get_center().y / screen.y * 100.0
+		assert_true(play_share >= 67.0 and play_share <= 79.0, "%s: Play's centre at 67 to 79%% (%.1f%%)" % [tag, play_share])
 		assert_true(play.size.y >= 200.0 - 0.5, "%s: Play is at least 200 px tall (%.0f)" % [tag, play.size.y])
-		assert_true(absf(row.get_center().y / screen.y - 0.82) < 0.02, "%s: the row stays at 82%% (%.1f%%)" % [tag, row.get_center().y / screen.y * 100.0])
-		assert_true(play.position.y - levels.end.y >= 48.0, "%s: the gap between Levels and Play is at least 48 px (%.0f)" % [tag, play.position.y - levels.end.y])
-		assert_true(best.end.y <= levels.position.y, "%s: the Best score ends above Levels (%.0f vs %.0f)" % [tag, best.end.y, levels.position.y])
+		assert_true(absf(levels.position.y - play.end.y - 32.0) <= 1.0, "%s: Levels is 32 px under Play (%.0f)" % [tag, levels.position.y - play.end.y])
+		assert_true(absf(row.end.y - (screen.y - 56.0)) <= 0.5, "%s: the row ends on S_bot (%.0f)" % [tag, row.end.y])
+		assert_true(best.end.y <= play.position.y, "%s: the Best score ends above Play (%.0f vs %.0f)" % [tag, best.end.y, play.position.y])
 		assert_true(row.end.y <= screen.y - 56.0, "%s: the row clears the gesture bar's room" % tag)
 		assert_true(levels.position.x >= 0.0 and levels.end.x <= screen.x, "%s: Levels is inside the width" % tag)
 	await _resize(Vector2i(1080, 1920))
@@ -142,8 +146,9 @@ func test_the_levels_button_shows_the_star_total_the_focus_order_and_the_entry_t
 	var names: Array[String] = []
 	for button: Button in menu.focus_order():
 		names.append(button.text)
-	assert_eq(names[0], "Levels", "Levels first")
-	assert_eq(names[1], "Play", "then Play")
+	# Home revamp 8 (SOU-228): Play first, then Levels (was Levels, then Play).
+	assert_eq(names[0], "Play", "Play first")
+	assert_eq(names[1], "Levels", "then Levels")
 	# SOU-179 (m4 3.2): this line (145 before the edit) ended with Shop, Book, Settings.
 	# SOU-210 (m6 3.2): Skins joins the row between Aquarium and Settings (names[5] was Settings).
 	assert_true(names[2] == "Shop" and (names[3] == "Ocean Book" or names[3] == "Book") and (names[4] == "Aquarium" or names[4] == "Tank") and names[5] == "Skins" and names[6] == "Settings", "then Shop, Book, Aquarium, Skins, Settings")

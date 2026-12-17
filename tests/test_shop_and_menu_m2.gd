@@ -93,19 +93,25 @@ func _ignores_touch(node: Node) -> bool:
 
 # --- Menu (8.1, AC-48) -----------------------------------------------------------
 
-func test_menu_has_no_coin_pill_and_the_row_in_order_at_the_three_sizes() -> bool:
+## Home revamp 9 (SOU-228, m2 2.4 and 8.1 rows): the pill is back (Board 2026-12-17), so
+## this test now asks for exactly one CoinPill and its accessors (was: none, no accessors);
+## the row is 176 px tall and hangs from S_bot, Play hangs 636 px above S_bot (was the row
+## centre at 82 % and Play at 70 %); the title is the logo block (was `%Ribbon`).
+func test_menu_has_one_coin_pill_and_the_row_in_order_at_the_three_sizes() -> bool:
 	await _start(1240)
 	await _open_menu()
 	var menu: MainMenuScreen = _ui.menu_screen
-	assert_true(menu.find_children("*", "CoinPill", true, false).is_empty(), "the menu has no coin pill (Board decision 2026-12-06)")
-	assert_true(not menu.has_method("coin_pill") and not menu.has_method("coin_text"), "the menu has no coin accessors")
+	assert_eq(menu.find_children("*", "CoinPill", true, false).size(), 1, "the menu has exactly one coin pill (Board 2026-12-17)")
+	assert_true(menu.has_method("coin_pill") and menu.has_method("coin_text"), "the menu has the coin accessors")
+	assert_eq(menu.coin_text(), "1 240", "the pill shows the balance")
 	for size: Vector2i in SIZES:
 		await _resize(size)
 		var tag: String = "%dx%d" % [size.x, size.y]
 		var screen: Vector2 = Vector2(1080.0, float(size.y))
-		var ribbon: Rect2 = (menu.get_node("%Ribbon") as Control).get_global_rect()
+		var ribbon: Rect2 = (menu.get_node("Safe/Layout/LogoHolder") as Control).get_global_rect()
 		var best: Rect2 = (menu.get_node("%BestLabel") as Control).get_global_rect()
-		var play: Rect2 = menu.play_button().get_global_rect()
+		var play_button: Button = menu.play_button()
+		var play: Rect2 = Rect2(play_button.global_position - play_button.pivot_offset * (Vector2.ONE - play_button.scale), play_button.size)
 		var shop: Rect2 = menu.shop_button().get_global_rect()
 		var book: Rect2 = menu.book_button().get_global_rect()
 		var aquarium: Rect2 = menu.aquarium_button().get_global_rect()
@@ -121,14 +127,17 @@ func test_menu_has_no_coin_pill_and_the_row_in_order_at_the_three_sizes() -> boo
 		assert_true(is_equal_approx(shop.position.y, book.position.y) and is_equal_approx(book.position.y, settings.position.y) and is_equal_approx(aquarium.position.y, settings.position.y) and is_equal_approx(skins.position.y, settings.position.y), "%s: the five buttons share one line" % tag)
 		assert_true(shop.position.y >= play.end.y, "%s: the row is below Play" % tag)
 		for rect: Rect2 in [shop, book, aquarium, skins, settings]:
-			assert_true(rect.size.y >= 136.0 - 0.5, "%s: a row button is at least 136 px tall (%.0f)" % [tag, rect.size.y])
+			# Home revamp 2.1: 176 px tall (was at least 136).
+			assert_true(rect.size.y >= 176.0 - 0.5, "%s: a row button is at least 176 px tall (%.0f)" % [tag, rect.size.y])
 			assert_true(absf(rect.size.x - 168.0) <= 4.0, "%s: a row button is about 168 px wide (%.0f)" % [tag, rect.size.x])
 			assert_true(rect.position.y + rect.size.y * 0.5 > screen.y * 0.5, "%s: the row is in the lower half" % tag)
 			assert_true(Rect2(Vector2.ZERO, screen).encloses(rect), "%s: the row is on screen" % tag)
 			assert_true(screen.y - rect.end.y >= 32.0, "%s: the row keeps clear of the bottom edge" % tag)
-		var row_centre: float = shop.get_center().y / screen.y
-		assert_true(absf(row_centre - 0.82) < 0.02, "%s: the row's centre is at about 82%% of the height (%.1f%%)" % [tag, row_centre * 100.0])
-		assert_true(absf(play.get_center().y / screen.y - 0.70) < 0.03, "%s: Play is still at about 70%%" % tag)
+		var s_bot: float = screen.y - float(UiTokens.MENU_BOTTOM_GAP)
+		assert_true(absf(shop.position.y - (s_bot - 176.0)) <= 0.5, "%s: the row's top is S_bot - 176 (%.0f)" % [tag, shop.position.y])
+		assert_true(absf(play.position.y - (s_bot - 636.0)) <= 0.5, "%s: Play's top is S_bot - 636 (%.0f)" % [tag, play.position.y])
+		var play_share: float = play.get_center().y / screen.y * 100.0
+		assert_true(play_share >= 67.0 and play_share <= 79.0, "%s: Play's centre is at 67 to 79%% of H (%.1f)" % [tag, play_share])
 		assert_true(absf((book.position.x - shop.end.x) - 28.0) <= 2.0 and absf((aquarium.position.x - book.end.x) - 28.0) <= 2.0 and absf((skins.position.x - aquarium.end.x) - 28.0) <= 2.0, "%s: the gaps are 28 px" % tag)
 		assert_true(absf((shop.position.x - 64.0)) <= 2.0 and absf((settings.end.x - 1016.0)) <= 2.0, "%s: the row spans the 952 px content width" % tag)
 		assert_true(play.size.y >= 200.0 - 0.5 and play.size.x >= screen.x * 2.0 / 3.0 - 0.5, "%s: Play is unchanged in size" % tag)
@@ -172,14 +181,18 @@ func test_menu_buttons_are_the_four_in_focus_order_and_nothing_else() -> bool:
 	# available and the switch is on (a debug run has the stub). Before the edit this
 	# line was: assert_eq(visible_buttons, 6, "no other button on the menu than Levels
 	# and the five: no daily chest, no ad, no Continue")
-	assert_eq(visible_buttons, 8, "no other button on the menu than Levels, Play, the row of five and the leaderboard: no daily chest, no ad, no Continue")
+	# Home revamp 9 (SOU-228): the coin pill's "+" is the ninth (was 8).
+	assert_eq(visible_buttons, 9, "no other button on the menu than Levels, Play, the row of five, the leaderboard and the coin pill's +: no daily chest, no ad, no Continue")
 	var buttons: Array[Button] = menu.focus_order()
-	assert_eq(buttons[0].text, "Levels", "Levels first in the focus order")
+	# Home revamp 8: Play, Levels, Shop, Book, Tank, Skins, Settings (was Levels first).
+	var order: Array[String] = []
+	for button: Button in buttons:
+		order.append(button.text)
+	assert_eq(order, ["Play", "Levels", "Shop", "Book", "Tank", "Skins", "Settings"] as Array[String], "the focus order of Home revamp 8")
 	for index: int in range(buttons.size()):
 		assert_eq(buttons[index].get_node(buttons[index].focus_next), buttons[(index + 1) % buttons.size()], "focus goes %d -> next" % index)
-	var chest: Control = menu.get_node("%ChestBand") as Control
-	for child: Node in chest.get_children():
-		assert_true(not (child is CanvasItem and (child as CanvasItem).visible), "the chest band stays empty")
+	# Home revamp 9: no chest band (the node and its check go).
+	assert_eq(menu.get_node_or_null("%ChestBand"), null, "no chest band")
 	await _stop_after_menu()
 	return true
 
@@ -235,14 +248,20 @@ func test_the_entry_is_still_four_steps_of_0_43_s_with_the_best_score_in_step_tw
 	return true
 
 
-func test_the_menu_shows_no_coin_balance_on_launch_or_on_the_return_from_a_game() -> bool:
+## Home revamp 9 (SOU-228, m2 2.4 row): rewritten, not deleted. It said "no coin pill at
+## launch or after a game" (Board 2026-12-06); the pill is back (Board 2026-12-17): it
+## shows the balance on launch and counts to the new one after a game (H15).
+func test_the_menu_shows_the_balance_on_launch_and_the_new_one_after_a_game() -> bool:
 	await _start(100)
 	await _open_menu()
-	assert_true(_ui.menu_screen.find_children("*", "CoinPill", true, false).is_empty(), "launch: no coin pill on the menu")
+	assert_eq(_ui.menu_screen.coin_text(), "100", "launch: the pill shows the saved balance")
+	assert_true(not _ui.menu_screen.coin_pill().is_counting(), "launch: at once, no count")
 	_economy.grant_coins(50)
 	_ui.show_menu(0, true)
-	await step_physics(50)
-	assert_true(_ui.menu_screen.find_children("*", "CoinPill", true, false).is_empty(), "the return from a game: still no coin pill")
+	await step_physics(2)
+	assert_eq(_ui.menu_screen.coin_text(), "100", "the return from a game: the old balance during the cross-fade")
+	await step_physics(60)
+	assert_eq(_ui.menu_screen.coin_text(), "150", "then it ends on the new balance")
 	await _stop_after_menu()
 	return true
 
