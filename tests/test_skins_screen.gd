@@ -8,6 +8,9 @@ extends TestCase
 
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
 const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+## Phase 3 revamp 1 "Sizes": the four sizes, each without and with insets (T 120 / B 60).
+const SIZES_8: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]
+const INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
 const CANDY: String = "cs_candy_shore"
 const NEON: String = "cs_neon_reef"
 const TWILIGHT: String = "pt_twilight_reef"
@@ -78,6 +81,10 @@ func _open() -> SkinsScreen:
 	await step_physics(24)
 	await tree().process_frame
 	return _ui.skins_screen
+
+
+func _near(actual: float, expected: float, tolerance: float = 2.0) -> bool:
+	return absf(actual - expected) <= tolerance
 
 
 func _saved() -> ProgressStore:
@@ -226,37 +233,56 @@ func test_skins_is_not_reachable_from_pause_game_over_the_map_or_the_shop() -> b
 
 # --- AC-3, AC-4: the layout ------------------------------------------------------------------
 
+## Phase 3 revamp 9 row "test_skins_screen.gd 229 to 257" (SOU-235): the rectangles of
+## 2.2 (+/- 2) at the 8 sizes (adds 1440 x 1920 and the insets) and the bar ending on
+## S_bot replace "stacked without overlap at three sizes, preview >= 520, chips >= 0.64 H,
+## strip and bar >= 0.70 H, bar above H - 32"; the rest is kept.
 func test_the_screen_layout_at_three_sizes() -> bool:
 	await _start(1000)
-	for size: Vector2i in SIZES:
-		await _resize(size)
-		var screen: SkinsScreen = await _open()
-		var height: float = float(size.y)
-		var preview: Rect2 = screen.preview().get_global_rect()
-		var chips: Rect2 = screen.chips_row().get_global_rect()
-		var strip: Rect2 = screen.strip().get_global_rect()
-		var back: Rect2 = screen.back_button().get_global_rect()
-		var action: Rect2 = screen.action_button().get_global_rect()
-		var pill: Rect2 = screen.coin_pill().get_global_rect()
-		for rect: Rect2 in [preview, chips, strip, back, action, pill]:
-			assert_true(rect.position.x >= 0.0 and rect.end.x <= float(size.x) and rect.position.y >= 0.0 and rect.end.y <= height, "on screen at %s" % size)
-		assert_true(preview.end.y <= chips.position.y and chips.end.y <= strip.position.y and strip.end.y <= back.position.y, "header, preview, chips, strip, bar stack without overlap at %s" % size)
-		assert_true(pill.end.y <= preview.position.y, "the coin pill is in the header, above the preview")
-		assert_true(preview.size.y >= float(UiTokens.SKIN_PREVIEW_MIN_HEIGHT), "the preview keeps its height")
-		assert_true(chips.position.y >= height * 0.64, "the chips are in the lower third (about %s)" % (chips.position.y / height))
-		assert_true(strip.position.y >= height * 0.70 and back.position.y >= height * 0.70, "the cards and the bar are in the lower 30 percent (%s)" % (strip.position.y / height))
-		assert_true(back.end.y <= height - 32.0 + 0.5, "the bar is above the bottom margin")
-		for chip: Button in screen.chip_buttons():
-			assert_true(chip.size.x >= 96.0 and chip.size.y >= 96.0 and chip.size.x >= float(UiTokens.TOUCH_MIN), "a chip is at least 96 px (%s)" % chip.size)
-		assert_true(back.size.y >= float(UiTokens.TOUCH_MIN) and action.size.y >= float(UiTokens.TOUCH_MIN), "the bar buttons are at least 136 px tall")
-		assert_true(back.size.x >= 48.0 * 2.75 and action.size.x >= 48.0 * 2.75, "and at least 48 dp wide")
-		for card: SkinCard in screen.cards():
-			assert_true(card.size.x >= 200.0 and card.size.y >= 200.0, "a card is a big target")
-			assert_true(card.get_global_rect().position.y >= strip.position.y - 0.5 and card.get_global_rect().end.y <= strip.end.y + 0.5, "the card sits inside the strip")
-		_ui.close_skins()
+	for size: Vector2i in SIZES_8:
+		for insets: Vector2 in INSETS:
+			tree().root.size = size
+			await step_physics(4)
+			_ui.skins_screen.set_insets(insets.x, insets.y)
+			var screen: SkinsScreen = await _open()
+			# The 0.24 s pop scales the content: measure after it ended.
+			await step_physics(8)
+			await tree().process_frame
+			var height: float = float(size.y)
+			var tag: String = "%s T%d/B%d" % [size, int(insets.x), int(insets.y)]
+			var cx: float = float(size.x) * 0.5
+			var s_top: float = insets.x + 24.0
+			var s_bot: float = height - insets.y - 56.0
+			var preview: Rect2 = screen.preview().get_global_rect()
+			var chips: Rect2 = screen.chips_row().get_global_rect()
+			var strip: Rect2 = screen.strip().get_global_rect()
+			var back: Rect2 = screen.back_button().get_global_rect()
+			var action: Rect2 = screen.action_button().get_global_rect()
+			var pill: Rect2 = screen.coin_pill().get_global_rect()
+			for rect: Rect2 in [preview, chips, strip, back, action, pill]:
+				assert_true(rect.position.x >= 0.0 and rect.end.x <= float(size.x) and rect.position.y >= 0.0 and rect.end.y <= height, "on screen at %s (%s)" % [tag, rect])
+			assert_true(preview.end.y <= chips.position.y and chips.end.y <= strip.position.y and strip.end.y <= back.position.y, "header, preview, chips, strip, bar stack without overlap at %s" % tag)
+			assert_true(pill.end.y <= preview.position.y, "the coin pill is in the header, above the preview (%s, %s)" % [pill, preview])
+			assert_true(_near(preview.position.x, cx - 476.0) and _near(preview.size.x, 952.0) and _near(preview.position.y, s_top + 144.0) and _near(preview.end.y, s_bot - 620.0), "%s: the stage is 952 wide, S_top + 144 to S_bot - 620 (%s)" % [tag, preview])
+			assert_true(_near(chips.position.y, s_bot - 596.0) and _near(chips.size.x, 448.0) and _near(chips.position.x, cx - 224.0), "%s: the tabs are 448 x 136 at cx - 224, S_bot - 596 (%s)" % [tag, chips])
+			assert_true(_near(strip.position.x, cx - 476.0) and _near(strip.position.y, s_bot - 440.0) and _near(strip.size.x, 952.0) and _near(strip.size.y, 280.0), "%s: the strip is 952 x 280 at S_bot - 440 (%s)" % [tag, strip])
+			assert_true(_near(back.position.x, cx - 476.0) and _near(back.position.y, s_bot - 136.0) and _near(back.size.x, 300.0), "%s: Back is 300 x 136 at the bar's left (%s)" % [tag, back])
+			assert_true(_near(action.end.x, cx + 476.0) and _near(action.size.x, 628.0) and _near(action.position.x - back.end.x, 24.0), "%s: the action is 628 x 136, 24 right of Back (%s)" % [tag, action])
+			assert_true(_near(back.end.y, s_bot), "%s: the bar ends on S_bot" % tag)
+			for chip: Button in screen.chip_buttons():
+				assert_true(chip.size.x >= 96.0 and chip.size.y >= 96.0 and chip.size.x >= float(UiTokens.TOUCH_MIN), "a chip is at least 96 px (%s)" % chip.size)
+			assert_true(back.size.y >= float(UiTokens.TOUCH_MIN) and action.size.y >= float(UiTokens.TOUCH_MIN), "the bar buttons are at least 136 px tall")
+			assert_true(back.size.x >= 48.0 * 2.75 and action.size.x >= 48.0 * 2.75, "and at least 48 dp wide")
+			for card: SkinCard in screen.cards():
+				assert_true(card.size.x >= 200.0 and card.size.y >= 200.0, "a card is a big target")
+				assert_true(card.get_global_rect().position.y >= strip.position.y - 0.5 and card.get_global_rect().end.y <= strip.end.y + 0.5, "the card sits inside the strip")
+			_ui.close_skins()
+	_ui.skins_screen.set_insets(0.0, 0.0)
 	return _stop()
 
 
+## Phase 3 revamp 9 row "same, 260 to 268": the stage grows by exactly 480 and 720 (2.2)
+## replaces "the preview grows by > 400 then > 200".
 func test_the_extra_height_of_a_taller_screen_goes_to_the_preview() -> bool:
 	await _start(0)
 	var heights: Array[float] = []
@@ -265,7 +291,7 @@ func test_the_extra_height_of_a_taller_screen_goes_to_the_preview() -> bool:
 		var screen: SkinsScreen = await _open()
 		heights.append(screen.preview().size.y)
 		_ui.close_skins()
-	assert_true(heights[1] > heights[0] + 400.0 and heights[2] > heights[1] + 200.0, "the preview grows with the screen: %s" % [heights])
+	assert_true(_near(heights[0], 1076.0) and _near(heights[1] - heights[0], 480.0) and _near(heights[2] - heights[0], 720.0), "the stage is 1076 and grows by 480 and 720: %s" % [heights])
 	return _stop()
 
 
@@ -296,7 +322,9 @@ func test_the_default_is_the_first_card_and_is_equipped_on_a_new_install() -> bo
 		assert_true(cards.size() >= 1, "%s has cards" % category)
 		assert_eq(cards[0].skin_id, screen.rules().catalog.default_of(category), "the default (Classic) is the first card of %s" % category)
 		assert_eq(cards[0].state, Skins.Action.EQUIPPED, "and is equipped on a new install")
-		assert_true(cards[0].ring_visible() and cards[0].check_visible(), "the gold ring and the check show")
+		# Phase 3 revamp 9 row "same, 299, 344": the `badge_equipped` seal and the state
+		# line's `badge_equipped` icon replace the gold ring and the check.
+		assert_true(cards[0].seal_visible() and cards[0].state_icon_texture() == SkinCard.EQUIPPED_ART, "the seal and the equipped mark show")
 		assert_eq(screen.selected_skin(), cards[0].skin_id, "the equipped card is selected on opening a chip")
 	assert_true(screen.action_button().disabled and screen.action_button().action == Skins.Action.EQUIPPED, "the action reads Equipped, disabled")
 	assert_eq(screen.action_button().text, "Equipped", "Equipped")
@@ -341,7 +369,8 @@ func test_buying_candy_shore_spends_800_and_equips_it_in_one_write() -> bool:
 	assert_eq(sound.count("coin"), coins_cues + 1, "the coin cue plays once")
 	assert_true(is_equal_approx(sound.last_pitch, 1.25), "at pitch 1.25")
 	assert_eq(screen.card_for(CANDY).state, Skins.Action.EQUIPPED, "the card shows Equipped")
-	assert_true(screen.card_for(CANDY).ring_visible(), "with the ring")
+	# Phase 3 revamp 9 row "same, 299, 344": the seal replaces the ring.
+	assert_true(screen.card_for(CANDY).seal_visible(), "with the seal")
 	assert_eq(screen.card_for("cs_classic").state, Skins.Action.EQUIP, "Classic is now an owned card to equip")
 	assert_eq(screen.action_button().action, Skins.Action.EQUIPPED, "the button reads Equipped")
 	assert_eq(screen.action_button().text, "Equipped", "Equipped text")
@@ -361,7 +390,10 @@ func test_with_799_coins_the_button_is_greyed_and_a_tap_buys_nothing() -> bool:
 	assert_true(not button.disabled, "still pressable: a tap explains")
 	assert_eq(button.price_colour(), UiTokens.COIN_SHORT, "the price is in the short colour")
 	assert_eq(screen.card_for(CANDY).price_colour(), UiTokens.COIN_SHORT, "and so is the card's")
-	assert_true(screen.card_for(CANDY).is_greyed(), "the card is greyed")
+	# Phase 3 revamp 9 row "same, 360 to 364": the hatched plate and the picture at 0.78
+	# alpha replace the greyed `modulate`.
+	assert_true(screen.card_for(CANDY).plate() == SkinCard.PLATE_LOCKED, "the card is on the hatched plate")
+	assert_true(is_equal_approx(screen.card_for(CANDY).picture_alpha(), 0.78), "its picture is at 0.78 alpha")
 	assert_eq(screen.preview().shown_id(), CANDY, "the preview still works")
 	button.pressed.emit()
 	assert_eq(screen.last_message(), "Not enough coins", "the toast reads Not enough coins")
@@ -451,23 +483,35 @@ func test_the_creature_set_preview_is_a_same_size_4_4_3_grid() -> bool:
 	var balance: Balance = Balance.load_default()
 	for index: int in range(views.size()):
 		assert_eq(views[index].creature_id, balance.creature_id(index + 1), "creature %d, plankton to blue whale" % (index + 1))
-	# Board change (SOU-212): every creature at the same display size, 110 to 130 px at 1080 width.
-	var diameter: float = preview.ladder_radius(1) * 2.0
-	for size: int in range(2, 12):
-		assert_true(is_equal_approx(preview.ladder_radius(size), preview.ladder_radius(1)), "size %d has the same display size" % size)
-	assert_true(diameter >= 110.0 and diameter <= 130.0, "the bubble is 110 to 130 px at 1080 x 1920 (%s)" % diameter)
+	# Phase 3 revamp 9 row "same, 442 to 470" (3.1): no bubble, every body fitted to
+	# 136 x 136 (+/- 10 %), cells of 222 (rows of 277 or 300), the enlarged one stays in its
+	# cell, replace the 128 px bubble and "enlarged stays in the panel". Still positions
+	# for the checks: no bob.
+	preview.set_reduce_motion(true)
+	for index: int in range(views.size()):
+		var view: PieceVisual = views[index]
+		assert_true(not (view.get_node("Squash/BubbleBack") as CanvasItem).visible and not (view.get_node("Squash/BubbleFront") as CanvasItem).visible, "%s has no bubble" % view.creature_id)
+		var body: Rect2 = preview.body_rect(index + 1)
+		var side: float = maxf(body.size.x, body.size.y)
+		assert_true(absf(side - 136.0) <= 13.6, "%s's body fills the 136 px box (%s)" % [view.creature_id, body.size])
+	var cell_h: float = clampf((preview.size.y - 64.0) / 3.0, 222.0, 300.0)
+	assert_true(_near(cell_h, 300.0), "1076 stage: rows of 300 (%s)" % cell_h)
 	# Rows of 4, 4 and 3, each in size order left to right, the 3 centred.
 	var rows: Array = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10]]
 	for row: Array in rows:
 		for index: int in row:
-			assert_true(is_equal_approx(views[index].position.y, views[row[0]].position.y), "creature %d is on its row" % (index + 1))
+			assert_true(_near(preview.body_rect(index + 1).get_center().y, preview.body_rect(row[0] + 1).get_center().y, 0.5), "creature %d is on its row" % (index + 1))
 		for at: int in range(1, row.size()):
-			assert_true(views[row[at]].position.x > views[row[at - 1]].position.x + diameter, "row grows to the right without overlap")
+			assert_true(preview.body_rect(row[at] + 1).position.x > preview.body_rect(row[at - 1] + 1).end.x, "row grows to the right without overlap")
 	assert_true(views[0].position.y < views[4].position.y and views[4].position.y < views[8].position.y, "three rows, top to bottom")
-	assert_true(absf((views[8].position.x + views[10].position.x) * 0.5 - preview.size.x * 0.5) < 0.5, "the row of 3 is centred")
-	for view: PieceVisual in views:
-		var reach: float = view.radius_px * SkinPreview.GRID_ENLARGE
-		assert_true(view.position.x - reach >= 0.0 and view.position.x + reach <= preview.size.x and view.position.y - reach >= 0.0 and view.position.y + reach <= preview.size.y, "even enlarged, %s stays in the panel" % view.creature_id)
+	assert_true(absf((preview.cell_rect(9).position.x + preview.cell_rect(11).end.x) * 0.5 - preview.size.x * 0.5) < 0.5, "the row of 3 is centred")
+	for size: int in range(1, 12):
+		var cell: Rect2 = preview.cell_rect(size)
+		assert_true(_near(cell.size.x, 222.0, 0.5) and _near(cell.size.y, 300.0, 0.5), "a cell is 222 x 300 (%s)" % cell.size)
+		assert_true(_near(preview.body_rect(size).get_center().x, cell.get_center().x, 0.5) and _near(preview.body_rect(size).get_center().y, cell.get_center().y, 0.5), "creature %d sits at its cell's centre" % size)
+		var body: Rect2 = preview.body_rect(size)
+		var grown: Rect2 = Rect2(body.get_center() - body.size * SkinPreview.GRID_ENLARGE * 0.5, body.size * SkinPreview.GRID_ENLARGE)
+		assert_true(cell.grow(0.5).encloses(grown), "even enlarged, creature %d stays in its cell (%s in %s)" % [size, grown, cell])
 	# The preview is the same twice (no random number).
 	var first: Array[Vector2] = []
 	for view: PieceVisual in views:
@@ -479,16 +523,17 @@ func test_the_creature_set_preview_is_a_same_size_4_4_3_grid() -> bool:
 	# A tap on a creature squashes it.
 	var tapped: Array[int] = [0]
 	preview.creature_tapped.connect(func(creature_size: int) -> void: tapped[0] = creature_size)
-	preview.tap_at(preview.ladder_views()[5].position)
+	preview.tap_at(preview.body_rect(6).get_center())
 	assert_eq(tapped[0], 6, "a tap on the turtle reports size 6")
 	# The optional tap to enlarge: one creature at a time, a second tap sets it back.
 	assert_eq(preview.enlarged_size(), 6, "the tapped creature is enlarged")
-	preview.tap_at(preview.ladder_views()[0].position)
+	preview.tap_at(preview.body_rect(1).get_center())
 	assert_eq(preview.enlarged_size(), 1, "a tap on another creature moves the enlargement")
-	preview.tap_at(preview.ladder_views()[0].position)
+	preview.tap_at(preview.body_rect(1).get_center())
 	assert_eq(preview.enlarged_size(), 0, "a second tap sets it back")
 	preview.show_skin(NEON)
 	assert_eq(preview.enlarged_size(), 0, "a new set starts with none enlarged")
+	preview.set_reduce_motion(false)
 	return _stop()
 
 
@@ -538,12 +583,16 @@ func test_the_effect_preview_is_a_close_up_on_the_merge_point() -> bool:
 		await _resize(size)
 		var preview: SkinPreview = _show_effects(screen, false)
 		await tree().process_frame
-		var panel: Vector2 = preview.size
+		# Phase 3 revamp 3.3 and R5: the lens (952 x min(stage, 1100), centred) is the
+		# close-up's window; the rules below are unchanged with it as the panel.
+		var window: Rect2 = preview.window_rect()
+		var panel: Vector2 = window.size
+		assert_true(_near(panel.x, preview.size.x, 0.5) and _near(panel.y, minf(preview.size.y, 1100.0), 0.5) and _near(window.get_center().y, preview.size.y * 0.5, 0.5), "the lens is 952 x min(stage, 1100), centred, at %s (%s)" % [size, window])
 		var frame: Node2D = preview.frame()
 		var k: float = panel.x / UiTokens.SKIN_FRAME_SIZE.x
 		assert_true(is_equal_approx(preview.zoom(), zoom), "the preview reads the zoom at %s" % size)
 		assert_true(is_equal_approx(frame.scale.x, k * zoom), "the frame is drawn %sx the panel's width at %s" % [zoom, size])
-		var point: Vector2 = preview.merge_point()
+		var point: Vector2 = preview.merge_point() - window.position
 		assert_true(absf(point.x - panel.x * 0.5) < 0.5, "the merge point is centred across at %s (%s of %s)" % [size, point.x, panel.x])
 		# The window shown, in frame pixels.
 		var top_left: Vector2 = -frame.position / frame.scale.x
