@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): Skins tab icon EFFECTS, full colour. The old one-colour chip (a splash
+     crown: four drops thrown up from a puddle, art_src/skins_fx/icons/chip_effects.svg) repainted: a sky-blue puddle
+     with a rim light, four blue drops with a gloss each, a gold four-point sparkle and two white dots between them
+     (what a merge effect adds). Navy #2B2D42 outline 6 on the puddle and the drops, 4 on the sparkle. Fills the 160
+     file (x 10..150, y 10..150).
+     Canvas 160 x 160, drawn 80 / 68 px; mipmaps. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="drop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#BDEFFF"/>
+      <stop offset="0.5" stop-color="#4FC3F7"/>
+      <stop offset="1" stop-color="#1F86D0"/>
+    </linearGradient>
+    <linearGradient id="puddle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FE0FF"/>
+      <stop offset="1" stop-color="#2A8FD6"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+  </defs>
+  <!-- puddle -->
+  <ellipse cx="80" cy="128" rx="60" ry="17" fill="url(#puddle)" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 34 124 C 48 116, 70 114, 90 116" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>
+  <!-- four drops thrown outward from (80, 104): tail at r 22, head at r 60, head r 11 (outer) / 14 (inner) -->
+  <g fill="url(#drop)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path transform="translate(80 104) rotate(-152) translate(22 0)" d="M 0 0 Q 18 -11 38 -11 A 11 11 0 0 1 38 11 Q 18 11 0 0 Z"/>
+    <path transform="translate(80 104) rotate(-28) translate(22 0)" d="M 0 0 Q 18 -11 38 -11 A 11 11 0 0 1 38 11 Q 18 11 0 0 Z"/>
+    <path transform="translate(80 104) rotate(-112) translate(22 0)" d="M 0 0 Q 18 -14 38 -14 A 14 14 0 0 1 38 14 Q 18 14 0 0 Z"/>
+    <path transform="translate(80 104) rotate(-68) translate(22 0)" d="M 0 0 Q 18 -14 38 -14 A 14 14 0 0 1 38 14 Q 18 14 0 0 Z"/>
+  </g>
+  <!-- glosses on the drop heads -->
+  <g fill="#FFFFFF" fill-opacity="0.9">
+    <circle cx="24" cy="78" r="3.5"/><circle cx="136" cy="78" r="3.5"/><circle cx="54" cy="46" r="4"/><circle cx="106" cy="46" r="4"/>
+  </g>
+  <!-- gold sparkle at the top centre and two white dots -->
+  <path d="M 80 14 C 82 30, 86 34, 102 36 C 86 38, 82 42, 80 58 C 78 42, 74 38, 58 36 C 74 34, 78 30, 80 14 Z" fill="url(#gold)" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="80" cy="30" r="2.5" fill="#FFFFFF"/>
+  <circle cx="36" cy="40" r="4" fill="#FFFFFF" stroke="#2B2D42" stroke-width="3"/>
+  <circle cx="124" cy="40" r="4" fill="#FFFFFF" stroke="#2B2D42" stroke-width="3"/>
+</svg>

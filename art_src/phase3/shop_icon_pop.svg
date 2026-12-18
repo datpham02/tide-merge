@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): Shop icon POP, full colour in the Phase 2 icon style. The in-game Pop glyph
+     (art_src/icons/powerup_pop.svg: a round bubble at the lower left with an eight-point burst star breaking out at the
+     upper right) kept in silhouette, so the player recognises it, and repainted: the burst in a coral radial gradient
+     with a gold core and a white centre dot, the bubble in a sky radial gradient with a rim light and the gloss arc at
+     10 o'clock, navy #2B2D42 outline 6, two small sparkle dots. The glyph (x 23..109, y 19..105 at 128) is scaled 1.55
+     about its centre into the 160 file (about x 8..152, y 8..152).
+     Canvas 160 x 160, drawn 120 px in the card well; mipmaps. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="burst" cx="0.42" cy="0.38" r="0.65">
+      <stop offset="0" stop-color="#FFD36A"/>
+      <stop offset="0.45" stop-color="#FF8F9C"/>
+      <stop offset="1" stop-color="#D9405A"/>
+    </radialGradient>
+    <radialGradient id="bubble" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#F4FCFF"/>
+      <stop offset="0.6" stop-color="#C6EEFF"/>
+      <stop offset="1" stop-color="#7FC6F0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(80 80) scale(1.55) translate(-66 -62)">
+    <path d="M 84 22 L 88.59 32.91 L 99.56 28.44 L 95.09 39.41 L 106 44 L 95.09 48.59 L 99.56 59.56 L 88.59 55.09
+             L 84 66 L 79.41 55.09 L 68.44 59.56 L 72.91 48.59 L 62 44 L 72.91 39.41 L 68.44 28.44 L 79.41 32.91 Z"
+          fill="url(#burst)" stroke="#2B2D42" stroke-width="5.5" stroke-linejoin="round"/>
+    <circle cx="84" cy="44" r="4" fill="#FFFFFF" fill-opacity="0.95"/>
+    <circle cx="56" cy="72" r="30" fill="url(#bubble)" stroke="#2B2D42" stroke-width="5.5"/>
+    <circle cx="56" cy="72" r="25" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2.5"/>
+    <path d="M 36.27 64.82 A 21 21 0 0 1 47.13 52.97" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="58.92" cy="51.20" r="3" fill="#FFFFFF" fill-opacity="0.95"/>
+    <!-- lower shade inside the bubble -->
+    <path d="M 36 84 A 26 26 0 0 0 76 84" fill="none" stroke="#5FA8DC" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+    <!-- sparkle dots -->
+    <circle cx="112" cy="24" r="3" fill="#FFFFFF" stroke="#2B2D42" stroke-width="2.5"/>
+    <circle cx="26" cy="40" r="2.5" fill="#FFFFFF" stroke="#2B2D42" stroke-width="2.5"/>
+  </g>
+</svg>

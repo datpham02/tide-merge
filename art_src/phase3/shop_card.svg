@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): SHOP CARD, the wide card of one power-up (icon at the left, name, line and
+     the owned pips in the middle, the buy button at the right; the UI places all of them). The Phase 2 card_plate
+     build turned wide: cream body in a light blue rim, navy #2B2D42 outline 5, a blue lower lip, a gloss stroke along
+     the rim's top, a warm inset line under the cream's top edge, and a ROUND ICON WELL at the left (a light blue
+     disc inset in the cream, x 28..188, centre (108, 118), r 80 outer / 72 inner) where the power-up icon sits, so the
+     icon has its own plate and the card reads icon - text - button at a glance. No icon, no text, no button painted in.
+     Canvas 480 x 240 at display size; the Shop draws it 952 x 240. NINE-PATCH: left 200 (the well is in the left
+     cap), top 44, right 44, bottom 52 (the cream's rx 27 corners stay in the caps; sum 244 < 480, 96 < 240). Cream area x 15..465, y 15..215; text column from
+     x 212; the button box (the UI's gold button, about 260 x 112) right-aligned at cream right - 20, centred on y 118.
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#7CC6F2"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="170" x2="0" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5AAEE6"/>
+      <stop offset="1" stop-color="#3784CE"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="15" x2="0" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="well" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#F2FBFF"/>
+      <stop offset="0.6" stop-color="#CFEBFC"/>
+      <stop offset="1" stop-color="#A9D8F6"/>
+    </radialGradient>
+    <clipPath id="cream_clip"><rect x="15" y="15" width="450" height="200" rx="27"/></clipPath>
+  </defs>
+  <rect x="10" y="18" width="464" height="218" rx="36" fill="#2B2D42" fill-opacity="0.2"/>
+  <rect x="6" y="14" width="468" height="218" rx="36" fill="url(#lip)" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="6" y="6" width="468" height="218" rx="36" fill="url(#rim)"/>
+  <rect x="10" y="10" width="460" height="210" rx="32" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="15" y="15" width="450" height="200" rx="27" fill="url(#cream)" stroke="#5FAEE0" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="17" y="17" width="446" height="200" rx="27" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <!-- the icon well -->
+  <circle cx="108" cy="118" r="80" fill="#D9C08E" fill-opacity="0.35"/>
+  <circle cx="108" cy="116" r="78" fill="url(#well)" stroke="#5FAEE0" stroke-width="3"/>
+  <path d="M 52 90 A 60 60 0 0 1 80 60" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="6" y="6" width="468" height="218" rx="36" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>

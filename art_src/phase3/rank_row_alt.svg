@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): RANK ROW ALT, the even rows of the Ranking list: the rank_row build with a
+     BLUE-TINTED body (#F2FBFF -> #DDF1FD -> #BFE2F8) in place of the cream, so neighbouring rows alternate softly
+     and the list stays readable without lines. Same canvas, margins and centre line (y 54).
+     Canvas 400 x 112. NINE-PATCH: left 48, top 40, right 48, bottom 52. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="112" viewBox="0 0 400 112">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="4" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#7CC6F2"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="12" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FBFF"/>
+      <stop offset="0.55" stop-color="#DDF1FD"/>
+      <stop offset="1" stop-color="#BFE2F8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="6" x2="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="12" y="12" width="376" height="84" rx="30"/></clipPath>
+  </defs>
+  <rect x="6" y="12" width="388" height="96" rx="36" fill="#2B2D42" fill-opacity="0.16"/>
+  <rect x="4" y="10" width="392" height="96" rx="36" fill="#3784CE" stroke="#2B2D42" stroke-width="4"/>
+  <rect x="4" y="4" width="392" height="96" rx="36" fill="url(#rim)"/>
+  <rect x="8" y="8" width="384" height="88" rx="32" fill="none" stroke="url(#gloss)" stroke-width="3"/>
+  <rect x="12" y="12" width="376" height="84" rx="30" fill="url(#body)" stroke="#5FAEE0" stroke-width="2.5"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="14" y="14" width="372" height="84" rx="30" fill="none" stroke="#8FBFE0" stroke-opacity="0.45" stroke-width="5"/>
+  </g>
+  <rect x="4" y="4" width="392" height="96" rx="36" fill="none" stroke="#2B2D42" stroke-width="4"/>
+</svg>

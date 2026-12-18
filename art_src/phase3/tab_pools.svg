@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): Skins tab icon POOLS, full colour. A round glass bowl (the pool) seen from
+     the front: a rounded-square glass with a light blue bezel, water inside with a crest, a sand strip and two tiny
+     stones, a bubble; the Phase 2 tab icon style (tab_backdrops is a framed picture; this one is a bowl with water,
+     so the two read apart): navy #2B2D42 outline 6, gradient fills, gloss at 10 o'clock. Fills the 160 file
+     (x 10..150, y 12..150).
+     Canvas 160 x 160, drawn 80 / 68 px; mipmaps. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#6DB8EC"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="52" x2="0" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FE6F6"/>
+      <stop offset="1" stop-color="#2A8FD6"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBE9BE"/>
+      <stop offset="1" stop-color="#DDB474"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB6F0"/>
+      <stop offset="1" stop-color="#2F52A2"/>
+    </linearGradient>
+    <clipPath id="glass"><rect x="30" y="34" width="100" height="92" rx="22"/></clipPath>
+  </defs>
+  <!-- lip and bezel -->
+  <rect x="14" y="26" width="132" height="116" rx="36" fill="#3784CE" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="14" y="16" width="132" height="116" rx="36" fill="url(#bezel)"/>
+  <!-- glass inside -->
+  <rect x="30" y="34" width="100" height="92" rx="22" fill="#DFF6FF"/>
+  <g clip-path="url(#glass)">
+    <path d="M 30 62 C 46 54, 60 70, 80 62 C 100 54, 114 70, 130 62 V 126 H 30 Z" fill="url(#water)"/>
+    <path d="M 30 62 C 46 54, 60 70, 80 62 C 100 54, 114 70, 130 62" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="4"/>
+    <path d="M 30 112 C 50 104, 70 110, 90 108 C 110 106, 120 110, 130 108 V 126 H 30 Z" fill="url(#sand)"/>
+    <ellipse cx="60" cy="112" rx="11" ry="6" fill="url(#rock)" stroke="#27579A" stroke-opacity="0.7" stroke-width="2"/>
+    <ellipse cx="98" cy="114" rx="7" ry="4" fill="url(#rock)" stroke="#27579A" stroke-opacity="0.7" stroke-width="2"/>
+    <circle cx="106" cy="84" r="5" fill="#FFFFFF" fill-opacity="0.55"/>
+    <circle cx="114" cy="74" r="3" fill="#FFFFFF" fill-opacity="0.55"/>
+  </g>
+  <rect x="30" y="34" width="100" height="92" rx="22" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="14" y="16" width="132" height="116" rx="36" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <!-- gloss on the bezel -->
+  <path d="M 28 46 C 30 34, 40 26, 54 24" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="24" cy="60" r="3.5" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

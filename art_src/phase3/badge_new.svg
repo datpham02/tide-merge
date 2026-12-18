@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): badge NEW, the pill on a skin card the player has not looked at yet. A coral
+     red pill (the seal_new red: #FF9C94 -> #F0453F -> #B8221F) tilted -8 degrees, navy #2B2D42 outline 5, a gloss band
+     clipped inside, a small white sparkle at the left, and the word "NEW" drawn as PATHS (no text node, no font): the
+     seal_new stroke letters (N 14 wide, E 14, W 18, gaps 7, cap 22, stroke 6.5, round caps and joins) scaled 1.25,
+     white over a soft dark-red shadow. A pill, not the Book's round seal, so the two "new" marks differ in shape.
+     Canvas 144 x 72, drawn 96 x 48 at the card's upper left; mipmaps. Live area x 6..138, y 6..66.
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="72" viewBox="0 0 144 72">
+  <defs>
+    <linearGradient id="red" x1="0" y1="10" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9C94"/>
+      <stop offset="0.45" stop-color="#F0453F"/>
+      <stop offset="1" stop-color="#B8221F"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="12" x2="0" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="pill"><rect x="10" y="10" width="124" height="52" rx="26"/></clipPath>
+  </defs>
+  <g transform="rotate(-8 72 36)">
+    <rect x="12" y="14" width="124" height="52" rx="26" fill="#2B2D42" fill-opacity="0.22"/>
+    <rect x="10" y="10" width="124" height="52" rx="26" fill="url(#red)" stroke="#2B2D42" stroke-width="5"/>
+    <g clip-path="url(#pill)">
+      <rect x="20" y="13" width="104" height="20" rx="10" fill="url(#gloss)"/>
+    </g>
+    <!-- sparkle -->
+    <path d="M 26 26 L 28.5 33 L 35.5 35.5 L 28.5 38 L 26 45 L 23.5 38 L 16.5 35.5 L 23.5 33 Z" fill="#FFFFFF"/>
+    <!-- NEW as paths (the seal_new letters at 1.25, placed so the word is centred at x 82, baseline y 49) -->
+    <g transform="translate(82 49) scale(1.25) translate(-64 -75)">
+      <g fill="none" stroke="#8E1714" stroke-opacity="0.45" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 2.5)">
+        <path d="M 34 75 V 53 L 48 75 V 53"/>
+        <path d="M 69 53 H 55 V 75 H 69 M 55 64 H 66"/>
+        <path d="M 76 53 L 80 75 L 85 59 L 90 75 L 94 53"/>
+      </g>
+      <g fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 34 75 V 53 L 48 75 V 53"/>
+        <path d="M 69 53 H 55 V 75 H 69 M 55 64 H 66"/>
+        <path d="M 76 53 L 80 75 L 85 59 L 90 75 L 94 53"/>
+      </g>
+    </g>
+  </g>
+</svg>

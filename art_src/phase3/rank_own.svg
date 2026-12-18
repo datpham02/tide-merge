@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): RANK OWN, the player's own row: the brightest element of the Ranking screen
+     (phase3-revamp README decision 4), used both pinned under the list and in the list on the player's rank, so the
+     two match. The selected-tab GOLD build on the row canvas: tile gradient #FFF3A0 -> #FFC531 -> #E08E0C, deep gold
+     lip (#C77A08 -> #9A5A06, 8 px), a cream inner ring, a strong gloss clipped inside, a soft gold halo outside the
+     navy #2B2D42 outline 5 (two rings inside the canvas), a sparkle at the left cap. The text (place, name, value) is
+     navy on the gold, centre line y 52 (body y 6..98). No text painted in.
+     Canvas 400 x 112. NINE-PATCH: left 48, top 40, right 48, bottom 52 (the sparkle is in the left cap).
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="112" viewBox="0 0 400 112">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="6" x2="0" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="70" x2="0" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C77A08"/>
+      <stop offset="1" stop-color="#9A5A06"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="10" x2="0" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBE0" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFF7D0" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="10" x2="0" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <clipPath id="tile_clip"><rect x="6" y="6" width="388" height="92" rx="34"/></clipPath>
+  </defs>
+  <rect x="8" y="16" width="384" height="92" rx="34" fill="#2B2D42" fill-opacity="0.24"/>
+  <rect x="6" y="6" width="388" height="92" rx="34" fill="none" stroke="#FFD54A" stroke-opacity="0.15" stroke-width="8"/>
+  <rect x="6" y="6" width="388" height="92" rx="34" fill="none" stroke="#FFD54A" stroke-opacity="0.35" stroke-width="5"/>
+  <rect x="6" y="14" width="388" height="92" rx="34" fill="url(#lip)" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="6" y="6" width="388" height="92" rx="34" fill="url(#tile)"/>
+  <g clip-path="url(#tile_clip)">
+    <rect x="18" y="10" width="364" height="36" rx="18" fill="url(#gloss)"/>
+  </g>
+  <rect x="11" y="11" width="378" height="82" rx="29" fill="none" stroke="url(#ring)" stroke-width="4"/>
+  <rect x="6" y="6" width="388" height="92" rx="34" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <path d="M 26 24 L 28.5 31 L 35.5 33.5 L 28.5 36 L 26 43 L 23.5 36 L 16.5 33.5 L 23.5 31 Z" fill="#FFFFFF"/>
+</svg>

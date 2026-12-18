@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): MEDAL 3, BRONZE. The medal_1 build with a GREEN ribbon (#6ED47A -> #2E8F44)
+     and a bronze disc (#F6D2AC -> #D08A52 -> #8A4E26), a peach inner ring, a light copper star (#FFE6C8 -> #E0A06A).
+     Canvas 144 x 144, drawn 72 / 96 px; mipmaps. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <radialGradient id="disc" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#F6D2AC"/>
+      <stop offset="0.5" stop-color="#D08A52"/>
+      <stop offset="1" stop-color="#8A4E26"/>
+    </radialGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE6C8"/>
+      <stop offset="1" stop-color="#E0A06A"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6ED47A"/>
+      <stop offset="1" stop-color="#2E8F44"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#2B2D42" stroke-width="5" stroke-linejoin="round">
+    <path d="M 44 10 L 86 10 L 74 62 L 36 62 L 30 32 Z" fill="url(#ribbon)" transform="rotate(14 60 36)"/>
+    <path d="M 58 10 L 100 10 L 114 32 L 108 62 L 70 62 Z" fill="url(#ribbon)" transform="rotate(-14 84 36)"/>
+  </g>
+  <path d="M 46 18 L 62 18 M 82 18 L 98 18" fill="none" stroke="#C8F2CC" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="72" cy="88" r="52" fill="#2B2D42" fill-opacity="0.2"/>
+  <circle cx="72" cy="86" r="50" fill="url(#disc)" stroke="#2B2D42" stroke-width="6"/>
+  <circle cx="72" cy="86" r="41" fill="none" stroke="#FFE6C8" stroke-opacity="0.85" stroke-width="3.5"/>
+  <path d="M 72 58 L 79.1 78.3 L 100.5 78.7 L 83.5 91.7 L 89.6 112.3 L 72 100 L 54.4 112.3 L 60.5 91.7 L 43.5 78.7 L 64.9 78.3 Z" fill="url(#star)" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 36 70 A 40 40 0 0 1 52 50" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 112 52 L 114.5 59 L 121.5 61.5 L 114.5 64 L 112 71 L 109.5 64 L 102.5 61.5 L 109.5 59 Z" fill="#FFFFFF"/>
+</svg>

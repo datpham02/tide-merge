@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): STATE SCENE, the soft underwater picture behind the Ranking's empty,
+     signed-out, offline and error states (phase3-revamp README decision 5: each state gets its own creature and
+     words; the UI draws the creature at about (476, 380) and two lines of text under it at y 600..760; nothing is
+     painted in). CALM, PALE MIDDLE: the water is light (#E4FBFC -> #B9EEF4 at the centre band -> #5BC6DE below) so
+     navy text reads on it; a soft white glow where the creature sits; three gentle rays that fade out; the sides and
+     the bottom corners carry the decoration: haze mounds, a low boulder with seaweed and a small coral at each
+     corner, a few bubbles, the sand floor from y 850 (crest y 836..864). The book_stage build at 952 x 1000: rounded
+     picture x 4..948, y 4..996 rx 48, navy #2B2D42 outline 5, white rim light along the top; painted scenery without
+     navy, no straight cut edges.
+     Canvas 952 x 1000, a fixed picture (fitted by aspect on a shorter panel). Hand-authored SVG, no image model.
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1000" viewBox="0 0 952 1000">
+  <defs>
+    <clipPath id="pic"><rect x="4" y="4" width="944" height="992" rx="48"/></clipPath>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="996" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E4FBFC"/>
+      <stop offset="0.5" stop-color="#B9EEF4"/>
+      <stop offset="1" stop-color="#5BC6DE"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="476" cy="400" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ray" x1="0" y1="4" x2="0" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vig_l" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2FAFC6" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#2FAFC6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vig_r" x1="952" y1="0" x2="752" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2FAFC6" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#2FAFC6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mound" cx="0.5" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#6FD2E2" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#4FBCD2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="weed_a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C2F48A"/>
+      <stop offset="0.5" stop-color="#5BC75C"/>
+      <stop offset="1" stop-color="#2B9448"/>
+    </linearGradient>
+    <linearGradient id="weed_b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EEAC8"/>
+      <stop offset="0.5" stop-color="#3CBD8F"/>
+      <stop offset="1" stop-color="#1E8C6C"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="700" x2="0" y2="870" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC2DA"/>
+      <stop offset="0.5" stop-color="#FF7FB0"/>
+      <stop offset="1" stop-color="#D94E8A"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FD2E8"/>
+      <stop offset="0.5" stop-color="#4E9BC4"/>
+      <stop offset="1" stop-color="#2C6AA0"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="836" x2="0" y2="996" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBE9BE"/>
+      <stop offset="1" stop-color="#DDB474"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#pic)">
+    <rect width="952" height="1000" fill="url(#water)"/>
+    <rect x="0" y="0" width="200" height="1000" fill="url(#vig_l)"/>
+    <rect x="752" y="0" width="200" height="1000" fill="url(#vig_r)"/>
+    <rect width="952" height="1000" fill="url(#spot)"/>
+    <path d="M 230 4 L 330 4 L 290 620 L 160 620 Z" fill="url(#ray)"/>
+    <path d="M 440 4 L 510 4 L 540 600 L 430 600 Z" fill="url(#ray)"/>
+    <path d="M 640 4 L 730 4 L 820 600 L 700 600 Z" fill="url(#ray)"/>
+    <g fill="url(#mound)">
+      <ellipse cx="60" cy="850" rx="260" ry="110"/>
+      <ellipse cx="900" cy="840" rx="280" ry="120"/>
+    </g>
+    <!-- left corner: seaweed and a small coral before a low boulder -->
+    <path d="M 64 870 C 56 816, 80 780, 70 736 C 64 710, 84 684, 90 656 C 108 696, 110 736, 100 774 C 92 812, 112 840, 98 870 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 108 870 C 106 830, 128 806, 124 770 C 122 748, 136 728, 142 708 C 154 740, 154 774, 146 804 C 140 838, 152 854, 138 870 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 190 870 C 190 836, 186 812, 178 788" stroke="#B9336E" stroke-width="22"/>
+      <path d="M 184 812 C 172 800, 162 788, 160 768 M 188 832 C 202 816, 214 802, 218 776" stroke="#B9336E" stroke-width="16"/>
+      <path d="M 190 870 C 190 836, 186 812, 178 788" stroke="url(#coral)" stroke-width="15"/>
+      <path d="M 184 812 C 172 800, 162 788, 160 768 M 188 832 C 202 816, 214 802, 218 776" stroke="url(#coral)" stroke-width="11"/>
+      <path d="M 186 858 C 186 834, 182 814, 176 796" stroke="#FFD6E6" stroke-opacity="0.85" stroke-width="3"/>
+    </g>
+    <g fill="#FFCFE0"><circle cx="178" cy="788" r="6"/><circle cx="160" cy="768" r="5.5"/><circle cx="218" cy="776" r="6"/></g>
+    <path d="M -30 872 C -24 826, 26 802, 76 806 C 116 810, 140 834, 134 860 C 130 874, 118 880, 100 880 L -30 884 Z" fill="url(#rock)" stroke="#27579A" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M -8 836 C 26 818, 76 814, 116 830" fill="none" stroke="#D6F0FF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+    <!-- right corner -->
+    <path d="M 888 870 C 882 820, 904 786, 896 748 C 890 722, 908 700, 912 672 C 928 710, 930 748, 920 782 C 912 818, 928 842, 914 870 Z" fill="url(#weed_b)" stroke="#146A55" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 846 870 C 844 834, 864 810, 860 776 C 858 754, 872 734, 878 714 C 888 746, 888 778, 880 808 C 874 840, 886 854, 872 870 Z" fill="url(#weed_a)" stroke="#1F6E3A" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 764 870 C 764 836, 768 812, 776 788" stroke="#B9336E" stroke-width="22"/>
+      <path d="M 770 812 C 782 800, 792 788, 794 768 M 766 832 C 752 816, 740 802, 736 776" stroke="#B9336E" stroke-width="16"/>
+      <path d="M 764 870 C 764 836, 768 812, 776 788" stroke="url(#coral)" stroke-width="15"/>
+      <path d="M 770 812 C 782 800, 792 788, 794 768 M 766 832 C 752 816, 740 802, 736 776" stroke="url(#coral)" stroke-width="11"/>
+      <path d="M 760 858 C 760 834, 764 814, 770 796" stroke="#FFD6E6" stroke-opacity="0.85" stroke-width="3"/>
+    </g>
+    <g fill="#FFCFE0"><circle cx="776" cy="788" r="6"/><circle cx="794" cy="768" r="5.5"/><circle cx="736" cy="776" r="6"/></g>
+    <path d="M 982 872 C 976 826, 926 802, 876 806 C 836 810, 812 834, 818 860 C 822 874, 834 880, 852 880 L 982 884 Z" fill="url(#rock)" stroke="#27579A" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 836 836 C 876 818, 926 814, 960 830" fill="none" stroke="#D6F0FF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+    <!-- bubbles -->
+    <g fill="#FFFFFF" fill-opacity="0.35">
+      <circle cx="120" cy="300" r="8"/><circle cx="146" cy="250" r="5"/><circle cx="820" cy="320" r="7"/><circle cx="850" cy="268" r="4.5"/><circle cx="100" cy="560" r="5"/><circle cx="860" cy="600" r="6"/>
+    </g>
+    <!-- sand -->
+    <path d="M 0 854 C 90 838, 180 836, 270 848 C 360 860, 430 836, 520 838 C 610 840, 670 862, 760 856 C 850 850, 900 836, 952 846 V 1000 H 0 Z" fill="url(#sand)"/>
+    <path d="M 0 854 C 90 838, 180 836, 270 848 C 360 860, 430 836, 520 838 C 610 840, 670 862, 760 856 C 850 850, 900 836, 952 846" fill="none" stroke="#FFF7DC" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
+    <g fill="none" stroke="#FFF6DA" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round">
+      <path d="M 300 904 C 350 892, 400 892, 450 904"/><path d="M 520 944 C 570 932, 620 932, 670 944"/><path d="M 160 936 C 210 924, 260 924, 310 936"/><path d="M 700 974 C 750 962, 800 962, 850 974"/>
+    </g>
+    <g fill="none" stroke="#D3A35C" stroke-opacity="0.4" stroke-width="3">
+      <path d="M 304 911 C 352 900, 398 900, 446 911"/><path d="M 524 951 C 572 940, 618 940, 666 951"/>
+    </g>
+  </g>
+  <rect x="9" y="9" width="934" height="982" rx="43" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <rect x="4" y="4" width="944" height="992" rx="48" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>

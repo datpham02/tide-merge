@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): PODIUM 3, the BRONZE right step of the Ranking podium (lowest). The podium_1
+     build at 220 tall in bronze (#F6D2AC -> #D08A52 -> #9A5A2E, lip #6E3F1E, band #6E3F1E -> #915128): top slab
+     y 8..52, front face y 36..212, name plate x 24..280, y 70..126 (row centre y 98), value band x 44..260,
+     y 146..200 (row centre y 173), one sparkle in the lower face. No number, name or value painted in.
+     Canvas 304 x 220, a fixed picture. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="220" viewBox="0 0 304 220">
+  <defs>
+    <linearGradient id="face" x1="0" y1="36" x2="0" y2="212" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6D2AC"/>
+      <stop offset="0.45" stop-color="#D08A52"/>
+      <stop offset="1" stop-color="#9A5A2E"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="8" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE6C8"/>
+      <stop offset="1" stop-color="#E0A06A"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="160" x2="0" y2="212" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6E3F1E" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6E3F1E" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="36" y1="0" x2="268" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="70" x2="0" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="146" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6E3F1E"/>
+      <stop offset="1" stop-color="#915128"/>
+    </linearGradient>
+    <clipPath id="face_clip"><rect x="8" y="36" width="288" height="176" rx="22"/></clipPath>
+    <clipPath id="plate_clip"><rect x="24" y="70" width="256" height="56" rx="20"/></clipPath>
+  </defs>
+  <rect x="12" y="50" width="280" height="168" rx="22" fill="#2B2D42" fill-opacity="0.22"/>
+  <rect x="8" y="46" width="288" height="170" rx="22" fill="#6E3F1E" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="36" width="288" height="176" rx="22" fill="url(#face)"/>
+  <g clip-path="url(#face_clip)">
+    <rect x="8" y="160" width="288" height="52" fill="url(#shade)"/>
+    <rect x="36" y="40" width="232" height="176" fill="url(#gloss)"/>
+  </g>
+  <rect x="8" y="8" width="288" height="44" rx="22" fill="url(#top)" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 36 20 H 268" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 14 46 H 290" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="24" y="74" width="256" height="56" rx="20" fill="#6E3F1E" fill-opacity="0.4"/>
+  <rect x="24" y="70" width="256" height="56" rx="20" fill="url(#cream)" stroke="#2B2D42" stroke-width="4"/>
+  <g clip-path="url(#plate_clip)">
+    <rect x="26" y="72" width="252" height="56" rx="20" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <rect x="44" y="146" width="216" height="54" rx="18" fill="url(#band)" stroke="#2B2D42" stroke-width="4"/>
+  <path d="M 60 154 H 244" fill="none" stroke="#2B2D42" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 246 190 L 248 195 L 253 197 L 248 199 L 246 204 L 244 199 L 239 197 L 244 195 Z" fill="#FFFFFF"/>
+  <rect x="8" y="36" width="288" height="176" rx="22" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="288" height="44" rx="22" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

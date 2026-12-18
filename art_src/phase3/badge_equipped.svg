@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): badge EQUIPPED, the mark on the skin card that is in use: a GOLD seal with
+     a white check. The badge_alert / state_owned build (navy #2B2D42 outline 5, a white ring, a radial gold disc light
+     at the upper left, a gloss arc at 10 o'clock, the symbol in white over a soft dark shadow) with a smaller disc
+     (ring r 34, disc r 28) and EIGHT ROUND GOLD LOBES (r 8, outline 4, centres on r 37) behind it, so Equipped differs
+     from the green Owned check in colour AND silhouette at 48 px. Reach 47 of 48: nothing is cut by the canvas.
+     Hand-authored SVG.
+     Canvas 96 x 96, drawn 48 px (the card badge); mipmaps. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <radialGradient id="disc" cx="38" cy="34" r="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#D4820A"/>
+    </radialGradient>
+    <linearGradient id="lobes" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD54A"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+  </defs>
+  <!-- eight lobes r 8 on r 37 (every 45 degrees) -->
+  <g fill="url(#lobes)" stroke="#2B2D42" stroke-width="4">
+    <circle cx="48" cy="11" r="8"/><circle cx="74.2" cy="21.8" r="8"/><circle cx="85" cy="48" r="8"/><circle cx="74.2" cy="74.2" r="8"/>
+    <circle cx="48" cy="85" r="8"/><circle cx="21.8" cy="74.2" r="8"/><circle cx="11" cy="48" r="8"/><circle cx="21.8" cy="21.8" r="8"/>
+  </g>
+  <circle cx="48" cy="48" r="34" fill="#FFFFFF" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="48" cy="48" r="28" fill="url(#disc)"/>
+  <path d="M 26.5 39 A 23 23 0 0 1 36.5 27.5" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 33 50 L 44 61 L 64 38" fill="none" stroke="#8A5200" stroke-opacity="0.45" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 3)"/>
+  <path d="M 33 50 L 44 61 L 64 38" fill="none" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
