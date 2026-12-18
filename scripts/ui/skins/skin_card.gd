@@ -98,7 +98,6 @@ func _init() -> void:
 	_picture.position = box.position
 	_picture.size = box.size
 	_content.add_child(_picture)
-	var inner: float = SkinsTokens.CARD_INNER_WIDTH
 	_name = Label.new()
 	_name.name = "Name"
 	_name.theme_type_variation = &"CaptionLabel"
@@ -130,7 +129,9 @@ func _init() -> void:
 	_line_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_line_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line.add_child(_line_label)
-	# The locked card's condition: two short lines in the state line's place (y 212).
+	# The locked card's condition: two short lines in the state line's place (y 212 to
+	# 272), broken by `_fit_condition` (never by the label's own wrap, which can make a
+	# third line spill under the card).
 	_condition = Label.new()
 	_condition.name = "Condition"
 	_condition.theme_type_variation = &"CaptionLabel"
@@ -138,11 +139,12 @@ func _init() -> void:
 	_condition.add_theme_color_override("font_color", UiTokens.NAVY)
 	_condition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_condition.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_condition.max_lines_visible = 2
+	_condition.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_condition.max_lines_visible = SkinsTokens.CARD_CONDITION_LINES
+	_condition.clip_text = true
 	_condition.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_condition.position = Vector2(SkinsTokens.CARD_INSET, SkinsTokens.CARD_CONDITION_Y)
-	_condition.size = Vector2(inner, SkinsTokens.CARD_CONDITION_HEIGHT)
+	_condition.position = Vector2(SkinsTokens.CARD_TEXT_LEFT, SkinsTokens.CARD_CONDITION_Y)
+	_condition.size = Vector2(SkinsTokens.CARD_TEXT_ROOM, SkinsTokens.CARD_CONDITION_HEIGHT)
 	_content.add_child(_condition)
 	_chip = _make_chip()
 	_content.add_child(_chip)
@@ -342,35 +344,90 @@ func _show_line(skins: Skins, id: String) -> void:
 		Skins.Action.LOCKED:
 			_line.visible = false
 			_condition.visible = true
-			_condition.text = skins.catalog.unlock_text(id)
+			_fit_condition(skins.catalog.unlock_text(id))
 		_:
 			_set_line(null, "", UiTokens.NAVY)
 
 
-## The state line (4, fit rule): the icon stays 44; the text starts at 40 and shrinks in
-## steps of 2 to no less than 28 until icon + 8 + text fit the 208 inner width on one
-## line. The group is centred and placed again after its font size changed.
+## The state line (4, fit rule, with the Board's 12 px on SOU-235): the icon stays 44;
+## the text starts at 40 and shrinks in steps of 2 until icon + 8 + text fit on one line
+## between 12 px inside each side of the cream area (x 27 to 205). The group is centred
+## and placed again after its font size changed, from the label's real size.
 func _set_line(icon: Texture2D, label: String, colour: Color) -> void:
 	_line_icon.texture = icon
 	_line_icon.visible = icon != null
 	_line_label.text = label
 	_line_label.visible = not label.is_empty()
 	_line_label.add_theme_color_override("font_color", colour)
-	_line_label.add_theme_font_size_override("font_size", state_font_size(_line_label.get_theme_font("font"), label, icon != null))
+	var font: Font = _line_label.get_theme_font("font")
+	var fitted: int = state_font_size(font, label, icon != null)
+	_line_label.add_theme_font_size_override("font_size", fitted)
+	# The label's real width can be a little wider than the string (its style's margins):
+	# shrink on until the whole group fits.
 	_line.reset_size()
 	var group: Vector2 = _line.get_combined_minimum_size()
+	while group.x > SkinsTokens.CARD_TEXT_ROOM and fitted > SkinsTokens.CARD_STATE_FONT_MIN:
+		fitted -= 2
+		_line_label.add_theme_font_size_override("font_size", fitted)
+		_line.reset_size()
+		group = _line.get_combined_minimum_size()
 	_line.size = group
-	_line.position = Vector2(SkinsTokens.CARD_INSET + (SkinsTokens.CARD_INNER_WIDTH - group.x) * 0.5,
+	_line.position = Vector2(SkinsTokens.CARD_TEXT_LEFT + (SkinsTokens.CARD_TEXT_ROOM - group.x) * 0.5,
 			SkinsTokens.CARD_STATE_Y + (SkinsTokens.CARD_STATE_HEIGHT - group.y) * 0.5)
 
 
-## The font size of the fit rule of 4 for `label` (with the 44 px icon when `with_icon`).
+## The font size of the fit rule for `label` (with the 44 px icon when `with_icon`):
+## the largest of 40, 38, ... 24 at which icon + 8 + text fit the 178 px between the cream
+## area's sides less 12 px each.
 static func state_font_size(font: Font, label: String, with_icon: bool) -> int:
 	var icon_room: float = (SkinsTokens.CARD_STATE_ICON + float(SkinsTokens.CARD_STATE_GAP)) if with_icon else 0.0
 	var fitted: int = SkinsTokens.CARD_STATE_FONT
-	while fitted > SkinsTokens.CARD_STATE_FONT_MIN and icon_room + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > SkinsTokens.CARD_INNER_WIDTH:
+	while fitted > SkinsTokens.CARD_STATE_FONT_MIN and icon_room + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > SkinsTokens.CARD_TEXT_ROOM:
 		fitted -= 2
 	return fitted
+
+
+## The locked condition in the 178 x 60 row at y 212: one line if it fits, else the two
+## lines of the word break that makes the longer one shortest. The font starts at 26 and
+## shrinks in steps of 2 to 22 until every line fits 178 px and the label's real height
+## (its lines with the theme's spacing) fits 60.
+func _fit_condition(text: String) -> void:
+	var font: Font = _condition.get_theme_font("font")
+	var fitted: int = SkinsTokens.CARD_CONDITION_FONT
+	while true:
+		var lines: PackedStringArray = condition_lines(font, text, fitted)
+		_condition.add_theme_font_size_override("font_size", fitted)
+		_condition.text = "\n".join(lines)
+		var widest: float = 0.0
+		for line: String in lines:
+			widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x)
+		var fits: bool = widest <= SkinsTokens.CARD_TEXT_ROOM and _condition.get_minimum_size().y <= SkinsTokens.CARD_CONDITION_HEIGHT
+		if fits or fitted <= SkinsTokens.CARD_CONDITION_FONT_MIN:
+			break
+		fitted -= 2
+	# Placed again after the font size changed: the row's box, whatever the text needs.
+	_condition.position = Vector2(SkinsTokens.CARD_TEXT_LEFT, SkinsTokens.CARD_CONDITION_Y)
+	_condition.size = Vector2(SkinsTokens.CARD_TEXT_ROOM, SkinsTokens.CARD_CONDITION_HEIGHT)
+
+
+## `text` as at most two lines at `font_size`: itself when it fits the room, else split at
+## the space that makes the longer line shortest.
+static func condition_lines(font: Font, text: String, font_size: int) -> PackedStringArray:
+	var room: float = SkinsTokens.CARD_TEXT_ROOM
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= room:
+		return PackedStringArray([text])
+	var words: PackedStringArray = text.split(" ", false)
+	var best: PackedStringArray = PackedStringArray([text])
+	var best_width: float = INF
+	for cut: int in range(1, words.size()):
+		var first: String = " ".join(words.slice(0, cut))
+		var second: String = " ".join(words.slice(cut))
+		var width: float = maxf(font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x,
+				font.get_string_size(second, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x)
+		if width < best_width:
+			best_width = width
+			best = PackedStringArray([first, second])
+	return best
 
 
 ## The name stays on one line of the inner width: the font shrinks for a long one. The
@@ -656,8 +713,14 @@ func state_text() -> String:
 	return _line_label.text if _line.visible else ""
 
 
+## The condition as read (its two lines joined again), "" when not shown.
 func condition_text() -> String:
-	return _condition.text if _condition.visible else ""
+	return _condition.text.replace("\n", " ") if _condition.visible else ""
+
+
+## The condition's lines as drawn.
+func condition_lines_shown() -> PackedStringArray:
+	return _condition.text.split("\n") if _condition.visible else PackedStringArray()
 
 
 ## The `book_chip` progress ("7 / 11"), "" when the chip is not drawn.

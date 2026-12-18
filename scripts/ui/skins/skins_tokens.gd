@@ -65,13 +65,19 @@ const LIGHT_ALPHA_MAX: float = AquariumTokens.LIGHT_ALPHA_MAX
 const LIGHT_ALPHA_S: float = AquariumTokens.LIGHT_ALPHA_S
 
 # --- 3.1 The creature set ---------------------------------------------------------------------
-## Every creature's visible body is fitted into this box (no bubble).
-const GRID_BODY_BOX: float = 136.0
+## Every creature's visible body is fitted into a square of this part of its cell's
+## shorter side, no bubble (Board on SOU-235: "about 70 % of its grid cell", about 155 px
+## at 1080 x 1920; the spec's 136 is replaced).
+const GRID_BODY_FILL: float = 0.7
+## A tapped creature grows this much and stays inside its cell with its bob: 0.7 x 1.35
+## = 0.95 of the cell (the spec's 1.6 no longer fits once the body fills 70 %).
+const GRID_ENLARGE: float = 1.35
 const GRID_PAD: float = 32.0
 const GRID_COLUMNS: int = 4
-## Row height = clamp((stage height - 2 x pad) / 3, CELL_MIN, CELL_MAX).
-const GRID_CELL_MIN: float = 222.0
-const GRID_CELL_MAX: float = 300.0
+## The 4-4-3 grid spans the water above the sand (Board on SOU-235): rows of (sand top
+## - 2 x pad) / 3. The sand of `stage_creatures` starts at y 850 of its 1000 px file
+## (art_src/phase3/README.md), drawn bottom-anchored like the picture.
+const STAGE_SAND_Y: float = 850.0
 const BOB_PX: float = 6.0
 const BOB_PERIOD_S: float = 2.6
 const BOB_PERIOD_PER_SIZE_S: float = 0.12
@@ -99,10 +105,21 @@ const CARD_STATE_HEIGHT: float = 48.0
 const CARD_STATE_ICON: float = 44.0
 const CARD_STATE_GAP: int = 8
 const CARD_STATE_FONT: int = 40
-const CARD_STATE_FONT_MIN: int = 28
+const CARD_STATE_FONT_MIN: int = 24
+## The plate's cream area is x 15 to 217 (Phase 2 art README); the state line and the
+## condition keep 12 px to each side of it (Board on SOU-235), so they fit x 27 to 205.
+const CARD_CREAM_LEFT: float = 15.0
+const CARD_CREAM_RIGHT: float = 217.0
+const CARD_TEXT_CLEAR: float = 12.0
+const CARD_TEXT_LEFT: float = CARD_CREAM_LEFT + CARD_TEXT_CLEAR
+const CARD_TEXT_ROOM: float = CARD_CREAM_RIGHT - CARD_CREAM_LEFT - 2.0 * CARD_TEXT_CLEAR
 const CARD_CONDITION_Y: float = 212.0
 const CARD_CONDITION_HEIGHT: float = 60.0
 const CARD_CONDITION_FONT: int = 26
+## The condition shrinks in steps of 2 to this until its two lines fit the 60 px row
+## (Board on SOU-235).
+const CARD_CONDITION_FONT_MIN: int = 22
+const CARD_CONDITION_LINES: int = 2
 const SEAL: float = 64.0
 const SEAL_INSET: float = 6.0
 const NEW_BOX: Vector2 = Vector2(96.0, 40.0)

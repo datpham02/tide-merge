@@ -199,21 +199,24 @@ func test_r2_r11_the_parts_of_every_card_and_every_label_sit_in_their_boxes() ->
 					var name_size: int = card.name_label().get_theme_font_size("font_size")
 					assert_true(font.get_string_size(card.name_text(), HORIZONTAL_ALIGNMENT_LEFT, -1.0, name_size).x <= 208.5 and name_size >= 24, "%s: the name fits one line at %d" % [what, name_size])
 					if card.condition_text().is_empty():
+						# The Board on SOU-235: the icon and the word keep at least 12 px to
+						# each side of the cream area (x 15 to 217), so x 27 to 205.
 						var line: Rect2 = _local(card, card.state_line())
-						assert_true(line.position.y >= 218.0 - 0.5 and line.end.y <= 266.0 + 0.5 and line.position.x >= 11.5 and line.end.x <= 220.5, "%s: the state line is in y 218 to 266 and the inner width (%s)" % [what, line])
+						assert_true(line.position.y >= 218.0 - 0.5 and line.end.y <= 266.0 + 0.5 and line.position.x >= 26.5 and line.end.x <= 205.5, "%s: the state line is in y 218 to 266 and x 27 to 205 (%s)" % [what, line])
 						assert_true(not line.intersects(name_box) and not line.intersects(picture), "%s: the state line overlaps nothing" % what)
 						if card.state_icon_texture() != null:
 							var icon: Rect2 = _local(card, card.state_icon())
 							assert_true(_near(icon.size.x, 44.0, 0.5) and _near(icon.size.y, 44.0, 0.5), "%s: the state icon is 44 (%s)" % [what, icon.size])
+							assert_true(icon.position.x >= 26.5 and icon.end.x <= 205.5, "%s: the icon keeps 12 px inside the cream (%s)" % [what, icon])
 						var label: Label = card.state_label()
+						var word: Rect2 = _local(card, label)
 						var text_size: int = label.get_theme_font_size("font_size")
 						var text_width: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_size).x
-						assert_true(text_size >= 28 and text_size <= 40 and text_width <= label.size.x + 0.5, "%s: the state text is 28 to 40 px and not clipped (%d)" % [what, text_size])
+						assert_true(word.position.x >= 26.5 and word.end.x <= 205.5, "%s: \"%s\" keeps 12 px inside the cream (%s)" % [what, label.text, word])
+						assert_true(text_size >= 24 and text_size <= 40 and text_width <= label.size.x + 0.5, "%s: the state text is 24 to 40 px and not clipped (%d)" % [what, text_size])
 					else:
-						var condition: Rect2 = _local(card, card.condition_label())
-						assert_true(_near(condition.position.y, 212.0, 0.5) and _near(condition.end.y, 272.0, 0.5), "%s: the condition is y 212 to 272 (%s)" % [what, condition])
-						assert_true(condition.position.y >= name_box.end.y, "%s: below the name" % what)
-						assert_true(card.condition_label().get_line_count() <= 2 and card.condition_text().length() <= 24, "%s: two lines at most, 24 characters at most" % what)
+						_check_condition(card, what)
+						assert_true(_local(card, card.condition_label()).position.y >= name_box.end.y, "%s: below the name" % what)
 			# The title and the action's label.
 			var ribbon: Rect2 = screen.title_ribbon().get_global_rect()
 			var words: Rect2 = screen.title_label().get_global_rect()
@@ -231,8 +234,58 @@ func test_r2_r11_the_parts_of_every_card_and_every_label_sit_in_their_boxes() ->
 	return _stop()
 
 
-## R11: "Equipped" settles at 34 px under the fit rule; "Owned" and every price up to five
-## digits stay at 40.
+## The locked condition of `card` (the Board on SOU-235): its real label box is the 60 px
+## row at y 212, 12 px inside each side of the cream area and inside the card; it is one
+## or two lines, 22 to 26 px, every line as wide as the box at most and the lines' real
+## height (with the theme's spacing) inside the 60 px; it reads the unchanged text.
+func _check_condition(card: SkinCard, what: String) -> void:
+	var label: Label = card.condition_label()
+	var box: Rect2 = _local(card, label)
+	assert_true(_near(box.position.y, 212.0, 0.5) and _near(box.end.y, 272.0, 0.5) and box.position.x >= 26.5 and box.end.x <= 205.5, "%s: the condition's box is y 212 to 272, x 27 to 205 (%s)" % [what, box])
+	assert_true(Rect2(Vector2.ZERO, SkinsTokens.CARD).encloses(box), "%s: the condition is inside the card (%s)" % [what, box])
+	var lines: PackedStringArray = card.condition_lines_shown()
+	var font_size: int = label.get_theme_font_size("font_size")
+	var font: Font = label.get_theme_font("font")
+	assert_true(lines.size() >= 1 and lines.size() <= 2, "%s: one or two lines (%s)" % [what, lines])
+	assert_true(font_size >= 22 and font_size <= 26, "%s: 22 to 26 px (%d)" % [what, font_size])
+	for line: String in lines:
+		var width: float = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+		assert_true(width <= box.size.x + 0.5, "%s: \"%s\" fits the box's width (%s of %s)" % [what, line, width, box.size.x])
+	var tall: float = label.get_minimum_size().y
+	assert_true(label.get_line_count() == lines.size() and tall <= box.size.y + 0.5, "%s: the %d lines are %s tall, inside the 60 px row" % [what, label.get_line_count(), tall])
+	assert_eq(card.condition_text(), card.condition_text().strip_edges(), "%s: no stray space" % what)
+	assert_true(card.condition_text().length() <= 24, "%s: 24 characters at most" % what)
+
+
+## The Board on SOU-235: every earned skin's locked condition fits inside its card ("Finish
+## the Ocean Book" spilled a third line under the Pearl Shimmer card), measured on the
+## real label box at the four sizes with and without insets.
+func test_every_locked_condition_fits_its_card_at_the_eight_sizes() -> bool:
+	await _start(0)
+	var checked: int = 0
+	for size: Vector2i in SIZES:
+		for insets: Vector2 in INSETS:
+			var screen: SkinsScreen = await _open_at(size, insets)
+			var catalog: SkinCatalog = screen.rules().catalog
+			var tag: String = _tag(size, insets)
+			for category: String in screen.rules().categories():
+				screen.select_category(category)
+				await tree().process_frame
+				for card: SkinCard in screen.cards():
+					if not catalog.is_earned(card.skin_id):
+						continue
+					var what: String = "%s %s" % [tag, card.skin_id]
+					assert_true(card.is_locked and card.condition_text() == catalog.unlock_text(card.skin_id), "%s: locked with its condition" % what)
+					_check_condition(card, what)
+					checked += 1
+	assert_true(checked >= 8, "every earned skin with art was checked at the eight sizes (%d)" % checked)
+	assert_eq(_ui.skins_screen.card_for(PEARL).condition_text() if _ui.skins_screen.card_for(PEARL) != null else "Finish the Ocean Book", "Finish the Ocean Book", "the Pearl Shimmer condition is unchanged")
+	return _stop()
+
+
+## R11 with the Board's 12 px on SOU-235: the state text starts at 40 and shrinks in
+## steps of 2 (to 24 at most) only as far as icon 44 + 8 + text must to fit the 178 px
+## between 12 px inside each side of the cream area; every state word fits.
 func test_r11_the_state_line_fit_rule() -> bool:
 	await _start(0)
 	var screen: SkinsScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
@@ -240,9 +293,19 @@ func test_r11_the_state_line_fit_rule() -> bool:
 	var font: Font = card.state_label().get_theme_font("font")
 	assert_eq(card.state_text(), "Equipped", "the Classic card is equipped")
 	assert_eq(card.state_label().get_theme_font_size("font_size"), SkinCard.state_font_size(font, "Equipped", true), "the label uses the fit rule")
-	assert_true(SkinCard.state_font_size(font, "Equipped", true) <= 36 and SkinCard.state_font_size(font, "Equipped", true) >= 28, "Equipped shrinks to about 34 (%d)" % SkinCard.state_font_size(font, "Equipped", true))
-	assert_eq(SkinCard.state_font_size(font, "Owned", true), 40, "Owned stays at 40")
-	assert_eq(SkinCard.state_font_size(font, UiFormat.score(99999), true), 40, "a five-digit price stays at 40")
+	assert_true(_near(SkinsTokens.CARD_TEXT_ROOM, 178.0, 0.01), "the room is 202 - 2 x 12")
+	var words: Array[String] = ["Owned", "Equipped"]
+	for price: int in [0, 9, 99, 999, 9999, 99999]:
+		words.append(UiFormat.score(price))
+	for word: String in words:
+		var fitted: int = SkinCard.state_font_size(font, word, true)
+		var width: float = 52.0 + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x
+		assert_true(fitted >= 24 and fitted <= 40 and fitted % 2 == 0, "%s: a size of the steps (%d)" % [word, fitted])
+		assert_true(width <= 178.0, "%s fits 178 px at %d (%s)" % [word, fitted, width])
+		if fitted < 40:
+			var wider: float = 52.0 + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted + 2).x
+			assert_true(wider > 178.0, "%s is shrunk no further than it must (%s at %d)" % [word, wider, fitted + 2])
+	assert_true(SkinCard.state_font_size(font, "Equipped", true) < 40, "Equipped shrinks (%d)" % SkinCard.state_font_size(font, "Equipped", true))
 	return _stop()
 
 
@@ -318,25 +381,34 @@ func test_r4_the_grid_is_the_set_without_bubbles_at_the_cell_centres_of_3_1() ->
 			await tree().process_frame
 			var views: Array[PieceVisual] = stage.ladder_views()
 			assert_eq(views.size(), 11, "%s: all 11 creatures" % tag)
-			var row_h: float = 277.0 if _near(stage.size.y, 896.0) else 300.0
-			var top: float = (stage.size.y - row_h * 3.0) * 0.5
+			# The Board on SOU-235: the grid spreads over the water above the sand (y 850
+			# of the 1000 px picture, drawn bottom-anchored at max(1, stage / 1000) times),
+			# each body about 70 % of its cell (155 px of the 222 px column).
+			var sand: float = stage.size.y - 150.0 * maxf(1.0, stage.size.y / 1000.0)
+			assert_true(_near(stage.sand_top(), sand, 1.0), "%s: the sand starts at %s (%s)" % [tag, sand, stage.sand_top()])
+			var row_h: float = (sand - 64.0) / 3.0
+			var top: float = 32.0
+			assert_true(_near(stage.cell_rect(1).position.y, top, 0.5) and _near(stage.cell_rect(11).end.y, sand - 32.0, 0.5), "%s: the rows span the water, 32 to the sand - 32 (%s to %s)" % [tag, stage.cell_rect(1).position.y, stage.cell_rect(11).end.y])
 			for index: int in range(views.size()):
 				var creature_size: int = index + 1
 				var view: PieceVisual = views[index]
 				assert_true(not (view.get_node("Squash/BubbleBack") as CanvasItem).visible and not (view.get_node("Squash/BubbleFront") as CanvasItem).visible, "%s: no bubble on %s" % [tag, view.creature_id])
 				var body: Rect2 = stage.body_rect(creature_size)
-				assert_true(absf(maxf(body.size.x, body.size.y) - 136.0) <= 13.6 and body.size.x <= 136.5 and body.size.y <= 136.5, "%s: %s's body is fitted to 136 x 136 (%s)" % [tag, view.creature_id, body.size])
+				var cell: Rect2 = stage.cell_rect(creature_size)
+				var box: float = minf(cell.size.x, cell.size.y) * 0.7
+				assert_true(_near(maxf(body.size.x, body.size.y), box, 1.0) and box >= 150.0 and body.size.x <= box + 0.5 and body.size.y <= box + 0.5, "%s: %s's body fills 70 %% of its cell, at least 150 px (%s, box %s)" % [tag, view.creature_id, body.size, box])
 				var row: int = 0 if index < 4 else (1 if index < 8 else 2)
 				var column: int = index - [0, 4, 8][row]
 				var left: float = 32.0 if row < 2 else 143.0
 				var centre: Vector2 = Vector2(left + 222.0 * (float(column) + 0.5), top + row_h * (float(row) + 0.5))
 				assert_true(_near(body.get_center().x, centre.x, 1.0) and _near(body.get_center().y, centre.y, 1.0), "%s: %s at the cell centre %s (%s)" % [tag, view.creature_id, centre, body.get_center()])
-			# A tap enlarges to 1.6 inside its cell; a second tap sets it back.
+			# A tap enlarges (1.35, the Board kept the enlargement) inside its cell, with
+			# room for the 6 px bob; a second tap sets it back.
 			var whale: Rect2 = stage.body_rect(11)
 			stage.tap_at(whale.get_center())
 			assert_eq(stage.enlarged_size(), 11, "%s: the blue whale is enlarged" % tag)
 			var grown: Rect2 = stage.body_rect(11)
-			assert_true(_near(grown.size.x, whale.size.x * 1.6, 1.0) and stage.cell_rect(11).grow(0.5).encloses(grown), "%s: 1.6x, inside its cell (%s in %s)" % [tag, grown, stage.cell_rect(11)])
+			assert_true(_near(grown.size.x, whale.size.x * SkinsTokens.GRID_ENLARGE, 1.0) and stage.cell_rect(11).grow_individual(0.5, -5.5, 0.5, -5.5).encloses(grown), "%s: 1.35x, inside its cell with the bob (%s in %s)" % [tag, grown, stage.cell_rect(11)])
 			stage.tap_at(whale.get_center())
 			assert_eq(stage.enlarged_size(), 0, "%s: a second tap sets it back" % tag)
 			stage.set_reduce_motion(false)

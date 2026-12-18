@@ -483,19 +483,22 @@ func test_the_creature_set_preview_is_a_same_size_4_4_3_grid() -> bool:
 	var balance: Balance = Balance.load_default()
 	for index: int in range(views.size()):
 		assert_eq(views[index].creature_id, balance.creature_id(index + 1), "creature %d, plankton to blue whale" % (index + 1))
-	# Phase 3 revamp 9 row "same, 442 to 470" (3.1): no bubble, every body fitted to
-	# 136 x 136 (+/- 10 %), cells of 222 (rows of 277 or 300), the enlarged one stays in its
-	# cell, replace the 128 px bubble and "enlarged stays in the panel". Still positions
-	# for the checks: no bob.
+	# Phase 3 revamp 9 row "same, 442 to 470" (3.1) with the Board's change on SOU-235:
+	# no bubble, every body filling 70 % of its cell (155 of 222), the rows spread over the
+	# water above the sand (y 850 of the stage picture), the enlarged one stays in its
+	# cell; these replace the 128 px bubble and "enlarged stays in the panel" (and the
+	# first build's 136 box and rows of 277 or 300). Still positions for the checks: no bob.
 	preview.set_reduce_motion(true)
 	for index: int in range(views.size()):
 		var view: PieceVisual = views[index]
 		assert_true(not (view.get_node("Squash/BubbleBack") as CanvasItem).visible and not (view.get_node("Squash/BubbleFront") as CanvasItem).visible, "%s has no bubble" % view.creature_id)
 		var body: Rect2 = preview.body_rect(index + 1)
 		var side: float = maxf(body.size.x, body.size.y)
-		assert_true(absf(side - 136.0) <= 13.6, "%s's body fills the 136 px box (%s)" % [view.creature_id, body.size])
-	var cell_h: float = clampf((preview.size.y - 64.0) / 3.0, 222.0, 300.0)
-	assert_true(_near(cell_h, 300.0), "1076 stage: rows of 300 (%s)" % cell_h)
+		assert_true(_near(side, 222.0 * 0.7, 1.0), "%s's body fills 70 %% of its 222 px cell (%s)" % [view.creature_id, body.size])
+	# The 1076 stage draws the 1000 px picture 1.076 times: the sand starts at 914.6.
+	var sand: float = preview.size.y - 150.0 * maxf(1.0, preview.size.y / 1000.0)
+	var cell_h: float = (sand - 64.0) / 3.0
+	assert_true(_near(preview.size.y, 1076.0, 1.0) and _near(cell_h, 283.5, 1.0), "1076 stage: rows of 283.5 over the water (%s)" % cell_h)
 	# Rows of 4, 4 and 3, each in size order left to right, the 3 centred.
 	var rows: Array = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10]]
 	for row: Array in rows:
@@ -507,7 +510,7 @@ func test_the_creature_set_preview_is_a_same_size_4_4_3_grid() -> bool:
 	assert_true(absf((preview.cell_rect(9).position.x + preview.cell_rect(11).end.x) * 0.5 - preview.size.x * 0.5) < 0.5, "the row of 3 is centred")
 	for size: int in range(1, 12):
 		var cell: Rect2 = preview.cell_rect(size)
-		assert_true(_near(cell.size.x, 222.0, 0.5) and _near(cell.size.y, 300.0, 0.5), "a cell is 222 x 300 (%s)" % cell.size)
+		assert_true(_near(cell.size.x, 222.0, 0.5) and _near(cell.size.y, cell_h, 0.5), "a cell is 222 x %s (%s)" % [cell_h, cell.size])
 		assert_true(_near(preview.body_rect(size).get_center().x, cell.get_center().x, 0.5) and _near(preview.body_rect(size).get_center().y, cell.get_center().y, 0.5), "creature %d sits at its cell's centre" % size)
 		var body: Rect2 = preview.body_rect(size)
 		var grown: Rect2 = Rect2(body.get_center() - body.size * SkinPreview.GRID_ENLARGE * 0.5, body.size * SkinPreview.GRID_ENLARGE)

@@ -13,11 +13,11 @@ extends Control
 ##    (952 x min(stage, 1100), radius 40, centred, with a 6 px navy `LensOutline`).
 ## 4. `Frame`: `tank_frame2` over the whole stage, transparent middle.
 ##
-## - **Creature set (3.1):** all 11 creatures of the set, no bubble, each body fitted
-##   to 136 x 136, in the 4-4-3 grid in size order (SOU-212) with cells of 222 x 222
-##   to 300, the block centred. Each bobs +/- 6 px and blinks. A tap squashes and
-##   enlarges a creature 1.6x (inside its cell); a second tap, or a tap on another
-##   creature, sets it back.
+## - **Creature set (3.1, with the Board's change on SOU-235):** all 11 creatures of the
+##   set, no bubble, in the 4-4-3 grid in size order (SOU-212) spread over the water
+##   above the sand, each body filling 70 % of its cell (about 155 px). Each bobs +/- 6
+##   px and blinks. A tap squashes and enlarges a creature 1.35x (inside its cell); a
+##   second tap, or a tap on another creature, sets it back.
 ## - **Pool theme (3.2):** the pool with the theme's scene under Classic's glass frame,
 ##   the limit line, the tide indicator, seven resting pieces in the equipped set and
 ##   one Buoy, one Pearl and one Jellyfish, at the stage's width, on its bottom.
@@ -57,7 +57,7 @@ const REPLAY_HOLD_S: float = 0.25
 ## The creature grid (SOU-212): rows of 4, 4 and 3, every creature the same size.
 const GRID_ROWS: Array[int] = [4, 4, 3]
 ## A tapped creature grows to this scale (it stays inside its cell).
-const GRID_ENLARGE: float = 1.6
+const GRID_ENLARGE: float = SkinsTokens.GRID_ENLARGE
 const GRID_ENLARGE_S: float = 0.18
 const META_ENLARGE_TWEEN: StringName = &"skin_preview_enlarge"
 ## The pool frame is drawn to the stage's width; its lowest drawn y (the glass outline
@@ -450,9 +450,7 @@ func _build_ladder(skin_id: String) -> void:
 		if base != null:
 			var used: Rect2 = MenuOceanLife.opaque_rect(base)
 			body = Rect2(used.position - base.get_size() * 0.5, used.size)
-		# The body fills the 136 px box: the radius is scaled as Home's creatures.
-		var side: float = maxf(maxf(body.size.x, body.size.y), 1.0)
-		view.set_radius(SkinsTokens.GRID_BODY_BOX / side * CreatureTextures.BUBBLE_RADIUS)
+		# The body's size is set by `_fit_bodies` once the cells are known.
 		_content.add_child(view)
 		_ladder.append(view)
 		_bodies.append(body)
@@ -621,24 +619,52 @@ func _clamp_centre(value: float, half: float, limit: float) -> float:
 	return clampf(value, half, limit - half)
 
 
-## The 4-4-3 grid of 3.1: four columns of (width - 64) / 4, rows of clamp((height - 64)
-## / 3, 222, 300), the block centred vertically; a row of 4 starts at x 32, the row of 3
-## is centred. Each creature's body sits at its cell's centre.
+## The 4-4-3 grid of 3.1 spread over the water (Board on SOU-235): four columns of
+## (width - 64) / 4, three rows of (sand top - 64) / 3 from y 32, so the block fills the
+## water above the sand; a row of 4 starts at x 32, the row of 3 is centred. Each
+## creature's body fills 70 % of its cell's shorter side and sits at the cell's centre.
 func _place_ladder() -> void:
 	if _ladder.is_empty() or _clip.size.x < 8.0 or _clip.size.y < 8.0:
 		return
 	var window: Vector2 = _clip.size
 	var pad: float = SkinsTokens.GRID_PAD
+	var water: float = clampf(sand_top() - _clip.position.y, pad * 2.0 + 3.0, window.y)
 	var cell_w: float = (window.x - pad * 2.0) / float(SkinsTokens.GRID_COLUMNS)
-	var cell_h: float = clampf((window.y - pad * 2.0) / float(GRID_ROWS.size()), SkinsTokens.GRID_CELL_MIN, SkinsTokens.GRID_CELL_MAX)
-	var top: float = (window.y - cell_h * float(GRID_ROWS.size())) * 0.5
+	var cell_h: float = (water - pad * 2.0) / float(GRID_ROWS.size())
 	_cells.clear()
 	for row: int in range(GRID_ROWS.size()):
 		var count: int = GRID_ROWS[row]
 		var left: float = (window.x - cell_w * float(count)) * 0.5
 		for column: int in range(count):
-			_cells.append(Rect2(left + cell_w * float(column), top + cell_h * float(row), cell_w, cell_h))
+			_cells.append(Rect2(left + cell_w * float(column), pad + cell_h * float(row), cell_w, cell_h))
+	_fit_bodies(minf(cell_w, cell_h) * SkinsTokens.GRID_BODY_FILL)
 	_place_views()
+
+
+## The top of the sand in the stage's coordinates: y 850 of the 1000 px stage picture as
+## drawn (bottom-anchored, aspect kept).
+func sand_top() -> float:
+	var file_height: float = _art.texture.get_size().y if _art.texture != null else SkinsTokens.STAGE_ART_SIZE.y
+	return _art.position.y + _art.size.y * SkinsTokens.STAGE_SAND_Y / maxf(file_height, 1.0)
+
+
+## Each grid creature's visible body fills a `box` x `box` square (aspect kept): its
+## radius is scaled as Home's creatures. Only on a layout change, never per frame.
+func _fit_bodies(box: float) -> void:
+	for index: int in range(_ladder.size()):
+		var body: Rect2 = _bodies[index]
+		var side: float = maxf(maxf(body.size.x, body.size.y), 1.0)
+		var radius: float = box / side * CreatureTextures.BUBBLE_RADIUS
+		if not is_equal_approx(_ladder[index].radius_px, radius):
+			_ladder[index].set_radius(radius)
+
+
+## The side of the square each grid creature's body fills now (70 % of its cell's
+## shorter side), 0 before the grid is placed.
+func body_box() -> float:
+	if _cells.is_empty():
+		return 0.0
+	return minf(_cells[0].size.x, _cells[0].size.y) * SkinsTokens.GRID_BODY_FILL
 
 
 ## Each creature at its cell's centre (its body's centre, with its scale), plus the bob.
