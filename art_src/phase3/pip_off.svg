@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): PIP OFF, an empty slot of the owned count: a hollow ring on the cream card,
+     light blue-grey fill (#DCE6F0) with a darker inset ring, navy #2B2D42 outline 4 at 55 %, no gloss, so it steps back
+     behind the gold pips. Same canvas and radius as pip_on.svg.
+     Canvas 48 x 48, drawn 28 px; mipmaps. Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="18" fill="#DCE6F0" stroke="#2B2D42" stroke-opacity="0.55" stroke-width="4"/>
+  <circle cx="24" cy="24" r="11" fill="#C3D1E0" stroke="#AFBFD2" stroke-width="2"/>
+</svg>

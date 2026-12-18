@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): PODIUM 1, the GOLD middle step of the Ranking podium (tallest). A block seen
+     a little from above: a lighter top slab (rounded, with a rim light), a front face in the Home Play gold ramp
+     (#FFF3A0 -> #FFC531 -> #E08E0C) with a lower shade, navy #2B2D42 outline 6, a gloss band clipped inside the face,
+     a CREAM NAME PLATE (x 24..280, y 70..126, the Phase 2 cream with its warm inset line; the name row centre y 98) and
+     a darker inset VALUE BAND under it (x 44..260, y 146..200, deep gold; the value row centre y 173, white text with
+     a navy outline), three sparkles and two small bubbles in the lower face, a dark lip at the floor. No number, no
+     name, no value painted in (the medal above it tells the place). The three steps share the canvas width 304 and
+     the plate / band positions from their tops, so the UI aligns their tops at different heights (1: 300 tall,
+     2: 250, 3: 220) and their bottoms on one floor line.
+     Canvas 304 x 300, a fixed picture (not a nine-patch). Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="300" viewBox="0 0 304 300">
+  <defs>
+    <linearGradient id="face" x1="0" y1="36" x2="0" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE98A"/>
+      <stop offset="0.45" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#D98A0C"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="8" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6B8"/>
+      <stop offset="1" stop-color="#FFD54A"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="200" x2="0" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B86A05" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B86A05" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="36" y1="0" x2="268" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="70" x2="0" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="146" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9A5A06"/>
+      <stop offset="1" stop-color="#C47A0A"/>
+    </linearGradient>
+    <clipPath id="face_clip"><rect x="8" y="36" width="288" height="256" rx="22"/></clipPath>
+    <clipPath id="plate_clip"><rect x="24" y="70" width="256" height="56" rx="20"/></clipPath>
+  </defs>
+  <!-- floor lip and shadow -->
+  <rect x="12" y="50" width="280" height="248" rx="22" fill="#2B2D42" fill-opacity="0.22"/>
+  <rect x="8" y="46" width="288" height="250" rx="22" fill="#9A5A06" stroke="#2B2D42" stroke-width="6"/>
+  <!-- front face -->
+  <rect x="8" y="36" width="288" height="256" rx="22" fill="url(#face)"/>
+  <g clip-path="url(#face_clip)">
+    <rect x="8" y="200" width="288" height="92" fill="url(#shade)"/>
+    <rect x="36" y="40" width="232" height="256" fill="url(#gloss)"/>
+  </g>
+  <!-- top slab -->
+  <rect x="8" y="8" width="288" height="44" rx="22" fill="url(#top)" stroke="#2B2D42" stroke-width="6"/>
+  <path d="M 36 20 H 268" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 14 46 H 290" fill="none" stroke="#2B2D42" stroke-width="5"/>
+  <!-- name plate -->
+  <rect x="24" y="74" width="256" height="56" rx="20" fill="#9A5A06" fill-opacity="0.4"/>
+  <rect x="24" y="70" width="256" height="56" rx="20" fill="url(#cream)" stroke="#2B2D42" stroke-width="4"/>
+  <g clip-path="url(#plate_clip)">
+    <rect x="26" y="72" width="252" height="56" rx="20" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <!-- value band -->
+  <rect x="44" y="146" width="216" height="54" rx="18" fill="url(#band)" stroke="#2B2D42" stroke-width="4"/>
+  <path d="M 60 154 H 244" fill="none" stroke="#2B2D42" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
+  <!-- sparkles and bubbles in the lower face -->
+  <g fill="#FFFFFF">
+    <path d="M 60 236 L 63 244 L 71 247 L 63 250 L 60 258 L 57 250 L 49 247 L 57 244 Z"/>
+    <path d="M 244 226 L 246.5 232.5 L 253 235 L 246.5 237.5 L 244 244 L 241.5 237.5 L 235 235 L 241.5 232.5 Z"/>
+    <path d="M 152 258 L 154 263 L 159 265 L 154 267 L 152 272 L 150 267 L 145 265 L 150 263 Z"/>
+  </g>
+  <circle cx="94" cy="262" r="7" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2.5"/>
+  <circle cx="214" cy="266" r="5" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="8" y="36" width="288" height="256" rx="22" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="288" height="44" rx="22" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

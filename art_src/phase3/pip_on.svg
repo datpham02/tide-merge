@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): PIP ON, one owned copy of a power-up (the Shop shows "Owned n / max" as
+     max pips, n of them on). A small gold pearl: radial gold gradient (#FFF3A0 -> #FFC531 -> #D4820A), navy #2B2D42
+     outline 4, a white gloss dot at 10 o'clock. Hand-authored SVG.
+     Canvas 48 x 48, drawn 28 px in a row 8 px apart; mipmaps. Pair: pip_off.svg (hollow).
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <radialGradient id="gold" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#D4820A"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="26" r="18" fill="#2B2D42" fill-opacity="0.18"/>
+  <circle cx="24" cy="24" r="18" fill="url(#gold)" stroke="#2B2D42" stroke-width="4"/>
+  <path d="M 13 20 A 12 12 0 0 1 20 13" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): CHEST STRIP, the daily chest row of the Shop (the UI puts the title, the
+     state line and the Open / Come back timer at the right of the chest; nothing but the chest is painted in). A wide
+     plate in the selected-tab GOLD (the Home Play ramp #FFF3A0 -> #FFC531 -> #E08E0C, deep gold lip, cream inner ring,
+     gloss clipped inside, navy #2B2D42 outline 6) with a CREAM TEXT PLATE on the right two thirds (x 236..584, y 36..160,
+     the Phase 2 cream with the warm inset line) and the treasure chest in the LEFT CAP: the Aquarium's chest
+     (art_src/aquarium/decor/treasure_chest.svg's shape) redrawn: a wooden box with two gold bands and a gold lock, the
+     lid open, gold coins and a pearl spilling, a gold glow behind it, three sparkles. The chest sits at x 36..216,
+     y 28..176 and stays inside the plate.
+     Canvas 600 x 200 at display size; the Shop draws it 952 x 200. NINE-PATCH: left 264 (the chest, the plate's
+     left end and the cream plate's left corners x 236..262), top 60, right 60 (the cream's right corners 558..584),
+     bottom 70 (sum 324 < 600, 130 < 200). Only flat plate and flat cream run through the stretched middle. Text
+     column: cream area x 236..584 at 600 (the right edge moves with the width), rows centred on y 72 (title) and
+     y 124 (state).
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="8" x2="0" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="130" x2="0" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C77A08"/>
+      <stop offset="1" stop-color="#9A5A06"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="12" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBE0" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFF7D0" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="14" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="36" x2="0" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C98A4A"/>
+      <stop offset="0.5" stop-color="#A86A32"/>
+      <stop offset="1" stop-color="#7E4A20"/>
+    </linearGradient>
+    <linearGradient id="wood_dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8C5424"/>
+      <stop offset="1" stop-color="#5E3414"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE98A"/>
+      <stop offset="1" stop-color="#E0960E"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#D4820A"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF6C8" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#FFE98A" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFE98A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pearl" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#E8F2FF"/>
+      <stop offset="1" stop-color="#B9D0F0"/>
+    </radialGradient>
+    <clipPath id="tile_clip"><rect x="8" y="8" width="584" height="166" rx="40"/></clipPath>
+    <clipPath id="cream_clip"><rect x="236" y="36" width="348" height="124" rx="26"/></clipPath>
+  </defs>
+  <!-- plate -->
+  <rect x="12" y="30" width="580" height="166" rx="40" fill="#2B2D42" fill-opacity="0.24"/>
+  <rect x="8" y="24" width="584" height="166" rx="40" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="584" height="166" rx="40" fill="url(#tile)"/>
+  <g clip-path="url(#tile_clip)">
+    <rect x="24" y="14" width="552" height="44" rx="22" fill="url(#gloss)"/>
+  </g>
+  <rect x="13" y="13" width="574" height="156" rx="35" fill="none" stroke="url(#ring)" stroke-width="4"/>
+  <!-- cream text plate -->
+  <rect x="236" y="40" width="348" height="124" rx="26" fill="#9A5A06" fill-opacity="0.35"/>
+  <rect x="236" y="36" width="348" height="124" rx="26" fill="url(#cream)" stroke="#2B2D42" stroke-width="4"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="238" y="38" width="344" height="124" rx="26" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <!-- the chest, left cap: glow, open lid, box, bands, coins, lock, sparkles -->
+  <ellipse cx="126" cy="100" rx="96" ry="72" fill="url(#glow)"/>
+  <!-- lid, open and tilted back -->
+  <path d="M 56 96 C 50 60, 76 40, 126 38 C 176 36, 204 54, 200 90 L 190 92 C 182 68, 160 56, 128 58 C 96 60, 76 72, 72 96 Z" fill="url(#wood_dark)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 72 96 C 76 72, 96 60, 128 58 C 160 56, 182 68, 190 92 Z" fill="#5E3414" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>
+  <!-- coins and a pearl spilling over the box's top edge -->
+  <g stroke="#2B2D42" stroke-width="4">
+    <circle cx="96" cy="100" r="15" fill="url(#coin)"/><circle cx="130" cy="94" r="17" fill="url(#coin)"/><circle cx="164" cy="100" r="15" fill="url(#coin)"/>
+    <circle cx="112" cy="110" r="12" fill="url(#coin)"/><circle cx="148" cy="110" r="12" fill="url(#coin)"/>
+    <circle cx="182" cy="112" r="10" fill="url(#pearl)"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.9"><circle cx="90" cy="94" r="3"/><circle cx="123" cy="87" r="3.5"/><circle cx="158" cy="94" r="3"/><circle cx="178" cy="108" r="2.5"/></g>
+  <!-- box -->
+  <rect x="52" y="108" width="148" height="68" rx="14" fill="url(#wood)" stroke="#2B2D42" stroke-width="5"/>
+  <g fill="url(#band)" stroke="#2B2D42" stroke-width="4">
+    <rect x="76" y="106" width="20" height="72" rx="6"/>
+    <rect x="156" y="106" width="20" height="72" rx="6"/>
+  </g>
+  <!-- lid rim highlight and the lock -->
+  <path d="M 60 112 H 192" fill="none" stroke="#E6B06E" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+  <rect x="112" y="118" width="28" height="30" rx="8" fill="url(#band)" stroke="#2B2D42" stroke-width="4"/>
+  <circle cx="126" cy="130" r="4" fill="#2B2D42"/>
+  <path d="M 126 130 V 140" stroke="#2B2D42" stroke-width="4" stroke-linecap="round"/>
+  <!-- sparkles -->
+  <g fill="#FFFFFF">
+    <path d="M 46 52 L 48.5 59 L 55.5 61.5 L 48.5 64 L 46 71 L 43.5 64 L 36.5 61.5 L 43.5 59 Z"/>
+    <path d="M 206 42 L 208 47.5 L 213.5 49.5 L 208 51.5 L 206 57 L 204 51.5 L 198.5 49.5 L 204 47.5 Z"/>
+    <path d="M 214 118 L 215.5 122 L 219.5 123.5 L 215.5 125 L 214 129 L 212.5 125 L 208.5 123.5 L 212.5 122 Z"/>
+  </g>
+  <rect x="8" y="8" width="584" height="166" rx="40" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

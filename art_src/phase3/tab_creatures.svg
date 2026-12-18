@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): Skins tab icon CREATURES, full colour. A plump generic reef fish (not one of
+     the eleven species: a round orange body with a white band, a big round tail and a small dorsal fin, one eye) inside
+     a soft bubble ring, the tab's old one-colour symbol (art_src/skins_fx/icons/chip_creatures.svg: a fish in a circle)
+     repainted in the Phase 2 tab icon style: navy #2B2D42 outline 6, gradient fills, one gloss at 10 o'clock. The
+     drawing fills the 160 file (x 6..154, y 10..150).
+     Canvas 160 x 160, drawn 80 px on the selected tab and 68 px on the others; mipmaps.
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="body" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#FFD28A"/>
+      <stop offset="0.5" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#CC7F16"/>
+    </radialGradient>
+    <linearGradient id="fin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC06A"/>
+      <stop offset="1" stop-color="#E08A14"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DFF6FF"/>
+      <stop offset="1" stop-color="#8FD0F5"/>
+    </linearGradient>
+  </defs>
+  <!-- bubble ring behind the fish -->
+  <circle cx="80" cy="80" r="71" fill="#CFF0FF" fill-opacity="0.35" stroke="url(#ring)" stroke-width="7"/>
+  <circle cx="80" cy="80" r="71" fill="none" stroke="#2B2D42" stroke-opacity="0.35" stroke-width="3"/>
+  <!-- tail (behind the body) -->
+  <path d="M 44 80 C 30 60, 22 50, 14 44 C 20 62, 20 98, 14 116 C 22 110, 30 100, 44 80 Z" fill="url(#fin)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <!-- dorsal fin -->
+  <path d="M 68 44 C 76 26, 98 22, 112 32 C 102 36, 92 42, 86 50 Z" fill="url(#fin)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <!-- body -->
+  <ellipse cx="90" cy="82" rx="54" ry="40" fill="url(#body)" stroke="#2B2D42" stroke-width="6"/>
+  <!-- white band, clipped by the body -->
+  <clipPath id="bodyclip"><ellipse cx="90" cy="82" rx="54" ry="40"/></clipPath>
+  <g clip-path="url(#bodyclip)">
+    <path d="M 70 36 C 60 60, 60 104, 70 128 L 86 128 C 76 104, 76 60, 86 36 Z" fill="#FFFFFF"/>
+    <path d="M 70 36 C 60 60, 60 104, 70 128 M 86 36 C 76 60, 76 104, 86 128" fill="none" stroke="#2B2D42" stroke-width="4"/>
+    <!-- belly light -->
+    <ellipse cx="104" cy="104" rx="30" ry="12" fill="#FFE2B0" fill-opacity="0.7"/>
+  </g>
+  <!-- pectoral fin -->
+  <path d="M 96 92 C 104 104, 100 114, 90 116 C 88 106, 90 98, 96 92 Z" fill="url(#fin)" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+  <!-- eye -->
+  <circle cx="118" cy="74" r="12" fill="#FFFFFF" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="121" cy="76" r="6" fill="#2B2D42"/>
+  <circle cx="118.5" cy="73" r="2.5" fill="#FFFFFF"/>
+  <!-- mouth -->
+  <path d="M 136 88 q 4 4 8 0" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- gloss -->
+  <path d="M 54 64 C 58 54, 68 48, 80 46" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="26" cy="36" r="5" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

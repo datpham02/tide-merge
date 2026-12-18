@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 3 (SOU-234): RANK ROW, one row of the Ranking list (odd rows). A flat cream pill in a
+     light blue rim: the Phase 2 button_back / book_header build at 112 tall without the heavy lip (a 6 px blue lip
+     only, the row is a list item, not a button): rim gradient #E6F8FF -> #ADE0FB -> #7CC6F2, navy #2B2D42 outline 4,
+     the cream #FFFDF6 -> #FFF4DA -> #F6E2B8 inset 8 with a blue seam and the warm inset line, a thin gloss along the
+     rim's top. No place, name or value painted in: the UI puts the medal (or the place) at the left, the name beside
+     it and the value right-aligned, all on the row centre line y 54 (cream y 12..96).
+     Canvas 400 x 112 at display size; the list draws it 952 x 112. NINE-PATCH: left 48, top 40, right 48, bottom 52.
+     Pair: rank_row_alt.svg (even rows, blue-tinted), rank_own.svg (the player's row, gold).
+     Provenance: original. Author: game-artist, SOU-234. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="112" viewBox="0 0 400 112">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="4" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#7CC6F2"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="12" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="6" x2="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="12" y="12" width="376" height="84" rx="30"/></clipPath>
+  </defs>
+  <rect x="6" y="12" width="388" height="96" rx="36" fill="#2B2D42" fill-opacity="0.16"/>
+  <rect x="4" y="10" width="392" height="96" rx="36" fill="#3784CE" stroke="#2B2D42" stroke-width="4"/>
+  <rect x="4" y="4" width="392" height="96" rx="36" fill="url(#rim)"/>
+  <rect x="8" y="8" width="384" height="88" rx="32" fill="none" stroke="url(#gloss)" stroke-width="3"/>
+  <rect x="12" y="12" width="376" height="84" rx="30" fill="url(#cream)" stroke="#5FAEE0" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="14" y="14" width="372" height="84" rx="30" fill="none" stroke="#D9C08E" stroke-opacity="0.5" stroke-width="5"/>
+  </g>
+  <rect x="4" y="4" width="392" height="96" rx="36" fill="none" stroke="#2B2D42" stroke-width="4"/>
+</svg>
