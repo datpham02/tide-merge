@@ -1,12 +1,15 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/skins/skins_screen.gd" id="1_screen"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/ui/background/ocean_background.gd" id="3_ocean"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/secondary_button.tscn" id="4_secondary"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/coin_pill.tscn" id="5_pill"]
-[ext_resource type="Script" path="res://scripts/ui/skins/skin_preview.gd" id="6_preview"]
+[ext_resource type="Script" path="res://scripts/ui/common/deep_backdrop.gd" id="3_deep"]
+[ext_resource type="Script" path="res://scripts/ui/aquarium/aquarium_coin_pill.gd" id="4_pill"]
+[ext_resource type="Script" path="res://scripts/ui/skins/skin_preview.gd" id="5_preview"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu/home_art_button.gd" id="6_art_button"]
 [ext_resource type="Script" path="res://scripts/ui/skins/skin_action_button.gd" id="7_action"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/phase2/button_back.png" id="8_back"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/phase2/button_back_pressed.png" id="9_back_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/art/phase2/title_ribbon.png" id="10_ribbon"]
 
 [node name="Skins" type="Control"]
 visible = false
@@ -18,8 +21,11 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_screen")
+edge_top = 24
+edge_bottom = 56
 
 [node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,7 +33,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("3_ocean")
+script = ExtResource("3_deep")
 
 [node name="Safe" type="MarginContainer" parent="."]
 unique_name_in_owner = true
@@ -38,86 +44,76 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 64
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 64
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 56
 
-[node name="Layout" type="VBoxContainer" parent="Safe"]
+[node name="Layout" type="Control" parent="Safe"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="Header" type="HBoxContainer" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 110)
-layout_mode = 2
+[node name="Title" type="TextureRect" parent="Safe/Layout"]
+unique_name_in_owner = true
+layout_mode = 0
 mouse_filter = 2
-theme_override_constants/separation = 16
+texture = ExtResource("10_ribbon")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Title" type="Label" parent="Safe/Layout/Header"]
-layout_mode = 2
-size_flags_vertical = 1
+[node name="TitleText" type="Label" parent="Safe/Layout/Title"]
+unique_name_in_owner = true
+layout_mode = 0
 mouse_filter = 2
 theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 76
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_offset_y = 0
+theme_override_font_sizes/font_size = 52
 text = "Skins"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TitleSpacer" type="Control" parent="Safe/Layout/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="PillHolder" type="Control" parent="Safe/Layout/Header"]
+[node name="CoinPill" type="PanelContainer" parent="Safe/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 96)
-layout_mode = 2
-size_flags_vertical = 4
+layout_mode = 0
 mouse_filter = 2
+script = ExtResource("4_pill")
 
-[node name="CoinPill" parent="Safe/Layout/Header/PillHolder" instance=ExtResource("5_pill")]
+[node name="Icon" type="TextureRect" parent="Safe/Layout/CoinPill"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="HeaderGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
 mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Safe/Layout/CoinPill"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.176471, 0.258824, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 52
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Preview" type="Control" parent="Safe/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 520)
-layout_mode = 2
-size_flags_vertical = 3
-script = ExtResource("6_preview")
-
-[node name="PreviewGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-mouse_filter = 2
+layout_mode = 0
+script = ExtResource("5_preview")
 
 [node name="Chips" type="HBoxContainer" parent="Safe/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 136)
-layout_mode = 2
+layout_mode = 0
 mouse_filter = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 20
 alignment = 1
-
-[node name="ChipsGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-mouse_filter = 2
 
 [node name="Strip" type="ScrollContainer" parent="Safe/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 296)
-layout_mode = 2
+layout_mode = 0
 horizontal_scroll_mode = 3
 vertical_scroll_mode = 0
 
@@ -127,26 +123,26 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 24
 
-[node name="StripGap" type="Control" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Bar" type="HBoxContainer" parent="Safe/Layout"]
-custom_minimum_size = Vector2(0, 136)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 24
-
-[node name="BackButton" parent="Safe/Layout/Bar" instance=ExtResource("4_secondary")]
+[node name="Bar" type="Control" parent="Safe/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 136)
-layout_mode = 2
+layout_mode = 0
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="Safe/Layout/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 136)
+layout_mode = 0
+theme_override_font_sizes/font_size = 56
 text = "Back"
+script = ExtResource("6_art_button")
+normal_art = ExtResource("8_back")
+pressed_art = ExtResource("9_back_pressed")
+art_margins = Vector4(72, 56, 72, 74)
+content_margins = Vector4(40, 0, 40, 12)
 
 [node name="Action" type="Button" parent="Safe/Layout/Bar"]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
 script = ExtResource("7_action")
 
 [node name="ToastLayer" type="Control" parent="."]
