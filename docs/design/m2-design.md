@@ -217,6 +217,8 @@ The tray (section 8.2) has three slots at the bottom centre, left to right **Pop
 
 ### 3.6 Where players buy: the Shop
 
+*(The look of the Buy button's three states: replaced by `phase3-revamp/phase3-design.md` 6.5, Board 2026-12-19; the one-tap purchase, the cap and what a tap on each state does stay.)*
+
 - **From the main menu (the Shop button) and from Game Over (a Shop button below Home, 8.6).** Not from Pause.
 - Why Game Over: the coins have just been counted, it is the moment of "I can afford one now", and it is one tap, with no trip through the menu. Why not Pause: Pause is a quick stop with five buttons and Home last; a shop inside a running game is a panic purchase and a long screen in the one place that must stay quick, and the balance is not on the HUD. Why not both menu and Pause: two entry points to maintain for no gain. The player who has coins and no power-up mid-game buys one next time.
 - **Purchase flow: one tap, no confirm.** The Buy button shows a coin icon and the price. A tap buys one: the balance drops, the owned count rises, the card bounces. Reasons for no confirm: the prices are small, no real money is involved, the cap is 3, and a confirm is an extra screen. The mistake costs at most 90 coins and can be undone by simply playing. States of the Buy button: **normal** (affordable, below the cap), **can't afford** (greyed, the price in the "short" colour; a tap shakes the button and does nothing), **full** (owned 3/3: greyed, a check mark in place of the price; a tap does nothing). No refunds, no selling back.
@@ -462,6 +464,8 @@ Everything of M1 stays. New, with the places named so they cannot collide:
 Touches: the power-up button, the open fan's slots and the open fan's scrim are controls; the hint pill and toast ignore touches. A touch that starts on the button or a slot never drops a piece (M1 section 4: every control). With the fan shut, a tap beside the button (the rest of the top area follows the HUD band rule, M1 section 4) behaves as before; below the floor, the bottom of the screen is free of any power-up control and a tap there drops. **No new HUD element ignores the "Pause hides it" rule:** in Pause the tray is under the overlay, dimmed, and the fan is closed.
 
 ### 8.3 Shop
+
+*(Layout, card size and the owned line: replaced by `phase3-revamp/phase3-design.md` 6, Board 2026-12-19; the three cards in order, the texts, Back and Android Back stay.)*
 
 A modal screen (`UiScreen`, opened over the menu or over Game Over). Top to bottom:
 1. Header "Shop" and the coin pill (top right).

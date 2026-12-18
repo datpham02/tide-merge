@@ -104,6 +104,8 @@ M4 3.2 has four 220 × 140 px buttons (Shop, Book, Aquarium, Settings, gaps 24 p
 
 ### 3.3 The Skins screen
 
+*(The rectangles, the glass panel, the chips and the bar's look: replaced by `phase3-revamp/phase3-design.md` 2 to 5, Board 2026-12-19; the stack order, one tab per category with content, the first tab on opening, Android Back and the toast stay.)*
+
 All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designer`**, who fixes exact sizes within them. Every screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640 with the safe-area insets; the extra height of a taller screen goes to the preview panel; the chips, the strip and the bar stay anchored to the bottom. **The layout is the Aquarium screen's (M4 4.1), so the components are reused.**
 
 1. **Header** (y 0 to 150): the title "Skins" and the coin pill (the M2 component) at the top right.
@@ -354,6 +356,8 @@ No skin is given, discounted or unlocked by a rewarded ad (decision D10). It wou
 
 ### 6.1 Card states
 
+*(The Look column: replaced by `phase3-revamp/phase3-design.md` 4.1 and 5, Board 2026-12-19; the states, what a tap does and "a tap on a card never buys" stay.)*
+
 | State | Look | A tap does |
 | --- | --- | --- |
 | **Equipped** | Gold ring on the card, a small check | Selects it (the preview shows it); the action button reads "Equipped" (disabled) |
@@ -386,6 +390,8 @@ The player always sees every skin that exists in the shipped data (no hidden cat
 ## 7. Where the equipped skin shows
 
 ### 7.1 The preview panel
+
+*(The creature grid's bubbles and 128 px size, and the panel's plate: replaced by `phase3-revamp/phase3-design.md` 3, Board 2026-12-19; the fixed positions, the 4-4-3 grid, the 1.6x tap, the pool tableau and the close-up rules stay.)*
 
 The panel is **not physics** (no engine run, no random number): it draws a fixed picture from a list of positions in `data/skins.json` (`preview`, from `art_src/mockups/game-screen.svg`), so it is identical on every device and testable.
 
@@ -573,6 +579,8 @@ Four tiers, in US dollars as the anchor; Google Play converts to local prices an
 ## 12. Feel and sound
 
 ### 12.1 Feedback
+
+*(The Select a card and Equip rows' looks: replaced by `phase3-revamp/phase3-design.md` 8 (the card pop, the seal pop), Board 2026-12-19; every sound and the other rows stay.)*
 
 | Event | Feedback |
 | --- | --- |
