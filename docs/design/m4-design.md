@@ -328,6 +328,8 @@ Main menu --cup button (5.4)--> Ranking --Back--> Main menu
 
 #### 5.8.3 Layout, top to bottom
 
+*(The rectangles and the plates: replaced by `phase3-revamp/phase3-design.md` 7.1 and 7.2, Board 2026-12-19; the stack order, the Total stars and Signed out rules and every size limit stay.)*
+
 All pixel numbers are for the 1080 × 1920 base and are **limits for `ui-designer`**, who fixes exact sizes within them. The screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640 with the safe-area insets. **On a taller screen the extra height goes to the list**; everything from the own row down stays anchored to the bottom, as 4.1 does for the aquarium.
 
 1. **Header** (y 0 to 150, below the top inset): the title "Ranking" (`FONT_TITLE`, the title banner or the `SectionHeader`). In a **debug** build a small gold chip "Test data" sits at its right, so fake rows are never mistaken for real ones.
@@ -349,6 +351,8 @@ Stack spacing is 24 px. Chips, tabs and Back are in the lower 30% of the screen 
 
 #### 5.8.5 The rows and the player's own row
 
+*(The medal discs in the rows, the even-row tint and the own row's plate: replaced by `phase3-revamp/phase3-design.md` 7.3 and 7.4 (the podium, `rank_row`, `rank_own`), Board 2026-12-19; the formats, columns, "You", the dash and the name rules stay.)*
+
 - **Rows.** The top **`rank_top_rows` = 20** of the public (all players) collection, in rank order, 120 px tall each. Columns: **rank** (170 px, right aligned, `UiFormat.score`, so "1 234"), **name** (the rest of the width, one line, ends with an ellipsis if too long), **value** (260 px, right aligned; the score as `UiFormat.score`, stars as the number and the small star icon). Even rows are tinted with `CREAM_SHADE` so a row reads across the width. Rank 1 to 3 show a **medal disc** (gold, silver, bronze) in the rank column with the number on it (the number is always there, so the medal is not the only cue). A value that does not fit its column shrinks its font down to `FONT_CAPTION` (the rule of the menu's best badge, AC-48); it is never clipped. A rank above 999 999 reads "1M+".
 - **A row is not a button.** A tap on a row does nothing: no profile, no player menu, no friend request, no share.
 - **The own row** (the slot of 5.8.3, 952 × 136, a gold-outlined `GOLD_LIGHT` plate): rank (same format), the word **"You"** where a name would be, the player's value. It is shown for every state that has data, scrolled or not. When the player is inside the 20 rows, that row in the list gets the same gold outline too (the pinned row still shows). The player's name is not shown anywhere (they know it; one less piece of personal data on screen).
@@ -356,6 +360,8 @@ Stack spacing is 24 px. Chips, tabs and Back are in the lower 30% of the screen 
 - **Names.** Only the Play Games **display name** the service returns for a row. A missing or empty name is shown as **"Player"**. No avatar is downloaded or drawn (5.8.9).
 
 #### 5.8.6 States
+
+*(The "creature picture" of the List panel column: replaced by `phase3-revamp/phase3-design.md` 7.6 (a scene with the state's creature), Board 2026-12-19; the states, their texts, controls and rules stay.)*
 
 Every state has a defined picture. The list panel shows the state; the tabs, chips and Back stay where they are unless the table says so. Texts are in 5.8.11.
 
@@ -437,6 +443,8 @@ The stub's "Test leaderboard" panel (SOU-181) is **retired** when the screen mer
 - **Cheating** is as D18: a forged score on a rooted phone can be on the list; the Play Console can remove an entry.
 
 #### 5.8.10 Look and feel
+
+*(Style and Medals: replaced by `phase3-revamp/phase3-design.md` 7 and 10, Board 2026-12-19; the token rule, the motion, sound, one-thumb and focus rules stay.)*
 
 - **Style.** The game's own: the cream panel with the navy border (`CREAM`, `NAVY`, `BORDER`, `RADIUS_L`), the soft shadow, Fredoka type with the tokens `FONT_TITLE`, `FONT_BODY` (names, ranks, values, button labels) and `FONT_CAPTION` (caption line, a shrunk value). Gold (`GOLD`, `GOLD_LIGHT`) marks the player and the selected tab or chip. **No colour, size or font is written into the screen** except through `UiTokens` (the rule of the tokens file; AC-73). Reuse `SecondaryButton`, `PrimaryButton`, `ModalPanel`, `SegmentedControl`-style tabs, the message toast of 4.4 and `UiMotion` buttons.
 - **Medals.** Rank 1 to 3: a round disc with a thick navy outline, `GOLD`, a light grey and `WOOD_LIGHT`, the number in navy. Three small art pieces (13.1 item 12); everything else is built from the tokens.
@@ -557,6 +565,8 @@ Acceptance criteria: **M4-AC-61 to M4-AC-78** (section 12). Tunables: the keys o
 - Closed early or failed: the overlay is unchanged.
 
 ### 6.7 Daily chest
+
+*(The strip's place "under the header": replaced by `phase3-revamp/phase3-design.md` 6.1 and 6.3 (its slot directly above the cards), Board 2026-12-19; the reward, the draw rule and the cards never moving stay.)*
 
 - **What.** A strip at the top of the **Shop** screen (952 × 150 px, under the header, the three power-up cards below it; the Shop opens from the menu and from the Game Over and level fail overlays, so the chest is reachable at the "I have coins" moment). The strip shows a chest picture, "Daily chest" and the button "Watch: +40 coins".
 - **Reward.** **`chest_coins` = 40**, once per local day (`chest_per_day` = 1). One fixed number, no power-up, no randomness. The coins count up like any coin gain (M2 9.1); the balance is saved in the same write that records the day as claimed (8).
