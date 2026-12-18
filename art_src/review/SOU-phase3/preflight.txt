@@ -1,0 +1,47 @@
+export_phase3 (SOU-234)
+ok   font licence present: res://assets/ui/fonts/OFL.txt
+info contour probe: by glyph index 3/5, by char code 1/5
+info stem ratio of I: weight 700 0.260, default instance 0.084
+ok   font weight 700 applied, cap height 180.0 at size 256, flip_y false
+info advance/outline ratio of O: 1.045 -> advances
+ok   stage_creatures: opaque at the centre and inside the corners; centre 8fdfec
+ok   stage_creatures           952 x 1000   219111 B  mipmaps false
+ok   stage_pools: opaque at the centre and inside the corners; centre 4bb8e0
+ok   stage_pools               952 x 1000    98895 B  mipmaps false
+ok   stage_effects: opaque at the centre and inside the corners; centre 6675b6
+ok   stage_effects             952 x 1000   325731 B  mipmaps false
+ok   tab_creatures             160 x 160     22012 B  mipmaps true
+ok   tab_pools                 160 x 160      9880 B  mipmaps true
+ok   tab_effects               160 x 160     12804 B  mipmaps true
+ok   badge_equipped             96 x 96       9311 B  mipmaps true
+ok   badge_owned                96 x 96       8286 B  mipmaps true
+ok   badge_new                 144 x 72       9154 B  mipmaps true
+ok   shop_card                 480 x 240     24751 B  mipmaps false
+ok   shop_icon_pop             160 x 160     12959 B  mipmaps true
+ok   shop_icon_shrink          160 x 160     18408 B  mipmaps true
+ok   shop_icon_wave            160 x 160     10822 B  mipmaps true
+ok   pip_on                     48 x 48       2430 B  mipmaps true
+ok   pip_off                    48 x 48       2775 B  mipmaps true
+ok   chest_strip               600 x 200     28157 B  mipmaps false
+ok   podium_1                  304 x 300     20127 B  mipmaps false
+ok   podium_2                  304 x 250     17734 B  mipmaps false
+ok   podium_3                  304 x 220     13967 B  mipmaps false
+ok   medal_1                   144 x 144     15351 B  mipmaps true
+ok   medal_2                   144 x 144     15540 B  mipmaps true
+ok   medal_3                   144 x 144     15928 B  mipmaps true
+ok   rank_row                  400 x 112      8582 B  mipmaps false
+ok   rank_row_alt              400 x 112      8371 B  mipmaps false
+ok   rank_own                  400 x 112      7577 B  mipmaps false
+ok   state_scene: opaque at the centre and inside the corners; centre d1f3f7
+ok   state_scene               952 x 1000   121346 B  mipmaps false
+info total runtime weight 1060009 B (1.01 MB), limit 4194304 B
+info mock skins creatures: stage at (64, 168), tabs y 1192, cards y 1348
+info mock skins effects: locked earned card (Pearl Shimmer) selected, cards y 1348
+info mock shop: three cards (too expensive / full / buy), chest strip y 972
+info mock ranking list: podium floor y 656, rows from y 680, own row pinned at y 1288
+info mock ranking state: empty
+info mock ranking state: signed_out
+ok   review: six mocks at 1080 x 1920 and their *_vs_before sheets
+ok   review: parts_sheet.png, marks_sheet.png
+ok   review: panels_stretch_sheet.png
+RESULT: 0 error(s)
