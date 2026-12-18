@@ -1,31 +1,42 @@
 class_name SkinCard
 extends Button
-## One card of the Skins screen's strip (m6-design.md 3.3, 6.1), built like the
-## aquarium's `DecorCard` (232 x 280 px): the skin's small picture, its name on
-## one line, and its state. It shows what `Skins` says (`show_skin`) and reports
-## a tap as `pressed`; **a tap on a card never buys** (6.1): the screen only
-## selects it, buying is the action button.
+## One card of the Skins screen's strip (phase3-design.md 4; m6-design.md 3.3, 6.1),
+## 232 x 280 px on the Phase 2 card plates, the Aquarium's hierarchy: the picture in a
+## 176 x 148 box, the name on one line, the state line (icon 44 + text). It shows what
+## `Skins` says (`show_skin`) and reports a tap as `pressed`; **a tap on a card never
+## buys** (6.1): the screen only selects it, buying is the action button.
 ##
-## States (6.1): Equipped (gold ring and a check), Owned (the word "Owned"),
-## For sale (the coin and the price), For sale but short of coins (greyed, the
-## price in the "short" colour), Earned and locked (the silhouette, a lock, the
-## unlock condition in at most 24 characters and the progress "7 / 11"), New
-## (earned, unseen: a small gold "New" mark until the card is selected once).
-## A selected card has a navy-and-gold outline so the preview and the card
-## agree; the equipped ring is the gold one.
+## States (4.1), each told by more than colour:
+## - Equipped: `card_plate`, the `badge_equipped` seal at the top right, the state line
+##   `badge_equipped` + "Equipped".
+## - Owned: `card_plate`, no seal, `badge_owned` + "Owned".
+## - For sale: `card_plate`, the coin + the price in navy.
+## - Can't afford: the hatched `card_plate_locked`, the picture at 0.78 alpha, the coin
+##   + the price in `COIN_SHORT`.
+## - Earned, locked: `card_plate_locked`, a navy silhouette, the lock on its light plate,
+##   the `book_chip` progress "7 / 11" and the condition (26 px, two lines at most).
+## - New (earned, owned, unseen): as Owned with the `badge_new` corner ribbon until the
+##   card is selected once.
+## Selected (exactly one card, the stage's): `card_plate_selected`, or a 6 px gold
+## outline over `card_plate_locked`.
 
+const PLATE: Texture2D = preload("res://assets/ui/art/phase2/card_plate.png")
+const PLATE_SELECTED: Texture2D = preload("res://assets/ui/art/phase2/card_plate_selected.png")
+const PLATE_LOCKED: Texture2D = preload("res://assets/ui/art/phase2/card_plate_locked.png")
+const CHIP_ART: Texture2D = preload("res://assets/ui/art/phase2/book_chip.png")
+const LOCK_ART: Texture2D = preload("res://assets/ui/art/phase2/state_lock.png")
+const EQUIPPED_ART: Texture2D = preload("res://assets/ui/art/phase3/badge_equipped.png")
+const OWNED_ART: Texture2D = preload("res://assets/ui/art/phase3/badge_owned.png")
+const NEW_ART: Texture2D = preload("res://assets/ui/art/phase3/badge_new.png")
 const COIN_ICON: Texture2D = preload("res://assets/ui/icons/m2/coin_small.svg")
-const LOCK_ICON: Texture2D = preload("res://assets/ui/icons/m2/lock.svg")
-const RING_ART: Texture2D = preload("res://assets/ui/art/m6/card_equipped_ring.svg")
-const CHECK_ART: Texture2D = preload("res://assets/ui/art/m6/card_equipped_check.svg")
 ## The creature a creature-set card draws (the whale, size 10: big flat areas, so the
-## sets differ at a glance) and its bubble radius on the card.
-const SET_CARD_SIZE: int = 10
-const SET_CARD_RADIUS_PX: float = 66.0
+## sets differ at a glance).
+const SET_CARD_SIZE: int = SkinsTokens.SET_CARD_SIZE
 const WATER_CARD_FILE: String = "water.svg"
 const MID_CARD_FILE: String = "mid.svg"
 const CLASSIC_POOL_ART: String = "res://assets/pool_bg/standard/"
-const EFFECT_DOTS: int = 7
+const EFFECT_DOTS: int = SkinsTokens.EFFECT_DOTS
+const PRESSED_BRIGHTNESS: float = 0.92
 
 var skin_id: String = ""
 var state: Skins.Action = Skins.Action.UNKNOWN
@@ -33,46 +44,61 @@ var is_selected: bool = false
 var shows_new: bool = false
 var is_locked: bool = false
 
+var _plate: Texture2D = PLATE
 var _content: Control = null
-var _picture: Control = null
-var _lock: PanelContainer = null
-var _ring: TextureRect = null
-var _check: TextureRect = null
-var _name: Label = null
+var _picture: Panel = null
+var _outline: Panel = null
+var _seal: TextureRect = null
+var _new_mark: TextureRect = null
+var _chip: PanelContainer = null
 var _progress: Label = null
-var _new_mark: Label = null
-var _bottom: HBoxContainer = null
-var _bottom_icon: TextureRect = null
-var _bottom_label: Label = null
+var _lock: PanelContainer = null
+var _name: Label = null
+var _line: HBoxContainer = null
+var _line_icon: TextureRect = null
+var _line_label: Label = null
 var _condition: Label = null
+var _set_layers: Node2D = null
 var _tween: Tween = null
+var _scale_tween: Tween = null
+var _bounce: Tween = null
+var _seal_tween: Tween = null
 
 
 func _init() -> void:
-	custom_minimum_size = UiTokens.SKIN_CARD
+	custom_minimum_size = SkinsTokens.CARD
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pivot_offset = SkinsTokens.CARD * 0.5
 	focus_mode = Control.FOCUS_ALL
-	# The press and the drag go on to the strip (a STOP button kept the strip from
-	# ever seeing a swipe, SOU-218); a swipe drops the press (`_notification`).
+	# The press and the drag go on to the strip (a STOP button kept the strip from ever
+	# seeing a swipe, SOU-218); a swipe drops the press (`_notification`).
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	toggle_mode = false
 	clip_text = true
 	text = ""
-	_set_styles(UiTokens.NAVY, false)
+	_set_plate(PLATE)
+	add_theme_stylebox_override("focus", _focus_style())
 	_content = Control.new()
 	_content.name = "Content"
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_content)
-	var box: float = float(UiTokens.SKIN_CARD_PICTURE)
-	_picture = Control.new()
+	var box: Rect2 = SkinsTokens.CARD_PICTURE
+	# The picture box: a rounded mask (radius 12) so a pool crop stays inside.
+	_picture = Panel.new()
 	_picture.name = "Picture"
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_picture.position = Vector2((UiTokens.SKIN_CARD.x - box) * 0.5, 14.0)
-	_picture.clip_contents = false
-	_picture.size = Vector2.ONE * box
+	_picture.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	var mask: StyleBoxFlat = StyleBoxFlat.new()
+	mask.bg_color = Color.WHITE
+	mask.set_corner_radius_all(SkinsTokens.CARD_PICTURE_RADIUS)
+	mask.anti_aliasing = true
+	_picture.add_theme_stylebox_override("panel", mask)
+	_picture.position = box.position
+	_picture.size = box.size
 	_content.add_child(_picture)
+	var inner: float = SkinsTokens.CARD_INNER_WIDTH
 	_name = Label.new()
 	_name.name = "Name"
 	_name.theme_type_variation = &"CaptionLabel"
@@ -80,110 +106,120 @@ func _init() -> void:
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name.position = Vector2(8.0, 160.0)
-	_name.size = Vector2(UiTokens.SKIN_CARD.x - 16.0, 40.0)
+	_name.clip_text = true
 	_content.add_child(_name)
-	_bottom = HBoxContainer.new()
-	_bottom.name = "Bottom"
-	_bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	_bottom.add_theme_constant_override("separation", 8)
-	_bottom.position = Vector2(8.0, 202.0)
-	_bottom.size = Vector2(UiTokens.SKIN_CARD.x - 16.0, 48.0)
-	_content.add_child(_bottom)
-	_bottom_icon = TextureRect.new()
-	_bottom_icon.name = "Icon"
-	_bottom_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom_icon.custom_minimum_size = Vector2.ONE * float(UiTokens.SKIN_CARD_BADGE)
-	_bottom_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bottom_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_bottom_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_bottom.add_child(_bottom_icon)
-	_bottom_label = Label.new()
-	_bottom_label.name = "State"
-	_bottom_label.theme_type_variation = &"SectionLabel"
-	_bottom_label.add_theme_font_size_override("font_size", UiTokens.SKIN_CARD_STATE_FONT)
-	_bottom_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_bottom_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bottom.add_child(_bottom_label)
-	# The locked card's condition: two short lines in the state's place.
+	_line = HBoxContainer.new()
+	_line.name = "StateLine"
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line.alignment = BoxContainer.ALIGNMENT_CENTER
+	_line.add_theme_constant_override("separation", SkinsTokens.CARD_STATE_GAP)
+	_content.add_child(_line)
+	_line_icon = TextureRect.new()
+	_line_icon.name = "Icon"
+	_line_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line_icon.custom_minimum_size = Vector2.ONE * SkinsTokens.CARD_STATE_ICON
+	_line_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_line_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_line_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_line.add_child(_line_icon)
+	_line_label = Label.new()
+	_line_label.name = "State"
+	_line_label.theme_type_variation = &"SectionLabel"
+	_line_label.add_theme_color_override("font_color", UiTokens.NAVY)
+	_line_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_line_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_line_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line.add_child(_line_label)
+	# The locked card's condition: two short lines in the state line's place (y 212).
 	_condition = Label.new()
 	_condition.name = "Condition"
 	_condition.theme_type_variation = &"CaptionLabel"
-	_condition.add_theme_font_size_override("font_size", UiTokens.SKIN_CARD_CONDITION_FONT)
+	_condition.add_theme_font_size_override("font_size", SkinsTokens.CARD_CONDITION_FONT)
 	_condition.add_theme_color_override("font_color", UiTokens.NAVY)
 	_condition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_condition.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_condition.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_condition.max_lines_visible = 2
 	_condition.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_condition.position = Vector2(8.0, 200.0)
-	_condition.size = Vector2(UiTokens.SKIN_CARD.x - 16.0, 56.0)
+	_condition.position = Vector2(SkinsTokens.CARD_INSET, SkinsTokens.CARD_CONDITION_Y)
+	_condition.size = Vector2(inner, SkinsTokens.CARD_CONDITION_HEIGHT)
 	_content.add_child(_condition)
-	_progress = _make_pill("Progress", UiTokens.SKY_LIGHT, UiTokens.NAVY)
-	_progress.position = Vector2(12.0, 10.0)
-	_content.add_child(_progress)
-	_new_mark = _make_pill("NewMark", UiTokens.GOLD, UiTokens.NAVY)
-	_new_mark.text = "New"
-	_new_mark.position = Vector2(12.0, 10.0)
-	_content.add_child(_new_mark)
+	_chip = _make_chip()
+	_content.add_child(_chip)
 	_lock = _make_lock_plate()
 	_content.add_child(_lock)
-	_ring = TextureRect.new()
-	_ring.name = "EquippedRing"
-	_ring.texture = RING_ART
-	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_ring.stretch_mode = TextureRect.STRETCH_SCALE
-	_ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_content.add_child(_ring)
-	_check = TextureRect.new()
-	_check.name = "EquippedCheck"
-	_check.texture = CHECK_ART
-	_check.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_check.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_check.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_check.position = Vector2(UiTokens.SKIN_CARD.x - 56.0, 10.0)
-	_check.size = Vector2.ONE * 44.0
-	_content.add_child(_check)
-	_ring.visible = false
-	_check.visible = false
-	_lock.visible = false
-	_progress.visible = false
+	_new_mark = _mark("NewMark", NEW_ART, SkinsTokens.NEW_BOX, Vector2.ONE * SkinsTokens.NEW_INSET)
+	_seal = _mark("Seal", EQUIPPED_ART, Vector2.ONE * SkinsTokens.SEAL,
+			Vector2(SkinsTokens.CARD.x - SkinsTokens.SEAL_INSET - SkinsTokens.SEAL, SkinsTokens.SEAL_INSET))
+	_outline = Panel.new()
+	_outline.name = "SelectOutline"
+	_outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ring: StyleBoxFlat = StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = UiTokens.GOLD_DARK
+	ring.set_border_width_all(SkinsTokens.SELECT_OUTLINE)
+	ring.set_corner_radius_all(UiTokens.RADIUS_M)
+	ring.anti_aliasing = true
+	_outline.add_theme_stylebox_override("panel", ring)
+	_outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_content.add_child(_outline)
+	_seal.visible = false
 	_new_mark.visible = false
+	_chip.visible = false
+	_lock.visible = false
 	_condition.visible = false
+	_outline.visible = false
+	button_down.connect(_press.bind(true))
+	button_up.connect(_press.bind(false))
 
 
-## The strip started to scroll under the finger: the press is dropped, so the
-## lift does not select this card (a swipe is not a tap) and the card does not
-## stay drawn pressed. Briefly disabling a button is how Godot ends a press.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_SCROLL_BEGIN and not disabled:
-		disabled = true
-		disabled = false
+func _mark(node_name: String, texture: Texture2D, box: Vector2, at: Vector2) -> TextureRect:
+	var mark: TextureRect = TextureRect.new()
+	mark.name = node_name
+	mark.texture = texture
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.position = at
+	mark.size = box
+	mark.pivot_offset = box * 0.5
+	_content.add_child(mark)
+	return mark
 
 
-func _make_pill(pill_name: String, fill: Color, ink: Color) -> Label:
-	var pill: Label = Label.new()
-	pill.name = pill_name
-	pill.theme_type_variation = &"CaptionLabel"
-	pill.add_theme_font_size_override("font_size", UiTokens.SKIN_NEW_MARK_FONT)
-	pill.add_theme_color_override("font_color", ink)
-	pill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pill.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = UiTokens.NAVY
-	style.set_border_width_all(UiTokens.BORDER_THIN)
-	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
-	style.content_margin_left = 14.0
-	style.content_margin_right = 14.0
-	style.content_margin_top = 2.0
-	style.content_margin_bottom = 2.0
-	pill.add_theme_stylebox_override("normal", style)
-	return pill
+## The progress chip: `book_chip` (white, tinted cream), 112 x 36, text 24 navy.
+func _make_chip() -> PanelContainer:
+	var chip: PanelContainer = PanelContainer.new()
+	chip.name = "ProgressChip"
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = CHIP_ART
+	style.texture_margin_left = SkinsTokens.CHIP_MARGINS.x
+	style.texture_margin_top = SkinsTokens.CHIP_MARGINS.y
+	style.texture_margin_right = SkinsTokens.CHIP_MARGINS.z
+	style.texture_margin_bottom = SkinsTokens.CHIP_MARGINS.w
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	style.modulate_color = UiTokens.CREAM
+	chip.add_theme_stylebox_override("panel", style)
+	chip.position = SkinsTokens.CHIP_POSITION
+	chip.size = SkinsTokens.CHIP_SIZE
+	chip.custom_minimum_size = SkinsTokens.CHIP_SIZE
+	_progress = Label.new()
+	_progress.name = "Progress"
+	_progress.theme_type_variation = &"CaptionLabel"
+	_progress.add_theme_font_size_override("font_size", SkinsTokens.CHIP_FONT)
+	_progress.add_theme_color_override("font_color", UiTokens.NAVY)
+	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(_progress)
+	return chip
 
 
+## The lock: `state_lock` 44 on the Book's light plate (68) at the picture's lower right.
 func _make_lock_plate() -> PanelContainer:
 	var plate: PanelContainer = PanelContainer.new()
 	plate.name = "LockPlate"
@@ -193,14 +229,15 @@ func _make_lock_plate() -> PanelContainer:
 	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
 	style.set_border_width_all(UiTokens.BORDER_THIN)
 	style.border_color = UiTokens.NAVY
+	style.anti_aliasing = true
 	plate.add_theme_stylebox_override("panel", style)
-	var plate_size: float = float(UiTokens.BOOK_LOCK_PLATE)
-	plate.position = Vector2(UiTokens.SKIN_CARD.x - plate_size - 18.0, 98.0)
-	plate.size = Vector2.ONE * plate_size
+	plate.position = Vector2(SkinsTokens.CARD.x - SkinsTokens.LOCK_FROM_RIGHT, SkinsTokens.LOCK_Y)
+	plate.size = Vector2.ONE * SkinsTokens.LOCK_PLATE
+	plate.custom_minimum_size = Vector2.ONE * SkinsTokens.LOCK_PLATE
 	var icon: TextureRect = TextureRect.new()
 	icon.name = "Lock"
-	icon.texture = LOCK_ICON
-	icon.custom_minimum_size = Vector2.ONE * float(UiTokens.BOOK_LOCK_ICON)
+	icon.texture = LOCK_ART
+	icon.custom_minimum_size = Vector2.ONE * SkinsTokens.LOCK_ICON
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -210,40 +247,50 @@ func _make_lock_plate() -> PanelContainer:
 	return plate
 
 
-## Cream card with a navy border; the selected card gets a thicker gold border
-## (the equipped one has the ring art on top, so both can show together).
-func _set_styles(border: Color, selected: bool) -> void:
-	add_theme_stylebox_override("normal", _style(UiTokens.CREAM, border, selected))
-	add_theme_stylebox_override("hover", _style(UiTokens.CREAM, border, selected))
-	add_theme_stylebox_override("pressed", _style(UiTokens.CREAM_SHADE, border, selected))
-	add_theme_stylebox_override("disabled", _style(UiTokens.CREAM, border, selected))
-	add_theme_stylebox_override("focus", _focus_style())
+## The strip started to scroll under the finger: the press is dropped, so the lift does
+## not select this card (a swipe is not a tap) and the card does not stay drawn pressed.
+## Briefly disabling a button is how Godot ends a press.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN and not disabled:
+		disabled = true
+		disabled = false
 
 
-func _style(fill: Color, border: Color, selected: bool) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = UiTokens.GOLD_DARK if selected else border
-	style.set_border_width_all(UiTokens.BORDER + 6 if selected else UiTokens.BORDER)
-	style.set_corner_radius_all(UiTokens.RADIUS_M)
-	style.shadow_color = UiTokens.SHADOW
-	style.shadow_offset = Vector2(0.0, float(UiTokens.SHADOW_OFFSET_Y))
-	style.shadow_size = 4
+## The plate of the state: every style of the button draws it; the pressed one a little
+## darker.
+func _set_plate(texture: Texture2D) -> void:
+	_plate = texture
+	for style_name: String in ["normal", "hover", "disabled"]:
+		add_theme_stylebox_override(style_name, _plate_style(texture, 1.0))
+	for style_name: String in ["pressed", "hover_pressed"]:
+		add_theme_stylebox_override(style_name, _plate_style(texture, PRESSED_BRIGHTNESS))
+
+
+func _plate_style(texture: Texture2D, brightness: float) -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = texture
+	style.texture_margin_left = SkinsTokens.CARD_MARGINS.x
+	style.texture_margin_top = SkinsTokens.CARD_MARGINS.y
+	style.texture_margin_right = SkinsTokens.CARD_MARGINS.z
+	style.texture_margin_bottom = SkinsTokens.CARD_MARGINS.w
+	style.modulate_color = Color(brightness, brightness, brightness, 1.0)
 	return style
 
 
 func _focus_style() -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	style.draw_center = false
 	style.border_color = UiTokens.GOLD
 	style.set_border_width_all(UiTokens.BORDER + 4)
 	style.set_corner_radius_all(UiTokens.RADIUS_M)
+	style.anti_aliasing = true
 	return style
 
 
-## Shows `id` as `skins` sees it now. `selected`: the card of the preview.
-## `is_fresh`: an earned skin that was unlocked since the screen was last opened
-## (its "New" mark stays until the card is selected once, 6.1).
+## Shows `id` as `skins` sees it now. `selected`: the card of the stage. `is_fresh`: an
+## earned skin unlocked since the screen was last opened (its "New" ribbon stays until
+## the card is selected once, 6.1).
 func show_skin(skins: Skins, id: String, selected: bool, is_fresh: bool) -> void:
 	skin_id = id
 	state = skins.action_for(id)
@@ -252,85 +299,159 @@ func show_skin(skins: Skins, id: String, selected: bool, is_fresh: bool) -> void
 	_name.text = catalog.name_of(id)
 	_fit_name()
 	is_locked = state == Skins.Action.LOCKED
-	shows_new = is_fresh and skins.is_owned(id) and catalog.is_earned(id)
+	var short: bool = state == Skins.Action.CANT_AFFORD
+	shows_new = is_fresh and skins.is_owned(id) and catalog.is_earned(id) and state != Skins.Action.EQUIPPED
 	_build_picture(skins, id)
+	_picture.modulate.a = SkinsTokens.CANT_AFFORD_PICTURE if short else 1.0
 	_lock.visible = is_locked
-	_progress.visible = is_locked and catalog.earn_rule(id) != ""
-	if _progress.visible:
+	_chip.visible = is_locked and catalog.earn_rule(id) != ""
+	if _chip.visible:
 		var done: Vector2i = skins.earn_progress(id)
 		_progress.text = "%d / %d" % [done.x, done.y]
 	_new_mark.visible = shows_new
-	_ring.visible = state == Skins.Action.EQUIPPED
-	_check.visible = state == Skins.Action.EQUIPPED
-	_set_styles(UiTokens.NAVY, selected)
-	_show_bottom(skins, id)
-	var short: bool = state == Skins.Action.CANT_AFFORD
-	modulate = Color(0.78, 0.78, 0.84, 1.0) if short else Color.WHITE
+	_show_seal(state == Skins.Action.EQUIPPED)
+	if is_locked or short:
+		_set_plate(PLATE_LOCKED)
+	else:
+		_set_plate(PLATE_SELECTED if selected else PLATE)
+	_outline.visible = selected and _plate == PLATE_LOCKED
+	_show_line(skins, id)
 
 
-func _show_bottom(skins: Skins, id: String) -> void:
-	_bottom.visible = true
+func _show_seal(on: bool) -> void:
+	if _seal_tween != null and _seal_tween.is_valid():
+		_seal_tween.kill()
+	_seal_tween = null
+	_seal.visible = on
+	_seal.scale = Vector2.ONE
+	_seal.modulate.a = 1.0
+
+
+func _show_line(skins: Skins, id: String) -> void:
+	_line.visible = true
 	_condition.visible = false
-	_bottom_icon.visible = false
-	_bottom_label.text = ""
-	_bottom_label.add_theme_color_override("font_color", UiTokens.NAVY)
 	match state:
 		Skins.Action.BUY:
-			_set_bottom(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.NAVY)
+			_set_line(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.NAVY)
 		Skins.Action.CANT_AFFORD:
-			_set_bottom(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.COIN_SHORT)
+			_set_line(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.COIN_SHORT)
 		Skins.Action.EQUIP:
-			_set_bottom(null, "Owned", UiTokens.NAVY)
+			_set_line(OWNED_ART, "Owned", UiTokens.NAVY)
 		Skins.Action.EQUIPPED:
-			_set_bottom(null, "Equipped", UiTokens.NAVY)
+			_set_line(EQUIPPED_ART, "Equipped", UiTokens.NAVY)
 		Skins.Action.LOCKED:
-			_bottom.visible = false
+			_line.visible = false
 			_condition.visible = true
 			_condition.text = skins.catalog.unlock_text(id)
+		_:
+			_set_line(null, "", UiTokens.NAVY)
 
 
-func _set_bottom(icon: Texture2D, label: String, colour: Color) -> void:
-	_bottom_icon.texture = icon
-	_bottom_icon.visible = icon != null
-	_bottom_label.text = label
-	_bottom_label.add_theme_color_override("font_color", colour)
+## The state line (4, fit rule): the icon stays 44; the text starts at 40 and shrinks in
+## steps of 2 to no less than 28 until icon + 8 + text fit the 208 inner width on one
+## line. The group is centred and placed again after its font size changed.
+func _set_line(icon: Texture2D, label: String, colour: Color) -> void:
+	_line_icon.texture = icon
+	_line_icon.visible = icon != null
+	_line_label.text = label
+	_line_label.visible = not label.is_empty()
+	_line_label.add_theme_color_override("font_color", colour)
+	_line_label.add_theme_font_size_override("font_size", state_font_size(_line_label.get_theme_font("font"), label, icon != null))
+	_line.reset_size()
+	var group: Vector2 = _line.get_combined_minimum_size()
+	_line.size = group
+	_line.position = Vector2(SkinsTokens.CARD_INSET + (SkinsTokens.CARD_INNER_WIDTH - group.x) * 0.5,
+			SkinsTokens.CARD_STATE_Y + (SkinsTokens.CARD_STATE_HEIGHT - group.y) * 0.5)
 
 
-# --- The small picture -------------------------------------------------------------
+## The font size of the fit rule of 4 for `label` (with the 44 px icon when `with_icon`).
+static func state_font_size(font: Font, label: String, with_icon: bool) -> int:
+	var icon_room: float = (SkinsTokens.CARD_STATE_ICON + float(SkinsTokens.CARD_STATE_GAP)) if with_icon else 0.0
+	var fitted: int = SkinsTokens.CARD_STATE_FONT
+	while fitted > SkinsTokens.CARD_STATE_FONT_MIN and icon_room + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > SkinsTokens.CARD_INNER_WIDTH:
+		fitted -= 2
+	return fitted
+
+
+## The name stays on one line of the inner width: the font shrinks for a long one. The
+## label is placed again after its font size changed.
+func _fit_name() -> void:
+	var font: Font = _name.get_theme_font("font")
+	var room: float = SkinsTokens.CARD_INNER_WIDTH
+	var fitted: int = SkinsTokens.CARD_NAME_FONT
+	while fitted > SkinsTokens.CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= 2
+	_name.add_theme_font_size_override("font_size", fitted)
+	# The label is as tall as its font's line (43 px at 34): its box is centred on the
+	# name row's middle (y 190), between the picture and the state line.
+	_name.reset_size()
+	var tall: float = maxf(_name.get_combined_minimum_size().y, SkinsTokens.CARD_NAME_HEIGHT)
+	_name.size = Vector2(SkinsTokens.CARD_INNER_WIDTH, tall)
+	_name.position = Vector2(SkinsTokens.CARD_INSET, SkinsTokens.CARD_NAME_Y + (SkinsTokens.CARD_NAME_HEIGHT - tall) * 0.5)
+
+
+# --- The picture ------------------------------------------------------------------------
 
 func _build_picture(skins: Skins, id: String) -> void:
 	for child: Node in _picture.get_children():
 		_picture.remove_child(child)
 		child.queue_free()
-	_picture.material = null
+	_set_layers = null
 	match skins.catalog.category_of(id):
 		SkinCatalog.CATEGORY_CREATURE_SET:
-			_picture_set(skins, id)
+			_picture_set(skins, id, is_locked)
 		SkinCatalog.CATEGORY_POOL_THEME:
 			_picture_pool(skins.catalog, id)
 		SkinCatalog.CATEGORY_MERGE_EFFECT:
 			_picture_effect(skins.catalog, id, is_locked)
 
 
-func _picture_set(skins: Skins, id: String) -> void:
-	var picture: BookPicture = BookPicture.new()
-	picture.name = "SetPicture"
-	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_picture.add_child(picture)
+## The whale of the set **without its bubble** (4.1), its visible body fitted to the
+## 176 x 148 box; a navy silhouette with no eyes when the set is a locked earned skin.
+func _picture_set(skins: Skins, id: String, silhouette: bool) -> void:
+	var balance: Balance = Balance.load_default()
 	var textures: CreatureTextures = CreatureTextures.for_set(id, skins.catalog)
-	picture.show_creature(SET_CARD_SIZE, Balance.load_default(), textures, SET_CARD_RADIUS_PX)
+	var creature_id: String = balance.creature_id(SET_CARD_SIZE)
+	var base: Texture2D = textures.get_layer(creature_id, CreatureTextures.LAYER_BASE)
+	var box: Vector2 = SkinsTokens.CARD_PICTURE.size
+	_set_layers = Node2D.new()
+	_set_layers.name = "SetPicture"
+	_picture.add_child(_set_layers)
+	if base == null:
+		return
+	var used: Rect2 = MenuOceanLife.opaque_rect(base)
+	var body: Rect2 = Rect2(used.position - base.get_size() * 0.5, used.size)
+	var factor: float = minf(box.x / maxf(body.size.x, 1.0), box.y / maxf(body.size.y, 1.0))
+	_set_layers.position = box * 0.5 - body.get_center() * factor
+	var sprite: Sprite2D = _sprite("Base", base, factor)
+	if silhouette:
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = BookPicture._shader()
+		material.set_shader_parameter("tint", UiTokens.NAVY)
+		sprite.material = material
+	else:
+		_sprite("Eyes", textures.get_layer(creature_id, CreatureTextures.LAYER_EYES_OPEN), factor)
+
+
+func _sprite(node_name: String, texture: Texture2D, factor: float) -> Sprite2D:
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = texture
+	sprite.scale = Vector2.ONE * factor
+	sprite.visible = texture != null
+	_set_layers.add_child(sprite)
+	return sprite
 
 
 ## A rounded crop of the theme's water and mid layers (the Classic pool's for the
-## default): the colour and the plants tell the themes apart at a glance.
+## default), filling the box: the colour and the plants tell the themes apart.
 func _picture_pool(catalog: SkinCatalog, id: String) -> void:
-	var holder: Panel = _rounded_holder(UiTokens.DEEP_OCEAN)
-	_picture.add_child(holder)
 	var folder: String = catalog.art_path(id)
 	if folder.is_empty():
 		folder = CLASSIC_POOL_ART
 	if not folder.ends_with("/"):
 		folder += "/"
+	var box: Vector2 = SkinsTokens.CARD_PICTURE.size
 	for file_name: String in [WATER_CARD_FILE, MID_CARD_FILE]:
 		var texture: Texture2D = CreatureTextures._load(folder + file_name)
 		if texture == null:
@@ -339,42 +460,54 @@ func _picture_pool(catalog: SkinCatalog, id: String) -> void:
 		crop.atlas = texture
 		var wide: float = float(texture.get_width())
 		var high: float = float(texture.get_height())
-		var side: float = minf(wide, high)
-		crop.region = Rect2(0.0, high - side, wide, side)
+		var tall: float = minf(high, wide * box.y / box.x)
+		crop.region = Rect2(0.0, high - tall, wide, tall)
 		var rect: TextureRect = TextureRect.new()
 		rect.name = file_name.get_basename().capitalize()
 		rect.texture = crop
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		rect.stretch_mode = TextureRect.STRETCH_SCALE
-		rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		holder.add_child(rect)
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		rect.size = box
+		_picture.add_child(rect)
 
 
-## The splash: a ring of the effect's particle (or the Classic bubble) in its tints.
-## A locked earned effect is its silhouette (6.1): the same ring flat navy on a
-## light plate.
+## The splash: a ring of 7 of the effect's particle (or the Classic bubble) in its tints
+## on a deep-ocean disc of radius 66. A locked earned effect is its silhouette: the same
+## ring flat navy on a light disc.
 func _picture_effect(catalog: SkinCatalog, id: String, silhouette: bool) -> void:
-	var holder: Panel = _rounded_holder(UiTokens.SKY_LIGHT if silhouette else UiTokens.DEEP_OCEAN)
-	_picture.add_child(holder)
+	var box: Vector2 = SkinsTokens.CARD_PICTURE.size
+	var radius: float = SkinsTokens.EFFECT_DISC_RADIUS
+	var disc: Panel = Panel.new()
+	disc.name = "Disc"
+	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = UiTokens.SKY_LIGHT if silhouette else UiTokens.DEEP_OCEAN
+	style.border_color = UiTokens.NAVY
+	style.set_border_width_all(UiTokens.BORDER_THIN)
+	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
+	style.anti_aliasing = true
+	disc.add_theme_stylebox_override("panel", style)
+	disc.size = Vector2.ONE * radius * 2.0
+	disc.position = box * 0.5 - disc.size * 0.5
+	_picture.add_child(disc)
 	var tints: Array[Color] = []
 	for hex: String in catalog.tints(id):
 		if Color.html_is_valid(hex):
 			tints.append(UiTokens.NAVY if silhouette else Color.html(hex))
 	if tints.is_empty():
-		tints.append(Effects.BUBBLE_COLOUR)
+		tints.append(UiTokens.NAVY if silhouette else Effects.BUBBLE_COLOUR)
 	var texture: Texture2D = _effect_texture(catalog, id)
-	var box: float = float(UiTokens.SKIN_CARD_PICTURE)
-	var centre: Vector2 = Vector2.ONE * box * 0.5
+	var centre: Vector2 = box * 0.5
 	for index: int in range(EFFECT_DOTS):
 		var angle: float = TAU * float(index) / float(EFFECT_DOTS)
 		var dot: Control = _effect_dot(texture, tints[index % tints.size()])
-		dot.position = centre + Vector2.from_angle(angle) * box * 0.28 - dot.size * 0.5
-		holder.add_child(dot)
+		dot.position = centre + Vector2.from_angle(angle) * radius * SkinsTokens.EFFECT_RING - dot.size * 0.5
+		_picture.add_child(dot)
 
 
 func _effect_dot(texture: Texture2D, tint: Color) -> Control:
-	var side: float = 40.0
+	var side: float = SkinsTokens.EFFECT_DOT
 	if texture != null:
 		var rect: TextureRect = TextureRect.new()
 		rect.texture = texture
@@ -390,14 +523,15 @@ func _effect_dot(texture: Texture2D, tint: Color) -> Control:
 	style.border_color = Color.WHITE
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
+	style.anti_aliasing = true
 	dot.add_theme_stylebox_override("panel", style)
 	dot.size = Vector2.ONE * side
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return dot
 
 
-## The first particle PNG of an effect's folder (file-name order), null for
-## Classic or when the art is not in the build (a dot is drawn instead).
+## The first particle PNG of an effect's folder (file-name order), null for Classic or
+## when the art is not in the build (a dot is drawn instead).
 static func _effect_texture(catalog: SkinCatalog, id: String) -> Texture2D:
 	var folder: String = catalog.art_path(id)
 	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
@@ -415,34 +549,67 @@ static func _effect_texture(catalog: SkinCatalog, id: String) -> Texture2D:
 	return CreatureTextures._load(folder + names[0])
 
 
-func _rounded_holder(fill: Color) -> Panel:
-	var holder: Panel = Panel.new()
-	holder.name = "Holder"
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = UiTokens.NAVY
-	style.set_border_width_all(UiTokens.BORDER_THIN)
-	style.set_corner_radius_all(UiTokens.RADIUS_S)
-	holder.add_theme_stylebox_override("panel", style)
-	return holder
+# --- Motion (part 8) ------------------------------------------------------------------
+
+## Pressed: 0.95 in 0.06 s; back to 1.0 on release (unless the select bounce took over).
+func _press(down: bool) -> void:
+	if not down and _bounce != null and _bounce.is_valid():
+		return
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+	if not is_inside_tree():
+		return
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(self, "scale", Vector2.ONE * (UiMotion.PRESS_SCALE if down else 1.0), UiMotion.PRESS_TIME)
 
 
-## The name stays on one line of the card: the font shrinks for a long one.
-func _fit_name() -> void:
-	var font: Font = _name.get_theme_font("font")
-	var room: float = UiTokens.SKIN_CARD.x - 20.0
-	var fitted: int = UiTokens.SKIN_CARD_NAME_FONT
-	while fitted > UiTokens.SKIN_CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
-		fitted -= 2
-	_name.add_theme_font_size_override("font_size", fitted)
+## The card was selected: it scales 1.0 to 1.06 to 1.0 in 0.15 s.
+func bounce() -> void:
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+	if _bounce != null and _bounce.is_valid():
+		_bounce.kill()
+	if not is_inside_tree():
+		return
+	scale = Vector2.ONE
+	var half: float = SkinsTokens.SELECT_S * 0.5
+	_bounce = create_tween()
+	_bounce.tween_property(self, "scale", Vector2.ONE * SkinsTokens.SELECT_PEAK, half).set_ease(Tween.EASE_OUT)
+	_bounce.tween_property(self, "scale", Vector2.ONE, half).set_ease(Tween.EASE_IN)
+
+
+func is_bouncing() -> bool:
+	return _bounce != null and _bounce.is_valid()
+
+
+## The card was just equipped: its seal scales 0 to 1.15 to 1.0 in 0.25 s.
+func pop_seal() -> void:
+	if not _seal.visible or not is_inside_tree():
+		return
+	_show_seal(true)
+	_seal.scale = Vector2.ZERO
+	_seal_tween = create_tween()
+	_seal_tween.tween_property(_seal, "scale", Vector2.ONE * SkinsTokens.SEAL_POP_PEAK, SkinsTokens.SEAL_POP_S * 0.6).set_ease(Tween.EASE_OUT)
+	_seal_tween.tween_property(_seal, "scale", Vector2.ONE, SkinsTokens.SEAL_POP_S * 0.4).set_ease(Tween.EASE_IN_OUT)
+
+
+## This card is no longer equipped: its seal fades out in 0.15 s.
+func fade_seal() -> void:
+	if not is_inside_tree():
+		return
+	_show_seal(true)
+	_seal_tween = create_tween()
+	_seal_tween.tween_property(_seal, "modulate:a", 0.0, SkinsTokens.SEAL_FADE_S)
+	_seal_tween.tween_callback(_show_seal.bind(false))
+
+
+func is_seal_moving() -> bool:
+	return _seal_tween != null and _seal_tween.is_valid()
 
 
 ## A refused tap on the action button's card: it shakes 0.15 s.
 func shake() -> void:
-	_stop()
+	_stop_shake()
 	var step: float = UiTokens.SHOP_SHAKE_S / 4.0
 	_tween = create_tween()
 	_tween.tween_property(_content, "position:x", UiTokens.SHOP_SHAKE_PX, step)
@@ -450,11 +617,32 @@ func shake() -> void:
 	_tween.tween_property(_content, "position:x", 0.0, step)
 
 
-func _stop() -> void:
+func _stop_shake() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = null
 	_content.position.x = 0.0
+
+
+## Every tween of the card ends now (the screen closed): the card at rest.
+func stop_motion() -> void:
+	_stop_shake()
+	for tween: Tween in [_scale_tween, _bounce]:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	_scale_tween = null
+	_bounce = null
+	scale = Vector2.ONE
+	_show_seal(_seal.visible and state == Skins.Action.EQUIPPED)
+
+
+## The card's running tweens (for the hidden-screen checks).
+func tweens() -> Array[Tween]:
+	var running: Array[Tween] = []
+	for tween: Tween in [_tween, _scale_tween, _bounce, _seal_tween]:
+		if tween != null:
+			running.append(tween)
+	return running
 
 
 # --- Read-outs ---------------------------------------------------------------------
@@ -465,44 +653,112 @@ func name_text() -> String:
 
 ## The state line as read: "Owned", "Equipped", "800", "" for a locked card.
 func state_text() -> String:
-	return _bottom_label.text if _bottom.visible else ""
+	return _line_label.text if _line.visible else ""
 
 
 func condition_text() -> String:
 	return _condition.text if _condition.visible else ""
 
 
+## The `book_chip` progress ("7 / 11"), "" when the chip is not drawn.
 func progress_text() -> String:
-	return _progress.text if _progress.visible else ""
+	return _progress.text if _chip.visible else ""
 
 
 func price_colour() -> Color:
-	return _bottom_label.get_theme_color("font_color")
+	return _line_label.get_theme_color("font_color")
 
 
 func coin_visible() -> bool:
-	return _bottom.visible and _bottom_icon.visible and _bottom_icon.texture == COIN_ICON
+	return state_icon_texture() == COIN_ICON
+
+
+## The icon of the state line now, null when none shows.
+func state_icon_texture() -> Texture2D:
+	return _line_icon.texture if _line.visible and _line_icon.visible else null
 
 
 func lock_visible() -> bool:
 	return _lock.visible
 
 
-func ring_visible() -> bool:
-	return _ring.visible
+## The `badge_equipped` seal at the top right.
+func seal_visible() -> bool:
+	return _seal.visible
 
 
-func check_visible() -> bool:
-	return _check.visible
-
-
+## The `badge_new` corner ribbon at the top left.
 func new_mark_visible() -> bool:
 	return _new_mark.visible
 
 
-func is_greyed() -> bool:
-	return modulate != Color.WHITE
-
-
 func is_silhouette() -> bool:
 	return is_locked
+
+
+## The plate drawn now (`card_plate`, `_selected` or `_locked`).
+func plate() -> Texture2D:
+	return _plate
+
+
+## The 6 px gold outline of a selected `card_plate_locked` card.
+func selection_outline_visible() -> bool:
+	return _outline.visible
+
+
+## True when the card shows the selected look (the gold plate or the gold outline).
+func shows_selected() -> bool:
+	return _plate == PLATE_SELECTED or _outline.visible
+
+
+func picture_alpha() -> float:
+	return _picture.modulate.a
+
+
+## The nodes whose real rectangles the layout checks read.
+func picture_box() -> Control:
+	return _picture
+
+
+func name_label() -> Label:
+	return _name
+
+
+func state_line() -> HBoxContainer:
+	return _line
+
+
+func state_icon() -> TextureRect:
+	return _line_icon
+
+
+func state_label() -> Label:
+	return _line_label
+
+
+func condition_label() -> Label:
+	return _condition
+
+
+func seal() -> TextureRect:
+	return _seal
+
+
+func new_mark() -> TextureRect:
+	return _new_mark
+
+
+func progress_chip() -> PanelContainer:
+	return _chip
+
+
+func lock_plate() -> PanelContainer:
+	return _lock
+
+
+## The silhouette's tint on a locked creature-set card (transparent otherwise).
+func silhouette_material() -> ShaderMaterial:
+	if _set_layers == null:
+		return null
+	var base: Sprite2D = _set_layers.get_node_or_null("Base") as Sprite2D
+	return base.material as ShaderMaterial if base != null else null
