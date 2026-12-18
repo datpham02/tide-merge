@@ -96,7 +96,7 @@ Plate nine-patches of Phase 2 (margins 48): `card_plate` (cream), `card_plate_se
 
 1. **Picture** box 176 x 148, top 14, centred. Creature set: the whale (size 10, `SET_CARD_SIZE`) **without its bubble**, body box fitted to 176 x 148; pool: the rounded crop of the theme's water and mid layers filling the box (12 px radius); effect: the ring of 7 particles in the theme tints on a `DEEP_OCEAN` disc of radius 66, as today.
 2. **Name** 34 px (min 24, one line) at y 170, 40 tall.
-3. **State line** at y 218, 48 tall, centred: icon 44 + text 40 px (the locked card shows the condition here instead, 4.1).
+3. **State line** at y 218, 48 tall, centred: icon 44 + gap 8 + text 40 px (the locked card shows the condition here instead, 4.1). **Fit rule:** the card's inner width is 208 (232 - 2 x 12; the plate's 48 nine-patch margin is art, not a content inset). The icon stays 44; the text starts at 40 and shrinks in steps of 2 to a floor of 28 until icon + gap + text fit inside 208 on one line (text at most 156 px); the text is never clipped or wrapped. "Equipped" at 40 is about 175 px and settles at 34 (about 149 px); "Owned" and every price up to 5 digits fit at 40.
 
 Overlays: the **seal** 64 x 64 at the top right (6 px in) for Equipped; **`badge_new`** (a corner ribbon, box 96 x 40) at the top left (8 px in) for New; the **progress chip** `book_chip` 112 x 36 at (12, 12), text 24 navy ("7 / 11") on a locked earned card; the **lock** `state_lock` 44 on the Book's light plate (68) at the picture's lower right (card right - 86, y 98) on a locked card.
 
@@ -108,12 +108,12 @@ Overlays: the **seal** 64 x 64 at the top right (6 px in) for Equipped; **`badge
 | Owned (not equipped) | `card_plate` | full | none | `badge_owned` 44 + "Owned" | the owned mark, no seal |
 | For sale, can afford | `card_plate` | full | none | coin 44 + price, navy | the coin |
 | For sale, can't afford | `card_plate_locked` | at 0.78 alpha | none | coin 44 + price in `COIN_SHORT` | the hatched plate |
-| Earned, locked | `card_plate_locked` | navy silhouette | lock on the light plate; progress chip top left | the condition, 26 px, two lines at most, centred (y 208, 64 tall; `unlock_text`, at most 24 characters, unchanged) | the lock, the silhouette, the chip |
+| Earned, locked | `card_plate_locked` | navy silhouette | lock on the light plate; progress chip top left | the condition, 26 px, two lines at most, centred (y 212, 60 tall, ending at 272 inside the card's 280 and below the name's 210; `unlock_text`, at most 24 characters, unchanged) | the lock, the silhouette, the chip |
 | New (earned, owned, unseen) | as Owned | full | `badge_new`, top left | `badge_owned` 44 + "Owned" | the corner ribbon |
 
 **Selected** (the card the stage shows, exactly one): `card_plate_selected` replaces `card_plate`; on `card_plate_locked` (Can't afford, Locked) the plate stays and a 6 px `GOLD_DARK` outline (today's selected style, radius `RADIUS_M`) is drawn over it, so the selection is seen on every state. The selected card is also told by the stage and the action button, never by the plate alone. New and Equipped never meet: selecting clears the New mark (m6 6.1) and equipping needs a selection, so a card never carries both corners.
 
-Today's `modulate` grey on Can't afford, the `card_equipped_ring.svg` and `card_equipped_check.svg` are retired. Pressed 0.95 in 0.06 s; the shake on a refused action, 0.15 s, unchanged. Text sizes: name 34, price 40, condition 26, chip 24, state text 40; navy on cream (12.2), `COIN_SHORT` on cream (7.1), navy on the hatched grey (at least 7).
+Today's `modulate` grey on Can't afford, the `card_equipped_ring.svg` and `card_equipped_check.svg` are retired. Pressed 0.95 in 0.06 s; the shake on a refused action, 0.15 s, unchanged. Text sizes: name 34, price 40, condition 26, chip 24, state text 40 (shrinking to no less than 28 under the fit rule of part 4); navy on cream (12.2), `COIN_SHORT` on cream (7.1), navy on the hatched grey (at least 7).
 
 ## 5. The action button (Home's button styles)
 
@@ -156,7 +156,7 @@ Fixed gaps: strip to card 1 24, card to card 24, card 3 to Back 24, Back to S_bo
 | 1080 x 2640 | 0 / 0 | 24 to 144 | 1302 to 1452 | 1476 to 1776 | 1800 to 2100 | 2124 to 2424 | 2448 to 2584 |
 | same | 120 / 60 | 144 to 264 | 1242 to 1392 | 1416 to 1716 | 1740 to 2040 | 2064 to 2364 | 2388 to 2524 |
 
-The water between the top bar and the strip slot is 258 px at the shortest size and grows with the screen. Every Buy button's centre is below 0.30 H at every size (the lowest is 906 of 1920, 47 %; m2 8.3's thumb rule holds with room).
+The water between the top bar and the strip slot is 258 px at the shortest size and grows with the screen. Every Buy button's centre is below 0.30 H at every size (the highest on screen is card 1's at 1080 x 1920 with insets: 696 + 150 = 846 of 1920, 44 %; m2 8.3's thumb rule holds with room).
 
 ### 6.3 The chest strip
 
@@ -352,7 +352,7 @@ Budget (README 5): the sum of the phase's files at most 4 MB on disk; no texture
 
 **Skins layout and stage**
 - **R1** At every size the rectangles of 2.1 and 2.2 hold (+/- 2 px): top bar, stage, tabs, strip, bar; the stage is the largest element by area; the stack is 596 tall and ends at S_bot; the stage grows by 480 at 2400 and 720 at 2640.
-- **R2** No two of these intersect at any size: ribbon, coin pill, stage, each tab, the strip, Back, the action button. Every control is at least 136 px in both directions; the cards are 232 x 280; the tabs 136 x 136.
+- **R2** No two of these intersect at any size: ribbon, coin pill, stage, each tab, the strip, Back, the action button. Inside a card, the picture (14 to 162), the name (170 to 210) and the state line (218 to 266) or the locked condition (212 to 272) do not overlap. Every control is at least 136 px in both directions; the cards are 232 x 280; the tabs 136 x 136.
 - **R3** The stage shows `stage_<tab>` for the selected tab, bottom-anchored and never stretched (at 1796 the top 4 px are cropped; at 896 the top 904), clipped to radius 48, under `tank_frame2`; `tank_light` is present on Creatures only; layers 1, 2 and 4 ignore the mouse; a tap on the stage reaches the content.
 - **R4** Creatures: all 11 of the selected set, `BubbleBack` and `BubbleFront` hidden, each body box 136 x 136 (+/- 10 %), at the cell centres of 3.1 (row height 277 on the 896 stage, 300 on the others, the block centred); a tap squashes and enlarges to 1.6 inside its cell; a second tap sets it back; the bob is at most 6 px over 5 s of frames; under Reduce Motion no creature moves or blinks.
 - **R5** Pools: the tableau, the seven pieces and three specials of `data/skins.json` at k = 952 / 1080, anchored to the stage's bottom; `stage_pools` lies behind it. Effects: the lens is 952 x min(stage, 1100), centred, with the 6 px navy outline; the close-up's window, zoom, automatic replay, tap replay and cue rules of m6 7.1 and 12.1 pass unchanged (the existing tests of `test_skins_screen.gd` 495 to 663 stay green with the lens as the window).
@@ -360,10 +360,10 @@ Budget (README 5): the sum of the phase's files at most 4 MB on disk; no texture
 
 **Skins tabs, cards, action**
 - **R7** The selected tab is the only one with `tab_plate_on` and the only icon at scale 1.0; the icons are `tab_creatures`, `tab_pools`, `tab_effects`; the first tab on opening; tooltips and categories with content as today.
-- **R8** Each row of 4.1 shows its plate, seal or corner, and state line: Equipped has `badge_equipped` at the top right and in the state line; Owned has `badge_owned` and no seal; For sale the coin and the price in navy; Can't afford `card_plate_locked`, the picture at 0.78 alpha, the price in `COIN_SHORT`; Earned locked `card_plate_locked`, the silhouette, the lock, the `book_chip` with "n / m" and the condition of at most 24 characters; New has `badge_new` at the top left until selected once. No card shows two of: `badge_equipped`, `badge_new`, the lock.
+- **R8** Each row of 4.1 shows its plate, seal or corner, and state line: Equipped has `badge_equipped` at the top right and in the state line; Owned has `badge_owned` and no seal; For sale the coin and the price in navy; Can't afford `card_plate_locked`, the picture at 0.78 alpha, the price in `COIN_SHORT`; Earned locked `card_plate_locked`, the silhouette, the lock, the `book_chip` with "n / m" and the condition of at most 24 characters at y 212, 60 tall, below the name; New has `badge_new` at the top left until selected once. No card shows two of: `badge_equipped`, `badge_new`, the lock.
 - **R9** Exactly one card shows the selected look at a time: `card_plate_selected`, or the gold outline on a `card_plate_locked` card; it is the card the stage shows; a tap on a card selects only (buys and equips nothing; test 306 kept).
 - **R10** The action button's state table of part 5 holds: Equip and Buy on `home_play` and pressable; Equipped on `panel_cream` with `badge_equipped`, `disabled`; Can't afford on `card_plate_locked`, pressable, the price in `COIN_SHORT`, a tap shows "Not enough coins" and shakes the pill and spends nothing; Locked on `card_plate_locked` with `state_lock`, `disabled`, the condition. `is_gold()` is true only for Equip and Buy. Buy spends the price in one write, equips and counts the pill 0.3 s (tests 329 to 374 kept with the plate read-outs).
-- **R11** Text sizes equal part 4 and 5 and none on the Skins screen is under 24 (the chip's 24 is the smallest); `COIN_SHORT` on cream and on the hatched plate is at least 4.5 : 1 from the token values.
+- **R11** Text sizes equal part 4 and 5 and none on the Skins screen is under 24 (the chip's 24 is the smallest); the state line fits the fit rule of part 4: icon 44 kept, text 40 shrinking in steps of 2 to no less than 28 so that icon + 8 + text is inside the 208 inner width on one line, never clipped or wrapped ("Equipped" renders at 34); `COIN_SHORT` on cream and on the hatched plate is at least 4.5 : 1 from the token values.
 
 **Shop**
 - **R12** At every size the rectangles of 6.1 and 6.2 hold (+/- 2 px): top bar, strip slot, three cards, Back; the cards are 952 x 300; the stack is 1282 tall and ends at S_bot; Back is the lowest control.
