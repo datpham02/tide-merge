@@ -408,6 +408,8 @@ Top to bottom: title, best score, **Levels** (new), **Play** (unchanged), the ro
 
 ### 7.2 Level map
 
+*(The header, panels, nodes and Back look: replaced by `phase4-revamp/phase4-screens.md` 7.1 to 7.3, Board 2026-12-19; the states, the scroll rule and Android Back stay.)*
+
 A full screen opened by Levels (a screen like the Shop: no game, no clock, no log line). Top to bottom:
 1. **Header**: "Levels" and the star total "★ n / 90" (top right). If the daily challenge is unlocked (after `3-2` is cleared, 12.1), a **Today** card under the header (952 × 150 px) that scrolls away with the list.
 2. **Tier panels**, scrolling vertically, **tier 1 at the bottom, tier 6 at the top** (the climb goes up). Each panel is 952 px wide, about 520 px tall: the tier name, its **rule icons** (Tide, Current, Tilt, Timer, shark) in a row, and **five level nodes** in two rows (3 + 2) of **136 px round buttons** with 32 px gaps. A node shows its number and one of four states: **locked** (grey, a lock), **open** (gold ring, the first uncleared one pulses), **cleared** (the three star slots under the node: filled, empty or crossed icons), **finale** (a larger ring on the 5th node). A locked tier panel shows its name and a lock.
@@ -417,6 +419,8 @@ A full screen opened by Levels (a screen like the Shop: no game, no clock, no lo
 At 1080 × 1920 about 3 tier panels are visible at once. Android Back returns to the menu.
 
 ### 7.3 Level start card
+
+*(The panel's layout: replaced by `phase4-revamp/phase4-screens.md` 7.4, Board 2026-12-19; the contents, chips, first-time lines and Start rule stay.)*
 
 A modal panel (`ModalPanel`) over the map, about 952 px wide, content top to bottom:
 1. **Header:** "Tier 2 · Sandbar" and "Level 3".
@@ -429,6 +433,8 @@ A modal panel (`ModalPanel`) over the map, about 952 px wide, content top to bot
 Tap Start: the same 0.2 s cross-fade as Play (M1 section 10); the level opens with the first waiting piece at its end. A touch during the fade drops nothing.
 
 ### 7.4 The level HUD
+
+*(The goal pill's plate and its real width 392 x 144: `phase4-revamp/phase4-screens.md` 4.2 item 2b, Board 2026-12-19; its contents and rules stay.)*
 
 M2 8.2 stays, with these changes in level mode only:
 
@@ -446,6 +452,8 @@ The Best pill is **absent** in level mode (the endless best does not apply). The
 
 ### 7.5 Level win overlay
 
+*(The panel's layout and art: replaced by `phase4-revamp/phase4-screens.md` 3.1, Board 2026-12-19; the celebration, stars, coins, rows and buttons stay.)*
+
 When the goal is met: input locks, the **win celebration** runs `level_win_celebration_s` = 1.0 s (every piece pops from smallest to largest with the merge pop effect, like a short whale clear), then a `ModalPanel` over the dimmed pool:
 - A ribbon "Level clear" (tier 6 level 5: "Climb complete").
 - The three **star slots**: earned stars fill one after another, 0.3 s apart, each with `coin` at pitch 1.0, 1.25, 1.5. Stars earned before are shown filled without animation.
@@ -453,6 +461,8 @@ When the goal is met: input locks, the **win celebration** runs `level_win_celeb
 - Buttons, one column, top to bottom (Board 2026-12-06: Home added): **Next level** (primary; opens the next level's start card; absent on 6-5), **Try again** (secondary: replay for stars), **Levels** (secondary, back to the map), **Home** (secondary, last: goes to the main menu). Each secondary at least 136 px tall, in the lower half. Home leaves the finished attempt exactly as **Levels** does (the level is already won and saved, 9.2; no coins, no extra log line) and shows the menu, not the map.
 
 ### 7.6 Level fail overlay
+
+*(The panel's layout and art: replaced by `phase4-revamp/phase4-screens.md` 3.2, Board 2026-12-19; the texts, the ad rows and the buttons stay.)*
 
 On fail, the M1 sink (0.4 s of the pieces sinking) for **Pile too high**, a 0.4 s fade for **Out of drops**, then a panel:
 - A ribbon "Not this time" and one cause line: "The pile got too high." or "Out of drops."
@@ -484,9 +494,13 @@ During the win celebration and the fail sink Back is ignored (as the M1 Game Ove
 
 ### 7.8 Pause in level mode
 
+*(The panel's look: `phase4-revamp/phase4-screens.md` 5, Board 2026-12-19; the buttons and rules stay.)*
+
 **Resume** (primary), **Restart** (restarts the level, same seed, logged `quit`), **Settings**, **Recalibrate tilt** (only in a Tilt level; there is no Motion / Buttons mode, Board 2026-12-06), **Levels** (last, secondary; abandons the attempt, logged `quit`, no coins, goes to the map). There is **no Home** in the Pause of level mode (the map's Back reaches the menu; Home is on the two overlays only, 7.5, 7.6, Board 2026-12-06). The level clock, the tide, the timer, the events and the physics are frozen.
 
 ### 7.9 Settings
+
+*(The screen's layout, and the whole developer section hidden in release builds: `phase4-revamp/phase4-screens.md` 6, Board 2026-12-19; the controls and keys stay.)*
 
 Release: Sound, Music, Haptics, Reset best score (Board 2026-12-06: no Tilt control, 6.3). Debug: the developer section of 6.3. "Reset best score" touches only the endless best score (it never touches level progress, coins, power-ups or the book).
 
