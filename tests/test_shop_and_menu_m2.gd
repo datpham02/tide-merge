@@ -281,7 +281,10 @@ func test_the_shop_has_three_cards_in_order_with_the_design_text() -> bool:
 	assert_eq(cards[0].effect_text(), "Remove one piece.", "Pop's line")
 	assert_eq(cards[1].effect_text(), "Make one piece smaller.", "Shrink's line")
 	assert_eq(cards[2].effect_text(), "Sweep the small ones away.", "Wave's line")
-	assert_eq(cards[0].owned_text(), "Owned 1/3", "a new install owns one of each")
+	# Phase 3 (SOU-236, phase3-design.md 9, the row for line 284): was "Owned 1/3"; the
+	# word "Owned" is its own label now and the count reads "1 / 3", with the pips.
+	assert_eq(cards[0].owned_text(), "1 / 3", "a new install owns one of each")
+	assert_eq(cards[0].pips_on(), 1, "one pip on")
 	assert_eq(cards[0].buy_button().text, "90", "Pop's price comes from the data file (90)")
 	assert_eq(cards[1].buy_button().text, "60", "Shrink 60")
 	assert_eq(cards[2].buy_button().text, "45", "Wave 45")
@@ -293,38 +296,47 @@ func test_the_shop_has_three_cards_in_order_with_the_design_text() -> bool:
 	return true
 
 
-func test_the_shop_layout_at_the_three_sizes() -> bool:
+## Phase 3 (SOU-236, phase3-design.md 9, the row for lines 296 to 330): was "cards >= 270 at
+## three sizes; close button 132 and clear of the pill; `Panel/Banner` below the top row";
+## now the rectangles of 6.2 (+/- 2) at the 8 sizes (the four sizes, without and with
+## insets T 120 / B 60), no close button (`close_button()` is gone), the ribbon at S_top;
+## the Buy centre below 0.30 H is kept.
+func test_the_shop_layout_at_the_eight_sizes() -> bool:
 	await _start(100)
 	await _open_menu()
 	_ui.open_shop_from_menu()
-	for size: Vector2i in SIZES:
-		await _resize(size)
-		var tag: String = "%dx%d" % [size.x, size.y]
-		var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(1080.0, float(size.y)))
-		var shop: ShopScreen = _ui.shop_screen
-		var last_bottom: float = 0.0
-		for card: ShopCard in shop.cards():
-			var rect: Rect2 = card.get_global_rect()
-			assert_true(absf(rect.size.x - 952.0) <= 8.0, "%s: a card is about 952 px wide (%.0f)" % [tag, rect.size.x])
-			assert_true(rect.size.y >= 270.0 - 0.5, "%s: a card is at least 270 px tall (%.0f)" % [tag, rect.size.y])
-			assert_true(rect.position.y >= last_bottom - 0.5, "%s: the cards do not overlap" % tag)
-			last_bottom = rect.end.y
-			var buy: Rect2 = card.buy_button().get_global_rect()
-			assert_true(buy.get_center().y >= screen.size.y * 0.30, "%s: a Buy button is in the lower 70%% of the screen" % tag)
-			assert_true(screen.encloses(buy), "%s: a Buy button is on screen" % tag)
-			assert_true(card.get_global_rect().encloses(buy), "%s: the Buy button sits inside its card" % tag)
-		var back: Rect2 = shop.back_button().get_global_rect()
-		assert_true(back.size.y >= 136.0 - 0.5, "%s: Back is at least 136 px tall" % tag)
-		assert_true(back.position.y >= last_bottom, "%s: Back is under the cards" % tag)
-		assert_true(screen.size.y - back.end.y >= 32.0 and back.position.y > screen.size.y * 0.5, "%s: Back is at the bottom, clear of the edge" % tag)
-		var pill: Rect2 = shop.coin_pill().get_global_rect()
-		assert_true(pill.end.x <= 1080.0 - 32.0 and pill.position.y >= 32.0 - 0.5, "%s: the pill is top right" % tag)
-		var close: Rect2 = shop.close_button().get_global_rect()
-		assert_true(close.size.x >= 132.0 and close.size.y >= 132.0, "%s: the close button is a full touch target" % tag)
-		assert_true(not close.intersects(pill), "%s: the close button and the pill do not overlap" % tag)
-		var banner: Rect2 = (shop.get_node("Safe/Layout/Panel/Banner") as Control).get_global_rect()
-		assert_true(banner.position.y >= pill.end.y - 90.0, "%s: the title sits below the top row" % tag)
-		assert_true(screen.encloses(banner), "%s: the title banner is on screen" % tag)
+	var shop: ShopScreen = _ui.shop_screen
+	for size: Vector2i in [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]:
+		for insets: Vector2 in [Vector2.ZERO, Vector2(120.0, 60.0)]:
+			shop.set_insets(insets.x, insets.y)
+			await _resize(size)
+			var tag: String = "%dx%d T%d" % [size.x, size.y, int(insets.x)]
+			var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(float(size.x), float(size.y)))
+			var cx: float = float(size.x) * 0.5
+			var s_top: float = insets.x + 24.0
+			var s_bot: float = float(size.y) - insets.y - 56.0
+			var tops: Array[float] = [s_bot - 1108.0, s_bot - 784.0, s_bot - 460.0]
+			for index: int in range(3):
+				var card: ShopCard = shop.cards()[index]
+				var rect: Rect2 = card.get_global_rect()
+				assert_true(absf(rect.position.x - (cx - 476.0)) <= 2.0 and absf(rect.position.y - tops[index]) <= 2.0, "%s: card %d at S_bot - %d (%s)" % [tag, index + 1, int(s_bot - tops[index]), rect.position])
+				assert_true(absf(rect.size.x - 952.0) <= 2.0 and absf(rect.size.y - 300.0) <= 2.0, "%s: a card is 952 x 300 (%s)" % [tag, rect.size])
+				var buy: Rect2 = card.buy_button().get_global_rect()
+				assert_true(buy.get_center().y >= screen.size.y * 0.30, "%s: a Buy button is in the lower 70%% of the screen" % tag)
+				assert_true(screen.encloses(buy), "%s: a Buy button is on screen" % tag)
+				assert_true(rect.encloses(buy), "%s: the Buy button sits inside its card" % tag)
+			var strip: Rect2 = shop.chest_strip().get_global_rect()
+			assert_true(absf(strip.position.y - (s_bot - 1282.0)) <= 2.0 and absf(strip.size.y - 150.0) <= 2.0, "%s: the strip slot at S_bot - 1282 (%s)" % [tag, strip])
+			var back: Rect2 = shop.back_button().get_global_rect()
+			assert_true(absf(back.position.y - (s_bot - 136.0)) <= 2.0 and absf(back.size.y - 136.0) <= 2.0 and absf(back.size.x - 952.0) <= 2.0, "%s: Back 952 x 136 ends at S_bot (%s)" % [tag, back])
+			var pill: Rect2 = shop.coin_pill().get_global_rect()
+			assert_true(absf(pill.end.x - (cx + 500.0)) <= 2.0 and absf(pill.get_center().y - (s_top + 60.0)) <= 2.0, "%s: the pill is top right (%s)" % [tag, pill])
+			var ribbon: Rect2 = shop.title_ribbon().get_global_rect()
+			assert_true(absf(ribbon.position.x - (cx - 500.0)) <= 2.0 and ribbon.position.y >= s_top - 2.0 and ribbon.end.y <= s_top + 122.0, "%s: the ribbon at cx - 500, S_top (%s)" % [tag, ribbon])
+			assert_eq(shop.title_label().text, "Shop", "%s: the ribbon reads Shop" % tag)
+			assert_true(not ribbon.intersects(pill), "%s: the ribbon and the pill do not overlap" % tag)
+	assert_true(not shop.has_method("close_button"), "no close button")
+	shop.set_insets(0.0, 0.0)
 	await _stop_after_menu()
 	return true
 
@@ -341,7 +353,9 @@ func test_buy_with_enough_coins_charges_adds_one_saves_and_asks_no_confirm() -> 
 	assert_eq(_economy.coins(), 10, "one tap: 100 - 90 = 10 coins")
 	assert_eq(_economy.owned("pop"), 2, "Pop x2")
 	assert_eq(bought, [["pop", 90]], "purchased was emitted once with the id and the price")
-	assert_eq(pop.owned_text(), "Owned 2/3", "the card shows the new count")
+	# Phase 3 (SOU-236, phase3-design.md 9, the row for line 344): was "Owned 2/3".
+	assert_eq(pop.owned_text(), "2 / 3", "the card shows the new count")
+	assert_eq(pop.pips_on(), 2, "two pips on")
 	assert_true(pop.is_animating(), "the card bounces")
 	assert_eq(shop.coin_pill().balance_value(), 10, "the pill goes to 10")
 	assert_true(shop.coin_pill().is_counting(), "and counts down (0.3 s)")
@@ -369,7 +383,10 @@ func test_buy_states_not_enough_coins_and_full() -> bool:
 	assert_eq(wave.buy_button().state, Economy.BuyResult.OK, "Wave (45) is affordable with 59")
 	assert_eq(shrink.buy_button().state, Economy.BuyResult.NOT_ENOUGH_COINS, "Shrink (60) is not with 59")
 	assert_true(not shrink.buy_button().can_buy(), "greyed")
-	var short_colour: Color = shrink.buy_button().get_theme_color("font_color")
+	# Phase 3 (SOU-236, phase3-design.md 6.5): the price is drawn by the row's own label
+	# under the caption, so the colour is read there (was the button's `font_color`); the
+	# value COIN_SHORT is kept.
+	var short_colour: Color = shrink.buy_button().price_colour()
 	assert_eq(short_colour, UiTokens.COIN_SHORT, "the price is in the short colour")
 	assert_eq(shrink.buy_button().text, "60", "the price still shows")
 	assert_true(not shrink.buy_button().disabled, "the button takes the tap on purpose (it shakes)")
@@ -385,9 +402,15 @@ func test_buy_states_not_enough_coins_and_full() -> bool:
 	_economy.store.coins = 500
 	shop.refresh()
 	assert_eq(wave.buy_button().state, Economy.BuyResult.INVENTORY_FULL, "3/3 owned: full, even with 500 coins")
-	assert_eq(wave.buy_button().text, "", "a check mark replaces the price")
-	assert_true(wave.buy_button().icon == BuyButton.CHECK_ICON, "the check icon")
-	assert_eq(wave.owned_text(), "Owned 3/3", "the count says 3/3")
+	assert_eq(wave.buy_button().text, "", "no price when full")
+	# Phase 3 (SOU-236, phase3-design.md 9, the row for lines 388, 389 and 390): was the check
+	# icon `BuyButton.CHECK_ICON` and "Owned 3/3"; now the caption "Full", `state_owned` and the
+	# count "3 / 3".
+	assert_eq(wave.buy_button().caption_text(), "Full", "the caption Full")
+	assert_true(wave.buy_button().icon_texture() == ShopBuyButton.FULL_ICON, "the state_owned icon")
+	assert_true(not wave.buy_button().can_buy(), "can_buy() is false")
+	assert_eq(wave.owned_text(), "3 / 3", "the count says 3 / 3")
+	assert_eq(wave.pips_on(), 3, "three pips on")
 	_tap_button(wave.buy_button())
 	assert_eq(_economy.owned("wave"), 3, "a tap on Full keeps 3")
 	assert_eq(_economy.coins(), 500, "and keeps the coins")
@@ -413,7 +436,10 @@ func test_prices_follow_the_data_file() -> bool:
 	return true
 
 
-func test_shop_back_and_close_return_to_the_menu() -> bool:
+## Phase 3 (SOU-236, phase3-design.md 9, the row for lines 427 to 429): the close button's
+## check ("the close button is Back") is removed with the button; Back and Android Back are
+## kept.
+func test_shop_back_and_android_back_return_to_the_menu() -> bool:
 	await _start(100)
 	await _open_menu()
 	_tap_button(_ui.menu_screen.shop_button())
@@ -424,9 +450,7 @@ func test_shop_back_and_close_return_to_the_menu() -> bool:
 	assert_true(not _ui.shop_open() and _ui.menu_open(), "Back returns to the menu")
 	assert_eq(_economy.coins(), 10, "the purchase is kept, and the menu shows no balance")
 	assert_true(_ui.menu_accepts_input(), "the menu answers at once")
-	_ui.open_shop_from_menu()
-	_tap_button(_ui.shop_screen.close_button())
-	assert_true(not _ui.shop_open(), "the close button is Back")
+	assert_true(not _ui.shop_screen.has_method("close_button"), "there is no close button")
 	_ui.open_shop_from_menu()
 	assert_true(_ui.handle_back(), "Android Back closes the Shop")
 	assert_true(not _ui.shop_open() and _ui.menu_open(), "and shows the menu")
