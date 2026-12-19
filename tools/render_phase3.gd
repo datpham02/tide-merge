@@ -17,8 +17,18 @@ extends SceneTree
 ## - `locked`: the earned Pearl Shimmer selected while locked (silhouette, lock, chip);
 ## - `new`: the earned skins just unlocked, the Effects tab (the NEW ribbons).
 ##
+## Ranking (SOU-237) into `art_src/review/SOU-237/`, on the debug leaderboard stub:
+## - `rank_list`: Best score, All time, the player at rank 6 (the podium and 17 rows);
+## - `rank_player2`: the player at rank 2 (the player's mark on the podium);
+## - `rank_two_rows`: a two-row answer (no podium, medals in the rows);
+## - `rank_stars`: Total stars (no chips, the star icons);
+## - `rank_signed_out`, `rank_empty`, `rank_offline`, `rank_error`: the states and their scene;
+## - `rank_loading`: the skeleton (a slow answer).
+##
 ## Needs a renderer (not --headless). Run from the repository root, muted:
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase3.gd
+## One screen only (skins, shop or ranking):
+##   godot --path . --audio-driver Dummy --script res://tools/render_phase3.gd -- --screen=ranking
 ## Each frame is drawn in a SubViewport of exactly that size (1 px = 1 base px). Every
 ## save lives in memory only: the stores are a subclass whose `save()` writes nothing,
 ## and the settings point into `user://render_phase3_memory/`, a folder the tool never
@@ -38,8 +48,12 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var renderer: Renderer = Renderer.new()
+	# `-- --screen=ranking` (or skins, shop) renders one screen's cases only.
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--screen="):
+			renderer.cases = Renderer.cases_of(arg.trim_prefix("--screen="))
 	await renderer.render_all(root)
-	print("render_phase3: %d files written to %s and %s, %d failures" % [renderer.written.size(), Renderer.SKINS_DIR, Renderer.SHOP_DIR, renderer.failures])
+	print("render_phase3: %d files written to %s, %s and %s, %d failures" % [renderer.written.size(), Renderer.SKINS_DIR, Renderer.SHOP_DIR, Renderer.RANKING_DIR, renderer.failures])
 	for path: String in renderer.written:
 		print("  " + path)
 	quit(1 if renderer.failures > 0 else 0)
@@ -56,6 +70,34 @@ class Renderer:
 	const INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
 	const SKINS_CASES: Array[String] = ["creatures", "pools", "effects", "buy", "cant_afford", "owned", "locked", "new"]
 	const SHOP_CASES: Array[String] = ["shop_open", "shop_strip", "shop_short_full", "shop_empty"]
+	const RANKING_DIR: String = "res://art_src/review/SOU-237/"
+	const RANKING_CASES: Array[String] = ["rank_list", "rank_player2", "rank_two_rows", "rank_stars", "rank_signed_out", "rank_empty", "rank_offline", "rank_error", "rank_loading"]
+	## RankingModel's states and LeaderboardServiceStub.Mode, written out (see the note above).
+	const STATE_LIST: String = "list"
+	const STATE_LOADING: String = "loading"
+	const STUB_MODES: Dictionary = {
+		"rank_signed_out": "signed_out",
+		"rank_empty": "empty",
+		"rank_offline": "offline",
+		"rank_error": "error",
+		"rank_loading": "slow",
+	}
+	const STUB_STATES: Dictionary = {
+		"rank_list": "list",
+		"rank_player2": "list",
+		"rank_two_rows": "list",
+		"rank_stars": "list",
+		"rank_signed_out": "signed_out",
+		"rank_empty": "empty",
+		"rank_offline": "offline",
+		"rank_error": "error",
+		"rank_loading": "loading",
+	}
+	## The player's accepted best: rank 6 of the stub's rows, and rank 2.
+	const PLAYER_RANK_6: int = 50000
+	const PLAYER_RANK_2: int = 100000
+	## The podium entry (0.6 s) and the row fade are over after this.
+	const RANKING_SETTLE_S: float = 1.0
 	## Economy.BuyResult, written out (see the note above): OK, NOT_ENOUGH_COINS, INVENTORY_FULL.
 	const BUY_OK: int = 0
 	const BUY_SHORT: int = 1
@@ -77,21 +119,36 @@ class Renderer:
 	var capture: bool = true
 	## Only these sizes and cases (all by default); a test may shorten the lists.
 	var sizes: Array[Vector2i] = SIZES
-	var cases: Array[String] = SKINS_CASES + SHOP_CASES
+	var cases: Array[String] = SKINS_CASES + SHOP_CASES + RANKING_CASES
 	var failures: int = 0
 	var written: Array[String] = []
 	var _tree: SceneTree = null
+
+	## The cases of one screen: "skins", "shop" or "ranking" (every case otherwise).
+	static func cases_of(screen_name: String) -> Array[String]:
+		match screen_name:
+			"skins":
+				return SKINS_CASES
+			"shop":
+				return SHOP_CASES
+			"ranking":
+				return RANKING_CASES
+		return SKINS_CASES + SHOP_CASES + RANKING_CASES
 
 	func render_all(root: Window) -> void:
 		_tree = root.get_tree()
 		if capture:
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKINS_DIR))
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOP_DIR))
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RANKING_DIR))
 		for size: Vector2i in sizes:
 			for insets: Vector2 in INSETS:
 				for case_name: String in cases:
 					var inset_tag: String = "insets" if insets.y > 0.0 else "noinsets"
-					if SHOP_CASES.has(case_name):
+					if RANKING_CASES.has(case_name):
+						var ranking_file: String = "%dx%d_%s_%s.png" % [size.x, size.y, inset_tag, case_name]
+						await _render_ranking(root, ranking_file, size, insets, case_name)
+					elif SHOP_CASES.has(case_name):
 						var shop_file: String = "%dx%d_%s_%s.png" % [size.x, size.y, inset_tag, case_name]
 						await _render_shop(root, shop_file, size, insets, case_name)
 					else:
@@ -274,6 +331,93 @@ class Renderer:
 				for card: Variant in screen.cards():
 					if int(card.pips_on()) != 0:
 						_fail("%s: a pip is on" % file_name)
+
+	## A Ranking case on the debug leaderboard stub (the service the screen reads through the
+	## sync); the stub, its accepted score and its mode are set before the screen opens.
+	func _render_ranking(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		var viewport: SubViewport = _viewport(root, size)
+		var balance: Balance = Balance.load_default()
+		var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "ranking_%s.cfg" % case_name)
+		store.starter_granted = true
+		store.leaderboard_opted_in = case_name != "rank_signed_out"
+		var stub: LeaderboardServiceStub = LeaderboardServiceStub.new()
+		stub.open_panel = false
+		stub.set_mode_id("signed_in")
+		match case_name:
+			"rank_list", "rank_two_rows", "rank_stars":
+				stub.accepted[LeaderboardService.BOARD_BEST] = PLAYER_RANK_6
+			"rank_player2":
+				stub.accepted[LeaderboardService.BOARD_BEST] = PLAYER_RANK_2
+		LeaderboardService.set_shared(stub)
+		var economy: Economy = Economy.new(store, balance)
+		var settings: SettingsStore = SettingsStore.new()
+		settings.path = MEMORY_DIR + "settings.cfg"
+		var ui: Variant = (load(UI_SCENE) as PackedScene).instantiate()
+		ui.setup(settings, null, economy)
+		viewport.add_child(ui)
+		for _frame: int in range(4):
+			await _tree.process_frame
+		# The sync signed in with the stub; now the case's own mode (signed out keeps its own).
+		if STUB_MODES.has(case_name) and case_name != "rank_signed_out":
+			stub.set_mode_id(String(STUB_MODES[case_name]))
+		elif case_name == "rank_signed_out":
+			stub.set_mode_id("signed_out")
+		ui.show_menu(0, false)
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		var screen: Variant = ui.ranking_screen
+		screen.follow_system_motion = false
+		screen.reduce_motion = false
+		screen.set_insets(insets.x, insets.y)
+		if case_name == "rank_two_rows":
+			screen.model().top_rows = 2
+		ui.open_ranking()
+		if case_name == "rank_stars":
+			screen.tab_button(LeaderboardService.BOARD_STARS).pressed.emit()
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		await _tree.create_timer(RANKING_SETTLE_S if case_name != "rank_loading" else SETTLE_S).timeout
+		_check_ranking(screen, file_name, case_name)
+		await _capture(viewport, RANKING_DIR + file_name, size)
+		screen.close()
+		viewport.remove_child(ui)
+		ui.free()
+		root.remove_child(viewport)
+		viewport.free()
+		LeaderboardService.set_shared(null)
+		await _tree.process_frame
+
+	## The Ranking case is on screen as it should be (dynamically: the screen is the Ranking).
+	func _check_ranking(screen: Variant, file_name: String, case_name: String) -> void:
+		if not screen.is_open():
+			_fail("%s: the Ranking did not open" % file_name)
+			return
+		var expected: String = String(STUB_STATES.get(case_name, STATE_LIST))
+		if screen.state() != expected:
+			_fail("%s: the state is %s, not %s" % [file_name, screen.state(), expected])
+			return
+		var rows: Array = screen.list_rows()
+		match case_name:
+			"rank_list":
+				if not screen.podium_visible() or rows.size() != 17:
+					_fail("%s: not the podium and 17 rows (%d)" % [file_name, rows.size()])
+				elif not (rows[2].is_player and rows[2].outlined()) or screen.own_row().rank_text() != "6":
+					_fail("%s: the player is not rank 6 with the mark" % file_name)
+			"rank_player2":
+				if not screen.podium_visible() or not screen.podium().outlined(2):
+					_fail("%s: the player's mark is not on the 2nd column" % file_name)
+			"rank_two_rows":
+				if screen.podium_visible() or rows.size() != 2 or not rows[0].has_medal():
+					_fail("%s: not two rows with medals and no podium" % file_name)
+			"rank_stars":
+				if screen.chips_row().visible or not screen.podium().star(1).visible:
+					_fail("%s: not Total stars (chips drawn or no star)" % file_name)
+			"rank_signed_out", "rank_empty", "rank_offline", "rank_error":
+				if not screen.state_scene().is_visible_in_tree() or screen.state_message().is_empty():
+					_fail("%s: no state scene or message" % file_name)
+			"rank_loading":
+				if not screen.skeleton().is_visible_in_tree() or screen.state_box().visible:
+					_fail("%s: not the skeleton" % file_name)
 
 	## Reads the viewport's picture and writes it to `path` (only with `capture`).
 	func _capture(viewport: SubViewport, path: String, size: Vector2i) -> void:
