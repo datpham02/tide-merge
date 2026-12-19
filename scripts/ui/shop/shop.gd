@@ -23,6 +23,11 @@ extends UiScreen
 ## granted chest's coins are already saved by `AdOffers` with the claim; the pill counts
 ## up with the `coin` steps of M2 9.1, the chest bounces once and the strip goes until
 ## the next day.
+##
+## Board on SOU-238: the strip is one piece. Its Watch button (`ShopChestButton`) is one
+## gold `home_play` button with the play icon, "+40" and the coin, sitting straight on
+## the strip's cream plate (no plate of its own under it); during the arm delay it is at
+## 0.6 alpha as a whole and a shine crosses it when it arms. Its rules are WatchButton's.
 
 signal back_pressed
 ## The daily chest was granted (its coins are saved).
@@ -55,7 +60,7 @@ const STRIP_ART: Texture2D = preload("res://assets/ui/art/phase3/chest_strip.png
 @onready var _chest_plate: NinePatchRect = %Plate
 @onready var _chest_icon: TextureRect = %ChestIcon
 @onready var _chest_title: Label = %ChestTitle
-@onready var _chest_button: WatchButton = %ChestButton
+@onready var _chest_button: ShopChestButton = %ChestButton
 
 var _economy: Economy = null
 var _chest_tween: Tween = null
@@ -104,6 +109,7 @@ func open() -> void:
 		_kill_chest_tweens()
 		_chest_strip.visible = false
 		_chest_strip.modulate.a = 1.0
+		_chest_button.reduce_motion = _reduce_motion
 		_chest_button.begin()
 	_apply_layout()
 	_backdrop.set_reduce_motion(_reduce_motion)
@@ -127,6 +133,7 @@ func close() -> void:
 func set_reduce_motion(on: bool) -> void:
 	_reduce_motion = on
 	_backdrop.set_reduce_motion(on)
+	_chest_button.reduce_motion = on
 
 
 func reduce_motion() -> bool:
@@ -248,7 +255,8 @@ func chest_strip() -> Control:
 	return _chest_strip
 
 
-func chest_button() -> WatchButton:
+## The strip's Watch button: one gold button in Home's style (`ShopChestButton`, SOU-238).
+func chest_button() -> ShopChestButton:
 	return _chest_button
 
 
