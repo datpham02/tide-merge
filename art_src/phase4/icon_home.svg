@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): ICON HOME, the glyph of the "Home" button on Game Over, the results and
+     Pause (phase4-screens.md 2.1 item 10; replaces assets/ui/art/home.svg on these screens). Navy #2B2D42 on none:
+     a house (roof peak (72, 20), eaves at x 16 and 128, walls x 32..112 down to y 124) with a chimney at the right
+     of the roof and a door cut out of the wall by a mask (so the plate shows through, as the old glyph did). Stroke
+     10 with round joins. Fills the file: x 11..133, y 15..129.
+     Canvas 144 x 144; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <mask id="door" maskUnits="userSpaceOnUse" x="0" y="0" width="144" height="144">
+      <rect width="144" height="144" fill="#FFFFFF"/>
+      <rect x="60" y="86" width="24" height="40" rx="6" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#door)" fill="#2B2D42" stroke="#2B2D42" stroke-width="10" stroke-linejoin="round">
+    <rect x="94" y="34" width="16" height="30" rx="3"/>
+    <path d="M 72 20 L 16 72 L 32 72 L 32 124 L 112 124 L 112 72 L 128 72 Z"/>
+  </g>
+</svg>

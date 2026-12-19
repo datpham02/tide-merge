@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): ICON PLAY, the glyph of "Next level", "Resume" and "Start"
+     (phase4-screens.md 3.1, 5, 7.4; replaces assets/icons/play.svg). Navy #2B2D42 on none: a triangle with round
+     corners (14-unit round-joined stroke on the fill), optically centred 6 px right of the file's middle. Fills the
+     file: x 39..125, y 21..123.
+     Canvas 144 x 144; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-109). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <path d="M 46 28 L 118 72 L 46 116 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): BANNER GOLD, the title banner of Level clear, Climb complete, Daily
+     clear and Event clear (phase4-screens.md 1.1, 3.1). A picture. No text (the UI draws the title in the middle
+     560 x 96 box, centre y 80). The old star_burst.svg and ribbon_*.svg are retired: THE BURST IS PART OF THIS ART,
+     behind the band: a soft gold glow ellipse and five rays from (360, 104) reaching up to y 4 (the side rays would
+     be hidden by the band, so only the upward fan is drawn), two four-point sparkles and two dots above the band.
+     Band and tails: the banner_blue geometry in the Play gold (#FFF3A0 -> #FFC531 -> #E08E0C), tails
+     #E09A14 -> #A8640A, folds #8A5006, navy #2B2D42 outline 7. Nothing is cut by the canvas.
+     Canvas 720 x 160 = the banner box. No mipmaps.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160">
+  <defs>
+    <linearGradient id="band" x1="0" y1="34" x2="0" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="54" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E09A14"/>
+      <stop offset="1" stop-color="#A8640A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="360" cy="70" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#FFE27A" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFE27A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6D0" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#FFE27A" stop-opacity="0.85"/>
+    </linearGradient>
+    <clipPath id="band_clip"><path d="M 96 42 Q 360 34 624 42 L 624 120 Q 360 128 96 120 Z"/></clipPath>
+  </defs>
+  <!-- the burst, behind everything: glow, five rays, sparkles -->
+  <ellipse cx="360" cy="66" rx="200" ry="62" fill="url(#glow)"/>
+  <g fill="url(#ray)">
+    <path d="M 350 64 L 344 4 L 376 4 L 370 64 Z"/>
+    <path d="M 335.7 70.7 L 307.7 17.3 L 337.3 5.3 L 354.3 63.2 Z"/>
+    <path d="M 384.3 70.7 L 412.3 17.3 L 382.7 5.3 L 365.7 63.2 Z"/>
+    <path d="M 324.6 82.8 L 278 44.6 L 300.6 22 L 338.8 68.6 Z"/>
+    <path d="M 395.4 82.8 L 442 44.6 L 419.4 22 L 381.2 68.6 Z"/>
+  </g>
+  <g fill="#FFFFFF">
+    <path d="M 232 12 L 235 20 L 243 23 L 235 26 L 232 34 L 229 26 L 221 23 L 229 20 Z"/>
+    <path d="M 488 4 L 491.5 13.5 L 501 17 L 491.5 20.5 L 488 30 L 484.5 20.5 L 475 17 L 484.5 13.5 Z"/>
+    <circle cx="300" cy="10" r="3"/>
+    <circle cx="452" cy="30" r="2.5"/>
+  </g>
+  <!-- soft shadow -->
+  <path d="M 100 48 Q 360 40 628 48 L 628 128 Q 360 136 100 128 Z" fill="#2B2D42" fill-opacity="0.18"/>
+  <!-- tails and folds -->
+  <g stroke="#2B2D42" stroke-width="7" stroke-linejoin="round">
+    <path d="M 104 54 L 40 60 L 64 83 L 40 106 L 104 112 Z" fill="url(#tail)"/>
+    <path d="M 616 54 L 680 60 L 656 83 L 680 106 L 616 112 Z" fill="url(#tail)"/>
+    <path d="M 96 120 L 96 134 L 114 120 Z" fill="#8A5006"/>
+    <path d="M 624 120 L 624 134 L 606 120 Z" fill="#8A5006"/>
+  </g>
+  <!-- band -->
+  <path d="M 96 42 Q 360 34 624 42 L 624 120 Q 360 128 96 120 Z" fill="url(#band)"/>
+  <g clip-path="url(#band_clip)">
+    <rect x="120" y="44" width="480" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.3"/>
+  </g>
+  <path d="M 112 50 Q 360 42 608 50" fill="none" stroke="#FFFBD6" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 112 112 Q 360 120 608 112" fill="none" stroke="#B06A08" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 96 42 Q 360 34 624 42 L 624 120 Q 360 128 96 120 Z" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+</svg>

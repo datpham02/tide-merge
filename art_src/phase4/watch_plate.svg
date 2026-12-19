@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): WATCH PLATE, the plate of the ad rows "Watch: Revive" and
+     "Watch: +5 drops" (phase4-screens.md 1.2; replaces m4/watch_button_plate.png). Drawn 856 x 136 on the cream
+     panel with watch_icon 72 at the left, the label 56 navy and the reward picture 88 at the right. No text.
+     A GLASS PLATE WITH A GOLD OUTLINE, never the gold of a primary: a pale blue translucent body
+     (#F2FBFF 78 % -> #D4ECFC 78 %), a gold ring (#FFD54A -> #E09A14, 6 px) just inside the navy #2B2D42 outline 5,
+     a white gloss band clipped inside, a dull gold lip 8 px (#C9A24A) under the body, a soft shadow. Label row
+     centre y 63 of 136.
+     Canvas 280 x 136. NINE-PATCH: left 56, top 56, right 56, bottom 64 (body x 6..274, y 6..120, rx 46: the corner
+     cells hold the whole radius). Width >= 120. Native height 136.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230 button_back). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="136" viewBox="0 0 280 136">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="6" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FBFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#CFE9FB" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="6" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E09A14"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="10" x2="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="6" y="6" width="268" height="114" rx="46"/></clipPath>
+  </defs>
+  <rect x="9" y="16" width="266" height="114" rx="46" fill="#2B2D42" fill-opacity="0.16"/>
+  <rect x="6" y="14" width="268" height="114" rx="46" fill="#C9A24A" stroke="#2B2D42" stroke-width="5"/>
+  <rect x="6" y="6" width="268" height="114" rx="46" fill="url(#glass)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="24" y="12" width="232" height="34" rx="17" fill="url(#gloss)"/>
+  </g>
+  <rect x="11.5" y="11.5" width="257" height="103" rx="41" fill="none" stroke="url(#gold)" stroke-width="6"/>
+  <rect x="15" y="15" width="250" height="96" rx="38" fill="none" stroke="#FFFBD6" stroke-opacity="0.7" stroke-width="2"/>
+  <rect x="6" y="6" width="268" height="114" rx="46" fill="none" stroke="#2B2D42" stroke-width="5"/>
+</svg>
