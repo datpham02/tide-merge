@@ -5,7 +5,10 @@ extends SceneTree
 ##
 ## Shop (SOU-236) into `art_src/review/SOU-236/`:
 ## - `shop_open`: 500 coins, one of each (three gold Buy buttons), no chest strip;
-## - `shop_strip`: the daily chest strip drawn (the debug ad stub has an ad);
+## - `shop_strip`: the daily chest strip drawn (the debug ad stub has an ad), its Watch
+##   button armed (after the arm delay and the shine);
+## - `shop_strip_unarmed`: the same within the arm delay (the button at 0.6 alpha);
+##   the two strip cases go to `art_src/review/SOU-238/` (the Board's strip feedback);
 ## - `shop_short_full`: 59 coins, Pop 3 / 3 (Full), Shrink 60 (Can't afford), Wave 45 (Buy);
 ## - `shop_empty`: 0 coins and none owned (three Can't afford, every pip off).
 ##
@@ -69,7 +72,14 @@ class Renderer:
 	const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]
 	const INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
 	const SKINS_CASES: Array[String] = ["creatures", "pools", "effects", "buy", "cant_afford", "owned", "locked", "new"]
-	const SHOP_CASES: Array[String] = ["shop_open", "shop_strip", "shop_short_full", "shop_empty"]
+	const SHOP_CASES: Array[String] = ["shop_open", "shop_strip", "shop_strip_unarmed", "shop_short_full", "shop_empty"]
+	## The strip cases (SOU-238): armed and within the arm delay.
+	const STRIP_CASES: Array[String] = ["shop_strip", "shop_strip_unarmed"]
+	const STRIP_DIR: String = "res://art_src/review/SOU-238/"
+	## The arm delay ends POP_TIME + ad_button_arm_delay_s (about 1.04 s) after the Shop
+	## opened; the armed case waits until the button is armed and its shine is over.
+	const STRIP_ARMED_WAIT_S: float = 3.0
+	const STRIP_SHINE_S: float = 0.6
 	const RANKING_DIR: String = "res://art_src/review/SOU-237/"
 	const RANKING_CASES: Array[String] = ["rank_list", "rank_player2", "rank_two_rows", "rank_stars", "rank_signed_out", "rank_empty", "rank_offline", "rank_error", "rank_loading"]
 	## RankingModel's states and LeaderboardServiceStub.Mode, written out (see the note above).
@@ -140,6 +150,7 @@ class Renderer:
 		if capture:
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKINS_DIR))
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOP_DIR))
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(STRIP_DIR))
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RANKING_DIR))
 		for size: Vector2i in sizes:
 			for insets: Vector2 in INSETS:
@@ -258,7 +269,7 @@ class Renderer:
 		var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "shop_%s.cfg" % case_name)
 		store.coins = 500
 		match case_name:
-			"shop_strip":
+			"shop_strip", "shop_strip_unarmed":
 				store.coins = 100
 			"shop_short_full":
 				store.coins = 59
@@ -277,9 +288,9 @@ class Renderer:
 				for power_up: String in store.power_ups.keys():
 					store.power_ups[power_up] = 0
 		# The chest strip reads the shared ad offers: the debug stub, with an ad only for
-		# `shop_strip`. Both are reset after the frame.
+		# the strip cases. Both are reset after the frame.
 		var stub: AdServiceDebugStub = AdServiceDebugStub.new()
-		stub.set_mode(AdServiceDebugStub.Mode.AVAILABLE if case_name == "shop_strip" else AdServiceDebugStub.Mode.UNAVAILABLE)
+		stub.set_mode(AdServiceDebugStub.Mode.AVAILABLE if STRIP_CASES.has(case_name) else AdServiceDebugStub.Mode.UNAVAILABLE)
 		AdService.set_shared(stub)
 		var offers: AdOffers = AdOffers.new(stub, economy, economy.balance)
 		offers.today_override = AD_DAY
@@ -295,11 +306,27 @@ class Renderer:
 		screen.set_insets(insets.x, insets.y)
 		ui.open_shop_from_menu()
 		screen.set_reduce_motion(false)
-		for _frame: int in range(SETTLE_FRAMES):
-			await _tree.process_frame
-		await _tree.create_timer(SETTLE_S).timeout
+		var out_dir: String = SHOP_DIR
+		if case_name == "shop_strip_unarmed":
+			# Within the arm delay: the frame is taken as soon as the strip is drawn.
+			out_dir = STRIP_DIR
+			for _frame: int in range(SETTLE_FRAMES):
+				if screen.chest_visible():
+					break
+				await _tree.process_frame
+		elif case_name == "shop_strip":
+			# Armed: wait for the arm delay, then let the brighten and the shine end.
+			out_dir = STRIP_DIR
+			var started: int = Time.get_ticks_msec()
+			while not (screen.chest_visible() and screen.chest_button().is_armed()) and Time.get_ticks_msec() - started < int(STRIP_ARMED_WAIT_S * 1000.0):
+				await _tree.process_frame
+			await _tree.create_timer(STRIP_SHINE_S).timeout
+		else:
+			for _frame: int in range(SETTLE_FRAMES):
+				await _tree.process_frame
+			await _tree.create_timer(SETTLE_S).timeout
 		_check_shop(screen, file_name, case_name)
-		await _capture(viewport, SHOP_DIR + file_name, size)
+		await _capture(viewport, out_dir + file_name, size)
 		viewport.remove_child(ui)
 		ui.free()
 		root.remove_child(viewport)
@@ -316,10 +343,22 @@ class Renderer:
 		var states: Array[int] = []
 		for card: Variant in screen.cards():
 			states.append(int(card.buy_button().state))
-		if screen.chest_visible() != (case_name == "shop_strip"):
-			_fail("%s: the chest strip is %s" % [file_name, "missing" if case_name == "shop_strip" else "drawn"])
+		var strip_case: bool = STRIP_CASES.has(case_name)
+		if screen.chest_visible() != strip_case:
+			_fail("%s: the chest strip is %s" % [file_name, "missing" if strip_case else "drawn"])
+		if strip_case:
+			var watch: Variant = screen.chest_button()
+			var armed: bool = case_name == "shop_strip"
+			if bool(watch.is_armed()) != armed:
+				_fail("%s: the Watch button is %s" % [file_name, "not armed" if armed else "already armed"])
+			elif armed and not (watch.is_tappable() and is_equal_approx(float(watch.modulate.a), 1.0)):
+				_fail("%s: the armed button is not tappable at full alpha (%.2f)" % [file_name, float(watch.modulate.a)])
+			elif not armed and float(watch.modulate.a) >= 1.0:
+				_fail("%s: the unarmed button is not dimmed" % file_name)
+			if watch.plate().texture.resource_path != "res://assets/ui/art/home/home_play.png":
+				_fail("%s: the Watch button is not the gold home_play" % file_name)
 		match case_name:
-			"shop_open", "shop_strip":
+			"shop_open", "shop_strip", "shop_strip_unarmed":
 				if states != [BUY_OK, BUY_OK, BUY_OK]:
 					_fail("%s: not three Buy buttons (%s)" % [file_name, states])
 			"shop_short_full":

@@ -34,6 +34,7 @@ func real_time_tests() -> Array[String]:
 	return [
 		"test_r27_a_purchase_bounces_the_card_and_pops_the_new_pip",
 		"test_r16_the_strip_is_drawn_in_its_slot_and_the_cards_never_move",
+		"test_sou238_the_watch_button_reads_unarmed_and_armed_and_keeps_its_rules",
 	]
 
 
@@ -399,6 +400,142 @@ func test_r16_the_strip_is_drawn_in_its_slot_and_the_cards_never_move() -> bool:
 	return _stop()
 
 
+# --- SOU-238: the strip's Watch button (Board feedback) ---------------------------------------
+
+## Every plate drawn under `area` in `node`'s subtree (a nine-patch, a panel, or a button's
+## non-empty stylebox), skipping `skip` and its children.
+func _plates_under(node: Node, area: Rect2, skip: Node, found: Array[Node]) -> void:
+	if node == skip:
+		return
+	var item: Control = node as Control
+	if item != null and item.is_visible_in_tree():
+		var drawn: bool = item is NinePatchRect or item is Panel or item is PanelContainer
+		if item is Button:
+			var button: Button = item as Button
+			for style_name: String in ["normal", "disabled"]:
+				var box: StyleBox = button.get_theme_stylebox(style_name)
+				if box != null and not (box is StyleBoxEmpty):
+					drawn = true
+		if drawn and item.get_global_rect().intersects(area):
+			found.append(item)
+	for child: Node in node.get_children():
+		_plates_under(child, area, skip, found)
+
+
+## The button's own words are not drawn (every text colour of the Button is clear); the
+## words on it are the row's navy label.
+func _caption_reads(button: ShopChestButton, tag: String) -> void:
+	for colour: String in ["font_color", "font_disabled_color", "font_pressed_color", "font_hover_color"]:
+		assert_true(is_equal_approx(button.get_theme_color(colour).a, 0.0), "%s: the button's own %s is not drawn (no grey words)" % [tag, colour])
+	var amount: Label = button.amount_label()
+	assert_eq(amount.text, "+40", "%s: +40 on the button" % tag)
+	assert_true(amount.is_visible_in_tree(), "%s: the amount is drawn" % tag)
+	assert_true(amount.get_theme_color("font_color").is_equal_approx(UiTokens.NAVY), "%s: the amount is navy, not the dim grey" % tag)
+	assert_true(is_equal_approx(amount.modulate.a, 1.0) and is_equal_approx(button.row().modulate.a, 1.0), "%s: the words are not faded on their own" % tag)
+	assert_eq(button.plate().texture.resource_path, PLAY_ART, "%s: the words sit on the gold plate" % tag)
+
+
+func test_sou238_the_strip_draws_one_plate_under_the_gold_watch_button() -> bool:
+	await _start(100)
+	_stub.set_mode(AdServiceDebugStub.Mode.AVAILABLE)
+	for size: Vector2i in SIZES:
+		for insets: Vector2 in INSETS:
+			var tag: String = _tag(size, insets)
+			var shop: ShopScreen = await _open_at(size, insets)
+			assert_true(shop.chest_visible(), "%s: the strip" % tag)
+			var button: ShopChestButton = shop.chest_button()
+			var area: Rect2 = _rect(button)
+			var found: Array[Node] = []
+			_plates_under(shop.chest_strip(), area, button.plate(), found)
+			assert_eq(found, [shop.chest_plate()] as Array[Node], "%s: exactly one plate (the strip's) under the button area" % tag)
+			for style_name: String in ShopChestButton.STYLE_NAMES:
+				assert_true(button.get_theme_stylebox(style_name) is StyleBoxEmpty, "%s: no %s plate of the button's own" % [tag, style_name])
+			assert_true(button.icon == null and not (button.get_node("RewardIcon") as CanvasItem).visible, "%s: no ad icon, no reward picture" % tag)
+			var gold: NinePatchRect = button.plate()
+			assert_eq(gold.texture.resource_path, PLAY_ART, "%s: Home's gold home_play plate" % tag)
+			var gold_rect: Rect2 = gold.get_global_rect()
+			assert_true(_near(gold_rect.size.x, 520.0) and _near(gold_rect.size.y, 136.0) and _near(gold_rect.position.x, area.position.x), "%s: the gold plate fills the button with its lip (%s)" % [tag, gold_rect])
+			assert_eq(button.play_icon().texture.resource_path, "res://assets/icons/play.svg", "%s: the play icon" % tag)
+			assert_eq(button.coin_icon().texture.resource_path, COIN_ART, "%s: the coin" % tag)
+			var row: Rect2 = button.row().get_global_rect()
+			assert_true(area.encloses(row) and _near(row.get_center().x, area.get_center().x), "%s: the row is centred on the button (%s)" % [tag, row])
+			assert_true(row.end.y <= area.position.y + 116.0 + 0.5, "%s: the row stays on the gold face, above the lip" % tag)
+			assert_eq(button.text, "Watch: +40 coins", "%s: the text is as before" % tag)
+			shop.close()
+	return _stop()
+
+
+func test_sou238_the_watch_button_reads_unarmed_and_armed_and_keeps_its_rules() -> bool:
+	await _start(100)
+	_stub.countdown_s = 0.2
+	_stub.set_mode(AdServiceDebugStub.Mode.AVAILABLE)
+	tree().root.size = Vector2i(1080, 1920)
+	await step_physics(4)
+	_shop.open()
+	_shop.set_reduce_motion(false)
+	var button: ShopChestButton = _shop.chest_button()
+	# Time is stepped by hand from here.
+	button.set_process(false)
+	await tree().process_frame
+	await tree().process_frame
+	assert_true(_shop.chest_visible() and button.is_drawn(), "an ad and an unclaimed chest: drawn")
+	# Unarmed.
+	assert_true(not button.is_armed() and not button.is_tappable() and button.disabled, "within the arm delay: not tappable")
+	assert_true(is_equal_approx(button.modulate.a, ShopTokens.WATCH_UNARMED_ALPHA), "unarmed: the whole button at 0.6 (%.2f)" % button.modulate.a)
+	assert_true(is_equal_approx(button.plate().self_modulate.a, 1.0) and button.plate().visible, "unarmed: the gold plate keeps its shape and colours")
+	_caption_reads(button, "unarmed")
+	button.pressed.emit()
+	assert_true(not AdOffers.shared().is_watching() and _stub.show_calls == 0, "a tap within the arm delay starts nothing")
+	button._process(0.1)
+	assert_true(not button.is_armed() and is_equal_approx(button.modulate.a, ShopTokens.WATCH_UNARMED_ALPHA), "still unarmed at 0.6")
+	# Armed: the brighten and the shine.
+	button._process(UiMotion.POP_TIME + 0.8)
+	assert_true(button.is_armed() and button.is_tappable(), "armed after the delay")
+	assert_true(button.is_shining(), "a shine crosses it when it arms")
+	await tree().create_timer(ShopTokens.WATCH_SHINE_S + 0.1).timeout
+	button._process(0.02)
+	assert_true(is_equal_approx(button.modulate.a, 1.0), "armed: full alpha (%.2f)" % button.modulate.a)
+	assert_true(not button.is_shining(), "the shine runs once")
+	_caption_reads(button, "armed")
+	# While the ad runs: dimmed and disabled (the rule of 6.3 as before).
+	button.pressed.emit()
+	assert_eq(_stub.show_calls, 1, "an armed tap starts the ad")
+	button._process(0.02)
+	assert_true(button.disabled and is_equal_approx(button.modulate.a, WatchButton.DIM_ALPHA), "an ad running: dimmed and disabled")
+	assert_true(button.amount_label().get_theme_color("font_color").is_equal_approx(UiTokens.NAVY), "the words stay navy")
+	var claimed: Array[int] = []
+	_shop.chest_claimed.connect(func(coins: int) -> void: claimed.append(coins))
+	var started: int = Time.get_ticks_msec()
+	while claimed.is_empty() and Time.get_ticks_msec() - started < 5000:
+		await tree().process_frame
+	assert_eq(claimed, [40] as Array[int], "the reward is granted once")
+	_shop.close()
+	# Claimed today: the chest's cap, no button on the next opening.
+	button.set_process(true)
+	var shop: ShopScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	assert_true(not shop.chest_visible() and not button.is_drawn(), "claimed today: no strip, no button")
+	shop.close()
+	_stop()
+	# The global cap reached: no button.
+	await _start(100)
+	for _index: int in range(_economy.store.ads_cap()):
+		_economy.store.record_ad_reward(AdService.PLACEMENT_REVIVE, DAY)
+	_stub.set_mode(AdServiceDebugStub.Mode.AVAILABLE)
+	shop = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	assert_true(not shop.chest_visible() and not shop.chest_button().is_drawn(), "the daily cap reached: no strip, no button")
+	shop.close()
+	# Reduce Motion: no shine, the arming still brightens.
+	_economy.store.reset_ad_counters()
+	shop.open()
+	shop.set_reduce_motion(true)
+	shop.chest_button().set_process(false)
+	await tree().process_frame
+	shop.chest_button()._process(UiMotion.POP_TIME + 0.9)
+	assert_true(shop.chest_button().is_armed() and not shop.chest_button().is_shining(), "Reduce Motion: it arms without the shine")
+	shop.chest_button().set_process(true)
+	return _stop()
+
+
 # --- R17: Back --------------------------------------------------------------------------------
 
 func test_r17_back_and_android_back_return_to_the_opener_with_the_balance_kept() -> bool:
@@ -523,17 +660,18 @@ func test_the_render_tool_builds_and_checks_the_shop_cases() -> bool:
 	if renderer_script == null:
 		return true
 	var all_cases: Array = renderer_script.get_script_constant_map().get("SHOP_CASES", []) as Array
-	for case_name: String in ["shop_open", "shop_strip", "shop_short_full", "shop_empty"]:
+	for case_name: String in ["shop_open", "shop_strip", "shop_strip_unarmed", "shop_short_full", "shop_empty"]:
 		assert_true(all_cases.has(case_name), "the tool renders %s" % case_name)
 	var renderer: Object = renderer_script.new()
 	renderer.set("capture", false)
 	var only: Array[Vector2i] = [Vector2i(1080, 1920)]
 	renderer.set("sizes", only)
-	var cases: Array[String] = ["shop_strip", "shop_short_full"]
+	# SOU-238: the strip armed and within the arm delay (the tool checks which).
+	var cases: Array[String] = ["shop_strip", "shop_strip_unarmed", "shop_short_full"]
 	renderer.set("cases", cases)
 	await renderer.call("render_all", tree().root)
 	assert_eq(int(renderer.get("failures")), 0, "the tool's checks pass headless")
-	assert_eq((renderer.get("written") as Array).size(), 4, "two cases at one size, without and with insets")
+	assert_eq((renderer.get("written") as Array).size(), 6, "three cases at one size, without and with insets")
 	AdService.set_shared(null)
 	AdOffers.set_shared(null)
 	return true
