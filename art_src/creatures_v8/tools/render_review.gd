@@ -34,8 +34,15 @@ extends SceneTree
 ##   fit_90.png           (Board, round 2) the concept's whale (a crop of docs/design/home-revamp/concept.webp), the v8
 ##                        whale and clownfish, then today's other nine, all at a 90 px bubble: on the Classic water, on
 ##                        paper, and blown up 2 x nearest on the water
+##   outline_512.png      (Board, round 3) per species at 512 px on paper: the line work alone with the eyes open, the
+##                        same with the eyes closed, then the full render. "Line work alone" = only the elements tagged
+##                        data-line in the SVG (the navy ink silhouette, the 16 outline, the tapered inner lines, the
+##                        eye and drop ink discs); the colour fills tagged data-line="colour" are painted paper so the
+##                        ink band between the outer and the inner contour shows as the variable-width line
 ##   preflight.txt        the numbers: layer sizes, C2 reach (0 px beyond r 190), bounding boxes, the outline ring navy
-##                        share (the S3 measure), the declared base colour, the recolour anchors and the recolour's C2;
+##                        share (the S3 measure), the declared base colour, the recolour anchors and the recolour's C2,
+##                        and (round 3) that each file has exactly one outer contour element (data-line="outer"), that
+##                        it is one closed subpath and the recolour anchor, and exactly one ink silhouette;
 ##                        C1 xor today -> v8, the 64 px filled xor (S9) and the skin xor against today's skin are
 ##                        reported but no longer checked (Board decision 2026-12-19: the redraw may change the
 ##                        silhouette; the species must still read at 48 px, which is a visual check on sizes.png)
@@ -150,6 +157,7 @@ const WATER_TOP: Color = Color("#8BEAF5")
 const WATER_MID: Color = Color("#2DB4E6")
 const WATER_BOTTOM: Color = Color("#1257B3")
 const PAPER: Color = Color("#F4F1EA")
+const PAPER_HEX: String = "#F4F1EA"
 const RULE: Color = Color("#2B2D42")
 const PAD: int = 32
 const GAP: int = 16
@@ -182,6 +190,7 @@ func _initialize() -> void:
 	_sheet_recolour()
 	_sheet_silhouette()
 	_sheet_fit()
+	_sheet_outline()
 	_report.append("")
 	_report.append("RESULT: %d failed check(s), %d error(s), %d PNG written" % [_fails, _errors, _written.size()])
 	for path: String in _written:
@@ -469,6 +478,20 @@ func _preflight() -> void:
 				_check("%s: group `%s` present" % [sp, group_id], false)
 		for forbidden: String in ["<filter", "<mask", "<pattern", "<image", "<text", "<use", "feGaussianBlur"]:
 			_check("%s: no %s element" % [sp, forbidden], not text.contains(forbidden))
+		var outer_n: int = text.count('data-line="outer"')
+		_check("%s: exactly one outer contour element (data-line=\"outer\"), found %d" % [sp, outer_n], outer_n == 1)
+		var ink_n: int = text.count('data-line="ink"')
+		_check("%s: exactly one ink silhouette element (data-line=\"ink\"), found %d" % [sp, ink_n], ink_n == 1)
+		var outer_line: String = _tagged_line(text, "outer")
+		var outer_d: String = _attr(outer_line, "d")
+		var one_path: bool = not outer_d.is_empty() and outer_d.count("M") == 1 and outer_d.count("m") == 0 \
+				and outer_d.strip_edges().ends_with("Z")
+		_check("%s: the outer contour is one closed subpath (one M, ends with Z; %d segments)" % [
+			sp, outer_d.count("C") + outer_d.count("Q") + outer_d.count("L") + outer_d.count("A")], one_path)
+		_check("%s: the outer contour element is the recolour anchor (%s)" % [sp, OUTLINE_KEY],
+			outer_line.contains(OUTLINE_KEY))
+		_check("%s: the ink silhouette and the outer contour share one path" % sp,
+			not outer_d.is_empty() and _attr(_tagged_line(text, "ink"), "d") == outer_d)
 		for layer: String in EXPORTS.keys():
 			var img: Image = _v8_layer(sp, layer)
 			var ok: bool = img.get_width() == CANVAS and img.get_height() == CANVAS and not img.is_invisible()
@@ -518,6 +541,14 @@ func _preflight() -> void:
 			_report.append("  %s/%s: skin base %s (declared %s), tint %s" % [set_id, sp, _hex(recipe["skin_base"]),
 				_hex(recipe["classic_base"]), _hex((recipe["skin_base"] as Color).lerp(Color.WHITE, recipe["tint_mix"]))])
 		_report.append("")
+
+
+## The first line of the SVG text whose element carries data-line="<tag>" (one element per line in the v8 files).
+func _tagged_line(text: String, tag: String) -> String:
+	for line: String in text.split("\n"):
+		if line.contains('data-line="%s"' % tag):
+			return line
+	return ""
 
 
 ## The middle stop of <species>_body_grad (tools/check_skin.gd declared_bases).
@@ -1176,6 +1207,62 @@ func _concept_whale(height: int) -> Image:
 	var w: int = maxi(1, roundi(float(rect.size.x) * float(height) / float(rect.size.y)))
 	crop.resize(w, height, Image.INTERPOLATE_LANCZOS)
 	return crop
+
+
+# ----------------------------------------------------------------------------------------- sheet: outline
+
+## (Board, round 3) The line work alone at 512 px, so the single continuous contour and the variable line width
+## can be checked: per species, the tagged line elements with the eyes open, the same with the eyes closed, then
+## the full render, on paper.
+func _sheet_outline() -> void:
+	var cell: int = CANVAS
+	var cols: int = 3
+	var w: int = PAD + cols * (cell + GAP) - GAP + PAD
+	var row_h: int = cell + 2 * PAD
+	var canvas: Image = Image.create_empty(w, PILOT.size() * row_h, false, Image.FORMAT_RGBA8)
+	canvas.fill(PAPER)
+	for r: int in PILOT.size():
+		var sp: String = PILOT[r]
+		var lines: String = _outline_only(_text(V8_SRC + sp + ".svg"))
+		var top: int = r * row_h + PAD
+		for c: int in cols:
+			var img: Image
+			if c < 2:
+				var eyes: String = "eyes_closed" if c == 1 else "eyes_open"
+				img = _render_layer(lines, EXPORTS["base"], "v8 %s line work base" % sp)
+				_put(img, _render_layer(lines, EXPORTS[eyes], "v8 %s line work %s" % [sp, eyes]), Vector2i.ZERO)
+			else:
+				img = _piece(sp, "v8", 400.0, false, false)
+			_put(canvas, img, Vector2i(PAD + c * (cell + GAP), top))
+		if r > 0:
+			canvas.fill_rect(Rect2i(0, r * row_h, w, 4), RULE)
+	_save(canvas, OUT + "outline_512.png")
+
+
+## The SVG text reduced to its line work: outside <defs>, every drawing element (path, circle, ellipse, rect)
+## without a data-line attribute is dropped; elements tagged data-line="colour" (the colour fill inside the ink,
+## the scleras, the drops' white) get a paper fill so the ink band around them is what shows. Groups, clip paths
+## and gradients are kept, so the layer isolation and the clips still work.
+func _outline_only(text: String) -> String:
+	var out: PackedStringArray = []
+	var in_defs: bool = false
+	var fill_re: RegEx = RegEx.create_from_string('fill="[^"]*"')
+	for raw: String in text.split("\n"):
+		var line: String = raw
+		var s: String = raw.strip_edges()
+		if s.begins_with("<defs"):
+			in_defs = true
+		elif s.begins_with("</defs"):
+			in_defs = false
+		var shape: bool = s.begins_with("<path") or s.begins_with("<circle") or s.begins_with("<ellipse") \
+				or s.begins_with("<rect")
+		if shape and not in_defs:
+			if not line.contains('data-line="'):
+				continue
+			if line.contains('data-line="colour"'):
+				line = fill_re.sub(line, 'fill="%s"' % PAPER_HEX)
+		out.append(line)
+	return "\n".join(out)
 
 
 ## A mask as an image: `on` where mask is 1. With `other` given, `on` where both, `diff` where exactly one.

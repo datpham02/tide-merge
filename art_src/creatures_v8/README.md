@@ -8,9 +8,41 @@ and runs `tools/check_skin.gd`.
 
 | File | Species | Status |
 | --- | --- | --- |
-| `whale.svg` | whale (size 10) | pilot candidate, round 2 ("bold, like the concept") |
-| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 2 |
+| `whale.svg` | whale (size 10) | pilot candidate, round 3 ("one continuous line") |
+| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 3 |
 | `tools/render_review.gd` | the task-local review renderer and preflight (writes `art_src/review/SOU-p4-creatures/`) | |
+
+## Round 3: one continuous line (Board feedback 2026-12-19, "nét vẽ liền")
+
+Round 2 built each creature from primitives (body ellipse, fin ellipses, a fluke path), each with its own
+outline, so the joins read as cuts. Round 3 keeps the round-2 direction (chibi mass, pale belly, big eyes,
+strong volume) and changes the drawing method:
+
+1. **One closed outer contour.** The silhouette is a single closed cubic path with collinear handles at every
+   node: the whale's blowhole hump, tail stem, two fluke lobes and the clownfish's dorsal crown, stem and tail
+   lobes all grow out of the body on that path. Nothing is stacked on the body; no outline crosses into it.
+2. **Variable line weight, inside the recolour anchor.** The outer contour is filled navy (the ink), a second,
+   *inner* contour inset by 0-13 cu is filled with the body gradient (the colour), and the navy 16 stroke on the
+   outer contour stays the last element of the body group (the `tools/export_skins.gd` anchor). The visible
+   line is 8 cu (the stroke's inner half) plus the inset: 9 where the stem meets the body, 12-13 on top, up to
+   21 under the belly and on the outer curves of the lobes; the silhouette edge is the contour + 8.
+3. **Tapered inner lines.** Belly edge, grooves, band edges, the dorsal fold, the fin lines, the mouth and the
+   closed-eye arcs are filled lenses (two curves closing a shape that is 0 wide at both ends), and they stop
+   short of the ink. Eye rings are an ink disc with the sclera set 3 cu lower (10 cu on top, 4 under). No
+   uniform-width stroke remains inside either shape.
+4. **Shading on the form.** One body gradient over the whole inner contour, dome light, core shadow, the
+   ambient shade, a rim stroke along the inner contour (24 cu visible on the shadow side, 0 on the lit side),
+   a soft fold shade at the tail stem and under the flipper / pectoral, one gloss plus a dot; the clownfish's
+   tail and crown carry a soft orange-to-white edge light.
+5. **Closer to the concept.** Whale: a lighter top (the gradient's light stop and the dome are lighter; the hue
+   stays the species' blue, because a hue change is a palette decision), a white belly with a tapered belly line
+   and two grooves, pink cheeks, the closed-eye happy smile on `eyes_closed`. Clownfish: orange, two clean white
+   bands edged by tapered navy lines, rounded crown and tail with the pale edge.
+
+The renderer's new sheet `outline_512.png` shows the line work alone (only the elements tagged `data-line`,
+with the colour fills painted paper), and the preflight checks that each file has exactly one outer contour
+element, that it is one closed subpath, that it is the recolour anchor, and that the ink silhouette uses the
+same path.
 
 ## Round 2: the Board's direction (2026-12-19, "Vẽ đậm như concept")
 
