@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): ICON PRIVACY, the Privacy section header icon of Settings (drawn 56;
+     phase4-screens.md 6.2). Full colour: a green shield (#8FE07A -> #3FAE4F, navy #2B2D42 outline 6) with a lighter
+     inner shield line and a white check mark (stroke 8, round). Fills the file: x 15..97, y 11..103.
+     Canvas 112 x 112; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <defs>
+    <linearGradient id="green" x1="0" y1="14" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FE07A"/>
+      <stop offset="0.5" stop-color="#55C45F"/>
+      <stop offset="1" stop-color="#2F9A40"/>
+    </linearGradient>
+  </defs>
+  <path d="M 56 14 L 94 28 L 94 58 Q 94 86 56 100 Q 18 86 18 58 L 18 28 Z" fill="url(#green)" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M 56 24 L 85 35 L 85 58 Q 85 80 56 91" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M 40 58 L 52 70 L 74 44" fill="none" stroke="#1E6E2C" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 3)"/>
+  <path d="M 40 58 L 52 70 L 74 44" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

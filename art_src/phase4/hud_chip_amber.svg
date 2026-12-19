@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): HUD CHIP AMBER, the gold plate the drops chip inside the goal pill
+     swaps to when the drops run low (today's amber rule; phase4-screens.md 4.3 "Drops amber"). The hud_chip geometry
+     and margins in the Play gold (#FFF3A0 -> #FFC531 -> #E08E0C) with a deep gold lip (#C77A08 -> #9A5A06), a gloss
+     band, a cream inner ring and the navy #2B2D42 outline 6. It sits inside the goal pill over the sky, so it is
+     drawn at 92 %.
+     Canvas 160 x 96. NINE-PATCH: left 40, top 40, right 40, bottom 44.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230 tab_plate_on). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="6" x2="0" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="70" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C77A08"/>
+      <stop offset="1" stop-color="#9A5A06"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="10" x2="0" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="6" y="6" width="148" height="78" rx="34"/></clipPath>
+    <mask id="lip_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="96">
+      <rect width="160" height="96" fill="#FFFFFF"/>
+      <rect x="6" y="6" width="148" height="78" rx="34" fill="#000000"/>
+    </mask>
+  </defs>
+  <g opacity="0.92">
+    <rect x="6" y="12" width="148" height="78" rx="34" fill="url(#lip)" stroke="#2B2D42" stroke-width="6" mask="url(#lip_mask)"/>
+    <rect x="6" y="6" width="148" height="78" rx="34" fill="url(#gold)"/>
+    <g clip-path="url(#body_clip)">
+      <rect x="20" y="10" width="120" height="24" rx="12" fill="url(#gloss)"/>
+    </g>
+    <rect x="11" y="11" width="138" height="68" rx="29" fill="none" stroke="#FFF7D0" stroke-opacity="0.8" stroke-width="3"/>
+    <rect x="6" y="6" width="148" height="78" rx="34" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  </g>
+</svg>

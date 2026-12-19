@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TRAY SLOT ARMED, the gold ring drawn behind an armed fan slot
+     (148 x 148, centred on the slot, which lifts 12 px; phase4-screens.md 4.2 item 10). A picture: a rounded ring
+     x 8..140, y 8..140 rx 34: a soft gold halo outside (#FFD54A, 12 at 25 %), a navy #2B2D42 band 16 under a gold
+     band 10 (#FFE07A -> #E09A14), a white gloss on the upper-left corner. The middle is empty (the slot's own glass
+     shows). Reach 2..146.
+     Canvas 148 x 148; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-156 finale ring). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="148" viewBox="0 0 148 148">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="8" x2="0" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E09A14"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="132" height="132" rx="34" fill="none" stroke="#FFD54A" stroke-opacity="0.25" stroke-width="12"/>
+  <rect x="8" y="8" width="132" height="132" rx="34" fill="none" stroke="#2B2D42" stroke-width="16"/>
+  <rect x="8" y="8" width="132" height="132" rx="34" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <path d="M 14 54 A 40 40 0 0 1 54 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/>
+</svg>
