@@ -14,9 +14,24 @@ Task SOU-241 (Board request 2026-12-19, "các hiệu ứng khác nữa"). Builds
 | --- | --- | --- |
 | Particles of one pool effect | at most **20** per event (`skin_fx_count_max`) | every burst, ring, splash, pop of parts 2 to 9 |
 | Particles of one UI effect | at most **16** live | parts 10 and 11 (the toast, the coins, the results) |
-| Live effect sprites in the pool | at most **160** at once; from **120** up a new `bubble_ring` draws half its count (rounded up); a profile splash (a Skin effect) is never cut | `Effects`, a global cap (new) |
+| Live effect sprites in the pool | at most **160** at once (the pooled particle sprites of `Effects`: bubbles, rings, droplets, sparkles; a piece's detached ghost is not one). From **120** up a new unprotected effect draws **half** its count (rounded up); at **160** a new unprotected effect draws **nothing** (it is skipped for that event, never queued). **Protected** (never halved, never skipped, so they may take the count past 160 for their own lifetime): a profile splash (a Skin effect, E2 is its own cap), the blue whale's double ring and burst ring (part 6). Everything else is unprotected: Classic rings (merge, Pop, the celebration pops, the jellyfish, the sweep's pops, the revive pops), the burst rings of parts 2 and 5, Shrink's ring, the sink bubbles, the foam, the trail, the landing bubbles, the droplets, the glints and every sparkle burst. | `Effects`, a global cap (new); B2 |
 | Lifetime of a burst | at most **1.2 s** (`skin_fx_lifetime_max_s`); Classic's 0.6 s | every ring and burst |
-| A particle's drawn box | **18 to 64 px** at 1080 px width (Classic's floor rises from 12 to 18, part 2); skin effects 24 to 64 as today | |
+| A particle's drawn box | **Merge-splash bubbles and burst rings: 18 to 64 px** at 1080 px width (Classic's ring in every use, part 2 "Where else": the floor rises from 12 to 18); **skin effects 24 to 64** as today; **small ambient particles: the range of their own row, never under 10 px** (the table below) | |
+
+Small ambient particles (the one rule QA tests per effect; boxes at 1080 px width, scaled by `_size_scale`):
+
+| Particle | Box | Part |
+| --- | --- | --- |
+| Sweep crest foam | 16 to 28 | 5.3 |
+| Whale crest foam | 20 to 36 | 6 |
+| Whale rising sparkles, level clear sparkles | 24 to 40 | 6, 11 |
+| Shark burps (today's sizes), droplets | 12 to 28, 24 to 40 | 8.1 |
+| Golden sparkles | 24 to 40 | 8.2 |
+| Slack glints | 16 to 24 | 8.3 |
+| Sink bubbles | 12 to 20 | 9 |
+| Toast sparkles | 20 to 32 | 10.1 |
+| Coin sparkles | 16 to 24 | 10.2 |
+| Drop trail, landing bubbles | 10 to 16, 10 to 14 | 12 |
 | Reach | never further than the piece's radius + **300 px** from the event point (`skin_fx_reach_max_px`) | every burst |
 | Texture | at most **128 x 128** px, alpha at most **0.9** (`skin_particle_texture_max_px`, `skin_particle_alpha_max`); the shape fills at least 85 % of the longer side (E7) | every new texture of part 13 |
 | Folder on disk | `assets/fx/` at most **1 MB**; the four skin effect folders at most 0.2 MB each (m6 13.1 item 4) | |
@@ -50,9 +65,24 @@ Effects draw in the `%Effects` node of the world: above the water and every piec
 
 Pixel sizes are at 1080 px width (10 px per pool unit) and scale with `PoolLayout.pixels_per_unit` as every effect does today (`_size_scale`). Times are seconds of the effect's own clock (the tree's, so Pause freezes everything, as today).
 
+### 1.6 Amendment to m6 4.5 E1 (the non-skinned bursts)
+
+E1 lists the non-skinned bursts (the jellyfish dissolve, the blue whale clear, the wave sweep, Pop, the revive pop, the bloom golden pop, the drop-swap ring) and says each stays Classic's 12 / 0.6 s / speed 18. **This part amends that list**: the bursts below take their own numbers. Every one of them **stays never-skinned (E4)**, uses only Classic's textures and the Phase 2 `sparkle` (never a Skin effect's texture or profile), and stays inside E2's limits (at most 20 particles, 1.2 s, 300 px of reach past the radius). Everything not listed keeps Classic's numbers as E1 says. The merge splash itself (`merge_splash`) keeps E1 exactly: 12 / 0.6 s / 18; the burst ring is added beside it, not instead of it.
+
+| Burst | E1 today | New numbers | Part |
+| --- | --- | --- | --- |
+| The merge splash and Pop | Classic 12 / 0.6 s / 18 | Classic unchanged **plus one burst ring** (0.25 s, 1.8 r to 3.0 r, never on a skinned splash) | 2, 5.1 |
+| Shrink's drop-swap ring | 6 bubbles outward, 0.6 s | **6 bubbles inward**, 1.6 r(old) to r(new), **0.25 s**, plus a shrinking burst ring | 5.2 |
+| The blue whale's own pop (the last pop of the clear) | Classic 12 / 0.6 s | **20 bubbles** (10 + 10), **0.8 s**, travel 160 and 110 px, plus a burst ring to 3.4 r | 6 |
+| The bloom golden pop | Classic 12 gold bubbles, 0.6 s | **8 `sparkle` sprites** in `BLOOM_GOLD`, **0.5 s**, 120 px | 8.2 |
+| The sink bubbles | 1 bubble per piece, 0.6 s, 2 r rise | **3 per piece, 0.4 s**, 2.5 r rise | 9 |
+| The Buoy hop's ring, the jellyfish dissolve, the celebration pops, the sweep's pops, the revive pops | Classic | **unchanged** (the new texture and floor only) | 2 |
+
+The pointer at m6 4.5 says E1's list is amended here; the rule itself (an effect skin never reaches these bursts) is not changed.
+
 ## 2. The merge splash, Classic (the pilot)
 
-**Today.** `Effects.bubble_ring`: 12 Sprite2D bubbles on a procedural 32 px texture (a white disc, alpha 0.25 in the middle rising to 1 at a 4 px rim, times `BUBBLE_COLOUR` 0.8), each starting on the piece's ring at angle i/12, travelling 108 px outward (ease out) with a 43 px rise, shrinking to 0.4 and fading linearly over 0.6 s; drawn box `32 x clamp(r / 120, 0.35, 1.2)` = 12 px at a plankton merge, 25 px at a clownfish, 38 px at a blue whale. The two merged pictures shrink to 0 in 0.08 s; the new piece pops 0 to 1.2 to 1 over 0.25 s; the score pop (part 4) rises. A Sprite2D and a Tween are created per bubble per merge.
+**Today.** `Effects.bubble_ring`: 12 Sprite2D bubbles on a procedural 32 px texture (a white disc, alpha 0.25 in the middle rising to 1 at a 4 px rim, times `BUBBLE_COLOUR` 0.8), each starting on the piece's ring at angle i/12, travelling 108 px outward (ease out) with a 43 px rise, shrinking to 0.4 and fading from 0.8 to 0 with an ease-in (`EASE_IN`, so the bubble holds and then goes) over 0.6 s; drawn box `32 x clamp(r / 120, 0.35, 1.2)` = 12 px at a plankton merge, 25 px at a clownfish, 38 px at a blue whale. The two merged pictures shrink to 0 in 0.08 s; the new piece pops 0 to 1.2 to 1 over 0.25 s; the score pop (part 4) rises. A Sprite2D and a Tween are created per bubble per merge.
 **Time.** 0.6 s.
 **Weak.** The texture is a blurred disc: it reads as a soft dot, not a bubble, and at the common small merges (plankton, shrimp, crab) the dots are 12 to 18 px. Nothing marks the moment the two bubbles burst; the ring just leaves. Alpha 0.8 on a 0.25 core makes the bubbles vanish against light water. Per-merge allocation.
 
@@ -62,7 +92,7 @@ Pixel sizes are at 1080 px width (10 px per pool unit) and scale with `PoolLayou
 | --- | --- |
 | Bubble texture | `fx_bubble.png` 64 x 64: a round bubble with a crisp 3 px rim at `FX_WHITE`, a 20 % fill, a highlight dot (10 px, white 0.9) at the upper left and a thin lower-right rim light at `FX_FOAM`; the shape fills 90 % of the canvas; no pixel above alpha 0.9. Drawn with `modulate` white 1.0 (the texture carries its own alpha; `BUBBLE_COLOUR` 0.8 is retired). |
 | Drawn box | `max(18, 32 x clamp(r / 120, 0.35, 1.2))` px at 1080: **18 px at a plankton or shrimp merge, 25 at a clownfish, 38 at a blue whale**. `CLASSIC_SCALE_MIN` and `CLASSIC_SCALE_RADIUS` do not change (they are the ends of E3's factor); the floor is a new `CLASSIC_DRAWN_MIN_PX` 18, scaled by `_size_scale`. |
-| Motion | unchanged: 12 bubbles, Classic's ring, ease-out travel 108 px, rise 40 %, shrink to 0.4, 0.6 s (E1, E7). Fade: linear from 1.0 (was from 0.8). |
+| Motion | unchanged: 12 bubbles, Classic's ring, ease-out travel 108 px, rise 40 %, shrink to 0.4, 0.6 s (E1, E7). **Fade: a change**: linear from 1.0 to 0 (was an ease-in from 0.8), so the crisp rim is seen for longer at small merges; `tools/render_fx_strip.gd` `_classic_particles` changes with it (today it already draws a linear fade, so the strip and the game agree after the change, B10). |
 | **Burst ring** (new) | one `fx_burst_ring.png` 128 x 128 (a 6 px ring at `FX_WHITE` with a 12 px outer glow at `FX_FOAM` fading to 0) placed at the merge point on the same frame, scaled so its ring diameter equals **1.8 x the new piece's radius**, growing to **3.0 x** over **0.25 s** (ease out) while its alpha goes 0.7 to 0, then released to the pool. It is the two bubbles bursting (m1 11 "Bubbles" item 2) and is drawn under the bubbles. Never on a skinned splash (a Skin effect has its own look, E7) and never under Reduce Motion. |
 | Count | 12 bubbles + 1 ring = 13 (E2: at most 20). |
 | Pooling | bubbles and rings are pooled Sprite2D children moved by `advance_fx`, like the profile particles (no per-merge allocation); the Tweens go. The motion stays a pure function of `t` so `tools/render_fx_strip.gd` draws exactly what the game draws. |
@@ -134,9 +164,9 @@ Pixel sizes are at 1080 px width (10 px per pool unit) and scale with `PoolLayou
 | **The whale wave** | the `ColorRect` is retired. A `WaveSweepView` in **whale mode** is added to `%Effects` for the celebration: the same mesh, clipped to the tank, its band **45 %** of the inner width (`WAVE_BAND_FRACTION` 0.3 is the sweep's; whale mode takes `WHALE_BAND_FRACTION` 0.45), its body colours lifted one step (`BODY_TOP` `#D2FAF8`, `BODY_MID` `#A8F0EE`, `BODY_BOTTOM` `#7EE0DB`, the rim `#FFFFFF`), its front crossing the inner width over **1.2 s** (`whale_wave_sweep_time`, sine as today), then the 0.15 s fade. The surface foam above the tank is not touched (the block stays under the surface line as the sweep does). |
 | **Crest foam** | **16** `fx_bubble` sprites on the crest as in part 5.3 (box 20 to 36 px, 16 heights), bobbing, released at the fade. |
 | **The whale's own splash** | when the blue whale pops (it is the largest, so the last), its Classic ring is replaced by a **double ring of 20** `fx_bubble`: 10 on Classic's ring angles at the piece's radius travelling 160 px, 10 at angles offset by half a step starting at 0.7 x the radius travelling 110 px, all over **0.8 s** with Classic's rise and shrink (count 20, E2; reach 160 < 300), plus the burst ring of part 2 at 1.8 x to 3.4 x the whale's radius over 0.3 s. The whale's shrink stays 0.08 s. The 0.8 s ring outlives the 1.2 s wait by nothing: the last pop starts at `1.2 x (n - 1) / n` s, so with 4 or more pieces the ring ends after play resumes. **Rule: an effect sprite never blocks or delays play; the ring may finish in play** (as today's last Classic ring does). |
-| **Caption** | the bonus pop at 1.2 x the font of part 4 (**72 px**) in `GOLD` with a 10 px navy outline, and the caption **"BLUE WHALE!"** (36 px, `GOLD_LIGHT`, outline 8 navy) **above** the number; both pop in from scale 0.6 to 1.0 over 0.15 s (ease out, back) at the pool's top middle (today's place), hold, and fade over the last 0.4 s of the 1.2 s; no rise. This is the one new string of this document (decision D1 of part 17). |
-| **Rising sparkles** | **12** `sparkle.png` (Phase 2) sprites, box 24 to 40 px, leaving the floor at 12 fixed x positions spread across the inner width, rising to the surface over the 1.2 s (ease out), each twinkling (scale 0.7 to 1.2, 2 cycles) and fading in the last 30 %. UI-style particles (at most 16) drawn in `%Effects`. |
-| Live count | at the celebration's peak: pops in flight (at most 12 bubbles each, 0.6 s, so about 6 pieces' rings live at once with a 12-piece pile), 16 foam, 12 sparkles, 20 + 1 for the whale: inside the 160 cap in part 1.1 for piles up to about 20 pieces; above that the cap halves the pops' count (1.1). |
+| **Caption** | the bonus pop at 1.2 x the font of part 4 (**72 px**) in `GOLD` with a 10 px navy outline, and the caption **"BLUE WHALE!"** (36 px, `GOLD_LIGHT`, outline 8 navy) **above** the number; both pop in from scale 0.6 to 1.0 over 0.15 s (ease out, back) at the pool's top middle (today's place), hold, and fade over the last 0.4 s of the 1.2 s; no rise. "BLUE WHALE!" is one of the three new strings of this document, with "COMBO n" (part 4) and "WAVE" (part 5.3) (decision D1 of part 17). |
+| **Rising sparkles** | **12** `sparkle.png` (Phase 2) sprites tinted **`GOLD_LIGHT`** (the whale's warm tint; part 11's are white), box 24 to 40 px, leaving the floor at 12 fixed x positions spread across the inner width, rising to the surface over the 1.2 s (ease out), each twinkling (scale 0.7 to 1.2, 2 cycles) and fading in the last 30 %. UI-style particles (at most 16) drawn in `%Effects`. |
+| Live count | at the celebration's peak: pops in flight (at most 12 bubbles each, 0.6 s, so about 6 pieces' rings live at once with a 12-piece pile), 16 foam, 12 sparkles, 20 + 1 for the whale: inside the 160 cap in part 1.1 for piles up to about 20 pieces; above that the cap halves and then skips the pops' bubbles; the whale's own double ring and burst ring are protected (1.1). |
 | Reduce Motion | the whale-mode block is replaced by a **still wash**: the tank's water tinted `#A8F0EE` at 0.35, fading in over 0.3 s and out over the last 0.3 s of the 1.2 s; no foam, no sparkles; the whale pops with Classic's 12-bubble ring (no double ring, no burst ring); the caption and number fade in and out with no scale. |
 | Sound | `whale_chord` as today. |
 
@@ -162,7 +192,7 @@ Pixel sizes are at 1080 px width (10 px per pool unit) and scale with `PoolLayou
 **Today.** A ring (`tide_indicator_radius` 2.5 units = 25 px) at the right end above the line: a 3 px track at 0.5, a 6 px fill for the tide phase, an arrow of three 3 px lines up (rising) or down (falling), all in the line's colour. The tide's turn (high or low) plays `tide_turn` and shows nothing.
 **Weak.** Thin strokes; the arrow head is two lines; the turn is sound only.
 
-**New.** The same place and radius (the data value is not changed; it is a layout number of the signal). Track **4 px** at 0.5; fill **7 px**; the arrow becomes a **filled triangle head** (base 0.6 r, height 0.4 r) on a 4 px shaft, all in the line's colour; a 2 px `#FF5C5C` at 0.15 halo outside the ring. **At the turn** (`Tide.turned_between`): the ring scales **1.0 to 1.3 to 1.0 over 0.4 s** and the arrow flips at the peak (today it flips at once). Reduce Motion: no scale; the arrow flips at once as today. Sound: `tide_turn` as today.
+**New.** The same place and radius (the data value is not changed; it is a layout number of the signal). Track **4 px** at 0.5; fill **7 px**; the arrow becomes a **filled triangle head** (base 0.6 r, height 0.4 r) on a 4 px shaft, all in the line's colour; a 2 px `#FF5C5C` at 0.15 halo outside the ring. **At the turn** (`Tide.turned_between`): the arrow **flips on the turn's frame, as today** (the direction is a play signal and is never later), and the ring scales **1.0 to 1.3 to 1.0 over 0.4 s** as the accent. Reduce Motion: the flip as today, no scale. Sound: `tide_turn` as today.
 
 ## 8. The events: shark, bloom, slack, current
 
@@ -204,7 +234,7 @@ Pixel sizes are at 1080 px width (10 px per pool unit) and scale with `PoolLayou
 **Time.** 0.4 s (the wait).
 **Weak.** Shrinking to nothing is the merge's language: the loss looks like one big merge. One bubble per piece is lost on a busy pile.
 
-**New.** The pile **sinks**: each picture moves **down 0.6 x its radius** and scales to **0.8** while fading to 0 over the 0.4 s (ease in), and **3 `fx_bubble`** (box 12 to 20 px) leave its top at angles -60, -90, -120 degrees, rising 2.5 radii over **0.4 s** (not 0.6: nothing in the pool moves once the panel is up); a **sink wash** `SINK_WASH` fades in over the tank's water from 0 to **0.25** over the 0.4 s (drawn by the pool view under the pieces, over the calm tint) and holds while the Game Over screen is up, then goes with the pool. Out of drops (a level): the plain fade as today, plus the wash. Live count: 3 per piece, under the cap of 1.1 (a 30-piece pile gives 90). The revive's return reverses it: the wash fades out over `revive_unsink_s`, the pictures rise back from 0.6 r below and 0.8 scale as they fade in (same 0.4 s); the revive pops take Pop's new look (part 5.1). Reduce Motion: a plain 0.4 s fade of the pictures, no move, no bubbles; the wash fades as a still tint; the revive's 0.2 s fade as today. Sound: `game_over`, `revive`, unchanged.
+**New.** The pile **sinks**: each picture moves **down 0.6 x its radius** and scales to **0.8** while fading to 0 over the 0.4 s (ease in), and **3 `fx_bubble`** (box 12 to 20 px) leave its top at angles -60, -90, -120 degrees, rising 2.5 radii over **0.4 s** (not 0.6: nothing in the pool moves once the panel is up); a **sink wash** `SINK_WASH` fades in over the tank's water from 0 to **0.25** over the 0.4 s (drawn by the pool view under the pieces, over the calm tint) and holds while the Game Over screen is up, then goes with the pool. Out of drops (a level): the plain fade as today, plus the wash. Live count: 3 per piece, unprotected under the cap of 1.1 (a 30-piece pile gives 90; an 80-piece pile asks 240 and draws 160). The revive's return reverses it: the wash fades out over `revive_unsink_s`, the pictures rise back from 0.6 r below and 0.8 scale as they fade in (same 0.4 s); the revive pops take Pop's new look (part 5.1). Reduce Motion: a plain 0.4 s fade of the pictures, no move, no bubbles; the wash fades as a still tint; the revive's 0.2 s fade as today. Sound: `game_over`, `revive`, unchanged.
 
 ## 10. The Ocean Book toast in play and the coin count
 
@@ -286,7 +316,7 @@ Sizes: 1080 x 1920, 1080 x 2400, 1080 x 2640 (and 1440 x 1920 where a rectangle 
 
 **Common**
 - **B1** No value of `data/balance.json` changes in any Task of this document (the diff touches no `data/**`); the game states' durations (`whale_clear_duration`, `game_over_sink_time`, `level_win_celebration_s`, `wave_sweep_s`, the shark's, current's, bloom's and slack's) are the data's and the states change at the same frame as on main `20bf32a`; a seeded level (the m6 S20 test) gives the same result.
-- **B2** No pool effect exceeds 20 particles per event; the live count of `Effects` sprites never exceeds 160; from 120 live a `bubble_ring` draws ceil(count / 2); a profile splash is never cut. No UI effect exceeds 16 live sparkles.
+- **B2** No pool effect exceeds 20 particles per event. The live count of unprotected `Effects` particle sprites (1.1) never exceeds 160: from 120 live an unprotected effect draws ceil(count / 2), at 160 it draws nothing; a profile splash and the whale's own ring and burst ring are never halved or skipped. Checked with an 80-piece pile (the m5 pile cap) at the sink (3 per piece requested: at most 160 drawn), at a blue whale clear and at a 20-merge chain with Confetti Pop equipped. No UI effect exceeds 16 live sparkles.
 - **B3** After warm-up (one splash of every kind) a merge creates no new Sprite2D: `fx_pool_size()` falls and rises by the counts drawn, `get_child_count()` of `Effects` is constant across 20 merges.
 - **B4** Every new texture is at most 128 x 128, no pixel above alpha 0.9, the visible shape at least 85 % of the longer side; `assets/fx/` at most 1 MB; `tools/check_skin.gd` passes S17 to S19 for the four redrawn skin effects with their data unchanged.
 - **B5** Under Reduce Motion: no burst ring, no caption motion, no foam, no trail, no landing bubbles, no droplets, no glints, no rising sparkles, no toast or coin sparkles, no golden sparkles; every merge splash is `merge_burst` (E6); the whale's wash and the sink's wash are still tints with fades; the score pop fades in place over 0.7 s.
@@ -308,7 +338,7 @@ Sizes: 1080 x 1920, 1080 x 2400, 1080 x 2640 (and 1440 x 1920 where a rectangle 
 
 **Signals**
 - **B17** The limit line is 6 px, dash 24 / 12, with the 16 px band at 0.10 to 0; in the warning the colour stays between `#FF5C5C` and `#FFB3B3` (never lighter than `#FFB3B3`), the band is 32 px at 0.25 to 0.45, `pulsed` fires every 0.5 s as today; under Reduce Motion the colour holds at `#FF8A8A`.
-- **B18** The tide indicator keeps its centre and radius; at a turn its scale passes 1.3 and is 1.0 again at 0.4 s, and the arrow's direction flips at 0.2 s (at once under Reduce Motion).
+- **B18** The tide indicator keeps its centre and radius; the arrow's direction flips on the frame `Tide.turned_between` is true (as on main `20bf32a`, with and without Reduce Motion); at a turn the ring's scale passes 1.3 and is 1.0 again at 0.4 s (no scale under Reduce Motion).
 - **B19** Shark: silhouette alpha 0.45 in the warning; a bite spawns 8 burps on `fx_bubble` and 6 droplets reaching at most 300 px, all gone by 0.6 s; the marker's colour, size and pulse are unchanged; the three timings unchanged.
 - **B20** Bloom: one wash polygon (no bands), 0.25 at the floor and 0.08 at the surface at full presence; 24 mote texture rects; a bloom merge draws 8 gold sparkles over 0.5 s and the doubled pop; nothing of the bloom under Reduce Motion but the still wash and the pop.
 - **B21** Slack: 5 glints appear when `calm()` reaches 0.5 and are gone when it falls under 0.5; the calm line is 8 px at 0.8 x calm; the tide line still simply stops.
@@ -329,13 +359,13 @@ Every effect above keeps its cue. Two effects have **no sound today** and get no
 ## 17. Decisions and what is not verified
 
 **Decisions for the Director and the Board**
-- **D1** The caption "BLUE WHALE!" (part 6) is the only new string of this document. It can be struck without any other change (the bonus number stays at 72 px gold).
+- **D1** Three new strings: "BLUE WHALE!" (part 6), "COMBO n" (part 4) and "WAVE" (part 5.3), all pop captions, never on a screen. Each can be struck without any other change (the number stays at its size). Approved by the Director 2026-12-19; the Board sees "BLUE WHALE!" on the pilot strip.
 - **D2** The combo caption's wording "COMBO n" (part 4). Alternatives were a size-only cue (no text) or a chain of dots; the word was chosen because it names the skill. "×n" was not used: the bloom owns "×2" (m5, E4).
 - **D3** Classic's bubble floor rises from 12 to 18 px (part 2). It changes no number of E1 (count, lifetime, speed) and keeps E7's distance to the skin effects' 24 px floor; the Board sees it on the pilot strip.
 
 **Not verified**
 - Nothing here was run or captured: every "today" row is read from the code and the design rules; the device look of the four skin effects (part 3) is the Board's SOU-220 report, not a new capture.
-- The live-count estimate of part 6 assumes a pile of up to about 20 pieces at a blue whale; a bigger pile meets the cap of 1.1, which halves the pops' bubbles (never the whale's own ring, which is a one-off).
+- The live-count estimate of part 6 assumes a pile of up to about 20 pieces at a blue whale; a bigger pile meets the cap of 1.1, which halves and then skips the pops' bubbles (never the whale's own ring, which is protected). The sink of an 80-piece pile draws 160 of its 240 requested bubbles.
 - The whale strip (B11) composes the celebration on the CPU from the same motion functions; the mesh wave's exact anti-aliasing and the mock pile's placement are the tool's, not a device capture. A device capture of the real celebration is attached to the pilot's PR as well (`godot --path . --write-movie` at the frame of the whale's pop, muted, README 2.6).
 - The 60 fps check (B9) and the texture budget are measured by the build Tasks, not here.
 - The Game Over sink wash holds while the screen is up; Track C's `DIM` (0.5) is drawn over it by the UI layer, so the pool under the panel reads darker than today by about the wash's 0.25. Judged wanted (the game is over); flagged for the pilot review of Track C's Game Over, which runs on the same pool.
