@@ -1,0 +1,29 @@
+# SOU-239 review evidence: creature redraw pilot (whale, clownfish)
+
+`art_src/creatures_v8/tools/render_review.gd` writes every file in this folder from the repository's own art:
+the v8 candidates (`art_src/creatures_v8/*.svg`, rasterised in memory with the layer isolation of
+`tools/export_creatures.gd`), today's exported creatures (`assets/creatures/`), today's skin PNGs
+(`assets/skins/`), the skin overlays (`art_src/skins/`, applied to the v8 files with the recolour rule of
+`tools/export_skins.gd`), the pool art, the Home and Phase 2 UI art and `data/skins.json`. Nothing in `assets/`
+changes. The permission layer does not let `game-artist` run `godot --script`, so **the Board renders** (muted):
+
+```
+godot --headless --path . --script res://art_src/creatures_v8/tools/render_review.gd
+```
+
+In every pair **today is on the left, v8 on the right**. There is no font in this tool, so the sheets carry no
+labels; this table is the legend.
+
+| File | Shows |
+| --- | --- |
+| `sizes.png` | rows: whale with bubble, whale without, clownfish with bubble, clownfish without. Columns: today \| v8 at a bubble diameter of 360 px (the whale's in-game size is 370), 90 px and 48 px, then the 90 px and the 48 px pairs blown up 4 x with nearest-neighbour (the real pixels). On the Classic water gradient |
+| `pool_pt_classic.png`, `pool_pt_twilight_reef.png`, `pool_pt_emerald_cove.png` | two 1080 x 1920 screens side by side: the style sheet 8 size ladder pile (all 11 at game size, resting, bubbles touching) in the theme's pool with its frame and limit line; left all today, right today's nine plus the v8 whale and clownfish |
+| `screen_home.png` | Home (the SOU-227 mock layout, labels omitted) today \| v8; the whale with its closed-eye smile, shark, puffer, crab and octopus unchanged |
+| `screen_book.png` | the Ocean Book page stage with the whale at the 5.2 picture radius, and below it the list cards of the clownfish and the whale (the picture in the card window), today \| v8 |
+| `screen_aquarium.png` | My Aquarium's tank (Blue Lagoon, the light, the 11 residents on their lanes, front corners, frame; no decor) today \| v8 |
+| `recolour.png` | rows: whale Candy Shore, whale Neon Reef, clownfish Candy Shore, clownfish Neon Reef. Columns: Classic today \| v8 at 360; the set today (`assets/skins` PNG) \| v8 (the v8 SVG through the export_skins rule, overlay included) at 360, 90 and 48 |
+| `silhouette.png` | per species: today's alpha mask, v8's, their XOR (grey = both, red = only one), the filled 64 px silhouettes (the S9 test) 4 x |
+| `preflight.txt` | the numbers: layer sizes, C1 xor today -> v8 (<= 0.12), C2 reach (0 px beyond r 190, base and eye layers), bounding boxes and areas, the outline ring navy share (S3 measure, v8 >= today - 0.03), the 64 px filled xor (S9, <= 0.02), the declared base colour (unchanged), and per set the recipe anchor check, C1 of the v8 recolour against the v8 Classic and against today's skin, C2 of the recolour |
+
+Status: written before the first render. The images and the critique round come after the Board's render; the
+candidates are then refined on this branch (default budget: 2 rounds after this first full version).
