@@ -31,33 +31,31 @@ const BACK_MARGINS: Vector4 = SkinsTokens.BACK_MARGINS
 const BACK_CONTENT: Vector4 = SkinsTokens.BACK_CONTENT
 
 # --- 6.3 The chest strip -------------------------------------------------------------------
-## chest_strip: a 600 x 200 file, nine-patch 264 / 60 / 60 / 70 (art README). Its caps are
-## taller than the 150 px slot, so the whole plate is drawn at the file's height and
-## scaled to 150 (the chest painted in the left cap keeps its shape).
-const STRIP_FILE_HEIGHT: float = 200.0
-const STRIP_MARGINS: Vector4 = Vector4(264.0, 60.0, 60.0, 70.0)
-## The chest painted in the left cap: x 36..216, y 28..176 of the file.
-const STRIP_CHEST: Rect2 = Rect2(36.0, 28.0, 180.0, 148.0)
-## The cream text plate starts at file x 236; the title keeps 16 px inside it.
-const STRIP_CREAM_LEFT: float = 236.0
-const STRIP_TEXT_PAD: float = 16.0
-const STRIP_TITLE_FONT: int = 44
-const STRIP_TITLE_FONT_MIN: int = 36
-## The Watch button: 520 x 136, right at 952 - 8, centred vertically.
-const WATCH_SIZE: Vector2 = Vector2(520.0, 136.0)
-const WATCH_RIGHT_INSET: float = 8.0
-const WATCH_FONT: int = 44
-## The title keeps this much air to the Watch button.
-const STRIP_TITLE_GAP: float = 12.0
-## Board on SOU-238: the Watch button is one gold `home_play` button on the strip's cream
-## plate (no plate of its own under it): the play icon, "+40" and the coin, navy, centred
-## on the gold face (y 5..116 of the 136 px button, the lip below).
-const WATCH_FACE_CENTRE_Y: float = 60.0
+## Board on SOU-244: the strip is the button (`ShopChestButton`, 952 x 150). One gold plate,
+## Home's `home_play` nine-patch (`PLAY_MARGINS`), drawn once at the file's height (240) and
+## scaled to 150 so its round caps and lower lip keep their shape; no `chest_strip`, no
+## cream slot, no inner button. Its gold face is y 6..128 of the 150 px strip, centre 66.
+const STRIP_FACE_CENTRE_Y: float = 66.0
+## The chest picture (m4 `chest.png`): 112 px, 40 px from the plate's left end, inside the
+## round left cap.
+const STRIP_CHEST_SIDE: float = 112.0
+const STRIP_CHEST_LEFT: float = 40.0
+## "Daily chest" starts 16 px right of the chest: navy 52, shrinking in steps of 2 to 40
+## to keep `STRIP_TITLE_GAP` to the row.
+const STRIP_TEXT_GAP: float = 16.0
+const STRIP_TITLE_FONT: int = 52
+const STRIP_TITLE_FONT_MIN: int = 40
+const STRIP_TITLE_GAP: float = 24.0
+## The row (play icon, "+40", coin) ends this far from the plate's right end, inside the
+## round right cap (the texts keep at least 16 px to the plate's ends).
+const STRIP_ROW_RIGHT_INSET: float = 56.0
+## Held: the whole strip at 0.95 about its centre, the darker pressed plate.
+const STRIP_PRESS_SCALE: float = UiMotion.PRESS_SCALE
 const WATCH_AMOUNT_FONT: int = 56
 const WATCH_PLAY_ICON: float = 64.0
 const WATCH_COIN_ICON: float = 56.0
 const WATCH_ICON_GAP: int = 12
-## During the arm delay the whole button is at this alpha (shape and colours kept); when
+## During the arm delay the whole strip is at this alpha (shape and colours kept); when
 ## it arms a shine crosses the gold face: a band 120 file px wide, tilted, in 0.45 s.
 const WATCH_UNARMED_ALPHA: float = 0.6
 const WATCH_SHINE_S: float = 0.45
