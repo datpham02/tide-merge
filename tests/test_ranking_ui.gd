@@ -329,7 +329,8 @@ func test_the_layout_from_s_top_and_s_bot_at_every_size() -> bool:
 		assert_true(absf(float(panel_heights["1440/1920/%d" % inset]) - short) < 1.0, "T%d: the tablet's panel is the phone's" % inset)
 	await _stop()
 	# Signed out: no chips, tabs or own row; Sign in 952 x 184 at S_bot - 344, 24 above Back;
-	# the panel's bottom at S_bot - 368.
+	# the panel the same as on Empty / Offline / Error, its bottom at S_bot - 640, so the state
+	# scene fills it (Board on SOU-237; was S_bot - 368, spec 7.2, which left cream bands).
 	await _start(_stub())
 	for insets: Vector2 in INSETS:
 		for size: Vector2i in SIZES:
@@ -342,7 +343,14 @@ func test_the_layout_from_s_top_and_s_bot_at_every_size() -> bool:
 			var sign_in: Rect2 = _rect(screen.sign_in_button())
 			assert_true(screen.sign_in_button().is_visible_in_tree() and _near_rect(sign_in, Rect2(cx - 476.0, s_bot - 344.0, 952.0, 184.0)), "%s: Sign in 952 x 184 at S_bot - 344 (%s)" % [tag, sign_in])
 			assert_true(absf(_rect(screen.back_button()).position.y - sign_in.end.y - 24.0) < 0.5, "%s: 24 above Back" % tag)
-			assert_true(absf(_rect(screen.list_panel()).end.y - (s_bot - 368.0)) <= 2.0, "%s: the panel ends at S_bot - 368" % tag)
+			var panel: Rect2 = _rect(screen.list_panel())
+			assert_true(absf(panel.end.y - (s_bot - 640.0)) <= 2.0, "%s: the panel ends at S_bot - 640, as on Empty (%s)" % [tag, panel])
+			# The scene fills the panel as on Empty: drawn as wide as the panel's inner width at
+			# the phone height (1080 x 1920 and the tablet), no band of bare cream above or below.
+			var scene: Rect2 = _rect(screen.state_scene())
+			assert_true(screen.state_scene().is_visible_in_tree() and panel.grow(0.5).encloses(scene), "%s: the scene inside the panel (%s in %s)" % [tag, scene, panel])
+			if size.y == 1920:
+				assert_true(scene.position.y - panel.position.y <= 24.0 + 32.0 and panel.end.y - scene.end.y <= 24.0 + 32.0, "%s: no cream band above or below the scene (%s in %s)" % [tag, scene, panel])
 			assert_true(view.encloses(sign_in) and _rect(screen.list_panel()).end.y <= sign_in.position.y, "%s: on screen, the panel above it" % tag)
 			if size == Vector2i(1080, 1920):
 				var top: float = 1520.0 if insets.x == 0.0 else 1460.0
@@ -374,7 +382,8 @@ func test_the_rows_medals_names_values_and_scroll() -> bool:
 		assert_true(_rect(order[0]).position.x < _rect(order[1]).position.x and _rect(order[1]).position.x < _rect(order[2]).position.x, "%s: left to right" % tag)
 		for rank: int in range(1, 4):
 			assert_eq(podium.name_label(rank).text, LeaderboardServiceStub.fake_name(rank), "%s: the name of rank %d on the podium" % [tag, rank])
-			assert_eq(podium.medal(rank).number_text(), str(rank), "%s: the numeral on medal %d" % [tag, rank])
+			# Board on SOU-237 (was "the numeral on medal %d"): the medal is its picture only.
+			assert_eq(podium.medal(rank).get_child_count(), 1, "%s: no numeral on medal %d" % [tag, rank])
 		var rows: Array[RankingRow] = screen.list_rows()
 		assert_eq(rows.size(), 17, "%s: the 17 rows from rank 4" % tag)
 		for index: int in range(rows.size()):
@@ -687,8 +696,9 @@ func test_no_colour_size_or_font_literal_in_the_ranking_files() -> bool:
 			assert_true(not scene.contains(word), "%s: no %s" % [file_name, word])
 	# The looks (SOU-237, 7.1 and 7.5): the panel draws `panel_cream` (was a CREAM / NAVY
 	# StyleBoxFlat); exactly the selected tab and chip are `is_selected()` on `tab_plate_on`
-	# with a navy label, the others on `tab_plate` with a white outlined label (was the
-	# PrimaryButton / SecondaryButton variation).
+	# with a navy label, the others on `tab_plate` with a navy label too (Board on SOU-237:
+	# was white with a 5 px outline on `tab_plate`, hard to read; at first the PrimaryButton /
+	# SecondaryButton variation).
 	await _start(_stub(), true)
 	await _open_menu(700)
 	var screen: RankingScreen = await _open_ranking()
@@ -699,17 +709,73 @@ func test_no_colour_size_or_font_literal_in_the_ranking_files() -> bool:
 		var on: bool = board == LeaderboardService.BOARD_BEST
 		assert_eq(tab.is_selected(), on, "tab %s selected %s" % [board, on])
 		assert_eq(tab.plate_texture().resource_path, TAB_ON_ART if on else TAB_ART, "tab %s plate" % board)
-		assert_true(tab.label_colour() == (UiTokens.NAVY if on else UiTokens.WHITE), "tab %s label colour" % board)
-		assert_eq(tab.label_outline(), 0 if on else 5, "tab %s label outline" % board)
+		assert_true(tab.label_colour() == UiTokens.NAVY, "tab %s label navy" % board)
+		assert_eq(tab.label_outline(), 0, "tab %s label with no outline" % board)
 		assert_eq(tab.get_theme_font_size("font_size"), 52, "tab %s label 52" % board)
+		_assert_choice_contrast(tab, "tab %s" % board)
 	for window: String in LeaderboardService.WINDOWS:
 		var chip: RankingChoiceButton = screen.chip_button(window)
 		var on: bool = window == LeaderboardService.WINDOW_ALL
 		assert_eq(chip.is_selected(), on, "chip %s selected %s" % [window, on])
 		assert_eq(chip.plate_texture().resource_path, TAB_ON_ART if on else TAB_ART, "chip %s plate" % window)
+		assert_true(chip.label_colour() == UiTokens.NAVY and chip.label_outline() == 0, "chip %s label navy, no outline" % window)
 		assert_eq(chip.get_theme_font_size("font_size"), 44, "chip %s label 44" % window)
+		_assert_choice_contrast(chip, "chip %s" % window)
+	# Both states of one button: select an unselected chip, then the first chip again.
+	var week: RankingChoiceButton = screen.chip_button(LeaderboardService.WINDOWS[1])
+	for selected: bool in [true, false]:
+		week.set_selected(selected)
+		assert_eq(week.plate_texture().resource_path, TAB_ON_ART if selected else TAB_ART, "the chip's plate follows its state %s" % selected)
+		assert_true(week.label_colour() == UiTokens.NAVY, "navy when selected %s" % selected)
+		_assert_choice_contrast(week, "the chip selected %s" % selected)
 	await _stop()
 	return true
+
+
+## The label against its plate's face (the plate file's middle, on the label's centre line
+## +- 8 file px): the mean face colour at least 4.5 : 1, and 90 % of the face's opaque pixels
+## too (a gloss highlight may be lighter).
+func _assert_choice_contrast(button: RankingChoiceButton, tag: String) -> void:
+	var image: Image = button.plate_texture().get_image()
+	if image.is_compressed():
+		image.decompress()
+	var scale: float = float(image.get_height()) / RankingTokens.CONTROL_HEIGHT
+	var centre_y: int = int(roundf((RankingTokens.CHOICE_TEXT_Y_ON if button.is_selected() else RankingTokens.CHOICE_TEXT_Y) * scale))
+	var left: int = int(RankingTokens.CHOICE_MARGINS.x * scale)
+	var right: int = image.get_width() - int(RankingTokens.CHOICE_MARGINS.z * scale)
+	var reach: int = int(roundf(8.0 * scale))
+	var colour: Color = button.label_colour()
+	var total: Color = Color(0.0, 0.0, 0.0, 0.0)
+	var count: int = 0
+	var passing: int = 0
+	for y: int in range(centre_y - reach, centre_y + reach + 1):
+		for x: int in range(left, right):
+			var pixel: Color = image.get_pixel(x, y)
+			if pixel.a < 0.9:
+				continue
+			total += pixel
+			count += 1
+			if _contrast(colour, pixel) >= RankingTokens.CHOICE_MIN_CONTRAST:
+				passing += 1
+	assert_true(count > 0, "%s: the plate's face sampled" % tag)
+	if count == 0:
+		return
+	var mean: Color = total / float(count)
+	assert_true(_contrast(colour, mean) >= RankingTokens.CHOICE_MIN_CONTRAST, "%s: the label at least 4.5 : 1 on its plate (%.2f on %s)" % [tag, _contrast(colour, mean), mean.to_html(false)])
+	assert_true(float(passing) / float(count) >= 0.9, "%s: 90 %% of the face at least 4.5 : 1 (%d of %d)" % [tag, passing, count])
+
+
+static func _luminance(colour: Color) -> float:
+	var channels: Array[float] = []
+	for value: float in [colour.r, colour.g, colour.b]:
+		channels.append(value / 12.92 if value <= 0.03928 else pow((value + 0.055) / 1.055, 2.4))
+	return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+static func _contrast(a: Color, b: Color) -> float:
+	var la: float = _luminance(a)
+	var lb: float = _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
 func test_rows_fade_in_staggered_and_the_skeleton_pulses_unless_reduce_motion() -> bool:

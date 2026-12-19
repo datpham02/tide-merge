@@ -150,7 +150,7 @@ func _drawn_textures(node: Node) -> Array[String]:
 
 ## With the stub's 20 rows: a podium block as wide as the panel's inner width at scroll 0,
 ## columns 2, 1, 3 at x 0..288, 308..596, 616..904, the steps as drawn (288 wide, by their
-## aspect) bottom-aligned, medals 112 / 96 / 96 with their numerals above the steps, each
+## aspect) bottom-aligned, medals 112 / 96 / 96 (no numeral: Board) above the steps, each
 ## name on its step's name plate and each value on its value band (real label rectangles,
 ## after their font sizes changed), 17 rows from rank 4 under it, the last row reachable.
 func test_r20_the_podium_block_columns_steps_medals_and_plates_at_every_size() -> bool:
@@ -187,8 +187,10 @@ func test_r20_the_podium_block_columns_steps_medals_and_plates_at_every_size() -
 				var side: float = 112.0 if rank == 1 else 96.0
 				assert_true(_near(medal_rect.size.x, side, 0.5) and _near(medal_rect.size.y, side, 0.5), "%s: medal %d is %d" % [tag, rank, int(side)])
 				assert_eq(medal.art().texture.resource_path, MEDAL_ARTS[rank - 1], "%s: medal_%d" % [tag, rank])
-				assert_eq(medal.number_text(), str(rank), "%s: the numeral %d" % [tag, rank])
-				assert_true(medal_rect.grow(0.5).encloses(_rect(medal.numeral())), "%s: the numeral %d inside its medal (%s in %s)" % [tag, rank, _rect(medal.numeral()), medal_rect])
+				# Board, SOU-237 (was "the numeral %d inside its medal"): no numeral on the medal;
+				# the picture is its only child, the rank is read out by name.
+				assert_true(_no_numeral(medal), "%s: no numeral drawn on medal %d" % [tag, rank])
+				assert_eq(String(medal.accessibility_name), "Rank %d" % rank, "%s: medal %d reads Rank %d" % [tag, rank, rank])
 				assert_true(_near(medal_rect.get_center().y, step_rect.position.y - 52.0 * factor, 0.5), "%s: medal %d centred 52 file px above its step" % [tag, rank])
 				assert_true(block.grow(0.5).encloses(medal_rect), "%s: medal %d inside the block" % [tag, rank])
 				# The name on the step's name plate, the value on its value band.
@@ -269,7 +271,7 @@ func test_r22_the_player_on_the_podium_carries_the_own_mark() -> bool:
 
 
 ## R20: with a 3-row answer, a podium and an empty list; with a 2-row answer, no podium and
-## the medals in the rows (the rows on their own plates).
+## the medals in the rows (the rows on their own plates), the number beside each medal.
 func test_r20_three_rows_are_a_podium_and_two_rows_are_medal_rows() -> bool:
 	await _start()
 	_ui.leaderboard.ranking.top_rows = 3
@@ -282,11 +284,31 @@ func test_r20_three_rows_are_a_podium_and_two_rows_are_medal_rows() -> bool:
 	var rows: Array[RankingRow] = screen.list_rows()
 	assert_true(not screen.podium_visible() and rows.size() == 2, "2 rows: no podium")
 	for index: int in range(rows.size()):
-		assert_true(rows[index].has_medal() and rows[index].medal().number_text() == str(index + 1), "rank %d: its medal with the numeral" % (index + 1))
-		assert_eq(rows[index].medal().art().texture.resource_path, MEDAL_ARTS[index], "medal_%d" % (index + 1))
-		assert_true(_rect(rows[index]).grow(0.5).encloses(_rect(rows[index].medal().numeral())), "the numeral inside the row")
+		var row: RankingRow = rows[index]
+		var tag: String = "rank %d" % (index + 1)
+		assert_true(row.has_medal(), "%s: its medal" % tag)
+		assert_eq(row.medal().art().texture.resource_path, MEDAL_ARTS[index], "medal_%d" % (index + 1))
+		# Board, SOU-237 (was "its medal with the numeral", the numeral inside the medal): no
+		# numeral on the medal; the rank column shows the number beside it (and screen readers
+		# read the row's rank text).
+		assert_true(_no_numeral(row.medal()), "%s: no numeral drawn on the medal" % tag)
+		var number: Label = row.rank_label()
+		assert_true(number.is_visible_in_tree() and row.rank_text() == str(index + 1), "%s: the rank text reads %d (%s)" % [tag, index + 1, row.rank_text()])
+		var number_rect: Rect2 = _rect(number)
+		var medal_rect: Rect2 = _rect(row.medal())
+		assert_true(number_rect.end.x <= medal_rect.position.x + 0.5, "%s: the number left of the medal, not over it (%s, %s)" % [tag, number_rect, medal_rect])
+		assert_true(_text_width(number) <= number_rect.size.x + 0.5, "%s: the number fully drawn at %d" % [tag, _font(number)])
+		assert_true(_rect(row).grow(0.5).encloses(number_rect) and _rect(row).grow(0.5).encloses(medal_rect), "%s: the number and the medal inside the row" % tag)
 	await _close()
 	return await _stop()
+
+
+## True when the medal draws only its picture: no Label (or any other node) on it.
+func _no_numeral(medal: RankingMedal) -> bool:
+	for child: Node in medal.find_children("*", "", true, false):
+		if child != medal.art():
+			return false
+	return true
 
 
 # --- R18, R19, R24: labels, the caption and the state scenes at every size -----------------------

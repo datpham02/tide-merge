@@ -48,10 +48,11 @@ const TAB_WIDTH: float = 468.0
 const TAB_GAP: int = 16
 ## Total stars draws no chips: the panel's bottom and the own slot move down this much.
 const STARS_SHIFT: float = 160.0
-## Signed out: Sign in (home_play, 952 x 184) at S_bot - 344, the panel down to S_bot - 368.
+## Signed out: Sign in (home_play, 952 x 184) at S_bot - 344; the panel is the Empty /
+## Offline / Error panel (S_bot - 640) so the state scene fills it (Board, SOU-237: was down
+## to S_bot - 368, which left cream bands above and below the scene).
 const SIGN_IN_TOP_FROM_SBOT: float = 344.0
 const SIGN_IN_HEIGHT: float = 184.0
-const SIGNED_OUT_PANEL_BOTTOM_FROM_SBOT: float = 368.0
 
 # --- 7.1, 7.5 Controls ---------------------------------------------------------------------------
 ## button_back (Back, Try again): the Phase 2 margins, label 56.
@@ -67,25 +68,25 @@ const SIGN_IN_PRESSED_BRIGHTNESS: float = SkinsTokens.PRESSED_BRIGHTNESS
 const SIGN_IN_SINK: int = 12
 ## Chips and tabs: `tab_plate` / `tab_plate_on`, nine-patch 44 / 44 / 44 / 60 (Phase 2 art
 ## README). The label's centre line is the plate's face: y 60 on the blue plate, y 56 on the
-## raised gold one (the tab icons' rule). Chips 44, tabs 52; navy on gold, white with a 5 px
-## navy outline on blue.
+## raised gold one (the tab icons' rule). Chips 44, tabs 52; navy with no outline on both
+## plates (Board, SOU-237: was white with a 5 px navy outline on blue, hard to read).
 const CHOICE_MARGINS: Vector4 = AquariumTokens.TAB_MARGINS
 const CHOICE_TEXT_Y: float = AquariumTokens.TAB_ICON_Y
 const CHOICE_TEXT_Y_ON: float = AquariumTokens.TAB_ICON_Y_ON
 const CHOICE_SIDE: float = 16.0
 const CHIP_FONT: int = 44
 const TAB_FONT: int = 52
-const CHOICE_OUTLINE: int = 5
+const CHOICE_TEXT_ON: Color = UiTokens.NAVY
+const CHOICE_TEXT_OFF: Color = UiTokens.NAVY
+## The least contrast of a chip or tab label against its plate's face (WCAG AA body text).
+const CHOICE_MIN_CONTRAST: float = 4.5
 
 # --- 7.4 Rows and the own row ----------------------------------------------------------------
 ## rank_row, rank_row_alt, rank_own: 400 x 112 files, nine-patch 48 / 40 / 48 / 52 (README).
 const ROW_MARGINS: Vector4 = Vector4(48.0, 40.0, 48.0, 52.0)
-## The medal file's disc centre (medal_*.svg: the disc r 50 at (72, 86) of 144), in parts of
-## the medal's side: the numeral is drawn there.
-const MEDAL_DISC_CENTRE: Vector2 = Vector2(0.5, 86.0 / 144.0)
-## The numeral on the medal: navy with a 6 px white outline (the medal is never the only cue;
-## the outline keeps it readable over the star painted on the disc).
-const MEDAL_NUMERAL_OUTLINE: int = 6
+## Ranks 1 to 3 in a row without a podium: no numeral on the medal (Board, SOU-237); the
+## rank number stands in the rank column this far left of the medal.
+const MEDAL_NUMBER_GAP: int = 8
 
 # --- 7.3 The podium (Board note: the art as drawn) -----------------------------------------------
 ## The block is the inner width; columns of 288, 20 apart, in the order 2nd, 1st, 3rd.

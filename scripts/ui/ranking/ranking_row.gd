@@ -1,7 +1,8 @@
 class_name RankingRow
 extends PanelContainer
-## One row of the Ranking screen (phase3-design.md 7.4; m4-design.md 5.8.5): the rank (the
-## medal picture with its numeral for ranks 1 to 3 when there is no podium), one line of
+## One row of the Ranking screen (phase3-design.md 7.4; m4-design.md 5.8.5): the rank (for
+## ranks 1 to 3 when there is no podium, the number beside the medal picture, which carries
+## no numeral: Board, SOU-237), one line of
 ## name ending with an ellipsis, and the value (a score, or stars with the star icon),
 ## both numbers right aligned. Three looks, each on its nine-patch plate:
 ## - a list row, 904 x 120: `rank_row` on odd ranks, `rank_row_alt` on even ranks, and
@@ -135,7 +136,9 @@ func _fill(new_rank: int, words: String, new_value: int, known: bool, stars: boo
 	var medal: bool = known and rank >= 1 and rank <= 3
 	_medal.visible = medal
 	_medal.rank = rank
-	_rank_label.visible = not medal
+	# The medal carries no numeral (Board, SOU-237): the number stands beside it, left of it.
+	var beside: float = float(UiTokens.RANK_MEDAL + RankingTokens.MEDAL_NUMBER_GAP) if medal else 0.0
+	_rank_label.offset_right = -beside
 	_rank_label.text = RankingModel.format_rank(rank if known else 0)
 	_name_label.text = words
 	_value_label.text = RankingModel.format_value(value, known)
@@ -147,7 +150,7 @@ func _fill(new_rank: int, words: String, new_value: int, known: bool, stars: boo
 		_set_plate(ROW_ALT_ART)
 	else:
 		_set_plate(ROW_ART)
-	_fit(_rank_label, float(UiTokens.RANK_RANK_COLUMN), _rank_cell)
+	_fit(_rank_label, float(UiTokens.RANK_RANK_COLUMN) - beside, _rank_cell, beside)
 	var star_room: float = float(UiTokens.RANK_STAR_ICON + UiTokens.SPACE_1) if _star.visible else 0.0
 	_fit(_value_label, float(UiTokens.RANK_VALUE_COLUMN) - star_room, _value_box, star_room)
 	_layout_rank_cell()

@@ -380,8 +380,8 @@ func _button_row(row_name: String, gap: int) -> HBoxContainer:
 	return row
 
 
-## A tab or a chip (7.5): `tab_plate_on` and a navy label when selected, `tab_plate` and a
-## white outlined label otherwise.
+## A tab or a chip (7.5): `tab_plate_on` when selected, `tab_plate` otherwise; a navy label
+## on both.
 func _choice_button(button_name: String, words: String, width: float, font_size: int) -> RankingChoiceButton:
 	var button: RankingChoiceButton = RankingChoiceButton.new()
 	button.name = button_name
@@ -394,18 +394,17 @@ func _choice_button(button_name: String, words: String, width: float, font_size:
 ## The rectangles of 7.1 in the layout's coordinates (y 0 is S_top, the layout's height is
 ## S_bot - S_top) for a layout of `width` x `height`, on Best score with chips unless
 ## `stars` (no chips: the panel's bottom and the own slot 160 lower) or `signed_out` (Sign
-## in above Back, the panel down to S_bot - 368). By name: title, test_chip, caption, panel,
-## own, chips, tabs, sign_in, back.
+## in above Back; the panel the same as on Empty, Offline and Error, S_bot - 640, so the
+## state scene fills it: Board, SOU-237). By name: title, test_chip, caption, panel, own,
+## chips, tabs, sign_in, back.
 static func layout_rects(width: float, height: float, stars: bool = false, signed_out: bool = false) -> Dictionary:
 	var cx: float = width * 0.5
 	var left: float = cx - RankingTokens.CONTENT_WIDTH * 0.5
 	var column: float = RankingTokens.CONTENT_WIDTH
 	var control: float = RankingTokens.CONTROL_HEIGHT
 	var chip: Vector2 = RankingTokens.TEST_CHIP_SIZE
-	var shift: float = RankingTokens.STARS_SHIFT if stars else 0.0
+	var shift: float = RankingTokens.STARS_SHIFT if stars and not signed_out else 0.0
 	var panel_bottom: float = height - RankingTokens.PANEL_BOTTOM_FROM_SBOT + shift
-	if signed_out:
-		panel_bottom = height - RankingTokens.SIGNED_OUT_PANEL_BOTTOM_FROM_SBOT
 	return {
 		"title": Rect2(cx - RankingTokens.TITLE_LEFT_FROM_CX, 0.0, RankingTokens.TITLE_BOX.x, RankingTokens.TITLE_BOX.y),
 		"test_chip": Rect2(cx + RankingTokens.TEST_CHIP_RIGHT_FROM_CX - chip.x, RankingTokens.TEST_CHIP_CENTRE_Y - chip.y * 0.5, chip.x, chip.y),

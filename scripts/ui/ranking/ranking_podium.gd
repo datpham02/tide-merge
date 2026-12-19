@@ -7,7 +7,7 @@ extends Control
 ## by its aspect), the name on the step's name plate (36 navy, one line ending with an
 ## ellipsis), the value on the step's value band (40 shrinking in steps of 2 to 30, white
 ## with a navy outline, the star icon on Total stars) and the medal above the step (112 on
-## the 1st, 96 on the others, the numeral over it). Names only: no avatar, no picture of a
+## the 1st, 96 on the others, no numeral on it: Board, SOU-237). Names only: no avatar, no picture of a
 ## player. The player's column (rank 1 to 3) carries the `rank_own` mark over the step's two
 ## plates, the same mark as the pinned own row; the name stays the service's display name.
 ##

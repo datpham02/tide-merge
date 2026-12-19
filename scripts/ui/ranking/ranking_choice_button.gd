@@ -1,9 +1,10 @@
 class_name RankingChoiceButton
 extends Button
 ## A window chip (304 x 136) or a board tab (468 x 136) of the Ranking screen
-## (phase3-design.md 7.5): the selected one on the raised gold `tab_plate_on` with its
-## label navy, the others on the blue `tab_plate` with the label white and a 5 px navy
-## outline. The state is told by the plate and the label colour together. The label sits on
+## (phase3-design.md 7.5): the selected one on the raised gold `tab_plate_on`, the others
+## on the light blue `tab_plate`; the label is navy with no outline on both (Board, SOU-237:
+## white on the light blue plate was hard to read; navy keeps at least 4.5 : 1 on both
+## faces). The state is told by the plate (gold and raised, or blue). The label sits on
 ## the plate's face (centre y 60 on blue, 56 on gold). The theme's focus ring and the
 ## 0.95 press scale (`UiMotion.wire_buttons`) stay; a press keeps the state's plate.
 
@@ -49,12 +50,12 @@ func plate_texture() -> Texture2D:
 	return PLATE_ON if _selected else PLATE
 
 
-## The label's colour in this state (navy on gold, white on blue).
+## The label's colour in this state (navy on both plates).
 func label_colour() -> Color:
 	return get_theme_color("font_color")
 
 
-## The label's outline in this state (0 on gold, 5 on blue).
+## The label's outline in this state (none on either plate).
 func label_outline() -> int:
 	return get_theme_constant("outline_size")
 
@@ -63,10 +64,10 @@ func _apply() -> void:
 	var plate: StyleBoxTexture = _plate_on if _selected else _plate_off
 	for state: String in PLATE_STATES:
 		add_theme_stylebox_override(state, plate)
-	var colour: Color = UiTokens.NAVY if _selected else UiTokens.WHITE
+	var colour: Color = RankingTokens.CHOICE_TEXT_ON if _selected else RankingTokens.CHOICE_TEXT_OFF
 	for state: String in FONT_STATES:
 		add_theme_color_override(state, colour)
-	add_theme_constant_override("outline_size", 0 if _selected else RankingTokens.CHOICE_OUTLINE)
+	add_theme_constant_override("outline_size", 0)
 
 
 ## A nine-patch plate whose content area is centred on `text_y` of the 136 px button.
