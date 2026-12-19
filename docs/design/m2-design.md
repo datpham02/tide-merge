@@ -450,6 +450,8 @@ The menu still runs nothing: the Shop and the Ocean Book open over it and do not
 
 ### 8.2 Game screen
 
+*(The plates and icons of the power-up button, the fan slots and the hint pill: replaced by `phase4-revamp/phase4-screens.md` 4.2, Board 2026-12-19; every place, size and rule below stays.)*
+
 Everything of M1 stays. New, with the places named so they cannot collide:
 
 | Element | Place and limits at 1080 × 1920 | Why it does not collide |
@@ -495,6 +497,8 @@ Back returns to the screen that opened it (the menu, or Game Over with its count
 The menu's input lock (M1 section 10) applies to the Shop and Book buttons. The Shop and the Book are not a game: no timer, no physics, no log line.
 
 ### 8.6 Game Over
+
+*(The layout of the coin and book rows: replaced by `phase4-revamp/phase4-screens.md` 2.1 (the coins beside the largest creature), Board 2026-12-19; the data, the count-up and the button order stay.)*
 
 M1 content stays (final score, best with "New best", largest creature, Play again, Home). New:
 - A **coin row** under the largest creature: coin icon, "+38" at the hero size (the number counts up, 9.1), and the new total small beneath it ("1 240").

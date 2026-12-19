@@ -520,6 +520,8 @@ Acceptance criteria: **M4-AC-61 to M4-AC-78** (section 12). Tunables: the keys o
 
 ### 6.3 The look of an ad button, and keeping a stray tap away
 
+*(The plate and size: replaced by `phase4-revamp/phase4-screens.md` 1.2 (`watch_plate` 856 x 136), Board 2026-12-19; the gap, arm delay and late-show rules stay.)*
+
 - A **glass button in the gold outline** with the ad icon (a small film-frame with a play triangle), the word "Watch" and the reward in one line. It is **never larger than the secondary buttons** (at least 136 px tall, not the primary size) and never the colour of the primary gold button, so Play again and Try again stay the headline.
 - **Gap.** At least **48 px** between an ad row and the primary button below it, at every screen size (the rule M3 uses for Levels and Play).
 - **Arm delay.** The button is drawn **dimmed and not tappable** for `ad_button_arm_delay_s` = 0.8 s after its screen is fully shown, then lights up. Reason: at the moment of a loss the player is tapping fast to drop pieces; the first taps after the overlay appears must not start an ad. The delay is counted from the end of the overlay's entry animation.

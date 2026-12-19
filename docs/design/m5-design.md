@@ -266,6 +266,8 @@ They use only the rules and events that already exist. They add no mechanic.
 
 ### 6.3 The Levels screen: tabs
 
+*(The tabs' plates and the "new" dot's look: replaced by `phase4-revamp/phase4-screens.md` 7.1, Board 2026-12-19; the places, sizes and rules stay.)*
+
 The Levels screen of `m3-design.md` 7.2 gets two tabs, **Climb | Events**.
 
 - **Place.** A tab strip of two buttons, each 468 px wide and at least 136 px tall (952 px together), at the **bottom, directly above Back**, so it is in thumb reach. Back stays the last, always-visible button, at least 136 px tall. The tab strip and Back never scroll away. The active tab is a filled gold plate; the inactive one a glass button.
@@ -411,7 +413,7 @@ All limits are for `ui-designer` and `game-artist`, who fix exact sizes within t
 | --- | --- |
 | **Bloom glow** | A gold-green wash rising from the floor over the whole water, at most **25% opacity** (it never hides an arrow, a shark marker, the timer ring, the goal pill or Next), with at most `bloom_mote_max` = 24 glowing motes drifting up. Fades in over the 2.0 s telegraph, holds for the 10.0 s, fades over the last 1.0 s. It catches no touch. |
 | **Slack surface** | During the telegraph the water's surface line calms to a straight line over 2.0 s and stays flat for the 10.0 s; the surface ripple returns over the last 1.0 s. Not a limit line: the limit line is separate and holds its height. |
-| **Bloom chip and Slack chip** | One chip each, at most **96 px tall**, a fixed width, an icon (sparkle with "×2"; flat wave) and a 2.0 s ring that fills in the telegraph and drains in the effect; both blink at 2 Hz in the last 1.0 s. They sit **outside the telegraph band** (y 380 to 550 at 1920, the arrow band of `m3-design.md` 7.4) and clear of the goal pill, the timer ring, the power-up button and fan, the hint pill, the score and Pause. `ui-designer` fixes the place (it must hold with both chips and a timer ring on screen). They catch no touch. |
+| **Bloom chip and Slack chip** *(place and plate fixed: `phase4-revamp/phase4-screens.md` 4.2 item 11, Board 2026-12-19)* | One chip each, at most **96 px tall**, a fixed width, an icon (sparkle with "×2"; flat wave) and a 2.0 s ring that fills in the telegraph and drains in the effect; both blink at 2 Hz in the last 1.0 s. They sit **outside the telegraph band** (y 380 to 550 at 1920, the arrow band of `m3-design.md` 7.4) and clear of the goal pill, the timer ring, the power-up button and fan, the hint pill, the score and Pause. `ui-designer` fixes the place (it must hold with both chips and a timer ring on screen). They catch no touch. |
 | **Doubled score pop** | The merge's score number shows doubled with a small gold "×2" mark and a golden pop; at most one extra particle burst per merge. |
 | **Tide indicator in slack** | In a Tide level the indicator shows a pause mark for the 10.0 s. |
 | **Events tab and map nodes** | 6.3. |
