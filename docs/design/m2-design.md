@@ -511,6 +511,8 @@ M1 content stays (final score, best with "New best", largest creature, Play agai
 
 ### 9.1 Feedback
 
+*(Phase 4 Track B, Board 2026-12-19: the look of Pop, Shrink, the wave sweep, the combo, the coin count-up and the book toast is respecified in `phase4-revamp/phase4-effects.md`; every number, cue and timing here stays.)*
+
 | Event | Feedback | Tunables |
 | --- | --- | --- |
 | **Coin gain** (Game Over) | The "+N" counts from 0 to N in `clamp(0.02 s × N, 0.4, 1.2)` s; the coin icon bounces (scale 1.15 and back, 0.1 s) on each of up to 8 steps, each with cue `coin`, whose pitch climbs from 1.0 to 1.5 across the steps; a tap on the panel (not a button) skips to the end. Then the total updates. Under Reduce Motion: no bounce, the number just appears. | `coin_countup_min_s` = 0.4, `coin_countup_max_s` = 1.2, `coin_countup_per_coin_s` = 0.02, `coin_countup_steps` = 8 |

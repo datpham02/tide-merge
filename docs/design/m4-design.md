@@ -789,6 +789,8 @@ Append these columns **after the existing ones** (older files simply have fewer)
 
 ### 11.1 Feedback
 
+*(Phase 4 Track B, Board 2026-12-19: the look of the revive's return and its pops is respecified in `phase4-revamp/phase4-effects.md` part 9; every number, cue and timing here stays.)*
+
 | Event | Feedback |
 | --- | --- |
 | **Place or buy** | The item pops in at its place (scale 0 to 1.15 to 1 over 0.25 s) with 6 bubbles; cue `decor_place`. On a buy: the coin pill counts down in 0.3 s and `coin` plays at pitch 1.25 (the Shop's purchase), no haptic. |

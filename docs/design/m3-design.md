@@ -510,6 +510,8 @@ Release: Sound, Music, Haptics, Reset best score (Board 2026-12-06: no Tilt cont
 
 ### 8.1 Feedback
 
+*(Phase 4 Track B, Board 2026-12-19: the look of the shark, the current and the level clear's pool celebration is respecified in `phase4-revamp/phase4-effects.md`; every number, cue and timing here stays; the stars are `phase4-screens.md` 3.4.)*
+
 | Event | Feedback | Tunables |
 | --- | --- | --- |
 | **Gust warning** | The arrow fades in and pulses at `current_arrow_pulse_hz` = 2; cue `current_warn`; no haptic. | `current_warn_s` |

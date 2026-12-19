@@ -409,6 +409,8 @@ All buttons are at least 48 dp and reachable with the thumb of the holding hand;
 
 ## 11. Feel (M1 minimum)
 
+*(Phase 4 Track B, Board 2026-12-19: the look of the merge splash, the blue whale clear, the limit line and its warning, the drop and the Game Over sink is respecified in `phase4-revamp/phase4-effects.md`; every number and timing here stays.)*
+
 Pillar 2 needs these in M1, not later.
 
 | Event | Feedback | Tunable |

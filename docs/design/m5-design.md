@@ -407,6 +407,8 @@ The M4 rule is unchanged: a tier's trophy is **owned if and only if its `tiers_p
 
 ### 8.1 Visual additions
 
+*(Phase 4 Track B, Board 2026-12-19: the look of the bloom glow, the motes, the golden pop and the slack surface is respecified in `phase4-revamp/phase4-effects.md` part 8; the limits, colours, cues and timings here stay.)*
+
 All limits are for `ui-designer` and `game-artist`, who fix exact sizes within them; every screen is checked at 1080 × 1920, 1080 × 2400 and 1080 × 2640 with the safe-area insets (`m3-design.md` 7).
 
 | Element | Place and limits |
