@@ -8,9 +8,23 @@ extends TestCase
 ## and its controls; Sign in on the screen; the "Test data" chip; no literal
 ## colour, size or font; Reduce Motion; real touches on the tabs and chips; no
 ## save byte changed. Every save is a per-process test file.
+##
+## SOU-237 (phase3-design.md part 7 and 9): the layout is measured from S_top and S_bot at
+## the four sizes with and without insets (7.2); ranks 1 to 3 stand on the podium and the
+## list starts at rank 4 (7.3); the rows, the own row, the chips and tabs and the panel are
+## on the Phase 2 and 3 plates (7.4, 7.5); each state shows its scene (7.6).
 
 const UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
 const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]
+const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]
+const INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
+const ROW_ART: String = "res://assets/ui/art/phase3/rank_row.png"
+const ROW_ALT_ART: String = "res://assets/ui/art/phase3/rank_row_alt.png"
+const OWN_ART: String = "res://assets/ui/art/phase3/rank_own.png"
+const PANEL_ART: String = "res://assets/ui/art/phase2/panel_cream.png"
+const TAB_ON_ART: String = "res://assets/ui/art/phase2/tab_plate_on.png"
+const TAB_ART: String = "res://assets/ui/art/phase2/tab_plate.png"
+const SCENE_ART: String = "res://assets/ui/art/phase3/state_scene.png"
 
 var _progress_path: String = TestCase.unique_user_path("test_ranking_ui_progress.cfg")
 var _settings_path: String = TestCase.unique_user_path("test_ranking_ui_settings.cfg")
@@ -216,76 +230,133 @@ func test_the_menu_lock_applies_and_no_other_screen_reaches_it() -> bool:
 
 # --- AC-62: layout --------------------------------------------------------------------------
 
-func test_the_layout_at_the_three_sizes() -> bool:
+## True when `rect` is `expected` within 2 px on every side (7.2: "+/- 2 px").
+func _near_rect(rect: Rect2, expected: Rect2) -> bool:
+	return absf(rect.position.x - expected.position.x) <= 2.0 and absf(rect.position.y - expected.position.y) <= 2.0 \
+		and absf(rect.end.x - expected.end.x) <= 2.0 and absf(rect.end.y - expected.end.y) <= 2.0
+
+
+func _tag(size: Vector2i, insets: Vector2) -> String:
+	return "%dx%d T%d/B%d" % [size.x, size.y, int(insets.x), int(insets.y)]
+
+
+## The screen at `size` with `insets` (the root re-pushes 0 / 0 on a resize, so the insets
+## go in after it), opened from the menu and settled.
+func _open_at(size: Vector2i, insets: Vector2, best: int = 1000) -> RankingScreen:
+	await _resize(size)
+	_ui.ranking_screen.set_insets(insets.x, insets.y)
+	await _open_menu(best)
+	var screen: RankingScreen = await _open_ranking()
+	await _frames(3)
+	return screen
+
+
+## 7.2 (SOU-237): the old fixed values (panel at y 220, the own row at H - 672, Back 56 px
+## above the bottom edge, Sign in directly above Back) are now measured from S_top = T + 24
+## and S_bot = H - B - 56 at the four sizes with and without insets; with T / B 0 / 0 they
+## are the old values to the pixel. Total stars, the +480 / +720 and the sizes are kept.
+func test_the_layout_from_s_top_and_s_bot_at_every_size() -> bool:
 	var stub: LeaderboardServiceStub = _stub()
 	await _start(stub, true)
-	var panel_heights: Array[float] = []
-	for size: Vector2i in PHONE_SIZES:
-		await _resize(size)
-		var tag: String = "%dx%d" % [size.x, size.y]
-		await _open_menu(1000)
-		var screen: RankingScreen = await _open_ranking()
-		await _frames(3)
-		var view: Rect2 = screen.get_viewport().get_visible_rect()
-		var h: float = view.size.y
-		var stack: Array[Control] = [screen.title_label(), screen.caption_label(), screen.list_panel(), screen.own_slot()]
-		for chip: String in LeaderboardService.WINDOWS:
-			stack.append(screen.chip_button(chip))
-		for board: String in LeaderboardService.BOARDS:
-			stack.append(screen.tab_button(board))
-		stack.append(screen.back_button())
-		for control: Control in stack:
-			assert_true(control.is_visible_in_tree(), "%s: %s drawn" % [tag, control.name])
-			assert_true(view.encloses(_rect(control)), "%s: %s on screen (%s)" % [tag, control.name, _rect(control)])
-		for chip: String in LeaderboardService.WINDOWS:
-			var rect: Rect2 = _rect(screen.chip_button(chip))
-			assert_true(rect.size.is_equal_approx(Vector2(304.0, 136.0)), "%s: chip %s is 304 x 136 (%s)" % [tag, chip, rect.size])
-			assert_true(rect.position.y >= h * 0.7, "%s: chip %s in the lower 30%%" % [tag, chip])
-		for board: String in LeaderboardService.BOARDS:
-			var rect: Rect2 = _rect(screen.tab_button(board))
-			assert_true(rect.size.is_equal_approx(Vector2(468.0, 136.0)), "%s: tab %s is 468 x 136 (%s)" % [tag, board, rect.size])
-			assert_true(rect.position.y >= h * 0.7, "%s: tab %s in the lower 30%%" % [tag, board])
-		var back: Rect2 = _rect(screen.back_button())
-		assert_true(back.size.is_equal_approx(Vector2(952.0, 136.0)), "%s: Back is 952 x 136 (%s)" % [tag, back.size])
-		assert_true(absf(back.end.y - (h - 56.0)) < 1.0, "%s: Back 56 px above the bottom edge" % tag)
-		assert_true(_rect(screen.own_slot()).size.is_equal_approx(Vector2(952.0, 136.0)), "%s: the own row slot is 952 x 136" % tag)
-		# No overlap, top to bottom.
-		var order: Array[Control] = [screen.title_label(), screen.list_panel(), screen.own_slot(), screen.chip_button("all"), screen.tab_button("best"), screen.back_button()]
-		for index: int in range(1, order.size()):
-			assert_true(_rect(order[index - 1]).end.y <= _rect(order[index]).position.y + 0.5, "%s: %s above %s" % [tag, order[index - 1].name, order[index].name])
-		assert_true(absf(_rect(screen.list_panel()).position.y - 220.0) < 1.0, "%s: the list panel starts at y 220" % tag)
-		assert_true(absf(h - _rect(screen.own_slot()).position.y - (1920.0 - 1248.0)) < 1.0, "%s: the own row is anchored to the bottom (y %.0f)" % [tag, _rect(screen.own_slot()).position.y])
-		panel_heights.append(_rect(screen.list_panel()).size.y)
-		# Total stars: no chips, the list and the own row 160 px lower.
-		var own_y: float = _rect(screen.own_slot()).position.y
-		var tab_y: float = _rect(screen.tab_button("best")).position.y
-		screen.tab_button("stars").pressed.emit()
-		await _frames(3)
-		assert_true(not screen.chips_row().visible, "%s: Total stars draws no chips" % tag)
-		assert_true(absf(_rect(screen.own_slot()).position.y - own_y - 160.0) < 1.0, "%s: the own row slot sits 160 px lower" % tag)
-		assert_true(absf(_rect(screen.tab_button("best")).position.y - tab_y) < 0.5, "%s: the tabs do not move" % tag)
-		assert_true(absf(_rect(screen.back_button()).end.y - back.end.y) < 0.5, "%s: nor Back" % tag)
-		screen.back_button().pressed.emit()
-		await _frames(2)
-	assert_true(absf(panel_heights[1] - panel_heights[0] - 480.0) < 1.0, "2400: the extra 480 px go to the list (%s)" % [panel_heights])
-	assert_true(absf(panel_heights[2] - panel_heights[0] - 720.0) < 1.0, "2640: the extra 720 px go to the list")
+	var panel_heights: Dictionary = {}
+	for insets: Vector2 in INSETS:
+		for size: Vector2i in SIZES:
+			var tag: String = _tag(size, insets)
+			var screen: RankingScreen = await _open_at(size, insets)
+			var view: Rect2 = screen.get_viewport().get_visible_rect()
+			var h: float = view.size.y
+			var cx: float = view.size.x * 0.5
+			var left: float = cx - 476.0
+			var s_top: float = insets.x + 24.0
+			var s_bot: float = h - insets.y - 56.0
+			var stack: Array[Control] = [screen.title_ribbon(), screen.caption_line(), screen.list_panel(), screen.own_slot()]
+			for chip: String in LeaderboardService.WINDOWS:
+				stack.append(screen.chip_button(chip))
+			for board: String in LeaderboardService.BOARDS:
+				stack.append(screen.tab_button(board))
+			stack.append(screen.back_button())
+			for control: Control in stack:
+				assert_true(control.is_visible_in_tree(), "%s: %s drawn" % [tag, control.name])
+				assert_true(view.encloses(_rect(control)), "%s: %s on screen (%s)" % [tag, control.name, _rect(control)])
+			# The ribbon art fitted by its aspect into the 560 x 120 box, left-aligned (as Skins and Shop).
+			var ribbon: Rect2 = _rect(screen.title_ribbon())
+			assert_true(Rect2(cx - 500.0, s_top, 560.0, 120.0).grow(0.5).encloses(ribbon) and absf(ribbon.position.x - (cx - 500.0)) <= 2.0 and (absf(ribbon.size.x - 560.0) <= 2.0 or absf(ribbon.size.y - 120.0) <= 2.0), "%s: the ribbon in its 560 x 120 box at cx - 500, S_top (%s)" % [tag, ribbon])
+			assert_true(_near_rect(_rect(screen.caption_line()), Rect2(left, s_top + 132.0, 952.0, 48.0)), "%s: the caption line (%s)" % [tag, _rect(screen.caption_line())])
+			assert_true(_near_rect(_rect(screen.list_panel()), Rect2(left, s_top + 196.0, 952.0, s_bot - 640.0 - s_top - 196.0)), "%s: the panel S_top + 196 to S_bot - 640 (%s)" % [tag, _rect(screen.list_panel())])
+			assert_true(_near_rect(_rect(screen.own_slot()), Rect2(left, s_bot - 616.0, 952.0, 136.0)), "%s: the own slot 952 x 136 at S_bot - 616 (%s)" % [tag, _rect(screen.own_slot())])
+			for index: int in range(LeaderboardService.WINDOWS.size()):
+				var chip: String = LeaderboardService.WINDOWS[index]
+				var rect: Rect2 = _rect(screen.chip_button(chip))
+				assert_true(_near_rect(rect, Rect2(left + 324.0 * float(index), s_bot - 456.0, 304.0, 136.0)), "%s: chip %s 304 x 136 at S_bot - 456 (%s)" % [tag, chip, rect])
+				assert_true(rect.position.y >= h * 0.7, "%s: chip %s in the lower 30%%" % [tag, chip])
+			for index: int in range(LeaderboardService.BOARDS.size()):
+				var board: String = LeaderboardService.BOARDS[index]
+				var rect: Rect2 = _rect(screen.tab_button(board))
+				assert_true(_near_rect(rect, Rect2(left + 484.0 * float(index), s_bot - 296.0, 468.0, 136.0)), "%s: tab %s 468 x 136 at S_bot - 296 (%s)" % [tag, board, rect])
+				assert_true(rect.position.y >= h * 0.7, "%s: tab %s in the lower 30%%" % [tag, board])
+			var back: Rect2 = _rect(screen.back_button())
+			assert_true(_near_rect(back, Rect2(left, s_bot - 136.0, 952.0, 136.0)), "%s: Back 952 x 136 ending at S_bot (%s)" % [tag, back])
+			# The table of 7.2, literally, at 1080 x 1920 and 1440 x 1920.
+			if size.y == 1920:
+				var expected_top: float = 220.0 if insets.x == 0.0 else 340.0
+				var expected_bottom: float = 1224.0 if insets.x == 0.0 else 1164.0
+				assert_true(absf(_rect(screen.list_panel()).position.y - expected_top) <= 2.0 and absf(_rect(screen.list_panel()).end.y - expected_bottom) <= 2.0, "%s: the panel %d to %d (7.2)" % [tag, int(expected_top), int(expected_bottom)])
+			# No overlap, top to bottom.
+			var order: Array[Control] = [screen.title_ribbon(), screen.caption_line(), screen.list_panel(), screen.own_slot(), screen.chip_button("all"), screen.tab_button("best"), screen.back_button()]
+			for index: int in range(1, order.size()):
+				assert_true(_rect(order[index - 1]).end.y <= _rect(order[index]).position.y + 0.5, "%s: %s above %s" % [tag, order[index - 1].name, order[index].name])
+			panel_heights["%d/%d/%d" % [size.x, size.y, int(insets.x)]] = _rect(screen.list_panel()).size.y
+			# Total stars: no chips, the panel's bottom and the own row 160 px lower.
+			var own_y: float = _rect(screen.own_slot()).position.y
+			var panel_top: float = _rect(screen.list_panel()).position.y
+			var panel_end: float = _rect(screen.list_panel()).end.y
+			var tab_y: float = _rect(screen.tab_button("best")).position.y
+			screen.tab_button("stars").pressed.emit()
+			await _frames(3)
+			assert_true(not screen.chips_row().visible, "%s: Total stars draws no chips" % tag)
+			assert_true(absf(_rect(screen.own_slot()).position.y - own_y - 160.0) < 1.0, "%s: the own row slot sits 160 px lower" % tag)
+			assert_true(absf(_rect(screen.list_panel()).end.y - panel_end - 160.0) < 1.0 and absf(_rect(screen.list_panel()).position.y - panel_top) < 0.5, "%s: the panel's bottom 160 px lower, its top kept" % tag)
+			assert_true(absf(_rect(screen.tab_button("best")).position.y - tab_y) < 0.5, "%s: the tabs do not move" % tag)
+			assert_true(absf(_rect(screen.back_button()).end.y - back.end.y) < 0.5, "%s: nor Back" % tag)
+			screen.tab_button("best").pressed.emit()
+			await _frames(2)
+			screen.back_button().pressed.emit()
+			await _frames(2)
+	for inset: int in [0, 120]:
+		var short: float = float(panel_heights["1080/1920/%d" % inset])
+		assert_true(absf(float(panel_heights["1080/2400/%d" % inset]) - short - 480.0) < 1.0, "T%d: 2400: the extra 480 px go to the panel (%s)" % [inset, panel_heights])
+		assert_true(absf(float(panel_heights["1080/2640/%d" % inset]) - short - 720.0) < 1.0, "T%d: 2640: the extra 720 px go to the panel" % inset)
+		assert_true(absf(float(panel_heights["1440/1920/%d" % inset]) - short) < 1.0, "T%d: the tablet's panel is the phone's" % inset)
 	await _stop()
-	# Signed out: no chips, tabs or own row; Sign in (184 px) directly above Back.
+	# Signed out: no chips, tabs or own row; Sign in 952 x 184 at S_bot - 344, 24 above Back;
+	# the panel the same as on Empty / Offline / Error, its bottom at S_bot - 640, so the state
+	# scene fills it (Board on SOU-237; was S_bot - 368, spec 7.2, which left cream bands).
 	await _start(_stub())
-	for size: Vector2i in PHONE_SIZES:
-		await _resize(size)
-		var tag: String = "%dx%d signed out" % [size.x, size.y]
-		await _open_menu(1000)
-		var screen: RankingScreen = await _open_ranking()
-		await _frames(3)
-		var view: Rect2 = screen.get_viewport().get_visible_rect()
-		assert_true(not screen.chips_row().visible and not screen.tabs_row().visible and not screen.own_slot().visible, "%s: no chips, tabs or own row" % tag)
-		var sign_in: Rect2 = _rect(screen.sign_in_button())
-		assert_true(screen.sign_in_button().is_visible_in_tree() and absf(sign_in.size.y - 184.0) < 0.5, "%s: Sign in is 184 px tall" % tag)
-		assert_true(absf(_rect(screen.back_button()).position.y - sign_in.end.y - 24.0) < 0.5, "%s: directly above Back" % tag)
-		assert_true(view.encloses(sign_in) and _rect(screen.list_panel()).end.y <= sign_in.position.y, "%s: on screen, the panel above it" % tag)
-		screen.back_button().pressed.emit()
-		await _frames(2)
+	for insets: Vector2 in INSETS:
+		for size: Vector2i in SIZES:
+			var tag: String = "%s signed out" % _tag(size, insets)
+			var screen: RankingScreen = await _open_at(size, insets)
+			var view: Rect2 = screen.get_viewport().get_visible_rect()
+			var cx: float = view.size.x * 0.5
+			var s_bot: float = view.size.y - insets.y - 56.0
+			assert_true(not screen.chips_row().visible and not screen.tabs_row().visible and not screen.own_slot().visible, "%s: no chips, tabs or own row" % tag)
+			var sign_in: Rect2 = _rect(screen.sign_in_button())
+			assert_true(screen.sign_in_button().is_visible_in_tree() and _near_rect(sign_in, Rect2(cx - 476.0, s_bot - 344.0, 952.0, 184.0)), "%s: Sign in 952 x 184 at S_bot - 344 (%s)" % [tag, sign_in])
+			assert_true(absf(_rect(screen.back_button()).position.y - sign_in.end.y - 24.0) < 0.5, "%s: 24 above Back" % tag)
+			var panel: Rect2 = _rect(screen.list_panel())
+			assert_true(absf(panel.end.y - (s_bot - 640.0)) <= 2.0, "%s: the panel ends at S_bot - 640, as on Empty (%s)" % [tag, panel])
+			# The scene fills the panel as on Empty: drawn as wide as the panel's inner width at
+			# the phone height (1080 x 1920 and the tablet), no band of bare cream above or below.
+			var scene: Rect2 = _rect(screen.state_scene())
+			assert_true(screen.state_scene().is_visible_in_tree() and panel.grow(0.5).encloses(scene), "%s: the scene inside the panel (%s in %s)" % [tag, scene, panel])
+			if size.y == 1920:
+				assert_true(scene.position.y - panel.position.y <= 24.0 + 32.0 and panel.end.y - scene.end.y <= 24.0 + 32.0, "%s: no cream band above or below the scene (%s in %s)" % [tag, scene, panel])
+			assert_true(view.encloses(sign_in) and _rect(screen.list_panel()).end.y <= sign_in.position.y, "%s: on screen, the panel above it" % tag)
+			if size == Vector2i(1080, 1920):
+				var top: float = 1520.0 if insets.x == 0.0 else 1460.0
+				assert_true(absf(sign_in.position.y - top) <= 2.0 and absf(sign_in.end.y - (top + 184.0)) <= 2.0, "%s: Sign in %d to %d (7.2)" % [tag, int(top), int(top) + 184])
+			screen.back_button().pressed.emit()
+			await _frames(2)
 	await _stop()
 	return true
 
@@ -301,33 +372,47 @@ func test_the_rows_medals_names_values_and_scroll() -> bool:
 		await _open_menu(1000)
 		var screen: RankingScreen = await _open_ranking()
 		await _frames(3)
+		# 7.3 (SOU-237): ranks 1 to 3 stand on the podium (2nd, 1st, 3rd from the left) and the
+		# list starts at rank 4: the stub's 20 rows are a podium and 17 rows (was 20 rows with
+		# the medals on the first 3).
+		var podium: RankingPodium = screen.podium()
+		assert_true(screen.podium_visible(), "%s: the podium is drawn" % tag)
+		var order: Array[Control] = podium.columns_in_order()
+		assert_true(order[0] == podium.column(2) and order[1] == podium.column(1) and order[2] == podium.column(3), "%s: the columns in the order 2, 1, 3" % tag)
+		assert_true(_rect(order[0]).position.x < _rect(order[1]).position.x and _rect(order[1]).position.x < _rect(order[2]).position.x, "%s: left to right" % tag)
+		for rank: int in range(1, 4):
+			assert_eq(podium.name_label(rank).text, LeaderboardServiceStub.fake_name(rank), "%s: the name of rank %d on the podium" % [tag, rank])
+			# Board on SOU-237 (was "the numeral on medal %d"): the medal is its picture only.
+			assert_eq(podium.medal(rank).get_child_count(), 1, "%s: no numeral on medal %d" % [tag, rank])
 		var rows: Array[RankingRow] = screen.list_rows()
-		assert_eq(rows.size(), 20, "%s: rank_top_rows rows" % tag)
+		assert_eq(rows.size(), 17, "%s: the 17 rows from rank 4" % tag)
 		for index: int in range(rows.size()):
-			assert_eq(rows[index].rank, index + 1, "%s: rank order" % tag)
+			assert_eq(rows[index].rank, index + 4, "%s: rank order" % tag)
 			assert_true(rows[index].mouse_filter == Control.MOUSE_FILTER_IGNORE, "%s: a row is not a button" % tag)
-			assert_eq(rows[index].has_medal(), index < 3, "%s: rank %d medal %s" % [tag, index + 1, index < 3])
+			assert_true(not rows[index].has_medal(), "%s: rank %d has no medal" % [tag, index + 4])
 			assert_true(absf(rows[index].size.y - 120.0) < 0.5, "%s: rows are 120 px" % tag)
-		assert_eq(rows[0].medal().number_text(), "1", "%s: the number is on the medal" % tag)
-		assert_true(RankingMedal.colour_for(1) != RankingMedal.colour_for(2) and RankingMedal.colour_for(2) != RankingMedal.colour_for(3), "gold, silver, bronze")
-		assert_eq(rows[6].name_text(), "Player", "%s: an empty name reads Player" % tag)
-		var long: Label = rows[8].name_label()
+			# 7.4: rank_row on odd ranks, rank_row_alt on even ranks (was the CREAM_SHADE tint).
+			var art: String = ROW_ART if rows[index].rank % 2 == 1 else ROW_ALT_ART
+			assert_eq(rows[index].plate_texture().resource_path, art, "%s: rank %d on %s" % [tag, rows[index].rank, art.get_file()])
+		assert_true(RankingMedal.texture_for(1) != RankingMedal.texture_for(2) and RankingMedal.texture_for(2) != RankingMedal.texture_for(3), "gold, silver, bronze")
+		assert_eq(rows[3].name_text(), "Player", "%s: an empty name reads Player" % tag)
+		var long: Label = rows[5].name_label()
 		var font: Font = long.get_theme_font("font")
 		var full: float = font.get_string_size(long.text, HORIZONTAL_ALIGNMENT_LEFT, -1, long.get_theme_font_size("font_size")).x
 		assert_true(long.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and long.clip_text and full > long.size.x, "%s: the 40-character name ends with an ellipsis" % tag)
-		var value: Label = rows[0].value_label()
+		# The nine-digit value of rank 1 is on the podium's value band, fully visible.
+		var value: Label = podium.value_label(1)
 		assert_eq(value.text, "999 999 999", "%s: the 9-digit value" % tag)
 		var needed: float = value.get_theme_font("font").get_string_size(value.text, HORIZONTAL_ALIGNMENT_LEFT, -1, value.get_theme_font_size("font_size")).x
 		assert_true(needed <= value.size.x + 0.5, "%s: fully visible (%.0f in %.0f)" % [tag, needed, value.size.x])
-		assert_true(_rect(rows[0]).encloses(_rect(value)), "%s: inside its row" % tag)
-		assert_true(value.get_theme_font_size("font_size") >= UiTokens.FONT_CAPTION, "%s: shrunk at most to FONT_CAPTION" % tag)
-		assert_true(rows[1].get_theme_stylebox("panel").bg_color == UiTokens.CREAM_SHADE, "%s: even rows tinted" % tag)
+		assert_true(_rect(podium.step(1)).encloses(_rect(value)), "%s: inside its step" % tag)
+		assert_true(value.get_theme_font_size("font_size") >= 30, "%s: shrunk at most to 30" % tag)
 		# The list scrolls and the last row can be reached.
 		var list: ScrollContainer = screen.list()
 		list.scroll_vertical = 100000
 		await _frames(2)
 		assert_true(list.scroll_vertical > 0, "%s: the list scrolls" % tag)
-		assert_true(_rect(list).grow(0.5).encloses(_rect(rows[19])), "%s: the last row can be reached" % tag)
+		assert_true(_rect(list).grow(0.5).encloses(_rect(rows[16])), "%s: the last row can be reached" % tag)
 		# A six-digit rank and "1M+" fit the own row.
 		screen.own_row().show_own({"rank": 999999, "value": 999999999}, false)
 		await _frames(2)
@@ -344,8 +429,10 @@ func test_the_rows_medals_names_values_and_scroll() -> bool:
 
 
 ## Board pass 2026-12-09: the medals sat about half a row above their rows and the
-## rank-1 medal was cut off by the top of the list.
-func test_each_medal_is_centred_on_its_row_and_inside_the_list_at_scroll_0() -> bool:
+## rank-1 medal was cut off by the top of the list. SOU-237 (7.3): with the podium each
+## medal is centred on its column, above its step, and the whole podium is inside the list
+## at scroll 0; with a two-row answer (no podium) the medals are in the rows, centred on them.
+func test_each_medal_is_centred_on_its_podium_column_or_row_and_inside_the_list_at_scroll_0() -> bool:
 	var stub: LeaderboardServiceStub = _stub()
 	await _start(stub, true)
 	for size: Vector2i in PHONE_SIZES:
@@ -353,20 +440,40 @@ func test_each_medal_is_centred_on_its_row_and_inside_the_list_at_scroll_0() -> 
 		var tag: String = "%dx%d" % [size.x, size.y]
 		await _open_menu(1000)
 		var screen: RankingScreen = await _open_ranking()
-		await _frames(3)
+		# The podium's entry (8: 0.6 s) is over.
+		await tree().create_timer(0.8).timeout
 		var list: ScrollContainer = screen.list()
 		list.scroll_vertical = 0
 		await _frames(2)
+		var podium: RankingPodium = screen.podium()
+		assert_true(_rect(list).grow(0.5).encloses(_rect(podium)), "%s: the podium fully inside the list at scroll 0" % tag)
+		for rank: int in range(1, 4):
+			var medal: Rect2 = _rect(podium.medal(rank))
+			var column: Rect2 = _rect(podium.column(rank))
+			assert_true(medal.size.y > 0.0, "%s: medal %d has a size" % [tag, rank])
+			assert_true(absf(medal.get_center().x - column.get_center().x) < 0.5, "%s: medal %d centred on its column" % [tag, rank])
+			assert_true(medal.get_center().y < _rect(podium.step(rank)).position.y, "%s: medal %d above its step" % [tag, rank])
+			assert_true(_rect(list).grow(0.5).encloses(medal), "%s: medal %d fully inside the list at scroll 0" % [tag, rank])
+		screen.back_button().pressed.emit()
+		await _frames(2)
+		# A two-row answer: no podium; ranks 1 and 2 show their medal in the row.
+		_ui.leaderboard.ranking.top_rows = 2
+		_ui.leaderboard.ranking.clear_cache()
+		screen = await _open_ranking()
+		await _frames(3)
 		var rows: Array[RankingRow] = screen.list_rows()
-		for index: int in range(3):
+		assert_true(not screen.podium_visible() and rows.size() == 2, "%s: two rows, no podium" % tag)
+		for index: int in range(rows.size()):
 			var medal: Rect2 = _rect(rows[index].medal())
 			var row: Rect2 = _rect(rows[index])
-			assert_true(medal.size.y > 0.0, "%s: medal %d has a size" % [tag, index + 1])
+			assert_true(rows[index].has_medal(), "%s: rank %d shows its medal" % [tag, index + 1])
 			assert_true(absf(medal.get_center().y - row.get_center().y) < 0.5, "%s: medal %d centre y %.1f equals its row centre y %.1f" % [tag, index + 1, medal.get_center().y, row.get_center().y])
 			assert_true(row.grow(0.5).encloses(medal), "%s: medal %d inside its row" % [tag, index + 1])
 			assert_true(_rect(list).grow(0.5).encloses(medal), "%s: medal %d fully inside the list at scroll 0" % [tag, index + 1])
 		screen.back_button().pressed.emit()
 		await _frames(2)
+		_ui.leaderboard.ranking.top_rows = 20
+		_ui.leaderboard.ranking.clear_cache()
 	await _stop()
 	return true
 
@@ -381,19 +488,25 @@ func test_the_own_row_is_pinned_and_follows_the_answer() -> bool:
 	assert_true(own.is_visible_in_tree(), "the own row is drawn")
 	assert_eq(own.name_text(), "You", "it reads You")
 	assert_true(own.rank_text() == "–" and own.value_text() == "–", "no entry: a dash in rank and value")
-	assert_true(own.outlined(), "a gold-outlined plate")
-	assert_true(own.get_theme_stylebox("panel").bg_color == UiTokens.GOLD_LIGHT, "GOLD_LIGHT")
+	assert_true(own.outlined(), "the player's mark")
+	# 7.4 (SOU-237): the own row is on `rank_own` (was a GOLD_LIGHT flat plate).
+	assert_eq(own.plate_texture().resource_path, OWN_ART, "on rank_own")
 	screen.back_button().pressed.emit()
 	await _frames(2)
-	# The stub accepts 50 000: the player is rank 6 in the list, and pinned.
+	# The stub accepts 50 000: the player is rank 6 in the list, and pinned. Under the
+	# podium the list starts at rank 4, so rank 6 is rows[2] (was rows[5]).
 	stub.submit(LeaderboardService.BOARD_BEST, 50000)
 	await _frames(2)
 	_ui.leaderboard.ranking.clear_cache()
 	screen = await _open_ranking()
 	var rows: Array[RankingRow] = screen.list_rows()
-	assert_true(rows.size() == 20 and rows[5].is_player and rows[5].outlined(), "the list row of the player has the gold outline")
-	assert_eq(rows[5].value_text(), "50 000", "with the value")
-	assert_true(not rows[4].outlined(), "other rows do not")
+	assert_true(rows.size() == 17 and rows[2].is_player and rows[2].outlined(), "the list row of the player has the player's mark")
+	assert_eq(rows[2].rank, 6, "at rank 6")
+	assert_eq(rows[2].plate_texture().resource_path, OWN_ART, "on rank_own, as the pinned row")
+	assert_eq(rows[2].value_text(), "50 000", "with the value")
+	assert_true(not rows[1].outlined() and rows[1].plate_texture().resource_path != OWN_ART, "other rows do not")
+	for rank: int in range(1, 4):
+		assert_true(not screen.podium().outlined(rank), "no podium column carries the mark (rank %d)" % rank)
 	assert_eq(screen.own_row().rank_text(), "6", "the pinned row: rank 6")
 	assert_eq(screen.own_row().value_text(), "50 000", "and the value")
 	var pinned: Rect2 = _rect(screen.own_slot())
@@ -435,6 +548,15 @@ func test_each_stub_mode_draws_its_state_texts_and_controls() -> bool:
 		assert_eq(screen.own_row().is_visible_in_tree(), not failed, "%s: the own row otherwise" % tag)
 		assert_true(screen.tabs_row().is_visible_in_tree() and screen.chips_row().is_visible_in_tree(), "%s: tabs and chips" % tag)
 		assert_true(not screen.sign_in_button().visible, "%s: no Sign in" % tag)
+		# 7.6 (SOU-237): each state but List shows the scene and its own creature.
+		var listing: bool = case[1] == RankingModel.STATE_LIST
+		assert_eq(screen.state_scene().is_visible_in_tree(), not listing, "%s: the state scene %s" % [tag, "hidden" if listing else "drawn"])
+		if not listing:
+			assert_eq(screen.state_scene().texture.resource_path, SCENE_ART, "%s: state_scene" % tag)
+			var creature: String = String(RankingScreen.STATE_CREATURES[case[1]])
+			assert_eq(screen.state_creature_texture().resource_path, RankingScreen.CREATURE_ART % [creature, "base"], "%s: the %s" % [tag, creature])
+		if failed:
+			assert_true(screen.try_again_button() is HomeArtButton and (screen.try_again_button() as HomeArtButton).normal_art.resource_path.ends_with("button_back.png"), "%s: Try again on button_back" % tag)
 		if case[1] == RankingModel.STATE_EMPTY:
 			assert_eq(screen.own_row().rank_text(), "–", "Empty: the own row reads a dash")
 		if case[1] == RankingModel.STATE_OFFLINE:
@@ -455,6 +577,9 @@ func test_each_stub_mode_draws_its_state_texts_and_controls() -> bool:
 	assert_eq(out.state_sub(), "Signing in is optional.", "and the caption")
 	assert_true(out.sign_in_button().is_visible_in_tree() and out.back_button().is_visible_in_tree(), "Sign in and Back")
 	assert_eq(out.sign_in_button().text, "Sign in", "reads Sign in")
+	assert_true(out.sign_in_button() is AquariumDoneButton and (out.sign_in_button() as AquariumDoneButton).normal_art.resource_path.ends_with("home_play.png"), "Sign in on home_play")
+	assert_true(out.state_scene().is_visible_in_tree(), "Signed out: the state scene")
+	assert_eq(out.state_creature_texture().resource_path, RankingScreen.CREATURE_ART % ["turtle", "base"], "and the turtle")
 	await _stop()
 	return true
 
@@ -482,8 +607,9 @@ func test_loading_shows_the_skeleton_then_the_list_slow_mode() -> bool:
 	await _frames(2)
 	assert_eq(screen.state(), RankingModel.STATE_LIST, "Slow: then the list")
 	assert_eq(screen.caption_text(), "Stars from all levels", "of Total stars")
-	assert_true(screen.list_rows()[0].star_visible(), "with the star icon")
-	assert_eq(screen.list_rows()[0].value_text(), "90", "90 stars")
+	# SOU-237 (7.3): rank 1 is on the podium (was list_rows()[0]); the list rows keep the star.
+	assert_true(screen.podium().star(1).visible and screen.list_rows()[0].star_visible(), "with the star icon")
+	assert_eq(screen.podium().value_label(1).text, "90", "90 stars")
 	screen.tab_button("best").pressed.emit()
 	await _frames(1)
 	assert_eq(screen.state(), RankingModel.STATE_LIST, "the first answer was cached")
@@ -531,8 +657,11 @@ func test_the_test_data_chip_is_drawn_in_a_debug_build_only() -> bool:
 	await _open_menu(700)
 	var screen: RankingScreen = await _open_ranking()
 	assert_true(screen.test_chip().is_visible_in_tree(), "debug: the Test data chip")
-	assert_eq((screen.test_chip().get_node("Text") as Label).text, "Test data", "reads Test data")
-	assert_true(_rect(screen.test_chip()).position.x > _rect(screen.title_label()).end.x, "right of the title")
+	assert_eq(screen.test_chip().word(), "Test data", "reads Test data")
+	assert_true(_rect(screen.test_chip()).position.x > _rect(screen.title_ribbon()).end.x, "right of the ribbon")
+	# 7.1 row 2 (SOU-237): book_chip 200 x 56, right = cx + 500.
+	var cx: float = screen.get_viewport().get_visible_rect().size.x * 0.5
+	assert_true(_near_rect(_rect(screen.test_chip()), Rect2(cx + 300.0, 24.0 + 32.0, 200.0, 56.0)), "200 x 56, right = cx + 500, centred on S_top + 60 (%s)" % _rect(screen.test_chip()))
 	screen.back_button().pressed.emit()
 	await _frames(2)
 	screen.debug_build = false
@@ -545,9 +674,12 @@ func test_the_test_data_chip_is_drawn_in_a_debug_build_only() -> bool:
 func test_no_colour_size_or_font_literal_in_the_ranking_files() -> bool:
 	var scripts: Array[String] = []
 	for file_name: String in DirAccess.get_files_at("res://scripts/ui/ranking"):
-		if file_name.ends_with(".gd"):
+		# SOU-237: `ranking_tokens.gd` is where the screen's sizes are written (the Task's
+		# token file); every other ranking script reads them from there.
+		if file_name.ends_with(".gd") and file_name != "ranking_tokens.gd":
 			scripts.append("res://scripts/ui/ranking".path_join(file_name))
-	assert_true(scripts.size() >= 3, "the screen, the row and the medal")
+	assert_true(scripts.size() >= 5, "the screen, the row, the medal, the podium and the choice button")
+	assert_true(FileAccess.file_exists("res://scripts/ui/ranking/ranking_tokens.gd"), "the token file")
 	var colour: RegEx = RegEx.create_from_string("Color\\(|Color8\\(|\"#[0-9A-Fa-f]{3,8}\"|from_string\\(")
 	var font: RegEx = RegEx.create_from_string("font_size\",\\s*[0-9]")
 	var number: RegEx = RegEx.create_from_string("(Vector2\\(|Rect2\\(|custom_minimum_size\\.[xy]\\s*=\\s*)[^)]*[0-9]{2,}")
@@ -562,17 +694,88 @@ func test_no_colour_size_or_font_literal_in_the_ranking_files() -> bool:
 		var scene: String = FileAccess.get_file_as_string("res://scenes/ui/ranking".path_join(file_name))
 		for word: String in ["Color(", "theme_override", "custom_minimum_size", "font_size", "offset_"]:
 			assert_true(not scene.contains(word), "%s: no %s" % [file_name, word])
-	# The looks: the cream panel with the navy border, the gold plate tab.
+	# The looks (SOU-237, 7.1 and 7.5): the panel draws `panel_cream` (was a CREAM / NAVY
+	# StyleBoxFlat); exactly the selected tab and chip are `is_selected()` on `tab_plate_on`
+	# with a navy label, the others on `tab_plate` with a navy label too (Board on SOU-237:
+	# was white with a 5 px outline on `tab_plate`, hard to read; at first the PrimaryButton /
+	# SecondaryButton variation).
 	await _start(_stub(), true)
 	await _open_menu(700)
 	var screen: RankingScreen = await _open_ranking()
-	var panel: StyleBoxFlat = screen.list_panel().get_theme_stylebox("panel") as StyleBoxFlat
-	assert_true(panel.bg_color == UiTokens.CREAM and panel.border_color == UiTokens.NAVY, "the cream panel with the navy border")
-	assert_eq(screen.tab_button("best").theme_type_variation, &"PrimaryButton", "the selected tab is the gold plate")
-	assert_eq(screen.tab_button("stars").theme_type_variation, &"SecondaryButton", "the other a glass button")
-	assert_eq(screen.chip_button("all").theme_type_variation, &"PrimaryButton", "the selected chip is the gold plate")
+	var panel: StyleBoxTexture = screen.list_panel().get_theme_stylebox("panel") as StyleBoxTexture
+	assert_true(panel != null and panel.texture.resource_path == PANEL_ART, "the panel draws panel_cream")
+	for board: String in LeaderboardService.BOARDS:
+		var tab: RankingChoiceButton = screen.tab_button(board)
+		var on: bool = board == LeaderboardService.BOARD_BEST
+		assert_eq(tab.is_selected(), on, "tab %s selected %s" % [board, on])
+		assert_eq(tab.plate_texture().resource_path, TAB_ON_ART if on else TAB_ART, "tab %s plate" % board)
+		assert_true(tab.label_colour() == UiTokens.NAVY, "tab %s label navy" % board)
+		assert_eq(tab.label_outline(), 0, "tab %s label with no outline" % board)
+		assert_eq(tab.get_theme_font_size("font_size"), 52, "tab %s label 52" % board)
+		_assert_choice_contrast(tab, "tab %s" % board)
+	for window: String in LeaderboardService.WINDOWS:
+		var chip: RankingChoiceButton = screen.chip_button(window)
+		var on: bool = window == LeaderboardService.WINDOW_ALL
+		assert_eq(chip.is_selected(), on, "chip %s selected %s" % [window, on])
+		assert_eq(chip.plate_texture().resource_path, TAB_ON_ART if on else TAB_ART, "chip %s plate" % window)
+		assert_true(chip.label_colour() == UiTokens.NAVY and chip.label_outline() == 0, "chip %s label navy, no outline" % window)
+		assert_eq(chip.get_theme_font_size("font_size"), 44, "chip %s label 44" % window)
+		_assert_choice_contrast(chip, "chip %s" % window)
+	# Both states of one button: select an unselected chip, then the first chip again.
+	var week: RankingChoiceButton = screen.chip_button(LeaderboardService.WINDOWS[1])
+	for selected: bool in [true, false]:
+		week.set_selected(selected)
+		assert_eq(week.plate_texture().resource_path, TAB_ON_ART if selected else TAB_ART, "the chip's plate follows its state %s" % selected)
+		assert_true(week.label_colour() == UiTokens.NAVY, "navy when selected %s" % selected)
+		_assert_choice_contrast(week, "the chip selected %s" % selected)
 	await _stop()
 	return true
+
+
+## The label against its plate's face (the plate file's middle, on the label's centre line
+## +- 8 file px): the mean face colour at least 4.5 : 1, and 90 % of the face's opaque pixels
+## too (a gloss highlight may be lighter).
+func _assert_choice_contrast(button: RankingChoiceButton, tag: String) -> void:
+	var image: Image = button.plate_texture().get_image()
+	if image.is_compressed():
+		image.decompress()
+	var scale: float = float(image.get_height()) / RankingTokens.CONTROL_HEIGHT
+	var centre_y: int = int(roundf((RankingTokens.CHOICE_TEXT_Y_ON if button.is_selected() else RankingTokens.CHOICE_TEXT_Y) * scale))
+	var left: int = int(RankingTokens.CHOICE_MARGINS.x * scale)
+	var right: int = image.get_width() - int(RankingTokens.CHOICE_MARGINS.z * scale)
+	var reach: int = int(roundf(8.0 * scale))
+	var colour: Color = button.label_colour()
+	var total: Color = Color(0.0, 0.0, 0.0, 0.0)
+	var count: int = 0
+	var passing: int = 0
+	for y: int in range(centre_y - reach, centre_y + reach + 1):
+		for x: int in range(left, right):
+			var pixel: Color = image.get_pixel(x, y)
+			if pixel.a < 0.9:
+				continue
+			total += pixel
+			count += 1
+			if _contrast(colour, pixel) >= RankingTokens.CHOICE_MIN_CONTRAST:
+				passing += 1
+	assert_true(count > 0, "%s: the plate's face sampled" % tag)
+	if count == 0:
+		return
+	var mean: Color = total / float(count)
+	assert_true(_contrast(colour, mean) >= RankingTokens.CHOICE_MIN_CONTRAST, "%s: the label at least 4.5 : 1 on its plate (%.2f on %s)" % [tag, _contrast(colour, mean), mean.to_html(false)])
+	assert_true(float(passing) / float(count) >= 0.9, "%s: 90 %% of the face at least 4.5 : 1 (%d of %d)" % [tag, passing, count])
+
+
+static func _luminance(colour: Color) -> float:
+	var channels: Array[float] = []
+	for value: float in [colour.r, colour.g, colour.b]:
+		channels.append(value / 12.92 if value <= 0.03928 else pow((value + 0.055) / 1.055, 2.4))
+	return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+static func _contrast(a: Color, b: Color) -> float:
+	var la: float = _luminance(a)
+	var lb: float = _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
 func test_rows_fade_in_staggered_and_the_skeleton_pulses_unless_reduce_motion() -> bool:
@@ -594,14 +797,16 @@ func test_rows_fade_in_staggered_and_the_skeleton_pulses_unless_reduce_motion() 
 		await tree().create_timer(0.7).timeout
 		await _frames(1)
 		var rows: Array[RankingRow] = screen.list_rows()
-		assert_eq(rows.size(), 20, "the list")
+		# SOU-237 (7.3): the podium heads the list, so the list holds ranks 4 to 20 (was 20).
+		assert_eq(rows.size(), 17, "the list")
 		await tree().create_timer(0.1).timeout
 		if reduce:
 			assert_true(rows[7].modulate.a >= rows[0].modulate.a - 0.05, "no stagger: the rows fade together")
 		else:
 			assert_true(rows[7].modulate.a < rows[0].modulate.a, "staggered: row 8 behind row 1 (%.2f < %.2f)" % [rows[7].modulate.a, rows[0].modulate.a])
 		await tree().create_timer(0.5).timeout
-		assert_true(is_equal_approx(rows[19].modulate.a, 1.0), "every row ends fully drawn")
+		assert_true(is_equal_approx(rows[16].modulate.a, 1.0), "every row ends fully drawn")
+		assert_true(is_equal_approx(screen.podium().modulate.a, 1.0), "and the podium")
 		await _stop()
 	return true
 
@@ -622,7 +827,7 @@ func test_real_touches_on_the_tabs_chips_and_back() -> bool:
 		await _finger(_rect(screen.chip_button("week")).get_center())
 		await _frames(3)
 		assert_eq(screen.model().window, LeaderboardService.WINDOW_WEEK, "%s: a finger on This week" % tag)
-		assert_eq(screen.chip_button("week").theme_type_variation, &"PrimaryButton", "%s: now the gold plate" % tag)
+		assert_true(screen.chip_button("week").is_selected() and not screen.chip_button("all").is_selected(), "%s: now the selected one (SOU-237: is_selected, was PrimaryButton)" % tag)
 		await _finger(_rect(screen.tab_button("stars")).get_center())
 		await _frames(3)
 		assert_eq(screen.model().board, LeaderboardService.BOARD_STARS, "%s: a finger on Total stars" % tag)
