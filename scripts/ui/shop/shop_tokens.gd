@@ -49,6 +49,21 @@ const WATCH_RIGHT_INSET: float = 8.0
 const WATCH_FONT: int = 44
 ## The title keeps this much air to the Watch button.
 const STRIP_TITLE_GAP: float = 12.0
+## Board on SOU-238: the Watch button is one gold `home_play` button on the strip's cream
+## plate (no plate of its own under it): the play icon, "+40" and the coin, navy, centred
+## on the gold face (y 5..116 of the 136 px button, the lip below).
+const WATCH_FACE_CENTRE_Y: float = 60.0
+const WATCH_AMOUNT_FONT: int = 56
+const WATCH_PLAY_ICON: float = 64.0
+const WATCH_COIN_ICON: float = 56.0
+const WATCH_ICON_GAP: int = 12
+## During the arm delay the whole button is at this alpha (shape and colours kept); when
+## it arms a shine crosses the gold face: a band 120 file px wide, tilted, in 0.45 s.
+const WATCH_UNARMED_ALPHA: float = 0.6
+const WATCH_SHINE_S: float = 0.45
+const WATCH_SHINE_WIDTH: float = 120.0
+const WATCH_SHINE_TILT: float = 0.35
+const WATCH_SHINE_ALPHA: float = 0.55
 
 # --- 6.4 A card (952 x 300) ------------------------------------------------------------------
 ## shop_card: a 480 x 240 file, nine-patch 200 / 44 / 44 / 52 (art README). Drawn at the
