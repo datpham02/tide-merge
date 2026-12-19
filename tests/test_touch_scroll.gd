@@ -160,7 +160,9 @@ func test_the_ranking_list_follows_a_finger_one_to_one_with_and_without_touch_em
 	await _start()
 	var screen: RankingScreen = await _open_ranking()
 	var list: ScrollContainer = screen.list()
-	assert_eq(screen.list_rows().size(), 20, "the stub's 20 rows are shown")
+	# SOU-237 (phase3-design.md 7.3, R20): ranks 1 to 3 stand on the podium at the head of
+	# the list, so the stub's 20 rows are the podium and 17 list rows (was 20 list rows).
+	assert_eq(screen.list_rows().size(), 17, "the stub's 20 rows are shown (3 on the podium)")
 	var centre: Vector2 = list.get_global_rect().get_center()
 	for emulate: bool in [false, true]:
 		Input.emulate_touch_from_mouse = emulate
