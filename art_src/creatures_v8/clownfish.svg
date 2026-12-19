@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge - creature: clownfish (size 4 of 11), v8 CANDIDATE, round 3 (SOU-239, Phase 4 track A pilot).
-  Board feedback on round 2 ("net ve lien"): one continuous outer contour, hand-drawn line weight, shading on the
-  form, closer to the concept (orange, clean white bands edged in navy, rounded fins with a soft orange-to-white
-  edge).
+  Tide Merge - creature: clownfish (size 4 of 11), v8 CANDIDATE, round 4 (SOU-239, Phase 4 track A pilot).
+  Board review of round 3: the white bands became thin lines (reads as a goldfish), the body a drop. Round 4:
+  two bold white bands that wrap the body, each edged by a tapered navy line on both sides, the front band
+  behind the eyes; a navy-tipped tail and fins with the soft orange-to-white edge; the body a little longer than
+  tall with a low rounded dorsal crown; the line 1.6 x thicker under the belly and on the tail lobes than on top.
   Not loaded by the game: assets/creatures/ still holds the v7 export.
 
   Kept: the 512 canvas, the collider and bubble groups (unchanged), the eight layer ids and their order, the 0.85
@@ -12,44 +13,46 @@
   outline last in the body group, the face gradient ids).
 
   Construction (creature units, cu; final = 0.85 cu + 38.4; limit 190 final = 223.5 cu, stroke included):
-  1. OUTER contour: one closed cubic path, clockwise from the dorsal crown apex X (268,86): front edge of the
-     crown down to the brow Fr (362,150), snout R (450,272), belly B (284,412), lower-left Q (190,376), stem
-     bottom P2 (134,304), lower tail lobe LB (98,326) / LL (70,300), notch N (108,268), upper lobe UL (70,236) /
-     UT (98,210), stem top P1 (134,232), upper-left U (178,166), the crown's back notch Nk (214,140) (a smooth
-     dip, then the steep back edge up to X). Collinear handles at every node; the dorsal crown, the stem and the
-     lobes grow out of the body. Filled navy (the ink, tagged data-line ink) and stroked navy 16 last in the body
-     group (tagged data-line outer, the recolour anchor): the silhouette is the contour + 8. The renderer's outline
-     sheet keeps only the tagged elements.
-  2. INNER contour (clownfish_body_clip, the colour): the same path inset by 0-13: crown 5, brow 4, snout 7,
-     belly 13, lower-left 10, stem joins 1, lobe outer curves 8-10, notch 2, upper-left 4, crown notch 2.
-     Visible line 8 + inset: 9 at the stem, 10 at the crown notch, 13 on the crown, 21 under the belly.
-  3. Reach (contour + 8): snout 202.7 cu = 172.3 final, lower-right diagonal about 186.7 = 158.7, lower lobe LL
-     199 = 169.2, upper lobe 195 = 165.8, crown apex 178 = 151.3. Nothing beyond 190 final.
+  1. OUTER contour: one closed cubic path, clockwise from the crown apex X (258,94): crown front edge to the brow
+     Fr (340,138), snout R (454,268), belly bottom Bo (300,400), lower-left Q (190,366), stock bottom P2
+     (140,296), lower lobe bottom LB (96,322), lower lobe tip LL (68,292), notch N (112,266), upper lobe tip UL
+     (68,240), upper lobe top UT (98,210), stock top P1 (140,236), the back U (178,186) (flat, then the crown
+     rises: a concave dip, no corner), crown back Nk (222,150), up to X. Collinear handles at every node; the
+     crown, the stock and the lobes grow out of the body. Body proper x 139..454 (315) by y 126..400 (274): longer
+     than tall; with the crown and the tail x 68..454, y 94..400. Filled navy (data-line ink) and stroked navy 16
+     last in the body group (data-line outer, the recolour anchor): the silhouette is the contour + 8.
+  2. INNER contour (clownfish_body_clip, the colour): the same nodes moved along the inward normal: apex 7, brow
+     5, snout 7, belly 12, lower-left 10, stock 3, lobe outer curves and tips 11, notch 2, back 5, crown back 3.
+     Visible line = 8 + inset: 13-15 on the crown, 12 at the snout, 20 under the belly (1.6 x), 19 on the lobes
+     (the navy tail tips), 11 at the stock joins and the notch.
+  3. Reach (contour + 8): snout 198 + 8 = 206 cu = 175.1 final, lower-right about 188 + 8, lower lobe tip
+     191 + 8 = 199 = 169.2, lobe corner about 196 + 8, crown apex 162 + 8. Nothing beyond 190 final.
   4. Shading on the form, clipped to the inner contour: clownfish_body_grad (light #FFC46E top, base, deep
-     #D9821A bottom), dome, core, ao (anchor), fold shade at the stem root, a rim stroke 48 along the inner
-     contour (24 visible on the shadow side), the tail edge light (white toward the lobe tips, 18 cu visible,
-     gone right of the stem) and the crown edge light (white toward the apex, gone below y 153), one gloss rx 40
-     ry 22 at (254,178) and a dot r 8 at (304,150).
-  5. Bands: A (head) x 164..198 bulging left / right by 12 (white #FFFFFF to #E6ECF5), edged by two tapered
-     navy lines (lens 0 -> 4 -> 0) that stop 10+ cu short of the ink; B (stem) x 128..150, visible only on the
-     stem (x 134..153), with one short tapered line on its right edge. Band A's right line is 6 cu from the left
-     eye disc.
-  6. Belly: the pale chin, a cubic top from y 400 (sides) rising to y 374 at the middle, with a tapered belly
-     line (0 -> 6 -> 0, ends (200,400) and (408,386)).
-  7. Dorsal fin fold: one tapered navy line along the crown's base, M 226 152 Q 282 130 338 148 (0 -> 5 -> 0),
-     ends 12+ cu inside the ink.
-  8. Pectoral (in front, lower-middle, inside the body): leaf root (262,322) tip (210,374), gradient, fold shade
-     under it, a tapered ink line along its lower edge (0 -> 7 -> 0), a highlight. Its tip is 12 cu right of
-     band A's right line.
-  9. Eyes: centres (262,262) and (378,262): ink disc r 52, sclera r 45 offset +3 (ring 10 on top, 4 under),
-     iris r 33 at (1,6), lid shade, lid shine, catch-lights r 12 and r 5.5. Discs 12 cu apart; the right disc is
-     13 cu inside the colour edge. Closed eyes: tapered arcs 92 wide (0 -> 12 -> 0), same centres.
-  10. Mouth: tapered lens M 298 342 Q 334 378 370 338 (72 wide, 7 cu at the middle), lowest point y 360, 16 cu
-     above the belly line, 28 under the eye discs; lip shadow +6. Blush #E8456F: left (226,326) rx 18 ry 13
-     (6 cu from the left disc, 4 from band A's line), right (420,324) rx 22 ry 14 clipped (4 cu from the right
-     disc); the mouth ends lie outside both.
+     #D9821A bottom), dome, core, ao (anchor), fold shade at the stock root, a rim stroke 48 along the inner
+     contour (24 visible on the shadow side), the tail edge light (white toward the lobe tips, gone at x 130)
+     and the crown edge light (white toward the apex, gone below y 150), one gloss rx 44 ry 24 at (300,168) and
+     a dot r 8 at (352,146).
+  5. Bands (white #FFFFFF to #E6ECF5, under the shading): A (head) edges bulging left, x 178.5 .. 220.5 at the
+     middle (42 wide), edged by two tapered navy lines (0 -> 5 -> 0) that stop 12+ cu inside the ink; its right
+     line is 7 cu from the left eye disc. B (stock) x 123 .. 155 at the middle (32 wide), on the stock only, with
+     short tapered lines on both edges (0 -> 4 -> 0).
+  6. Belly: the pale chin and belly, a cubic top from y 376 (sides) to y 352 at the middle, with a tapered belly
+     line (0 -> 6 -> 0, ends (228,370) and (382,362), 10+ cu inside the ink).
+  7. Dorsal fin fold: one tapered navy line along the crown's base, M 232 158 Q 282 136 334 150 (0 -> 5 -> 0).
+  8. Pectoral (in front, lower-middle): an ink leaf root (286,316) tip (230,374) under a colour leaf root (284,320)
+     tip (238,366): the navy edge is 2-4 on top and 7-8 at the tip and along the lower edge (navy-tipped), with
+     the orange-to-white edge light inside; a fold shade under it, a highlight. Its tip is 13 cu right of band
+     A's right line.
+  9. Eyes: centres (280,260) and (388,260): ink disc r 48, sclera r 42 offset +2 (ring 8 on top, 4 under), iris
+     r 31 at (1,5), lid shade, lid shine, catch-lights r 11 and r 5. Discs 12 cu apart; the right disc is 11 cu
+     inside the colour edge. Closed eyes: tapered arcs 88 wide (0 -> 12 -> 0), same centres.
+  10. Mouth: tapered lens M 320 324 Q 352 352 384 320 (64 wide, 7 at the middle), lowest point y 338, 14 above
+     the belly top, 16 under the eye discs; lip shadow +6. Blush #E8456F: left (246,310) rx 16 ry 10 (12 from the
+     left disc, 5 from band A's line, 11 above the pectoral), right (428,312) rx 20 ry 13 clipped (18 from the
+     right disc).
   Skin recolour: anchors kept; the overlays are still authored on the v7 geometry (shown in recolour.png,
-  re-authored in the later skin Task).
+  re-authored in the later skin Task). A third band does not fit between the head band and the eyes at this
+  head size (the eyes take the right two thirds of the body).
   Provenance: original, hand-authored SVG text, no image model, no traced reference; the concept is a target
   described in words. Author: game-artist.
 -->
@@ -57,26 +60,26 @@
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="clownfish_body_clip">
-      <path d="M 268 91 C 308 91, 329 127, 359 153 C 397 186, 443 212, 443 272 C 443 338, 352 399, 284 399 C 234 399, 229 389, 195 368 C 164 349, 154 294, 134 303 C 114 311, 114 318, 98 318 C 84 318, 80 314, 80 300 C 80 282, 110 288, 110 268 C 110 250, 79 254, 79 236 C 79 222, 84 217, 98 217 C 114 217, 114 225, 134 233 C 150 240, 154 185, 180 169 C 199 157, 208 159, 216 141 C 228 115, 236 91, 268 91 Z"/>
+      <path d="M 258 101 C 284 101, 319 128, 337 142 C 359 158, 447 190, 447 268 C 447 340, 392 388, 300 388 C 226 388, 224 379, 196 358 C 172 340, 156 298, 141 293 C 125 287, 112 311, 96 311 C 80 311, 79 310, 79 292 C 79 274, 114 276, 114 266 C 114 256, 79 258, 79 240 C 79 222, 80 220, 98 220 C 116 220, 123 233, 139 239 C 155 245, 162 199, 180 190 C 202 179, 217 169, 225 151 C 235 128, 238 101, 258 101 Z"/>
     </clipPath>
     <clipPath id="clownfish_pec_clip">
-      <path d="M 262 322 C 236 322, 208 342, 210 374 C 232 374, 262 350, 262 322 Z"/>
+      <path d="M 284 320 C 258 320, 232 336, 238 366 C 258 366, 282 346, 284 320 Z"/>
     </clipPath>
-    <linearGradient id="clownfish_body_grad" x1="0.25" y1="0" x2="0.7" y2="1">
+    <linearGradient id="clownfish_body_grad" x1="0.3" y1="0" x2="0.7" y2="1">
       <stop offset="0" stop-color="#FFC46E"/>
       <stop offset="0.5" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#D9821A"/>
     </linearGradient>
-    <radialGradient id="clownfish_dome" cx="0.36" cy="0.24" r="0.72">
+    <radialGradient id="clownfish_dome" cx="0.42" cy="0.24" r="0.7">
       <stop offset="0" stop-color="#FFDCA6" stop-opacity="0.7"/>
       <stop offset="0.45" stop-color="#FFCB80" stop-opacity="0.28"/>
       <stop offset="1" stop-color="#FFCB80" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="clownfish_core" cx="0.74" cy="0.8" r="0.6">
+    <radialGradient id="clownfish_core" cx="0.72" cy="0.78" r="0.6">
       <stop offset="0" stop-color="#B36F14" stop-opacity="0.45"/>
       <stop offset="1" stop-color="#B36F14" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="clownfish_ao" cx="0.4" cy="0.3" r="0.85">
+    <radialGradient id="clownfish_ao" cx="0.45" cy="0.3" r="0.85">
       <stop offset="0" stop-color="#B36F14" stop-opacity="0"/>
       <stop offset="0.55" stop-color="#B36F14" stop-opacity="0"/>
       <stop offset="1" stop-color="#B36F14" stop-opacity="0.6"/>
@@ -92,19 +95,19 @@
       <stop offset="1" stop-color="#FFD9A0" stop-opacity="0.9"/>
     </linearGradient>
     <linearGradient id="clownfish_tail_edge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFF3E0" stop-opacity="0.85"/>
-      <stop offset="0.22" stop-color="#FFF3E0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFF3E0" stop-opacity="0.9"/>
+      <stop offset="0.16" stop-color="#FFF3E0" stop-opacity="0"/>
       <stop offset="1" stop-color="#FFF3E0" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="clownfish_crown_edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF3E0" stop-opacity="0.8"/>
-      <stop offset="0.2" stop-color="#FFF3E0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFF3E0" stop-opacity="0.85"/>
+      <stop offset="0.18" stop-color="#FFF3E0" stop-opacity="0"/>
       <stop offset="1" stop-color="#FFF3E0" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="clownfish_pec_grad" x1="0.9" y1="0" x2="0.1" y2="1">
       <stop offset="0" stop-color="#E68A14"/>
-      <stop offset="0.55" stop-color="#FF9F1C"/>
-      <stop offset="1" stop-color="#FFC46E"/>
+      <stop offset="0.5" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#FFE2B8"/>
     </linearGradient>
     <linearGradient id="clownfish_belly_grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFEDD0"/>
@@ -142,10 +145,10 @@
       <stop offset="1" stop-color="#2B2D42" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="clownfish_iris_clip">
-      <circle cx="1" cy="6" r="33"/>
+      <circle cx="1" cy="5" r="31"/>
     </clipPath>
     <clipPath id="clownfish_sclera_clip">
-      <circle cx="0" cy="3" r="41"/>
+      <circle cx="0" cy="2" r="38"/>
     </clipPath>
   </defs>
 
@@ -154,52 +157,53 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: nothing in round 3 (the crown and the tail are part of the one contour); the group stays for the exporter -->
+  <!-- Behind the body: nothing (the crown and the tail are part of the one contour); the group stays for the exporter -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
   </g>
 
-  <!-- Body: the ink (outer contour), the colour (inner contour), belly, bands and their tapered edges, the form shading, the outline last -->
+  <!-- Body: the ink (outer contour), the colour (inner contour), belly, the two bold bands and their tapered edges, the form shading, the outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 268 86 C 308 86, 332 124, 362 150 C 400 183, 450 212, 450 272 C 450 342, 359 412, 284 412 C 234 412, 224 397, 190 376 C 159 357, 154 295, 134 304 C 114 312, 114 326, 98 326 C 84 326, 70 314, 70 300 C 70 282, 108 288, 108 268 C 108 250, 70 254, 70 236 C 70 222, 84 210, 98 210 C 114 210, 114 224, 134 232 C 150 239, 152 182, 178 166 C 197 154, 206 158, 214 140 C 226 114, 236 86, 268 86 Z" fill="#2B2D42" data-line="ink"/>
-    <path d="M 268 91 C 308 91, 329 127, 359 153 C 397 186, 443 212, 443 272 C 443 338, 352 399, 284 399 C 234 399, 229 389, 195 368 C 164 349, 154 294, 134 303 C 114 311, 114 318, 98 318 C 84 318, 80 314, 80 300 C 80 282, 110 288, 110 268 C 110 250, 79 254, 79 236 C 79 222, 84 217, 98 217 C 114 217, 114 225, 134 233 C 150 240, 154 185, 180 169 C 199 157, 208 159, 216 141 C 228 115, 236 91, 268 91 Z" fill="url(#clownfish_body_grad)" data-line="colour"/>
+    <path d="M 258 94 C 284 94, 322 124, 340 138 C 362 155, 454 190, 454 268 C 454 340, 392 400, 300 400 C 226 400, 218 387, 190 366 C 166 348, 155 301, 140 296 C 124 290, 112 322, 96 322 C 80 322, 68 310, 68 292 C 68 274, 112 276, 112 266 C 112 256, 68 258, 68 240 C 68 222, 80 210, 98 210 C 116 210, 124 230, 140 236 C 156 242, 160 195, 178 186 C 200 175, 214 168, 222 150 C 232 127, 238 94, 258 94 Z" fill="#2B2D42" data-line="ink"/>
+    <path d="M 258 101 C 284 101, 319 128, 337 142 C 359 158, 447 190, 447 268 C 447 340, 392 388, 300 388 C 226 388, 224 379, 196 358 C 172 340, 156 298, 141 293 C 125 287, 112 311, 96 311 C 80 311, 79 310, 79 292 C 79 274, 114 276, 114 266 C 114 256, 79 258, 79 240 C 79 222, 80 220, 98 220 C 116 220, 123 233, 139 239 C 155 245, 162 199, 180 190 C 202 179, 217 169, 225 151 C 235 128, 238 101, 258 101 Z" fill="url(#clownfish_body_grad)" data-line="colour"/>
     <g clip-path="url(#clownfish_body_clip)">
-      <path d="M 150 400 C 260 366, 380 364, 470 404 L 470 440 L 150 440 Z" fill="url(#clownfish_belly_grad)"/>
-      <path d="M 200 400 C 262 372, 350 370, 408 386 C 350 378, 262 380, 200 400 Z" fill="#E2A24A" data-line="inner"/>
-      <path d="M 164 120 Q 152 276 164 420 L 198 420 Q 210 276 198 120 Z" fill="url(#clownfish_band_grad)"/>
-      <path d="M 128 200 Q 124 270 128 340 L 150 340 Q 156 270 150 200 Z" fill="url(#clownfish_band_grad)"/>
-      <path d="M 166 212 Q 152 276 164 330 Q 160 276 166 212 Z" fill="#2B2D42" data-line="inner"/>
-      <path d="M 198 176 Q 210 274 196 356 Q 202 274 198 176 Z" fill="#2B2D42" data-line="inner"/>
-      <path d="M 150 234 Q 157 270 150 306 Q 151 270 150 234 Z" fill="#2B2D42" data-line="inner"/>
-      <path d="M 226 152 Q 282 130 338 148 Q 282 140 226 152 Z" fill="#2B2D42" data-line="inner"/>
-      <rect x="76" y="86" width="376" height="318" fill="url(#clownfish_dome)"/>
-      <rect x="76" y="86" width="376" height="318" fill="url(#clownfish_core)"/>
-      <rect x="76" y="86" width="376" height="318" fill="url(#clownfish_ao)"/>
-      <ellipse cx="144" cy="268" rx="24" ry="44" fill="url(#clownfish_fold)" fill-opacity="0.7"/>
-      <path d="M 268 91 C 308 91, 329 127, 359 153 C 397 186, 443 212, 443 272 C 443 338, 352 399, 284 399 C 234 399, 229 389, 195 368 C 164 349, 154 294, 134 303 C 114 311, 114 318, 98 318 C 84 318, 80 314, 80 300 C 80 282, 110 288, 110 268 C 110 250, 79 254, 79 236 C 79 222, 84 217, 98 217 C 114 217, 114 225, 134 233 C 150 240, 154 185, 180 169 C 199 157, 208 159, 216 141 C 228 115, 236 91, 268 91 Z" fill="none" stroke="url(#clownfish_rim)" stroke-width="48" stroke-linejoin="round"/>
-      <path d="M 268 91 C 308 91, 329 127, 359 153 C 397 186, 443 212, 443 272 C 443 338, 352 399, 284 399 C 234 399, 229 389, 195 368 C 164 349, 154 294, 134 303 C 114 311, 114 318, 98 318 C 84 318, 80 314, 80 300 C 80 282, 110 288, 110 268 C 110 250, 79 254, 79 236 C 79 222, 84 217, 98 217 C 114 217, 114 225, 134 233 C 150 240, 154 185, 180 169 C 199 157, 208 159, 216 141 C 228 115, 236 91, 268 91 Z" fill="none" stroke="url(#clownfish_tail_edge)" stroke-width="36" stroke-linejoin="round"/>
-      <path d="M 268 91 C 308 91, 329 127, 359 153 C 397 186, 443 212, 443 272 C 443 338, 352 399, 284 399 C 234 399, 229 389, 195 368 C 164 349, 154 294, 134 303 C 114 311, 114 318, 98 318 C 84 318, 80 314, 80 300 C 80 282, 110 288, 110 268 C 110 250, 79 254, 79 236 C 79 222, 84 217, 98 217 C 114 217, 114 225, 134 233 C 150 240, 154 185, 180 169 C 199 157, 208 159, 216 141 C 228 115, 236 91, 268 91 Z" fill="none" stroke="url(#clownfish_crown_edge)" stroke-width="36" stroke-linejoin="round"/>
-      <ellipse cx="254" cy="178" rx="40" ry="22" fill="url(#clownfish_gloss)" transform="rotate(-25 254 178)"/>
-      <circle cx="304" cy="150" r="8" fill="url(#clownfish_gloss)" fill-opacity="0.8"/>
+      <path d="M 170 376 C 240 348, 360 346, 440 372 L 470 440 L 150 440 Z" fill="url(#clownfish_belly_grad)"/>
+      <path d="M 228 370 C 270 352, 340 350, 382 362 C 340 358, 270 360, 228 370 Z" fill="#E2A24A" data-line="inner"/>
+      <path d="M 189 96 Q 168 262 189 430 L 231 430 Q 210 262 231 96 Z" fill="url(#clownfish_band_grad)"/>
+      <path d="M 126 200 Q 120 266 126 340 L 152 340 Q 158 266 152 200 Z" fill="url(#clownfish_band_grad)"/>
+      <path d="M 189 196 Q 163 272 190 338 Q 173 272 189 196 Z" fill="#2B2D42" data-line="inner"/>
+      <path d="M 231 160 Q 205 262 232 356 Q 215 262 231 160 Z" fill="#2B2D42" data-line="inner"/>
+      <path d="M 127 246 Q 119 267 127 288 Q 127 267 127 246 Z" fill="#2B2D42" data-line="inner"/>
+      <path d="M 153 252 Q 160 270 153 288 Q 153 270 153 252 Z" fill="#2B2D42" data-line="inner"/>
+      <path d="M 232 158 Q 282 136 334 150 Q 282 146 232 158 Z" fill="#2B2D42" data-line="inner"/>
+      <rect x="68" y="94" width="386" height="306" fill="url(#clownfish_dome)"/>
+      <rect x="68" y="94" width="386" height="306" fill="url(#clownfish_core)"/>
+      <rect x="68" y="94" width="386" height="306" fill="url(#clownfish_ao)"/>
+      <ellipse cx="162" cy="266" rx="20" ry="42" fill="url(#clownfish_fold)" fill-opacity="0.7"/>
+      <path d="M 258 101 C 284 101, 319 128, 337 142 C 359 158, 447 190, 447 268 C 447 340, 392 388, 300 388 C 226 388, 224 379, 196 358 C 172 340, 156 298, 141 293 C 125 287, 112 311, 96 311 C 80 311, 79 310, 79 292 C 79 274, 114 276, 114 266 C 114 256, 79 258, 79 240 C 79 222, 80 220, 98 220 C 116 220, 123 233, 139 239 C 155 245, 162 199, 180 190 C 202 179, 217 169, 225 151 C 235 128, 238 101, 258 101 Z" fill="none" stroke="url(#clownfish_rim)" stroke-width="48" stroke-linejoin="round"/>
+      <path d="M 258 101 C 284 101, 319 128, 337 142 C 359 158, 447 190, 447 268 C 447 340, 392 388, 300 388 C 226 388, 224 379, 196 358 C 172 340, 156 298, 141 293 C 125 287, 112 311, 96 311 C 80 311, 79 310, 79 292 C 79 274, 114 276, 114 266 C 114 256, 79 258, 79 240 C 79 222, 80 220, 98 220 C 116 220, 123 233, 139 239 C 155 245, 162 199, 180 190 C 202 179, 217 169, 225 151 C 235 128, 238 101, 258 101 Z" fill="none" stroke="url(#clownfish_tail_edge)" stroke-width="36" stroke-linejoin="round"/>
+      <path d="M 258 101 C 284 101, 319 128, 337 142 C 359 158, 447 190, 447 268 C 447 340, 392 388, 300 388 C 226 388, 224 379, 196 358 C 172 340, 156 298, 141 293 C 125 287, 112 311, 96 311 C 80 311, 79 310, 79 292 C 79 274, 114 276, 114 266 C 114 256, 79 258, 79 240 C 79 222, 80 220, 98 220 C 116 220, 123 233, 139 239 C 155 245, 162 199, 180 190 C 202 179, 217 169, 225 151 C 235 128, 238 101, 258 101 Z" fill="none" stroke="url(#clownfish_crown_edge)" stroke-width="36" stroke-linejoin="round"/>
+      <ellipse cx="300" cy="168" rx="44" ry="24" fill="url(#clownfish_gloss)" transform="rotate(-20 300 168)"/>
+      <circle cx="352" cy="146" r="8" fill="url(#clownfish_gloss)" fill-opacity="0.8"/>
     </g>
-    <path d="M 268 86 C 308 86, 332 124, 362 150 C 400 183, 450 212, 450 272 C 450 342, 359 412, 284 412 C 234 412, 224 397, 190 376 C 159 357, 154 295, 134 304 C 114 312, 114 326, 98 326 C 84 326, 70 314, 70 300 C 70 282, 108 288, 108 268 C 108 250, 70 254, 70 236 C 70 222, 84 210, 98 210 C 114 210, 114 224, 134 232 C 150 239, 152 182, 178 166 C 197 154, 206 158, 214 140 C 226 114, 236 86, 268 86 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" data-line="outer"/>
+    <path d="M 258 94 C 284 94, 322 124, 340 138 C 362 155, 454 190, 454 268 C 454 340, 392 400, 300 400 C 226 400, 218 387, 190 366 C 166 348, 155 301, 140 296 C 124 290, 112 322, 96 322 C 80 322, 68 310, 68 292 C 68 274, 112 276, 112 266 C 112 256, 68 258, 68 240 C 68 222, 80 210, 98 210 C 116 210, 124 230, 140 236 C 156 242, 160 195, 178 186 C 200 175, 214 168, 222 150 C 232 127, 238 94, 258 94 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" data-line="outer"/>
   </g>
 
-  <!-- In front: the pectoral (fold shade under it, leaf, tapered ink line, highlight), blush, lip shadow and the tapered smile -->
+  <!-- In front: the pectoral (fold shade under it, ink leaf, colour leaf, edge light, highlight), blush, lip shadow and the tapered smile -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <g clip-path="url(#clownfish_body_clip)">
-      <ellipse cx="240" cy="352" rx="40" ry="24" fill="url(#clownfish_fold)" transform="rotate(-40 240 352)"/>
+      <ellipse cx="262" cy="350" rx="38" ry="22" fill="url(#clownfish_fold)" transform="rotate(-40 262 350)"/>
     </g>
-    <path d="M 262 322 C 236 322, 208 342, 210 374 C 232 374, 262 350, 262 322 Z" fill="url(#clownfish_pec_grad)"/>
+    <path d="M 286 316 C 254 316, 222 336, 230 374 C 258 374, 290 348, 286 316 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 284 320 C 258 320, 232 336, 238 366 C 258 366, 282 346, 284 320 Z" fill="url(#clownfish_pec_grad)" data-line="colour"/>
     <g clip-path="url(#clownfish_pec_clip)">
-      <ellipse cx="236" cy="340" rx="12" ry="5" fill="url(#clownfish_gloss)" fill-opacity="0.7" transform="rotate(-45 236 340)"/>
+      <ellipse cx="258" cy="338" rx="12" ry="5" fill="url(#clownfish_gloss)" fill-opacity="0.7" transform="rotate(-45 258 338)"/>
     </g>
-    <path d="M 262 322 C 262 350, 232 374, 210 374 C 228 366, 254 344, 262 322 Z" fill="#2B2D42" data-line="inner"/>
     <g clip-path="url(#clownfish_body_clip)">
-      <ellipse cx="226" cy="326" rx="18" ry="13" fill="url(#clownfish_blush)"/>
-      <ellipse cx="420" cy="324" rx="22" ry="14" fill="url(#clownfish_blush)"/>
+      <ellipse cx="246" cy="310" rx="16" ry="10" fill="url(#clownfish_blush)"/>
+      <ellipse cx="428" cy="312" rx="20" ry="13" fill="url(#clownfish_blush)"/>
     </g>
-    <path d="M 298 348 Q 334 384 370 344 Q 334 370 298 348 Z" fill="#B36F14" fill-opacity="0.35"/>
-    <path d="M 298 342 Q 334 378 370 338 Q 334 364 298 342 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 320 330 Q 352 358 384 326 Q 352 344 320 330 Z" fill="#B36F14" fill-opacity="0.35"/>
+    <path d="M 320 324 Q 352 352 384 320 Q 352 338 320 324 Z" fill="#2B2D42" data-line="inner"/>
   </g>
 
   <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
@@ -210,36 +214,36 @@
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eyes open: ink disc r 52 with the sclera r 45 set 3 lower (a ring 10 on top, 4 under), iris r 33, lid shade, lid shine, two catch-lights -->
+  <!-- Eyes open: ink disc r 48 with the sclera r 42 set 2 lower (a ring 8 on top, 4 under), iris r 31, lid shade, lid shine, two catch-lights -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g transform="translate(262 262)">
-      <circle r="52" fill="#2B2D42" data-line="inner"/>
-      <circle cx="0" cy="3" r="45" fill="url(#clownfish_sclera)" data-line="colour"/>
+    <g transform="translate(280 260)">
+      <circle r="48" fill="#2B2D42" data-line="inner"/>
+      <circle cx="0" cy="2" r="42" fill="url(#clownfish_sclera)" data-line="colour"/>
       <g clip-path="url(#clownfish_sclera_clip)">
-        <ellipse cx="0" cy="-28" rx="48" ry="27" fill="url(#clownfish_lid_shade)"/>
+        <ellipse cx="0" cy="-26" rx="45" ry="25" fill="url(#clownfish_lid_shade)"/>
       </g>
-      <circle cx="1" cy="6" r="33" fill="url(#clownfish_iris)"/>
-      <ellipse cx="1" cy="34" rx="23" ry="12" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
-      <circle cx="-9" cy="-6" r="12" fill="#FFFFFF"/>
-      <circle cx="14" cy="14" r="5.5" fill="#FFFFFF"/>
+      <circle cx="1" cy="5" r="31" fill="url(#clownfish_iris)"/>
+      <ellipse cx="1" cy="32" rx="21" ry="11" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
+      <circle cx="-8" cy="-6" r="11" fill="#FFFFFF"/>
+      <circle cx="13" cy="13" r="5" fill="#FFFFFF"/>
     </g>
-    <g transform="translate(378 262)">
-      <circle r="52" fill="#2B2D42" data-line="inner"/>
-      <circle cx="0" cy="3" r="45" fill="url(#clownfish_sclera)" data-line="colour"/>
+    <g transform="translate(388 260)">
+      <circle r="48" fill="#2B2D42" data-line="inner"/>
+      <circle cx="0" cy="2" r="42" fill="url(#clownfish_sclera)" data-line="colour"/>
       <g clip-path="url(#clownfish_sclera_clip)">
-        <ellipse cx="0" cy="-28" rx="48" ry="27" fill="url(#clownfish_lid_shade)"/>
+        <ellipse cx="0" cy="-26" rx="45" ry="25" fill="url(#clownfish_lid_shade)"/>
       </g>
-      <circle cx="1" cy="6" r="33" fill="url(#clownfish_iris)"/>
-      <ellipse cx="1" cy="34" rx="23" ry="12" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
-      <circle cx="-9" cy="-6" r="12" fill="#FFFFFF"/>
-      <circle cx="14" cy="14" r="5.5" fill="#FFFFFF"/>
+      <circle cx="1" cy="5" r="31" fill="url(#clownfish_iris)"/>
+      <ellipse cx="1" cy="32" rx="21" ry="11" fill="url(#clownfish_lid_shine)" clip-path="url(#clownfish_iris_clip)"/>
+      <circle cx="-8" cy="-6" r="11" fill="#FFFFFF"/>
+      <circle cx="13" cy="13" r="5" fill="#FFFFFF"/>
     </g>
   </g>
 
   <!-- Eyes closed: happy tapered arcs (0 -> 12 -> 0 cu), same centres as the open eyes -->
   <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none">
-    <path d="M 216 274 Q 262 224 308 274 Q 262 248 216 274 Z" fill="#2B2D42" data-line="inner"/>
-    <path d="M 332 274 Q 378 224 424 274 Q 378 248 332 274 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 236 272 Q 280 224 324 272 Q 280 248 236 272 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 344 272 Q 388 224 432 272 Q 388 248 344 272 Z" fill="#2B2D42" data-line="inner"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->

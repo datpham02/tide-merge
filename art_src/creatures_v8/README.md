@@ -8,9 +8,40 @@ and runs `tools/check_skin.gd`.
 
 | File | Species | Status |
 | --- | --- | --- |
-| `whale.svg` | whale (size 10) | pilot candidate, round 3 ("one continuous line") |
-| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 3 |
+| `whale.svg` | whale (size 10) | pilot candidate, round 4 (identity, colour, line weight) |
+| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 4 |
 | `tools/render_review.gd` | the task-local review renderer and preflight (writes `art_src/review/SOU-p4-creatures/`) | |
+
+## Round 4: identity, colour, line weight (Board review of round 3, 2026-12-19)
+
+The Board's render of round 3 showed the one continuous contour working (kept) but the creatures weaker: the
+whale still purple, a drop with a fish tail; the clownfish's bands thin lines (a goldfish); the line weight
+nearly uniform; the outline-ring check failed (the two spout drops' white discs left a 5 cu navy ring). Round 4,
+same method (one closed cubic contour, ink fill + inset colour fill + the navy 16 anchor stroke, tapered inner
+lenses):
+
+1. **Whale.** New contour: a broad round head on the right, the blowhole hump at the top-left with a saddle
+   before the head dome, the back and the belly sweeping into a short tail stock that lifts up-left and ends in
+   a two-lobed rounded fluke (a heart: one lobe up, one left, a rounded notch, the stock entering at the heart's
+   point), with a smooth armpit between the stock and the body. The concept's colours: body gradient `#8AD4F8`
+   top, **`#55B1EB` base** (the new declared middle stop), `#3D9BE0` bottom; a white belly from the chin along
+   the underside into the stock, with a tapered belly line and two grooves; pink cheeks; the closed-eye smile on
+   `eyes_closed`. The spout drops get an 8 cu navy ring (6.8 px, above the 6 px the ring check samples).
+2. **Clownfish.** The body a little longer than tall (315 x 274 cu without the crown and the tail), a low rounded
+   dorsal crown, a tail with two rounded lobes. **Two bold white bands** that wrap the body, each edged by a
+   tapered navy line on both sides: the head band (42 cu) behind the eyes and the stock band (32 cu). The tail
+   lobes, the crown and the pectoral carry a thicker navy edge at their tips (inset 11, the pectoral an ink leaf
+   under the colour leaf) with the orange-to-white edge light inside. A third band does not fit between the head
+   band and the eyes at this chibi head size (the eyes take the right two thirds of the body).
+3. **Line weight.** Inset 4-5 on top (12-13 cu visible), 12 under the belly (20 cu, 1.6 x), 11 on the fluke's and
+   the tail lobes' outer curves (19), 2-3 at the armpit, the stock joins and the notch (10-11).
+
+**Recolour after the whale palette change.** The Candy Shore and Neon Reef whale overlays carry
+`data-classic-base="#6577D8"`, which is no longer a colour of `whale.svg`. `tools/export_skins.gd` itself needs no
+change (its rule is unchanged); the overlay attribute must become the new base in the skin Task. The review
+renderer runs the same rule with the v8 declared base as a fallback and prints an `info` line saying so, so
+`recolour.png` still shows the recipe on the new paths; the declared-base check is a note for the whale
+(`PALETTE_CHANGED`) and still a check for the clownfish.
 
 ## Round 3: one continuous line (Board feedback 2026-12-19, "nét vẽ liền")
 
@@ -86,7 +117,8 @@ amended (a v8 section) in a follow-up documentation Task once the Board approves
 
 Original, hand-authored SVG text by `game-artist`, no image model, no traced reference. The Board's Home concept
 (`docs/design/home-revamp/concept.webp`) is the target described in words (round mass, pale belly, small rounded
-fins, dome light, broad rim light, big soft gloss, large glossy eyes, rosy cheeks, wide smile, closed-eye smile);
+fins, dome light, broad rim light, big soft gloss, large glossy eyes, rosy cheeks, wide smile, closed-eye smile;
+round 4: sky blue back, white belly, lifted tail with a heart-shaped fluke, bold white bands edged in navy);
 no shape is copied from it. The renderer crops the concept's whale into `fit_90.png` for comparison only.
 
 ## Rendering (the Board runs it; `game-artist` cannot run `godot --script`)

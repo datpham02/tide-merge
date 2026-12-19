@@ -45,7 +45,10 @@ extends SceneTree
 ##                        it is one closed subpath and the recolour anchor, and exactly one ink silhouette;
 ##                        C1 xor today -> v8, the 64 px filled xor (S9) and the skin xor against today's skin are
 ##                        reported but no longer checked (Board decision 2026-12-19: the redraw may change the
-##                        silhouette; the species must still read at 48 px, which is a visual check on sizes.png)
+##                        silhouette; the species must still read at 48 px, which is a visual check on sizes.png);
+##                        round 4: the whale's declared base is reported, not compared with today (the Board
+##                        changed its palette), and a skin overlay whose data-classic-base is no longer a colour
+##                        of the v8 file is recoloured with the v8 declared base and noted (PALETTE_CHANGED)
 ## Exit code 1 on any read/write error or failed check (the images are written first).
 
 const V8_SRC: String = "res://art_src/creatures_v8/"
@@ -67,6 +70,12 @@ const PILOT: Array[String] = ["whale", "clownfish"]
 const SPECIES: Array[String] = ["plankton", "shrimp", "crab", "clownfish", "puffer", "turtle", "octopus", "dolphin",
 	"shark", "whale", "blue_whale"]
 const SETS: Array[String] = ["cs_candy_shore", "cs_neon_reef"]
+## Species whose declared base the Board changed in round 4 (2026-12-19), with the reason: the "same as today"
+## check becomes a note for them, and the skin overlays authored on the old base are recoloured through the
+## fallback in _read_recipe.
+const PALETTE_CHANGED: Dictionary = {
+	"whale": "the concept's sky blue, about #6EC6F5 to #3D9BE0, with a white belly and pink cheeks",
+}
 const THEMES: Array[String] = ["pt_classic", "pt_twilight_reef", "pt_emerald_cove"]
 
 ## As tools/export_creatures.gd and tools/export_skins.gd.
@@ -326,8 +335,19 @@ func _read_recipe(set_id: String, sp: String, classic_text: String) -> Dictionar
 		_error("%s: bad root attributes" % path)
 		return {}
 	if not classic_text.contains(classic_hex):
-		_error("%s: data-classic-base %s is not a colour of the v8 %s.svg" % [path, classic_hex, sp])
-		return {}
+		# Round 4 (Board 2026-12-19): the whale's palette changed to the concept's sky blue, so the overlays
+		# authored against the old base no longer name a colour of the v8 file. tools/export_skins.gd would stop
+		# here; this review tool runs the same rule with the v8 declared base instead and notes, once per overlay,
+		# that the overlay's data-classic-base must be re-authored in the skin Task.
+		var declared: String = _declared_base(classic_text, sp)
+		if declared.is_empty():
+			_error("%s: data-classic-base %s is not a colour of the v8 %s.svg and no declared base found" % [path, classic_hex, sp])
+			return {}
+		var note_key: String = "recipe_fallback/" + path
+		if not _data.has(note_key):
+			_data[note_key] = true
+			_note("%s/%s: overlay data-classic-base %s is not a colour of the v8 file; the recolour ran with the v8 declared base %s (tools/export_skins.gd needs no change; the overlay's data-classic-base must become %s in the skin Task)" % [set_id, sp, classic_hex, declared, declared])
+		classic_hex = declared
 	var recipe: Dictionary = {
 		"path": path,
 		"classic_base": Color(classic_hex),
@@ -522,8 +542,13 @@ func _preflight() -> void:
 		_note("%s: S9 filled silhouette at 64 px xor %.4f (reported only; see C1)" % [sp, xor64])
 		var declared: String = _declared_base(text, sp)
 		var today_declared: String = _declared_base(_text("res://art_src/creatures/" + sp + ".svg"), sp)
-		_check("%s: declared base (middle stop of %s_body_grad) %s, today %s (same)" % [sp, sp, declared, today_declared],
-			declared == today_declared and declared != "")
+		if PALETTE_CHANGED.has(sp):
+			_check("%s: declared base (middle stop of %s_body_grad) present: %s" % [sp, sp, declared], declared != "")
+			_note("%s: declared base %s, today %s (changed by the Board's round-4 direction: %s)" % [
+				sp, declared, today_declared, PALETTE_CHANGED[sp]])
+		else:
+			_check("%s: declared base (middle stop of %s_body_grad) %s, today %s (same)" % [sp, sp, declared, today_declared],
+				declared == today_declared and declared != "")
 		for set_id: String in SETS:
 			var recipe: Dictionary = _read_recipe(set_id, sp, text)
 			_check("%s/%s: skin overlay recipe reads and anchors on the v8 file" % [set_id, sp], not recipe.is_empty())
