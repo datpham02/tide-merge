@@ -213,7 +213,7 @@ A full screen (1). The Dim and the floating card are replaced by the Phase 3 sta
 | 2 | **Panel** `panel_cream` (nine-patch, margins 60), content inset 48 (inner 856, left = cx - 428); inside it the scroll area (`DragScroll`, dead zone 40, as today) | 952 x (H - T - B - 384) | left = cx - 476, top = S_top + 144, bottom = S_bot - 160 |
 | 3 | Back `button_back` | 952 x 136 | left = cx - 476, top = S_bot - 136 |
 
-The Back button's close icon goes (Phases 2 and 3 Back has the word only). Panel heights: 1536 / 1356 (1920), 2016 / 1836 (2400), 2256 / 2076 (2640). The release content (6.2) is 828 tall and never scrolls; the debug content scrolls.
+The Back button's close icon goes (Phases 2 and 3 Back has the word only). Panel heights: 1536 / 1356 (1920), 2016 / 1836 (2400), 2256 / 2076 (2640). The release content (6.2) is 1204 tall with the status line (Audio 264 + Controls 568 + Privacy 264 + two gaps of 24 + the status line 60) and never scrolls: the shortest panel's inner height is 1356 - 96 = 1260 (1080 x 1920 with insets); the debug content scrolls.
 
 ### 6.2 Sections and rows
 
@@ -223,14 +223,14 @@ Sections are `settings_section` plates (nine-patch, margins 48, a soft cream-sha
 | --- | --- | --- | --- |
 | Toggle row (Sound, Music two-up; Haptics, Leaderboard full) | `settings_row` (nine-patch, margins 40, cream) | 396 x 136 two-up (16 apart) or 808 x 136 | icon 56 (today's `sound_on` / `sound_off`, `music_*`, `haptics_*`, `leaderboard_cup`) + label 44 navy at the left; the **switch** at the right, 24 in |
 | Switch | `switch_track_off` / `switch_track_on` (pictures) with `switch_knob` (picture) | 144 x 80, knob 68 | the knob slides 64 px in 0.12 s (`SWITCH_SLIDE_S`, a token; today's literal); on = green track and the knob right; the icon swaps as today, so the state is told by position, colour and icon |
-| Action row (Reset best score, Privacy policy, Privacy options, every developer button) | `button_back` | 808 x 136 or 396 x 136 two-up | icon 56 + label 44 shrinking in steps of 2 to 30 to fit one line ("Clear level progress" at 396) |
+| Action row (Reset best score full; Privacy policy and Privacy options two-up; every developer button) | `button_back` | 808 x 136 or 396 x 136 two-up (16 apart) | icon 56 + label 44 shrinking in steps of 2 to 30 to fit one line ("Clear level progress" and "Privacy options" at 396) |
 | Confirm box (Reset best, Reset progress, Clear level progress) | the row swaps to: a line 40 navy, then Cancel (`button_back` 396 x 136) and the action (`home_play` 396 x 136, 64 navy) | 808 x 196 | today's texts and swap logic |
 | Segmented choice (variant; test ad mode; test leaderboard mode) | `tab_plate` / `tab_plate_on` (Phase 2) chips of equal width, 12 apart, 136 tall; selected: gold with the label 40 navy; others: blue with the label 40 white, outline 5 | 808 x 136 (two rows for the six leaderboard modes) | `SegmentedControl` keeps `select`, `selection_changed` and its ids; the trough goes |
 | Caption | none | 808 wide | 36 navy at 85 %, wrapping (the variant, ad and leaderboard explainers; the status line at the end of the Developer section) |
 
 Release build: Audio, Controls (Haptics, Leaderboard when available, Reset best score), Privacy (when a URL or the consent option exists). **The whole Developer section, including Export log and Physics debug, is hidden in release builds** (m1 10 "removed or hidden before M2 release", m3 6.3); today its header and that row still show in release, which this document treats as a defect the build fixes. The status line ("Best score reset." and the developer messages) stays inside the section that owns it; in release it sits under Reset best score in the Controls section.
 
-Release stack height: Audio 24 + 64 + 16 + 136 + 24 = 264; Controls 24 + 64 + 16 + 136 x 3 + 16 x 2 + 24 = 568 (with Leaderboard); total 264 + 24 + 568 = 856 at most, which fits the shortest panel (1356) with room. Settings opened from Pause returns to Pause and from Home to Home, unchanged; it keeps `open()` / `close()`; the HUD's alpha 0 while it is open stays.
+Release stack height: Audio 24 + 64 + 16 + 136 + 24 = 264; Controls 24 + 64 + 16 + 136 x 3 + 16 x 2 + 24 = 568 (with Leaderboard); Privacy 24 + 64 + 16 + 136 + 24 = 264 (the two buttons two-up on one row; when only one of the two exists it is full width, 808, same height); sections 264 + 568 + 264 + two gaps of 24 = 1144; plus the status line under Reset best score (16 + 44 = 60) the total is **1204**, against the shortest panel's inner height of 1260 (1356 - 96 at 1080 x 1920 with insets), so the release content never scrolls. Settings opened from Pause returns to Pause and from Home to Home, unchanged; it keeps `open()` / `close()`; the HUD's alpha 0 while it is open stays.
 
 ## 7. Levels
 
@@ -259,7 +259,7 @@ Nodes: `node_locked`, `node_open`, `node_cleared` (pictures 136 x 136), the numb
 
 ### 7.4 The level start card
 
-A modal (1) over the map. Panel `panel_cream` **952 x 1216**, bottom = S_bot. Banner `banner_blue`, "Level 5" / "Map 1".
+A modal (1) over the map. Panel `panel_cream` **952 x 1212** (Back ends at 1164, plus C2's 48 px bottom pad), bottom = S_bot. Banner `banner_blue`, "Level 5" / "Map 1".
 
 | # | Element | Box (y from p) | Text |
 | --- | --- | --- | --- |
@@ -271,7 +271,16 @@ A modal (1) over the map. Panel `panel_cream` **952 x 1216**, bottom = S_bot. Ba
 | 6 | **Start** (primary, `icon_play` 72) | 856 x 220 at y 792 | "Start" 84 (220, `MENU_PLAY_HEIGHT`, kept) |
 | 7 | Back (secondary) | 856 x 136 at y 1028 | "Back" 64 |
 
-When the chips need two lines (a tier 6 to 8 level with five rules and a boon), items 4 to 7 do not move: the explainer's slot shrinks to one line (40 tall) and the chips take 96 + 16 + 96. p = 648 / 588 (1920), 1128 / 1068 (2400), 1368 / 1308 (2640).
+p = 652 / 592 (1920), 1132 / 1072 (2400), 1372 / 1312 (2640).
+
+**Two-line chips case** (a tier 6 to 8 level with five rules and a boon): the chips take 96 + 16 + 96, y 384 to 592. Start (6) and Back (7) do not move; items 4 and 5 do:
+
+| # | Element | Box (y from p) | Text |
+| --- | --- | --- | --- |
+| 4 | Explainer | 856 x 40 at y 604 to 644 | one line, 40 navy, centred; the slot stays when empty |
+| 5 | Stars | sockets 80 with glyphs 32, 32 apart, y 652 to 732; captions 30 at y 736 to 768 | or the First clear / Cleared chip (a map), 80 tall at y 652 |
+
+Nothing else changes; no two elements intersect in either case (C2).
 
 ## 8. Motion (all screens)
 
@@ -312,7 +321,7 @@ A one-line pointer to this part sits at each of these rules.
 | m2-design.md | 8.2 Game screen | the glass power-up button and fan slots' look; the hint pill "plate" | 4.2 items 8 to 10: `tray_button`, `tray_slot`, Phase 3 icons at 104, `tray_badge`; every place and rule stays |
 | m2-design.md | 8.6 Game Over | coin row under the largest creature, book row, Play again / Home / Shop | 2.1: the coins beside the creature (two cells), the book row under both; the order of the buttons stays |
 | m3-design.md | 7.2 Level map | header "Levels" and the star total; panels "about 520 px"; 136 nodes; a locked tier shows a lock | 7.1 to 7.3: ribbon and `hud_pill`, `tier_panel` 596 / 292, emblems, the path dots, `lock_band`; the states and the scroll rule stay |
-| m3-design.md | 7.3 Level start card | `ModalPanel` about 952 wide; header; goal row; rules chips; stars row; Start as large as Play | 7.4: `panel_cream` 952 x 1216, `banner_blue`, two `book_stat_tile` tiles, `rule_chip`, Start 856 x 220 |
+| m3-design.md | 7.3 Level start card | `ModalPanel` about 952 wide; header; goal row; rules chips; stars row; Start as large as Play | 7.4: `panel_cream` 952 x 1212, `banner_blue`, two `book_stat_tile` tiles, `rule_chip`, Start 856 x 220 |
 | m3-design.md | 7.4 The level HUD | goal pill "about 270 px" | 4.2 item 2b: 392 x 144 on `hud_pill` (today's real width); contents unchanged |
 | m3-design.md | 7.5 Level win overlay | ribbon "Level clear", stars, coin row, tier row, book row, buttons | 3.1: `banner_gold`, `star_socket` / `star_gold`, the rows slot, the 1360 panel |
 | m3-design.md | 7.6 Level fail overlay | ribbon "Not this time", cause, progress, buttons; ad rows above Try again | 3.2: `banner_wood`, `book_chip` progress, the 1280 panel; the ad slot rule stays |
@@ -325,7 +334,7 @@ A one-line pointer to this part sits at each of these rules.
 
 ### Code values and tests that change with them
 
-Tokens in `ui_tokens.gd`: retired `BANNER_HEIGHT` 170 and `BANNER_OVERLAP` 86 (banner box 720 x 160, overlap 80: new `BANNER_BOX` and `BANNER_OVERLAP` 80), `HOME_BUTTON` 196, `OVER_COIN_FONT` 120, `OVER_COIN_ICON` 96, `OVER_TOTAL_ICON` 40, `OVER_BOOK_ICON` 72 (unused today; replaced by the boxes of 2.1: 96, 72, 36, 64), `ROW_HEIGHT` 140 and `SECTION_GAP` 20 (unused; rows are 136, sections 24 apart), `LEVEL_BACK_HEIGHT` 140 (Back is 136), `LEVEL_HEADER_HEIGHT` 160 (the band is 148 inside the 12 inset, unchanged in effect), `LEVEL_NAME_FONT` 60 to 56, `LEVEL_MAP_HEADER_FONT` 84 (the ribbon's 52), `LEVEL_CHIP_ICON` 64 to 56, `LEVEL_CARD_GOAL_FONT` 96 to 88, `LEVEL_EXPLAINER_FONT` 42 to 40, `LEVEL_CARD_STAR_CAPTION` 30 kept, `LEVEL_LOCKED_BAND` 96 kept, `MENU_PLAY_HEIGHT` 220 kept (the Start button), `BUTTON_HEIGHT_PRIMARY` 184 kept (now used), `BUTTON_HEIGHT` 144 retired (secondaries are 136, `ICON_BUTTON`). New: `MODAL_PANEL_WIDTH` 952, `MODAL_INNER` 856, `MODAL_BUTTON_GAP` 16, `MODAL_BOTTOM_PAD` 48, the panel heights 1560 / 1360 / 1280 / 792 / 944 / 1216, `PAUSE_LIFT` 96, `GAME_OVER_SCORE_FONT` 176, `RESULT_COIN_FONT` 96, `SWITCH_SLIDE_S` 0.12, `SWITCH_TRACK` 144 x 80 (replaces `TOGGLE_TRACK`), `SWITCH_KNOB` 68, `HUD_GOAL_PILL` 392 x 144, `HUD_CHIP_Y` 278, `MAP_DOT` 20 and `MAP_DOT_STEP` 36, `TIER_EMBLEM` 120, `BANNER_FONT` 72 and `BANNER_FONT_MIN` 52. Retired code: `GameOverScreen` compact mode (`COMPACT_BELOW_PX`, `_set_compact`), `TitleBanner`'s drawn plank and ribbon (`_draw`, `play_burst`, the twinkle), `SegmentedControl`'s trough, `ToggleSwitch`'s `_draw` of the track and knob (they become `TextureRect`s), `LevelWinScreen`'s `Ribbon` / `Burst` / `RibbonArt` nodes, the `tier_header_*.svg` clamp at tier 6, the twelve `star_*_{48,96}.svg` loads, `assets/icons/close.svg` on Settings' Back.
+Tokens in `ui_tokens.gd`: retired `BANNER_HEIGHT` 170 and `BANNER_OVERLAP` 86 (banner box 720 x 160, overlap 80: new `BANNER_BOX` and `BANNER_OVERLAP` 80), `HOME_BUTTON` 196, `OVER_COIN_FONT` 120, `OVER_COIN_ICON` 96, `OVER_TOTAL_ICON` 40, `OVER_BOOK_ICON` 72 (unused today; replaced by the boxes of 2.1: 96, 72, 36, 64), `ROW_HEIGHT` 140 and `SECTION_GAP` 20 (unused; rows are 136, sections 24 apart), `LEVEL_BACK_HEIGHT` 140 (Back is 136), `LEVEL_HEADER_HEIGHT` 160 (the band is 148 inside the 12 inset, unchanged in effect), `LEVEL_NAME_FONT` 60 to 56, `LEVEL_MAP_HEADER_FONT` 84 (the ribbon's 52), `LEVEL_CHIP_ICON` 64 to 56, `LEVEL_CARD_GOAL_FONT` 96 to 88, `LEVEL_EXPLAINER_FONT` 42 to 40, `LEVEL_CARD_STAR_CAPTION` 30 kept, `LEVEL_LOCKED_BAND` 96 kept, `MENU_PLAY_HEIGHT` 220 kept (the Start button), `BUTTON_HEIGHT_PRIMARY` 184 kept (now used), `BUTTON_HEIGHT` 144 retired (secondaries are 136, `ICON_BUTTON`). New: `MODAL_PANEL_WIDTH` 952, `MODAL_INNER` 856, `MODAL_BUTTON_GAP` 16, `MODAL_BOTTOM_PAD` 48, the panel heights 1560 / 1360 / 1280 / 792 / 944 / 1212, `PAUSE_LIFT` 96, `GAME_OVER_SCORE_FONT` 176, `RESULT_COIN_FONT` 96, `SWITCH_SLIDE_S` 0.12, `SWITCH_TRACK` 144 x 80 (replaces `TOGGLE_TRACK`), `SWITCH_KNOB` 68, `HUD_GOAL_PILL` 392 x 144, `HUD_CHIP_Y` 278, `MAP_DOT` 20 and `MAP_DOT_STEP` 36, `TIER_EMBLEM` 120, `BANNER_FONT` 72 and `BANNER_FONT_MIN` 52. Retired code: `GameOverScreen` compact mode (`COMPACT_BELOW_PX`, `_set_compact`), `TitleBanner`'s drawn plank and ribbon (`_draw`, `play_burst`, the twinkle), `SegmentedControl`'s trough, `ToggleSwitch`'s `_draw` of the track and knob (they become `TextureRect`s), `LevelWinScreen`'s `Ribbon` / `Burst` / `RibbonArt` nodes, the `tier_header_*.svg` clamp at tier 6, the twelve `star_*_{48,96}.svg` loads, `assets/icons/close.svg` on Settings' Back.
 
 | Test file | Lines (main `efff6a7`) | Old assertion | New assertion |
 | --- | --- | --- | --- |
@@ -450,7 +459,7 @@ Budget (README 2.4): the sum of the phase's files at most 4 MB on disk; no textu
 - **C25** Eight `tier_panel`s, tier 8 on top, 952 wide; each shows its emblem `tier_emblem_n`, its name, its rule discs (tier 1 none, tier 3 tide, tiers 6 to 8 five); a locked tier shows `lock_band` and no node; an open tier shows 5 nodes 136 x 136 in rows of 3 and 2, 32 apart, and the path dots behind them with `map_dot_on` only between two cleared nodes.
 - **C26** Node states, the single pulsing next node, the finale ring, the star sockets' visibility and fill, the locked shake (on the face, no signal), the scroll focus and `DragScroll` pass today's tests; the Events tab's shake moves its face and its global rect is unchanged after 0.15 s.
 - **C27** Events: three band panels with the name, band-number `pip_on` dots and four nodes "01" to "12"; the `badge_alert` on the tab while `has_new_events`; "Clear 3-5 to open" on a locked tap; the tab memory and payouts unchanged.
-- **C28** The start card's rectangles of 7.4 at every size for 1-1 (No rules), 5-4 (five chips, two lines) and E-01 (map); the goal tile shows the creature's body (no bubble) or the icon and number; the drops tile; the explainer rules; Start 856 x 220; Back; `show_level` refuses a locked level as today.
+- **C28** The start card's rectangles of 7.4 at every size for 1-1 (No rules), 5-4 (five chips, two lines) and E-01 (map); in the two-line case the chips end at 592, the explainer is 856 x 40 at 604 to 644, the star sockets are 80 (glyphs 32) at 652 to 732 with captions at 736 to 768, and Start and Back keep their one-line rectangles; the goal tile shows the creature's body (no bubble) or the icon and number; the drops tile; the explainer rules; Start 856 x 220; Back; `show_level` refuses a locked level as today.
 
 **Motion and scope**
 - **C29** After `close()` no looping tween of any screen is valid (rays, sparkles, pulses, switch slides); after `open()` the ambient motion runs; under Reduce Motion none of the part 8 pops, sparkles or rises run.
