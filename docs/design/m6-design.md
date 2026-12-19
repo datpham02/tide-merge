@@ -200,6 +200,8 @@ Neither is dark: both pass P2 everywhere in the play area, and their only dark p
 
 ### 4.5 Merge effects
 
+*(Phase 4 Track B, Board 2026-12-19: Classic's bubble texture and box floor and the redraw of the four effects' textures are in `phase4-revamp/phase4-effects.md` parts 2 and 3; **E1's list of non-skinned bursts is amended by its part 1.6** (the whale's pop, Shrink's ring, the golden pop and the sink take their own numbers, still never skinned); every other rule, number and profile here stays.)*
+
 A merge effect changes the **look and the motion** of the splash a merge makes (`scripts/game/effects.gd`, `_ring`): the particle shape, size, count, lifetime and movement, and up to three tints. It changes **no game number**: no score, no physics, no sound, no shake, no rule.
 
 **Rule change (SOU-220, Board 2026-12-12).** The first version of this section tied every effect to Classic's numbers (12 particles, 0.6 s, speed 18) and capped each particle at Classic's 208 px² of drawn area. Measured by the Board on the phone, every effect then showed as 2 to 4 px dots that could not be told apart, in the preview and in play ("what is a skin for if every one looks basic"). **Classic stays exactly as it is** (it keeps the `balance.json` numbers `merge_particles` = 12, `merge_particle_lifetime` = 0.6 s, `merge_particle_speed` = 18, and every non-skinned burst keeps using them). **Each paid or earned effect has its own motion profile** (below), recognisable on a phone at a glance, inside the readability limits of E2.
