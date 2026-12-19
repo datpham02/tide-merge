@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 5, "Kelp Reef" (120 x 120; phase4-screens.md 7.2). The
+     round window: green-blue reef water (#7FE0D6 -> #176E7A), three kelp ribbons rising from the lower edge
+     (#6FD48A -> #2F8A48 with a lighter mid-rib, round tips, no straight cut: they leave the window through its
+     clip, the stems curving), a small red branch coral at the right foot, a few bubbles. Edge #1B7A7A at 3,
+     highlight arc white.
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from the Home reef pieces). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7FE0D6"/>
+      <stop offset="1" stop-color="#176E7A"/>
+    </linearGradient>
+    <linearGradient id="kelp" x1="0" y1="20" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FE09A"/>
+      <stop offset="1" stop-color="#2F8A48"/>
+    </linearGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#water)"/>
+    <path d="M 40 4 L 52 4 L 46 70 L 30 70 Z" fill="#FFFFFF" fill-opacity="0.12"/>
+    <!-- kelp ribbons: thick strokes in the kelp colour with a lighter rib -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M 34 122 C 30 100, 44 86, 38 66 C 32 48, 44 36, 40 22" stroke="#2F8A48" stroke-width="13"/>
+      <path d="M 34 122 C 30 100, 44 86, 38 66 C 32 48, 44 36, 40 22" stroke="url(#kelp)" stroke-width="10"/>
+      <path d="M 34 118 C 31 100, 43 86, 38 66 C 33 50, 43 38, 40 26" stroke="#C9F2C0" stroke-opacity="0.5" stroke-width="2"/>
+      <path d="M 64 122 C 68 102, 56 90, 62 72 C 68 54, 56 44, 60 30" stroke="#2F8A48" stroke-width="12"/>
+      <path d="M 64 122 C 68 102, 56 90, 62 72 C 68 54, 56 44, 60 30" stroke="url(#kelp)" stroke-width="9"/>
+      <path d="M 64 118 C 67 102, 57 90, 62 72 C 67 56, 57 46, 60 34" stroke="#C9F2C0" stroke-opacity="0.5" stroke-width="2"/>
+      <path d="M 88 122 C 84 106, 94 96, 90 80 C 86 66, 94 58, 92 46" stroke="#2F8A48" stroke-width="11"/>
+      <path d="M 88 122 C 84 106, 94 96, 90 80 C 86 66, 94 58, 92 46" stroke="url(#kelp)" stroke-width="8"/>
+    </g>
+    <!-- a small red branch coral at the lower left -->
+    <g fill="none" stroke="#E0604A" stroke-width="4" stroke-linecap="round">
+      <path d="M 16 118 C 16 104, 12 100, 10 92"/><path d="M 16 108 C 20 102, 24 100, 26 94"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.3"><circle cx="76" cy="50" r="3"/><circle cx="80" cy="40" r="2"/></g>
+    <path d="M 4 60 A 56 56 0 0 0 116 60 L 116 116 L 4 116 Z" fill="#0E4A50" fill-opacity="0.18"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#1B7A7A" stroke-width="3"/>
+</svg>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): SETTINGS ROW, the cream plate of a toggle row (396 x 136 two-up or
+     808 x 136; phase4-screens.md 6.2): icon 56 + label 44 navy at the left, the switch at the right. No text. The
+     Phase 2 button_back build at 136 tall: soft shadow; a deep blue lip (8 px visible, #2F7FCC -> #1F5FAA, navy
+     outline 6); the light blue rim x 7..353, y 6..122 rx 34 (#B8E6FF -> #6DBDF2 -> #3C90DB); a white gloss along the
+     rim's top; the cream inner pill inset 9 (x 16..344, y 15..113 rx 25) with a blue seam and a warm inset line
+     under its top edge; navy #2B2D42 outline 6. Label row centre y 64 of 136.
+     Canvas 360 x 136. NINE-PATCH: left 40, top 40, right 40, bottom 48 (rx 34 + 6 = 40). Width >= 120.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230 button_back). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="136" viewBox="0 0 360 136">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="6" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B8E6FF"/>
+      <stop offset="0.5" stop-color="#6DBDF2"/>
+      <stop offset="1" stop-color="#3C90DB"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="70" x2="0" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F7FCC"/>
+      <stop offset="1" stop-color="#1F5FAA"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="15" x2="0" y2="113" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cream_clip"><rect x="16" y="15" width="328" height="98" rx="25"/></clipPath>
+  </defs>
+  <rect x="9" y="22" width="342" height="110" rx="34" fill="#2B2D42" fill-opacity="0.18"/>
+  <rect x="7" y="14" width="346" height="116" rx="34" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="7" y="6" width="346" height="116" rx="34" fill="url(#rim)"/>
+  <rect x="11" y="10" width="338" height="108" rx="30" fill="none" stroke="url(#gloss)" stroke-width="3.5"/>
+  <rect x="16" y="15" width="328" height="98" rx="25" fill="url(#cream)" stroke="#3C90DB" stroke-width="2.5"/>
+  <g clip-path="url(#cream_clip)">
+    <rect x="18" y="17" width="324" height="98" rx="25" fill="none" stroke="#D9C08E" stroke-opacity="0.55" stroke-width="5"/>
+  </g>
+  <rect x="7" y="6" width="346" height="116" rx="34" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

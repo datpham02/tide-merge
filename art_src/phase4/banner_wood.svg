@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): BANNER WOOD, the title banner of Not this time and Paused
+     (phase4-screens.md 1.1, 3.2, 5). A picture. No text (the UI draws the title in the middle 560 x 96 box, centre
+     y 80, white with a navy outline). The look of today's plank (a wooden board with two leaf sprigs) redrawn in the
+     Phase style: board x 96..624, y 40..120 rx 14 with a warm wood gradient #E0A463 -> #B9793F -> #9A5E2C, a darker
+     lip 10 px under it (#7A4620), navy #2B2D42 outline 7, a light line along the top, three soft grain waves and a
+     knot (own hue, 45 %), two end straps; two almond leaves at each end (gradient #8FE07A -> #3FAE4F, navy outline
+     6, a light mid-vein), tips at (56, 22), (124, 6) and their mirrors: all inside the canvas. Top-left transparent.
+     Canvas 720 x 160 = the banner box. No mipmaps.
+     Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="40" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E0A463"/>
+      <stop offset="0.5" stop-color="#B9793F"/>
+      <stop offset="1" stop-color="#9A5E2C"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FE07A"/>
+      <stop offset="1" stop-color="#3FAE4F"/>
+    </linearGradient>
+    <linearGradient id="strap" x1="0" y1="40" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C98A4A"/>
+      <stop offset="1" stop-color="#8A5228"/>
+    </linearGradient>
+    <clipPath id="board_clip"><rect x="96" y="40" width="528" height="80" rx="14"/></clipPath>
+  </defs>
+  <!-- soft shadow -->
+  <rect x="100" y="48" width="528" height="84" rx="14" fill="#2B2D42" fill-opacity="0.18"/>
+  <!-- leaves (behind the board; their bases sit under the board's ends) -->
+  <g stroke="#2B2D42" stroke-width="6" stroke-linejoin="round">
+    <path d="M 104 48 Q 87.7 20.9 56 22 Q 72.3 49.1 104 48 Z" fill="url(#leaf)"/>
+    <path d="M 110 42 Q 130.9 29.4 124 6 Q 103.1 18.6 110 42 Z" fill="url(#leaf)"/>
+    <path d="M 616 48 Q 632.3 20.9 664 22 Q 647.7 49.1 616 48 Z" fill="url(#leaf)"/>
+    <path d="M 610 42 Q 589.1 29.4 596 6 Q 616.9 18.6 610 42 Z" fill="url(#leaf)"/>
+  </g>
+  <g fill="none" stroke="#DDF7C8" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round">
+    <path d="M 98 46 L 66 27"/><path d="M 112 36 L 121 13"/>
+    <path d="M 622 46 L 654 27"/><path d="M 608 36 L 599 13"/>
+  </g>
+  <!-- lip, board, grain -->
+  <rect x="96" y="50" width="528" height="80" rx="14" fill="#7A4620" stroke="#2B2D42" stroke-width="7"/>
+  <rect x="96" y="40" width="528" height="80" rx="14" fill="url(#wood)"/>
+  <g clip-path="url(#board_clip)" fill="none" stroke="#8A5430" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round">
+    <path d="M 130 70 Q 220 62 320 72 T 520 66"/>
+    <path d="M 160 98 Q 300 90 440 100 T 600 94"/>
+    <path d="M 420 54 Q 480 50 540 56"/>
+    <ellipse cx="190" cy="86" rx="10" ry="6"/>
+    <ellipse cx="190" cy="86" rx="4" ry="2.5"/>
+  </g>
+  <path d="M 114 50 L 606 50" fill="none" stroke="#F2C98F" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+  <!-- end straps -->
+  <g stroke="#2B2D42" stroke-width="5">
+    <rect x="118" y="36" width="22" height="88" rx="6" fill="url(#strap)"/>
+    <rect x="580" y="36" width="22" height="88" rx="6" fill="url(#strap)"/>
+  </g>
+  <g fill="#2B2D42">
+    <circle cx="129" cy="52" r="3.5"/><circle cx="129" cy="108" r="3.5"/>
+    <circle cx="591" cy="52" r="3.5"/><circle cx="591" cy="108" r="3.5"/>
+  </g>
+  <rect x="96" y="40" width="528" height="80" rx="14" fill="none" stroke="#2B2D42" stroke-width="7"/>
+</svg>

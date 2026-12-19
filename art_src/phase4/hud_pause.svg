@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): HUD PAUSE, the Pause button of the in-game HUD at (24, T + 8), 136 x 136
+     (phase4-screens.md 4.2 item 1; replaces pause_button.svg + icons/pause.svg). A picture: a gold rounded plate in
+     Home's Play look with two navy bars. Build: soft shadow; gold lip x 8..128, y 20..128 rx 30 (#C77A08 -> #9A5A06,
+     navy #2B2D42 outline 6; 12 px show under the body); body x 8..128, y 8..116 rx 30, gold #FFF3A0 -> #FFC531 ->
+     #E08E0C; a gloss band clipped inside; a pale rim light; navy outline 6; two rounded bars 18 x 56 at x 44 and 74,
+     y 34..90 (centre (68, 62)), navy. Over the sky, so it may be opaque. Pressed: hud_pause_pressed.svg (body 8 lower).
+     Canvas 136 x 136; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-227 / SOU-230). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 136 136">
+  <defs>
+    <linearGradient id="body" x1="0" y1="8" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.5" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E08E0C"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="90" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C77A08"/>
+      <stop offset="1" stop-color="#9A5A06"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="14" x2="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="12" x2="0" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBD6" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFF3A8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="8" y="8" width="120" height="108" rx="30"/></clipPath>
+  </defs>
+  <rect x="12" y="26" width="116" height="108" rx="30" fill="#2B2D42" fill-opacity="0.24"/>
+  <rect x="8" y="20" width="120" height="108" rx="30" fill="url(#lip)" stroke="#2B2D42" stroke-width="6"/>
+  <rect x="8" y="8" width="120" height="108" rx="30" fill="url(#body)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="20" y="14" width="96" height="34" rx="17" fill="url(#gloss)"/>
+  </g>
+  <rect x="13" y="13" width="110" height="98" rx="25" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <rect x="8" y="8" width="120" height="108" rx="30" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <g fill="#2B2D42">
+    <rect x="44" y="34" width="18" height="56" rx="8"/>
+    <rect x="74" y="34" width="18" height="56" rx="8"/>
+  </g>
+</svg>

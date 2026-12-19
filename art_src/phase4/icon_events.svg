@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): ICON EVENTS, the glyph of the Events total pill on the Levels screen
+     (phase4-screens.md 7.1 item 2, drawn 48). Navy #2B2D42 on none: a calendar page (rounded rect x 20..124,
+     y 34..128, stroke 10, a solid header band y 34..58 and two binder rings) with a five-point star in the page
+     (centre (72, 96), outer r 22). Fills the file: x 15..129, y 17..133.
+     Canvas 144 x 144; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <rect x="20" y="34" width="104" height="94" rx="12" fill="none" stroke="#2B2D42" stroke-width="10"/>
+  <path d="M 20 46 A 12 12 0 0 1 32 34 L 112 34 A 12 12 0 0 1 124 46 L 124 60 L 20 60 Z" fill="#2B2D42"/>
+  <g fill="#2B2D42">
+    <rect x="38" y="20" width="14" height="28" rx="7"/>
+    <rect x="92" y="20" width="14" height="28" rx="7"/>
+  </g>
+  <path d="M 72 74 L 77.7 88.2 L 92.9 89.2 L 81.2 99 L 84.9 113.8 L 72 105.6 L 59.1 113.8 L 62.8 99 L 51.1 89.2 L 66.3 88.2 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>
+</svg>

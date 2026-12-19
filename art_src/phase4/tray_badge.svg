@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TRAY BADGE, the navy pill holding the count "x n" 38 white at a fan
+     slot's top right (60 x 44, 4 px in; phase4-screens.md 4.2 item 9). No text. Build: body x 3..57, y 3..41 rx 16,
+     navy gradient #44476A -> #2B2D42, a white 90 % outline 3 (it sits on a glass slot over water), a gloss band
+     clipped inside. Text row centre y 22.
+     Canvas 60 x 44. NINE-PATCH: left 20, top 20, right 20, bottom 20 (rx 16 + 3 = 19).
+     Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="44" viewBox="0 0 60 44">
+  <defs>
+    <linearGradient id="body" x1="0" y1="3" x2="0" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#44476A"/>
+      <stop offset="1" stop-color="#2B2D42"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="5" x2="0" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="3" y="3" width="54" height="38" rx="16"/></clipPath>
+  </defs>
+  <rect x="3" y="3" width="54" height="38" rx="16" fill="url(#body)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="8" y="5" width="44" height="13" rx="6.5" fill="url(#gloss)"/>
+  </g>
+  <rect x="3" y="3" width="54" height="38" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3"/>
+</svg>

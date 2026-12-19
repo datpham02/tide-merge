@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 8, "Abyss Gate" (120 x 120; phase4-screens.md 7.2). The
+     round window: abyssal violet-black water (#2A1F5A -> #07040F), two dark rock pillars with round tops and a
+     glowing violet arch between them (the gate: a radial glow #B58CFF and a thin bright arc), a few faint sparks,
+     a dark floor. Edge #3A2C78 at 3, highlight arc white (40 %).
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A1F5A"/>
+      <stop offset="1" stop-color="#07040F"/>
+    </linearGradient>
+    <radialGradient id="gate" cx="60" cy="70" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9C4FF" stop-opacity="0.9"/>
+      <stop offset="0.4" stop-color="#B58CFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#B58CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rock" x1="0" y1="30" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3C3268"/>
+      <stop offset="1" stop-color="#140E2C"/>
+    </linearGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#water)"/>
+    <circle cx="60" cy="70" r="36" fill="url(#gate)"/>
+    <path d="M 38 92 C 38 56, 82 56, 82 92" fill="none" stroke="#E6D8FF" stroke-opacity="0.85" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- pillars with round tops -->
+    <path d="M 18 122 L 18 44 C 18 32, 36 32, 36 44 L 36 122 Z" fill="url(#rock)"/>
+    <path d="M 84 122 L 84 40 C 84 28, 104 28, 104 40 L 104 122 Z" fill="url(#rock)"/>
+    <path d="M 22 44 C 22 36, 32 36, 32 44" fill="none" stroke="#6B5AA6" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 88 40 C 88 32, 100 32, 100 40" fill="none" stroke="#6B5AA6" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#E6D8FF" fill-opacity="0.7">
+      <circle cx="52" cy="48" r="1.4"/><circle cx="70" cy="42" r="1.1"/><circle cx="60" cy="36" r="1.2"/>
+    </g>
+    <path d="M 0 100 C 24 94, 48 100, 70 98 C 92 96, 104 100, 122 94 L 122 122 L 0 122 Z" fill="#05030A" fill-opacity="0.7"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#3A2C78" stroke-width="3"/>
+</svg>

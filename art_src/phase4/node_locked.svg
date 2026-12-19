@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): LEVEL NODE, LOCKED (136 x 136; no number; phase4-screens.md 7.2;
+     replaces levels/level_node_locked.svg). The node_open build drained: band #D5DEE8 -> #A9B8CC -> #7F91AA, lip
+     #4E5E78, face #DCE1E9 with a slate hatch (4 px at 32 %, 18 apart, clipped to the face) so locked is not told by
+     colour alone, the gloss softer.
+     Canvas 136 x 136; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-156 / SOU-230). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 136 136">
+  <defs>
+    <linearGradient id="band" x1="0" y1="8" x2="0" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D5DEE8"/>
+      <stop offset="0.5" stop-color="#A9B8CC"/>
+      <stop offset="1" stop-color="#7F91AA"/>
+    </linearGradient>
+    <clipPath id="face_clip"><circle cx="68" cy="66" r="42"/></clipPath>
+    <mask id="lip_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="136" height="136">
+      <rect width="136" height="136" fill="#FFFFFF"/>
+      <circle cx="68" cy="66" r="58" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="68" cy="72" r="58" fill="#4E5E78" stroke="#2B2D42" stroke-width="6" mask="url(#lip_mask)"/>
+  <circle cx="68" cy="66" r="58" fill="url(#band)"/>
+  <circle cx="68" cy="66" r="53" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3"/>
+  <circle cx="68" cy="66" r="42" fill="#DCE1E9"/>
+  <g clip-path="url(#face_clip)">
+    <path d="M -10 108 L 74 24 M 8 108 L 92 24 M 26 108 L 110 24 M 44 108 L 128 24 M 62 108 L 146 24 M -28 108 L 56 24" fill="none" stroke="#8E9AAF" stroke-opacity="0.32" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <circle cx="68" cy="66" r="42" fill="none" stroke="#2B2D42" stroke-width="4"/>
+  <path d="M 18 66 A 50 50 0 0 1 43 22.7" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="68" cy="66" r="58" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>
