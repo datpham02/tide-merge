@@ -3,52 +3,59 @@
 Candidates for the Phase 4 track A creature redraw (`docs/design/phase4-revamp/README.md`). **Not loaded by
 the game**: `assets/creatures/` still holds the v7 export from `art_src/creatures/`. When the Board approves the
 direction, a follow-up Task moves the approved files into `art_src/creatures/`, re-exports with
-`tools/export_creatures.gd`, re-exports the skin sets with `tools/export_skins.gd` and runs `tools/check_skin.gd`.
+`tools/export_creatures.gd`, re-authors and re-exports the skin sets (`art_src/skins/`, `tools/export_skins.gd`)
+and runs `tools/check_skin.gd`.
 
 | File | Species | Status |
 | --- | --- | --- |
-| `whale.svg` | whale (size 10) | pilot candidate, round 1 |
-| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 1 |
+| `whale.svg` | whale (size 10) | pilot candidate, round 2 ("bold, like the concept") |
+| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 2 |
 | `tools/render_review.gd` | the task-local review renderer and preflight (writes `art_src/review/SOU-p4-creatures/`) | |
 
-## What v8 keeps and what it raises
+## Round 2: the Board's direction (2026-12-19, "Vẽ đậm như concept")
 
-Kept from v7, byte for byte: the 512 canvas, the bubble and collider groups, the eight layer ids and their order,
-the 0.85 scale on the five creature layers, every path (body, fins, tail, flipper, bands, spout), the eye centres
-and the ring size, the closed-eye arcs, the outline weights and the #7 palette. So the silhouette is v7's (C1 xor
-about 0, measured by the renderer) and nothing lies beyond r 190.
+Round 1 kept every v7 path and only raised the shading; the Board's render showed that a player would not see
+the difference. Round 2 redraws both creatures to the concept's characters (`docs/design/home-revamp/concept.webp`,
+its whale, shark and puffer), described in words, nothing copied:
 
-Raised (the Board's brief: volume, a rim light on the shadow side, a gloss spot, richer eyes and expression,
-cleaner shapes, nothing that blurs at 48 px), the same construction on both files so the other nine can follow it:
+1. **Chibi proportions**: the body is one chubby mass about as wide as it is high (whale 368 x 368 cu, clownfish
+   ellipse 344 x 304 cu), with a clear **pale belly** over the lower third and small rounded fins and tail (the
+   whale's two-lobe fluke and leaf flipper, the clownfish's dorsal crown, two-lobe tail and pectoral leaf).
+2. **Much stronger volume**: a light-top-to-deep-bottom body gradient, a radial dome light from the upper left,
+   a lower-right core shadow, the ambient shade at 65 %, a **broad rim light** (64 cu stroke clipped to the body:
+   24 cu = 20 final visible on the shadow side, nothing on the lit side) and one **big soft gloss** plus a dot.
+3. **Bigger, warmer expression**: eyes r 54 (whale) / r 50 (clownfish) with ring 10, iris r 38 / r 35, two
+   catch-lights, lid shade and lid shine; large blush at 80-85 %; a wide clear smile with a lip shadow. The whale's
+   `eyes_closed` layer is the concept's closed-eye happy smile (the Home resting face and the blink).
+4. **Outline**: the same navy family (body 16, parts 12, rings and band edges 10); the interior marks are light
+   tones, not navy, so the shape reads as one mass at 48 px.
 
-1. **Volume**: the v7 3-stop body gradient (base in the middle, still the declared colour) + a radial dome light
-   from the upper left + a lower-right core shadow + the ambient shade (`<species>_ao`, 60 % at the edge).
-2. **Rim light**: the body path stroked 44 cu wide in the species light tone, clipped to the body, with a gradient
-   that is 0 on the lit side and 55-80 % on the lower right; 14 cu (11.9 final) show inside the 16 outline.
-3. **Gloss**: one steep radial ellipse plus one tiny dot, clipped to the body; the v7 soft highlight stays under
-   them at 55 %. Small parts (flipper, pectoral) get one small gloss.
-4. **Belly and marks** lighter (whale belly near-white with three grooves; clownfish bands white-to-cool gradient,
-   drawn under the shading so they turn with the body).
-5. **Expression**: a wider, deeper smile with a soft lip shadow; blush at 78 %, larger.
-6. **Eyes**: the s16.3 geometry plus an upper-lid shade clipped to the sclera, a warmer iris bottom, a bigger lid
-   shine and a third tiny catch-light.
-7. **Parts behind the body**: 3-stop gradients (deep at the root, base, light at the tip); the clownfish dorsal fin
-   has a light rim along its crown.
+**Rules relaxed by the Board for the redraw**: C1 (silhouette within 0.12 of today's) no longer applies; the
+renderer reports the xor and the S9 number without failing on them. Still enforced: every pixel of every layer
+inside r 190 final (the preflight's C2 check on base, eyes and the recolours), the collider r 200 untouched, the
+layer names and canvas, the species' main colours (the declared base is still the middle stop of
+`<species>_body_grad`), no runtime change.
 
-Each file's header lists the exact numbers, clearances and the self-check. The skin recolour rule of
-`tools/export_skins.gd` anchors on `<species>_body_clip`, the `<species>_ao` element inside the body group and the
-body outline (`stroke="#2B2D42" stroke-width="16"`, last in the body group); all three are kept, and the renderer's
-`recolour.png` shows Candy Shore and Neon Reef from the v8 files.
+**Skin sets**: the recolour anchors of `tools/export_skins.gd` (`<species>_body_clip`, the `<species>_ao` element
+in the body group, the navy 16 body outline last in the body group, the face gradient ids) are kept, so the Candy
+Shore and Neon Reef overlays still compose and the HSV recolour still applies (`recolour.png`). The overlays
+themselves are authored on the v7 geometry: the Neon Reef edge curve is the v7 body edge (whale) and the v7
+ellipse arc (clownfish), so it now runs inside the new edge, and some Candy Shore dots land on new features
+(the clownfish dot at (296,350) is on the new mouth). `tools/export_skins.gd` needs no change; the overlay files
+in `art_src/skins/cs_*/` need re-authoring on the new paths in the later skin Task.
+
+Each file's header lists the exact geometry, reaches and clearances.
 
 **Style sheet note.** `docs/art/style-sheet.md` 16.1 and 16.6 forbid rim-light bands and gloss (the v7 rule).
-The Phase 4 brief asks for both. These files follow the brief; the style sheet is amended (a v8 section) in a
-follow-up documentation Task once the Board approves the direction.
+The Phase 4 brief and the Board's round-2 decision ask for both. These files follow the Board; the style sheet is
+amended (a v8 section) in a follow-up documentation Task once the Board approves the direction.
 
 ## Provenance
 
 Original, hand-authored SVG text by `game-artist`, no image model, no traced reference. The Board's Home concept
-(`docs/design/home-revamp/concept.webp`) is the rendering-quality target only: traits taken in words (dome light,
-rim light, gloss spot, near-white belly, strong blush, wide smile); no shape is copied from it.
+(`docs/design/home-revamp/concept.webp`) is the target described in words (round mass, pale belly, small rounded
+fins, dome light, broad rim light, big soft gloss, large glossy eyes, rosy cheeks, wide smile, closed-eye smile);
+no shape is copied from it. The renderer crops the concept's whale into `fit_90.png` for comparison only.
 
 ## Rendering (the Board runs it; `game-artist` cannot run `godot --script`)
 

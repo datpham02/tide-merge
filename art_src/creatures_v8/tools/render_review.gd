@@ -3,7 +3,8 @@ extends SceneTree
 ## Artwork production script (game-artist, kind 3): deterministic (no random numbers, no network, no clock in the
 ## output). It reads only res://art_src/creatures_v8/*.svg, res://art_src/skins/cs_*/<species>.svg, the creature
 ## PNGs of res://assets/creatures/, the skin PNGs of res://assets/skins/, the pool art of res://assets/pool_bg/, the
-## Home and Phase 2 UI art of res://assets/ui/art/home/ and /phase2/, and res://data/skins.json, and writes only into
+## Home and Phase 2 UI art of res://assets/ui/art/home/ and /phase2/, res://data/skins.json and the Board's concept
+## res://docs/design/home-revamp/concept.webp (one crop, for fit_90.png only), and writes only into
 ## res://art_src/review/SOU-p4-creatures/. Never loaded by the game (art_src/ has a .gdignore). Nothing in
 ## assets/ changes: the v8 candidates are rasterised here, in memory, with the same layer isolation as
 ## tools/export_creatures.gd, and the recolours with the same rule as tools/export_skins.gd (copied, so this tool does
@@ -30,9 +31,14 @@ extends SceneTree
 ##                        (assets/skins PNG) | v8 (the v8 SVG through the export_skins rule) at 360, 90 and 48
 ##   silhouette.png       per species: today's alpha mask, v8's, their XOR (red = only one of them, grey = both),
 ##                        and the filled 64 px silhouettes (the S9 test) blown up 4 x
-##   preflight.txt        the numbers: layer sizes, C1 xor (<= 0.12), C2 reach (0 px beyond r 190), bounding boxes,
-##                        the outline ring navy share (the S3 measure), the 64 px filled xor (S9), the declared base
-##                        colour, and for each set the recolour's C1 against the v8 Classic and against today's skin
+##   fit_90.png           (Board, round 2) the concept's whale (a crop of docs/design/home-revamp/concept.webp), the v8
+##                        whale and clownfish, then today's other nine, all at a 90 px bubble: on the Classic water, on
+##                        paper, and blown up 2 x nearest on the water
+##   preflight.txt        the numbers: layer sizes, C2 reach (0 px beyond r 190), bounding boxes, the outline ring navy
+##                        share (the S3 measure), the declared base colour, the recolour anchors and the recolour's C2;
+##                        C1 xor today -> v8, the 64 px filled xor (S9) and the skin xor against today's skin are
+##                        reported but no longer checked (Board decision 2026-12-19: the redraw may change the
+##                        silhouette; the species must still read at 48 px, which is a visual check on sizes.png)
 ## Exit code 1 on any read/write error or failed check (the images are written first).
 
 const V8_SRC: String = "res://art_src/creatures_v8/"
@@ -43,6 +49,9 @@ const POOL: String = "res://assets/pool_bg/"
 const HOME: String = "res://assets/ui/art/home/"
 const PHASE2: String = "res://assets/ui/art/phase2/"
 const DATA: String = "res://data/skins.json"
+const CONCEPT: String = "res://docs/design/home-revamp/concept.webp"
+## The concept's whale (body, blush, belly and the splash under it) in that 941 x 1672 image.
+const CONCEPT_WHALE: Rect2i = Rect2i(340, 560, 310, 210)
 const OUT: String = "res://art_src/review/SOU-p4-creatures/"
 
 const CANVAS: int = 512
@@ -172,6 +181,7 @@ func _initialize() -> void:
 	_save(_pair(_mock_aquarium("today"), _mock_aquarium("v8")), OUT + "screen_aquarium.png")
 	_sheet_recolour()
 	_sheet_silhouette()
+	_sheet_fit()
 	_report.append("")
 	_report.append("RESULT: %d failed check(s), %d error(s), %d PNG written" % [_fails, _errors, _written.size()])
 	for path: String in _written:
@@ -466,7 +476,7 @@ func _preflight() -> void:
 		var today: Dictionary = _analyse(_today_layer(sp, "base"))
 		var v8: Dictionary = _analyse(_v8_layer(sp, "base"))
 		var xor: float = _xor_share(today["mask"], v8["mask"], today["area"])
-		_check("%s: C1 silhouette xor today -> v8 = %.4f (<= %.2f)" % [sp, xor, XOR_MAX], xor <= XOR_MAX)
+		_note("%s: C1 silhouette xor today -> v8 = %.4f (reported only; the Board relaxed C1 for the redraw)" % [sp, xor])
 		_check("%s: C2 reach: %d px of the v8 base beyond r %d (max reach %.1f, today %.1f)" % [
 			sp, v8["reach_px"], int(REACH_MAX), v8["reach_max"], today["reach_max"]], int(v8["reach_px"]) == 0)
 		for layer: String in ["eyes_open", "eyes_closed"]:
@@ -486,7 +496,7 @@ func _preflight() -> void:
 		for b: int in s64_t:
 			area64 += b
 		var xor64: float = float(_xor_count(s64_t, s64_v)) / float(maxi(area64, 1))
-		_check("%s: S9 filled silhouette at 64 px xor %.4f (<= 0.02)" % [sp, xor64], xor64 <= 0.02)
+		_note("%s: S9 filled silhouette at 64 px xor %.4f (reported only; see C1)" % [sp, xor64])
 		var declared: String = _declared_base(text, sp)
 		var today_declared: String = _declared_base(_text("res://art_src/creatures/" + sp + ".svg"), sp)
 		_check("%s: declared base (middle stop of %s_body_grad) %s, today %s (same)" % [sp, sp, declared, today_declared],
@@ -500,8 +510,9 @@ func _preflight() -> void:
 			var skin_today: Dictionary = _analyse(_skin_base(sp, set_id, "today"))
 			var xs: float = _xor_share(v8["mask"], skin_v8["mask"], v8["area"])
 			var xt: float = _xor_share(skin_today["mask"], skin_v8["mask"], skin_today["area"])
-			_check("%s/%s: C1 xor v8 Classic -> v8 skin %.4f (<= %.2f); today's skin -> v8 skin %.4f" % [
-				set_id, sp, xs, XOR_MAX, xt], xs <= XOR_MAX and xt <= XOR_MAX)
+			_check("%s/%s: C1 xor v8 Classic -> v8 skin %.4f (<= %.2f: the recolour keeps the v8 silhouette)" % [
+				set_id, sp, xs, XOR_MAX], xs <= XOR_MAX)
+			_note("%s/%s: xor today's skin -> v8 skin %.4f (reported only; see C1)" % [set_id, sp, xt])
 			_check("%s/%s: C2 reach: %d px of the v8 skin beyond r %d" % [set_id, sp, skin_v8["reach_px"], int(REACH_MAX)],
 				int(skin_v8["reach_px"]) == 0)
 			_report.append("  %s/%s: skin base %s (declared %s), tint %s" % [set_id, sp, _hex(recipe["skin_base"]),
@@ -1099,6 +1110,74 @@ func _sheet_silhouette() -> void:
 	_save(canvas, OUT + "silhouette.png")
 
 
+# --------------------------------------------------------------------------------------------- sheet: fit
+
+## (Board, round 2) Does the new style fit the rest? The concept's whale, the v8 whale and clownfish, then today's
+## other nine in ladder order, every creature at a 90 px bubble (the concept crop scaled so its whale is about that
+## size): row 1 on the Classic water, row 2 on paper, row 3 the water row blown up 2 x nearest.
+func _sheet_fit() -> void:
+	var side: int = roundi(90.0 * 512.0 / 400.0)
+	var concept: Image = _concept_whale(side + 24)
+	var others: Array[String] = []
+	for sp: String in SPECIES:
+		if not PILOT.has(sp):
+			others.append(sp)
+	var cells: int = 1 + PILOT.size() + others.size()
+	var row_w: int = PAD + concept.get_width() + GAP + PAD + (cells - 1) * (side + GAP) - GAP + PAD
+	var row_h: int = maxi(side, concept.get_height()) + 2 * PAD
+	var big_w: int = PAD + concept.get_width() * 2 + GAP + PAD + (cells - 1) * (side * 2 + GAP) - GAP + PAD
+	var big_h: int = maxi(side, concept.get_height()) * 2 + 2 * PAD
+	var w: int = maxi(row_w, big_w)
+	var canvas: Image = Image.create_empty(w, row_h * 2 + big_h, false, Image.FORMAT_RGBA8)
+	for r: int in 3:
+		var top: int = r * row_h
+		var h: int = big_h if r == 2 else row_h
+		var zoom: int = 2 if r == 2 else 1
+		if r == 1:
+			canvas.fill_rect(Rect2i(0, top, w, h), PAPER)
+		else:
+			_gradient(canvas, Rect2i(0, top, w, h), WATER_TOP, WATER_MID)
+		var cy: int = top + h / 2
+		var c: Image = concept.duplicate() as Image
+		if zoom > 1:
+			c.resize(c.get_width() * zoom, c.get_height() * zoom, Image.INTERPOLATE_NEAREST)
+		_put(canvas, c, Vector2i(PAD, cy - c.get_height() / 2))
+		var x: int = PAD + c.get_width() + GAP + PAD
+		for sp: String in PILOT:
+			var p: Image = _piece(sp, "v8", 90.0)
+			if zoom > 1:
+				p.resize(side * zoom, side * zoom, Image.INTERPOLATE_NEAREST)
+			_put(canvas, p, Vector2i(x, cy - p.get_height() / 2))
+			x += side * zoom + GAP
+		x += PAD
+		for sp: String in others:
+			var p: Image = _piece(sp, "today", 90.0)
+			if zoom > 1:
+				p.resize(side * zoom, side * zoom, Image.INTERPOLATE_NEAREST)
+			_put(canvas, p, Vector2i(x, cy - p.get_height() / 2))
+			x += side * zoom + GAP
+		if r > 0:
+			canvas.fill_rect(Rect2i(0, top, w, 4), RULE)
+	_save(canvas, OUT + "fit_90.png")
+
+
+## The concept's whale crop, scaled so the crop is `height` px high (its whale body is then close to a 90 px piece).
+func _concept_whale(height: int) -> Image:
+	var src: Image = Image.load_from_file(ProjectSettings.globalize_path(CONCEPT))
+	if src == null or src.is_empty():
+		_error("cannot read %s" % CONCEPT)
+		return Image.create_empty(height, height, false, Image.FORMAT_RGBA8)
+	src.convert(Image.FORMAT_RGBA8)
+	var rect: Rect2i = CONCEPT_WHALE.intersection(Rect2i(0, 0, src.get_width(), src.get_height()))
+	if rect.size.x <= 0 or rect.size.y <= 0:
+		_error("concept crop %s is outside the image" % rect)
+		return Image.create_empty(height, height, false, Image.FORMAT_RGBA8)
+	var crop: Image = src.get_region(rect)
+	var w: int = maxi(1, roundi(float(rect.size.x) * float(height) / float(rect.size.y)))
+	crop.resize(w, height, Image.INTERPOLATE_LANCZOS)
+	return crop
+
+
 ## A mask as an image: `on` where mask is 1. With `other` given, `on` where both, `diff` where exactly one.
 func _mask_image(mask: PackedByteArray, side: int, on: Color, diff: Color, other: PackedByteArray) -> Image:
 	var img: Image = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
@@ -1253,6 +1332,11 @@ func _check(text: String, ok: bool) -> void:
 	_report.append("  %s %s" % ["ok  " if ok else "FAIL", text])
 	if not ok:
 		_fails += 1
+
+
+## A measured number that is reported but not a pass/fail gate.
+func _note(text: String) -> void:
+	_report.append("  info %s" % text)
 
 
 func _error(text: String) -> void:
