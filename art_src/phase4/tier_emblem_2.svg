@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 2, "Sandbar" (120 x 120; phase4-screens.md 7.2). The
+     tier_emblem_1 window: a sky (#CFF0FF -> #8EDBFF) with two soft clouds, a turquoise sea band (#5FC8E8 -> #2FA8D0)
+     with white crests, and a wide sand bar (#FBE9BE -> #DDB474) breaking the surface across the lower middle with a
+     small pink fan shell on it. Edge #2A8FB5 at 3, highlight arc white.
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="4" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#CFF0FF"/>
+      <stop offset="1" stop-color="#8EDBFF"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="56" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5FC8E8"/>
+      <stop offset="1" stop-color="#2FA8D0"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="72" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBE9BE"/>
+      <stop offset="1" stop-color="#DDB474"/>
+    </linearGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="64" fill="url(#sky)"/>
+    <g fill="#FFFFFF" fill-opacity="0.85">
+      <ellipse cx="34" cy="30" rx="14" ry="7"/><ellipse cx="42" cy="26" rx="9" ry="6"/>
+      <ellipse cx="86" cy="40" rx="11" ry="5.5"/><ellipse cx="92" cy="37" rx="7" ry="4.5"/>
+    </g>
+    <path d="M 0 60 C 20 54, 40 66, 60 60 C 80 54, 100 66, 122 60 L 122 122 L 0 122 Z" fill="url(#sea)"/>
+    <path d="M 0 60 C 20 54, 40 66, 60 60 C 80 54, 100 66, 122 60" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3"/>
+    <path d="M 8 84 C 30 70, 60 68, 86 74 C 100 77, 108 84, 114 90 C 96 98, 40 100, 8 92 Z" fill="url(#sand)"/>
+    <path d="M 12 84 C 30 72, 60 70, 86 76" fill="none" stroke="#FFF7DC" stroke-opacity="0.9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 52 90 Q 58 78 64 90 Z" fill="#F6B9D0" stroke="#D98AAA" stroke-opacity="0.8" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M 55 90 L 58 82 M 61 90 L 58 82" fill="none" stroke="#D98AAA" stroke-opacity="0.6" stroke-width="1"/>
+    <path d="M 4 60 A 56 56 0 0 0 116 60 L 116 116 L 4 116 Z" fill="#146F9A" fill-opacity="0.12"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#2A8FB5" stroke-width="3"/>
+</svg>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 4, "Open Water" (120 x 120; phase4-screens.md 7.2). The
+     round window: open blue water (#7FD6FF -> #1F6BC0), a bright surface at the top, three soft light rays fading to
+     nothing, a few rising bubbles, a distant darker swell at the bottom. Edge #1F5FAA at 3, highlight arc white.
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7FD6FF"/>
+      <stop offset="0.5" stop-color="#3F9BE8"/>
+      <stop offset="1" stop-color="#1F6BC0"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="4" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="surface" x1="0" y1="4" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#water)"/>
+    <rect x="0" y="0" width="120" height="30" fill="url(#surface)"/>
+    <g fill="url(#ray)">
+      <path d="M 30 4 L 44 4 L 36 90 L 18 90 Z"/>
+      <path d="M 56 4 L 66 4 L 74 86 L 58 86 Z"/>
+      <path d="M 82 4 L 94 4 L 108 84 L 92 84 Z"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.35">
+      <circle cx="34" cy="76" r="4"/><circle cx="40" cy="64" r="2.5"/><circle cx="84" cy="70" r="3"/><circle cx="90" cy="58" r="2"/>
+    </g>
+    <path d="M 0 100 C 20 92, 44 96, 60 94 C 80 92, 100 98, 122 92 L 122 122 L 0 122 Z" fill="#12447F" fill-opacity="0.35"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#1F5FAA" stroke-width="3"/>
+</svg>
