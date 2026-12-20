@@ -5,9 +5,11 @@ extends SceneTree
 ##
 ## Game Over:
 ## - `over_new_best_revive`: 48 210, a new best, the shark, +64 coins, 7 Book entries and
-##   the Revive row (the debug ad stub has an ad);
+##   the Revive row in its arm delay (dimmed; the debug ad stub has an ad);
+## - `over_revive_armed`: the same, after the row armed (full colour);
 ## - `over_plain`: 1 284 under a best of 2 450, no Revive, no Book row;
-## - `over_nine_digits`: a 9-digit score (the number shrinks to fit its 640 box);
+## - `over_nine_digits`: a 9-digit new best (987 654 321; the number shrinks to stay 16 px
+##   clear of its stars);
 ## - `over_book_seven`: 7 Book entries (5 pictures and "+2"), no Revive.
 ## Level clear:
 ## - `clear_three_stars`: 3-5 with three new stars, Tier clear +40 with its Trophy and a
@@ -17,7 +19,11 @@ extends SceneTree
 ## - `clear_event`: an Event Map's first clear (no stars, no Next level).
 ## Not this time:
 ## - `fail_pile_ad` / `fail_pile_no_ad`: the pile, with and without "Watch: Revive";
-## - `fail_drops_ad` / `fail_drops_no_ad`: out of drops, with and without "Watch: +5 drops".
+## - `fail_drops_ad` / `fail_drops_no_ad`: out of drops, with and without "Watch: +5 drops";
+## - `fail_drops_ad_armed`: "Watch: +5 drops" after it armed (full colour).
+## The `_ad` frames show the row in its arm delay (dimmed 0.45), the `_armed` ones live.
+## Every other frame is taken once nothing moves: the score counted, the stars landed, the
+## coins counted and no sparkle left (`_wait_still`).
 ##
 ## Needs a renderer (not --headless). Run from the repository root, muted:
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd
@@ -65,19 +71,26 @@ class Renderer:
 	const REVIVE_SCRIPT: String = "res://scripts/game/revive.gd"
 	const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]
 	const INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
-	const OVER_CASES: Array[String] = ["over_new_best_revive", "over_plain", "over_nine_digits", "over_book_seven"]
+	const OVER_CASES: Array[String] = ["over_new_best_revive", "over_revive_armed", "over_plain", "over_nine_digits", "over_book_seven"]
 	const CLEAR_CASES: Array[String] = ["clear_three_stars", "clear_replay", "clear_climb", "clear_event"]
-	const FAIL_CASES: Array[String] = ["fail_pile_ad", "fail_pile_no_ad", "fail_drops_ad", "fail_drops_no_ad"]
+	const FAIL_CASES: Array[String] = ["fail_pile_ad", "fail_pile_no_ad", "fail_drops_ad", "fail_drops_ad_armed", "fail_drops_no_ad"]
 	## The cases that offer an ad (the debug stub has one loaded).
-	const AD_CASES: Array[String] = ["over_new_best_revive", "fail_pile_ad", "fail_drops_ad"]
+	const AD_CASES: Array[String] = ["over_new_best_revive", "over_revive_armed", "fail_pile_ad", "fail_drops_ad", "fail_drops_ad_armed"]
+	## The ad row in its arm delay (dimmed 0.45, m4 6.3): taken right after the pop, before
+	## the row arms 0.8 s later. Game Over's runs under Reduce Motion here, so its score is
+	## at its end and no sparkle is in the air that early.
+	const DIM_CASES: Array[String] = ["over_new_best_revive", "fail_pile_ad", "fail_drops_ad"]
+	## The ad row armed, at full colour (Board, SOU-245 render review): one per button.
+	const ARMED_CASES: Array[String] = ["over_revive_armed", "fail_drops_ad_armed"]
 	const AD_DAY: String = "2026-12-07"
 	## Frames, then seconds, for the pop to end and the layout to settle.
 	const SETTLE_FRAMES: int = 6
 	const SETTLE_S: float = 0.45
-	## The Revive row arms 0.8 s after the pop (m4 6.3): the ad frames wait for it.
-	const ARMED_WAIT_S: float = 1.4
-	## Level clear with new stars: the stars and the count-up end within this.
-	const STARS_WAIT_S: float = 3.0
+	## The pop (0.24 s) and a little more: the dim frames are taken then.
+	const POP_WAIT_S: float = 0.3
+	## The longest wait for a motion to end: the score's count-up and bump, the stars and
+	## the coins, the sparkles, the ad row arming and brightening.
+	const MOTION_WAIT_S: float = 4.0
 
 	## False: everything but the picture (tests run it headless).
 	var capture: bool = true
@@ -140,20 +153,15 @@ class Renderer:
 		screen.set_insets(insets.x, insets.y)
 		if OVER_CASES.has(case_name) or CLEAR_CASES.has(case_name):
 			screen.set("follow_system_motion", false)
-			screen.set("reduce_motion", false)
+			screen.set("reduce_motion", DIM_CASES.has(case_name))
 		_show(screen, case_name)
 		for _frame: int in range(SETTLE_FRAMES):
 			await _tree.process_frame
-		await _tree.create_timer(SETTLE_S).timeout
-		if AD_CASES.has(case_name):
-			var started: int = Time.get_ticks_msec()
-			var row: Variant = screen.revive_button() if OVER_CASES.has(case_name) else screen.ad_button()
-			while not row.is_tappable() and Time.get_ticks_msec() - started < int(ARMED_WAIT_S * 1000.0):
-				await _tree.process_frame
-		if case_name == "clear_three_stars":
-			var began: int = Time.get_ticks_msec()
-			while screen.is_animating() and Time.get_ticks_msec() - began < int(STARS_WAIT_S * 1000.0):
-				await _tree.process_frame
+		if DIM_CASES.has(case_name):
+			await _tree.create_timer(POP_WAIT_S).timeout
+		else:
+			await _tree.create_timer(SETTLE_S).timeout
+			await _wait_still(screen, case_name)
 		_check(screen, file_name, case_name)
 		await _capture(viewport, OUT_DIR + file_name, size)
 		screen.close()
@@ -173,7 +181,7 @@ class Renderer:
 	## Fills the screen for its case (dynamically: Game Over, Level clear, Not this time).
 	func _show(screen: Variant, case_name: String) -> void:
 		match case_name:
-			"over_new_best_revive":
+			"over_new_best_revive", "over_revive_armed":
 				screen.show_result(48210, 48210, 9, true)
 				screen.show_coins(64, 2450, false)
 				screen.show_book_unlocks([1, 2, 3, 4, 5, 6, 7] as Array[int], 140)
@@ -198,16 +206,67 @@ class Renderer:
 				screen.show_event_win("E-01", 40, 2490)
 			"fail_pile_ad", "fail_pile_no_ad":
 				screen.show_fail("pile", "score", 410, 460)
-			"fail_drops_ad", "fail_drops_no_ad":
+			"fail_drops_ad", "fail_drops_ad_armed", "fail_drops_no_ad":
 				screen.show_fail("out_of_drops", "survive", 41, 60)
+
+	## Waits (at most MOTION_WAIT_S) until nothing moves: the score counted and bumped,
+	## the stars landed and the coins counted, no sparkle left, and on an armed case the
+	## ad row armed and fully bright.
+	func _wait_still(screen: Variant, case_name: String) -> void:
+		var started: int = Time.get_ticks_msec()
+		while not _is_still(screen, case_name) and Time.get_ticks_msec() - started < int(MOTION_WAIT_S * 1000.0):
+			await _tree.process_frame
+		# One more frame so the last change is drawn.
+		await _tree.process_frame
+
+	func _is_still(screen: Variant, case_name: String) -> bool:
+		if _sparkles(screen) > 0:
+			return false
+		if OVER_CASES.has(case_name):
+			var score: Variant = screen.score_label()
+			if score.text != screen.score_text() or not score.scale.is_equal_approx(Vector2.ONE):
+				return false
+		if CLEAR_CASES.has(case_name) and screen.is_animating():
+			return false
+		if ARMED_CASES.has(case_name):
+			var row: Variant = _ad_row(screen, case_name)
+			if not row.is_tappable() or row.modulate.a < 0.999:
+				return false
+		return true
+
+	## The live sparkles under `screen` (UiMotion's bursts carry the meta "sparkle_burst").
+	func _sparkles(screen: Node) -> int:
+		var count: int = 0
+		for node: Node in screen.find_children("*", "Control", true, false):
+			if node.has_meta("sparkle_burst") and not node.is_queued_for_deletion():
+				count += node.get_child_count()
+		return count
+
+	func _ad_row(screen: Variant, case_name: String) -> Variant:
+		return screen.revive_button() if OVER_CASES.has(case_name) else screen.ad_button()
 
 	## The case is on screen as it should be.
 	func _check(screen: Variant, file_name: String, case_name: String) -> void:
 		if not screen.is_open():
 			_fail("%s: the screen did not open" % file_name)
 			return
+		if OVER_CASES.has(case_name):
+			if screen.score_label().text != screen.score_text():
+				_fail("%s: the score is still counting (%s of %s)" % [file_name, screen.score_label().text, screen.score_text()])
+			if screen.new_best_visible() and screen.best_text() != "Best " + screen.score_text():
+				_fail("%s: New best shows with a Best (%s) that is not the score" % [file_name, screen.best_text()])
+		if _sparkles(screen) > 0 and not DIM_CASES.has(case_name):
+			_fail("%s: sparkles are still in the air" % file_name)
+		if DIM_CASES.has(case_name):
+			var dim_row: Variant = _ad_row(screen, case_name)
+			if not dim_row.is_drawn() or dim_row.is_armed() or dim_row.modulate.a > 0.6:
+				_fail("%s: the ad row is not in its dimmed arm delay" % file_name)
+		if ARMED_CASES.has(case_name):
+			var armed_row: Variant = _ad_row(screen, case_name)
+			if not armed_row.is_tappable() or armed_row.modulate.a < 0.999:
+				_fail("%s: the ad row is not armed at full colour (alpha %.2f)" % [file_name, armed_row.modulate.a])
 		match case_name:
-			"over_new_best_revive":
+			"over_new_best_revive", "over_revive_armed":
 				if not screen.new_best_visible() or not screen.revive_button().is_drawn() or screen.book_picture_count() != 5:
 					_fail("%s: not a new best with the Revive row and five Book pictures" % file_name)
 			"over_plain":
@@ -231,7 +290,7 @@ class Renderer:
 			"clear_event":
 				if screen.stars_row_visible() or screen.ribbon_text() != "Event clear":
 					_fail("%s: not Event clear without stars" % file_name)
-			"fail_pile_ad", "fail_drops_ad":
+			"fail_pile_ad", "fail_drops_ad", "fail_drops_ad_armed":
 				if not screen.ad_button().is_drawn():
 					_fail("%s: the ad row is not drawn" % file_name)
 			"fail_pile_no_ad", "fail_drops_no_ad":
