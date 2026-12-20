@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): STAR GLYPH "CALM WATER", the condition mark at the lower right of a
+     star socket (44 / 40 / 18; phase4-screens.md 3.1 item 1). The star_glyph_no_powerups disc (white, r 38, navy
+     #2B2D42 outline 5, a warm lip) with a navy two-hump wave (stroke 7, round caps), the old star_calm_water glyph.
+     Canvas 88 x 88; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-156). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <circle cx="44" cy="47" r="38" fill="#D9C08E" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="44" cy="44" r="38" fill="#FFFFFF" stroke="#2B2D42" stroke-width="5"/>
+  <path d="M 20 47 Q 32 33 44 47 T 68 47" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

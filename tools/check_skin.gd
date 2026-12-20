@@ -17,13 +17,16 @@ extends SceneTree
 ## pool-local px, 10 px per pool unit):
 ##   S1  silhouette: alpha masks (alpha > 127) of the set's base layer and Classic's, symmetric difference over
 ##       Classic's area, at most skin_silhouette_xor_max (C1). A missing file fails here (C9).
-## The base colour of a creature is the one its art declares (declared_bases): for Classic the middle stop of the
-## body gradient, for a set its `data-skin-base`. A wave-1 set is the Classic drawing recoloured to that base plus
-## one overlay (decision D3), so the tool re-renders the declared recolour with no overlay (expected_for) and the
-## overlay is exactly where the shipped PNG differs from it.
+## The base colour of a creature is the one its art declares (declared_bases). Since SOU-246 the creatures are the
+## AI art of art_src/creatures_ai/: Classic's base colour is its body colour measured on the Classic base PNG, and
+## a set's is that colour through the set's style in art_src/creatures_ai/sets.json (both with the shared functions
+## of tools/export_creatures_ai.gd, the tool that wrote the PNGs). A set is the Classic base recoloured that way
+## plus at most one overlay (decision D3), so the tool rebuilds the declared recolour from the Classic PNG with no
+## overlay (expected_for) and the overlay is exactly where the shipped PNG differs from it.
 ##   S2  reach: no pixel with alpha > 8 beyond r skin_reach_max of the pivot (256, 256) (C2); eyes: no overlay
 ##       pixel within skin_eye_clearance_units of Classic's open-eye layer, the eye ring (C8).
-##   S3  outline: the navy pixels (dE <= NAVY_DE to #2B2D42) of the base layer, symmetric difference with
+##   S3  outline: the navy pixels (outline ink: dE <= NAVY_DE to #2B2D42, or the AI art's deeper navy, see
+##       is_outline) of the base layer, symmetric difference with
 ##       Classic's navy pixels over Classic's navy area, at most OUTLINE_XOR_MAX; and the ring just inside the
 ##       silhouette edge (OUTLINE_RING px) is as navy as Classic's (colour, width, no glow, no double, C3).
 ##   S4  colour family (C4): the declared base keeps the hue within skin_hue_shift_max, the relative luminance
@@ -89,6 +92,10 @@ class Checker:
 	const FAIL: String = "FAIL"
 	const SKIP: String = "SKIP"
 
+	## SOU-246: the AI creature art and the recolour that made its set bases (shared, so the rebuild is exact).
+	const CreatureArt: GDScript = preload("res://tools/export_creatures_ai.gd")
+	const AI_EYES: String = "res://art_src/creatures_ai/eyes.json"
+	const AI_SETS: String = "res://art_src/creatures_ai/sets.json"
 	const SKINS_PATH: String = "res://data/skins.json"
 	const CLASSIC_PNG: String = "res://assets/creatures/"
 	const POOL_ART: String = "res://assets/pool_bg/"
@@ -228,6 +235,8 @@ class Checker:
 	var _lab_cache: Dictionary = {}
 	var _svg_cache: Dictionary = {}
 	var _items: Array = []
+	var _ai_eyes: Dictionary = {}
+	var _ai_sets: Dictionary = {}
 
 
 	func _init(balance_override: Balance = null) -> void:
@@ -253,6 +262,10 @@ class Checker:
 		var root: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKINS_PATH))
 		if root is Dictionary:
 			_items = (root as Dictionary).get("items", [])
+		for pair: Array in [[AI_EYES, "_ai_eyes"], [AI_SETS, "_ai_sets"]]:
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(str(pair[0])))
+			if parsed is Dictionary:
+				set(str(pair[1]), parsed)
 
 
 	# ------------------------------------------------------------------------------------------------ run
@@ -385,28 +398,50 @@ class Checker:
 	# ------------------------------------------------------------------------------------------ creature sets
 
 	## The base colour of each creature of a set, as its art declares it (species -> Color; absent when not
-	## declared). Classic: the middle stop of `<species>_body_grad` in `art_src/creatures/<species>.svg` (the body
-	## gradient's base tone). A set: `data-skin-base` of its overlay source `art_src/skins/<set_id>/<species>.svg`.
-	## The PNG is then held to it: S4 fails when the declared recolour does not explain most of the body.
+	## declared). SOU-246 (the AI art): Classic's is the body colour measured on its base PNG
+	## (export_creatures_ai.gd dominant_body_colour); a set listed in art_src/creatures_ai/sets.json declares
+	## Classic's through its style (map_colour of set_params). Any other set: `data-skin-base` of its overlay source
+	## `art_src/skins/<set_id>/<species>.svg`, as before. The PNG is then held to it: S4 fails when the declared
+	## recolour does not explain most of the body.
 	func declared_bases(set_id: String) -> Dictionary:
 		var result: Dictionary = {}
-		var stop_re: RegEx = RegEx.create_from_string('stop-color="(#[0-9A-Fa-f]{6})"')
 		var attr_re: RegEx = RegEx.create_from_string('data-skin-base="(#[0-9A-Fa-f]{6})"')
 		for sp: String in species:
+			var classic_col: Color = _classic_declared(sp)
 			if set_id == CLASSIC_SET:
-				var text: String = FileAccess.get_file_as_string(CLASSIC_SRC + sp + ".svg")
-				var start: int = text.find('id="%s_body_grad"' % sp)
-				if start < 0:
-					continue
-				var block: String = text.substr(start, maxi(text.find("Gradient>", start) - start, 0))
-				var stops: Array[RegExMatch] = stop_re.search_all(block)
-				if stops.size() >= 1:
-					result[sp] = Color(stops[stops.size() / 2].get_string(1))
-			else:
-				var m: RegExMatch = attr_re.search(FileAccess.get_file_as_string("%s%s/%s.svg" % [SKIN_SRC, set_id, sp]))
-				if m != null:
-					result[sp] = Color(m.get_string(1))
+				if classic_col.a > 0.0:
+					result[sp] = classic_col
+				continue
+			var params: Dictionary = CreatureArt.set_params(_ai_sets, set_id, sp, classic_col)
+			if not params.is_empty():
+				if classic_col.a > 0.0:
+					result[sp] = CreatureArt.map_colour(classic_col, params)
+				continue
+			var m: RegExMatch = attr_re.search(FileAccess.get_file_as_string("%s%s/%s.svg" % [SKIN_SRC, set_id, sp]))
+			if m != null:
+				result[sp] = Color(m.get_string(1))
 		return result
+
+
+	## Classic's declared base of `sp` (cached): the body colour of its base PNG; transparent when there is none.
+	func _classic_declared(sp: String) -> Color:
+		var key: String = "classic_declared:" + sp
+		if _svg_cache.has(key):
+			return _svg_cache[key]
+		var img: Image = null
+		if classic.has("bases") and (classic["bases"] as Dictionary).has(sp):
+			img = classic["bases"][sp]
+		else:
+			img = _load_png(CLASSIC_PNG + sp + BASE_SUFFIX)
+		var col: Color = Color(0, 0, 0, 0) if img == null else CreatureArt.dominant_body_colour(img)
+		_svg_cache[key] = col
+		return col
+
+
+	## Outline ink, as S3 counts it (and as the AI set recolour keeps it): within NAVY_DE of #2B2D42, or as dark
+	## and nearly neutral (the AI art's outline is a deeper navy, about dE 15 from #2B2D42).
+	static func is_outline(c: Color) -> bool:
+		return CreatureArt.is_ink(c)
 
 
 	## species -> Image for every `<species>_base.png` present in `folder` (a missing file is simply absent).
@@ -426,13 +461,14 @@ class Checker:
 
 	## The per-creature checks S1, S2, S3, S4, S6, S7, S9 of one base layer against Classic's `sp`:
 	## check -> {species, ok, detail, value}; plus "base" -> the base colour. `base` is the declared base colour of
-	## this layer (declared_bases). Empty when Classic lacks `sp`.
-	func check_creature(sp: String, img: Image, base: Color) -> Dictionary:
+	## this layer (declared_bases); `set_id` names the set whose style made it (sets.json), if any. Empty when
+	## Classic lacks `sp`.
+	func check_creature(sp: String, img: Image, base: Color, set_id: String = "") -> Dictionary:
 		var c: Dictionary = classic["analysis"].get(sp, {})
 		if c.is_empty():
 			return {}
 		var s: Dictionary = analyse(img, base)
-		var overlay: Dictionary = overlay_parts(c, s, expected_for(sp, base))
+		var overlay: Dictionary = overlay_parts(c, s, expected_for(sp, base, set_id))
 		return {
 			"S1": _s1(sp, c, s), "S2": _s2(sp, s, overlay), "S3": _s3(sp, c, s), "S4": _s4(sp, c, s, overlay),
 			"S6": _s6(sp, s, overlay), "S7": _s7(sp, c, s), "S9": _s9(sp, c, s), "base": base,
@@ -450,7 +486,7 @@ class Checker:
 		for sp: String in species:
 			var one: Dictionary = {}
 			if bases.has(sp) and declared.has(sp):
-				one = check_creature(sp, bases[sp], declared[sp])
+				one = check_creature(sp, bases[sp], declared[sp], set_id)
 			if one.is_empty():
 				if not bases.has(sp):
 					missing.append(sp)
@@ -515,7 +551,8 @@ class Checker:
 			var key: int = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]
 			if a >= 200:
 				if not navy_keys.has(key):
-					navy_keys[key] = _lab_key(key).distance_to(navy_lab) <= NAVY_DE
+					navy_keys[key] = _lab_key(key).distance_to(navy_lab) <= NAVY_DE \
+						or is_outline(Color8((key >> 16) & 255, (key >> 8) & 255, key & 255))
 				if navy_keys[key]:
 					navy[i] = 1
 					navy_area += 1
@@ -659,14 +696,34 @@ class Checker:
 
 	## The base layer of `sp` recoloured to the declared base `base` with no overlay: what a set's PNG is apart
 	## from its pattern or light edge (decision D3: a wave-1 set is a recolour of the Classic drawing plus one
-	## overlay). The Classic SVG text gets the HSV change that takes Classic's base to `base` (hue added,
-	## saturation and value scaled, clamped), keeping the outline, white, the tongue and the face gradients, as
-	## tools/export_skins.gd does; then only its base groups are rasterised. Classic's own base: its PNG.
-	func expected_for(sp: String, base: Color) -> Image:
+	## overlay). SOU-246 (the AI art): the Classic base PNG through export_creatures_ai.gd recolour_image (outline
+	## ink, whites and the cheeks kept): with the style of `set_id` in sets.json when that style declares `base`,
+	## else with the plain HSV change that takes Classic's base to `base` (hue added, saturation and value scaled).
+	## Classic's own base: its PNG. Both are 8-bit rebuilds of the same pixels, so a plain set has no overlay.
+	func expected_for(sp: String, base: Color, set_id: String = "") -> Image:
 		var classic_base: Color = classic["colours"][species.find(sp)]
 		if hex(base) == hex(classic_base):
 			return classic["bases"][sp]
-		var key: String = "expected:%s:%s" % [sp, hex(base)]
+		var params: Dictionary = {}
+		if set_id != "":
+			var style: Dictionary = CreatureArt.set_params(_ai_sets, set_id, sp, classic_base)
+			if not style.is_empty() and hex(CreatureArt.map_colour(classic_base, style)) == hex(base):
+				params = style
+		if params.is_empty():
+			params = CreatureArt.shift_params(classic_base, base)
+		var key: String = "expected:%s:%s:%s" % [sp, hex(base), set_id if params.get("mode") == "style" else "shift"]
+		if _svg_cache.has(key):
+			return _svg_cache[key]
+		var img: Image = CreatureArt.recolour_image(classic["bases"][sp], params, CreatureArt.canvas_cheeks(_ai_eyes, sp))
+		_svg_cache[key] = img
+		return img
+
+
+	## The pre-SOU-246 expected recolour: the Classic SVG of art_src/creatures/ re-rendered with the HSV change
+	## (kept for reference; no shipped creature uses it since the AI art).
+	func expected_for_svg(sp: String, base: Color) -> Image:
+		var classic_base: Color = classic["colours"][species.find(sp)]
+		var key: String = "expected_svg:%s:%s" % [sp, hex(base)]
 		if _svg_cache.has(key):
 			return _svg_cache[key]
 		var text: String = FileAccess.get_file_as_string(CLASSIC_SRC + sp + ".svg")

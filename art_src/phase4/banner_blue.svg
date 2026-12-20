@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): BANNER BLUE, the title banner of Game Over and the level start card
+     (phase4-screens.md 1.1). A picture, not a nine-patch (a ribbon's tails cannot survive a stretch). No text: the
+     UI draws the title in 72 white with a 6 px navy outline in the middle 560 x 96 box (y 32..128, centre y 80).
+     Build: the Phase 2 title_ribbon family (art_src/phase2/title_ribbon.svg): folded tails in the deeper blue with
+     fold triangles, a slightly barrelled band x 96..624 (top y 42 at the ends, 34 in the middle; bottom 120 / 124),
+     blue gradient #8FD6FF -> #3F9BE8 -> #1F6BC0, a light line along the top, a shade line along the bottom, a soft
+     gloss clipped inside the band, navy #2B2D42 outline 7. THE THREE GOLD STARS of Game Over are part of this art
+     (the ribbon's star twinkle is retired, part 9): the middle star at (360, 32), reach 29 (top y 3, bottom y 57,
+     in the gap between the two words), the side stars at (288, 36) and (432, 36) scaled 0.7 (reach 20, bottom y 56,
+     above the 72 px caps at y 55). Nothing is cut by the canvas; the top-left pixel is transparent.
+     Canvas 720 x 160 = the banner box (centred on cx, top = p - 80: the lower 80 px lie over the panel). No mipmaps.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160">
+  <defs>
+    <linearGradient id="band" x1="0" y1="34" x2="0" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FD6FF"/>
+      <stop offset="0.45" stop-color="#3F9BE8"/>
+      <stop offset="1" stop-color="#1F6BC0"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="54" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F7FCC"/>
+      <stop offset="1" stop-color="#164C8E"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A0"/>
+      <stop offset="0.55" stop-color="#FFC531"/>
+      <stop offset="1" stop-color="#E5900E"/>
+    </linearGradient>
+    <clipPath id="band_clip"><path d="M 96 42 Q 360 34 624 42 L 624 120 Q 360 128 96 120 Z"/></clipPath>
+  </defs>
+  <!-- soft shadow -->
+  <path d="M 100 48 Q 360 40 628 48 L 628 128 Q 360 136 100 128 Z" fill="#2B2D42" fill-opacity="0.18"/>
+  <!-- tails and folds -->
+  <g stroke="#2B2D42" stroke-width="7" stroke-linejoin="round">
+    <path d="M 104 54 L 40 60 L 64 83 L 40 106 L 104 112 Z" fill="url(#tail)"/>
+    <path d="M 616 54 L 680 60 L 656 83 L 680 106 L 616 112 Z" fill="url(#tail)"/>
+    <path d="M 96 120 L 96 134 L 114 120 Z" fill="#0F3A70"/>
+    <path d="M 624 120 L 624 134 L 606 120 Z" fill="#0F3A70"/>
+  </g>
+  <!-- band -->
+  <path d="M 96 42 Q 360 34 624 42 L 624 120 Q 360 128 96 120 Z" fill="url(#band)"/>
+  <g clip-path="url(#band_clip)">
+    <rect x="120" y="44" width="480" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.16"/>
+  </g>
+  <path d="M 112 50 Q 360 42 608 50" fill="none" stroke="#D6F0FF" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 112 112 Q 360 120 608 112" fill="none" stroke="#123F7A" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 96 42 Q 360 34 624 42 L 624 120 Q 360 128 96 120 Z" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <!-- the three gold stars (Game Over), in front of the band's top edge -->
+  <g transform="translate(288 36) rotate(-10) scale(0.7)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(432 36) rotate(10) scale(0.7)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -1 -15 L -4 -7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(360 32)">
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 0 -22 L 5.9 -8.1 L 20.9 -6.8 L 9.5 3.1 L 12.9 17.8 L 0 10 L -12.9 17.8 L -9.5 3.1 L -20.9 -6.8 L -5.9 -8.1 Z" fill="url(#star)" stroke="url(#star)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -2 -15 L -6 -6" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

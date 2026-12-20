@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TODAY CARD, the daily challenge card pinned under the Levels top bar
+     (952 x 150; phase4-screens.md 7.1 item 3). No text. Cream with a GOLD edge: body x 6..294, y 6..136 rx 40
+     (#FFFDF6 -> #F6E2B8), a gold lip 8 px (#C77A08 -> #9A5A06, masked to the strip under the body), a gold ring 4
+     (#FFD54A -> #E09A14) at inset 5, a gloss band clipped inside, navy #2B2D42 outline 6.
+     Canvas 300 x 150. NINE-PATCH: left 48, top 48, right 48, bottom 56.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230 panel_cream). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150">
+  <defs>
+    <linearGradient id="cream" x1="0" y1="6" x2="0" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="0.55" stop-color="#FFF4DA"/>
+      <stop offset="1" stop-color="#F6E2B8"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="110" x2="0" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C77A08"/>
+      <stop offset="1" stop-color="#9A5A06"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="10" x2="0" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD54A"/>
+      <stop offset="1" stop-color="#E09A14"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="10" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="6" y="6" width="288" height="130" rx="40"/></clipPath>
+    <mask id="lip_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="150">
+      <rect width="300" height="150" fill="#FFFFFF"/>
+      <rect x="6" y="6" width="288" height="130" rx="40" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="9" y="16" width="286" height="130" rx="40" fill="#2B2D42" fill-opacity="0.18"/>
+  <rect x="6" y="14" width="288" height="130" rx="40" fill="url(#lip)" stroke="#2B2D42" stroke-width="6" mask="url(#lip_mask)"/>
+  <rect x="6" y="6" width="288" height="130" rx="40" fill="url(#cream)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="24" y="10" width="252" height="30" rx="15" fill="url(#gloss)"/>
+  </g>
+  <rect x="11" y="11" width="278" height="120" rx="35" fill="none" stroke="url(#gold)" stroke-width="4"/>
+  <rect x="6" y="6" width="288" height="130" rx="40" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

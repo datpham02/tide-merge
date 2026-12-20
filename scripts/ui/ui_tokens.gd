@@ -87,8 +87,10 @@ const TILT_BUTTON: int = 176
 const ICON_S: int = 56
 const ICON_M: int = 72
 const ICON_L: int = 96
-const BANNER_HEIGHT: int = 170
-const BANNER_OVERLAP: int = 86
+## Phase 4 banner (phase4-screens.md 1.1): a 720 x 160 picture over the panel's top
+## edge, overlapping it by 80 (the drawn 700 x 170 sign and its 86 overlap are retired).
+const BANNER_BOX: Vector2 = Vector2(720.0, 160.0)
+const BANNER_OVERLAP: int = 80
 const TOGGLE_TRACK: Vector2 = Vector2(144.0, 80.0)
 ## Pause button and Best pill share this height; the Next porthole is a circle.
 const HUD_ROW: int = 136
@@ -125,8 +127,6 @@ const RING_WARNING_FADE: float = 0.1
 const MENU_PLAY_HEIGHT: int = 220
 ## Space under the last button, above the gesture bar.
 const MENU_BOTTOM_GAP: int = 56
-## Home button on Game Over: a square gloss button as tall as Play again.
-const HOME_BUTTON: int = 196
 ## Rising bubbles and bobbing creatures on the menu (kept few: it is a phone).
 const MENU_BUBBLES: int = 14
 ## Home revamp 7: each creature bobs at most this far (was 14).
@@ -307,11 +307,7 @@ const SHOP_SHAKE_S: float = 0.15
 const BUY_GREY: Color = Color("#D5D8E2")
 const BUY_GREY_DARK: Color = Color("#9AA0B4")
 const COIN_SHORT: Color = Color("#B3122E")
-## Game Over coin row (8.6): "+N" size, the coin icon, the total line under it.
-const OVER_COIN_FONT: int = 120
-const OVER_COIN_ICON: int = 96
-const OVER_TOTAL_ICON: int = 40
-const OVER_BOOK_ICON: int = 72
+## The coin icon's bounce on each count-up step (Game Over and the level results).
 const COIN_ICON_BOUNCE: float = 1.15
 const COIN_ICON_BOUNCE_S: float = 0.1
 
@@ -543,3 +539,66 @@ const SKIN_NEW_MARK_FONT: int = 28
 ## The panel's tap response and the pop after a purchase (12.1).
 const SKIN_POP_PEAK: float = 1.08
 const SKIN_POP_S: float = 0.25
+
+# --- Phase 4: the game screens' modals (phase4-screens.md 1, 2, 3; SOU-245) ------------------
+## A modal panel: `panel_cream` (nine-patch 60 / 60 / 60 / 72), 952 wide at cx - 476, a fixed
+## height, its bottom on S_bot = H - B - MODAL_SBOT_GAP; content inset 48 (inner 856).
+const MODAL_PANEL_WIDTH: float = 952.0
+const MODAL_INNER: float = 856.0
+const MODAL_INSET: float = 48.0
+const MODAL_SBOT_GAP: int = 56
+const MODAL_BUTTON_GAP: float = 16.0
+const MODAL_BOTTOM_PAD: float = 48.0
+const MODAL_PANEL_MARGINS: Vector4 = Vector4(60.0, 60.0, 60.0, 72.0)
+## The panel heights of parts 2, 3.1, 3.2, 5 (with Recalibrate) and 7.4.
+const GAME_OVER_PANEL_HEIGHT: float = 1560.0
+const LEVEL_CLEAR_PANEL_HEIGHT: float = 1360.0
+const LEVEL_FAIL_PANEL_HEIGHT: float = 1280.0
+const PAUSE_PANEL_HEIGHT: float = 792.0
+const PAUSE_PANEL_HEIGHT_TILT: float = 944.0
+const START_CARD_PANEL_HEIGHT: float = 1212.0
+const PAUSE_LIFT: float = 96.0
+## Banner text (1.1): 72 white with a 6 px navy outline, shrinking by 2 to 52 to fit the
+## middle 560 x 96 of the banner.
+const BANNER_FONT: int = 72
+const BANNER_FONT_MIN: int = 52
+const BANNER_FONT_STEP: int = 2
+const BANNER_OUTLINE: int = 6
+const BANNER_TEXT_BOX: Vector2 = Vector2(560.0, 96.0)
+## Modal buttons (1.2): the gold primary 856 x 184 (label 84, icon 72), the cream
+## secondary 856 x 136 (label 64, icon 56). The plates keep the Home / Phase 2 margins.
+const MODAL_PRIMARY_FONT: int = 84
+const MODAL_PRIMARY_ICON: int = 72
+const MODAL_SECONDARY_FONT: int = 64
+const MODAL_SECONDARY_ICON: int = 56
+const MODAL_BUTTON_ICON_GAP: int = 20
+const PLAY_PLATE_MARGINS: Vector4 = Vector4(150.0, 100.0, 150.0, 110.0)
+const PLAY_PLATE_CONTENT: Vector4 = Vector4(40.0, 0.0, 40.0, 24.0)
+const BACK_PLATE_MARGINS: Vector4 = Vector4(72.0, 56.0, 72.0, 74.0)
+const BACK_PLATE_CONTENT: Vector4 = Vector4(40.0, 0.0, 40.0, 12.0)
+## Ad rows (1.2): `watch_plate` (nine-patch 56 / 56 / 56 / 64), the ad icon 72 at the left,
+## the label 56 navy, the reward picture 88 at the right.
+const WATCH_PLATE_MARGINS: Vector4 = Vector4(56.0, 56.0, 56.0, 64.0)
+const WATCH_ICON: int = 72
+const WATCH_FONT: int = 56
+const WATCH_REWARD: int = 88
+## Game Over (2.1): the score 176 shrinking to 58 to fit 640; "+N" 96 on the results.
+const GAME_OVER_SCORE_FONT: int = 176
+const GAME_OVER_SCORE_FONT_MIN: int = 58
+const GAME_OVER_SCORE_BOX: Vector2 = Vector2(640.0, 180.0)
+const RESULT_COIN_FONT: int = 96
+## The divider of 2.1 item 5 and 3.1 item 2: 760 x 4 navy at 18 %.
+const RESULT_DIVIDER: Vector2 = Vector2(760.0, 4.0)
+const RESULT_DIVIDER_COLOR: Color = Color(0.168627, 0.176471, 0.258824, 0.18)
+## The creature body boxes: the largest creature 136, the Book row pictures 64.
+const RESULT_CREATURE_BODY: float = 136.0
+const RESULT_BOOK_BODY: float = 64.0
+## Celebrations (2.4, 3.4): `sparkle` (Phase 2) in a 48 box, at most 16 alive.
+const SPARKLE_BOX: float = 48.0
+const SPARKLE_MAX_LIVE: int = 16
+const GAME_OVER_SPARKLES: int = 12
+const GAME_OVER_SPARKLE_REACH: float = 220.0
+const GAME_OVER_SPARKLE_S: float = 0.7
+const STAR_SPARKLES: int = 6
+const STAR_SPARKLE_REACH: float = 90.0
+const STAR_SPARKLE_S: float = 0.4

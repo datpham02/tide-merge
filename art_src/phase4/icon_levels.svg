@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): ICON LEVELS, the glyph of the "Levels" button on the results and Pause
+     and of the "Events open" line (phase4-screens.md 3.1 items 5 and 8, 5; replaces levels/menu_levels.svg here).
+     Navy #2B2D42 on none: a winding path (stroke 12, round caps) climbing from the lower left to the upper right
+     through three hollow nodes (r 12, stroke 10), and a flag on the top node (pole to y 12, a triangle to x 136).
+     Fills the file: x 7..136, y 12..135.
+     Canvas 144 x 144; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <path d="M 24 118 C 52 118, 46 80, 72 80 C 98 80, 92 44, 118 44" fill="none" stroke="#2B2D42" stroke-width="12" stroke-linecap="round"/>
+  <g fill="none" stroke="#2B2D42" stroke-width="10">
+    <circle cx="24" cy="118" r="12"/>
+    <circle cx="72" cy="80" r="12"/>
+    <circle cx="118" cy="44" r="12"/>
+  </g>
+  <path d="M 118 32 L 118 14" fill="none" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 122 10 L 136 20 L 122 30 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="6" stroke-linejoin="round"/>
+</svg>

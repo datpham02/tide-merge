@@ -397,10 +397,17 @@ func test_the_win_overlay_on_a_replay_tier_clear_and_the_last_level() -> bool:
 
 func test_the_stars_fill_0_3_s_apart_with_the_coin_cue_then_the_coins_count_up() -> bool:
 	var win: LevelWinScreen = await _win()
+	# Phase 4 (SOU-245, phase4-screens.md 3.4): the screen reads Reduce Motion on opening;
+	# this test sets it, so it does not depend on the machine's setting.
+	win.follow_system_motion = false
+	win.reduce_motion = false
 	var fills: Array = []
+	var sparkles: Array[int] = []
 	# Game seconds, not wall-clock ones: the runner speeds the simulation up.
 	var start: float = game_seconds()
-	win.star_filled.connect(func(slot: int, pitch: float) -> void: fills.append([slot, pitch, game_seconds() - start]))
+	win.star_filled.connect(func(slot: int, pitch: float) -> void:
+		fills.append([slot, pitch, game_seconds() - start])
+		sparkles.append(UiMotion.live_sparkles(win)))
 	var finished: Array[bool] = [false]
 	win.coin_countup_finished.connect(func() -> void: finished[0] = true)
 	# The Clear star was earned before; the other two are new.
@@ -422,6 +429,11 @@ func test_the_stars_fill_0_3_s_apart_with_the_coin_cue_then_the_coins_count_up()
 	assert_eq(win.stars_shown(), 7, "all filled at the end")
 	assert_eq(win.coin_text(), "+10", "the count-up ends on +10")
 	assert_eq(win.total_text(), "60", "and shows the balance")
+	# Phase 4 3.4: each landing star brings at most 6 sparkles.
+	assert_eq(sparkles.size(), 2, "a burst per new star")
+	for index: int in sparkles.size():
+		var before: int = sparkles[index - 1] if index > 0 else 0
+		assert_true(sparkles[index] - before <= 6, "at most 6 sparkles per star (%s)" % [sparkles])
 	# A tap on the panel skips straight to the end.
 	win.show_win("1-2", 7, 7, 25, 0, -1, 80, true)
 	assert_true(win.is_animating(), "a new run animates")
@@ -429,6 +441,15 @@ func test_the_stars_fill_0_3_s_apart_with_the_coin_cue_then_the_coins_count_up()
 	assert_true(not win.is_animating(), "skip ends the animation")
 	assert_eq(win.stars_shown(), 7, "skip fills every star")
 	assert_eq(win.coin_text(), "+25", "skip shows the full +N")
+	# Under Reduce Motion: no star waits and no sparkle.
+	win.close()
+	win.reduce_motion = true
+	fills.clear()
+	win.show_win("1-2", 7, 6, 10, 0, 7, 60, true)
+	assert_eq(win.stars_shown(), 7, "Reduce Motion: every star filled at once")
+	assert_eq(UiMotion.live_sparkles(win), 0, "Reduce Motion: no sparkle")
+	win.skip()
+	assert_true(fills.is_empty(), "Reduce Motion: no star lands later")
 	_free(win)
 	return true
 
@@ -460,32 +481,42 @@ func test_the_win_buttons_emit_and_back_goes_to_the_map() -> bool:
 	return true
 
 
+## Phase 4 (SOU-245, phase4-screens.md 3.3): the rectangles of 3.3 (+/- 2) at the eight
+## sizes (four screens, with and without insets T 120 / B 60); the banner above the stars.
 func test_the_win_overlay_layout_at_the_three_sizes() -> bool:
 	var win: LevelWinScreen = await _win()
 	var original: Vector2i = tree().root.size
-	win.show_win("3-2", 7, 7, 40, 40, -1, 300, false)
-	win.show_book_unlocks([3, 4, 5, 6, 7, 8, 9] as Array[int], 30)
-	for size: Vector2i in PHONE_SIZES:
-		await _resize(size)
-		await _wait_s(SETTLE_S)
-		var tag: String = "%dx%d" % [size.x, size.y]
-		var screen: Rect2 = win.get_viewport().get_visible_rect()
-		var buttons: Array[Button] = win.buttons()
-		var previous_bottom: float = -1.0
-		for button: Button in buttons:
-			var rect: Rect2 = button.get_global_rect()
-			assert_true(screen.encloses(rect), "%s: %s is on screen" % [tag, button.text])
-			assert_true(rect.position.y >= screen.size.y * 0.5, "%s: %s is in the lower half" % [tag, button.text])
-			assert_true(rect.position.y >= previous_bottom, "%s: %s is under the one before it" % [tag, button.text])
-			previous_bottom = rect.end.y
-			assert_true(rect.size.y >= (184.0 if button == win.next_button() else 136.0), "%s: %s is tall enough (%.0f)" % [tag, button.text, rect.size.y])
-		for slot: int in range(3):
-			assert_true(screen.encloses(win.star_icon(slot).get_global_rect()), "%s: star slot %d is on screen" % [tag, slot])
-		var ribbon: Rect2 = (win.get_node("%RibbonArt") as Control).get_global_rect()
-		assert_true(screen.encloses(ribbon), "%s: the ribbon is on screen (%s)" % [tag, ribbon])
-		assert_true(ribbon.end.y <= win.star_icon(0).get_global_rect().position.y, "%s: the ribbon is above the stars" % tag)
-		assert_true((win.get_node("%TierRow") as Control).get_global_rect().end.y <= buttons[0].get_global_rect().position.y, "%s: the tier row is above the buttons" % tag)
-		assert_true((win.get_node("%BookRow") as Control).get_global_rect().end.y <= buttons[0].get_global_rect().position.y, "%s: the Book row is above the buttons" % tag)
+	var sizes: Array[Vector2i] = PHONE_SIZES + ([Vector2i(1440, 1920)] as Array[Vector2i])
+	for size: Vector2i in sizes:
+		for insets: Vector2 in [Vector2.ZERO, Vector2(120.0, 60.0)]:
+			await _resize(size)
+			win.set_insets(insets.x, insets.y)
+			win.show_win("3-2", 7, 7, 40, 40, -1, 300, false)
+			win.show_book_unlocks([3, 4, 5, 6, 7, 8, 9] as Array[int], 30)
+			await _wait_s(SETTLE_S)
+			var tag: String = "%dx%d T%d" % [size.x, size.y, int(insets.x)]
+			var screen: Rect2 = win.get_viewport().get_visible_rect()
+			var p: float = float(size.y) - insets.y - 56.0 - 1360.0
+			var tops: Array[float] = [p + 672.0, p + 872.0, p + 1024.0, p + 1176.0]
+			var buttons: Array[Button] = win.buttons()
+			var previous_bottom: float = -1.0
+			for index: int in buttons.size():
+				var button: Button = buttons[index]
+				var rect: Rect2 = button.get_global_rect()
+				assert_true(screen.encloses(rect), "%s: %s is on screen" % [tag, button.text])
+				assert_true(rect.position.y >= screen.size.y * 0.5, "%s: %s is in the lower half" % [tag, button.text])
+				assert_true(rect.position.y >= previous_bottom, "%s: %s is under the one before it" % [tag, button.text])
+				previous_bottom = rect.end.y
+				assert_true(absf(rect.position.y - tops[index]) <= 2.0 and absf(rect.position.x - (float(size.x) * 0.5 - 428.0)) <= 2.0, "%s: %s at 3.3's top %.0f (%s)" % [tag, button.text, tops[index], rect])
+				assert_true(absf(rect.size.y - (184.0 if button == win.next_button() else 136.0)) <= 2.0, "%s: %s is %.0f tall" % [tag, button.text, rect.size.y])
+			for slot: int in range(3):
+				assert_true(screen.encloses(win.star_icon(slot).get_global_rect()), "%s: star slot %d is on screen" % [tag, slot])
+			var banner: Rect2 = win.banner().get_global_rect()
+			assert_true(screen.encloses(banner), "%s: the banner is on screen (%s)" % [tag, banner])
+			assert_true(banner.end.y <= win.star_icon(0).get_global_rect().position.y, "%s: the banner is above the stars" % tag)
+			assert_true((win.get_node("%TierRow") as Control).get_global_rect().end.y <= buttons[0].get_global_rect().position.y, "%s: the tier row is above the buttons" % tag)
+			assert_true((win.get_node("%BookRow") as Control).get_global_rect().end.y <= buttons[0].get_global_rect().position.y, "%s: the Book row is above the buttons" % tag)
+			win.close()
 	await _resize(original)
 	_free(win)
 	return true
@@ -511,6 +542,8 @@ func test_the_fail_overlay_shows_the_cause_and_the_goal_progress() -> bool:
 	assert_eq(fail.progress_text(), "%s: not yet" % balance.creature_name(8), "Make progress")
 	fail.show_fail("pile", "survive", 41, 60)
 	assert_eq(fail.progress_text(), "Drops 41 / 60", "Survive progress")
+	# Phase 4 (3.2): the progress words sit on the cream `book_chip`.
+	assert_true(fail.progress_label().get_parent() == fail.progress_chip() and fail.progress_chip().texture.resource_path.ends_with("phase2/book_chip.png"), "the progress is on the book_chip")
 	var names: Array[String] = []
 	for button: Button in fail.buttons():
 		names.append(button.text)

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER PANEL, the sky-light panel of a tier (952 x 596 open, 292 locked)
+     and of an Events band (952 x about 300) (phase4-screens.md 7.2, 7.3; replaces the StyleBoxFlat TierPanel). No
+     text. Build: body x 6..294, y 6..288 rx 40, sky-light #F0FAFF -> #CFEBFF; a blue lip 10 px (#6DB8EC -> #3C90DB,
+     masked to the strip under the body); a white inner line under the top edge; a gloss band clipped inside; navy
+     #2B2D42 outline 6.
+     Canvas 300 x 300. NINE-PATCH: left 48, top 48, right 48, bottom 58.
+     Provenance: original. Author: game-artist, SOU-242 (from SOU-230 panel_cream). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="body" x1="0" y1="6" x2="0" y2="288" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F0FAFF"/>
+      <stop offset="0.5" stop-color="#DDF3FF"/>
+      <stop offset="1" stop-color="#C6E6FB"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="250" x2="0" y2="298" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6DB8EC"/>
+      <stop offset="1" stop-color="#3C90DB"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="10" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body_clip"><rect x="6" y="6" width="288" height="282" rx="40"/></clipPath>
+    <mask id="lip_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
+      <rect width="300" height="300" fill="#FFFFFF"/>
+      <rect x="6" y="6" width="288" height="282" rx="40" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="10" y="18" width="286" height="280" rx="40" fill="#2B2D42" fill-opacity="0.18"/>
+  <rect x="6" y="16" width="288" height="282" rx="40" fill="url(#lip)" stroke="#2B2D42" stroke-width="6" mask="url(#lip_mask)"/>
+  <rect x="6" y="6" width="288" height="282" rx="40" fill="url(#body)"/>
+  <g clip-path="url(#body_clip)">
+    <rect x="24" y="10" width="252" height="48" rx="24" fill="url(#gloss)"/>
+    <rect x="9" y="9" width="282" height="282" rx="37" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4"/>
+  </g>
+  <rect x="6" y="6" width="288" height="282" rx="40" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

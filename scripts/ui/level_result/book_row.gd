@@ -1,15 +1,19 @@
 class_name BookRowView
 extends HBoxContainer
-## The "NEW IN BOOK" row of the level overlays (m3-design.md 7.5, 7.6; the same
-## look as the Game Over row of M2 8.6): the pictures of the entries the attempt
-## unlocked (at most five, then "+n") and the "+N" coins paid for them. Hidden
-## until `show_unlocks` gets at least one entry. The coins were paid at the
-## unlock, so this only draws.
+## The "NEW IN BOOK" row of Game Over and the level results (phase4-screens.md 2.1
+## item 7, 3.1 item 5c, 3.2 item 3): "NEW IN BOOK" 32, the pictures of the entries the
+## game or attempt unlocked (at most five, body boxes of 64 with no bubble), "+n" 32 from
+## the sixth, and the "+N" coins paid for them 32 in `GOLD_DARK`, 12 apart, centred as
+## one group. Hidden until `show_unlocks` gets at least one entry; the screen keeps its
+## slot either way. The coins were paid at the unlock, so this only draws.
 
 ## The row shows this many entry pictures, then "+n".
 const MAX_PICTURES: int = 5
-const PICTURE_RADIUS_PX: float = 30.0
+const CAPTION: String = "NEW IN BOOK"
+const FONT: int = 32
+const GAP: int = 12
 
+var _caption: Label = null
 var _pictures: HBoxContainer = null
 var _more: Label = null
 var _coins: Label = null
@@ -25,25 +29,21 @@ func _build() -> void:
 		return
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	add_theme_constant_override("separation", 12)
-	var caption: Label = Label.new()
-	caption.theme_type_variation = &"CaptionLabel"
-	caption.text = "NEW IN BOOK"
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(caption)
+	add_theme_constant_override("separation", GAP)
+	_caption = ResultKit.make_label("Caption", CAPTION, FONT)
+	_caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(_caption)
 	_pictures = HBoxContainer.new()
+	_pictures.name = "Pictures"
 	_pictures.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pictures.add_theme_constant_override("separation", 4)
+	_pictures.add_theme_constant_override("separation", GAP)
 	add_child(_pictures)
-	_more = Label.new()
-	_more.theme_type_variation = &"CaptionLabel"
-	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_more = ResultKit.make_label("More", "", FONT)
+	_more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_more.visible = false
 	add_child(_more)
-	_coins = Label.new()
-	_coins.theme_type_variation = &"CaptionLabel"
-	_coins.add_theme_color_override("font_color", UiTokens.GOLD_DARK)
-	_coins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coins = ResultKit.make_label("Coins", "", FONT, UiTokens.GOLD_DARK)
+	_coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_child(_coins)
 
 
@@ -58,18 +58,31 @@ func show_unlocks(sizes: Array[int], book_coins: int, balance: Balance, textures
 	if sizes.is_empty():
 		return
 	for index: int in range(mini(sizes.size(), MAX_PICTURES)):
-		var picture: CreaturePreview = CreaturePreview.new()
-		picture.custom_minimum_size = Vector2.ONE * (PICTURE_RADIUS_PX * 2.0 + 8.0)
+		var picture: ResultCreature = ResultCreature.new()
+		picture.name = "Picture%d" % index
+		picture.body_side = UiTokens.RESULT_BOOK_BODY
+		picture.custom_minimum_size = Vector2.ONE * UiTokens.RESULT_BOOK_BODY
 		_pictures.add_child(picture)
-		picture.show_creature(sizes[index], balance, textures, PICTURE_RADIUS_PX)
+		picture.show_creature(sizes[index], balance, textures)
 	var extra: int = sizes.size() - MAX_PICTURES
 	_more.visible = extra > 0
 	_more.text = "+%d" % extra if extra > 0 else ""
 	_coins.text = "+%s" % UiFormat.score(book_coins)
+	queue_sort()
 
 
 func picture_count() -> int:
 	return _pictures.get_child_count() if _pictures != null else 0
+
+
+## The pictures drawn now (tests).
+func pictures() -> Array[ResultCreature]:
+	var list: Array[ResultCreature] = []
+	if _pictures != null:
+		for child: Node in _pictures.get_children():
+			if child is ResultCreature:
+				list.append(child as ResultCreature)
+	return list
 
 
 func more_text() -> String:

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 7, "Storm Shelf" (120 x 120; phase4-screens.md 7.2). The
+     round window: a storm sky (#7D8FAA -> #2E3E5C) with two dark cloud lobes, a gold lightning bolt (#FFE27A, a
+     soft glow behind it) and choppy grey-blue waves at the bottom with white crests. Edge #2A3A58 at 3, highlight
+     arc white (55 %).
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7D8FAA"/>
+      <stop offset="1" stop-color="#2E3E5C"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="80" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A7FB0"/>
+      <stop offset="1" stop-color="#1E3F6E"/>
+    </linearGradient>
+    <radialGradient id="flash" cx="58" cy="52" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF3A0" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFF3A0" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#sky)"/>
+    <g fill="#3B4A68" fill-opacity="0.9">
+      <ellipse cx="30" cy="26" rx="26" ry="12"/><ellipse cx="48" cy="20" rx="16" ry="10"/>
+      <ellipse cx="94" cy="30" rx="24" ry="11"/><ellipse cx="80" cy="24" rx="14" ry="9"/>
+    </g>
+    <circle cx="58" cy="52" r="34" fill="url(#flash)"/>
+    <path d="M 64 28 L 48 58 L 60 58 L 50 86 L 74 50 L 62 50 L 72 28 Z" fill="#FFE27A" stroke="#FFF6C0" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M 0 92 C 14 82, 28 100, 42 90 C 56 80, 70 100, 84 90 C 98 80, 110 98, 122 90 L 122 122 L 0 122 Z" fill="url(#sea)"/>
+    <path d="M 0 92 C 14 82, 28 100, 42 90 C 56 80, 70 100, 84 90 C 98 80, 110 98, 122 90" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3"/>
+    <path d="M 12 106 C 24 100, 36 108, 48 104" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#2A3A58" stroke-width="3"/>
+</svg>

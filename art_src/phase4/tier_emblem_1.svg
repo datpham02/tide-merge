@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 1, "Shallows" (120 x 120 at the right end of the tier
+     band; phase4-screens.md 7.2). A round painted window (clip r 56 at (60, 60)): scenery rules of the Phases: no
+     navy outline, a thin edge of its own hue, rim light from above, soft shade below, no straight cut edge. Scene:
+     pale turquoise shallow water (#D9F7F9 -> #5FCFDD), two sun ripples, a sand mound (#FBE9BE -> #DDB474) rising
+     from the lower edge with a coral starfish on it and a tiny pink shell. Edge #2A9FB0 at 3, highlight arc white.
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from the SOU-234 stages). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9F7F9"/>
+      <stop offset="1" stop-color="#5FCFDD"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="78" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBE9BE"/>
+      <stop offset="1" stop-color="#DDB474"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFA78F"/>
+      <stop offset="1" stop-color="#E0604A"/>
+    </linearGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#water)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round">
+      <path d="M 18 34 C 30 28, 42 40, 56 34 C 68 28, 80 40, 94 34"/>
+      <path d="M 30 52 C 40 47, 50 56, 62 51"/>
+    </g>
+    <path d="M 0 92 C 20 78, 44 84, 62 86 C 84 88, 100 76, 122 88 L 122 122 L 0 122 Z" fill="url(#sand)"/>
+    <path d="M 0 92 C 20 78, 44 84, 62 86 C 84 88, 100 76, 122 88" fill="none" stroke="#FFF7DC" stroke-opacity="0.9" stroke-width="3"/>
+    <!-- starfish on the sand -->
+    <g transform="translate(78 97) rotate(12)">
+      <path d="M 0 -13 Q 3 -4 12 -4 Q 5 1 7 10 Q 0 5 -7 10 Q -5 1 -12 -4 Q -3 -4 0 -13 Z" fill="url(#star)" stroke="#C04F3A" stroke-opacity="0.7" stroke-width="1.5" stroke-linejoin="round"/>
+      <g fill="#FFD3C4"><circle cx="0" cy="-6" r="1.2"/><circle cx="5" cy="-1" r="1.2"/><circle cx="-5" cy="-1" r="1.2"/></g>
+    </g>
+    <path d="M 36 100 Q 41 92 46 100 Z" fill="#F6B9D0" stroke="#D98AAA" stroke-opacity="0.8" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- shade below, rim light above -->
+    <path d="M 4 60 A 56 56 0 0 0 116 60 L 116 116 L 4 116 Z" fill="#1E7F8C" fill-opacity="0.12"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#2A9FB0" stroke-width="3"/>
+</svg>

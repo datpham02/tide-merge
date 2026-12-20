@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): HUD PORTHOLE, the Next preview ring at (848, T + 8), 208 x 208
+     (phase4-screens.md 4.2 item 5). A picture with alpha: THE GLASS IS TRANSPARENT IN THE MIDDLE (the UI draws the
+     next creature inside, radius 52..64, and the gift ring at r 112 outside). Build (centre (104, 104)): a deep blue
+     lip crescent under the ring (circle r 95 at (104, 108), #1F5FAA, navy outline 6); the bezel ring r 78..96 in the
+     light blue rim gradient (#E6F8FF -> #ADE0FB -> #7CC6F2) with a darker lower half (own hue, 45 %); navy #2B2D42
+     outline 6 at r 95 (outer edge 98) and 4 at r 78 (the glass edge); a white glint arc at 10 o'clock on the bezel
+     and a small dot; the glass a white 8 % disc r 76 with a soft white 20 % arc at 11 o'clock inside r 70 (clear
+     of the creature's r 64). Everything inside the canvas (reach 6..206).
+     Canvas 208 x 208; no mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="208" viewBox="0 0 208 208">
+  <defs>
+    <linearGradient id="bezel" x1="0" y1="8" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6F8FF"/>
+      <stop offset="0.5" stop-color="#ADE0FB"/>
+      <stop offset="1" stop-color="#7CC6F2"/>
+    </linearGradient>
+    <mask id="lip_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="208" height="208">
+      <rect width="208" height="208" fill="#FFFFFF"/>
+      <circle cx="104" cy="104" r="95" fill="#000000"/>
+    </mask>
+    <mask id="ring_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="208" height="208">
+      <rect width="208" height="208" fill="#FFFFFF"/>
+      <circle cx="104" cy="104" r="78" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="104" cy="108" r="95" fill="#1F5FAA" stroke="#2B2D42" stroke-width="6" mask="url(#lip_mask)"/>
+  <!-- glass: faint, so the water and the creature show -->
+  <circle cx="104" cy="104" r="76" fill="#FFFFFF" fill-opacity="0.08"/>
+  <path d="M 52 84 A 60 60 0 0 1 84 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="6" stroke-linecap="round"/>
+  <!-- bezel ring r 78..96 -->
+  <g mask="url(#ring_mask)">
+    <circle cx="104" cy="104" r="95" fill="url(#bezel)"/>
+    <path d="M 24 128 A 84 84 0 0 0 184 128" fill="none" stroke="#3C90DB" stroke-opacity="0.45" stroke-width="16"/>
+  </g>
+  <circle cx="104" cy="104" r="78" fill="none" stroke="#2B2D42" stroke-width="4"/>
+  <circle cx="104" cy="104" r="95" fill="none" stroke="#2B2D42" stroke-width="6"/>
+  <!-- glint on the bezel -->
+  <path d="M 26.5 76 A 87 87 0 0 1 60 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="76" cy="22" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 6, "The Deep" (120 x 120; phase4-screens.md 7.2). The
+     round window: deep blue water (#1F4F96 -> #07163A), a lantern glow (a warm radial light at (72, 50) on a short
+     stalk, like an anglerfish lure, no creature), drifting plankton dots and a dark seabed mound at the bottom.
+     Edge #10306A at 3, highlight arc white (dimmer, 45 %).
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="water" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1F4F96"/>
+      <stop offset="1" stop-color="#07163A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72" cy="50" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C0" stop-opacity="0.9"/>
+      <stop offset="0.3" stop-color="#FFE27A" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFE27A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#water)"/>
+    <circle cx="72" cy="50" r="34" fill="url(#glow)"/>
+    <path d="M 72 54 C 66 62, 58 66, 52 76" fill="none" stroke="#5A7AB8" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="72" cy="50" r="6" fill="#FFF6C0"/>
+    <circle cx="70" cy="48" r="2" fill="#FFFFFF"/>
+    <g fill="#9ADAFF" fill-opacity="0.55">
+      <circle cx="28" cy="40" r="1.6"/><circle cx="40" cy="70" r="1.3"/><circle cx="96" cy="78" r="1.6"/><circle cx="100" cy="36" r="1.2"/><circle cx="22" cy="86" r="1.4"/>
+    </g>
+    <path d="M 0 104 C 24 94, 48 100, 70 98 C 92 96, 104 100, 122 94 L 122 122 L 0 122 Z" fill="#040C24" fill-opacity="0.6"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#10306A" stroke-width="3"/>
+</svg>

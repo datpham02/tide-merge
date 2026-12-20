@@ -147,6 +147,9 @@ func test_modal_panel_has_a_banner_and_a_content_slot() -> bool:
 	var modal: ModalPanel = _add(MODAL_SCENE) as ModalPanel
 	modal.title = "Paused"
 	assert_eq(modal.get_node("Banner").get("title"), "Paused", "the banner shows the title")
+	# Phase 4 (SOU-245, phase4-screens.md 1.1, part 10): the banner is a picture with a Label.
+	assert_eq(modal.banner().title_label().text, "Paused", "the banner's label reads the title")
+	assert_true(modal.banner().art() != null, "on its picture")
 	var body: VBoxContainer = modal.body()
 	assert_not_null(body, "the content slot exists")
 	var label: Label = Label.new()

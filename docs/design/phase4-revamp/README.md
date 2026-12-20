@@ -39,3 +39,12 @@ data).
 Pilots first (A: whale and clownfish; B: merge splash and the blue whale celebration;
 C: Game Over), Board approval, then the rest in waves. Track C's code runs after Phase 3's
 code tasks (SOU-237, SOU-238), one screen group at a time.
+
+## 4. Creature reference (Board, 2026-12-20)
+
+After four hand-drawn rounds (SOU-239) the Board chose to make a reference with an image
+generator, Board's words: "oke làm cách 2 đi", then "Bản 2". `creatures_reference.png`
+(ElevenLabs, gpt-image-2) is that reference for **all 11 creatures**: shape, face, colours
+and line quality. It is a reference only: the game art is still hand-authored SVG redrawn
+from it (layers, collider and bubble rules, recolour for the skins). The style sheet's
+"no image model" rule is relaxed for references only, by this decision.
