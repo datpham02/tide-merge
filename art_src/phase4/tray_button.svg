@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TRAY BUTTON, the glass disc under the power-up button's icon (the
+     shell toolbox, 104, kept) at centre (952, T + 302), 132 x 132 (phase4-screens.md 4.2 item 8). The meter ring,
+     the owned dot and the gift dot are code-drawn as today. AT MOST 70 % OPAQUE (C13): the glass disc is white-blue
+     at 58 %, the gloss arc at 25 % (the two together reach 0.69 at most), the blue lip is masked to the crescent
+     under the disc, and only the navy #2B2D42 outline 6 on the edge is opaque. Build (centre (66, 66)): lip circle
+     r 60 at (66, 70) #3C90DB 60 %; disc r 60 #E6F8FF 58 %; a white 35 % inner ring r 54; a gloss arc r 46 at 10
+     o'clock; the outline. Reach 3..129.
+     Canvas 132 x 132; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132">
+  <defs>
+    <mask id="lip_mask" maskUnits="userSpaceOnUse" x="0" y="0" width="132" height="132">
+      <rect width="132" height="132" fill="#FFFFFF"/>
+      <circle cx="66" cy="66" r="60" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="66" cy="70" r="60" fill="#3C90DB" fill-opacity="0.6" stroke="#2B2D42" stroke-width="6" mask="url(#lip_mask)"/>
+  <circle cx="66" cy="66" r="60" fill="#E6F8FF" fill-opacity="0.58"/>
+  <circle cx="66" cy="66" r="54" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+  <path d="M 23 46 A 46 46 0 0 1 46 23" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="66" cy="66" r="60" fill="none" stroke="#2B2D42" stroke-width="6"/>
+</svg>

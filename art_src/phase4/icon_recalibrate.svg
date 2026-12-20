@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): ICON RECALIBRATE, the glyph of "Recalibrate tilt" on Pause (Tilt
+     variant; phase4-screens.md 5 item 4; replaces assets/icons/recalibrate.svg). Navy #2B2D42 on none: a target
+     (ring r 32, stroke 14; centre dot r 11) with four ticks from r 42 to r 58, stroke 14, round caps. Fills the
+     file: x 7..137, y 7..137.
+     Canvas 144 x 144; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-109). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <circle cx="72" cy="72" r="32" fill="none" stroke="#2B2D42" stroke-width="14"/>
+  <circle cx="72" cy="72" r="11" fill="#2B2D42"/>
+  <path d="M 72 14 V 30 M 72 114 V 130 M 14 72 H 30 M 114 72 H 130" fill="none" stroke="#2B2D42" stroke-width="14" stroke-linecap="round"/>
+</svg>

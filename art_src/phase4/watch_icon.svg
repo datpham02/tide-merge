@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): WATCH ICON, the ad mark at the left of an ad row (drawn 72 px,
+     phase4-screens.md 1.2; replaces m4/ad_watch.png). A film frame with a play triangle, full colour in the Home icon
+     style: a blue rounded frame (#8FD0FF -> #3A86D0, navy #2B2D42 outline 6) with four sprocket holes on each side
+     (cream), a cream screen inside (#FFFDF6 -> #FFF0CC) and a navy play triangle with round joins, a gloss line on
+     the frame's top. Fills the file (x 10..134, y 22..122).
+     Canvas 144 x 144; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="22" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FD0FF"/>
+      <stop offset="0.5" stop-color="#4FA3E8"/>
+      <stop offset="1" stop-color="#2F6FC0"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="46" x2="0" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="1" stop-color="#FFEFC9"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="30" width="120" height="100" rx="14" fill="#2B2D42" fill-opacity="0.18"/>
+  <rect x="10" y="22" width="124" height="100" rx="14" fill="url(#frame)" stroke="#2B2D42" stroke-width="6"/>
+  <!-- sprocket holes -->
+  <g fill="#FFF7DC" stroke="#2B2D42" stroke-width="3">
+    <rect x="18" y="30" width="12" height="10" rx="3"/><rect x="18" y="50" width="12" height="10" rx="3"/>
+    <rect x="18" y="70" width="12" height="10" rx="3"/><rect x="18" y="90" width="12" height="10" rx="3"/>
+    <rect x="114" y="30" width="12" height="10" rx="3"/><rect x="114" y="50" width="12" height="10" rx="3"/>
+    <rect x="114" y="70" width="12" height="10" rx="3"/><rect x="114" y="90" width="12" height="10" rx="3"/>
+  </g>
+  <rect x="38" y="36" width="68" height="72" rx="8" fill="url(#screen)" stroke="#2B2D42" stroke-width="5"/>
+  <path d="M 62 54 L 92 72 L 62 90 Z" fill="#2B2D42" stroke="#2B2D42" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M 22 112 L 122 112" stroke="#1F4F90" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 44 28 L 100 28" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

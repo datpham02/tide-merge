@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): MAP DOT, one dot of the path between the nodes of a tier (20 x 20,
+     placed by code every 36 px along the segments, behind the nodes; phase4-screens.md 7.2). A cream disc r 8 at
+     (10, 10) (#FFF4DA) with a navy #2B2D42 outline 2.5 and a tiny white catch-light. Reach 0.75..19.25.
+     Canvas 20 x 20; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <circle cx="10" cy="10" r="8" fill="#FFF4DA" stroke="#2B2D42" stroke-width="2.5"/>
+  <circle cx="7.5" cy="7.5" r="1.8" fill="#FFFFFF"/>
+</svg>
