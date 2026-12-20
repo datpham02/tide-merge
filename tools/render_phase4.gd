@@ -24,13 +24,32 @@ extends SceneTree
 ## The `_ad` frames show the row in its arm delay (dimmed 0.45), the `_armed` ones live.
 ## Every other frame is taken once nothing moves: the score counted, the stars landed, the
 ## coins counted and no sparkle left (`_wait_still`).
+## The HUD and the power-up tray (phase4-screens.md part 4, C32; SOU-247), into
+## `art_src/review/SOU-247/`:
+## - `hud_endless`: Best 48 210, the score 12 840, a Clownfish in Next, the meter half full,
+##   Pop x2, Shrink x1, Wave x3 owned;
+## - `hud_toast`: the same with the Ocean Book toast of the Puffer (taken fully shown,
+##   before it rises);
+## - `hud_level`: 3-5 with a Score goal 410 / 460 on the goal pill, 12 drops, both event
+##   chips (the Bloom telegraph and the Slack effect);
+## - `hud_level_amber`: a Make goal (the Turtle, not made yet) with 4 drops left: the amber
+##   drops part (Reduce Motion on, so the frame is still);
+## - `hud_fan_armed`: the fan open with Pop armed (the gold ring, the 12 px lift, the
+##   "Tap a piece" hint pill);
+## - `hud_assist`: a level with the free assist Pop in the open fan and the meter full
+##   (the gold halo, steady under Reduce Motion);
+## - `hud_hint_level`: the "Tap again for wave" hint pill beside the goal pill (the narrow
+##   slot, 248 wide).
+## The HUD is drawn alone over the background: the pool, the waiting piece and its timer
+## ring are game-layer draws and are not part of this tool.
 ##
 ## Needs a renderer (not --headless). Run from the repository root, muted:
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd
-## One group only (over, clear or fail):
+## One group only (over, clear, fail or hud):
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=over
+##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=hud
 ## Each frame is drawn in a SubViewport of exactly that size (1 px = 1 base px) over the
-## game's sky and sea background (the frozen pool and the HUD are not part of this tool).
+## game's sky and sea background (the frozen pool is not part of this tool).
 ## Every save lives in memory only: the progress store is a subclass whose `save()` writes
 ## nothing, at a path in `user://render_phase4_memory/`, a folder the tool never creates.
 ## Exit code 1 on any failure.
@@ -63,7 +82,16 @@ class Renderer:
 	extends RefCounted
 
 	const OUT_DIR: String = "res://art_src/review/SOU-245/"
+	const HUD_OUT_DIR: String = "res://art_src/review/SOU-247/"
 	const MEMORY_DIR: String = "user://render_phase4_memory/"
+	const HUD_SCENE: String = "res://scenes/ui/hud/hud.tscn"
+	const HUD_CASES: Array[String] = ["hud_endless", "hud_toast", "hud_level", "hud_level_amber", "hud_fan_armed", "hud_assist", "hud_hint_level"]
+	## The HUD cases in a level; the ones with Reduce Motion on (a still amber part, a
+	## steady halo).
+	const HUD_LEVEL_CASES: Array[String] = ["hud_level", "hud_level_amber", "hud_assist", "hud_hint_level"]
+	const HUD_STILL_CASES: Array[String] = ["hud_level_amber", "hud_assist"]
+	## The toast is taken fully shown, before it rises (0.15 s in, 0.35 s held).
+	const TOAST_WAIT_S: float = 0.3
 	const OVER_SCENE: String = "res://scenes/ui/game_over/game_over.tscn"
 	const WIN_SCENE: String = "res://scenes/ui/level_result/level_win.tscn"
 	const FAIL_SCENE: String = "res://scenes/ui/level_result/level_fail.tscn"
@@ -95,7 +123,7 @@ class Renderer:
 	## False: everything but the picture (tests run it headless).
 	var capture: bool = true
 	var sizes: Array[Vector2i] = SIZES
-	var cases: Array[String] = OVER_CASES + CLEAR_CASES + FAIL_CASES
+	var cases: Array[String] = OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES
 	var written: Array[String] = []
 	var failures: int = 0
 	var _tree: SceneTree = null
@@ -108,18 +136,28 @@ class Renderer:
 				return CLEAR_CASES
 			"fail":
 				return FAIL_CASES
-		return OVER_CASES + CLEAR_CASES + FAIL_CASES
+			"hud":
+				return HUD_CASES
+		return OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES
+
+	## The review folder of the case's Task: SOU-245 for the results, SOU-247 for the HUD.
+	static func out_dir(case_name: String) -> String:
+		return HUD_OUT_DIR if HUD_CASES.has(case_name) else OUT_DIR
 
 	func render_all(root: Window) -> void:
 		_tree = root.get_tree()
 		if capture:
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+			for case_name: String in cases:
+				DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir(case_name)))
 		for size: Vector2i in sizes:
 			for insets: Vector2 in INSETS:
 				for case_name: String in cases:
 					var inset_tag: String = "insets" if insets.y > 0.0 else "noinsets"
 					var file_name: String = "%s_%dx%d_%s.png" % [case_name, size.x, size.y, inset_tag]
-					await _render(root, file_name, size, insets, case_name)
+					if HUD_CASES.has(case_name):
+						await _render_hud(root, file_name, size, insets, case_name)
+					else:
+						await _render(root, file_name, size, insets, case_name)
 
 	func _render(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
 		var viewport: SubViewport = _viewport(root, size)
@@ -177,6 +215,124 @@ class Renderer:
 		AdService.set_shared(null)
 		AdOffers.set_shared(null)
 		await _tree.process_frame
+
+	## A HUD frame: the HUD alone over the background, bound to its own power-ups (on a
+	## store in memory) and, in a level, to a stand-in game that carries the two events.
+	func _render_hud(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		var viewport: SubViewport = _viewport(root, size)
+		var balance: Balance = Balance.load_default()
+		var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "progress_%s.cfg" % case_name)
+		store.starter_granted = true
+		store.power_ups[PowerUps.POP] = 2
+		store.power_ups[PowerUps.SHRINK] = 1
+		store.power_ups[PowerUps.WAVE] = 3
+		var economy: Economy = Economy.new(store, balance)
+		var machine: PowerUps = PowerUps.new(balance, economy, WaveMeter.new(balance))
+		machine.set_enabled(true)
+		# The HUD binds the shared power-ups when it is ready; the shared one would read
+		# (and grant into) the player's own save, so this run's machine stands in for it.
+		var shared_before: PowerUps = PowerUps._shared
+		PowerUps._shared = machine
+		var background: Node = (load(BACKGROUND_SCENE) as PackedScene).instantiate()
+		viewport.add_child(background)
+		var hud: Variant = (load(HUD_SCENE) as PackedScene).instantiate()
+		viewport.add_child(hud)
+		var game: RenderGame = RenderGame.new()
+		root.add_child(game)
+		await _tree.process_frame
+		hud.set_insets(insets.x, insets.y)
+		hud.bind_power_ups(machine)
+		hud.set("reduce_motion", HUD_STILL_CASES.has(case_name))
+		_show_hud(hud, game, machine, case_name)
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		await _tree.create_timer(SETTLE_S).timeout
+		if case_name == "hud_toast":
+			if not hud.show_book_toast(5):
+				_fail("%s: the Book toast did not show" % file_name)
+			await _tree.create_timer(TOAST_WAIT_S).timeout
+		await _tree.process_frame
+		_check_hud(hud, game, file_name, case_name)
+		await _capture(viewport, out_dir(case_name) + file_name, size)
+		hud.clear_toast()
+		hud.bind_game(null)
+		viewport.remove_child(hud)
+		hud.free()
+		viewport.remove_child(background)
+		background.free()
+		root.remove_child(viewport)
+		viewport.free()
+		root.remove_child(game)
+		game.free()
+		PowerUps._shared = shared_before
+		await _tree.process_frame
+
+	## Fills the HUD for its case (dynamically: the HUD is a screen class).
+	func _show_hud(hud: Variant, game: RenderGame, machine: PowerUps, case_name: String) -> void:
+		hud.on_next_changed(4)
+		hud.on_wave_changed(20, 40, false)
+		if not HUD_LEVEL_CASES.has(case_name):
+			hud.on_score_changed(12840, 48210)
+			if case_name == "hud_fan_armed":
+				hud.open_fan()
+				machine.tap_slot(PowerUps.POP)
+			return
+		game.level_mode = true
+		hud.bind_game(game)
+		hud.on_level_started("3-5")
+		hud.on_score_changed(410, 0)
+		match case_name:
+			"hud_level":
+				hud.on_level_goal_progress("score", 410, 460)
+				hud.on_level_drops_changed(12, false)
+				game.bloom.phase_warning = true
+				game.bloom.warning_left = 1.0
+				game.slack.phase_active = true
+				game.slack.effect_left = 6.5
+			"hud_level_amber":
+				hud.on_level_goal_progress("make", 0, 9)
+				hud.on_level_drops_changed(4, true)
+			"hud_assist":
+				hud.on_level_goal_progress("survive", 18, 60)
+				hud.on_level_drops_changed(42, false)
+				hud.on_wave_changed(40, 40, true)
+				hud.on_level_assist_changed(true)
+				hud.open_fan()
+			"hud_hint_level":
+				hud.on_level_goal_progress("score", 410, 460)
+				hud.on_level_drops_changed(12, false)
+				hud.call("_show_hint", "Tap again for wave")
+
+	## The HUD case is on screen as it should be.
+	func _check_hud(hud: Variant, game: RenderGame, file_name: String, case_name: String) -> void:
+		var level: bool = HUD_LEVEL_CASES.has(case_name)
+		if hud.goal_pill_visible() != level or hud.best_pill_visible() == level:
+			_fail("%s: the %s pill is not the one shown" % [file_name, "goal" if level else "Best"])
+		if hud.next_size() != 4:
+			_fail("%s: Next does not show the Clownfish" % file_name)
+		if hud.hint_visible() and hud.hint_text_width() > hud.hint_text_room() + 0.5:
+			_fail("%s: the hint text (%.0f px) is wider than its room (%.0f px)" % [file_name, hud.hint_text_width(), hud.hint_text_room()])
+		match case_name:
+			"hud_toast":
+				if not hud.toast_showing():
+					_fail("%s: no Book toast" % file_name)
+			"hud_level":
+				if not hud.bloom_chip().visible or not hud.slack_chip().visible:
+					_fail("%s: the two event chips do not show" % file_name)
+			"hud_level_amber":
+				if not hud.drops_amber() or hud.drops_plate() == null:
+					_fail("%s: the drops part is not on its amber plate" % file_name)
+			"hud_fan_armed":
+				if not hud.fan_open() or not hud.slot(PowerUps.POP).is_armed() or not hud.hint_visible():
+					_fail("%s: the fan is not open with Pop armed and the hint pill" % file_name)
+			"hud_assist":
+				if not hud.fan_open() or not hud.assist_slot_visible() or not hud.power_button().is_glowing():
+					_fail("%s: the fan is not open with the assist slot and the full meter" % file_name)
+			"hud_hint_level":
+				if not hud.hint_visible() or hud.hint_text() != "Tap again for wave":
+					_fail("%s: the wave hint does not show" % file_name)
+		if game.level_mode != level:
+			_fail("%s: the stand-in game is in the wrong mode" % file_name)
 
 	## Fills the screen for its case (dynamically: Game Over, Level clear, Not this time).
 	func _show(screen: Variant, case_name: String) -> void:
@@ -354,3 +510,50 @@ class MemoryStore:
 
 	func save() -> Error:
 		return OK
+
+
+## Stands for the game behind the HUD in a level: the signals the HUD binds to, the
+## mode, and the two boon events the chips follow (m5 8.1).
+class RenderGame:
+	extends Node
+
+	signal level_started(level_id: String)
+	signal level_drops_changed(drops_left: int, warning: bool)
+	signal level_end_window_changed(seconds_left: float, total: float)
+	signal level_goal_progress(goal_type: String, value: int, target: int)
+	signal level_won(level_id: String, stars: int, new_stars: int, coins: int)
+	signal level_failed(level_id: String, reason: String)
+	signal gift_in_next(special: int)
+	signal level_assist_changed(available: bool)
+	signal assist_armed_changed(armed: bool)
+
+	var level_mode: bool = false
+	var bloom: RenderEvent = RenderEvent.new()
+	var slack: RenderEvent = RenderEvent.new()
+	var textures: Variant = null
+
+	func in_level_mode() -> bool:
+		return level_mode
+
+	func tap_assist_slot() -> void:
+		pass
+
+
+## A boon event's state as the HUD reads it (`BloomEvent` / `SlackEvent`).
+class RenderEvent:
+	extends RefCounted
+
+	var enabled: bool = true
+	var phase_warning: bool = false
+	var phase_active: bool = false
+	var warning_left: float = 0.0
+	var effect_left: float = 0.0
+	var warn_s: float = 2.0
+	var duration_s: float = 10.0
+	var end_warn_s: float = 1.0
+
+	func is_warning() -> bool:
+		return phase_warning
+
+	func is_active() -> bool:
+		return phase_active
