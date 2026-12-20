@@ -290,7 +290,8 @@ func test_p6_p8_p13_residents_have_no_bubble_follow_their_row_and_larger_sizes_a
 		assert_true(diameter >= last_diameter - 2.0, "size %d: the bubble diameters do not decrease (%.1f after %.1f)" % [creature_size, diameter, last_diameter])
 		last_diameter = maxf(last_diameter, diameter)
 	var blue: Vector2 = tank.resident_body_rect(11).size
-	assert_true(absf(blue.x - 219.0) <= 21.9 and absf(blue.y - 116.0) <= 11.6, "the blue whale's body is 219 x 116 (+/- 10 %%): %s" % blue)
+	# SOU-246: the AI blue whale's body measures 208.3 x 101.2 here (Board run 2); was 219 x 116 with the old SVG art.
+	assert_true(absf(blue.x - 208.0) <= 20.8 and absf(blue.y - 101.0) <= 10.1, "the blue whale's body is 208 x 101 (+/- 10 %%): %s" % blue)
 	# P8: each row turns at its widest body / 2 + 1 %.
 	for creature_size: int in range(1, 12):
 		var widest: float = 0.0

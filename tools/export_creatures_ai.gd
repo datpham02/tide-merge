@@ -19,7 +19,10 @@ extends SceneTree
 ##                                          the body gradient through ring samples just outside the ellipse, with
 ##                                          cheeks, near-white, navy, dark and transparent pixels and outliers left
 ##                                          out, plus the ring's residual fading inward), so the eye layers sit on
-##                                          top; the opaque interior is snapped to alpha 255 after the resize
+##                                          top; the opaque interior is snapped to alpha 255 after the resize.
+##                                          Round 3: the cheeks keep their source shape: the visible cheek pixels
+##                                          are kept, and the part the eye hid is painted back in the cheek's own
+##                                          colour, so the blush stays round during the blink (checked per cheek)
 ##   assets/creatures/<id>_eyes_open.png    the source pixels inside the eye ellipses (1 px feather), through the
 ##                                          same crop and scale, alpha clamped to the base's
 ##   assets/creatures/<id>_eyes_closed.png  one upward arc per eye, navy #2B2D42, round caps, 90 % of the eye's
@@ -111,6 +114,9 @@ const HUE_BINS: int = 36
 const DOMINANT_VALUE_MIN: float = 0.40
 ## "A touch warmer": hue turns toward this hue (degrees) by at most warm_deg.
 const WARM_HUE: float = 35.0
+## A Classic body below this saturation is a grey creature (the shark; tools/check_skin.gd GREY_CLASSIC_SAT): a set
+## caps its saturation at the style's grey_sat_max.
+const GREY_BODY_SAT: float = 0.25
 ## The printed set base must describe the PNG: dE (CIE76) between it and the body colour measured on the set PNG.
 const SET_BASE_MATCH_DE: float = 10.0
 ## Eye fill (round 2): ring samples skip cheeks grown by this many output px (their blush runs past the ellipse),
@@ -127,6 +133,18 @@ const RING_OUTLIER_MIN: float = 0.03
 const RING_FIT_ROUNDS: int = 3
 const RESIDUAL_FADE_PX: float = 2.5
 const RING_OFFSETS_WIDE_PX: Array[float] = [2.0, 4.0, 6.0, 8.0, 10.0, 12.0]
+## Round 3 cheeks: between the eye and its grown fill edge, source pixels inside a cheek ellipse grown by this many
+## output px (its blush) are kept, fading out (over CHEEK_KEEP_DARK_SOFT of value) where the source is the dark eye
+## rim; the cheek check compares the base with the fitted source beyond CHEEK_CHECK_BAND_PX of the eye ellipse
+## (the resize's kernel reaches that far into the fill) and allows CHEEK_CHECK_DE (CIE76) per pixel.
+const CHEEK_KEEP_GROW_PX: float = 4.0
+const CHEEK_KEEP_DARK_SOFT: float = 0.15
+const CHEEK_CHECK_BAND_PX: float = 4.0
+const CHEEK_CHECK_DE: float = 2.0
+## Where the eye hid part of a cheek, the cheek ellipse is painted back in its own colour (median of at least this
+## many visible cheek pixels); the check then wants that part within CHEEK_PAINT_DE of the colour.
+const CHEEK_MIN_SAMPLES: int = 20
+const CHEEK_PAINT_DE: float = 8.0
 ## Git blob SHA-1 of today's bubble layers (the same two files for all 11 creatures; `git ls-files -s` on main).
 const BUBBLE_BLOBS: Dictionary = {
 	"bubble_back": "4f0e262aff2244fbbdad39f022c56b3ff09cccda",
@@ -264,10 +282,12 @@ func _export_creature(sp: String) -> void:
 	# Eyes-open source: the eye pixels alone, 1 px feather.
 	var eyes_src: Image = Image.create_empty(SOURCE_SIZE, SOURCE_SIZE, false, Image.FORMAT_RGBA8)
 	var canvas_eyes: Array = []
+	var cheek_cols: Array = []
 	for i: int in eyes.size():
 		var ell: Dictionary = src_eyes[i]
 		_cut_eye(original, eyes_src, ell)
 		var fill: Dictionary = _fill_eye(src, original, ell, src_eyes, src_cheeks, fit)
+		cheek_cols = fill.get("cheek_colours", cheek_cols)
 		_check("%s: eye %d fill kept %d of %d ring samples (at least %d)" % [sp, i + 1, fill["kept"], fill["found"], RING_MIN_SAMPLES],
 			int(fill["kept"]) >= RING_MIN_SAMPLES)
 		_info("%s: eye %d fill plane: top %s, centre %s, bottom %s, ring residual median %.3f" % [sp, i + 1,
@@ -277,6 +297,7 @@ func _export_creature(sp: String) -> void:
 	for c: Dictionary in cheeks:
 		canvas_cheeks.append(_to_canvas(_ellipse(c), fit))
 	var base: Image = _fit_image(src, fit)
+	_check_cheeks(sp, base, _fit_image(original, fit), canvas_eyes, canvas_cheeks, cheek_cols)
 	var eyes_open: Image = _fit_image(eyes_src, fit)
 	_clamp_alpha_to(eyes_open, base)
 	var outline: float = _outline_weight(base)
@@ -314,6 +335,49 @@ func _export_creature(sp: String) -> void:
 		var sha: String = git_blob_sha1(FileAccess.get_file_as_bytes(path))
 		_check("%s: %s is byte-identical to main's (%s)" % [sp, layer, sha], sha == str(BUBBLE_BLOBS[layer]))
 	_eye_diagnostics(sp, base, eyes_open, canvas_eyes)
+
+
+## Round 3 (Board, run 2): each cheek keeps the source's shape. Inside each cheek ellipse on the canvas, every
+## pixel farther than CHEEK_CHECK_BAND_PX from every eye ellipse equals the fitted source (dE at most
+## CHEEK_CHECK_DE); every pixel the eye hid (1.5 px inside both the eye and the cheek) is the cheek's colour
+## (dE at most CHEEK_PAINT_DE), so the blush is round during the blink.
+func _check_cheeks(sp: String, base: Image, fitted_src: Image, canvas_eyes: Array, canvas_cheeks: Array,
+		cheek_cols: Array) -> void:
+	for k: int in canvas_cheeks.size():
+		var ch: Dictionary = canvas_cheeks[k]
+		var col: Color = cheek_cols[k] if k < cheek_cols.size() else Color(0, 0, 0, 0)
+		var box: Rect2i = ellipse_box(ch, 1.0, CANVAS)
+		var compared: int = 0
+		var changed: int = 0
+		var worst: float = 0.0
+		var hidden: int = 0
+		var unpainted: int = 0
+		for y: int in range(box.position.y, box.end.y):
+			for x: int in range(box.position.x, box.end.x):
+				var p: Vector2 = Vector2(x + 0.5, y + 0.5)
+				var dc: float = ellipse_distance(ch, p)
+				if dc > 0.0:
+					continue
+				var b: Color = base.get_pixel(x, y)
+				if b.a < 0.9:
+					continue
+				var de: float = INF
+				for e: Dictionary in canvas_eyes:
+					de = minf(de, ellipse_distance(e, p))
+				if de > CHEEK_CHECK_BAND_PX:
+					compared += 1
+					var d: float = lab(b).distance_to(lab(fitted_src.get_pixel(x, y)))
+					worst = maxf(worst, d)
+					if d > CHEEK_CHECK_DE:
+						changed += 1
+				elif de < -1.5 and dc < -1.5 and col.a > 0.0:
+					hidden += 1
+					if lab(b).distance_to(lab(col)) > CHEEK_PAINT_DE:
+						unpainted += 1
+		_check("%s: cheek %d keeps the source: %d of %d px beyond %.0f px of the eyes differ (worst dE %.1f, at most %.0f)" % [
+			sp, k + 1, changed, compared, CHEEK_CHECK_BAND_PX, worst, CHEEK_CHECK_DE], changed == 0)
+		_check("%s: cheek %d is round under the eye: %d of %d hidden px not the cheek colour %s (dE at most %.0f)" % [
+			sp, k + 1, unpainted, hidden, _hex(col) if col.a > 0.0 else "-", CHEEK_PAINT_DE], unpainted == 0)
 
 
 ## The source as RGBA8, or null (an error is recorded).
@@ -537,6 +601,12 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 	if kept_pts.is_empty():
 		return result
 	var fade: float = RESIDUAL_FADE_PX / s
+	# Round 3: the colour of each cheek, measured on its visible pixels, so the part the eye hid is painted back
+	# as the round blush when the eye is gone (the blink shows the base).
+	var cheek_cols: Array[Color] = []
+	for ch: Dictionary in cheeks:
+		cheek_cols.append(cheek_colour(original, ch, all_eyes, s))
+	result["cheek_colours"] = cheek_cols
 	var box: Rect2i = ellipse_box(grown, 2.0, SOURCE_SIZE)
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(box.position.x, box.end.x):
@@ -548,6 +618,19 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 			var c: Color = img.get_pixel(x, y)
 			if c.a <= 0.0:
 				continue
+			# Round 3 (Board, run 2: "the cheeks are cut"): outside the eye itself, the source's cheek and its blush
+			# are kept; only the dark eye rim there is filled.
+			if ellipse_distance(ell, p) > 0.0:
+				var keep_cheek: float = 0.0
+				for ch: Dictionary in cheeks:
+					var cd: float = ellipse_distance(_grow(ch, CHEEK_KEEP_GROW_PX / s), p) * s
+					keep_cheek = maxf(keep_cheek, clampf(0.5 - cd, 0.0, 1.0))
+				if keep_cheek > 0.0:
+					var o: Color = original.get_pixel(x, y)
+					keep_cheek *= smoothstep(RING_DARK_VALUE, RING_DARK_VALUE + CHEEK_KEEP_DARK_SOFT, o.v)
+					cov *= 1.0 - keep_cheek
+					if cov <= 0.0:
+						continue
 			var fill: Color = plane_at(plane, p, centre, unit)
 			var near: float = exp(-maxf(-d, 0.0) / fade)
 			if near > 0.01:
@@ -559,8 +642,50 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 					wsum += w
 				fill = Color(fill.r + near * sum.r / wsum, fill.g + near * sum.g / wsum, fill.b + near * sum.b / wsum, 1.0)
 			fill = Color(clampf(fill.r, 0.0, 1.0), clampf(fill.g, 0.0, 1.0), clampf(fill.b, 0.0, 1.0), 1.0)
+			for k: int in cheeks.size():
+				if (cheek_cols[k] as Color).a <= 0.0:
+					continue
+				var cc: float = clampf(0.5 - ellipse_distance(cheeks[k], p) * s, 0.0, 1.0)
+				if cc > 0.0:
+					fill = fill.lerp(Color((cheek_cols[k] as Color).r, (cheek_cols[k] as Color).g,
+						(cheek_cols[k] as Color).b, 1.0), cc)
 			img.set_pixel(x, y, Color(lerpf(c.r, fill.r, cov), lerpf(c.g, fill.g, cov), lerpf(c.b, fill.b, cov), c.a))
 	return result
+
+
+## The blush colour of one cheek (source ellipse `ch`): the per-channel median of the source pixels at least
+## 1.5 output px inside it, not under an eye (grown by EYE_GROW_PX), opaque, not dark, not ink and not near-white.
+## Transparent when fewer than CHEEK_MIN_SAMPLES are found (the cheek is then not painted back).
+func cheek_colour(original: Image, ch: Dictionary, all_eyes: Array, s: float) -> Color:
+	var rs: Array[float] = []
+	var gs: Array[float] = []
+	var bs: Array[float] = []
+	var box: Rect2i = ellipse_box(ch, 1.0, SOURCE_SIZE)
+	for y: int in range(box.position.y, box.end.y):
+		for x: int in range(box.position.x, box.end.x):
+			var p: Vector2 = Vector2(x + 0.5, y + 0.5)
+			if ellipse_distance(ch, p) * s > -1.5:
+				continue
+			var under_eye: bool = false
+			for e: Dictionary in all_eyes:
+				if ellipse_distance(_grow(e, EYE_GROW_PX / s), p) <= 0.0:
+					under_eye = true
+					break
+			if under_eye:
+				continue
+			var c: Color = original.get_pixel(x, y)
+			if c.a < 0.9 or c.v < RING_DARK_VALUE or is_ink(c) or (c.s < RING_WHITE_SAT and c.v > RING_WHITE_VALUE):
+				continue
+			rs.append(c.r)
+			gs.append(c.g)
+			bs.append(c.b)
+	if rs.size() < CHEEK_MIN_SAMPLES:
+		return Color(0, 0, 0, 0)
+	rs.sort()
+	gs.sort()
+	bs.sort()
+	var m: int = rs.size() / 2
+	return Color(rs[m], gs[m], bs[m], 1.0)
 
 
 ## `ell` grown by `margin` px on both radii.
@@ -957,26 +1082,55 @@ static func set_params(sets_data: Dictionary, set_id: String, sp: String, classi
 	var set_row: Dictionary = (sets_data.get("sets", {}) as Dictionary).get(set_id, {})
 	if set_row.is_empty() or not set_row.has("style"):
 		return {}
-	var p: Dictionary = {"mode": "style", "sat_scale": 1.0, "sat_power": 1.0, "warm_deg": 0.0, "lum_shift": 0.0, "lift_max": 0.5}
+	var p: Dictionary = {
+		"mode": "style", "sat_scale": 1.0, "sat_power": 1.0, "warm_deg": 0.0, "lum_shift": 0.0, "lift_min": 0.0,
+		"lift_max": 0.5, "contrast_min": 0.0, "grey_sat_max": 1.0,
+	}
 	p.merge(set_row["style"] as Dictionary, true)
 	p.merge((set_row.get("creatures", {}) as Dictionary).get(sp, {}) as Dictionary, true)
-	for k: String in ["sat_scale", "sat_power", "warm_deg", "lum_shift", "lift_max"]:
+	for k: String in ["sat_scale", "sat_power", "warm_deg", "lum_shift", "lift_min", "lift_max", "contrast_min", "grey_sat_max"]:
 		p[k] = float(p[k])
+	p["sat_cap"] = float(p["grey_sat_max"]) if classic.s < GREY_BODY_SAT else 1.0
+	# Round 3 (Board, run 2, S4): the lift may also be negative (value scaled down), so a set whose desaturation
+	# alone already lightens the body past lum_shift lands on it instead of overshooting skin_lum_shift_max.
 	var target: float = lum(classic) + float(p["lum_shift"])
-	var lo: float = 0.0
-	var hi: float = float(p["lift_max"])
-	p["lift"] = 0.0
-	if lum(map_colour(classic, p)) < target:
-		p["lift"] = hi
-		if lum(map_colour(classic, p)) > target:
-			for _i: int in 30:
-				p["lift"] = 0.5 * (lo + hi)
-				if lum(map_colour(classic, p)) < target:
-					lo = p["lift"]
-				else:
-					hi = p["lift"]
-			p["lift"] = snappedf(0.5 * (lo + hi), 0.0001)
+	p["lift"] = _solve_lift(classic, p, float(p["lift_min"]), float(p["lift_max"]), false, target)
+	# Then the outline contrast floor: value raised (never desaturated) until the body reads against the ink.
+	var c_min: float = float(p["contrast_min"])
+	if c_min > 0.0 and contrast_to_ink(map_colour(classic, p)) < c_min:
+		p["lift"] = _solve_lift(classic, p, float(p["lift"]), 1.0, true, c_min)
 	return p
+
+
+## The smallest lift in lo..hi whose mapped colour reaches `goal` (its luminance, or its contrast to the outline
+## when `by_contrast`; both grow with the lift); hi when none does.
+static func _solve_lift(classic: Color, p: Dictionary, lo: float, hi: float, by_contrast: bool, goal: float) -> float:
+	var q: Dictionary = p.duplicate()
+	q["lift"] = lo
+	if _lift_reaches(classic, q, by_contrast, goal):
+		return lo
+	q["lift"] = hi
+	if not _lift_reaches(classic, q, by_contrast, goal):
+		return hi
+	for _i: int in 30:
+		q["lift"] = 0.5 * (lo + hi)
+		if _lift_reaches(classic, q, by_contrast, goal):
+			hi = q["lift"]
+		else:
+			lo = q["lift"]
+	return ceilf(hi * 10000.0) / 10000.0
+
+
+static func _lift_reaches(classic: Color, q: Dictionary, by_contrast: bool, goal: float) -> bool:
+	var c: Color = map_colour(classic, q)
+	return contrast_to_ink(c) >= goal if by_contrast else lum(c) >= goal
+
+
+## WCAG contrast of a body colour against the outline navy #2B2D42 (as tools/check_skin.gd S4).
+static func contrast_to_ink(c: Color) -> float:
+	var a: float = lum(c) + 0.05
+	var b: float = lum(NAVY) + 0.05
+	return maxf(a, b) / minf(a, b)
 
 
 ## The plain HSV change that takes `from` to `to` (hue added, saturation and value scaled), as the old
@@ -997,7 +1151,10 @@ static func map_colour(c: Color, p: Dictionary) -> Color:
 			clampf(c.v * float(p["rv"]), 0.0, 1.0), 1.0)
 	var s1: float = clampf(c.s * float(p["sat_scale"]), 0.0, 1.0)
 	var s2: float = 1.0 - pow(1.0 - s1, float(p["sat_power"]))
-	var v2: float = clampf(c.v + (1.0 - c.v) * float(p.get("lift", 0.0)), 0.0, 1.0)
+	# A grey creature stays grey: the eased saturation never passes sat_cap (a pixel already above it keeps its own).
+	s2 = minf(s2, maxf(s1, float(p.get("sat_cap", 1.0))))
+	var lift: float = float(p.get("lift", 0.0))
+	var v2: float = clampf(c.v + (1.0 - c.v) * lift if lift >= 0.0 else c.v * (1.0 + lift), 0.0, 1.0)
 	var to_warm: float = fposmod(WARM_HUE / 360.0 - c.h + 0.5, 1.0) - 0.5
 	var turn: float = signf(to_warm) * minf(absf(to_warm), float(p["warm_deg"]) / 360.0)
 	return Color.from_hsv(fposmod(c.h + turn, 1.0), clampf(s2, 0.0, 1.0), v2, 1.0)
