@@ -1,9 +1,9 @@
 class_name LevelFailScreen
 extends UiScreen
 ## Not this time (phase4-screens.md 3.2; SOU-245; the data of m3-design.md 7.6): a modal
-## over the frozen pool. `panel_cream` 952 x 1280 with its bottom on S_bot and the
-## `banner_wood` "Not this time" over its top edge. Inside, at fixed boxes from the
-## panel's top: the cause line ("The pile got too high." / "Out of drops."), the goal
+## over the frozen pool. `panel_cream` 952 wide (1280 tall with every row; it fits what it
+## shows, `_fit_panel`) with its bottom on S_bot and the `banner_wood` "Not this time" over
+## its top edge. Inside, from the panel's top: the cause line ("The pile got too high." / "Out of drops."), the goal
 ## progress on a cream `book_chip` ("Score 410 / 460", "Octopus: not yet", "Drops 60 / 60"),
 ## the Ocean Book row's slot, the ad row's slot, then Try again (gold, the size and x of
 ## Game Over's Play again), Levels, Home and Shop (cream). No coin row: nothing is paid
@@ -62,6 +62,13 @@ const HOME_Y: float = 944.0
 const SHOP_Y: float = 1096.0
 const PRIMARY_HEIGHT: float = 184.0
 const SECONDARY_HEIGHT: float = 136.0
+## The fitted panel (ResultKit.CONTENT_TO_BUTTONS): the chip always ends the fixed part;
+## the Book row comes 24 under it, the ad row 48 under what is above it. With both drawn
+## the panel is the spec's 1280 (3.2); the button column is Try again to the bottom (688).
+const CHIP_END: float = CHIP_Y + 96.0
+const BOOK_GAP: float = BOOK_Y - CHIP_END
+const AD_GAP: float = AD_Y - BOOK_Y - BOOK_HEIGHT
+const COLUMN_HEIGHT: float = UiTokens.LEVEL_FAIL_PANEL_HEIGHT - TRY_AGAIN_Y
 
 var _ad_button: WatchButton
 var _ad_slot: Control
@@ -95,6 +102,7 @@ func _ready() -> void:
 	_levels_button.pressed.connect(func() -> void: levels.emit())
 	_home_button.pressed.connect(func() -> void: home.emit())
 	_shop_button.pressed.connect(func() -> void: shop.emit())
+	_fit_panel()
 
 
 func _build() -> void:
@@ -136,6 +144,38 @@ func _build() -> void:
 	ResultKit.place(_shop_button, ResultKit.row(SHOP_Y, SECONDARY_HEIGHT))
 
 
+## The panel fits what it shows (ResultKit.CONTENT_TO_BUTTONS): the cause and the chip,
+## then the Book row and the ad row only when drawn, then the four buttons. The buttons
+## keep their places on screen; the panel's top and the banner come down. A drawn ad row
+## is 48 above Try again; a late offer (m4 6.3) lays the panel out again around it.
+func _fit_panel() -> void:
+	var y: float = CHIP_END
+	if _book_row.visible:
+		y += BOOK_GAP
+		ResultKit.refresh_group(_book_row, ResultKit.row(y, BOOK_HEIGHT))
+		y += BOOK_HEIGHT
+	else:
+		ResultKit.refresh_group(_book_row, ResultKit.row(CHIP_END + BOOK_GAP, BOOK_HEIGHT))
+	if _ad_button.is_drawn():
+		y += AD_GAP
+		ResultKit.place(_ad_slot, ResultKit.row(y, AD_HEIGHT))
+		y += AD_HEIGHT + ResultKit.AD_TO_BUTTONS
+	else:
+		# Taken out: an empty slot at the content's end (a late offer fits it again).
+		ResultKit.place(_ad_slot, ResultKit.row(y, 0.0))
+		y += ResultKit.CONTENT_TO_BUTTONS
+	ResultKit.place(_try_again_button, ResultKit.row(y, PRIMARY_HEIGHT))
+	ResultKit.place(_levels_button, ResultKit.row(y + LEVELS_Y - TRY_AGAIN_Y, SECONDARY_HEIGHT))
+	ResultKit.place(_home_button, ResultKit.row(y + HOME_Y - TRY_AGAIN_Y, SECONDARY_HEIGHT))
+	ResultKit.place(_shop_button, ResultKit.row(y + SHOP_Y - TRY_AGAIN_Y, SECONDARY_HEIGHT))
+	ResultKit.set_panel_height(%Panel as Control, y + COLUMN_HEIGHT)
+
+
+## The panel's height now (fitted; 1280 with the Book and ad rows).
+func panel_height() -> float:
+	return -(%Panel as Control).offset_top
+
+
 func _add(node: Control) -> void:
 	_content.add_child(node)
 	_own(node)
@@ -170,6 +210,7 @@ func show_fail(reason: String, goal_type: String, value: int, target: int) -> vo
 	# The row of the cause (6.5, 6.6): drawn only when an offer is possible.
 	_ad_button.set_placement(AdService.PLACEMENT_EXTRA_DROPS if reason == FAIL_OUT_OF_DROPS else AdService.PLACEMENT_REVIVE)
 	_ad_button.begin()
+	_fit_panel()
 
 
 func close() -> void:
@@ -194,6 +235,8 @@ func ad_slot() -> Control:
 func _on_ad_offer_settled(drawn: bool) -> void:
 	if drawn:
 		Revive.note_offer(_ad_button.placement)
+		# A late offer: the row takes its slot and the content above it moves up.
+		_fit_panel()
 	else:
 		Revive.settle(false)
 
@@ -235,6 +278,7 @@ func show_book_unlocks(sizes: Array[int], book_coins: int) -> void:
 	# The unlocked creatures are drawn in the equipped set (m6 7.2).
 	_textures = SkinTextures.equipped()
 	_book_row.show_unlocks(sizes, book_coins, _balance, _textures)
+	_fit_panel()
 
 
 ## Android Back: to the map (7.7).

@@ -2,14 +2,16 @@ class_name GameOverScreen
 extends UiScreen
 ## Game Over (phase4-screens.md part 2, the Phase 4 pilot; SOU-245; data and buttons of
 ## m1-design.md 10 and m2-design.md 8.6): a modal over the frozen pool. The cream panel
-## `panel_cream` is 952 x 1560 with its bottom on S_bot (H - B - 56) and the `banner_blue`
-## "Game Over" over its top edge (the three gold stars are in the art). Inside, at fixed
-## boxes measured from the panel's top (2.1): the caption "SCORE", the score 176 between
-## two stars (shrinking to 58 to fit 640), the New best pill's slot, the Best line, a
-## divider, two cells side by side (the largest creature on its scene, the coins), the
-## Ocean Book row's slot, the Revive row's slot, then Play again (gold), Home and Shop
-## (cream), 16 apart, the last 48 above the panel's bottom. Nothing grows with the screen:
-## one layout at every size (the compact mode of before is retired).
+## `panel_cream` is 952 wide with its bottom on S_bot (H - B - 56) and the `banner_blue`
+## "Game Over" over its top edge (the three gold stars are in the art). Inside, at the
+## boxes of 2.1 measured from the panel's top: the caption "SCORE", the score 176 between
+## two stars (shrinking to 58 so it stays 16 px clear of them), the New best pill's slot,
+## the Best line, a divider, two cells side by side (the largest creature on its scene,
+## the coins), then the Ocean Book row and the Revive row when drawn, then Play again
+## (gold), Home and Shop (cream), 16 apart, the last 48 above the panel's bottom. The
+## panel fits what it shows (`_fit_panel`; Board, SOU-245 render review): 1560 tall with
+## both rows, shorter without, its top and banner coming down while the buttons stay.
+## One layout at every size (the compact mode of before is retired).
 ##
 ## Motion (2.4): the panel pops (UiScreen.open), the score counts up over 0.8 s then
 ## bumps, and 12 sparkles leave the banner's centre once per opening. Under Reduce Motion
@@ -63,6 +65,10 @@ const SCORE_STAR_SIDE: float = 64.0
 const SCORE_STAR_CENTRE_Y: float = 234.0
 const SCORE_STAR_LEFT_X: float = -376.0
 const SCORE_STAR_RIGHT_X: float = 312.0
+## The drawn number keeps at least this far from each star (Board, SOU-245 render review):
+## it fits 2 x (312 - 16) = 592 inside its 640 box, at every step of the count-up.
+const SCORE_STAR_GAP: float = 16.0
+const SCORE_ROOM: float = (SCORE_STAR_RIGHT_X - SCORE_STAR_GAP) * 2.0
 const PILL_BOX: Vector2 = Vector2(440.0, 72.0)
 const PILL_Y: float = 332.0
 ## new_best_pill: nine-patch 36 / 30 / 36 / 36 (README: 30 on top keeps a stretch row);
@@ -105,6 +111,14 @@ const HOME_Y: float = 1224.0
 const SHOP_Y: float = 1376.0
 const PRIMARY_HEIGHT: float = 184.0
 const SECONDARY_HEIGHT: float = 136.0
+## The fitted panel (ResultKit.CONTENT_TO_BUTTONS): the cells always end the fixed part;
+## the Book row comes 16 under them, the Revive row 24 under what is above it. With both
+## drawn the panel is the spec's 1560 (2.1); the button column is Play again to the
+## panel's bottom (PLAY_Y to 1560: 536).
+const CELLS_END: float = CELL_Y + 232.0
+const BOOK_GAP: float = BOOK_Y - CELLS_END
+const AD_GAP: float = AD_Y - BOOK_Y - BOOK_HEIGHT
+const COLUMN_HEIGHT: float = UiTokens.GAME_OVER_PANEL_HEIGHT - PLAY_Y
 
 ## Read from the system on every opening unless `follow_system_motion` is false (tests).
 var reduce_motion: bool = false
@@ -173,6 +187,7 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	_coin_box.visible = false
 	_book_row.visible = false
+	_fit_panel()
 
 
 # --- Build (2.1) ---------------------------------------------------------------------
@@ -293,6 +308,39 @@ func _build_coin_cell() -> void:
 	ResultKit.refresh_group(_total_row, Rect2(0.0, TOTAL_ROW_Y, CELL_SIZE.x, TOTAL_ROW_HEIGHT))
 
 
+## The panel fits what it shows (ResultKit.CONTENT_TO_BUTTONS). Fixed from the top: the
+## caption to the two cells (the pill's slot is kept, 2.3). Then the Book row (when
+## drawn) and the Revive row (when drawn), each taken out when absent, then Play again,
+## Home and Shop. The buttons' places on screen never change (the panel's bottom is
+## S_bot); the panel's top and the banner come down instead. A drawn Revive row is 48
+## above Play again; a late offer (m4 6.3) lays the panel out again around it.
+func _fit_panel() -> void:
+	var y: float = CELLS_END
+	if _book_row.visible:
+		y += BOOK_GAP
+		ResultKit.refresh_group(_book_row, ResultKit.row(y, BOOK_HEIGHT))
+		y += BOOK_HEIGHT
+	else:
+		ResultKit.refresh_group(_book_row, ResultKit.row(CELLS_END + BOOK_GAP, BOOK_HEIGHT))
+	if _revive_button.is_drawn():
+		y += AD_GAP
+		ResultKit.place(_ad_slot, ResultKit.row(y, AD_HEIGHT))
+		y += AD_HEIGHT + ResultKit.AD_TO_BUTTONS
+	else:
+		# Taken out: an empty slot at the content's end (a late offer fits it again).
+		ResultKit.place(_ad_slot, ResultKit.row(y, 0.0))
+		y += ResultKit.CONTENT_TO_BUTTONS
+	ResultKit.place(_play_again_button, ResultKit.row(y, PRIMARY_HEIGHT))
+	ResultKit.place(_home_button, ResultKit.row(y + HOME_Y - PLAY_Y, SECONDARY_HEIGHT))
+	ResultKit.place(_shop_button, ResultKit.row(y + SHOP_Y - PLAY_Y, SECONDARY_HEIGHT))
+	ResultKit.set_panel_height(_panel, y + COLUMN_HEIGHT)
+
+
+## The panel's height now (fitted to what it shows; 1560 with the Book and Revive rows).
+func panel_height() -> float:
+	return -_panel.offset_top
+
+
 ## Adds `node` to the panel's content (behind the banner) with a unique name.
 func _add(node: Control) -> void:
 	_content.add_child(node)
@@ -304,15 +352,20 @@ func _own(node: Node) -> void:
 	node.unique_name_in_owner = true
 
 
-## The score's font for `score`: 176, shrunk in proportion to fit the 640 box, never
-## under 58; the label is placed again on its box after the change.
+## The score's font for `score`: 176, shrunk to fit SCORE_ROOM (592: 16 px clear of each
+## star), never under 58. The fit is for the widest number with as many digits, so no step
+## of the count-up is wider. The label is placed again on its 640 box after the change.
 func _fit_score(score: int) -> void:
-	var text: String = UiFormat.score(score)
 	var font: Font = _score_label.get_theme_font("font")
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, UiTokens.GAME_OVER_SCORE_FONT).x
-	var fitted: int = UiTokens.GAME_OVER_SCORE_FONT
-	if width > UiTokens.GAME_OVER_SCORE_BOX.x:
-		fitted = maxi(int(floor(float(UiTokens.GAME_OVER_SCORE_FONT) * UiTokens.GAME_OVER_SCORE_BOX.x / width)), UiTokens.GAME_OVER_SCORE_FONT_MIN)
+	var base: int = UiTokens.GAME_OVER_SCORE_FONT
+	var text: String = ResultKit.widest_digits(UiFormat.score(score), font, base)
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, base).x
+	var fitted: int = base
+	if width > SCORE_ROOM:
+		fitted = maxi(int(floor(float(base) * SCORE_ROOM / width)), UiTokens.GAME_OVER_SCORE_FONT_MIN)
+		# Glyph widths do not scale exactly with the size: step down until it fits.
+		while fitted > UiTokens.GAME_OVER_SCORE_FONT_MIN and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > SCORE_ROOM:
+			fitted -= 1
 	_score_label.set_fixed_font_size(fitted)
 	ResultKit.place_label(_score_label, ResultKit.row(SCORE_Y, UiTokens.GAME_OVER_SCORE_BOX.y, UiTokens.GAME_OVER_SCORE_BOX.x))
 
@@ -352,6 +405,7 @@ func show_result(score: int, best: int, largest_size: int, is_new_best: bool) ->
 		_celebrate()
 	# The Revive row: drawn only when an offer is possible (6.4); never auto-plays.
 	_revive_button.begin()
+	_fit_panel()
 
 
 ## A bump left from an earlier opening ends at once (the score stands at 1.0).
@@ -408,6 +462,8 @@ func ad_slot() -> Control:
 func _on_revive_offer_settled(drawn: bool) -> void:
 	if drawn:
 		Revive.note_offer(AdService.PLACEMENT_REVIVE)
+		# A late offer: the row takes its slot and the content above it moves up.
+		_fit_panel()
 	else:
 		Revive.settle(false)
 
@@ -550,6 +606,7 @@ func _on_panel_input(event: InputEvent) -> void:
 ## added to the balance mid-game; the coin cell counts only the game's own coins.
 func show_book_unlocks(sizes: Array[int], book_coins: int) -> void:
 	_book_row.show_unlocks(sizes, book_coins, _balance, _textures)
+	_fit_panel()
 
 
 # --- Read-outs (tests, QA) -------------------------------------------------------

@@ -2,8 +2,8 @@ class_name LevelWinScreen
 extends UiScreen
 ## Level clear, also Climb complete, Daily clear and Event clear (phase4-screens.md 3.1;
 ## SOU-245; the data of m3-design.md 7.5, 12.1 and m5 6.3): a modal over the frozen pool.
-## `panel_cream` 952 x 1360 with its bottom on S_bot and the `banner_gold` over its top
-## edge (the burst is in the art). Inside, at fixed boxes from the panel's top: the three
+## `panel_cream` 952 wide (at most 1360 tall) with its bottom on S_bot and the `banner_gold`
+## over its top edge (the burst is in the art). Inside, from the panel's top: the three
 ## star sockets (`star_socket` / `star_gold` 112, the condition glyphs at their lower
 ## right) with their captions, a divider, the coin row ("+N" counting up, a grey "+0" on
 ## a replay, the word "Daily" / "Cleared" before it), the total, the rows slot (Tier clear
@@ -14,8 +14,12 @@ extends UiScreen
 ## Motion (3.4): stars earned before are filled at once; new ones fill 0.3 s apart from
 ## 0.25 s, popping from 1.5 with the `coin` cue at 1.0 / 1.25 / 1.5 and 6 sparkles each,
 ## then the coins count up. Under Reduce Motion (read on opening) the stars are filled at
-## once with no sparkle; the coins follow the caller's `animate` (see `_coins_move`). A
-## tap on the panel skips.
+## once with no sparkle and the coins show their end value. A tap on the panel skips.
+##
+## The panel fits what it shows (`_fit_panel`; Board, SOU-245 render review): the stars
+## and the divider only on a level win, the total and the rows' lines only when shown, Next
+## only when it applies. The buttons keep their places on screen; the panel's top and the
+## banner come down.
 ##
 ## It only draws and emits; the wiring Task (M3-10) calls `show_win` from the game's
 ## `level_won` and connects the signals. The coins, the stars and the open next level
@@ -120,6 +124,14 @@ const LEVELS_Y: float = 1024.0
 const HOME_Y: float = 1176.0
 const PRIMARY_HEIGHT: float = 184.0
 const SECONDARY_HEIGHT: float = 136.0
+## The fitted panel (ResultKit.CONTENT_TO_BUTTONS). The first row starts at STAR_Y; on a
+## level win the stars and the divider take it and the coin row starts at COIN_ROW_Y. The
+## total is 4 under the coins, each line of the rows slot 16 under what is above it. The
+## button column: Next to the bottom 688, Try again to the bottom 488.
+const TOTAL_GAP: float = TOTAL_Y - COIN_ROW_Y - COIN_ROW_HEIGHT
+const LINE_GAP: float = EVENTS_Y - TIER_Y - LINE_HEIGHT
+const COLUMN_WITH_NEXT: float = UiTokens.LEVEL_CLEAR_PANEL_HEIGHT - NEXT_Y
+const COLUMN_FROM_TRY_AGAIN: float = UiTokens.LEVEL_CLEAR_PANEL_HEIGHT - TRY_AGAIN_Y
 
 ## Read from the system on every opening unless `follow_system_motion` is false (tests).
 var reduce_motion: bool = false
@@ -193,6 +205,7 @@ func _ready() -> void:
 	_trophy_row.visible = false
 	_events_row.visible = false
 	_book_row.visible = false
+	_fit_panel()
 
 
 # --- Build (3.1) ---------------------------------------------------------------------
@@ -291,6 +304,49 @@ func _build_star_slots() -> void:
 		_star_captions.append(caption)
 
 
+## The panel fits what it shows (ResultKit.CONTENT_TO_BUTTONS): rows that are not shown
+## are taken out (no empty space for the stars on a daily or event win, none for an absent
+## total, Tier, Events or Book line), and the content ends 32 above the first button
+## (Next, or Try again when Next is absent). The buttons keep their places on screen; the
+## panel's top and the banner come down.
+func _fit_panel() -> void:
+	var y: float = COIN_ROW_Y if _stars_row.visible else STAR_Y
+	ResultKit.refresh_group(_coin_box, ResultKit.row(y, COIN_ROW_HEIGHT))
+	y += COIN_ROW_HEIGHT
+	if _total_row.visible:
+		y += TOTAL_GAP
+		ResultKit.refresh_group(_total_row, ResultKit.row(y, TOTAL_HEIGHT))
+		y += TOTAL_HEIGHT
+	var lines: Array = [
+		[_tier_line, _tier_row.visible or _trophy_row.visible, LINE_HEIGHT],
+		[_events_row, _events_row.visible, LINE_HEIGHT],
+		[_book_row, _book_row.visible, BOOK_HEIGHT],
+	]
+	for line: Array in lines:
+		if not bool(line[1]):
+			continue
+		y += LINE_GAP
+		ResultKit.refresh_group(line[0] as Container, ResultKit.row(y, float(line[2])))
+		y += float(line[2])
+	y += ResultKit.CONTENT_TO_BUTTONS
+	var height: float = 0.0
+	if _next_button.visible:
+		ResultKit.place(_next_button, ResultKit.row(y, PRIMARY_HEIGHT))
+		height = y + COLUMN_WITH_NEXT
+		y += TRY_AGAIN_Y - NEXT_Y
+	else:
+		height = y + COLUMN_FROM_TRY_AGAIN
+	ResultKit.place(_try_again_button, ResultKit.row(y, SECONDARY_HEIGHT))
+	ResultKit.place(_levels_button, ResultKit.row(y + LEVELS_Y - TRY_AGAIN_Y, SECONDARY_HEIGHT))
+	ResultKit.place(_home_button, ResultKit.row(y + HOME_Y - TRY_AGAIN_Y, SECONDARY_HEIGHT))
+	ResultKit.set_panel_height(_panel, height)
+
+
+## The panel's height now (fitted; 1360 at most).
+func panel_height() -> float:
+	return -_panel.offset_top
+
+
 func _add(node: Control) -> void:
 	_content.add_child(node)
 	_own(node)
@@ -318,8 +374,8 @@ func show_win(level_id: String, stars: int, new_stars: int, coins: int, tier_coi
 	_is_climb_complete = levels_book.level_index(level_id) >= levels_book.level_count()
 	_banner.title = TITLE_CLIMB if _is_climb_complete else TITLE_CLEAR
 	_next_button.visible = not _is_climb_complete
-	# Reduce Motion: the stars are filled at once with no sparkle (3.4); the coins keep
-	# their count-up unless `animate` is off (see `_coins_move`).
+	# Reduce Motion: the stars are filled at once with no sparkle and the coins are cut to
+	# their end (3.4).
 	var stars_move: bool = animate and is_inside_tree() and not reduce_motion
 	var animating: bool = _coins_move(animate)
 	var earned: int = (maxi(saved_stars, 0) | stars) & ProgressStore.STARS_MASK_MAX
@@ -342,6 +398,7 @@ func show_win(level_id: String, stars: int, new_stars: int, coins: int, tier_coi
 	_total_row.visible = total >= 0
 	_start_coins(maxi(coins - tier, 0), animating)
 	_book_row.show_unlocks([] as Array[int], 0, _balance, _textures)
+	_fit_panel()
 	_open_fresh()
 	if animating and (not _pending_stars.is_empty() or _coin_pending):
 		_run_sequence()
@@ -373,6 +430,7 @@ func show_daily_win(_level_id: String, coins: int, total: int = -1, animate: boo
 	_total_row.visible = total >= 0
 	_start_coins(maxi(coins, 0), animating)
 	_book_row.show_unlocks([] as Array[int], 0, _balance, _textures)
+	_fit_panel()
 	_open_fresh()
 	if animating and _coin_pending:
 		_run_sequence()
@@ -405,6 +463,7 @@ func show_event_win(_map_id: String, coins: int, total: int = -1, animate: bool 
 	_total_row.visible = total >= 0
 	_start_coins(maxi(coins, 0), animating)
 	_book_row.show_unlocks([] as Array[int], 0, _balance, _textures)
+	_fit_panel()
 	_open_fresh()
 	if animating and _coin_pending:
 		_run_sequence()
@@ -417,12 +476,10 @@ func _read_motion() -> void:
 		reduce_motion = CurrentView.system_reduce_motion()
 
 
-## Whether the coins count up: the caller's `animate` (false: the end value at once).
-## Not cut by Reduce Motion in this build: the daily win's count-up is asserted through
-## the main scene (tests/test_daily.gd), which reads the system's setting and is outside
-## this Task's write set (SOU-245 hand-off, "Not done").
+## Whether the coins count up: the caller's `animate`, and never under Reduce Motion (3.4:
+## the count-up is a cut to the end value).
 func _coins_move(animate: bool) -> bool:
-	return animate and is_inside_tree()
+	return animate and is_inside_tree() and not reduce_motion
 
 
 func _open_fresh() -> void:
@@ -479,6 +536,7 @@ func show_book_unlocks(sizes: Array[int], book_coins: int) -> void:
 	# The unlocked creatures are drawn in the equipped set (m6 7.2).
 	_textures = SkinTextures.equipped()
 	_book_row.show_unlocks(sizes, book_coins, _balance, _textures)
+	_fit_panel()
 
 
 func _set_star(slot: int, filled: bool) -> void:

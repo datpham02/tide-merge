@@ -14,6 +14,35 @@ const BACK_PRESSED_ART: Texture2D = preload("res://assets/ui/art/phase2/button_b
 const PANEL_ART: Texture2D = preload("res://assets/ui/art/phase2/panel_cream.png")
 const SPARKLE_ART: Texture2D = preload("res://assets/ui/art/phase2/sparkle.png")
 
+## The panel fits what it shows (Board, SOU-245 render review, 2026-12-20): the button
+## column keeps its place above the panel's bottom (S_bot), the content stacks from the
+## top with the rows that are not shown taken out, and the panel's top comes down so the
+## content ends this far above the first button; the banner follows the top.
+const CONTENT_TO_BUTTONS: float = 32.0
+## When the content ends with an ad row, it stays 48 above the first button (1.2).
+const AD_TO_BUTTONS: float = 48.0
+
+
+## The panel (anchored to the bottom, growing up) is `height` tall; its bottom stays.
+static func set_panel_height(panel: Control, height: float) -> void:
+	panel.offset_top = -height
+
+
+## `text` with each digit replaced by the widest digit of `font` at `font_size`: no number
+## with as many digits is wider (a count-up passes through all of them).
+static func widest_digits(text: String, font: Font, font_size: int) -> String:
+	var widest: String = "0"
+	var widest_px: float = -1.0
+	for digit: String in "0123456789":
+		var width: float = font.get_string_size(digit, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+		if width > widest_px:
+			widest_px = width
+			widest = digit
+	var out: String = ""
+	for character: String in text:
+		out += widest if character >= "0" and character <= "9" else character
+	return out
+
 
 ## The box of a table row: `x_from_cx` is the left edge measured from cx (the panel's
 ## centre), `y` the top measured from p.
