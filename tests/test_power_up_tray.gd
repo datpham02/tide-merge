@@ -263,6 +263,19 @@ func test_the_button_glyph_is_icon_b_the_shell_basket() -> bool:
 	return true
 
 
+## Phase 4 (phase4-screens.md 4.2 item 9, part 10; SOU-247): the fan's icons are the
+## Phase 3 Shop icons; the button's icon above stays icon B.
+func test_the_slot_icons_are_the_phase3_shop_icons() -> bool:
+	var machine: PowerUps = _machine()
+	var hud: HudScreen = await _hud_with(machine)
+	var icons: Dictionary = {POP: "shop_icon_pop", SHRINK: "shop_icon_shrink", WAVE: "shop_icon_wave", PowerUpSlot.ASSIST: "shop_icon_pop"}
+	for kind: String in icons:
+		var icon: Texture2D = hud.slot(kind).icon_rect().texture
+		assert_eq(icon.resource_path, "res://assets/ui/art/phase3/%s.png" % icons[kind], "%s: %s" % [kind, icons[kind]])
+	_free_hud(hud)
+	return true
+
+
 func test_the_ring_follows_the_real_wave_meter() -> bool:
 	var meter: WaveMeter = WaveMeter.shared()
 	meter.reset()
