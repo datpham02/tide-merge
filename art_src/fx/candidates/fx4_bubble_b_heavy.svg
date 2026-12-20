@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-243, candidate B for FX_BUBBLE ("heavy"): the same bubble with a 4 px rim, a flat 0.30 fill, no
+     rim light and a 14 px highlight. Drawn to test one question at the 18 px floor: does A's 3 px rim (0.84 px when
+     minified to 18) still read as a bubble, or does it need the heavier rim? Why B is expected to lose: at 25 and
+     38 px the 4 px rim is heavy and the flat 0.30 fill with no inner shade is the old disc again, a dot with an
+     edge; at 18 px the two read alike. The render decides. Never exported to assets/.
+     Canvas 64 x 64. Group opacity 0.88. Colours FX_WHITE and FX_FOAM only.
+     Provenance: original, hand-authored SVG text. Author: game-artist, SOU-243 (2026-12-20). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g opacity="0.88">
+    <circle cx="32" cy="32" r="25" fill="#FFFFFF" fill-opacity="0.30"/>
+    <circle cx="32" cy="32" r="27" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+    <ellipse cx="21" cy="21" rx="7" ry="4.2" transform="rotate(-40 21 21)" fill="#FFFFFF"/>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge, UI revamp Phase 4 Track B (SOU-243, pilot): FX_BURST_RING, the moment the two merged bubbles burst
+     (m1 11 "Bubbles" item 2; phase4-effects.md parts 2, 5.1, 5.2, 6). Placed at the merge point under the bubbles,
+     scaled so the ring's diameter is 1.8 x the new piece's radius, growing to 3.0 x over 0.25 s (3.4 x for the
+     blue whale, shrinking for Shrink) while its alpha goes 0.7 to 0. It is magnified up to about 6 x at a blue
+     whale merge, so every edge but the ring itself is soft.
+     Canvas 128 x 128, transparent. THE RING'S CENTRE-LINE DIAMETER IS 100 PX ON THE CANVAS (r 50 about (64, 64)):
+     to show a ring of diameter D, draw the sprite D x 1.28 px a side.
+       ring    a 6 px ring of FX_WHITE: circle r 50, stroke 6 (r 47 to 53).
+       glow    the outer glow, FX_FOAM #A8F0EE, from the ring's outer edge (r 53) fading to 0 at r 63: 10 px. The
+               spec says 12 px; a 100 px ring with a 6 px stroke and 12 px of glow needs 130 px, so the glow is
+               drawn 10 px, to 0 one pixel inside the canvas edge (a transparent border, so bilinear filtering never
+               clips it). The glow's share of the painted box is what the spec wants: a soft halo outside a crisp
+               ring, 1.0 px at a plankton merge, 6 px at a blue whale.
+       feather a thin inner feather, FX_FOAM from 0 at r 44 to 0.35 at r 47, under the ring, so the inner edge is
+               the soft one (Phase 2/3: a soft inner shade, the hard edge on the outside only).
+       opacity one group opacity 0.88 (part 1.1: no pixel above 0.9).
+     Painted x 1..127, y 1..127 (100 % of the long side; part 1.1 asks for at least 85 %).
+     Colours: FX_WHITE #FFFFFF and FX_FOAM #A8F0EE only (part 1.2). No navy outline (I6), no red, no gold.
+     Provenance: original, hand-authored SVG text. No image model, no input image, nothing traced.
+     Author: game-artist, SOU-243 (2026-12-20). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fx_burst_glow" gradientUnits="userSpaceOnUse" cx="64" cy="64" r="63">
+      <stop offset="0" stop-color="#A8F0EE" stop-opacity="0"/>
+      <stop offset="0.698" stop-color="#A8F0EE" stop-opacity="0"/>
+      <stop offset="0.746" stop-color="#A8F0EE" stop-opacity="0.35"/>
+      <stop offset="0.841" stop-color="#A8F0EE" stop-opacity="0.6"/>
+      <stop offset="0.92" stop-color="#A8F0EE" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#A8F0EE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.88">
+    <circle cx="64" cy="64" r="63" fill="url(#fx_burst_glow)"/>
+    <circle cx="64" cy="64" r="50" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+  </g>
+</svg>
