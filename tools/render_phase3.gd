@@ -5,10 +5,11 @@ extends SceneTree
 ##
 ## Shop (SOU-236) into `art_src/review/SOU-236/`:
 ## - `shop_open`: 500 coins, one of each (three gold Buy buttons), no chest strip;
-## - `shop_strip`: the daily chest strip drawn (the debug ad stub has an ad), its Watch
-##   button armed (after the arm delay and the shine);
-## - `shop_strip_unarmed`: the same within the arm delay (the button at 0.6 alpha);
-##   the two strip cases go to `art_src/review/SOU-238/` (the Board's strip feedback);
+## - `shop_strip`: the daily chest strip drawn (the debug ad stub has an ad); the strip is
+##   the Watch button (SOU-244), armed (after the arm delay and the shine);
+## - `shop_strip_unarmed`: the same within the arm delay (the strip at 0.6 alpha);
+## - `shop_strip_pressed`: the same armed and held (0.95, the darker pressed plate);
+##   the three strip cases go to `art_src/review/SOU-244/` (the Board's strip feedback);
 ## - `shop_short_full`: 59 coins, Pop 3 / 3 (Full), Shrink 60 (Can't afford), Wave 45 (Buy);
 ## - `shop_empty`: 0 coins and none owned (three Can't afford, every pip off).
 ##
@@ -72,10 +73,13 @@ class Renderer:
 	const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]
 	const INSETS: Array[Vector2] = [Vector2.ZERO, Vector2(120.0, 60.0)]
 	const SKINS_CASES: Array[String] = ["creatures", "pools", "effects", "buy", "cant_afford", "owned", "locked", "new"]
-	const SHOP_CASES: Array[String] = ["shop_open", "shop_strip", "shop_strip_unarmed", "shop_short_full", "shop_empty"]
-	## The strip cases (SOU-238): armed and within the arm delay.
-	const STRIP_CASES: Array[String] = ["shop_strip", "shop_strip_unarmed"]
-	const STRIP_DIR: String = "res://art_src/review/SOU-238/"
+	const SHOP_CASES: Array[String] = ["shop_open", "shop_strip", "shop_strip_unarmed", "shop_strip_pressed", "shop_short_full", "shop_empty"]
+	## The strip cases (SOU-238, SOU-244): armed, within the arm delay, armed and held.
+	const STRIP_CASES: Array[String] = ["shop_strip", "shop_strip_unarmed", "shop_strip_pressed"]
+	const STRIP_DIR: String = "res://art_src/review/SOU-244/"
+	const PRESS_SCALE: float = 0.95
+	## The press tween is 0.06 s; the held frame is taken after this.
+	const STRIP_PRESS_S: float = 0.15
 	## The arm delay ends POP_TIME + ad_button_arm_delay_s (about 1.04 s) after the Shop
 	## opened; the armed case waits until the button is armed and its shine is over.
 	const STRIP_ARMED_WAIT_S: float = 3.0
@@ -269,7 +273,7 @@ class Renderer:
 		var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "shop_%s.cfg" % case_name)
 		store.coins = 500
 		match case_name:
-			"shop_strip", "shop_strip_unarmed":
+			"shop_strip", "shop_strip_unarmed", "shop_strip_pressed":
 				store.coins = 100
 			"shop_short_full":
 				store.coins = 59
@@ -308,19 +312,24 @@ class Renderer:
 		screen.set_reduce_motion(false)
 		var out_dir: String = SHOP_DIR
 		if case_name == "shop_strip_unarmed":
-			# Within the arm delay: the frame is taken as soon as the strip is drawn.
+			# Within the arm delay: the frame is taken as soon as the strip is drawn and laid
+			# out (the screen's first layout pass may come a frame after it opened).
 			out_dir = STRIP_DIR
 			for _frame: int in range(SETTLE_FRAMES):
-				if screen.chest_visible():
+				if screen.chest_visible() and screen.chest_strip().size.x >= 1.0 and screen.chest_button().size.is_equal_approx(screen.chest_strip().size):
 					break
 				await _tree.process_frame
-		elif case_name == "shop_strip":
+		elif case_name == "shop_strip" or case_name == "shop_strip_pressed":
 			# Armed: wait for the arm delay, then let the brighten and the shine end.
 			out_dir = STRIP_DIR
 			var started: int = Time.get_ticks_msec()
 			while not (screen.chest_visible() and screen.chest_button().is_armed()) and Time.get_ticks_msec() - started < int(STRIP_ARMED_WAIT_S * 1000.0):
 				await _tree.process_frame
 			await _tree.create_timer(STRIP_SHINE_S).timeout
+			if case_name == "shop_strip_pressed":
+				# Held: the press the strip shows while a finger is on it (no release, no ad).
+				screen.chest_button().button_down.emit()
+				await _tree.create_timer(STRIP_PRESS_S).timeout
 		else:
 			for _frame: int in range(SETTLE_FRAMES):
 				await _tree.process_frame
@@ -348,17 +357,26 @@ class Renderer:
 			_fail("%s: the chest strip is %s" % [file_name, "missing" if strip_case else "drawn"])
 		if strip_case:
 			var watch: Variant = screen.chest_button()
-			var armed: bool = case_name == "shop_strip"
+			var armed: bool = case_name != "shop_strip_unarmed"
+			var held: bool = case_name == "shop_strip_pressed"
 			if bool(watch.is_armed()) != armed:
 				_fail("%s: the Watch button is %s" % [file_name, "not armed" if armed else "already armed"])
 			elif armed and not (watch.is_tappable() and is_equal_approx(float(watch.modulate.a), 1.0)):
 				_fail("%s: the armed button is not tappable at full alpha (%.2f)" % [file_name, float(watch.modulate.a)])
 			elif not armed and float(watch.modulate.a) >= 1.0:
 				_fail("%s: the unarmed button is not dimmed" % file_name)
-			if watch.plate().texture.resource_path != "res://assets/ui/art/home/home_play.png":
-				_fail("%s: the Watch button is not the gold home_play" % file_name)
+			# SOU-244: the strip is the button, one gold plate filling it.
+			# Local sizes: the unarmed frame may be taken while the screen still pops in.
+			var strip_size: Vector2 = screen.chest_strip().size
+			if not ((watch.size as Vector2).is_equal_approx(strip_size) and (watch.position as Vector2).is_zero_approx()):
+				_fail("%s: the Watch button is not the whole strip (%s, %s)" % [file_name, watch.position, watch.size])
+			var plate_path: String = "res://assets/ui/art/home/home_play_pressed.png" if held else "res://assets/ui/art/home/home_play.png"
+			if watch.plate().texture.resource_path != plate_path:
+				_fail("%s: the strip's plate is not %s" % [file_name, plate_path.get_file()])
+			if bool(watch.is_held()) != held or not is_equal_approx(float(watch.scale.x), PRESS_SCALE if held else 1.0):
+				_fail("%s: the strip is %s (scale %.3f)" % [file_name, "not held" if held else "held", float(watch.scale.x)])
 		match case_name:
-			"shop_open", "shop_strip", "shop_strip_unarmed":
+			"shop_open", "shop_strip", "shop_strip_unarmed", "shop_strip_pressed":
 				if states != [BUY_OK, BUY_OK, BUY_OK]:
 					_fail("%s: not three Buy buttons (%s)" % [file_name, states])
 			"shop_short_full":
