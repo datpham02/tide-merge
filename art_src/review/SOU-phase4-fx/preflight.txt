@@ -14,15 +14,13 @@ INFO candidate fx4_ring_b_double: 128 x 128 (expected 128, at most 128), painted
 
 PASS fx_droplet: 64 x 64 (expected 64, at most 128), painted [P: (10, 2), S: (44, 60)], max alpha 0.878 (cap 0.90), 1802 px with alpha, forbidden colours: none
     margin 2 px (min 1); box long side 94 % of the canvas (min 85 %)
-WROTE res://assets/fx/fx_droplet.png.import (filter on, mipmaps off; `godot --headless --path . --import` fills in the uid)
 INFO candidate fx4_droplet_b_streak: 64 x 64 (expected 64, at most 128), painted [P: (19, 1), S: (26, 61)], max alpha 0.878 (cap 0.90), 969 px with alpha, forbidden colours: none
     margin 1 px (min 1); box long side 95 % of the canvas (min 85 %)
 
 PASS fx_mote: 32 x 32 (expected 32, at most 128), painted [P: (1, 1), S: (30, 30)], max alpha 0.878 (cap 0.90), 624 px with alpha, forbidden colours: none
     margin 1 px (min 1); box long side 94 % of the canvas (min 85 %)
-WROTE res://assets/fx/fx_mote.png.import (filter on, mipmaps off; `godot --headless --path . --import` fills in the uid)
 
-PASS assets/fx/: 8 file(s) (fx_bubble.png, fx_bubble.png.import, fx_burst_ring.png, fx_burst_ring.png.import, fx_droplet.png, fx_droplet.png.import, fx_mote.png, fx_mote.png.import), 23.3 KB on disk (budget 1024 KB, part 1.1)
+PASS assets/fx/: 8 file(s) (fx_bubble.png, fx_bubble.png.import, fx_burst_ring.png, fx_burst_ring.png.import, fx_droplet.png, fx_droplet.png.import, fx_mote.png, fx_mote.png.import), 23.8 KB on disk (budget 1024 KB, part 1.1)
 Review waters, left to right: Classic, Twilight Reef, Emerald Cove (rows 40 top, 600 mid, 1320 floor, of the 1000 x 1500 water)
 
 sheet fx4_bubble_sizes_top.png: per water panel, left to right: today at [12, 25, 38] px (alpha 0.8) | new at [18, 25, 38] px | small uses sink 12, trail 16, foam 20, whale foam 36
@@ -40,7 +38,7 @@ PASS fx_sparkle_burst/sparkle_twinkle: 128 x 128, painted [P: (6, 7), S: (116, 1
 INFO before (SOU-221) sparkle_twinkle: 128 x 128, painted [P: (6, 7), S: (116, 110)], max alpha 0.878, 5911 px with alpha (drawn-area share 0.306), margin 6 px (min 2), box long side 91 % (min 85 %), non-grey px 0, body mean value 0.923, forbidden colours: none
 PASS fx_confetti_pop/confetti_square: 128 x 128, painted [P: (15, 4), S: (89, 114)], max alpha 0.878, 6063 px with alpha (drawn-area share 0.316), margin 4 px (min 2), box long side 89 % (min 85 %), non-grey px 0, body mean value 0.826, forbidden colours: none
 INFO before (SOU-221) confetti_square: 128 x 128, painted [P: (19, 10), S: (82, 103)], max alpha 0.878, 5024 px with alpha (drawn-area share 0.262), margin 10 px (min 2), box long side 80 % (min 85 %), non-grey px 0, body mean value 0.837, forbidden colours: none
-FAIL fx_confetti_pop/confetti_squiggle: 128 x 128, painted [P: (14, 27), S: (100, 74)], max alpha 0.878, 3591 px with alpha (drawn-area share 0.184), margin 14 px (min 2), box long side 78 % (min 85 %), non-grey px 0, body mean value 0.893, forbidden colours: none
+PASS fx_confetti_pop/confetti_squiggle: 128 x 128, painted [P: (8, 23), S: (112, 82)], max alpha 0.878, 4442 px with alpha (drawn-area share 0.228), margin 8 px (min 2), box long side 88 % (min 85 %), non-grey px 0, body mean value 0.896, forbidden colours: none
 INFO before (SOU-221) confetti_squiggle: 128 x 128, painted [P: (16, 29), S: (96, 70)], max alpha 0.878, 3270 px with alpha (drawn-area share 0.167), margin 16 px (min 2), box long side 75 % (min 85 %), non-grey px 0, body mean value 0.926, forbidden colours: none
 PASS fx_pearl_shimmer/pearl_bead: 128 x 128, painted [P: (8, 8), S: (112, 112)], max alpha 0.878, 9992 px with alpha (drawn-area share 0.528), margin 8 px (min 2), box long side 88 % (min 85 %), non-grey px 0, body mean value 0.819, forbidden colours: none
 INFO before (SOU-221) pearl_bead: 128 x 128, painted [P: (10, 10), S: (108, 108)], max alpha 0.878, 9306 px with alpha (drawn-area share 0.491), margin 10 px (min 2), box long side 84 % (min 85 %), non-grey px 0, body mean value 0.782, forbidden colours: none
@@ -51,7 +49,7 @@ INFO before (SOU-221) ribbon_curl: 128 x 128, painted [P: (10, 9), S: (103, 90)]
 PASS fx_tide_ribbons/ribbon_wave: 128 x 128, painted [P: (4, 10), S: (118, 102)], max alpha 0.878, 5883 px with alpha (drawn-area share 0.303), margin 4 px (min 2), box long side 92 % (min 85 %), non-grey px 0, body mean value 0.787, forbidden colours: none
 INFO before (SOU-221) ribbon_wave: 128 x 128, painted [P: (4, 10), S: (118, 102)], max alpha 0.878, 5883 px with alpha (drawn-area share 0.303), margin 4 px (min 2), box long side 92 % (min 85 %), non-grey px 0, body mean value 0.694, forbidden colours: none
 PASS assets/skins/fx/fx_sparkle_burst/: 14.8 KB on disk (budget 204 KB, m6 13.1 item 4)
-PASS assets/skins/fx/fx_confetti_pop/: 13.6 KB on disk (budget 204 KB, m6 13.1 item 4)
+PASS assets/skins/fx/fx_confetti_pop/: 14.2 KB on disk (budget 204 KB, m6 13.1 item 4)
 PASS assets/skins/fx/fx_pearl_shimmer/: 19.8 KB on disk (budget 204 KB, m6 13.1 item 4)
 PASS assets/skins/fx/fx_tide_ribbons/: 19.7 KB on disk (budget 204 KB, m6 13.1 item 4)
 NOTE the S17 to S19 run of tools/check_skin.gd is the authority on the skin textures' peak drawn area (part 3, B4); its output is pasted beside this preflight.
@@ -59,4 +57,4 @@ NOTE the S17 to S19 run of tools/check_skin.gd is the authority on the skin text
 sheet fx4_skins_before_after.png: rows 8 skin textures; left before (SOU-221) and after at 1:1; per water (top) for each tint before then after at the read size (sparkle 36, confetti 28, pearl 30, ribbons 48 px), then after at the item's largest size in its first tint
 sheet fx4_skins_family.png: rows of panels Classic, Twilight Reef, Emerald Cove (mid-depth); in each, left to right sparkle_star, sparkle_twinkle, confetti_square, confetti_squiggle, pearl_bead, pearl_pair, ribbon_curl, ribbon_wave; top line at the read size in the first tint, bottom line at 64 px in the second tint
 
-RESULT: 1 failed check(s), 0 error(s), 22 PNG written
+RESULT: 0 failed check(s), 0 error(s), 22 PNG written
