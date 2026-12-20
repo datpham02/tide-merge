@@ -1,0 +1,46 @@
+{
+  "_about": "SOU-246. Colour mapping of the two creature sets on the AI Classic bases, applied by tools/export_creatures_ai.gd to assets/skins/<set>/<id>_base.png. Rule (as tools/export_skins.gd did on the SVG colours): every body pixel gets the HSV change that takes classic_base to skin_base (hue added, saturation and value scaled, clamped). Body pixel = opaque, not the dark outline (value under 0.28..0.42, soft), not white (saturation under 0.08..0.18, soft), not inside a cheek ellipse of eyes.json. The eye-fill area is shifted with the body around it so the blink stays seamless in the set.",
+  "classic_base_note": "classic_base is the AI body colour of each creature. 'auto' = the tool measures it (peak hue of the body pixels, median saturation and value in that hue band) and prints it in preflight.txt; the measured value is then pinned here.",
+  "skin_base_note": "skin_base per set and creature = today's data-skin-base of art_src/skins/<set>/<id>.svg, the colours of the set PNGs that shipped before this Task.",
+  "classic_base": {
+    "plankton": "auto",
+    "shrimp": "auto",
+    "crab": "auto",
+    "clownfish": "auto",
+    "puffer": "auto",
+    "turtle": "auto",
+    "octopus": "auto",
+    "dolphin": "auto",
+    "shark": "auto",
+    "whale": "auto",
+    "blue_whale": "auto"
+  },
+  "sets": {
+    "cs_candy_shore": {
+      "plankton": { "skin_base": "#A0F59D" },
+      "shrimp": { "skin_base": "#FFA8BB" },
+      "crab": { "skin_base": "#F2886D" },
+      "clownfish": { "skin_base": "#FFBC70" },
+      "puffer": { "skin_base": "#FFE97A" },
+      "turtle": { "skin_base": "#7ACCAA" },
+      "octopus": { "skin_base": "#B980D6" },
+      "dolphin": { "skin_base": "#A1DAE6" },
+      "shark": { "skin_base": "#AFB1CC" },
+      "whale": { "skin_base": "#8189CC" },
+      "blue_whale": { "skin_base": "#51A2CC" }
+    },
+    "cs_neon_reef": {
+      "plankton": { "skin_base": "#A0F224" },
+      "shrimp": { "skin_base": "#FF708D" },
+      "crab": { "skin_base": "#FF4326" },
+      "clownfish": { "skin_base": "#FF9900" },
+      "puffer": { "skin_base": "#FFE01A" },
+      "turtle": { "skin_base": "#21D94F" },
+      "octopus": { "skin_base": "#BE3DFF" },
+      "dolphin": { "skin_base": "#40CFFF" },
+      "shark": { "skin_base": "#969BD6" },
+      "whale": { "skin_base": "#776BFF" },
+      "blue_whale": { "skin_base": "#1AA0FF" }
+    }
+  }
+}
