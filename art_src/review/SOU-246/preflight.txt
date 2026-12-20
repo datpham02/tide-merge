@@ -1,0 +1,439 @@
+SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs assets/creatures and assets/skins)
+
+== plankton
+  ok   plankton: eyes.json lists at least one eye (2)
+  info plankton: alpha bbox x 168..874 y 177..861, centre (521.5, 519.5), farthest opaque pixel 405.3 src px, scale 0.4588, crop origin (-36, -38) side 1116
+  ok   plankton: eye 1 fill found 216 ring samples (at least 12)
+  ok   plankton: eye 2 fill found 206 ring samples (at least 12)
+  info plankton: outline weight at 512 about 7.0 px, lash stroke 7.0 px
+  info plankton: eye 1 on the canvas: centre (291.3, 291.3), radii (23.9, 27.1), rotation 0.0
+  info plankton: eye 2 on the canvas: centre (380.8, 281.2), radii (19.3, 24.8), rotation 0.0
+  ok   plankton: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   plankton: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   plankton: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   plankton: eyes_open is not empty
+  ok   plankton: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   plankton: eyes_closed is not empty
+  ok   plankton: base has no alpha between 0 and 0.06 (0 px)
+  ok   plankton: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   plankton: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   plankton: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   plankton: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info plankton: eye 1 fill: 2361 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.859 of it
+  info plankton: eye 2 fill: 1786 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.838 of it
+
+== shrimp
+  ok   shrimp: eyes.json lists at least one eye (1)
+  info shrimp: alpha bbox x 192..902 y 164..862, centre (547.5, 513.5), farthest opaque pixel 408.0 src px, scale 0.4559, crop origin (-14, -48) side 1123
+  ok   shrimp: eye 1 fill found 216 ring samples (at least 12)
+  info shrimp: outline weight at 512 about 6.3 px, lash stroke 6.3 px
+  info shrimp: eye 1 on the canvas: centre (249.8, 231.2), radii (25.1, 25.5), rotation 0.0
+  ok   shrimp: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   shrimp: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   shrimp: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   shrimp: eyes_open is not empty
+  ok   shrimp: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   shrimp: eyes_closed is not empty
+  ok   shrimp: base has no alpha between 0 and 0.06 (0 px)
+  ok   shrimp: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   shrimp: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   shrimp: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   shrimp: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info shrimp: eye 1 fill: 2345 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.857 of it
+
+== crab
+  ok   crab: eyes.json lists at least one eye (2)
+  info crab: alpha bbox x 35..991 y 211..821, centre (513.5, 516.5), farthest opaque pixel 511.0 src px, scale 0.3639, crop origin (-190, -187) side 1407
+  ok   crab: eye 1 fill found 177 ring samples (at least 12)
+  ok   crab: eye 2 fill found 167 ring samples (at least 12)
+  info crab: outline weight at 512 about 5.1 px, lash stroke 5.1 px
+  info crab: eye 1 on the canvas: centre (213.6, 212.9), radii (16.0, 15.3), rotation 0.0
+  info crab: eye 2 on the canvas: centre (293.7, 213.6), radii (16.0, 16.0), rotation 0.0
+  ok   crab: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   crab: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   crab: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   crab: eyes_open is not empty
+  ok   crab: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   crab: eyes_closed is not empty
+  ok   crab: base has no alpha between 0 and 0.06 (0 px)
+  ok   crab: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   crab: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   crab: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   crab: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info crab: eye 1 fill: 977 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.783 of it
+  info crab: eye 2 fill: 1019 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.790 of it
+
+== clownfish
+  ok   clownfish: eyes.json lists at least one eye (1)
+  info clownfish: alpha bbox x 91..938 y 209..797, centre (515.0, 503.5), farthest opaque pixel 429.2 src px, scale 0.4335, crop origin (-76, -87) side 1181
+  ok   clownfish: eye 1 fill found 216 ring samples (at least 12)
+  info clownfish: outline weight at 512 about 8.2 px, lash stroke 8.2 px
+  info clownfish: eye 1 on the canvas: centre (369.4, 261.4), radii (20.8, 23.8), rotation 0.0
+  ok   clownfish: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   clownfish: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   clownfish: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   clownfish: eyes_open is not empty
+  ok   clownfish: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   clownfish: eyes_closed is not empty
+  ok   clownfish: base has no alpha between 0 and 0.06 (0 px)
+  ok   clownfish: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   clownfish: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   clownfish: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   clownfish: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info clownfish: eye 1 fill: 1848 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
+
+== puffer
+  ok   puffer: eyes.json lists at least one eye (2)
+  info puffer: alpha bbox x 96..942 y 169..868, centre (519.5, 519.0), farthest opaque pixel 426.9 src px, scale 0.4357, crop origin (-68, -69) side 1175
+  ok   puffer: eye 1 fill found 216 ring samples (at least 12)
+  ok   puffer: eye 2 fill found 216 ring samples (at least 12)
+  info puffer: outline weight at 512 about 6.4 px, lash stroke 6.4 px
+  info puffer: eye 1 on the canvas: centre (295.0, 251.0), radii (24.4, 26.6), rotation 0.0
+  info puffer: eye 2 on the canvas: centre (390.9, 244.9), radii (19.6, 24.8), rotation 0.0
+  ok   puffer: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   puffer: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   puffer: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   puffer: eyes_open is not empty
+  ok   puffer: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   puffer: eyes_closed is not empty
+  ok   puffer: base has no alpha between 0 and 0.06 (0 px)
+  ok   puffer: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   puffer: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   puffer: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   puffer: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info puffer: eye 1 fill: 2364 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.860 of it
+  info puffer: eye 2 fill: 1823 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.840 of it
+
+== turtle
+  ok   turtle: eyes.json lists at least one eye (1)
+  info turtle: alpha bbox x 65..967 y 258..834, centre (516.5, 546.5), farthest opaque pixel 474.0 src px, scale 0.3923, crop origin (-136, -106) side 1305
+  ok   turtle: eye 1 fill found 216 ring samples (at least 12)
+  info turtle: outline weight at 512 about 6.1 px, lash stroke 6.1 px
+  info turtle: eye 1 on the canvas: centre (355.8, 208.7), radii (18.8, 21.6), rotation 0.0
+  ok   turtle: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   turtle: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   turtle: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   turtle: eyes_open is not empty
+  ok   turtle: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   turtle: eyes_closed is not empty
+  ok   turtle: base has no alpha between 0 and 0.06 (0 px)
+  ok   turtle: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   turtle: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   turtle: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   turtle: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info turtle: eye 1 fill: 1543 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.830 of it
+
+== octopus
+  ok   octopus: eyes.json lists at least one eye (2)
+  info octopus: alpha bbox x 84..946 y 140..906, centre (515.5, 523.5), farthest opaque pixel 494.4 src px, scale 0.3762, crop origin (-165, -157) side 1361
+  ok   octopus: eye 1 fill found 216 ring samples (at least 12)
+  ok   octopus: eye 2 fill found 216 ring samples (at least 12)
+  info octopus: outline weight at 512 about 5.3 px, lash stroke 5.3 px
+  info octopus: eye 1 on the canvas: centre (222.7, 214.1), radii (18.1, 20.3), rotation 0.0
+  info octopus: eye 2 on the canvas: centre (309.6, 213.3), radii (17.7, 20.3), rotation 0.0
+  ok   octopus: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   octopus: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   octopus: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   octopus: eyes_open is not empty
+  ok   octopus: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   octopus: eyes_closed is not empty
+  ok   octopus: base has no alpha between 0 and 0.06 (0 px)
+  ok   octopus: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   octopus: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   octopus: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   octopus: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info octopus: eye 1 fill: 1403 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.820 of it
+  info octopus: eye 2 fill: 1383 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.814 of it
+
+== dolphin
+  ok   dolphin: eyes.json lists at least one eye (1)
+  info dolphin: alpha bbox x 97..959 y 305..779, centre (528.5, 542.5), farthest opaque pixel 435.3 src px, scale 0.4274, crop origin (-71, -57) side 1198
+  ok   dolphin: eye 1 fill found 213 ring samples (at least 12)
+  info dolphin: outline weight at 512 about 5.1 px, lash stroke 5.1 px
+  info dolphin: eye 1 on the canvas: centre (353.0, 231.2), radii (17.9, 19.7), rotation 0.0
+  ok   dolphin: base reach: 0 px beyond r 190 (farthest 185.9, target 186)
+  ok   dolphin: base farthest pixel within 1.5 px of r 186 (185.9)
+  ok   dolphin: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   dolphin: eyes_open is not empty
+  ok   dolphin: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   dolphin: eyes_closed is not empty
+  ok   dolphin: base has no alpha between 0 and 0.06 (0 px)
+  ok   dolphin: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   dolphin: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   dolphin: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   dolphin: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info dolphin: eye 1 fill: 1358 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.816 of it
+
+== shark
+  ok   shark: eyes.json lists at least one eye (1)
+  info shark: alpha bbox x 70..972 y 281..768, centre (521.5, 525.0), farthest opaque pixel 470.7 src px, scale 0.3951, crop origin (-126, -123) side 1296
+  ok   shark: eye 1 fill found 209 ring samples (at least 12)
+  info shark: outline weight at 512 about 5.2 px, lash stroke 5.2 px
+  info shark: eye 1 on the canvas: centre (331.9, 256.0), radii (18.2, 20.1), rotation 0.0
+  ok   shark: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   shark: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   shark: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   shark: eyes_open is not empty
+  ok   shark: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   shark: eyes_closed is not empty
+  ok   shark: base has no alpha between 0 and 0.06 (0 px)
+  ok   shark: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   shark: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   shark: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   shark: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info shark: eye 1 fill: 1402 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.819 of it
+
+== whale
+  ok   whale: eyes.json lists at least one eye (1)
+  info whale: alpha bbox x 112..898 y 228..833, centre (505.5, 531.0), farthest opaque pixel 404.0 src px, scale 0.4604, crop origin (-51, -25) side 1112
+  ok   whale: eye 1 fill found 216 ring samples (at least 12)
+  info whale: outline weight at 512 about 5.2 px, lash stroke 5.2 px
+  info whale: eye 1 on the canvas: centre (325.5, 283.2), radii (22.1, 22.6), rotation 0.0
+  ok   whale: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   whale: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   whale: eyes_open is not empty
+  ok   whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   whale: eyes_closed is not empty
+  ok   whale: base has no alpha between 0 and 0.06 (0 px)
+  ok   whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   whale: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   whale: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info whale: eye 1 fill: 1861 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
+
+== blue_whale
+  ok   blue_whale: eyes.json lists at least one eye (1)
+  info blue_whale: alpha bbox x 52..996 y 320..775, centre (524.5, 548.0), farthest opaque pixel 508.1 src px, scale 0.3660, crop origin (-175, -151) side 1399
+  ok   blue_whale: eye 1 fill found 215 ring samples (at least 12)
+  info blue_whale: outline weight at 512 about 4.1 px, lash stroke 4.1 px
+  info blue_whale: eye 1 on the canvas: centre (341.8, 239.3), radii (15.4, 17.2), rotation 0.0
+  ok   blue_whale: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   blue_whale: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   blue_whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   blue_whale: eyes_open is not empty
+  ok   blue_whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   blue_whale: eyes_closed is not empty
+  ok   blue_whale: base has no alpha between 0 and 0.06 (0 px)
+  ok   blue_whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   blue_whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  ok   blue_whale: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   blue_whale: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info blue_whale: eye 1 fill: 1049 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.791 of it
+
+== sets
+  info cs_candy_shore/plankton: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #A0F59D
+  info cs_candy_shore/plankton: HSV change hue +118.0 deg, saturation x 3591.836, value x 1.289
+  ok   cs_candy_shore/plankton: reach: 0 px beyond r 190
+  ok   cs_candy_shore/plankton: alpha identical to the Classic base
+  ok   cs_candy_shore/plankton: no alpha between 0 and 0.06
+  info cs_candy_shore/plankton: 50061 body px shifted
+  info cs_candy_shore/shrimp: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FFA8BB
+  info cs_candy_shore/shrimp: HSV change hue -13.1 deg, saturation x 3411.765, value x 1.342
+  ok   cs_candy_shore/shrimp: reach: 0 px beyond r 190
+  ok   cs_candy_shore/shrimp: alpha identical to the Classic base
+  ok   cs_candy_shore/shrimp: no alpha between 0 and 0.06
+  info cs_candy_shore/shrimp: 49436 body px shifted
+  info cs_candy_shore/crab: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #F2886D
+  info cs_candy_shore/crab: HSV change hue +12.2 deg, saturation x 5495.868, value x 1.274
+  ok   cs_candy_shore/crab: reach: 0 px beyond r 190
+  ok   cs_candy_shore/crab: alpha identical to the Classic base
+  ok   cs_candy_shore/crab: no alpha between 0 and 0.06
+  info cs_candy_shore/crab: 39201 body px shifted
+  info cs_candy_shore/clownfish: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FFBC70
+  info cs_candy_shore/clownfish: HSV change hue +31.9 deg, saturation x 5607.843, value x 1.342
+  ok   cs_candy_shore/clownfish: reach: 0 px beyond r 190
+  ok   cs_candy_shore/clownfish: alpha identical to the Classic base
+  ok   cs_candy_shore/clownfish: no alpha between 0 and 0.06
+  info cs_candy_shore/clownfish: 39852 body px shifted
+  info cs_candy_shore/puffer: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FFE97A
+  info cs_candy_shore/puffer: HSV change hue +50.1 deg, saturation x 5215.687, value x 1.342
+  ok   cs_candy_shore/puffer: reach: 0 px beyond r 190
+  ok   cs_candy_shore/puffer: alpha identical to the Classic base
+  ok   cs_candy_shore/puffer: no alpha between 0 and 0.06
+  info cs_candy_shore/puffer: 64039 body px shifted
+  info cs_candy_shore/turtle: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #7ACCAA
+  info cs_candy_shore/turtle: HSV change hue +155.1 deg, saturation x 4019.608, value x 1.074
+  ok   cs_candy_shore/turtle: reach: 0 px beyond r 190
+  ok   cs_candy_shore/turtle: alpha identical to the Classic base
+  ok   cs_candy_shore/turtle: no alpha between 0 and 0.06
+  info cs_candy_shore/turtle: 43319 body px shifted
+  info cs_candy_shore/octopus: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #B980D6
+  info cs_candy_shore/octopus: HSV change hue -80.2 deg, saturation x 4018.691, value x 1.126
+  ok   cs_candy_shore/octopus: reach: 0 px beyond r 190
+  ok   cs_candy_shore/octopus: alpha identical to the Classic base
+  ok   cs_candy_shore/octopus: no alpha between 0 and 0.06
+  info cs_candy_shore/octopus: 53222 body px shifted
+  info cs_candy_shore/dolphin: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #A1DAE6
+  info cs_candy_shore/dolphin: HSV change hue -169.6 deg, saturation x 3000.000, value x 1.211
+  ok   cs_candy_shore/dolphin: reach: 0 px beyond r 190
+  ok   cs_candy_shore/dolphin: alpha identical to the Classic base
+  ok   cs_candy_shore/dolphin: no alpha between 0 and 0.06
+  info cs_candy_shore/dolphin: 33425 body px shifted
+  info cs_candy_shore/shark: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #AFB1CC
+  info cs_candy_shore/shark: HSV change hue -124.1 deg, saturation x 1421.569, value x 1.074
+  ok   cs_candy_shore/shark: reach: 0 px beyond r 190
+  ok   cs_candy_shore/shark: alpha identical to the Classic base
+  ok   cs_candy_shore/shark: no alpha between 0 and 0.06
+  info cs_candy_shore/shark: 30725 body px shifted
+  info cs_candy_shore/whale: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #8189CC
+  info cs_candy_shore/whale: HSV change hue -126.4 deg, saturation x 3676.470, value x 1.074
+  ok   cs_candy_shore/whale: reach: 0 px beyond r 190
+  ok   cs_candy_shore/whale: alpha identical to the Classic base
+  ok   cs_candy_shore/whale: no alpha between 0 and 0.06
+  info cs_candy_shore/whale: 46606 body px shifted
+  info cs_candy_shore/blue_whale: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #51A2CC
+  info cs_candy_shore/blue_whale: HSV change hue -159.5 deg, saturation x 6029.412, value x 1.074
+  ok   cs_candy_shore/blue_whale: reach: 0 px beyond r 190
+  ok   cs_candy_shore/blue_whale: alpha identical to the Classic base
+  ok   cs_candy_shore/blue_whale: no alpha between 0 and 0.06
+  info cs_candy_shore/blue_whale: 32984 body px shifted
+  info cs_neon_reef/plankton: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #A0F224
+  info cs_neon_reef/plankton: HSV change hue +83.9 deg, saturation x 8512.397, value x 1.274
+  ok   cs_neon_reef/plankton: reach: 0 px beyond r 190
+  ok   cs_neon_reef/plankton: alpha identical to the Classic base
+  ok   cs_neon_reef/plankton: no alpha between 0 and 0.06
+  info cs_neon_reef/plankton: 50061 body px shifted
+  info cs_neon_reef/shrimp: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FF708D
+  info cs_neon_reef/shrimp: HSV change hue -12.2 deg, saturation x 5607.843, value x 1.342
+  ok   cs_neon_reef/shrimp: reach: 0 px beyond r 190
+  ok   cs_neon_reef/shrimp: alpha identical to the Classic base
+  ok   cs_neon_reef/shrimp: no alpha between 0 and 0.06
+  info cs_neon_reef/shrimp: 49436 body px shifted
+  info cs_neon_reef/crab: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FF4326
+  info cs_neon_reef/crab: HSV change hue +8.0 deg, saturation x 8509.804, value x 1.342
+  ok   cs_neon_reef/crab: reach: 0 px beyond r 190
+  ok   cs_neon_reef/crab: alpha identical to the Classic base
+  ok   cs_neon_reef/crab: no alpha between 0 and 0.06
+  info cs_neon_reef/crab: 39201 body px shifted
+  info cs_neon_reef/clownfish: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FF9900
+  info cs_neon_reef/clownfish: HSV change hue +36.0 deg, saturation x 10000.000, value x 1.342
+  ok   cs_neon_reef/clownfish: reach: 0 px beyond r 190
+  ok   cs_neon_reef/clownfish: alpha identical to the Classic base
+  ok   cs_neon_reef/clownfish: no alpha between 0 and 0.06
+  info cs_neon_reef/clownfish: 39852 body px shifted
+  info cs_neon_reef/puffer: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #FFE01A
+  info cs_neon_reef/puffer: HSV change hue +51.9 deg, saturation x 8980.392, value x 1.342
+  ok   cs_neon_reef/puffer: reach: 0 px beyond r 190
+  ok   cs_neon_reef/puffer: alpha identical to the Classic base
+  ok   cs_neon_reef/puffer: no alpha between 0 and 0.06
+  info cs_neon_reef/puffer: 64039 body px shifted
+  info cs_neon_reef/turtle: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #21D94F
+  info cs_neon_reef/turtle: HSV change hue +135.0 deg, saturation x 8479.263, value x 1.142
+  ok   cs_neon_reef/turtle: reach: 0 px beyond r 190
+  ok   cs_neon_reef/turtle: alpha identical to the Classic base
+  ok   cs_neon_reef/turtle: no alpha between 0 and 0.06
+  info cs_neon_reef/turtle: 43319 body px shifted
+  info cs_neon_reef/octopus: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #BE3DFF
+  info cs_neon_reef/octopus: HSV change hue -80.1 deg, saturation x 7607.843, value x 1.342
+  ok   cs_neon_reef/octopus: reach: 0 px beyond r 190
+  ok   cs_neon_reef/octopus: alpha identical to the Classic base
+  ok   cs_neon_reef/octopus: no alpha between 0 and 0.06
+  info cs_neon_reef/octopus: 53222 body px shifted
+  info cs_neon_reef/dolphin: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #40CFFF
+  info cs_neon_reef/dolphin: HSV change hue -164.9 deg, saturation x 7490.196, value x 1.342
+  ok   cs_neon_reef/dolphin: reach: 0 px beyond r 190
+  ok   cs_neon_reef/dolphin: alpha identical to the Classic base
+  ok   cs_neon_reef/dolphin: no alpha between 0 and 0.06
+  info cs_neon_reef/dolphin: 33425 body px shifted
+  info cs_neon_reef/shark: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #969BD6
+  info cs_neon_reef/shark: HSV change hue -124.7 deg, saturation x 2990.654, value x 1.126
+  ok   cs_neon_reef/shark: reach: 0 px beyond r 190
+  ok   cs_neon_reef/shark: alpha identical to the Classic base
+  ok   cs_neon_reef/shark: no alpha between 0 and 0.06
+  info cs_neon_reef/shark: 30725 body px shifted
+  info cs_neon_reef/whale: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #776BFF
+  info cs_neon_reef/whale: HSV change hue -115.1 deg, saturation x 5803.921, value x 1.342
+  ok   cs_neon_reef/whale: reach: 0 px beyond r 190
+  ok   cs_neon_reef/whale: alpha identical to the Classic base
+  ok   cs_neon_reef/whale: no alpha between 0 and 0.06
+  info cs_neon_reef/whale: 46606 body px shifted
+  info cs_neon_reef/blue_whale: classic_base #BEBEBE (measured; measured dominant body colour #BEBEBE), skin_base #1AA0FF
+  info cs_neon_reef/blue_whale: HSV change hue -155.1 deg, saturation x 8980.392, value x 1.342
+  ok   cs_neon_reef/blue_whale: reach: 0 px beyond r 190
+  ok   cs_neon_reef/blue_whale: alpha identical to the Classic base
+  ok   cs_neon_reef/blue_whale: no alpha between 0 and 0.06
+  info cs_neon_reef/blue_whale: 32984 body px shifted
+
+== files
+  ok   plankton: assets/creatures/plankton_bubble_back.png exists
+  ok   plankton: assets/creatures/plankton_base.png exists
+  ok   plankton: assets/creatures/plankton_bubble_front.png exists
+  ok   plankton: assets/creatures/plankton_eyes_open.png exists
+  ok   plankton: assets/creatures/plankton_eyes_closed.png exists
+  ok   plankton: assets/skins/cs_candy_shore/plankton_base.png exists
+  ok   plankton: assets/skins/cs_neon_reef/plankton_base.png exists
+  ok   shrimp: assets/creatures/shrimp_bubble_back.png exists
+  ok   shrimp: assets/creatures/shrimp_base.png exists
+  ok   shrimp: assets/creatures/shrimp_bubble_front.png exists
+  ok   shrimp: assets/creatures/shrimp_eyes_open.png exists
+  ok   shrimp: assets/creatures/shrimp_eyes_closed.png exists
+  ok   shrimp: assets/skins/cs_candy_shore/shrimp_base.png exists
+  ok   shrimp: assets/skins/cs_neon_reef/shrimp_base.png exists
+  ok   crab: assets/creatures/crab_bubble_back.png exists
+  ok   crab: assets/creatures/crab_base.png exists
+  ok   crab: assets/creatures/crab_bubble_front.png exists
+  ok   crab: assets/creatures/crab_eyes_open.png exists
+  ok   crab: assets/creatures/crab_eyes_closed.png exists
+  ok   crab: assets/skins/cs_candy_shore/crab_base.png exists
+  ok   crab: assets/skins/cs_neon_reef/crab_base.png exists
+  ok   clownfish: assets/creatures/clownfish_bubble_back.png exists
+  ok   clownfish: assets/creatures/clownfish_base.png exists
+  ok   clownfish: assets/creatures/clownfish_bubble_front.png exists
+  ok   clownfish: assets/creatures/clownfish_eyes_open.png exists
+  ok   clownfish: assets/creatures/clownfish_eyes_closed.png exists
+  ok   clownfish: assets/skins/cs_candy_shore/clownfish_base.png exists
+  ok   clownfish: assets/skins/cs_neon_reef/clownfish_base.png exists
+  ok   puffer: assets/creatures/puffer_bubble_back.png exists
+  ok   puffer: assets/creatures/puffer_base.png exists
+  ok   puffer: assets/creatures/puffer_bubble_front.png exists
+  ok   puffer: assets/creatures/puffer_eyes_open.png exists
+  ok   puffer: assets/creatures/puffer_eyes_closed.png exists
+  ok   puffer: assets/skins/cs_candy_shore/puffer_base.png exists
+  ok   puffer: assets/skins/cs_neon_reef/puffer_base.png exists
+  ok   turtle: assets/creatures/turtle_bubble_back.png exists
+  ok   turtle: assets/creatures/turtle_base.png exists
+  ok   turtle: assets/creatures/turtle_bubble_front.png exists
+  ok   turtle: assets/creatures/turtle_eyes_open.png exists
+  ok   turtle: assets/creatures/turtle_eyes_closed.png exists
+  ok   turtle: assets/skins/cs_candy_shore/turtle_base.png exists
+  ok   turtle: assets/skins/cs_neon_reef/turtle_base.png exists
+  ok   octopus: assets/creatures/octopus_bubble_back.png exists
+  ok   octopus: assets/creatures/octopus_base.png exists
+  ok   octopus: assets/creatures/octopus_bubble_front.png exists
+  ok   octopus: assets/creatures/octopus_eyes_open.png exists
+  ok   octopus: assets/creatures/octopus_eyes_closed.png exists
+  ok   octopus: assets/skins/cs_candy_shore/octopus_base.png exists
+  ok   octopus: assets/skins/cs_neon_reef/octopus_base.png exists
+  ok   dolphin: assets/creatures/dolphin_bubble_back.png exists
+  ok   dolphin: assets/creatures/dolphin_base.png exists
+  ok   dolphin: assets/creatures/dolphin_bubble_front.png exists
+  ok   dolphin: assets/creatures/dolphin_eyes_open.png exists
+  ok   dolphin: assets/creatures/dolphin_eyes_closed.png exists
+  ok   dolphin: assets/skins/cs_candy_shore/dolphin_base.png exists
+  ok   dolphin: assets/skins/cs_neon_reef/dolphin_base.png exists
+  ok   shark: assets/creatures/shark_bubble_back.png exists
+  ok   shark: assets/creatures/shark_base.png exists
+  ok   shark: assets/creatures/shark_bubble_front.png exists
+  ok   shark: assets/creatures/shark_eyes_open.png exists
+  ok   shark: assets/creatures/shark_eyes_closed.png exists
+  ok   shark: assets/skins/cs_candy_shore/shark_base.png exists
+  ok   shark: assets/skins/cs_neon_reef/shark_base.png exists
+  ok   whale: assets/creatures/whale_bubble_back.png exists
+  ok   whale: assets/creatures/whale_base.png exists
+  ok   whale: assets/creatures/whale_bubble_front.png exists
+  ok   whale: assets/creatures/whale_eyes_open.png exists
+  ok   whale: assets/creatures/whale_eyes_closed.png exists
+  ok   whale: assets/skins/cs_candy_shore/whale_base.png exists
+  ok   whale: assets/skins/cs_neon_reef/whale_base.png exists
+  ok   blue_whale: assets/creatures/blue_whale_bubble_back.png exists
+  ok   blue_whale: assets/creatures/blue_whale_base.png exists
+  ok   blue_whale: assets/creatures/blue_whale_bubble_front.png exists
+  ok   blue_whale: assets/creatures/blue_whale_eyes_open.png exists
+  ok   blue_whale: assets/creatures/blue_whale_eyes_closed.png exists
+  ok   blue_whale: assets/skins/cs_candy_shore/blue_whale_base.png exists
+  ok   blue_whale: assets/skins/cs_neon_reef/blue_whale_base.png exists
+
+== review sheets
+
+RESULT: 0 failed check(s), 0 error(s), 65 PNG written
