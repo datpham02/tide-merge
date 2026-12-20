@@ -212,15 +212,97 @@ func test_eyes_json_describes_every_creature() -> bool:
 func test_sets_json_maps_every_creature_of_both_sets() -> bool:
 	var data: Dictionary = _json(SETS_JSON)
 	var sets: Dictionary = data.get("sets", {})
-	var classic: Dictionary = data.get("classic_base", {})
 	for set_id: String in SETS:
 		assert_true(sets.has(set_id), "sets.json has %s" % set_id)
+		assert_true((sets.get(set_id, {}) as Dictionary).has("style"), "%s has its style" % set_id)
 		for sp: String in SPECIES:
-			var entry: Dictionary = (sets.get(set_id, {}) as Dictionary).get(sp, {})
-			var hex: String = str(entry.get("skin_base", ""))
-			assert_true(Color.html_is_valid(hex), "%s/%s: skin_base is a colour (%s)" % [set_id, sp, hex])
-			var cb: String = str(classic.get(sp, ""))
-			assert_true(cb == "auto" or Color.html_is_valid(cb), "%s: classic_base is 'auto' or a colour (%s)" % [sp, cb])
+			var creatures: Dictionary = (sets.get(set_id, {}) as Dictionary).get("creatures", {})
+			assert_true(creatures.has(sp), "%s lists %s" % [set_id, sp])
+			var p: Dictionary = Tool.set_params(data, set_id, sp, Color("#6FA8DC"))
+			assert_true(not p.is_empty() and p.has("lift"), "%s/%s: the style resolves" % [set_id, sp])
+	return true
+
+
+## Round 2 (Board, run 1): every creature keeps its own hue in both sets, the two sets differ from each other and
+## from Classic, Candy Shore is lighter and less saturated, Neon Reef more saturated.
+func test_sets_keep_each_creatures_hue_and_read_as_pastel_and_vivid() -> bool:
+	var data: Dictionary = _json(SETS_JSON)
+	for sp: String in SPECIES:
+		var classic_img: Image = _layer(sp, "base")
+		if classic_img == null:
+			continue
+		var classic: Color = Tool.dominant_body_colour(classic_img)
+		assert_true(classic.a > 0.0, "%s: the Classic base has body pixels" % sp)
+		var got: Dictionary = {}
+		for set_id: String in SETS:
+			var img: Image = _set_base(set_id, sp)
+			if img == null:
+				continue
+			var body: Color = Tool.dominant_body_colour(img)
+			got[set_id] = body
+			var turn: float = absf(fposmod(body.h - classic.h + 0.5, 1.0) - 0.5) * 360.0
+			if classic.s >= 0.15:
+				assert_true(turn <= 12.0, "%s/%s keeps its hue: %.1f deg from Classic %s (%s)" % [set_id, sp, turn,
+					Tool._hex_static(classic), Tool._hex_static(body)])
+			var declared: Color = Tool.map_colour(classic, Tool.set_params(data, set_id, sp, classic))
+			assert_true(Tool.lab(body).distance_to(Tool.lab(declared)) <= Tool.SET_BASE_MATCH_DE,
+				"%s/%s: the set body %s is the declared one %s" % [set_id, sp, Tool._hex_static(body), Tool._hex_static(declared)])
+		if got.size() == 2:
+			var candy: Color = got["cs_candy_shore"]
+			var neon: Color = got["cs_neon_reef"]
+			assert_true(Tool.lum(candy) > Tool.lum(classic), "%s: Candy Shore is lighter" % sp)
+			assert_true(candy.s < classic.s or classic.s < 0.15, "%s: Candy Shore is less saturated" % sp)
+			assert_true(neon.s >= classic.s, "%s: Neon Reef is at least as saturated" % sp)
+			assert_true(Tool.lab(candy).distance_to(Tool.lab(neon)) >= 6.0, "%s: the two sets differ (%s, %s)" % [sp,
+				Tool._hex_static(candy), Tool._hex_static(neon)])
+	return true
+
+
+## The validator rebuilds each set base from the Classic base and sets.json exactly as the tool wrote it.
+func test_set_bases_are_the_shared_recolour_of_the_classic_base() -> bool:
+	var data: Dictionary = _json(SETS_JSON)
+	var eyes: Dictionary = _json(EYES_JSON)
+	for sp: String in ["plankton", "shark"]:
+		var classic_img: Image = _layer(sp, "base")
+		if classic_img == null:
+			continue
+		var classic: Color = Tool.dominant_body_colour(classic_img)
+		for set_id: String in SETS:
+			var img: Image = _set_base(set_id, sp)
+			if img == null:
+				continue
+			var rebuilt: Image = Tool.recolour_image(classic_img, Tool.set_params(data, set_id, sp, classic),
+				Tool.canvas_cheeks(eyes, sp))
+			assert_true(rebuilt.get_data() == img.get_data(), "%s/%s is the recolour of sets.json" % [set_id, sp])
+	return true
+
+
+## The resize's opaque interior is fully opaque (the skin validator counts body pixels at alpha 255).
+func test_the_base_interior_is_fully_opaque() -> bool:
+	for sp: String in SPECIES:
+		var img: Image = _layer(sp, "base")
+		if img == null:
+			continue
+		var data: PackedByteArray = img.get_data()
+		var solid: int = 0
+		var inside: int = 0
+		for i: int in CANVAS * CANVAS:
+			var a: int = data[i * 4 + 3]
+			if a > 127:
+				inside += 1
+				if a == 255:
+					solid += 1
+		assert_true(float(solid) >= 0.9 * float(inside), "%s: %d of %d opaque pixels are at 255" % [sp, solid, inside])
+	return true
+
+
+func test_outline_ink_covers_the_ai_navy() -> bool:
+	assert_true(Tool.is_ink(NAVY), "#2B2D42 is ink")
+	assert_true(Tool.is_ink(Color("#14122B")), "the AI's deeper navy is ink")
+	assert_true(not Tool.is_ink(Color("#5A2D82")), "a purple is not ink")
+	assert_true(not Tool.is_ink(Color("#7A1A10")), "a dark red shade is not ink")
+	assert_eq(Tool.body_weight(Color.WHITE), 0.0, "white is kept")
+	assert_eq(Tool.body_weight(Color("#6FBF4A")), 1.0, "a body green is recoloured")
 	return true
 
 

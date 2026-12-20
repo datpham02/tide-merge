@@ -15,15 +15,20 @@ extends SceneTree
 ##   assets/creatures/<id>_base.png         the creature, alpha < 0.06 cleared, centred on the alpha bounding box
 ##                                          and scaled (Lanczos, premultiplied) so the farthest opaque pixel lands at
 ##                                          r 186 of the pivot (256, 256); each eye ellipse of eyes.json, grown by
-##                                          2 output px, is filled with the skin around it (an inverse-distance blend
-##                                          of samples on a ring just outside the ellipse; dark rim pixels and
-##                                          transparent pixels are skipped), so the eye layers sit on top
+##                                          2 output px, is filled with the skin around it (round 2: a plane fit of
+##                                          the body gradient through ring samples just outside the ellipse, with
+##                                          cheeks, near-white, navy, dark and transparent pixels and outliers left
+##                                          out, plus the ring's residual fading inward), so the eye layers sit on
+##                                          top; the opaque interior is snapped to alpha 255 after the resize
 ##   assets/creatures/<id>_eyes_open.png    the source pixels inside the eye ellipses (1 px feather), through the
 ##                                          same crop and scale, alpha clamped to the base's
 ##   assets/creatures/<id>_eyes_closed.png  one upward arc per eye, navy #2B2D42, round caps, 90 % of the eye's
 ##                                          width, as wide as the creature's measured outline at 512
-##   assets/skins/<set>/<id>_base.png       the Classic base with the HSV change of sets.json on the body pixels
-##                                          only (the dark outline, whites and the cheek ellipses are kept)
+##   assets/skins/<set>/<id>_base.png       the Classic base through the set's style in sets.json on the body
+##                                          pixels only (outline ink, whites and the cheek ellipses are kept); each
+##                                          creature keeps its own hue (round 2). The recolour, the body colour and
+##                                          the ink rule are static and shared with tools/check_skin.gd, which this
+##                                          run also calls on the written files (S1 to S7, S9 of the three sets)
 ## Review sheets in art_src/review/SOU-246/: lineup.png, blink.png, eyefill.png, sets.png, pool_<variant>.png,
 ## screens_home.png, screens_book.png, screens_aquarium.png, preflight.txt (one line per check).
 ##
@@ -66,11 +71,9 @@ const ALPHA_IN: int = 15
 ## The eye fill: the ellipse grows by this many output px; ring samples sit this many output px outside the grown
 ## ellipse; this many angles per ring; at least this many samples or the check fails.
 const EYE_GROW_PX: float = 2.0
-const RING_OFFSETS_PX: Array[float] = [2.0, 4.0, 6.0]
+const RING_OFFSETS_PX: Array[float] = [2.0, 4.0, 6.0, 8.0]
 const RING_SAMPLES: int = 72
 const RING_MIN_SAMPLES: int = 12
-## A ring sample darker than this (max of R, G, B over 255) is the eye's rim or an outline, not skin.
-const SKIN_VALUE_MIN: float = 0.35
 ## The closed-eye lash (the old art's shape): span, how far the ends sit below the eye centre and the control point
 ## above it, as shares of the eye's width; the stroke is the creature's measured outline weight, clamped.
 const LASH_SPAN: float = 0.9
@@ -84,17 +87,46 @@ const NAVY_HEX: String = "#2B2D42"
 ## silhouette edge, divided by the edge length.
 const OUTLINE_DARK_VALUE: float = 0.30
 const OUTLINE_BAND: float = 20.0
-## Set recolour: a pixel's body weight is a soft step on value (not the dark outline) and on saturation (not white),
-## times 1 inside no cheek ellipse (grown by CHEEK_GROW_PX, 2 px soft edge).
+## 8-bit alpha at or above this after the fit's resize is the opaque interior (the resize leaves it at 254).
+const ALPHA_SOLID: int = 248
+## Outline ink (shared with tools/check_skin.gd S3): within INK_NAVY_DE (CIE76) of #2B2D42, or as dark as it and
+## nearly neutral (L* at most INK_L_MAX, chroma at most INK_CHROMA_MAX). The AI sources draw their outline in a
+## navy darker than #2B2D42 (about dE 15 from it), so dE alone does not find it.
+const INK_NAVY_DE: float = 10.0
+const INK_L_MAX: float = 22.0
+const INK_CHROMA_MAX: float = 25.0
+## Set recolour: a pixel's body weight is 0 on outline ink, a soft step on value (not the dark shading next to the
+## outline) and 0 on white (low saturation and high value: highlights, bellies, the clownfish band), times 1
+## inside no cheek ellipse (grown by CHEEK_GROW_PX, 2 px soft edge).
 const BODY_VALUE_LO: float = 0.28
 const BODY_VALUE_HI: float = 0.42
 const BODY_SAT_LO: float = 0.08
 const BODY_SAT_HI: float = 0.18
+const WHITE_VALUE_LO: float = 0.80
+const WHITE_VALUE_HI: float = 0.92
 const CHEEK_GROW_PX: float = 2.0
-## Dominant body colour ("auto" classic_base): hue histogram bins and the band around the peak.
+## The creature's body colour (the declared base of tools/check_skin.gd): the peak hue bin (count-weighted) of the
+## opaque full-weight body pixels at least this bright, then the median hue, saturation and value in that band.
 const HUE_BINS: int = 36
 const DOMINANT_VALUE_MIN: float = 0.40
-const DOMINANT_SAT_MIN: float = 0.20
+## "A touch warmer": hue turns toward this hue (degrees) by at most warm_deg.
+const WARM_HUE: float = 35.0
+## The printed set base must describe the PNG: dE (CIE76) between it and the body colour measured on the set PNG.
+const SET_BASE_MATCH_DE: float = 10.0
+## Eye fill (round 2): ring samples skip cheeks grown by this many output px (their blush runs past the ellipse),
+## near-white pixels (saturation under RING_WHITE_SAT and value over RING_WHITE_VALUE), and anything darker than
+## RING_DARK_VALUE (navy rim, shading); outliers are dropped against a plane fit (residual over RING_OUTLIER x the
+## median, at least RING_OUTLIER_MIN) in RING_FIT_ROUNDS rounds; the ring's residual fades inward over
+## RESIDUAL_FADE_PX output px.
+const RING_CHEEK_GROW_PX: float = 6.0
+const RING_WHITE_SAT: float = 0.16
+const RING_WHITE_VALUE: float = 0.82
+const RING_DARK_VALUE: float = 0.45
+const RING_OUTLIER: float = 2.5
+const RING_OUTLIER_MIN: float = 0.03
+const RING_FIT_ROUNDS: int = 3
+const RESIDUAL_FADE_PX: float = 2.5
+const RING_OFFSETS_WIDE_PX: Array[float] = [2.0, 4.0, 6.0, 8.0, 10.0, 12.0]
 ## Git blob SHA-1 of today's bubble layers (the same two files for all 11 creatures; `git ls-files -s` on main).
 const BUBBLE_BLOBS: Dictionary = {
 	"bubble_back": "4f0e262aff2244fbbdad39f022c56b3ff09cccda",
@@ -164,7 +196,6 @@ var _set_bases: Dictionary = {}
 ## id -> radius in pool units
 var _radius: Dictionary = {}
 var _cache: Dictionary = {}
-var _hsv_cache: Dictionary = {}
 var _eyes_data: Dictionary = {}
 var _sets_data: Dictionary = {}
 
@@ -184,6 +215,9 @@ func _initialize() -> void:
 	for set_id: String in SETS:
 		for sp: String in SPECIES:
 			_export_set_base(set_id, sp)
+	_lines.append("")
+	_lines.append("== skin validator (tools/check_skin.gd S1 to S7 and S9 on the files just written)")
+	_run_skin_checks()
 	_lines.append("")
 	_lines.append("== files")
 	_check_files()
@@ -214,16 +248,30 @@ func _export_creature(sp: String) -> void:
 		sp, (fit["bbox"] as Rect2i).position.x, (fit["bbox"] as Rect2i).end.x - 1, (fit["bbox"] as Rect2i).position.y,
 		(fit["bbox"] as Rect2i).end.y - 1, (fit["centre"] as Vector2).x, (fit["centre"] as Vector2).y, fit["max_dist"],
 		fit["scale"], (fit["origin"] as Vector2i).x, (fit["origin"] as Vector2i).y, fit["side"]])
+	var recorded: Dictionary = spec.get("fit", {})
+	var rec_origin: Array = recorded.get("origin", [])
+	_check("%s: eyes.json fit (origin %s, side %s) is the computed fit (origin (%d, %d), side %d); tools/check_skin.gd places the cheeks with it" % [
+		sp, rec_origin, recorded.get("side", "-"), (fit["origin"] as Vector2i).x, (fit["origin"] as Vector2i).y, fit["side"]],
+		rec_origin.size() == 2 and int(rec_origin[0]) == (fit["origin"] as Vector2i).x
+		and int(rec_origin[1]) == (fit["origin"] as Vector2i).y and int(recorded.get("side", -1)) == int(fit["side"]))
 	var original: Image = src.duplicate() as Image
+	var src_cheeks: Array = []
+	for c: Dictionary in cheeks:
+		src_cheeks.append(_ellipse(c))
+	var src_eyes: Array = []
+	for e: Dictionary in eyes:
+		src_eyes.append(_ellipse(e))
 	# Eyes-open source: the eye pixels alone, 1 px feather.
 	var eyes_src: Image = Image.create_empty(SOURCE_SIZE, SOURCE_SIZE, false, Image.FORMAT_RGBA8)
 	var canvas_eyes: Array = []
 	for i: int in eyes.size():
-		var e: Dictionary = eyes[i]
-		var ell: Dictionary = _ellipse(e)
+		var ell: Dictionary = src_eyes[i]
 		_cut_eye(original, eyes_src, ell)
-		var samples: int = _fill_eye(src, original, ell, fit)
-		_check("%s: eye %d fill found %d ring samples (at least %d)" % [sp, i + 1, samples, RING_MIN_SAMPLES], samples >= RING_MIN_SAMPLES)
+		var fill: Dictionary = _fill_eye(src, original, ell, src_eyes, src_cheeks, fit)
+		_check("%s: eye %d fill kept %d of %d ring samples (at least %d)" % [sp, i + 1, fill["kept"], fill["found"], RING_MIN_SAMPLES],
+			int(fill["kept"]) >= RING_MIN_SAMPLES)
+		_info("%s: eye %d fill plane: top %s, centre %s, bottom %s, ring residual median %.3f" % [sp, i + 1,
+			_hex(fill["top"]), _hex(fill["centre"]), _hex(fill["bottom"]), fill["residual"]])
 		canvas_eyes.append(_to_canvas(ell, fit))
 	var canvas_cheeks: Array = []
 	for c: Dictionary in cheeks:
@@ -353,6 +401,10 @@ func _fit_image(img: Image, fit: Dictionary) -> Image:
 		elif a < 255:
 			for k: int in 3:
 				data[i - 3 + k] = mini(255, roundi(float(data[i - 3 + k]) * 255.0 / float(a)))
+			# Round 2: the resize leaves the opaque interior at 254; snap it back to fully opaque (the checks and
+			# the skin validator count a body pixel as alpha 255).
+			if a >= ALPHA_SOLID:
+				data[i] = 255
 	var out: Image = Image.create_empty(CANVAS, CANVAS, false, Image.FORMAT_RGBA8)
 	out.set_data(CANVAS, CANVAS, false, Image.FORMAT_RGBA8, data)
 	return out
@@ -413,51 +465,162 @@ func _cut_eye(src: Image, dst: Image, ell: Dictionary) -> void:
 			dst.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * cov))
 
 
-## Fills the eye ellipse (grown by EYE_GROW_PX output px) in `img` with the skin around it: an inverse-distance
-## blend of the ring samples taken from `original` just outside the grown ellipse. Alpha is unchanged. Returns the
-## number of samples used.
-func _fill_eye(img: Image, original: Image, ell: Dictionary, fit: Dictionary) -> int:
+## Fills the eye ellipse (grown by EYE_GROW_PX output px) in `img` with the skin around it (round 2, the Board's
+## run-1 finding "a soft light blob with a pink haze"): skin samples on rings just outside the grown ellipse
+## (cheeks, near-white highlights, navy and dark shading left out; see _ring_samples), a least-squares plane per
+## channel through them (the body's light-to-dark gradient across the eye, top to bottom and side to side) with
+## outliers dropped, plus the ring's own residual near the edge, fading inward so the edge meets its surroundings.
+## Alpha is unchanged. Returns {found, kept, residual (median, kept), top, centre, bottom (the plane's colours)}.
+func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, cheeks: Array, fit: Dictionary) -> Dictionary:
 	var s: float = fit["scale"]
-	var grown: Dictionary = {
-		"centre": ell["centre"], "radii": (ell["radii"] as Vector2) + Vector2.ONE * (EYE_GROW_PX / s),
-		"rotation": ell["rotation"],
-	}
+	var grown: Dictionary = _grow(ell, EYE_GROW_PX / s)
+	var avoid: Array = []
+	for other: Dictionary in all_eyes:
+		if other != ell:
+			avoid.append(_grow(other, EYE_GROW_PX / s))
+	for ch: Dictionary in cheeks:
+		avoid.append(_grow(ch, RING_CHEEK_GROW_PX / s))
 	var samples: Array[Vector2] = []
 	var colours: Array[Color] = []
 	var offsets: Array[float] = []
 	for o: float in RING_OFFSETS_PX:
 		offsets.append(o / s)
-	_ring_samples(original, grown, offsets, samples, colours)
-	if samples.size() < RING_MIN_SAMPLES:
-		var wider: Array[float] = []
-		for o: float in RING_OFFSETS_PX:
-			wider.append(2.0 * o / s)
-		_ring_samples(original, grown, wider, samples, colours)
-	if samples.is_empty():
-		return 0
+	_ring_samples(original, grown, offsets, avoid, samples, colours)
+	if samples.size() < 2 * RING_MIN_SAMPLES:
+		samples.clear()
+		colours.clear()
+		offsets.clear()
+		for o: float in RING_OFFSETS_WIDE_PX:
+			offsets.append(o / s)
+		_ring_samples(original, grown, offsets, avoid, samples, colours)
+	var found: int = samples.size()
+	var centre: Vector2 = ell["centre"]
+	var unit: float = maxf((grown["radii"] as Vector2).x, (grown["radii"] as Vector2).y)
+	var keep: Array[bool] = []
+	keep.resize(found)
+	keep.fill(true)
+	var plane: Array = plane_fit(samples, colours, keep, centre, unit)
+	var median: float = 0.0
+	for _round: int in RING_FIT_ROUNDS:
+		var res: Array[float] = []
+		for i: int in found:
+			res.append(_colour_distance(colours[i], plane_at(plane, samples[i], centre, unit)))
+		var kept_res: Array[float] = []
+		for i: int in found:
+			if keep[i]:
+				kept_res.append(res[i])
+		kept_res.sort()
+		median = kept_res[kept_res.size() / 2] if not kept_res.is_empty() else 0.0
+		var limit: float = maxf(RING_OUTLIER * median, RING_OUTLIER_MIN)
+		var changed: bool = false
+		for i: int in found:
+			var k: bool = res[i] <= limit
+			if k != keep[i]:
+				changed = true
+			keep[i] = k
+		plane = plane_fit(samples, colours, keep, centre, unit)
+		if not changed:
+			break
+	var kept_pts: Array[Vector2] = []
+	var kept_res_col: Array[Color] = []
+	for i: int in found:
+		if keep[i]:
+			kept_pts.append(samples[i])
+			var p0: Color = plane_at(plane, samples[i], centre, unit)
+			kept_res_col.append(Color(colours[i].r - p0.r, colours[i].g - p0.g, colours[i].b - p0.b, 0.0))
+	var r_y: float = (grown["radii"] as Vector2).y
+	var result: Dictionary = {
+		"found": found, "kept": kept_pts.size(), "residual": median,
+		"top": plane_at(plane, centre + Vector2(0, -r_y), centre, unit), "centre": plane_at(plane, centre, centre, unit),
+		"bottom": plane_at(plane, centre + Vector2(0, r_y), centre, unit),
+	}
+	if kept_pts.is_empty():
+		return result
+	var fade: float = RESIDUAL_FADE_PX / s
 	var box: Rect2i = ellipse_box(grown, 2.0, SOURCE_SIZE)
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(box.position.x, box.end.x):
 			var p: Vector2 = Vector2(x + 0.5, y + 0.5)
-			var cov: float = clampf(0.5 - ellipse_distance(grown, p), 0.0, 1.0)
+			var d: float = ellipse_distance(grown, p)
+			var cov: float = clampf(0.5 - d, 0.0, 1.0)
 			if cov <= 0.0:
 				continue
 			var c: Color = img.get_pixel(x, y)
 			if c.a <= 0.0:
 				continue
-			var sum: Color = Color(0, 0, 0, 0)
-			var wsum: float = 0.0
-			for i: int in samples.size():
-				var w: float = 1.0 / (p.distance_squared_to(samples[i]) + 1.0)
-				sum += colours[i] * w
-				wsum += w
-			var fill: Color = sum / wsum
+			var fill: Color = plane_at(plane, p, centre, unit)
+			var near: float = exp(-maxf(-d, 0.0) / fade)
+			if near > 0.01:
+				var sum: Color = Color(0, 0, 0, 0)
+				var wsum: float = 0.0
+				for i: int in kept_pts.size():
+					var w: float = 1.0 / (p.distance_squared_to(kept_pts[i]) + 1.0)
+					sum += kept_res_col[i] * w
+					wsum += w
+				fill = Color(fill.r + near * sum.r / wsum, fill.g + near * sum.g / wsum, fill.b + near * sum.b / wsum, 1.0)
+			fill = Color(clampf(fill.r, 0.0, 1.0), clampf(fill.g, 0.0, 1.0), clampf(fill.b, 0.0, 1.0), 1.0)
 			img.set_pixel(x, y, Color(lerpf(c.r, fill.r, cov), lerpf(c.g, fill.g, cov), lerpf(c.b, fill.b, cov), c.a))
-	return samples.size()
+	return result
 
 
-## Appends the skin samples on rings `offsets` px outside `ell`: opaque, not dark.
-func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], samples: Array[Vector2], colours: Array[Color]) -> void:
+## `ell` grown by `margin` px on both radii.
+static func _grow(ell: Dictionary, margin: float) -> Dictionary:
+	return {"centre": ell["centre"], "radii": (ell["radii"] as Vector2) + Vector2.ONE * margin, "rotation": ell["rotation"]}
+
+
+static func _colour_distance(a: Color, b: Color) -> float:
+	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+
+
+## Least-squares plane per channel through the kept samples: colour = k0 + k1 u + k2 v, with (u, v) the offset from
+## `centre` in units of `unit` px. Returns [Vector3 for r, g, b]; a flat mean where the system is singular.
+static func plane_fit(points: Array[Vector2], colours: Array[Color], keep: Array[bool], centre: Vector2, unit: float) -> Array:
+	var n: float = 0.0
+	var su: float = 0.0
+	var sv: float = 0.0
+	var suu: float = 0.0
+	var svv: float = 0.0
+	var suv: float = 0.0
+	var sc: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+	for i: int in points.size():
+		if not keep[i]:
+			continue
+		var u: float = (points[i].x - centre.x) / unit
+		var v: float = (points[i].y - centre.y) / unit
+		n += 1.0
+		su += u
+		sv += v
+		suu += u * u
+		svv += v * v
+		suv += u * v
+		var ch: Array[float] = [colours[i].r, colours[i].g, colours[i].b]
+		for k: int in 3:
+			sc[k] += Vector3(ch[k], ch[k] * u, ch[k] * v)
+	var out: Array = []
+	if n < 1.0:
+		return [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+	var m: Basis = Basis(Vector3(n, su, sv), Vector3(su, suu, suv), Vector3(sv, suv, svv))
+	var det: float = m.determinant()
+	for k: int in 3:
+		if absf(det) < 1.0e-6:
+			out.append(Vector3(sc[k].x / n, 0.0, 0.0))
+		else:
+			out.append(m.inverse() * sc[k])
+	return out
+
+
+static func plane_at(plane: Array, p: Vector2, centre: Vector2, unit: float) -> Color:
+	var u: float = (p.x - centre.x) / unit
+	var v: float = (p.y - centre.y) / unit
+	var w: Vector3 = Vector3(1.0, u, v)
+	return Color((plane[0] as Vector3).dot(w), (plane[1] as Vector3).dot(w), (plane[2] as Vector3).dot(w), 1.0)
+
+
+## Appends the skin samples on rings `offsets` px outside `ell`: opaque; not inside an `avoid` ellipse (the other
+## eye, the cheeks grown by their blush); not near-white (a highlight or the eye's white); not dark (the navy rim,
+## outline ink, deep shading).
+func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], avoid: Array, samples: Array[Vector2],
+		colours: Array[Color]) -> void:
 	var c: Vector2 = ell["centre"]
 	var r: Vector2 = ell["radii"]
 	var rot: float = deg_to_rad(float(ell["rotation"]))
@@ -469,10 +632,20 @@ func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], samp
 			var y: int = floori(p.y)
 			if x < 0 or y < 0 or x >= original.get_width() or y >= original.get_height():
 				continue
-			var col: Color = original.get_pixel(x, y)
-			if col.a < 0.9 or maxf(col.r, maxf(col.g, col.b)) < SKIN_VALUE_MIN:
+			var at: Vector2 = Vector2(x + 0.5, y + 0.5)
+			var blocked: bool = false
+			for a: Dictionary in avoid:
+				if ellipse_distance(a, at) <= 0.0:
+					blocked = true
+					break
+			if blocked:
 				continue
-			samples.append(Vector2(x + 0.5, y + 0.5))
+			var col: Color = original.get_pixel(x, y)
+			if col.a < 0.9 or col.v < RING_DARK_VALUE or is_ink(col):
+				continue
+			if col.s < RING_WHITE_SAT and col.v > RING_WHITE_VALUE:
+				continue
+			samples.append(at)
 			colours.append(Color(col.r, col.g, col.b, 1.0))
 
 
@@ -628,94 +801,127 @@ func _eye_diagnostics(sp: String, base: Image, eyes_open: Image, canvas_eyes: Ar
 
 # ---------------------------------------------------------------------------------------------- sets
 
+## The skin validator's creature-set checks on what this run wrote, so one run shows the numbers the suite holds
+## (test_check_skin.gd test_shipped_skins_pass). The water and effect checks are the suite's.
+func _run_skin_checks() -> void:
+	var script: Variant = load("res://tools/check_skin.gd")
+	if script == null:
+		_error("cannot load tools/check_skin.gd")
+		return
+	var checker: Variant = script.Checker.new()
+	checker.calibrate()
+	for line: String in checker.calibration_lines():
+		_info("check_skin: " + line.strip_edges())
+	var ids: Array[String] = ["cs_classic"]
+	ids.append_array(SETS)
+	for set_id: String in ids:
+		var bases: Dictionary = checker.classic["bases"] if set_id == "cs_classic" else checker.load_set(SKIN_DIR + set_id + "/")
+		var declared: Dictionary = checker.declared_bases(set_id)
+		var cols: PackedStringArray = []
+		for sp: String in SPECIES:
+			cols.append("%s %s" % [sp, _hex(declared[sp]) if declared.has(sp) else "-"])
+		_info("check_skin %s declared bases: %s" % [set_id, ", ".join(cols)])
+		for r: Dictionary in checker.check_creature_set(set_id, bases, declared):
+			_check("check_skin %s %s: %s" % [r["subject"], r["check"], r["detail"]], str(r["status"]) == "PASS")
+
 func _export_set_base(set_id: String, sp: String) -> void:
 	if not _creatures.has(sp):
 		_check("%s/%s: Classic base available" % [set_id, sp], false)
 		return
 	var base: Image = _creatures[sp]["base"]
-	var entry: Dictionary = ((_sets_data.get("sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get(sp, {})
-	var skin_hex: String = str(entry.get("skin_base", "")).to_upper()
-	if not Color.html_is_valid(skin_hex):
-		_check("%s/%s: sets.json has a valid skin_base (%s)" % [set_id, sp, skin_hex], false)
+	var classic: Color = dominant_body_colour(base)
+	var params: Dictionary = set_params(_sets_data, set_id, sp, classic)
+	if params.is_empty():
+		_check("%s/%s: sets.json has the set's style" % [set_id, sp], false)
 		return
-	var classic_hex: String = str((_sets_data.get("classic_base", {}) as Dictionary).get(sp, "auto")).to_upper()
-	var measured: Color = _dominant_body_colour(sp, base)
-	var classic: Color = measured if not Color.html_is_valid(classic_hex) else Color(classic_hex)
-	_info("%s/%s: classic_base %s (%s; measured dominant body colour %s), skin_base %s" % [set_id, sp, _hex(classic),
-		"measured" if not Color.html_is_valid(classic_hex) else "sets.json", _hex(measured), skin_hex])
-	var skin: Color = Color(skin_hex)
-	var dh: float = fposmod(skin.h - classic.h + 0.5, 1.0) - 0.5
-	var rs: float = skin.s / maxf(classic.s, 0.0001)
-	var rv: float = skin.v / maxf(classic.v, 0.0001)
-	_info("%s/%s: HSV change hue %+.1f deg, saturation x %.3f, value x %.3f" % [set_id, sp, dh * 360.0, rs, rv])
-	var cheeks: Array = []
-	for c: Dictionary in _creatures[sp]["cheeks"]:
-		cheeks.append({"centre": c["centre"], "radii": (c["radii"] as Vector2) + Vector2.ONE * CHEEK_GROW_PX, "rotation": c["rotation"]})
-	var data: PackedByteArray = base.get_data()
-	var out: PackedByteArray = data.duplicate()
-	_hsv_cache.clear()
-	var body_px: int = 0
-	for i: int in CANVAS * CANVAS:
-		var a: int = data[i * 4 + 3]
-		if a == 0:
-			continue
-		var r: int = data[i * 4]
-		var g: int = data[i * 4 + 1]
-		var b: int = data[i * 4 + 2]
-		var key: int = (r << 16) | (g << 8) | b
-		var mapped: Color
-		var weight: float
-		if _hsv_cache.has(key):
-			var cached: Array = _hsv_cache[key]
-			mapped = cached[0]
-			weight = cached[1]
-		else:
-			var c: Color = Color8(r, g, b)
-			weight = smoothstep(BODY_VALUE_LO, BODY_VALUE_HI, c.v) * smoothstep(BODY_SAT_LO, BODY_SAT_HI, c.s)
-			mapped = Color.from_hsv(fposmod(c.h + dh, 1.0), clampf(c.s * rs, 0.0, 1.0), clampf(c.v * rv, 0.0, 1.0), 1.0)
-			_hsv_cache[key] = [mapped, weight]
-		if weight <= 0.0:
-			continue
-		var x: int = i % CANVAS
-		var y: int = i / CANVAS
-		for ch: Dictionary in cheeks:
-			weight *= clampf(ellipse_distance(ch, Vector2(x + 0.5, y + 0.5)) * 0.5 + 0.5, 0.0, 1.0)
-		if weight <= 0.0:
-			continue
-		body_px += 1
-		out[i * 4] = roundi(lerpf(float(r), mapped.r * 255.0, weight))
-		out[i * 4 + 1] = roundi(lerpf(float(g), mapped.g * 255.0, weight))
-		out[i * 4 + 2] = roundi(lerpf(float(b), mapped.b * 255.0, weight))
-	var img: Image = Image.create_empty(CANVAS, CANVAS, false, Image.FORMAT_RGBA8)
-	img.set_data(CANVAS, CANVAS, false, Image.FORMAT_RGBA8, out)
+	var declared: Color = map_colour(classic, params)
+	_info("%s/%s: Classic body %s -> set body %s (sat x %.2f, sat power %.2f, warm %.1f deg, value lift %.3f for luminance %+.3f; before this Task %s)" % [
+		set_id, sp, _hex(classic), _hex(declared), params["sat_scale"], params["sat_power"], params["warm_deg"], params["lift"],
+		lum(declared) - lum(classic), params.get("before", "-")])
+	var hue_turn: float = absf(fposmod(declared.h - classic.h + 0.5, 1.0) - 0.5) * 360.0
+	_check("%s/%s: the creature keeps its hue (body hue moves %.1f deg, at most 10)" % [set_id, sp, hue_turn], hue_turn <= 10.0)
+	var img: Image = recolour_image(base, params, canvas_cheeks(_eyes_data, sp))
+	var measured: Color = dominant_body_colour(img)
+	var match_de: float = lab(measured).distance_to(lab(declared))
+	_check("%s/%s: the printed set body %s describes the PNG (measured on it %s, dE %.1f, at most %.0f)" % [set_id, sp,
+		_hex(declared), _hex(measured), match_de, SET_BASE_MATCH_DE], match_de <= SET_BASE_MATCH_DE)
 	_set_bases[set_id + "/" + sp] = img
 	var reach: Dictionary = _reach(img)
 	_check("%s/%s: reach: %d px beyond r %d" % [set_id, sp, reach["beyond"], int(REACH_MAX)], int(reach["beyond"]) == 0)
 	_check("%s/%s: alpha identical to the Classic base" % [set_id, sp], _alpha_equal(img, base))
 	_check("%s/%s: no alpha between 0 and 0.06" % [set_id, sp], _faint_count(img) == 0)
-	_info("%s/%s: %d body px shifted" % [set_id, sp, body_px])
 	_save_png(img, "%s%s/%s_base.png" % [SKIN_DIR, set_id, sp])
 
 
-## The dominant body colour of a 512 base: the peak hue bin of the saturated, bright pixels and the median
-## saturation and value in that band.
-func _dominant_body_colour(sp: String, base: Image) -> Color:
-	var key: String = "dominant:" + sp
-	if _cache.has(key):
-		return _cache[key]
-	var data: PackedByteArray = base.get_data()
+## ----------------------------------------------------------------------- shared with tools/check_skin.gd
+## (static, so the validator rebuilds exactly what this tool ships: check_skin preloads this script)
+
+## CIE L*a*b* (D65), as tools/check_skin.gd.
+static func lab(c: Color) -> Vector3:
+	var l: Color = c.srgb_to_linear()
+	var x: float = (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047
+	var y: float = 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+	var z: float = (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883
+	var fx: float = _lab_f(x)
+	var fy: float = _lab_f(y)
+	var fz: float = _lab_f(z)
+	return Vector3(116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
+static func _lab_f(t: float) -> float:
+	return pow(t, 1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16.0 / 116.0
+
+
+## WCAG relative luminance, as tools/check_skin.gd.
+static func lum(c: Color) -> float:
+	var l: Color = c.srgb_to_linear()
+	return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+
+
+## Outline ink: near #2B2D42, or as dark as it and nearly neutral (the AI outline is a deeper navy).
+static func is_ink(c: Color) -> bool:
+	var l: Vector3 = lab(c)
+	if l.distance_to(lab(NAVY)) <= INK_NAVY_DE:
+		return true
+	return l.x <= INK_L_MAX and Vector2(l.y, l.z).length() <= INK_CHROMA_MAX
+
+
+## How much a set recolours this colour: 0 on outline ink and white, a soft step out of the dark shading.
+static func body_weight(c: Color) -> float:
+	if is_ink(c):
+		return 0.0
+	var white: float = (1.0 - smoothstep(BODY_SAT_LO, BODY_SAT_HI, c.s)) * smoothstep(WHITE_VALUE_LO, WHITE_VALUE_HI, c.v)
+	return smoothstep(BODY_VALUE_LO, BODY_VALUE_HI, c.v) * (1.0 - white)
+
+
+## The body colour of a 512 base layer (Classic or set): over the opaque pixels of full body weight and at least
+## DOMINANT_VALUE_MIN bright, the peak of a count-weighted hue histogram, then the median hue, saturation and value
+## within one bin of it. A grey body (the shark) is found the same way: its faint hue is steady. Transparent when
+## the layer has no body pixel.
+static func dominant_body_colour(img: Image) -> Color:
+	var src: Image = img
+	if src.get_format() != Image.FORMAT_RGBA8:
+		src = img.duplicate() as Image
+		src.convert(Image.FORMAT_RGBA8)
+	var data: PackedByteArray = src.get_data()
+	var n: int = src.get_width() * src.get_height()
+	var weights: Dictionary = {}
 	var hist: PackedFloat32Array = PackedFloat32Array()
 	hist.resize(HUE_BINS)
 	var hs: PackedFloat32Array = PackedFloat32Array()
 	var ss: PackedFloat32Array = PackedFloat32Array()
 	var vs: PackedFloat32Array = PackedFloat32Array()
-	for i: int in CANVAS * CANVAS:
-		if data[i * 4 + 3] != 255:
+	for i: int in n:
+		if data[i * 4 + 3] < 255:
+			continue
+		var key: int = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]
+		if not weights.has(key):
+			var col: Color = Color8(data[i * 4], data[i * 4 + 1], data[i * 4 + 2])
+			weights[key] = body_weight(col) >= 0.99 and col.v >= DOMINANT_VALUE_MIN
+		if not weights[key]:
 			continue
 		var c: Color = Color8(data[i * 4], data[i * 4 + 1], data[i * 4 + 2])
-		if c.v < DOMINANT_VALUE_MIN or c.s < DOMINANT_SAT_MIN:
-			continue
-		hist[int(c.h * HUE_BINS) % HUE_BINS] += c.s
+		hist[int(c.h * HUE_BINS) % HUE_BINS] += 1.0
 		hs.append(c.h)
 		ss.append(c.s)
 		vs.append(c.v)
@@ -734,15 +940,125 @@ func _dominant_body_colour(sp: String, base: Image) -> Color:
 			band_s.append(ss[i])
 			band_v.append(vs[i])
 	if band_h.is_empty():
-		_cache[key] = Color.GRAY
-		return Color.GRAY
+		return Color(0, 0, 0, 0)
 	band_h.sort()
 	band_s.sort()
 	band_v.sort()
 	var mid: int = band_h.size() / 2
 	var result: Color = Color.from_hsv(fposmod(band_h[mid] - 0.5 + float(peak) / float(HUE_BINS), 1.0), band_s[mid], band_v[mid], 1.0)
-	_cache[key] = result
-	return result
+	# Through 8 bits, so the tool's printed hex and the validator's declared base are the same colour.
+	return Color8(result.r8, result.g8, result.b8)
+
+
+## The set style for one creature: sets.json `sets.<set>.style`, then `sets.<set>.creatures.<sp>` over it, plus
+## `lift`, the value lift solved so the body's luminance moves by `lum_shift` (bisection within 0..lift_max).
+## Empty when the set is not in sets.json.
+static func set_params(sets_data: Dictionary, set_id: String, sp: String, classic: Color) -> Dictionary:
+	var set_row: Dictionary = (sets_data.get("sets", {}) as Dictionary).get(set_id, {})
+	if set_row.is_empty() or not set_row.has("style"):
+		return {}
+	var p: Dictionary = {"mode": "style", "sat_scale": 1.0, "sat_power": 1.0, "warm_deg": 0.0, "lum_shift": 0.0, "lift_max": 0.5}
+	p.merge(set_row["style"] as Dictionary, true)
+	p.merge((set_row.get("creatures", {}) as Dictionary).get(sp, {}) as Dictionary, true)
+	for k: String in ["sat_scale", "sat_power", "warm_deg", "lum_shift", "lift_max"]:
+		p[k] = float(p[k])
+	var target: float = lum(classic) + float(p["lum_shift"])
+	var lo: float = 0.0
+	var hi: float = float(p["lift_max"])
+	p["lift"] = 0.0
+	if lum(map_colour(classic, p)) < target:
+		p["lift"] = hi
+		if lum(map_colour(classic, p)) > target:
+			for _i: int in 30:
+				p["lift"] = 0.5 * (lo + hi)
+				if lum(map_colour(classic, p)) < target:
+					lo = p["lift"]
+				else:
+					hi = p["lift"]
+			p["lift"] = snappedf(0.5 * (lo + hi), 0.0001)
+	return p
+
+
+## The plain HSV change that takes `from` to `to` (hue added, saturation and value scaled), as the old
+## tools/export_skins.gd did; the validator's generic recolour for a declared base that is not a set's.
+static func shift_params(from: Color, to: Color) -> Dictionary:
+	return {
+		"mode": "shift", "dh": fposmod(to.h - from.h + 0.5, 1.0) - 0.5, "rs": to.s / maxf(from.s, 0.0001),
+		"rv": to.v / maxf(from.v, 0.0001),
+	}
+
+
+## One colour through a set style (or a plain shift): saturation scaled then eased toward full by `sat_power`
+## (1 = none; above 1 more vivid), value lifted toward 1 by `lift`, hue turned toward WARM_HUE by at most
+## `warm_deg`.
+static func map_colour(c: Color, p: Dictionary) -> Color:
+	if str(p.get("mode", "style")) == "shift":
+		return Color.from_hsv(fposmod(c.h + float(p["dh"]), 1.0), clampf(c.s * float(p["rs"]), 0.0, 1.0),
+			clampf(c.v * float(p["rv"]), 0.0, 1.0), 1.0)
+	var s1: float = clampf(c.s * float(p["sat_scale"]), 0.0, 1.0)
+	var s2: float = 1.0 - pow(1.0 - s1, float(p["sat_power"]))
+	var v2: float = clampf(c.v + (1.0 - c.v) * float(p.get("lift", 0.0)), 0.0, 1.0)
+	var to_warm: float = fposmod(WARM_HUE / 360.0 - c.h + 0.5, 1.0) - 0.5
+	var turn: float = signf(to_warm) * minf(absf(to_warm), float(p["warm_deg"]) / 360.0)
+	return Color.from_hsv(fposmod(c.h + turn, 1.0), clampf(s2, 0.0, 1.0), v2, 1.0)
+
+
+## The cheek ellipses of eyes.json on the 512 canvas, grown by CHEEK_GROW_PX: placed with the fit recorded there
+## (`fit.origin`, `fit.side`; this tool checks it is the fit it computes).
+static func canvas_cheeks(eyes_data: Dictionary, sp: String) -> Array:
+	var spec: Dictionary = (eyes_data.get("creatures", {}) as Dictionary).get(sp, {})
+	var fit: Dictionary = spec.get("fit", {})
+	var origin: Array = fit.get("origin", [0, 0])
+	var side: float = float(fit.get("side", CANVAS))
+	var s: float = float(CANVAS) / maxf(side, 1.0)
+	var out: Array = []
+	for c: Dictionary in spec.get("cheeks", []):
+		var ctr: Array = c.get("centre", [0, 0])
+		var r: Array = c.get("radii", [1, 1])
+		out.append({
+			"centre": (Vector2(float(ctr[0]), float(ctr[1])) - Vector2(float(origin[0]), float(origin[1]))) * s,
+			"radii": Vector2(float(r[0]), float(r[1])) * s + Vector2.ONE * CHEEK_GROW_PX, "rotation": float(c.get("rotation", 0.0)),
+		})
+	return out
+
+
+## `base` with every body pixel moved toward map_colour by its body weight (cheeks, 2 px soft edge, kept); alpha,
+## outline ink and whites exactly as they are.
+static func recolour_image(base: Image, p: Dictionary, cheeks: Array) -> Image:
+	var src: Image = base
+	if src.get_format() != Image.FORMAT_RGBA8:
+		src = base.duplicate() as Image
+		src.convert(Image.FORMAT_RGBA8)
+	var w: int = src.get_width()
+	var data: PackedByteArray = src.get_data()
+	var out: PackedByteArray = data.duplicate()
+	var cache: Dictionary = {}
+	for i: int in w * src.get_height():
+		if data[i * 4 + 3] == 0:
+			continue
+		var r: int = data[i * 4]
+		var g: int = data[i * 4 + 1]
+		var b: int = data[i * 4 + 2]
+		var key: int = (r << 16) | (g << 8) | b
+		if not cache.has(key):
+			var c: Color = Color8(r, g, b)
+			cache[key] = [map_colour(c, p), body_weight(c)]
+		var cached: Array = cache[key]
+		var weight: float = cached[1]
+		if weight <= 0.0:
+			continue
+		var at: Vector2 = Vector2(float(i % w) + 0.5, float(i / w) + 0.5)
+		for ch: Dictionary in cheeks:
+			weight *= clampf(ellipse_distance(ch, at) * 0.5 + 0.5, 0.0, 1.0)
+		if weight <= 0.0:
+			continue
+		var mapped: Color = cached[0]
+		out[i * 4] = roundi(lerpf(float(r), mapped.r * 255.0, weight))
+		out[i * 4 + 1] = roundi(lerpf(float(g), mapped.g * 255.0, weight))
+		out[i * 4 + 2] = roundi(lerpf(float(b), mapped.b * 255.0, weight))
+	var img: Image = Image.create_empty(w, src.get_height(), false, Image.FORMAT_RGBA8)
+	img.set_data(w, src.get_height(), false, Image.FORMAT_RGBA8, out)
+	return img
 
 
 # --------------------------------------------------------------------------------------------- checks
@@ -1337,6 +1653,10 @@ func _gradient(canvas: Image, rect: Rect2i, top: Color, bottom: Color) -> void:
 
 
 func _hex(c: Color) -> String:
+	return _hex_static(c)
+
+
+static func _hex_static(c: Color) -> String:
 	return "#" + c.to_html(false).to_upper()
 
 
