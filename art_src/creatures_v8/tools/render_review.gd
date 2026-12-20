@@ -41,11 +41,14 @@ extends SceneTree
 ##                        against the picture it was drawn from
 ##   outline_512.png      (Board, round 3) per species at 512 px on paper: the line work alone with the eyes open, the
 ##                        same with the eyes closed, then the full render. "Line work alone" = only the elements tagged
-##                        data-line in the SVG (the navy ink silhouette, the 16 outline, the tapered inner lines, the
-##                        eye and drop ink discs); the colour fills tagged data-line="colour" are painted paper so the
-##                        ink band between the outer and the inner contour shows as the variable-width line
-##   preflight.txt        the numbers: layer sizes, C2 reach (0 px beyond r 190), bounding boxes, the outline ring navy
-##                        share (the S3 measure), the declared base colour, the recolour anchors and the recolour's C2,
+##                        data-line in the SVG (the navy ink silhouette, the outline (navy 8 since round 6), the tapered
+##                        inner lines, the band edges, the eye ink discs, the spout's blue outline); the colour fills
+##                        tagged data-line="colour" are painted paper so the ink band between the outer and the inner
+##                        contour shows as the variable-width line
+##   preflight.txt        the numbers: layer sizes, C2 reach (0 px beyond r 190; round 6: where the farthest pixel is
+##                        and the reach per group), bounding boxes, the outline ring navy share (the S3 measure; round
+##                        6: ring 2..4 px on body + details, the old 2..6 reported), the declared base colour, the
+##                        recolour anchors (round 6: navy 8; the exporter's 16 key is noted) and the recolour's C2,
 ##                        and (round 3) that each file has exactly one outer contour element (data-line="outer"), that
 ##                        it is one closed subpath and the recolour anchor, and exactly one ink silhouette;
 ##                        C1 xor today -> v8, the 64 px filled xor (S9) and the skin xor against today's skin are
@@ -107,7 +110,11 @@ const EXPORTS: Dictionary = {
 const HIDDEN_STYLE: String = ' style="display:none"'
 const TINT_TOKEN: String = "#FF00F1"
 const KEEP_COLOURS: Array[String] = ["#2B2D42", "#FFFFFF", "#FF8FA3"]
-const OUTLINE_KEY: String = 'stroke="#2B2D42" stroke-width="16"'
+## Round 6 (Board review of round 5, 2026-12-20: the line at half the weight): the v8 body outline is a navy 8
+## stroke. tools/export_skins.gd keys its skin_over_shade insertion on the literal 16 (EXPORTER_OUTLINE_KEY, its
+## OUTLINE_KEY constant); that constant must become 8 in the skin Task. This tool runs the same rule with the v8 key.
+const OUTLINE_KEY: String = 'stroke="#2B2D42" stroke-width="8"'
+const EXPORTER_OUTLINE_KEY: String = 'stroke="#2B2D42" stroke-width="16"'
 const HEX_PATTERN: String = "#[0-9A-Fa-f]{6}(?![0-9A-Za-z_])"
 const FACE_BLOCK_PATTERN: String = '<(linearGradient|radialGradient)\\b[^>]*id="[a-z_]+_(?:blush|sclera|iris|lid_shine)"[\\s\\S]*?</\\1>'
 
@@ -118,8 +125,15 @@ const ALPHA_IN: int = 127
 const REACH_ALPHA: int = 8
 const NAVY: Color = Color("#2B2D42")
 const NAVY_DE: float = 10.0
+## The outline ring: the band RING_MIN..RING_MAX px inside the silhouette edge that must be navy. Round 6: the v8
+## line is 8-11 cu = 6.8-9.4 px (today's is 16 cu = 13.6 px), so the ring is 2..4 px (a 2..6 ring needs 7 px of
+## navy, more than the new line on top; 2..4 sits inside the thinnest v8 line with 2 px to spare). The old 2..6
+## share is still reported. The v8 ring is measured on the groups RING_GROUPS (body + details): the whale's spout in
+## details_back has a blue outline by the Board's round-6 direction and is not navy by design.
 const RING_MIN: float = 2.0
-const RING_MAX: float = 6.0
+const RING_MAX: float = 4.0
+const RING_MAX_OLD: float = 6.0
+const RING_GROUPS: Array[String] = ["body", "details"]
 const SIL64: int = 64
 
 ## The pool at the 1080 x 1920 base (as art_src/pool_bg/themes/tools/render_themes.gd).
@@ -524,8 +538,9 @@ func _preflight() -> void:
 				and outer_d.strip_edges().ends_with("Z")
 		_check("%s: the outer contour is one closed subpath (one M, ends with Z; %d segments)" % [
 			sp, outer_d.count("C") + outer_d.count("Q") + outer_d.count("L") + outer_d.count("A")], one_path)
-		_check("%s: the outer contour element is the recolour anchor (%s)" % [sp, OUTLINE_KEY],
+		_check("%s: the outer contour element is the v8 recolour anchor (%s)" % [sp, OUTLINE_KEY],
 			outer_line.contains(OUTLINE_KEY))
+		_note("%s: the outline is navy 8 (round 6, half of today's 16); tools/export_skins.gd OUTLINE_KEY is still %s and must become the v8 key in the skin Task (this tool composes the skins with the v8 key)" % [sp, EXPORTER_OUTLINE_KEY])
 		_check("%s: the ink silhouette and the outer contour share one path" % sp,
 			not outer_d.is_empty() and _attr(_tagged_line(text, "ink"), "d") == outer_d)
 		for layer: String in EXPORTS.keys():
@@ -538,6 +553,16 @@ func _preflight() -> void:
 		_note("%s: C1 silhouette xor today -> v8 = %.4f (reported only; the Board relaxed C1 for the redraw)" % [sp, xor])
 		_check("%s: C2 reach: %d px of the v8 base beyond r %d (max reach %.1f, today %.1f)" % [
 			sp, v8["reach_px"], int(REACH_MAX), v8["reach_max"], today["reach_max"]], int(v8["reach_px"]) == 0)
+		# Round 6: where the farthest pixel is (final px, alpha > REACH_ALPHA), the farthest opaque pixel, and the
+		# reach of each group of the base layer on its own, so a reach failure can be traced to its element.
+		var at: Vector2i = v8["reach_at"]
+		var by_group: PackedStringArray = []
+		for group_id: String in EXPORTS["base"]:
+			var part: Dictionary = _analyse(_render_layer(text, [group_id], "v8 %s %s" % [sp, group_id]))
+			by_group.append("%s %.1f at (%d,%d)" % [group_id, part["reach_max"], (part["reach_at"] as Vector2i).x,
+				(part["reach_at"] as Vector2i).y])
+		_note("%s: reach of the v8 base: farthest pixel %.1f at (%d,%d), farthest opaque pixel (alpha > %d) %.1f; by group: %s" % [
+			sp, v8["reach_max"], at.x, at.y, ALPHA_IN, v8["reach_opaque"], ", ".join(by_group)])
 		for layer: String in ["eyes_open", "eyes_closed"]:
 			var eyes: Dictionary = _analyse(_v8_layer(sp, layer))
 			_check("%s: C2 reach: %d px of the v8 %s beyond r %d" % [sp, eyes["reach_px"], layer, int(REACH_MAX)],
@@ -545,10 +570,13 @@ func _preflight() -> void:
 		_report.append("  bbox today %s, v8 %s (alpha > %d)" % [_rect(today["bbox"]), _rect(v8["bbox"]), ALPHA_IN])
 		_report.append("  area today %d px, v8 %d px; navy today %d px, v8 %d px" % [today["area"], v8["area"],
 			today["navy_area"], v8["navy_area"]])
-		var ring_t: float = _ring_navy(today)
-		var ring_v: float = _ring_navy(v8)
-		_check("%s: outline ring (px %.0f..%.0f inside the edge) navy share v8 %.3f vs today %.3f (>= today - 0.03)" % [
-			sp, RING_MIN, RING_MAX, ring_v, ring_t], ring_v >= ring_t - 0.03)
+		var ringed: Dictionary = _analyse(_render_layer(text, RING_GROUPS, "v8 %s ring groups" % sp))
+		var ring_t: float = _ring_navy(today, RING_MIN, RING_MAX)
+		var ring_v: float = _ring_navy(ringed, RING_MIN, RING_MAX)
+		_check("%s: outline ring (px %.0f..%.0f inside the edge; v8 on %s) navy share v8 %.3f vs today %.3f (>= today - 0.03)" % [
+			sp, RING_MIN, RING_MAX, " + ".join(RING_GROUPS), ring_v, ring_t], ring_v >= ring_t - 0.03)
+		_note("%s: the round-5 ring (px %.0f..%.0f, whole base) for comparison: v8 %.3f vs today %.3f (not checked: the v8 line is thinner than that ring by design)" % [
+			sp, RING_MIN, RING_MAX_OLD, _ring_navy(v8, RING_MIN, RING_MAX_OLD), _ring_navy(today, RING_MIN, RING_MAX_OLD)])
 		var s64_t: PackedByteArray = _small_silhouette(today["mask"])
 		var s64_v: PackedByteArray = _small_silhouette(v8["mask"])
 		var area64: int = 0
@@ -617,6 +645,8 @@ func _analyse(img: Image) -> Dictionary:
 	var navy_area: int = 0
 	var reach_px: int = 0
 	var reach_max: float = 0.0
+	var reach_at: Vector2i = Vector2i(-1, -1)
+	var reach_opaque: float = 0.0
 	var lim: float = REACH_MAX * REACH_MAX
 	var navy_lab: Vector3 = _lab(NAVY)
 	var navy_keys: Dictionary = {}
@@ -630,9 +660,13 @@ func _analyse(img: Image) -> Dictionary:
 			var dx: float = float(i % CANVAS) + 0.5 - PIVOT
 			var dy: float = float(i / CANVAS) + 0.5 - PIVOT
 			var d2: float = dx * dx + dy * dy
-			reach_max = maxf(reach_max, sqrt(d2))
+			if sqrt(d2) > reach_max:
+				reach_max = sqrt(d2)
+				reach_at = Vector2i(i % CANVAS, i / CANVAS)
 			if d2 > lim:
 				reach_px += 1
+			if a > ALPHA_IN:
+				reach_opaque = maxf(reach_opaque, sqrt(d2))
 		if a <= ALPHA_IN:
 			continue
 		mask[i] = 1
@@ -656,6 +690,7 @@ func _analyse(img: Image) -> Dictionary:
 		outside[i] = 1 - mask[i]
 	return {
 		"mask": mask, "navy": navy, "area": area, "navy_area": navy_area, "reach_px": reach_px, "reach_max": reach_max,
+		"reach_at": reach_at, "reach_opaque": reach_opaque,
 		"depth": _distance_to(outside), "bbox": Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1),
 	}
 
@@ -705,15 +740,15 @@ static func _distance_to(sources: PackedByteArray) -> PackedFloat32Array:
 	return d
 
 
-## Share of the ring RING_MIN..RING_MAX px inside the silhouette that is outline navy.
-static func _ring_navy(a: Dictionary) -> float:
+## Share of the ring lo..hi px inside the silhouette that is outline navy.
+static func _ring_navy(a: Dictionary, lo: float, hi: float) -> float:
 	var depth: PackedFloat32Array = a["depth"]
 	var navy: PackedByteArray = a["navy"]
 	var ring: int = 0
 	var hit: int = 0
 	for i: int in depth.size():
 		var d: float = depth[i]
-		if d >= RING_MIN and d <= RING_MAX:
+		if d >= lo and d <= hi:
 			ring += 1
 			hit += navy[i]
 	return float(hit) / float(maxi(ring, 1))

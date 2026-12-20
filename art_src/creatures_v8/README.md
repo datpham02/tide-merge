@@ -8,9 +8,57 @@ and runs `tools/check_skin.gd`.
 
 | File | Species | Status |
 | --- | --- | --- |
-| `whale.svg` | whale (size 10) | pilot candidate, round 5 (redrawn from the Board's reference) |
-| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 5 |
+| `whale.svg` | whale (size 10) | pilot candidate, round 6 (redrawn from the Board's reference in round 5; the Board's six points of 2026-12-20) |
+| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 6 |
 | `tools/render_review.gd` | the task-local review renderer and preflight (writes `art_src/review/SOU-p4-creatures/`) | |
+
+## Round 6: the Board's six points on round 5 (Board review 2026-12-20)
+
+The Board's render of round 5 (be4ac37) failed four checks (the whale 1 px beyond r 190 on the base and both
+skins, the clownfish outline ring 0.963) and asked for six changes, still only on these two:
+
+1. **Whale spout.** One filled path in `details_back`: a short stem from the hump that splits into two plump water
+   lobes curling outward, light blue (`#E2F3FD` to `#A9DAF9`), white highlight lenses in each lobe and a dot on the
+   stem, a 4 cu outline in the body's bottom blue `#3789D8` (not navy), as the reference. 88 x 75 cu plus the
+   stroke (about 7 x 6 px at 48 px).
+2. **Outline weight, half of round 5.** The body outline is now `stroke="#2B2D42" stroke-width="8"` (4 cu outside
+   the contour, 4 inside) and the colour contour's inset is 4 on top and the head, 6 on the fins and the fluke, 7
+   under the belly, so the visible line is 8 cu = 6.8 px on top, 10 cu = 8.5 px on the fins, 11 cu = 9.4 px under
+   the body (the Board's "6 to 8 px, a little more under the body"). Round 5 was 16 cu = 13.6 px everywhere: the
+   16 stroke covered 8 cu inside the contour, so the inset never showed. Fin shapes with their own outline
+   (whale flipper; clownfish pectoral, pelvic, anal) carry 6-7 cu of navy on their outer edge.
+   **What changes in `tools/export_skins.gd`:** its `OUTLINE_KEY` (line 67, the literal `stroke-width="16"` on
+   which `skin_over_shade` is inserted) must become the v8 key `stroke-width="8"` in the skin Task. The review
+   renderer composes the skins with the v8 key and prints an `info` line saying so; `recolour.png` shows the
+   result.
+3. **Clownfish bands.** Pure white `#FFFFFF` to `#E9ECF2`, drawn **after** the form shading (round 5 painted the
+   dome, core and ambient rects over them, which is why they looked cream), each edged on both sides by a navy
+   stroke 4 cu (3.4 px) with round caps that runs into the outline at the back and the belly, as the reference.
+4. **Clownfish fins and tail.** The dorsal fin and the tail (part of the contour) get the 10 cu navy edge; the
+   pectoral is a rounded fan (ink fan under a colour fan inset 6-7) with three light ribs; the pelvic is a larger
+   rounded lobe hanging 30 cu under the belly; the anal fin sits behind the underside. All ribs are light
+   (`#FFE2B8`, tapered lenses) instead of the round-5 dark rays, and the tail and the dorsal carry a pale edge light
+   (strongest at the trailing edge / the top).
+5. **Larger inside the bubble.** Whale: body 248 cu tall (round 5: 234) with a rounder head, the mass lifted 16 cu
+   so the spout has room; contour x 42..468. Clownfish: round 5's contour stretched 1.026 in x and 1.124 in y
+   (body 230 cu tall without the fins; round 5: 205), snout and tail set to the limit, tail lobes pulled back in.
+   Reach, **checked along the curves this time**: round 5's failure came from the whale's snout-to-chin curve,
+   which bulged to 189.6 final between nodes that were at 186 (the render measured 190.0; the nodes alone were what
+   the round-5 header checked). Round 6 by hand: whale 187.8 (the snout-to-chin curve, lower-right diagonal),
+   186.6 (lower lobe tip), 185.5 (snout); clownfish 187.5 (snout), 186.7 (the tail's trailing curve). Both long
+   axes are inside the Board's 186-190. The renderer now prints where the farthest pixel is, the farthest opaque
+   pixel, and the reach of each group of the base on its own.
+6. **Outline-ring check.** The ring moves from 2..6 px inside the edge to **2..4 px**: today's line is 13.6 px, so
+   the old ring (which needs 7 px of navy, with anti-aliasing) fitted it; the v8 line is 6.8 px on top, which the
+   old ring could never pass. 2..4 sits inside the thinnest v8 line with 2 px to spare. The threshold stays v8 >=
+   today - 0.03 (today measured with the same ring). The v8 ring is measured on `body` + `details` only, because
+   the whale's spout (`details_back`) has a blue outline by this round's direction and would count as "not navy";
+   the old 2..6 share on the whole base is still printed as `info`.
+
+Kept from round 5: the profile view, the one eye, the white ribbed belly, the shapes (the Board: "keep"); layer
+names and canvas, bubble and collider byte for byte, the declared bases (#4FA8EE whale, #FF9F1C clownfish), the
+anchors (`<species>_body_clip`, the `<species>_ao` element in the body group, ONE navy body outline last in the
+body group, the face gradient ids), the one closed outer contour per species with the ink + inset method.
 
 ## Round 5: redrawn from the Board's reference (Board decision 2026-12-20)
 
@@ -51,9 +99,10 @@ crop both as is and mirrored); everything inside r 190 final with the tail as dr
 no curl was needed, the spout stays small); collider r 200 untouched; the five layer names, the eight groups and
 the canvas; the recolour anchors.
 
-**Skin sets.** As round 4: `tools/export_skins.gd` needs no change; the Candy Shore and Neon Reef whale overlays'
-`data-classic-base` must become the new base (`#4FA8EE`) and both species' overlays must be re-authored on the new
-geometry in the skin Task. The renderer's fallback recolours with the v8 declared base and notes it.
+**Skin sets.** The Candy Shore and Neon Reef whale overlays' `data-classic-base` must become the new base
+(`#4FA8EE`) and both species' overlays must be re-authored on the new geometry in the skin Task. The renderer's
+fallback recolours with the v8 declared base and notes it. (Round 6 adds one change to `tools/export_skins.gd`
+itself: the outline key, see above.)
 
 ## Round 4: identity, colour, line weight (Board review of round 3, 2026-12-19)
 
@@ -158,7 +207,7 @@ amended (a v8 section) in a follow-up documentation Task once the Board approves
 
 ## Provenance
 
-Original, hand-authored SVG text by `game-artist`. Round 5: drawn from the Board's reference
+Original, hand-authored SVG text by `game-artist`. Rounds 5-6: drawn from the Board's reference
 `docs/design/phase4-revamp/creatures_reference.png` (made with an image generator; Board decision 2026-12-20,
 README part 4, which relaxes the style sheet's "no image model" rule for references only): the picture was
 cropped and enlarged with `art-ops.py crop` / `resize` for study, its landmarks measured and mirrored into

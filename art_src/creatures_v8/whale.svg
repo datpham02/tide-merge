@@ -1,60 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tide Merge - creature: whale (size 10 of 11), v8 CANDIDATE, round 5 (SOU-239, Phase 4 track A pilot).
-  Board decision 2026-12-20: redraw from the Board's reference docs/design/phase4-revamp/creatures_reference.png
-  (the whale, bottom middle: reference pixels x 420..720, y 455..690). Hand-authored SVG from that picture: its
-  silhouette, face, eye construction, colours, gradients, rim light, gloss and continuous navy outline, as close as
-  the game rules allow. Not loaded by the game: assets/creatures/ still holds the v7 export.
+  Tide Merge - creature: whale (size 10 of 11), v8 CANDIDATE, round 6 (SOU-239, Phase 4 track A pilot).
+  Board decision 2026-12-20: redrawn from the Board's reference docs/design/phase4-revamp/creatures_reference.png
+  (the whale, bottom middle). Round 6 (Board review of round 5): the reference's water spout (two lobes, a blue
+  outline), the line at half the weight, the body larger and rounder inside the bubble. Hand-authored SVG; nothing
+  is traced or embedded. Not loaded by the game: assets/creatures/ still holds the v7 export.
 
   Game rules that win over the reference: facing RIGHT (style sheet: creatures face +x; the reference faces left,
   so every point is mirrored); everything inside r 190 final (collider r 200 untouched); the 512 canvas, the eight
   layer ids in order and the 0.85 scale about (256,256); eyes_closed = a happy closed-eye arc; the recolour anchors
-  of tools/export_skins.gd (whale_body_clip, the whale_ao element in the body group, the navy 16 body outline last
-  in the body group, the face gradient ids). The declared base (middle stop of whale_body_grad) is the reference's
-  mid blue #4FA8EE (the Board changed the whale palette in round 4; the overlays' data-classic-base follows in the
-  skin Task).
+  of tools/export_skins.gd (whale_body_clip, the whale_ao element in the body group, ONE navy body outline last in
+  the body group, the face gradient ids). The declared base (middle stop of whale_body_grad) is the reference's mid
+  blue #4FA8EE (the overlays' data-classic-base follows in the skin Task).
 
-  Mapping (reference pixel -> creature unit, cu): X = 256 + (622 - 4 rx) * 0.39, Y = 256 + (4 ry - 490) * 0.39 at
-  the 4 x study crop, i.e. 1.56 cu per reference pixel; final = 0.85 cu + 38.4; limit 190 final = 223.5 cu, stroke
-  included. The whole whale fits without curling the tail; the spout is kept small (three drops close above the
-  hump).
-  1. OUTER contour: one closed cubic path, 16 segments, clockwise from the hump top A (316,170): head top (420,200),
-     snout R (462,283), chin (438,364), belly bottom Bo (303,404), underside (190,370), stock bottom (136,318),
-     lower lobe bottom (76,312), lower lobe tip LL (48,290), lower lobe top (70,270), notch N (102,268), upper
-     lobe tip UT (126,226), armpit AP (147,270) (the one corner, as in the reference: the lobe's inner edge meets
-     the back), back (226,194), (280,172), back to A. Collinear handles at every other node. Filled navy (the ink,
-     data-line ink) and stroked navy 16 last in the body group (data-line outer, the anchor): silhouette = contour
-     + 8.
-  2. INNER contour (whale_body_clip, the colour): the same nodes moved along the inward normal: hump 5, head 5,
-     snout 7, chin 10, belly 12, underside 10, stock 8, lobe bottom 10, lobe tip 10, lobe top 7, notch 3, upper
-     lobe 9, armpit 3, back 5. Visible line = 8 + inset: 13 on top, 20 under the belly, 18 on the lobes' outer
-     curves, 11 at the notch and the armpit (the reference's line is thicker under the belly and on the fluke).
-  3. Reach (contour + 8): snout 207.8 + 8 = 215.8 cu = 183.4 final; lower lobe tip (48,290) 210.8 + 8 = 218.8 =
-     186.0 (largest; today's maximum); belly bottom 155; flipper tip (170,406) 173 + 0 (no stroke, the ink is the
-     leaf itself); spout drops (314,106) r 15 -> 161.3 + 15 = 176.3, (278,122) r 14 -> 150.9 + 14, (340,126) r 13
-     -> 155.7 + 13. Nothing beyond 190 final.
+  Units: creature units (cu); final = 0.85 cu + 38.4; limit 190 final = 223.5 cu from (256,256), stroke included.
+  1. OUTER contour: one closed cubic path, 14 segments, clockwise from the hump top A (300,154): head top (414,182),
+     snout R (468,272), chin (438,362), belly bottom Bo (320,402), underside (200,376), stock bottom (142,310),
+     lower lobe bottom (84,310), lower lobe tip LL (42,282), lower lobe top (66,256), notch N (104,252), upper lobe
+     tip UT (122,204), armpit AP (148,252) (the one corner, as in the reference), back (226,190), back to A.
+     Collinear handles at every other node. Filled navy (the ink, data-line ink) and stroked navy 8 last in the
+     body group (data-line outer, the anchor): silhouette = contour + 4. Body 248 cu tall (round 5: 234), the head
+     rounder (the reference's body is about 1.15 long to tall; round 5 was 1.36); the mass sits 22 cu below the
+     bubble centre so the spout has room above (round 5: 38 below).
+  2. INNER contour (whale_body_clip, the colour): the same nodes moved along the inward normal: hump 4, head 4,
+     snout 5, chin 6, belly 7, underside 7, stock 5, lobe bottom 6, lobe tip 6, lobe top 5, notch 4, upper lobe 5,
+     armpit 4, back 4. Visible line = 4 (the stroke outside) + max(4, inset): 8 cu = 6.8 px on top and the head,
+     10 cu = 8.5 px on the fluke, 11 cu = 9.4 px under the belly (the Board's "6 to 8 px, a little more under
+     the body"; round 5 was 16 cu = 13.6 px everywhere, because the 16 stroke covered the inset).
+  3. Reach (contour + 4), checked ALONG the curves this time (round 5 failed because the snout-to-chin curve bulged
+     to 189.6 final while its nodes were at 186; the render measured 190.0): the snout-to-chin curve at t 0.6
+     (459,331) 216.5 + 4 = 220.5 cu = 187.8 final (the largest, on the lower-right diagonal); snout (468,272) 216.6
+     = 185.5; lower lobe curve at t 0.8 (44,292.5) 215 + 4 = 219 = 186.2; lobe tip (42,282) 215.6 + 4 = 219.6 =
+     186.6; chin (438,362) 214.6; belly bottom (320,402) 178; flipper tip (168,404) 172 (no stroke; the ink is the
+     leaf); spout (334,79) 193.4 + 2 = 166 final. The long axis reaches 186.6 (fluke) and 187.8 (snout side), inside
+     the Board's 186-190.
   4. Shading, clipped to the inner contour: whale_body_grad (#7BC9F7 top, base #4FA8EE, #3789D8 bottom), whale_dome
      (upper-front light), whale_core (lower-back shadow), whale_ao (edge shade, the anchor), whale_fold at the
      stock, a rim stroke 24 along the inner contour fading from the lit top edge to nothing below 55 % (12 cu
-     visible, the reference's light edge along the back), one gloss ellipse rx 26 ry 10 at (384,198) and a dot r 6
-     at (410,218) on the upper front of the head.
-  5. Belly (the reference's white underside): from the lip line at the snout (y 316) sweeping to (280,346) and
-     (170,378) into the stock, white to #D5E0EE; the lip / belly line is a navy lens 7 cu at the front tapering to
-     0 at the stock (it meets the outline at the lip as in the reference); four tapered grooves #B4C7DD hang from it.
+     visible), one gloss ellipse rx 28 ry 11 at (388,194) and a dot r 6 at (418,216) on the upper front of the head.
+  5. Belly (the reference's white ribbed underside): from the lip line at the snout (y 308) sweeping to (285,342)
+     and (170,360) into the stock, white to #D5E0EE; the lip / belly line is a navy lens 4 cu at the front, 5 in
+     the middle, 0 at the stock (it meets the outline at the lip as in the reference); five tapered grooves #B4C7DD
+     hang from it to the outline.
   6. Flipper (in front, as the reference draws it: its own outline, hanging below the belly): ink leaf root
-     (300,338)-(286,362), tip (170,406); colour leaf inset 7-10 (the outer edge sits on the silhouette, so its navy
-     is 8+ cu for the ring check); whale_flipper_grad; a soft fold shade under its root; a pale lens along its top.
-  7. Eye (one, in profile, as the reference): centre (326,283): ink disc r 30, sclera r 26 set 1 lower (ring 5 on
-     top, 3 under: the reference's thin, nearly even ring), iris r 21 at (3,-1) (the white crescent shows at the lower
-     front, up to 8 cu), lid shine on the iris bottom, catch-lights r 9 upper-left and r 4 lower-right. Drawn a
-     little larger than the reference's (about r 25) so it reads at 48 px. Closed eye: tapered arc 52 wide at the
-     same centre.
-  8. Mouth: a small upturned lens M 372 311 .. 338 318 (34 wide, 4 thick), 21 cu under the eye disc, 7 above the
-     lip line, between the eye and the snout as in the reference. Blush #F49BB0 (the reference's flat rosy cheek)
-     at (296,321) rx 20 ry 13, behind-below the eye, 2.6 cu from the disc, 10 above the lip line.
-  9. Spout (details_back, behind the body, so its base vanishes under the hump's outline): a stem (navy 20 round,
-     light #BFE6FC 4 inside: ring 8 cu = 6.8 px) rising from the hump, two short arms (navy 18, light 2) and three
-     drops (ink r 15 / 14 / 13 with light r 7 / 6 / 5: ring 8).
+     (306,336)-(292,362), tip (168,404); colour leaf inset 6-8 all round (the tip region is on the silhouette, so its
+     navy is 6+ cu for the ring check); whale_flipper_grad; a soft fold shade under its root; a pale lens on top.
+  7. Eye (one, in profile, as the reference): centre (330,274): ink disc r 32, sclera r 28 set 1 lower (ring 5 on
+     top, 3 under), iris r 23 at (3,-1) (the white crescent shows at the lower front), lid shine on the iris bottom,
+     catch-lights r 10 upper-left and r 4.5 lower-right. Closed eye: tapered arc 56 wide at the same centre.
+  8. Mouth: a small upturned lens M 386 302 .. 352 310 (34 wide, 4 thick), 10 cu clear of the eye disc, 8 above the
+     lip line. Blush #F49BB0 (the reference's flat rosy cheek) at (298,318) rx 20 ry 13, behind-below the eye.
+  9. Spout (details_back, behind the body, so its base vanishes under the hump's outline), round 6: ONE filled path,
+     a short stem (x 290..310 at the hump, 294..306 at the top, y 128) that splits into two plump water lobes
+     curling outward (left lobe x 256..296, right 304..344, y 79..128, a dip to y 104 between them), fill
+     whale_spout_grad (#E2F3FD top to #A9DAF9 bottom), outline #3789D8 4 cu (the body's bottom blue, NOT navy, as the
+     reference), white highlight lenses in both lobes and a dot on the stem. 88 x 75 cu plus the stroke; at 48 px
+     about 7 x 6 px. Excluded from the outline-ring check (it has no navy edge by the Board's direction).
   Provenance: original, hand-authored SVG text; the Board's reference (image generator, Board decision 2026-12-20)
   is the model, measured and mirrored, not traced or embedded. Author: game-artist.
 -->
@@ -62,13 +63,13 @@
      width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <clipPath id="whale_body_clip">
-      <path d="M 316 175 C 352 175, 388 182, 417 204 C 442 223, 455 252, 455 283 C 455 311, 452.4 338, 431.4 356.5 C 396.4 387.5, 350 392, 303 392 C 264 392, 227 385, 196 362 C 176 347, 162.2 314, 137.2 310 C 117.2 307, 98 308.5, 79 302.5 C 67.6 298.9, 58 302, 58 290 C 58 280, 60.7 278, 70.7 277 C 81.4 276, 96 277.3, 104 270.3 C 116 259.7, 110 235, 126 235 C 142 235, 140.7 258, 146.3 273 C 172.6 247.5, 194.4 213.2, 228 198.6 C 245.8 190.8, 261.1 178.9, 280.5 177 C 292.5 175.8, 304 175, 316 175 Z"/>
+      <path d="M 300 158 C 340 158, 381.8 165.3, 412 185 C 443.8 207.3, 463 236, 463 272 C 463 308, 458 335.6, 434 358 C 400 387.6, 362 395, 320 395 C 272 395, 235.7 390, 204 370 C 181.7 356, 167.6 313.3, 144 305 C 119.6 297.3, 100.8 306, 85 304 C 60.8 302, 48 302, 48 282 C 48 268, 54 261, 66 261 C 80 261, 96.5 263, 106.5 255 C 118.5 245, 108 209, 122 209 C 136 209, 141.5 240, 147.5 256 C 175.5 234, 197.7 207.6, 228 194 C 249.7 183.6, 274 158, 300 158 Z"/>
     </clipPath>
     <clipPath id="whale_flipper_clip">
-      <path d="M 294 346 C 262 353, 218 378, 186 398 C 218 394, 258 384, 282 362 Z"/>
+      <path d="M 298 344 C 262 356, 214 379, 176 399 C 216 394, 262 382, 286 362 Z"/>
     </clipPath>
     <clipPath id="whale_iris_clip">
-      <circle cx="3" cy="-1" r="21"/>
+      <circle cx="3" cy="-1" r="23"/>
     </clipPath>
     <linearGradient id="whale_body_grad" x1="0.3" y1="0" x2="0.6" y2="1">
       <stop offset="0" stop-color="#7BC9F7"/>
@@ -118,6 +119,10 @@
       <stop offset="0.5" stop-color="#4FA8EE"/>
       <stop offset="1" stop-color="#8ED3F8"/>
     </linearGradient>
+    <linearGradient id="whale_spout_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2F3FD"/>
+      <stop offset="1" stop-color="#A9DAF9"/>
+    </linearGradient>
     <linearGradient id="whale_sclera" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#E4ECF8"/>
@@ -138,58 +143,52 @@
     <circle cx="256" cy="256" r="194" fill="#FFFFFF" fill-opacity="0.12"/>
   </g>
 
-  <!-- Behind the body: the spout (stem, two arms, three drops); its base is covered by the hump's outline -->
+  <!-- Behind the body: the water spout (one shape: stem and two lobes curling outward), light blue with a thin blue outline and white highlights; its base is covered by the hump's outline -->
   <g id="details_back" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 304 182 L 304 150 C 304 140, 306 128, 312 118" fill="none" stroke="#2B2D42" stroke-width="20" stroke-linecap="round" data-line="inner"/>
-    <path d="M 304 150 C 298 140, 290 134, 282 128" fill="none" stroke="#2B2D42" stroke-width="18" stroke-linecap="round" data-line="inner"/>
-    <path d="M 304 150 C 314 142, 326 136, 336 130" fill="none" stroke="#2B2D42" stroke-width="18" stroke-linecap="round" data-line="inner"/>
-    <circle cx="314" cy="106" r="15" fill="#2B2D42" data-line="inner"/>
-    <circle cx="278" cy="122" r="14" fill="#2B2D42" data-line="inner"/>
-    <circle cx="340" cy="126" r="13" fill="#2B2D42" data-line="inner"/>
-    <path d="M 304 182 L 304 150 C 304 140, 306 128, 312 118" fill="none" stroke="#BFE6FC" stroke-width="4" stroke-linecap="round"/>
-    <path d="M 304 150 C 298 140, 290 134, 282 128" fill="none" stroke="#BFE6FC" stroke-width="2" stroke-linecap="round"/>
-    <path d="M 304 150 C 314 142, 326 136, 336 130" fill="none" stroke="#BFE6FC" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="314" cy="106" r="7" fill="#BFE6FC" data-line="colour"/>
-    <circle cx="278" cy="122" r="6" fill="#BFE6FC" data-line="colour"/>
-    <circle cx="340" cy="126" r="5" fill="#BFE6FC" data-line="colour"/>
+    <path d="M 290 160 C 291 148, 292 138, 294 128 C 286 126, 274 122, 268 114 C 258 104, 256 88, 266 82 C 278 76, 290 84, 296 100 C 298 105, 302 105, 304 100 C 310 84, 322 76, 334 82 C 344 88, 342 104, 332 114 C 326 122, 314 126, 306 128 C 308 138, 309 148, 310 160 Z" fill="url(#whale_spout_grad)" data-line="colour"/>
+    <path d="M 290 160 C 291 148, 292 138, 294 128 C 286 126, 274 122, 268 114 C 258 104, 256 88, 266 82 C 278 76, 290 84, 296 100 C 298 105, 302 105, 304 100 C 310 84, 322 76, 334 82 C 344 88, 342 104, 332 114 C 326 122, 314 126, 306 128 C 308 138, 309 148, 310 160 Z" fill="none" stroke="#3789D8" stroke-width="4" stroke-linejoin="round" data-line="inner"/>
+    <ellipse cx="276" cy="94" rx="8" ry="4.5" fill="#FFFFFF" fill-opacity="0.9" transform="rotate(-30 276 94)"/>
+    <ellipse cx="324" cy="94" rx="8" ry="4.5" fill="#FFFFFF" fill-opacity="0.9" transform="rotate(30 324 94)"/>
+    <circle cx="300" cy="140" r="2.5" fill="#FFFFFF" fill-opacity="0.9"/>
   </g>
 
   <!-- Body: the ink (outer contour), the colour (inner contour), the white belly with the lip line and grooves, the form shading clipped to the colour, the outline last -->
   <g id="body" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <path d="M 316 170 C 352 170, 391 178, 420 200 C 445 219, 462 252, 462 283 C 462 311, 459 345.5, 438 364 C 403 395, 350 404, 303 404 C 264 404, 221 393, 190 370 C 170 355, 161 322, 136 318 C 116 315, 95 318, 76 312 C 64.6 308.4, 48 302, 48 290 C 48 280, 60 271, 70 270 C 80.7 269, 94 275, 102 268 C 114 257.4, 110 226, 126 226 C 142 226, 141.4 255, 147 270 C 173.3 244.5, 192.4 208.6, 226 194 C 243.8 186.2, 260.6 173.9, 280 172 C 292 170.8, 304 170, 316 170 Z" fill="#2B2D42" data-line="ink"/>
-    <path d="M 316 175 C 352 175, 388 182, 417 204 C 442 223, 455 252, 455 283 C 455 311, 452.4 338, 431.4 356.5 C 396.4 387.5, 350 392, 303 392 C 264 392, 227 385, 196 362 C 176 347, 162.2 314, 137.2 310 C 117.2 307, 98 308.5, 79 302.5 C 67.6 298.9, 58 302, 58 290 C 58 280, 60.7 278, 70.7 277 C 81.4 276, 96 277.3, 104 270.3 C 116 259.7, 110 235, 126 235 C 142 235, 140.7 258, 146.3 273 C 172.6 247.5, 194.4 213.2, 228 198.6 C 245.8 190.8, 261.1 178.9, 280.5 177 C 292.5 175.8, 304 175, 316 175 Z" fill="url(#whale_body_grad)" data-line="colour"/>
+    <path d="M 300 154 C 340 154, 384 162, 414 182 C 446 204, 468 236, 468 272 C 468 308, 462 340, 438 362 C 404 392, 362 402, 320 402 C 272 402, 232 396, 200 376 C 178 362, 166 318, 142 310 C 118 302, 100 312, 84 310 C 60 308, 42 302, 42 282 C 42 268, 54 256, 66 256 C 80 256, 94 260, 104 252 C 116 242, 108 204, 122 204 C 136 204, 142 236, 148 252 C 176 230, 196 204, 226 190 C 248 180, 274 154, 300 154 Z" fill="#2B2D42" data-line="ink"/>
+    <path d="M 300 158 C 340 158, 381.8 165.3, 412 185 C 443.8 207.3, 463 236, 463 272 C 463 308, 458 335.6, 434 358 C 400 387.6, 362 395, 320 395 C 272 395, 235.7 390, 204 370 C 181.7 356, 167.6 313.3, 144 305 C 119.6 297.3, 100.8 306, 85 304 C 60.8 302, 48 302, 48 282 C 48 268, 54 261, 66 261 C 80 261, 96.5 263, 106.5 255 C 118.5 245, 108 209, 122 209 C 136 209, 141.5 240, 147.5 256 C 175.5 234, 197.7 207.6, 228 194 C 249.7 183.6, 274 158, 300 158 Z" fill="url(#whale_body_grad)" data-line="colour"/>
     <g clip-path="url(#whale_body_clip)">
-      <path d="M 470 316 C 400 326, 330 338, 280 346 C 232 354, 200 365, 170 378 L 110 330 L 110 440 L 480 440 Z" fill="url(#whale_belly_grad)"/>
-      <path d="M 448 322 C 395 327, 330 338, 280 346 C 232 354, 200 365, 176 374 C 200 362, 234 350, 280 352 C 330 344, 395 334, 448 329 Z" fill="#2B2D42" data-line="inner"/>
-      <path d="M 424 334 Q 432 352 422 372 Q 426 352 424 334 Z" fill="#B4C7DD" data-line="inner"/>
-      <path d="M 388 342 Q 396 360 386 382 Q 390 360 388 342 Z" fill="#B4C7DD" data-line="inner"/>
-      <path d="M 352 350 Q 359 368 350 390 Q 353 368 352 350 Z" fill="#B4C7DD" data-line="inner"/>
-      <path d="M 316 356 Q 322 374 313 394 Q 316 374 316 356 Z" fill="#B4C7DD" data-line="inner"/>
-      <rect x="46" y="165" width="424" height="245" fill="url(#whale_dome)"/>
-      <rect x="46" y="165" width="424" height="245" fill="url(#whale_core)"/>
-      <rect x="46" y="165" width="424" height="245" fill="url(#whale_ao)"/>
-      <ellipse cx="160" cy="300" rx="22" ry="40" fill="url(#whale_fold)" transform="rotate(-45 160 300)"/>
-      <path d="M 316 175 C 352 175, 388 182, 417 204 C 442 223, 455 252, 455 283 C 455 311, 452.4 338, 431.4 356.5 C 396.4 387.5, 350 392, 303 392 C 264 392, 227 385, 196 362 C 176 347, 162.2 314, 137.2 310 C 117.2 307, 98 308.5, 79 302.5 C 67.6 298.9, 58 302, 58 290 C 58 280, 60.7 278, 70.7 277 C 81.4 276, 96 277.3, 104 270.3 C 116 259.7, 110 235, 126 235 C 142 235, 140.7 258, 146.3 273 C 172.6 247.5, 194.4 213.2, 228 198.6 C 245.8 190.8, 261.1 178.9, 280.5 177 C 292.5 175.8, 304 175, 316 175 Z" fill="none" stroke="url(#whale_rim)" stroke-width="24" stroke-linejoin="round"/>
-      <ellipse cx="384" cy="198" rx="26" ry="10" fill="url(#whale_gloss)" transform="rotate(-20 384 198)"/>
-      <circle cx="410" cy="218" r="6" fill="url(#whale_gloss)" fill-opacity="0.8"/>
+      <path d="M 475 308 C 410 318, 335 334, 285 342 C 240 349, 205 360, 170 360 L 100 314 L 100 444 L 485 444 Z" fill="url(#whale_belly_grad)"/>
+      <path d="M 455 310 C 400 318, 335 334, 285 342 C 240 349, 208 359, 176 358 C 208 354, 240 344, 285 337 C 335 329, 400 314, 455 314 Z" fill="#2B2D42" data-line="inner"/>
+      <path d="M 436 322 Q 442 338 434 356 Q 438 338 436 322 Z" fill="#B4C7DD" data-line="inner"/>
+      <path d="M 398 334 Q 405 356 396 380 Q 400 356 398 334 Z" fill="#B4C7DD" data-line="inner"/>
+      <path d="M 358 342 Q 364 364 355 388 Q 359 364 358 342 Z" fill="#B4C7DD" data-line="inner"/>
+      <path d="M 318 346 Q 324 368 315 390 Q 319 368 318 346 Z" fill="#B4C7DD" data-line="inner"/>
+      <path d="M 278 345 Q 283 366 275 386 Q 279 366 278 345 Z" fill="#B4C7DD" data-line="inner"/>
+      <rect x="46" y="149" width="424" height="252" fill="url(#whale_dome)"/>
+      <rect x="46" y="149" width="424" height="252" fill="url(#whale_core)"/>
+      <rect x="46" y="149" width="424" height="252" fill="url(#whale_ao)"/>
+      <ellipse cx="168" cy="284" rx="22" ry="42" fill="url(#whale_fold)" transform="rotate(-45 168 284)"/>
+      <path d="M 300 158 C 340 158, 381.8 165.3, 412 185 C 443.8 207.3, 463 236, 463 272 C 463 308, 458 335.6, 434 358 C 400 387.6, 362 395, 320 395 C 272 395, 235.7 390, 204 370 C 181.7 356, 167.6 313.3, 144 305 C 119.6 297.3, 100.8 306, 85 304 C 60.8 302, 48 302, 48 282 C 48 268, 54 261, 66 261 C 80 261, 96.5 263, 106.5 255 C 118.5 245, 108 209, 122 209 C 136 209, 141.5 240, 147.5 256 C 175.5 234, 197.7 207.6, 228 194 C 249.7 183.6, 274 158, 300 158 Z" fill="none" stroke="url(#whale_rim)" stroke-width="24" stroke-linejoin="round"/>
+      <ellipse cx="388" cy="194" rx="28" ry="11" fill="url(#whale_gloss)" transform="rotate(-20 388 194)"/>
+      <circle cx="418" cy="216" r="6" fill="url(#whale_gloss)" fill-opacity="0.8"/>
     </g>
-    <path d="M 316 170 C 352 170, 391 178, 420 200 C 445 219, 462 252, 462 283 C 462 311, 459 345.5, 438 364 C 403 395, 350 404, 303 404 C 264 404, 221 393, 190 370 C 170 355, 161 322, 136 318 C 116 315, 95 318, 76 312 C 64.6 308.4, 48 302, 48 290 C 48 280, 60 271, 70 270 C 80.7 269, 94 275, 102 268 C 114 257.4, 110 226, 126 226 C 142 226, 141.4 255, 147 270 C 173.3 244.5, 192.4 208.6, 226 194 C 243.8 186.2, 260.6 173.9, 280 172 C 292 170.8, 304 170, 316 170 Z" fill="none" stroke="#2B2D42" stroke-width="16" stroke-linejoin="round" data-line="outer"/>
+    <path d="M 300 154 C 340 154, 384 162, 414 182 C 446 204, 468 236, 468 272 C 468 308, 462 340, 438 362 C 404 392, 362 402, 320 402 C 272 402, 232 396, 200 376 C 178 362, 166 318, 142 310 C 118 302, 100 312, 84 310 C 60 308, 42 302, 42 282 C 42 268, 54 256, 66 256 C 80 256, 94 260, 104 252 C 116 242, 108 204, 122 204 C 136 204, 142 236, 148 252 C 176 230, 196 204, 226 190 C 248 180, 274 154, 300 154 Z" fill="none" stroke="#2B2D42" stroke-width="8" stroke-linejoin="round" data-line="outer"/>
   </g>
 
   <!-- In front: the flipper (fold shade under its root, ink leaf, colour leaf, pale lens), the cheek and the mouth -->
   <g id="details" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
     <g clip-path="url(#whale_body_clip)">
-      <ellipse cx="268" cy="352" rx="40" ry="22" fill="url(#whale_fold)" transform="rotate(-35 268 352)"/>
+      <ellipse cx="284" cy="354" rx="42" ry="22" fill="url(#whale_fold)" transform="rotate(-32 284 354)"/>
     </g>
-    <path d="M 300 338 C 260 346, 208 372, 170 406 C 214 404, 262 392, 286 362 Z" fill="#2B2D42" data-line="inner"/>
-    <path d="M 294 346 C 262 353, 218 378, 186 398 C 218 394, 258 384, 282 362 Z" fill="url(#whale_flipper_grad)" data-line="colour"/>
+    <path d="M 306 336 C 262 346, 208 372, 168 404 C 216 402, 268 390, 292 362 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 298 344 C 262 356, 214 379, 176 399 C 216 394, 262 382, 286 362 Z" fill="url(#whale_flipper_grad)" data-line="colour"/>
     <g clip-path="url(#whale_flipper_clip)">
-      <path d="M 290 350 C 266 356, 236 372, 212 390 C 238 374, 266 364, 290 350 Z" fill="#A6DDF9" fill-opacity="0.8"/>
+      <path d="M 294 348 C 268 356, 236 372, 208 388 C 238 372, 268 362, 294 348 Z" fill="#A6DDF9" fill-opacity="0.8"/>
     </g>
     <g clip-path="url(#whale_body_clip)">
-      <ellipse cx="296" cy="321" rx="20" ry="13" fill="url(#whale_blush)"/>
+      <ellipse cx="298" cy="318" rx="20" ry="13" fill="url(#whale_blush)"/>
     </g>
-    <path d="M 372 311 C 364 324, 350 328, 338 318 C 350 324, 362 320, 372 311 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 386 302 C 378 315, 364 319, 352 310 C 364 315, 376 311, 386 302 Z" fill="#2B2D42" data-line="inner"/>
   </g>
 
   <!-- Bubble front (drawn over the creature, under the eyes), unchanged from v6: rim ring r 196,
@@ -200,21 +199,21 @@
     <circle cx="135.3" cy="101.6" r="4" fill="#FFFFFF" fill-opacity="0.95" stroke="none"/>
   </g>
 
-  <!-- Eye open (one, in profile): ink disc r 30, sclera r 26 set 1 lower, iris r 21 toward the front, lid shine, two catch-lights -->
+  <!-- Eye open (one, in profile): ink disc r 32, sclera r 28 set 1 lower, iris r 23 toward the front, lid shine, two catch-lights -->
   <g id="eyes_open" transform="matrix(0.85 0 0 0.85 38.4 38.4)">
-    <g transform="translate(326 283)">
-      <circle r="30" fill="#2B2D42" data-line="inner"/>
-      <circle cx="0" cy="1" r="26" fill="url(#whale_sclera)" data-line="colour"/>
-      <circle cx="3" cy="-1" r="21" fill="url(#whale_iris)"/>
-      <ellipse cx="3" cy="12" rx="14" ry="7" fill="url(#whale_lid_shine)" clip-path="url(#whale_iris_clip)"/>
-      <circle cx="-5" cy="-8" r="9" fill="#FFFFFF"/>
-      <circle cx="9" cy="8" r="4" fill="#FFFFFF"/>
+    <g transform="translate(330 274)">
+      <circle r="32" fill="#2B2D42" data-line="inner"/>
+      <circle cx="0" cy="1" r="28" fill="url(#whale_sclera)" data-line="colour"/>
+      <circle cx="3" cy="-1" r="23" fill="url(#whale_iris)"/>
+      <ellipse cx="3" cy="13" rx="15" ry="7" fill="url(#whale_lid_shine)" clip-path="url(#whale_iris_clip)"/>
+      <circle cx="-5" cy="-9" r="10" fill="#FFFFFF"/>
+      <circle cx="10" cy="9" r="4.5" fill="#FFFFFF"/>
     </g>
   </g>
 
   <!-- Eye closed: the happy closed-eye arc, tapered (0 -> 7 -> 0 cu), same centre -->
   <g id="eyes_closed" transform="matrix(0.85 0 0 0.85 38.4 38.4)" style="display:none">
-    <path d="M 300 292 Q 326 258 352 292 Q 326 272 300 292 Z" fill="#2B2D42" data-line="inner"/>
+    <path d="M 302 284 Q 330 246 358 284 Q 330 262 302 284 Z" fill="#2B2D42" data-line="inner"/>
   </g>
 
   <!-- Physics collider (hidden): r 200 = the outer edge of the bubble, unchanged -->
