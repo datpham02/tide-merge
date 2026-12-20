@@ -1,10 +1,24 @@
 # Review evidence: Phase 4 Track B effect textures (SOU-243)
 
-Written by `art_src/fx/tools/export_fx4.gd` (see `art_src/fx/README.md`). Until the Board has run the exporter this
-folder holds only this file: `game-artist` cannot run `godot --script`, so every PNG here is produced by the
-Board's render and committed on the task branch afterwards.
+Written by `art_src/fx/tools/export_fx4.gd` (see `art_src/fx/README.md`). `game-artist` cannot run
+`godot --script`, so every PNG here is produced by the Board's render and committed on the task branch afterwards.
+The pilot render (run 1) was done by the Board on 2026-12-20: 0 failed checks, no findings.
 
-Expected files after the pilot render (run 1: `fx_bubble`, `fx_burst_ring`):
+`before/` holds the eight SOU-221 skin texture sources, copied unchanged, so the before/after sheet can be
+re-rendered after the redraw.
+
+Run 2 adds (after the Board's second render):
+
+- `fx4_droplet_mote_sizes.png`: rows `fx_droplet` A, candidate B streak, `fx_mote`; 1:1 and 2x on grey; on the
+  three waters (mid-depth) the droplet at 24 / 32 / 40 px beside `fx_bubble` at 25; the mote row over the bloom
+  wash, today's two circles (r 3.5 / 5 / 7) beside `fx_mote` at 4 r tinted `MOTE_COLOUR`
+- `fx4_skins_before_after.png`: each of the eight skin textures, SOU-221 beside the redraw, at 1:1 and at the
+  effect's read size in every tint on the three waters (top, the palest), then the redraw at the item's largest size
+- `fx4_skins_family.png`: the eight new skin textures beside each other on the three waters, at the read sizes in
+  the first tint and at 64 px in the second
+- `fx4_candidates.png` gains the droplet row; `preflight.txt` gains the droplet, the mote and the skin checks
+
+Files of the pilot render (run 1: `fx_bubble`, `fx_burst_ring`):
 
 - `fx4_bubble_sizes_top.png`, `fx4_bubble_sizes_floor.png`: rows A and candidate B; the texture at 1:1 and 2x on
   grey, then on Classic, Twilight Reef and Emerald Cove water (the palest row under the surface, the darkest near

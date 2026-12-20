@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Confetti Pop (fx_confetti_pop), texture 1 of 2 (file-name order, the order the engine alternates them). Redrawn in SOU-221 for the
+     new particle rule (drawn 28 to 64 px at 1080 width); first drawn in SOU-205. 128 x 128, transparent, white and
+     greys only (tinted by modulate: #4FC3F7, #B388FF, #FFD166 in data/skins.json).
+       slip    a paper rectangle 48 wide, folded across its middle, the whole piece turned -25 degrees about (64, 64).
+               In the unturned frame:
+                 front  (40, 20) (88, 20) (88, 62) (40, 56)   linear fill #FFFFFF at the top to #ECECEC at the fold
+                 back   (40, 56) (88, 62) (80, 106) (44, 104) #B4B4B4: the back of the paper, narrower because the
+                        lower half twists away (it reads as a tumbling piece, not a flat tile)
+                 fold   a white line (43, 60) to (85, 65.5), width 4, round caps, on the back just under the crease:
+                        the fold highlight
+               About 10 x 21 px at 28 px displayed: a rectangle with two tones, the classic paper-confetti read.
+       edge    both halves stroked #6B6B6B, width 8, round joins, under the fills (4 units visible).
+       opacity one group opacity 0.88 (E2 cap 0.9).
+     Painted about x 20..100, y 10..113. No text, no number, no red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="confetti_square_front" gradientUnits="userSpaceOnUse" x1="64" y1="20" x2="64" y2="60">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#ECECEC"/>
+    </linearGradient>
+  </defs>
+  <g opacity="0.88">
+    <g transform="rotate(-25 64 64)">
+      <path d="M 40 20 L 88 20 L 88 62 L 40 56 Z" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M 40 56 L 88 62 L 80 106 L 44 104 Z" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M 40 56 L 88 62 L 80 106 L 44 104 Z" fill="#B4B4B4"/>
+      <path d="M 40 20 L 88 20 L 88 62 L 40 56 Z" fill="url(#confetti_square_front)"/>
+      <path d="M 43 60 L 85 65.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

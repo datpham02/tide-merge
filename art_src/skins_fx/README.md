@@ -166,3 +166,40 @@ The same rules apply to all of them:
 - nothing traced.
 
 The PNGs are renders of these files by Godot's own SVG loader (`Image.load_svg_from_string`, scale 1.0). The tool is `art_src/skins_fx/tools/export_fx.gd`, with no arguments.
+
+## 8. Phase 4 redraw of the eight effect textures (SOU-243)
+
+`docs/design/phase4-revamp/phase4-effects.md` part 3 asks for the eight textures in the Phase 2 and 3 rendering (a
+soft inner shade, a rim light, a highlight), on the same 128 canvas, filling at least 85 % of the longer side,
+white and light grey only, same file names and folders. The profiles and tints do not change.
+
+**Kept (identity, from SOU-221):** every silhouette and its points (the four-point and the chubby five-point star,
+the folded slip and the five-kink streamer, the bead and the pair, the curl and the breaking crest with their
+foam), the counts (five points, two pearls, five kinks), the `#6B6B6B` edge 4 units outside the fill, one group
+opacity 0.88, light from the upper left.
+
+**Changed:**
+- **Stars:** lighter tips (`#C6C6C6` and `#C8C8C8`); the facets away from the light shaded `#9C9C9C` at 0.28, the facets
+  toward it lit white at 0.55; a radial white core; a white rim light just inside the lower-right edges.
+- **Confetti:** the slip is scaled 1.1 (its box was about 80 %). It has a front gradient `#F3F3F3` to `#E0E0E0`, a back
+  gradient `#A9A9A9` under the fold to `#C6C6C6`, a rim light on the back's lower edge and a lit corner on the front.
+  The streamer is scaled 1.05 (it was 86 %). Its front segments are `#E4E4E4` with an offset white lit side; its
+  back segments are `#C0C0C0` with a `#D8D8D8` rim light.
+- **Pearls:** the bead grows from r 50 to 52 (it was 84 %). The pearls are lighter (darkest `#B4B4B4`, was `#A6A6A6`)
+  with a soft rim-light band, and each bead has **one** highlight with a soft halo. SOU-221's second dot is removed
+  (part 13: one highlight per bead).
+- **Ribbons:** the curl is scaled 1.1 (it was about 80 %). The band is `#B0B0B0` with a lit centre stripe `#D6D6D6`.
+  The foam (the lighter edge) gets a `#E6E6E6` lower-right crescent, and one white highlight runs along the lit side
+  of the band.
+
+**Peak area (S17):** the stars, the pair and the wave keep their SOU-221 footprints. The bead grows 7.5 %. The
+slip grows 21 %, the streamer 10 % and the curl 21 %. Their profiles had the most headroom (confetti 18 x 28 to
+36 px, ribbons 6 x 48 to 64 px). `tools/check_skin.gd` is the authority. If one is over, its fill is reduced first,
+then the data (m6 4.5).
+
+**Export:** `art_src/fx/tools/export_fx4.gd` (SOU-243) renders these eight sources to `assets/skins/fx/<id>/` and
+writes the review sheets to `art_src/review/SOU-phase4-fx/`. `tools/export_fx.gd` (section 6) still renders the same
+sources the same way, but its sheets are SOU-221's.
+
+**Provenance:** original, hand-authored SVG text by `game-artist` (SOU-243, 2026-12-21), redrawn from this role's
+SOU-221 sources. No image model, no input image, nothing traced.

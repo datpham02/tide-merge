@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge M6 merge effect Confetti Pop (fx_confetti_pop), texture 2 of 2 (file-name order). New in SOU-221 (it
+     replaces confetti_disc, a round dot that read as a bubble at game size). 128 x 128, transparent, white and greys
+     only (tinted by modulate).
+       squiggle a crinkled paper streamer: a five-segment zigzag through (21.5, 74) (38.5, 54) (55.5, 74) (72.5, 54)
+               (89.5, 74) (106.5, 54), strip width 14, round caps, the whole piece turned -20 degrees about (64, 64).
+               Segments 2 and 4 are #BDBDBD (the back of the paper), segments 1, 3 and 5 #FFFFFF drawn over them, so
+               the strip seems to flip at every kink: the fold highlight of the brief.
+               Five segments, not four: it never reads as a letter (W or M), and its sharp kinks keep it apart from
+               the smooth Tide Ribbons curl.
+               About 19 px long and 3 px thick at 28 px displayed.
+       edge    the whole zigzag stroked #6B6B6B, width 22, round joins and caps, under the strip (4 units visible).
+       opacity one group opacity 0.88 (E2 cap 0.9).
+     Painted about x 9..119, y 29..99. No text, no number, no red.
+     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g opacity="0.88">
+    <g transform="rotate(-20 64 64)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 21.5 74 L 38.5 54 L 55.5 74 L 72.5 54 L 89.5 74 L 106.5 54" stroke="#6B6B6B" stroke-width="22"/>
+      <path d="M 38.5 54 L 55.5 74" stroke="#BDBDBD" stroke-width="14"/>
+      <path d="M 72.5 54 L 89.5 74" stroke="#BDBDBD" stroke-width="14"/>
+      <path d="M 21.5 74 L 38.5 54" stroke="#FFFFFF" stroke-width="14"/>
+      <path d="M 55.5 74 L 72.5 54" stroke="#FFFFFF" stroke-width="14"/>
+      <path d="M 89.5 74 L 106.5 54" stroke="#FFFFFF" stroke-width="14"/>
+    </g>
+  </g>
+</svg>
