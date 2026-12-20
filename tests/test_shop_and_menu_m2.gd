@@ -481,28 +481,48 @@ func test_game_over_order_play_again_home_shop_in_one_column() -> bool:
 	assert_eq(over.buttons()[0], over.play_again_button(), "Play again first")
 	assert_eq(over.buttons()[1], over.home_button(), "Home second")
 	assert_eq(over.buttons()[2], over.shop_button(), "Shop third")
-	for size: Vector2i in SIZES:
-		await _resize(size)
-		var tag: String = "%dx%d" % [size.x, size.y]
-		var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(1080.0, float(size.y)))
-		var again: Rect2 = over.play_again_button().get_global_rect()
-		var home: Rect2 = over.home_button().get_global_rect()
-		var shop: Rect2 = over.shop_button().get_global_rect()
-		assert_true(home.position.y >= again.end.y and shop.position.y >= home.end.y, "%s: Play again, Home, Shop from top to bottom" % tag)
-		assert_true(home.position.y - again.end.y <= 40.0, "%s: Home is directly below Play again (gap %.0f)" % [tag, home.position.y - again.end.y])
-		assert_true(shop.position.y - home.end.y <= 40.0, "%s: Shop is directly below Home (gap %.0f)" % [tag, shop.position.y - home.end.y])
-		assert_true(absf(again.get_center().x - home.get_center().x) < 1.0 and absf(home.get_center().x - shop.get_center().x) < 1.0, "%s: one column, nothing beside Play again" % tag)
-		assert_true(again.size.y > home.size.y and again.size.x * again.size.y > home.size.x * home.size.y, "%s: Play again is the largest" % tag)
-		assert_true(shop.size.x <= home.size.x + 0.5 and shop.size.y <= home.size.y + 0.5, "%s: Shop is no larger than Home" % tag)
-		assert_true(home.size.y >= 136.0 - 0.5 and shop.size.y >= 136.0 - 0.5, "%s: Home and Shop are at least 136 px tall" % tag)
-		assert_true(home.get_center().y > screen.size.y * 0.5 and shop.get_center().y > screen.size.y * 0.5, "%s: Home and Shop are in the lower half" % tag)
-		assert_true(screen.encloses(again) and screen.encloses(shop), "%s: the buttons are on screen" % tag)
-		assert_true(screen.size.y - shop.end.y >= 32.0, "%s: Shop keeps clear of the bottom edge (%.0f px)" % [tag, screen.size.y - shop.end.y])
-		var panel: Rect2 = (over.get_node("Safe/Layout/Panel") as Control).get_global_rect()
-		var banner: Rect2 = (over.get_node("Safe/Layout/Panel/Banner") as Control).get_global_rect()
-		assert_true(banner.position.y >= 0.0 and panel.position.y >= 0.0, "%s: the title is not pushed off the top (banner top %.0f)" % [tag, banner.position.y])
+	# Phase 4 (SOU-245, phase4-screens.md 2.2 and part 10): the rectangles of 2.2 (+/- 2)
+	# at the eight sizes (the tablet and the insets added); gaps exactly 16; Shop's bottom
+	# on S_bot - 48 (S_bot = H - B - 56).
+	var sizes: Array[Vector2i] = SIZES + ([Vector2i(1440, 1920)] as Array[Vector2i])
+	for size: Vector2i in sizes:
+		for insets: Vector2 in [Vector2.ZERO, Vector2(120.0, 60.0)]:
+			await _resize(size)
+			# After the resize: UiRoot pushes the device's (desktop: zero) insets on it.
+			over.set_insets(insets.x, insets.y)
+			await tree().process_frame
+			await tree().process_frame
+			var tag: String = "%dx%d T%d" % [size.x, size.y, int(insets.x)]
+			var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(float(size.x), float(size.y)))
+			var cx: float = float(size.x) * 0.5
+			var s_bot: float = float(size.y) - insets.y - 56.0
+			var p: float = s_bot - 1560.0
+			var again: Rect2 = over.play_again_button().get_global_rect()
+			var home: Rect2 = over.home_button().get_global_rect()
+			var shop: Rect2 = over.shop_button().get_global_rect()
+			assert_true(_rect_near(again, Rect2(cx - 428.0, p + 1024.0, 856.0, 184.0)), "%s: Play again at 2.2's rectangle (%s)" % [tag, again])
+			assert_true(_rect_near(home, Rect2(cx - 428.0, p + 1224.0, 856.0, 136.0)), "%s: Home at 2.2's rectangle (%s)" % [tag, home])
+			assert_true(_rect_near(shop, Rect2(cx - 428.0, p + 1376.0, 856.0, 136.0)), "%s: Shop at 2.2's rectangle (%s)" % [tag, shop])
+			assert_true(absf(home.position.y - again.end.y - 16.0) <= 1.0, "%s: Home is 16 below Play again (gap %.0f)" % [tag, home.position.y - again.end.y])
+			assert_true(absf(shop.position.y - home.end.y - 16.0) <= 1.0, "%s: Shop is 16 below Home (gap %.0f)" % [tag, shop.position.y - home.end.y])
+			assert_true(absf(again.get_center().x - home.get_center().x) < 1.0 and absf(home.get_center().x - shop.get_center().x) < 1.0, "%s: one column, nothing beside Play again" % tag)
+			assert_true(again.size.y > home.size.y and again.size.x * again.size.y > home.size.x * home.size.y, "%s: Play again is the largest" % tag)
+			assert_true(shop.size.x <= home.size.x + 0.5 and shop.size.y <= home.size.y + 0.5, "%s: Shop is no larger than Home" % tag)
+			assert_true(home.size.y >= 136.0 - 0.5 and shop.size.y >= 136.0 - 0.5, "%s: Home and Shop are at least 136 px tall" % tag)
+			assert_true(home.get_center().y > screen.size.y * 0.5 and shop.get_center().y > screen.size.y * 0.5, "%s: Home and Shop are in the lower half" % tag)
+			assert_true(screen.encloses(again) and screen.encloses(shop), "%s: the buttons are on screen" % tag)
+			assert_true(absf(shop.end.y - (s_bot - 48.0)) <= 1.0, "%s: Shop ends at S_bot - 48 (%.0f)" % [tag, shop.end.y])
+			var panel: Rect2 = (over.get_node("Safe/Layout/Panel") as Control).get_global_rect()
+			var banner: Rect2 = (over.get_node("Safe/Layout/Panel/Banner") as Control).get_global_rect()
+			assert_true(banner.position.y >= 0.0 and panel.position.y >= 0.0, "%s: the title is not pushed off the top (banner top %.0f)" % [tag, banner.position.y])
+	over.set_insets(0.0, 0.0)
 	await _stop_after_menu()
 	return true
+
+
+func _rect_near(actual: Rect2, expected: Rect2, tolerance: float = 2.0) -> bool:
+	return absf(actual.position.x - expected.position.x) <= tolerance and absf(actual.position.y - expected.position.y) <= tolerance \
+			and absf(actual.size.x - expected.size.x) <= tolerance and absf(actual.size.y - expected.size.y) <= tolerance
 
 
 func test_game_over_with_the_coin_and_book_rows_still_fits_the_screen() -> bool:
@@ -520,10 +540,14 @@ func test_game_over_with_the_coin_and_book_rows_still_fits_the_screen() -> bool:
 		var coin: Rect2 = (over.get_node("%CoinBox") as Control).get_global_rect()
 		var creature: Rect2 = (over.get_node("%CreatureBox") as Control).get_global_rect()
 		var book: Rect2 = (over.get_node("%BookRow") as Control).get_global_rect()
+		var revive_slot: Rect2 = over.ad_slot().get_global_rect()
 		var again: Rect2 = over.play_again_button().get_global_rect()
 		assert_true(banner.position.y >= 0.0, "%s: the banner is on screen (top %.0f)" % [tag, banner.position.y])
-		assert_true(coin.position.y >= creature.end.y - 0.5, "%s: the coin row is under the largest creature" % tag)
-		assert_true(book.position.y >= coin.end.y - 0.5 and book.end.y <= again.position.y, "%s: the book row is under the coin row and above Play again" % tag)
+		# Phase 4 (SOU-245, phase4-screens.md 2.1, part 10): the two cells side by side
+		# (the creature left of the coins, same y), the book row under both and above the
+		# Revive slot.
+		assert_true(creature.end.x <= coin.position.x and absf(creature.position.y - coin.position.y) <= 0.5, "%s: the creature cell is left of the coins cell, at the same y" % tag)
+		assert_true(book.position.y >= maxf(coin.end.y, creature.end.y) - 0.5 and book.end.y <= revive_slot.position.y and revive_slot.end.y <= again.position.y, "%s: the book row is under both cells and above the Revive slot" % tag)
 		assert_true(screen.encloses(coin) and screen.encloses(book), "%s: both rows are on screen" % tag)
 	await _stop_after_menu()
 	return true
