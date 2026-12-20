@@ -1,8 +1,11 @@
 class_name ModalPanel
 extends VBoxContainer
 ## A warm cream rounded panel with a title banner overlapping its top edge.
-## The banner is a `TitleBanner` (wooden plank or purple ribbon). Screens put
-## their content in `Card/Margin/Body` through the scene's editable children.
+## The banner is a `TitleBanner` (phase4-screens.md 1.1: a 720 x 160 picture,
+## overlapping the card by BANNER_OVERLAP 80). Screens put their content in
+## `Card/Margin/Body` through the scene's editable children. Pause, Settings and the
+## level start card still use this stacked panel until their Phase 4 Tasks; Game Over
+## and the level results place their own fixed panel (part 2, 3).
 
 @export var title: String = "":
 	set(value):
@@ -25,9 +28,8 @@ func _ready() -> void:
 	$Card.size_flags_vertical = Control.SIZE_EXPAND_FILL if fill_height else Control.SIZE_FILL
 
 
-## The Game Over celebration: a short burst of small stars from the banner.
-func celebrate() -> void:
-	($Banner as TitleBanner).play_burst()
+func banner() -> TitleBanner:
+	return $Banner as TitleBanner
 
 
 func body() -> VBoxContainer:

@@ -8,7 +8,7 @@ script = ExtResource("1_modal")
 
 [node name="Banner" type="Control" parent="."]
 z_index = 1
-custom_minimum_size = Vector2(700, 170)
+custom_minimum_size = Vector2(720, 160)
 layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("2_banner")
