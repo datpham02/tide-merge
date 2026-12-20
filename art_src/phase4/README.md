@@ -121,6 +121,15 @@ the same.
 - The Levels tabs follow the spec (7.1 item 5): the unselected tab is the blue `tab_plate` with white words and a
   navy outline 5. The Task's lesson "unselected plates keep readable (navy) words" is applied to every cream plate.
 
+## Notes from the Board's render (2026-12-20) for the build Tasks, not for these files
+
+- Unselected tab words must be navy (the Events tab in `mock_levels_climb` shows white on light blue): the build
+  sets the label colour; the mocks are left as rendered.
+- The start card's three star captions at 30 px with sockets 128 apart touch each other ("Clear", "No power-ups",
+  "Calm water" in `mock_level_start_card`): the build spaces or shrinks them; the mocks are left as rendered.
+- The path dots of a tier run through the star sockets of a cleared node on the segment 3 to 4 (code placement
+  along node centres, phase4-screens.md 7.2); the build decides the dot rule there.
+
 ## Review sheets (`art_src/review/SOU-phase4-screens/`)
 
 Made by the exporter: `mock_game_over_new_best_1080x1920.png` (48 210, New best, Revive offered, 7 Book entries),
