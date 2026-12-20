@@ -35,6 +35,7 @@ func real_time_tests() -> Array[String]:
 	return [
 		"test_c8_the_celebration_spawns_twelve_sparkles_and_none_under_reduce_motion",
 		"test_c12_each_new_star_lands_with_at_most_six_sparkles",
+		"test_board_the_score_keeps_16_px_from_its_stars",
 	]
 
 
@@ -440,16 +441,19 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 	var win: LevelWinScreen = await _add(WIN_SCENE) as LevelWinScreen
 	win.follow_system_motion = false
 	win.reduce_motion = true
-	# 3.3: Next / Try again / Levels / Home tops.
+	# 3.3: Next / Try again / Levels / Home tops (unchanged). p: the panel fits what it
+	# shows (Board, SOU-245 render review): with every row (3-5's first clear opens the
+	# Events tab) the Book row ends at p + 628 and Next is 32 under it, so the panel is
+	# 628 + 32 + 688 = 1348 tall, not 1360; p is 12 lower than 3.3's.
 	var table: Dictionary = {
-		"1080x1920 T0": [504.0, 1176.0, 1376.0, 1528.0, 1680.0],
-		"1080x1920 T120": [444.0, 1116.0, 1316.0, 1468.0, 1620.0],
-		"1080x2400 T0": [984.0, 1656.0, 1856.0, 2008.0, 2160.0],
-		"1080x2400 T120": [924.0, 1596.0, 1796.0, 1948.0, 2100.0],
-		"1080x2640 T0": [1224.0, 1896.0, 2096.0, 2248.0, 2400.0],
-		"1080x2640 T120": [1164.0, 1836.0, 2036.0, 2188.0, 2340.0],
-		"1440x1920 T0": [504.0, 1176.0, 1376.0, 1528.0, 1680.0],
-		"1440x1920 T120": [444.0, 1116.0, 1316.0, 1468.0, 1620.0],
+		"1080x1920 T0": [516.0, 1176.0, 1376.0, 1528.0, 1680.0],
+		"1080x1920 T120": [456.0, 1116.0, 1316.0, 1468.0, 1620.0],
+		"1080x2400 T0": [996.0, 1656.0, 1856.0, 2008.0, 2160.0],
+		"1080x2400 T120": [936.0, 1596.0, 1796.0, 1948.0, 2100.0],
+		"1080x2640 T0": [1236.0, 1896.0, 2096.0, 2248.0, 2400.0],
+		"1080x2640 T120": [1176.0, 1836.0, 2036.0, 2188.0, 2340.0],
+		"1440x1920 T0": [516.0, 1176.0, 1376.0, 1528.0, 1680.0],
+		"1440x1920 T120": [456.0, 1116.0, 1316.0, 1468.0, 1620.0],
 	}
 	for size: Vector2i in SIZES:
 		for insets: Vector2 in INSETS:
@@ -458,7 +462,7 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 			win.show_win("3-5", 7, 7, 85, 40, 7, 2495)
 			win.show_book_unlocks([4] as Array[int], 20)
 			await _settle()
-			var p: float = _check_panel(win.panel(), win.banner(), size, insets, 1360.0, BANNER_GOLD, tag)
+			var p: float = _check_panel(win.panel(), win.banner(), size, insets, 1348.0, BANNER_GOLD, tag)
 			var expected: Array = table["%dx%d T%d" % [size.x, size.y, int(insets.x)]]
 			assert_true(_near(p, expected[0]), "%s: p = %.0f (3.3: %.0f)" % [tag, p, expected[0]])
 			var tops: Array[float] = []
@@ -495,8 +499,9 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 			var tier_line: Rect2 = (win.get_node("%TierLine") as Control).get_global_rect()
 			assert_true(_near(tier_line.get_center().y, p + 472.0), "%s: Tier clear and Trophy on line (a), p + 452 .. 492" % tag)
 			var book: Rect2 = win.book_row().get_global_rect()
+			assert_true(win.events_open_visible(), "%s: 3-5's first clear shows Events open" % tag)
 			assert_true(_near(book.get_center().y, p + 596.0), "%s: the book row on line (c), p + 564 .. 628" % tag)
-			assert_true(book.end.y <= win.next_button().get_global_rect().position.y, "%s: the rows end above Next" % tag)
+			assert_true(_near(win.next_button().get_global_rect().position.y - book.end.y, 32.0, 1.0), "%s: the rows end 32 above Next" % tag)
 			win.close()
 	# Kinds (C10): texts, the absent Next with the others unmoved, no stars on daily / event.
 	await _resize(Vector2i(1080, 1920), Vector2.ZERO, [win])
@@ -645,6 +650,148 @@ func test_c11_not_this_time_rectangles_texts_and_ad_slot() -> bool:
 	return _end()
 
 
+# --- Board render review (SOU-245, 2026-12-20) -------------------------------------------------
+
+## The drawn number's gaps to the left and right stars (px).
+func _score_gaps(over: GameOverScreen) -> Vector2:
+	var number: Rect2 = _text_rect(over.score_label())
+	var star_l: Rect2 = (over.get_node("%StarLeft") as Control).get_global_rect()
+	var star_r: Rect2 = (over.get_node("%StarRight") as Control).get_global_rect()
+	return Vector2(number.position.x - star_l.end.x, star_r.position.x - number.end.x)
+
+
+## Fix 1: the drawn number and each star are at least 16 px apart, at the end value and
+## at every frame of the count-up (the font fits the widest number with as many digits).
+func test_board_the_score_keeps_16_px_from_its_stars() -> bool:
+	var _host: FakeHost = _begin(false)
+	var over: GameOverScreen = await _add(OVER_SCENE) as GameOverScreen
+	over.follow_system_motion = false
+	over.reduce_motion = true
+	await _resize(Vector2i(1080, 1920), Vector2.ZERO, [over])
+	for score: int in [987654321, 999999999, 888888888, 111111111, 48210, 1234567, 0]:
+		over.show_result(score, score, 9, true)
+		await _frames(2)
+		var gaps: Vector2 = _score_gaps(over)
+		assert_true(gaps.x >= 16.0 and gaps.y >= 16.0, "%d: the number is at least 16 px from each star (%.1f, %.1f)" % [score, gaps.x, gaps.y])
+		assert_true(over.score_label().get_theme_font_size("font_size") >= 58, "%d: never under 58" % score)
+		over.close()
+	over.show_result(1284, 1284, 9, true)
+	await _frames(2)
+	assert_eq(over.score_label().get_theme_font_size("font_size"), 176, "a short score keeps 176")
+	over.close()
+	# The count-up: every frame keeps the gap.
+	over.reduce_motion = false
+	over.show_result(987654321, 987654321, 11, true)
+	var smallest: float = 1000.0
+	var start: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 1200:
+		var step: Vector2 = _score_gaps(over)
+		smallest = minf(smallest, minf(step.x, step.y))
+		await tree().process_frame
+	assert_eq(over.score_label().text, "987 654 321", "the count ended")
+	assert_true(smallest >= 16.0, "every step of the count-up stays 16 px clear (smallest %.1f)" % smallest)
+	over.close()
+	return _end()
+
+
+## Fix 3 helper: the panel's bottom is on S_bot, the banner at p - 80, the buttons as in
+## C2; returns p.
+func _check_fitted(panel: Control, banner: TitleBanner, height: float, tag: String) -> float:
+	var rect: Rect2 = panel.get_global_rect()
+	assert_true(_near(rect.size.y, height, 1.0), "%s: the panel is %.0f tall (%.0f)" % [tag, height, rect.size.y])
+	assert_true(_near(rect.end.y, _s_bot(Vector2i(1080, 1920), Vector2.ZERO), 1.0), "%s: its bottom stays on S_bot (%.0f)" % [tag, rect.end.y])
+	assert_true(_near(banner.get_global_rect().position.y, rect.position.y - 80.0, 1.0), "%s: the banner follows the top" % tag)
+	return rect.position.y
+
+
+## Fix 3: each panel fits what it shows. Rows that are not shown are taken out; the content
+## ends 32 above the first button (48 under an ad row); the buttons keep their places on
+## screen; the panel's bottom stays on S_bot and its top (with the banner) comes down.
+func test_board_the_panels_fit_what_they_show() -> bool:
+	var _host: FakeHost = _begin(false)
+	var over: GameOverScreen = await _add(OVER_SCENE) as GameOverScreen
+	var win: LevelWinScreen = await _add(WIN_SCENE) as LevelWinScreen
+	var fail: LevelFailScreen = await _add(FAIL_SCENE) as LevelFailScreen
+	over.follow_system_motion = false
+	over.reduce_motion = true
+	win.follow_system_motion = false
+	win.reduce_motion = true
+	await _resize(Vector2i(1080, 1920), Vector2.ZERO, [over, win, fail])
+	var s_bot: float = _s_bot(Vector2i(1080, 1920), Vector2.ZERO)
+	# Game Over, plain: the cells end at p + 736; Play again 32 under them.
+	over.show_result(1284, 2450, 6, false)
+	over.show_coins(26, 2450, false)
+	await _settle()
+	var p: float = _check_fitted(over.panel(), over.banner(), 736.0 + 32.0 + 536.0, "Game Over plain")
+	var again: Rect2 = over.play_again_button().get_global_rect()
+	assert_true(_near(again.position.y, s_bot - 536.0, 1.0), "Play again keeps its place (%.0f)" % again.position.y)
+	var cells_end: float = (over.get_node("%CreatureBox") as Control).get_global_rect().end.y
+	assert_true(_near(again.position.y - cells_end, 32.0, 1.0), "the cells end 32 above Play again (%.0f)" % (again.position.y - cells_end))
+	assert_true(_near(cells_end, p + 736.0, 1.0), "the content keeps its boxes from the top")
+	_check_column(over.buttons(), over.panel().get_global_rect(), "Game Over plain")
+	# The Book row only.
+	over.show_book_unlocks([3, 4] as Array[int], 30)
+	await _frames(2)
+	_check_fitted(over.panel(), over.banner(), 736.0 + 16.0 + 64.0 + 32.0 + 536.0, "Game Over with the Book row")
+	var book: Rect2 = over.book_row().get_global_rect()
+	assert_true(_near(over.play_again_button().get_global_rect().position.y - book.end.y, 32.0, 1.0), "the Book row ends 32 above Play again")
+	assert_true(over.play_again_button().get_global_rect().is_equal_approx(again), "Play again does not move")
+	over.close()
+	# A late Revive offer (m4 6.3): the row takes its slot 48 above Play again and the
+	# content above it moves up; the buttons do not move.
+	over.show_result(1284, 2450, 6, false)
+	await _settle()
+	assert_true(not over.revive_button().is_drawn(), "no ad yet: no row")
+	_stub.set_mode(AdServiceDebugStub.Mode.AVAILABLE)
+	await _frames(3)
+	assert_true(over.revive_button().is_drawn(), "the late offer is drawn")
+	await _frames(2)
+	_check_fitted(over.panel(), over.banner(), 736.0 + 24.0 + 136.0 + 48.0 + 536.0, "Game Over with a late Revive")
+	var revive: Rect2 = over.revive_button().get_global_rect()
+	assert_true(_near(over.play_again_button().get_global_rect().position.y - revive.end.y, 48.0, 1.0), "the Revive row is 48 above Play again")
+	assert_true(_near(revive.position.y - (over.get_node("%CreatureBox") as Control).get_global_rect().end.y, 24.0, 1.0), "and 24 under the cells")
+	assert_true(over.play_again_button().get_global_rect().is_equal_approx(again), "Play again still does not move")
+	over.close()
+	_stub.set_mode(AdServiceDebugStub.Mode.UNAVAILABLE)
+	# Event clear: no stars and no divider, and no empty space for them: the coin row is
+	# the first row, at p + 104 (as Game Over's first row).
+	win.show_event_win("E-01", 40, 2490)
+	await _settle()
+	p = _check_fitted(win.panel(), win.banner(), 104.0 + 96.0 + 4.0 + 40.0 + 32.0 + 488.0, "Event clear")
+	var coin_row: Rect2 = (win.get_node("%CoinBox") as Control).get_global_rect()
+	assert_true(_near(coin_row.get_center().y, p + 152.0, 1.0), "Event clear: the coin row starts at p + 104 (%.0f)" % (coin_row.get_center().y - p))
+	# The total's 40 box (its group is centred on it) ends 32 above Try again.
+	var total: Rect2 = (win.get_node("%TotalRow") as Control).get_global_rect()
+	var retry: Rect2 = win.try_again_button().get_global_rect()
+	assert_true(_near(retry.position.y - (total.get_center().y + 20.0), 32.0, 1.0), "the total ends 32 above Try again")
+	assert_true(_near(win.panel().get_global_rect().end.y - win.home_button().get_global_rect().end.y, 48.0, 1.0), "Home ends 48 above the panel's bottom")
+	win.close()
+	# Climb complete (no Next): the stars, the coins and the total, then Try again.
+	win.show_win("8-5", 3, 3, 45, 0, 3, 2495)
+	await _settle()
+	_check_fitted(win.panel(), win.banner(), 436.0 + 32.0 + 488.0, "Climb complete")
+	assert_true(win.try_again_button().get_global_rect().is_equal_approx(retry), "Try again keeps its place")
+	win.close()
+	# Level clear without the rows: the total ends 32 above Next.
+	win.show_win("3-2", 1, 1, 20, 0, -1, 500)
+	await _settle()
+	_check_fitted(win.panel(), win.banner(), 436.0 + 32.0 + 688.0, "Level clear")
+	var next: Rect2 = win.next_button().get_global_rect()
+	assert_true(_near(next.position.y - ((win.get_node("%TotalRow") as Control).get_global_rect().get_center().y + 20.0), 32.0, 1.0), "the total ends 32 above Next")
+	assert_true(win.try_again_button().get_global_rect().is_equal_approx(retry), "Try again keeps its place with Next")
+	win.close()
+	# Not this time without the ad and the Book rows: the chip ends 32 above Try again.
+	fail.show_fail("pile", "score", 410, 460)
+	await _settle()
+	p = _check_fitted(fail.panel(), fail.banner(), 272.0 + 32.0 + 688.0, "Not this time plain")
+	var chip: Rect2 = fail.progress_chip().get_global_rect()
+	assert_true(_near(fail.try_again_button().get_global_rect().position.y - chip.end.y, 32.0, 1.0), "the chip ends 32 above Try again")
+	assert_true(_near(fail.try_again_button().get_global_rect().position.y, s_bot - 688.0, 1.0), "Try again keeps its place")
+	_check_column(fail.buttons(), fail.panel().get_global_rect(), "Not this time plain")
+	fail.close()
+	return _end()
+
+
 # --- The render tool (C32) ---------------------------------------------------------------------
 
 func test_c32_the_render_tool_covers_every_case_and_runs_headless() -> bool:
@@ -665,14 +812,14 @@ func test_c32_the_render_tool_covers_every_case_and_runs_headless() -> bool:
 		return true
 	var constants: Dictionary = renderer_script.get_script_constant_map()
 	var all_cases: Array = (constants.get("OVER_CASES", []) as Array) + (constants.get("CLEAR_CASES", []) as Array) + (constants.get("FAIL_CASES", []) as Array)
-	for case_name: String in ["over_new_best_revive", "over_plain", "over_nine_digits", "over_book_seven", "clear_three_stars", "clear_replay", "clear_climb", "clear_event", "fail_pile_ad", "fail_pile_no_ad", "fail_drops_ad", "fail_drops_no_ad"]:
+	for case_name: String in ["over_new_best_revive", "over_revive_armed", "over_plain", "over_nine_digits", "over_book_seven", "clear_three_stars", "clear_replay", "clear_climb", "clear_event", "fail_pile_ad", "fail_pile_no_ad", "fail_drops_ad", "fail_drops_ad_armed", "fail_drops_no_ad"]:
 		assert_true(all_cases.has(case_name), "the tool renders %s" % case_name)
 	assert_eq((constants.get("SIZES", []) as Array).size(), 4, "at the four sizes")
 	var renderer: Object = renderer_script.new()
 	renderer.set("capture", false)
 	var only: Array[Vector2i] = [Vector2i(1080, 1920)]
 	renderer.set("sizes", only)
-	var cases: Array[String] = ["over_new_best_revive", "over_plain", "clear_three_stars", "clear_climb", "fail_pile_ad", "fail_drops_no_ad"]
+	var cases: Array[String] = ["over_new_best_revive", "over_revive_armed", "over_nine_digits", "clear_three_stars", "clear_climb", "fail_pile_ad", "fail_drops_ad_armed", "fail_drops_no_ad"]
 	renderer.set("cases", cases)
 	await renderer.call("render_all", tree().root)
 	assert_eq(int(renderer.get("failures")), 0, "every case shows what it should")
