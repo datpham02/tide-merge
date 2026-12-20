@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): MAP DOT ON, a path dot between two CLEARED nodes (20 x 20;
+     phase4-screens.md 7.2). The map_dot geometry in gold (#FFD54A -> #E09A14) with the navy #2B2D42 outline 2.5 and
+     a white catch-light.
+     Canvas 20 x 20; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="2" x2="0" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="1" stop-color="#E09A14"/>
+    </linearGradient>
+  </defs>
+  <circle cx="10" cy="10" r="8" fill="url(#gold)" stroke="#2B2D42" stroke-width="2.5"/>
+  <circle cx="7.5" cy="7.5" r="1.8" fill="#FFFFFF"/>
+</svg>

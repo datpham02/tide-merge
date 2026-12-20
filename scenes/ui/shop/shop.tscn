@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/art/phase2/button_back_pressed.png" id="8_back_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/art/phase2/title_ribbon.png" id="9_ribbon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/watch_button.tscn" id="10_watch"]
-[ext_resource type="Texture2D" path="res://assets/ui/art/phase3/chest_strip.png" id="11_strip"]
+[ext_resource type="Script" path="res://scripts/ui/shop/shop_chest_button.gd" id="12_chest_button"]
 
 [node name="Shop" type="Control"]
 visible = false
@@ -106,15 +106,13 @@ visible = false
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Plate" type="NinePatchRect" parent="Safe/Layout/ChestStrip"]
+[node name="ChestButton" parent="Safe/Layout/ChestStrip" instance=ExtResource("10_watch")]
 unique_name_in_owner = true
 layout_mode = 0
-mouse_filter = 2
-texture = ExtResource("11_strip")
-patch_margin_left = 264
-patch_margin_top = 60
-patch_margin_right = 60
-patch_margin_bottom = 70
+script = ExtResource("12_chest_button")
+theme_override_font_sizes/font_size = 44
+placement = "chest"
+show_reward_icon = false
 
 [node name="ChestIcon" type="TextureRect" parent="Safe/Layout/ChestStrip"]
 unique_name_in_owner = true
@@ -122,24 +120,7 @@ visible = false
 layout_mode = 0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0
-
-[node name="ChestTitle" type="Label" parent="Safe/Layout/ChestStrip"]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-theme_type_variation = &"SectionLabel"
-theme_override_colors/font_color = Color(0.168627, 0.176471, 0.258824, 1)
-theme_override_font_sizes/font_size = 44
-text = "Daily chest"
-vertical_alignment = 1
-
-[node name="ChestButton" parent="Safe/Layout/ChestStrip" instance=ExtResource("10_watch")]
-unique_name_in_owner = true
-layout_mode = 0
-theme_override_font_sizes/font_size = 44
-placement = "chest"
-show_reward_icon = false
+stretch_mode = 5
 
 [node name="Panel" type="Control" parent="Safe/Layout"]
 unique_name_in_owner = true

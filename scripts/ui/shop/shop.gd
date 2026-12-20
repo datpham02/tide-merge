@@ -16,13 +16,20 @@ extends UiScreen
 ## Back: 1282 px) hangs from S_bot; the water above it is the backdrop. Sizes are
 ## `ShopTokens`.
 ##
-## M4 daily chest (m4-design.md 6.7; SOU-180): the strip (`chest_strip`, the chest
-## painted in its left cap, "Daily chest" and "Watch: +40 coins") sits in its slot
+## M4 daily chest (m4-design.md 6.7; SOU-180): the strip (the chest, "Daily chest" and
+## the reward, "Watch: +40 coins" for screen readers) sits in its slot
 ## directly above the cards, so the cards never move, and is drawn only while the Watch
 ## button is (the chest unclaimed today, an ad loaded, the global cap not reached). A
 ## granted chest's coins are already saved by `AdOffers` with the claim; the pill counts
 ## up with the `coin` steps of M2 9.1, the chest bounces once and the strip goes until
 ## the next day.
+##
+## Board on SOU-244 (after SOU-238): the strip is the button. `ShopChestButton` fills the
+## whole 952 x 150 slot: one gold `home_play` plate with the chest, "Daily chest" and the
+## play icon, "+40" and the coin on one row (no second plate, no inner button, no cream
+## slot). The whole strip takes the tap and shows the pressed state; during the arm delay
+## it is at 0.6 alpha as a whole and a shine crosses it when it arms. Its rules are
+## WatchButton's.
 
 signal back_pressed
 ## The daily chest was granted (its coins are saved).
@@ -41,7 +48,6 @@ const POWER_UP_INFO: Array[Dictionary] = [
 	{"id": ProgressStore.POWER_UP_WAVE, "name": "Wave now", "effect": "Sweep the small ones away.",
 		"icon": "res://assets/ui/art/phase3/shop_icon_wave.png"},
 ]
-const STRIP_ART: Texture2D = preload("res://assets/ui/art/phase3/chest_strip.png")
 
 @onready var _backdrop: DeepBackdrop = %Backdrop
 @onready var _layout: Control = %Layout
@@ -52,10 +58,8 @@ const STRIP_ART: Texture2D = preload("res://assets/ui/art/phase3/chest_strip.png
 @onready var _panel: Control = %Panel
 @onready var _cards: Array[ShopCard] = [%PopCard, %ShrinkCard, %WaveCard]
 @onready var _chest_strip: Control = %ChestStrip
-@onready var _chest_plate: NinePatchRect = %Plate
 @onready var _chest_icon: TextureRect = %ChestIcon
-@onready var _chest_title: Label = %ChestTitle
-@onready var _chest_button: WatchButton = %ChestButton
+@onready var _chest_button: ShopChestButton = %ChestButton
 
 var _economy: Economy = null
 var _chest_tween: Tween = null
@@ -67,11 +71,8 @@ func _ready() -> void:
 	edge_top = ShopTokens.EDGE_TOP
 	edge_bottom = ShopTokens.EDGE_BOTTOM
 	_layout.resized.connect(_apply_layout)
-	# The bounce copies the chest painted in the strip's left cap (one chest on screen).
-	var chest: AtlasTexture = AtlasTexture.new()
-	chest.atlas = STRIP_ART
-	chest.region = ShopTokens.STRIP_CHEST
-	_chest_icon.texture = chest
+	# The bounce copies the strip's chest picture (one chest on screen).
+	_chest_icon.texture = _chest_button.chest_art().texture
 	_chest_strip.visible = false
 	_chest_button.offer_settled.connect(func(drawn: bool) -> void: _chest_strip.visible = drawn)
 	_chest_button.rewarded.connect(_on_chest_rewarded)
@@ -104,6 +105,7 @@ func open() -> void:
 		_kill_chest_tweens()
 		_chest_strip.visible = false
 		_chest_strip.modulate.a = 1.0
+		_chest_button.reduce_motion = _reduce_motion
 		_chest_button.begin()
 	_apply_layout()
 	_backdrop.set_reduce_motion(_reduce_motion)
@@ -127,6 +129,7 @@ func close() -> void:
 func set_reduce_motion(on: bool) -> void:
 	_reduce_motion = on
 	_backdrop.set_reduce_motion(on)
+	_chest_button.reduce_motion = on
 
 
 func reduce_motion() -> bool:
@@ -202,35 +205,18 @@ func _place_title(box: Rect2) -> void:
 	_title_text.position = Vector2((left + right - _title_text.size.x) * 0.5, AquariumTokens.RIBBON_TEXT_Y * factor - words.y * 0.5)
 
 
-## 6.3 inside the strip: the plate drawn at the file's height and scaled to 150 (the
-## chest painted in its left cap keeps its shape); the Watch button 520 x 136, right at
-## 952 - 8, centred; "Daily chest" 44 navy from the cream plate's left + 16, shrinking in
-## steps of 2 to 36 to keep 12 px to the button, placed again after its size changed.
+## 6.3 inside the strip (Board on SOU-244): the strip is the button, so `ShopChestButton`
+## fills the whole 952 x 150 slot and places its own plate, chest and words; the bounce
+## copy sits over its chest picture.
 func _place_strip() -> void:
 	var strip: Vector2 = ShopTokens.STRIP_SIZE
-	var factor: float = strip.y / ShopTokens.STRIP_FILE_HEIGHT
-	_chest_plate.scale = Vector2.ONE * factor
-	_chest_plate.position = Vector2.ZERO
-	_chest_plate.size = Vector2(strip.x / factor, ShopTokens.STRIP_FILE_HEIGHT)
-	var chest: Rect2 = ShopTokens.STRIP_CHEST
-	_chest_icon.position = chest.position * factor
-	_chest_icon.size = chest.size * factor
+	_chest_button.custom_minimum_size = strip
+	_chest_button.position = Vector2.ZERO
+	_chest_button.size = strip
+	var chest: TextureRect = _chest_button.chest_art()
+	_chest_icon.position = chest.position
+	_chest_icon.size = chest.size
 	_chest_icon.pivot_offset = _chest_icon.size * 0.5
-	var watch: Vector2 = ShopTokens.WATCH_SIZE
-	_chest_button.custom_minimum_size = watch
-	_chest_button.position = Vector2(strip.x - ShopTokens.WATCH_RIGHT_INSET - watch.x, (strip.y - watch.y) * 0.5)
-	_chest_button.size = watch
-	var left: float = ShopTokens.STRIP_CREAM_LEFT * factor + ShopTokens.STRIP_TEXT_PAD
-	var room: float = _chest_button.position.x - ShopTokens.STRIP_TITLE_GAP - left
-	var font: Font = _chest_title.get_theme_font("font")
-	var font_size: int = ShopTokens.STRIP_TITLE_FONT
-	while font_size > ShopTokens.STRIP_TITLE_FONT_MIN and font.get_string_size(_chest_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > room:
-		font_size -= 2
-	_chest_title.add_theme_font_size_override("font_size", font_size)
-	_chest_title.reset_size()
-	var title: Vector2 = _chest_title.get_combined_minimum_size()
-	_chest_title.size = title
-	_chest_title.position = Vector2(left, (strip.y - title.y) * 0.5)
 
 
 ## S_top and S_bot in this screen's coordinates.
@@ -248,19 +234,22 @@ func chest_strip() -> Control:
 	return _chest_strip
 
 
-func chest_button() -> WatchButton:
+## The strip's Watch button, which is the whole strip (`ShopChestButton`, SOU-244).
+func chest_button() -> ShopChestButton:
 	return _chest_button
 
 
+## "Daily chest" (on the strip's one plate).
 func chest_title() -> Label:
-	return _chest_title
+	return _chest_button.title_label()
 
 
+## The strip's one plate (the gold `home_play`).
 func chest_plate() -> NinePatchRect:
-	return _chest_plate
+	return _chest_button.plate()
 
 
-## The chest's bounce copy (shown only while it bounces, over the painted chest).
+## The chest's bounce copy (shown only while it bounces, over the strip's chest).
 func chest_icon() -> TextureRect:
 	return _chest_icon
 
@@ -276,7 +265,8 @@ func is_chest_bouncing() -> bool:
 
 func _on_chest_rewarded(_placement: String) -> void:
 	var coins: int = _economy.balance.get_int("chest_coins") if _economy != null else 0
-	_chest_button.end()
+	# The strip stays drawn and still while its chest bounces and it fades out.
+	_chest_button.show_claimed()
 	_refresh_cards()
 	var seconds: float = GameOverScreen.countup_seconds(coins, _economy.balance if _economy != null else Balance.load_default())
 	if _economy != null:
@@ -288,7 +278,9 @@ func _on_chest_rewarded(_placement: String) -> void:
 	_chest_tween = create_tween()
 	_chest_tween.tween_property(_chest_icon, "scale", Vector2.ONE * UiTokens.COIN_ICON_BOUNCE, UiTokens.COIN_ICON_BOUNCE_S * 0.5)
 	_chest_tween.tween_property(_chest_icon, "scale", Vector2.ONE, UiTokens.COIN_ICON_BOUNCE_S * 0.5)
-	_chest_tween.tween_callback(func() -> void: _chest_icon.visible = false)
+	_chest_tween.tween_callback(func() -> void:
+		_chest_icon.visible = false
+		_chest_button.chest_art().visible = true)
 	_chest_tween.tween_property(_chest_strip, "modulate:a", 0.0, UiTokens.COIN_ICON_BOUNCE_S)
 	_chest_tween.tween_callback(func() -> void:
 		_chest_strip.visible = false

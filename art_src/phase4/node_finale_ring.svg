@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): NODE FINALE RING, the larger ring behind the fifth node of a tier
+     (176 x 176, centred on the node at LEVEL_FINALE_OFFSET; phase4-screens.md 7.2; replaces
+     levels/level_node_finale_ring.svg). The SOU-156 geometry in the Phase look: a purple band (centre line r 78,
+     width 10, vertical gradient #B58CFF -> #8255E0 -> #5A33B4) over a navy #2B2D42 band 18, a white gloss arc on
+     the band from 9 to 11 o'clock, four gold studs r 8 (navy 4) at 12, 3, 6 and 9 o'clock on r 74 and four small
+     gold dots at 45 degrees on r 78. Painted r 69..87 (inside the 88 canvas; the studs reach 84).
+     Canvas 176 x 176; mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-156). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <defs>
+    <linearGradient id="purple" x1="0" y1="10" x2="0" y2="166" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B58CFF"/>
+      <stop offset="0.5" stop-color="#8255E0"/>
+      <stop offset="1" stop-color="#5A33B4"/>
+    </linearGradient>
+    <linearGradient id="stud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="1" stop-color="#E09A14"/>
+    </linearGradient>
+  </defs>
+  <circle cx="88" cy="88" r="78" fill="none" stroke="#2B2D42" stroke-width="18"/>
+  <circle cx="88" cy="88" r="78" fill="none" stroke="url(#purple)" stroke-width="10"/>
+  <path d="M 10 88 A 78 78 0 0 1 49 20.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+  <g fill="url(#stud)" stroke="#2B2D42" stroke-width="4">
+    <circle cx="88" cy="14" r="8"/>
+    <circle cx="162" cy="88" r="8"/>
+    <circle cx="88" cy="162" r="8"/>
+    <circle cx="14" cy="88" r="8"/>
+  </g>
+  <g fill="#FFC531">
+    <circle cx="143.2" cy="32.8" r="4"/>
+    <circle cx="143.2" cy="143.2" r="4"/>
+    <circle cx="32.8" cy="143.2" r="4"/>
+    <circle cx="32.8" cy="32.8" r="4"/>
+  </g>
+</svg>

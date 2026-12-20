@@ -1,19 +1,25 @@
 class_name RankingRow
 extends PanelContainer
-## One row of the Ranking screen (m4-design.md 5.8.5, 13.2 item 14): the rank (a
-## medal disc with the number for ranks 1 to 3), one line of name ending with an
-## ellipsis, and the value (a score, or stars with the star icon), both numbers
-## right aligned. Three looks: a list row (even ranks tinted `CREAM_SHADE`, the
-## player's own row gold-outlined), the pinned own row (a gold-outlined
-## `GOLD_LIGHT` plate reading "You") and a skeleton row (grey bars, Loading).
-## A value or a rank that does not fit its column shrinks its font down to
-## `FONT_CAPTION`; past that the column grows into the name, so a number is never
-## clipped. A row is not a button: it ignores taps (the list scrolls through it).
-## Every colour and size is a `UiTokens` token (AC-73).
+## One row of the Ranking screen (phase3-design.md 7.4; m4-design.md 5.8.5): the rank (for
+## ranks 1 to 3 when there is no podium, the number beside the medal picture, which carries
+## no numeral: Board, SOU-237), one line of
+## name ending with an ellipsis, and the value (a score, or stars with the star icon),
+## both numbers right aligned. Three looks, each on its nine-patch plate:
+## - a list row, 904 x 120: `rank_row` on odd ranks, `rank_row_alt` on even ranks, and
+##   `rank_own` (the bright gold plate) on the player's own row;
+## - the pinned own row, 952 x 136, on `rank_own`, reading "You": the same mark as the
+##   player's list row;
+## - a skeleton row (Loading): `rank_row` with grey bars, at the pulse alpha.
+## A value or a rank that does not fit its column shrinks its font down to `FONT_CAPTION`;
+## past that the column grows into the name, so a number is never clipped. A row is not a
+## button: it ignores taps (the list scrolls through it). Every colour and size is a token.
 
 enum Look { LIST, OWN, SKELETON }
 
 const STAR_ICON: Texture2D = preload("res://assets/ui/art/star.svg")
+const ROW_ART: Texture2D = preload("res://assets/ui/art/phase3/rank_row.png")
+const ROW_ALT_ART: Texture2D = preload("res://assets/ui/art/phase3/rank_row_alt.png")
+const OWN_ART: Texture2D = preload("res://assets/ui/art/phase3/rank_own.png")
 const YOU: String = "You"
 
 var look: Look = Look.LIST
@@ -29,6 +35,7 @@ var _name_label: Label = null
 var _value_box: HBoxContainer = null
 var _value_label: Label = null
 var _star: TextureRect = null
+var _plate_art: Texture2D = null
 
 
 func _init() -> void:
@@ -90,7 +97,7 @@ func _label(label_name: String, align: HorizontalAlignment) -> Label:
 	return label
 
 
-## A list row from a `load_scores` row; `index` (0 based) sets the even tint.
+## A list row from a `load_scores` row.
 func show_row(row: Dictionary, stars: bool) -> void:
 	look = Look.LIST
 	is_player = bool(row.get("is_player", false))
@@ -105,7 +112,7 @@ func show_own(entry: Dictionary, stars: bool) -> void:
 	_fill(int(entry.get("rank", 0)) if known else 0, YOU, int(entry.get("value", 0)) if known else 0, known, stars)
 
 
-## A grey skeleton row (Loading): bars where the rank, name and value go.
+## A skeleton row (Loading): grey bars on `rank_row` where the rank, name and value go.
 func show_skeleton(own: bool = false) -> void:
 	look = Look.SKELETON
 	is_player = false
@@ -117,7 +124,7 @@ func show_skeleton(own: bool = false) -> void:
 	_star.visible = false
 	_medal.visible = false
 	custom_minimum_size = Vector2(0.0, float(UiTokens.RANK_CONTROL_HEIGHT if own else UiTokens.RANK_ROW_HEIGHT))
-	add_theme_stylebox_override("panel", _plate(UiTokens.CREAM, Color.TRANSPARENT, 0))
+	_set_plate(ROW_ART)
 	queue_redraw()
 
 
@@ -125,24 +132,25 @@ func _fill(new_rank: int, words: String, new_value: int, known: bool, stars: boo
 	rank = new_rank
 	value = new_value
 	has_entry = known
+	var own: bool = look == Look.OWN
 	var medal: bool = known and rank >= 1 and rank <= 3
 	_medal.visible = medal
 	_medal.rank = rank
-	_rank_label.visible = not medal
+	# The medal carries no numeral (Board, SOU-237): the number stands beside it, left of it.
+	var beside: float = float(UiTokens.RANK_MEDAL + RankingTokens.MEDAL_NUMBER_GAP) if medal else 0.0
+	_rank_label.offset_right = -beside
 	_rank_label.text = RankingModel.format_rank(rank if known else 0)
 	_name_label.text = words
 	_value_label.text = RankingModel.format_value(value, known)
 	_star.visible = stars and known
-	var own: bool = look == Look.OWN
 	custom_minimum_size = Vector2(0.0, float(UiTokens.RANK_CONTROL_HEIGHT if own else UiTokens.RANK_ROW_HEIGHT))
-	var fill: Color = UiTokens.CREAM
-	if own:
-		fill = UiTokens.GOLD_LIGHT
+	if outlined():
+		_set_plate(OWN_ART)
 	elif rank % 2 == 0:
-		fill = UiTokens.CREAM_SHADE
-	var outlined: bool = own or is_player
-	add_theme_stylebox_override("panel", _plate(fill, UiTokens.RANK_PLAYER_BORDER if outlined else Color.TRANSPARENT, UiTokens.BORDER if outlined else 0))
-	_fit(_rank_label, float(UiTokens.RANK_RANK_COLUMN), _rank_cell)
+		_set_plate(ROW_ALT_ART)
+	else:
+		_set_plate(ROW_ART)
+	_fit(_rank_label, float(UiTokens.RANK_RANK_COLUMN) - beside, _rank_cell, beside)
 	var star_room: float = float(UiTokens.RANK_STAR_ICON + UiTokens.SPACE_1) if _star.visible else 0.0
 	_fit(_value_label, float(UiTokens.RANK_VALUE_COLUMN) - star_room, _value_box, star_room)
 	_layout_rank_cell()
@@ -162,6 +170,7 @@ func _fit(label: Label, room: float, column: Control, extra: float = 0.0) -> voi
 	column.custom_minimum_size.x = maxf(base, needed + extra)
 
 
+## The medal (96 px) at the right of the rank column, centred on the row.
 func _layout_rank_cell() -> void:
 	if _medal == null or _rank_cell == null:
 		return
@@ -171,18 +180,27 @@ func _layout_rank_cell() -> void:
 	_medal.position = Vector2(cell.x - side, (cell.y - side) * 0.5)
 
 
-func _plate(fill: Color, border: Color, width: int) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(UiTokens.RADIUS_M if look == Look.OWN else UiTokens.RANK_ROW_RADIUS)
+## The row's plate: the nine-patch `art` stretched over the row, the content inset by the
+## row padding at the sides.
+func _set_plate(art: Texture2D) -> void:
+	if art == _plate_art:
+		return
+	_plate_art = art
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = art
+	style.texture_margin_left = RankingTokens.ROW_MARGINS.x
+	style.texture_margin_top = RankingTokens.ROW_MARGINS.y
+	style.texture_margin_right = RankingTokens.ROW_MARGINS.z
+	style.texture_margin_bottom = RankingTokens.ROW_MARGINS.w
 	style.content_margin_left = float(UiTokens.RANK_ROW_PAD)
 	style.content_margin_right = float(UiTokens.RANK_ROW_PAD)
-	return style
+	# Not the texture's margins (a StyleBoxTexture's default): the row stays 120 / 136 tall.
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	add_theme_stylebox_override("panel", style)
 
 
-## Skeleton bars, drawn over the empty plate.
+## Skeleton bars, drawn over the plate once (the pulse moves the screen's alpha, not this).
 func _draw() -> void:
 	if look != Look.SKELETON:
 		return
@@ -238,6 +256,12 @@ func star_visible() -> bool:
 	return _star.visible
 
 
-## True when the player outline is drawn (own row, or the player's list row).
+## The plate's picture: `rank_row`, `rank_row_alt` or `rank_own`.
+func plate_texture() -> Texture2D:
+	return _plate_art
+
+
+## True when the player's mark is drawn (the pinned own row, or the player's list row):
+## both on `rank_own`.
 func outlined() -> bool:
 	return look == Look.OWN or (look == Look.LIST and is_player)

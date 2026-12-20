@@ -1,0 +1,88 @@
+export_phase4 (SOU-242)
+ok   font licence present: res://assets/ui/fonts/OFL.txt
+info contour probe: by glyph index 3/5, by char code 1/5
+info stem ratio of I: weight 700 0.260, default instance 0.084
+ok   font weight 700 applied, cap height 180.0 at size 256, flip_y false
+info advance/outline ratio of O: 1.045 -> advances
+ok   banner_blue               720 x 160     20658 B  mipmaps false
+ok   banner_gold               720 x 160     22409 B  mipmaps false
+ok   banner_wood               720 x 160     15014 B  mipmaps false
+ok   new_best_pill             200 x 72       4202 B  mipmaps false
+ok   badge_new_best            112 x 112     10547 B  mipmaps true
+ok   watch_plate               280 x 136      9098 B  mipmaps false
+ok   watch_icon                144 x 144      5686 B  mipmaps true
+ok   icon_restart              144 x 144      4047 B  mipmaps true
+ok   icon_play                 144 x 144      1657 B  mipmaps true
+ok   icon_home                 144 x 144      2368 B  mipmaps true
+ok   icon_levels               144 x 144      3937 B  mipmaps true
+ok   icon_recalibrate          144 x 144      4284 B  mipmaps true
+ok   icon_events               144 x 144      3230 B  mipmaps true
+ok   star_socket               112 x 112      6048 B  mipmaps true
+ok   star_gold                 112 x 112      5068 B  mipmaps true
+ok   star_glyph_no_powerups     88 x 88       5198 B  mipmaps true
+ok   star_glyph_calm            88 x 88       4674 B  mipmaps true
+ok   hud_pause                 136 x 136      6212 B  mipmaps true
+ok   hud_pause_pressed         136 x 136      5408 B  mipmaps true
+ok   hud_pill                  200 x 120      5619 B  mipmaps false
+ok   hud_porthole              208 x 208     17833 B  mipmaps false
+ok   hud_next_tag              136 x 56       2548 B  mipmaps false
+ok   tray_button               132 x 132      9091 B  mipmaps true
+ok   tray_slot                 132 x 132      4713 B  mipmaps true
+ok   tray_slot_armed           148 x 148      6837 B  mipmaps true
+ok   tray_badge                 60 x 44       1866 B  mipmaps false
+ok   tray_badge_free            60 x 32       1376 B  mipmaps false
+ok   hud_chip                  160 x 96       5624 B  mipmaps false
+ok   hud_chip_amber            160 x 96       5281 B  mipmaps false
+ok   hud_toast                 200 x 106      5719 B  mipmaps false
+ok   settings_section          240 x 240      7993 B  mipmaps false
+ok   settings_row              360 x 136      8330 B  mipmaps false
+ok   switch_track_off          144 x 80       4225 B  mipmaps false
+ok   switch_track_on           144 x 80       3730 B  mipmaps false
+ok   switch_knob                68 x 68       3928 B  mipmaps true
+ok   icon_audio                112 x 112      3718 B  mipmaps true
+ok   icon_controls             112 x 112      4334 B  mipmaps true
+ok   icon_privacy              112 x 112      5439 B  mipmaps true
+ok   icon_developer            112 x 112      3724 B  mipmaps true
+ok   today_card                300 x 150      6785 B  mipmaps false
+ok   tier_panel                300 x 300      6902 B  mipmaps false
+ok   tier_band_light           300 x 148      6140 B  mipmaps false
+ok   tier_band_dark            300 x 148      6226 B  mipmaps false
+ok   tier_emblem_1             120 x 120      7858 B  mipmaps true
+ok   tier_emblem_2             120 x 120      7957 B  mipmaps true
+ok   tier_emblem_3             120 x 120     11251 B  mipmaps true
+ok   tier_emblem_4             120 x 120      7735 B  mipmaps true
+ok   tier_emblem_5             120 x 120     11522 B  mipmaps true
+ok   tier_emblem_6             120 x 120     10118 B  mipmaps true
+ok   tier_emblem_7             120 x 120     12012 B  mipmaps true
+ok   tier_emblem_8             120 x 120     11511 B  mipmaps true
+ok   rule_plate                112 x 112      5328 B  mipmaps true
+ok   lock_band                 240 x 96       5468 B  mipmaps false
+ok   node_locked               136 x 136     12003 B  mipmaps true
+ok   node_open                 136 x 136     11650 B  mipmaps true
+ok   node_cleared              136 x 136     11864 B  mipmaps true
+ok   node_finale_ring          176 x 176     15597 B  mipmaps true
+ok   map_dot                    20 x 20        759 B  mipmaps true
+ok   map_dot_on                 20 x 20        819 B  mipmaps true
+ok   rule_chip                 200 x 96       5915 B  mipmaps false
+ok   rule_chip_calm            200 x 96       5461 B  mipmaps false
+info total runtime weight 432554 B (0.41 MB), limit 4194304 B
+ok   hud_pill: middle region [P: (40, 40), S: (120, 40)] peak alpha 0.678 (limit 0.70)
+ok   hud_chip: middle region [P: (40, 40), S: (80, 12)] peak alpha 0.678 (limit 0.70)
+ok   tray_button: middle region [P: (33, 33), S: (66, 66)] peak alpha 0.686 (limit 0.70)
+ok   tray_slot: middle region [P: (33, 33), S: (66, 66)] peak alpha 0.600 (limit 0.70)
+ok   hud_toast: middle region [P: (40, 40), S: (120, 20)] peak alpha 0.678 (limit 0.70)
+info mock game over (new best true): p 304, buttons at 1328 / 1528 / 1680
+info mock game over (new best false): p 304, buttons at 1328 / 1528 / 1680
+info mock level clear: p 504
+info mock not this time: p 584
+info mock hud endless: Best pill, porthole, tray button, Book toast at the centre
+info mock tray armed: level mode, goal pill 392 x 144, chips at y 278, fan open with Pop armed and lifted 12
+info mock pause: p 976, Home at 1584
+info mock settings: panel 952 x 1536 at (64, 168), sections at 216 / 504 / 1096, Back at 1728
+info mock levels climb: list at (64, 168) 952 x 1376, tier 8 / 7 open, tier 6 locked, tabs y 1568
+info mock levels events: three band panels 952 x 296 from y 168, Events tab selected
+info mock level start card: p 652, Start at 1444, Back at 1680
+ok   review: eleven mocks at 1080 x 1920 and their *_vs_before sheets
+ok   review: parts_sheet.png, marks_sheet.png
+ok   review: panels_stretch_sheet.png
+RESULT: 0 error(s)

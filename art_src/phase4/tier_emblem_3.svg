@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): TIER EMBLEM 3, "Tide Pools" (120 x 120; phase4-screens.md 7.2). The
+     round window: a ring of soft mauve rocks (#A9A6C8 -> #5E5B86, own-hue edges, round lobes) around a small
+     turquoise pool (#9FEFE8 -> #3FBFC8) with a foam line, a coral anemone (round-tipped tentacles) at the pool's
+     lower right and two tiny green weeds. Edge #6B6797 at 3, highlight arc white.
+     Canvas 120 x 120; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="rock" x1="0" y1="4" x2="0" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A9A6C8"/>
+      <stop offset="1" stop-color="#5E5B86"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="0.45" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#9FEFE8"/>
+      <stop offset="1" stop-color="#3FBFC8"/>
+    </radialGradient>
+    <clipPath id="win"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#rock)"/>
+    <!-- rock lobes, lighter on top -->
+    <g fill="#BDBADB" fill-opacity="0.7">
+      <ellipse cx="22" cy="30" rx="22" ry="16"/><ellipse cx="96" cy="26" rx="20" ry="14"/>
+      <ellipse cx="104" cy="92" rx="22" ry="16"/><ellipse cx="18" cy="96" rx="22" ry="16"/>
+    </g>
+    <!-- the pool -->
+    <path d="M 30 60 C 30 40, 54 32, 72 38 C 92 44, 96 70, 82 82 C 66 94, 32 86, 30 60 Z" fill="url(#pool)"/>
+    <path d="M 30 60 C 30 40, 54 32, 72 38 C 92 44, 96 70, 82 82 C 66 94, 32 86, 30 60 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2.5"/>
+    <path d="M 42 50 C 50 44, 60 44, 68 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- anemone -->
+    <g stroke="#E0604A" stroke-opacity="0.8" stroke-width="2.5" stroke-linecap="round" fill="none">
+      <path d="M 70 76 L 64 64"/><path d="M 72 76 L 72 62"/><path d="M 74 76 L 80 66"/><path d="M 68 77 L 58 70"/><path d="M 76 77 L 86 72"/>
+    </g>
+    <g fill="#FFA78F"><circle cx="64" cy="64" r="2.4"/><circle cx="72" cy="62" r="2.4"/><circle cx="80" cy="66" r="2.4"/><circle cx="58" cy="70" r="2.2"/><circle cx="86" cy="72" r="2.2"/></g>
+    <ellipse cx="72" cy="78" rx="8" ry="4" fill="#E0604A"/>
+    <!-- weeds -->
+    <path d="M 40 80 C 38 72, 42 68, 40 60" fill="none" stroke="#4FBF6A" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 46 82 C 46 76, 50 72, 48 66" fill="none" stroke="#3FAE4F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 4 60 A 56 56 0 0 0 116 60 L 116 116 L 4 116 Z" fill="#2E2B55" fill-opacity="0.15"/>
+  </g>
+  <path d="M 20 34 A 48 48 0 0 1 48 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#6B6797" stroke-width="3"/>
+</svg>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): STAR GLYPH "NO POWER-UPS", the condition mark at the lower right of a
+     star socket (44 on the results, 40 on the start card, 18 on the map; phase4-screens.md 3.1 item 1). A white
+     disc (r 38, navy #2B2D42 outline 5) with a warm lip under it and a navy "no" sign: a ring r 17 (stroke 7) with a
+     slash from the lower left to the upper right (the old star_no_powerups glyph, kept so the meaning survives).
+     Canvas 88 x 88 (drawn 44 and below); mipmaps. Provenance: original. Author: game-artist, SOU-242 (from SOU-156). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <circle cx="44" cy="47" r="38" fill="#D9C08E" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="44" cy="44" r="38" fill="#FFFFFF" stroke="#2B2D42" stroke-width="5"/>
+  <circle cx="44" cy="44" r="17" fill="none" stroke="#2B2D42" stroke-width="7"/>
+  <path d="M 32 56 L 56 32" fill="none" stroke="#2B2D42" stroke-width="7" stroke-linecap="round"/>
+</svg>

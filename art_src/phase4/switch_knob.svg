@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge - UI revamp Phase 4 (SOU-242): SWITCH KNOB, the round knob of a Settings switch (68 x 68; it slides
+     64 px along the track in 0.12 s; phase4-screens.md 6.2). A picture: a soft shadow, a white disc r 30 at (34, 34)
+     with a cool radial shade toward the lower right (#FFFFFF -> #E3E9F2), a navy #2B2D42 outline 5, a gloss arc at 10
+     o'clock. Reach 1.5..66.5.
+     Canvas 68 x 68; mipmaps. Provenance: original. Author: game-artist, SOU-242. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" viewBox="0 0 68 68">
+  <defs>
+    <radialGradient id="disc" cx="26" cy="24" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#F6F8FC"/>
+      <stop offset="1" stop-color="#DCE3EE"/>
+    </radialGradient>
+  </defs>
+  <circle cx="35" cy="37" r="30" fill="#2B2D42" fill-opacity="0.22"/>
+  <circle cx="34" cy="34" r="30" fill="url(#disc)" stroke="#2B2D42" stroke-width="5"/>
+  <path d="M 13 28 A 23 23 0 0 1 24 15" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+</svg>
