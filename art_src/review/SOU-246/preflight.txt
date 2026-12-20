@@ -8,6 +8,10 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   info plankton: eye 1 fill plane: top #D1EF62, centre #C6EB5C, bottom #BBE857, ring residual median 0.007
   ok   plankton: eye 2 fill kept 145 of 203 ring samples (at least 12)
   info plankton: eye 2 fill plane: top #D2F05D, centre #C7EC5A, bottom #BCE957, ring residual median 0.007
+  ok   plankton: cheek 1 keeps the source: 0 of 661 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   plankton: cheek 1 is round under the eye: 0 of 11 hidden px not the cheek colour #FE858E (dE at most 8)
+  ok   plankton: cheek 2 keeps the source: 0 of 380 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   plankton: cheek 2 is round under the eye: 0 of 0 hidden px not the cheek colour #FE848E (dE at most 8)
   info plankton: outline weight at 512 about 7.0 px, lash stroke 7.0 px
   info plankton: eye 1 on the canvas: centre (291.3, 291.3), radii (23.9, 27.1), rotation 0.0
   info plankton: eye 2 on the canvas: centre (380.8, 281.2), radii (19.3, 24.8), rotation 0.0
@@ -31,6 +35,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   shrimp: eyes.json fit (origin [-14.0, -48.0], side 1123.0) is the computed fit (origin (-14, -48), side 1123); tools/check_skin.gd places the cheeks with it
   ok   shrimp: eye 1 fill kept 225 of 229 ring samples (at least 12)
   info shrimp: eye 1 fill plane: top #FDA85F, centre #FD9B55, bottom #FD8E4B, ring residual median 0.010
+  ok   shrimp: cheek 1 keeps the source: 0 of 462 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   shrimp: cheek 1 is round under the eye: 0 of 43 hidden px not the cheek colour #FD778F (dE at most 8)
   info shrimp: outline weight at 512 about 6.3 px, lash stroke 6.3 px
   info shrimp: eye 1 on the canvas: centre (249.8, 231.2), radii (25.1, 25.5), rotation 0.0
   ok   shrimp: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
@@ -54,6 +60,10 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   info crab: eye 1 fill plane: top #FB543A, centre #FA4F37, bottom #F84B35, ring residual median 0.092
   ok   crab: eye 2 fill kept 164 of 173 ring samples (at least 12)
   info crab: eye 2 fill plane: top #FC553B, centre #F74833, bottom #F23C2B, ring residual median 0.079
+  ok   crab: cheek 1 keeps the source: 0 of 431 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   crab: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FDAAB7 (dE at most 8)
+  ok   crab: cheek 2 keeps the source: 0 of 410 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   crab: cheek 2 is round under the eye: 0 of 0 hidden px not the cheek colour #FDAAB8 (dE at most 8)
   info crab: outline weight at 512 about 5.1 px, lash stroke 5.1 px
   info crab: eye 1 on the canvas: centre (213.6, 212.9), radii (16.0, 15.3), rotation 0.0
   info crab: eye 2 on the canvas: centre (293.7, 213.6), radii (16.0, 16.0), rotation 0.0
@@ -77,6 +87,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   clownfish: eyes.json fit (origin [-76.0, -87.0], side 1181.0) is the computed fit (origin (-76, -87), side 1181); tools/check_skin.gd places the cheeks with it
   ok   clownfish: eye 1 fill kept 222 of 222 ring samples (at least 12)
   info clownfish: eye 1 fill plane: top #FEB61E, centre #FEAB13, bottom #FEA108, ring residual median 0.008
+  ok   clownfish: cheek 1 keeps the source: 0 of 438 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   clownfish: cheek 1 is round under the eye: 0 of 32 hidden px not the cheek colour #FD8291 (dE at most 8)
   info clownfish: outline weight at 512 about 8.2 px, lash stroke 8.2 px
   info clownfish: eye 1 on the canvas: centre (369.4, 261.4), radii (20.8, 23.8), rotation 0.0
   ok   clownfish: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
@@ -100,6 +112,10 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   info puffer: eye 1 fill plane: top #FEE540, centre #FEE139, bottom #FDDD33, ring residual median 0.009
   ok   puffer: eye 2 fill kept 187 of 216 ring samples (at least 12)
   info puffer: eye 2 fill plane: top #FEE138, centre #FEDF34, bottom #FEDC31, ring residual median 0.008
+  ok   puffer: cheek 1 keeps the source: 0 of 759 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   puffer: cheek 1 is round under the eye: 0 of 2 hidden px not the cheek colour #FD8193 (dE at most 8)
+  ok   puffer: cheek 2 keeps the source: 0 of 439 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   puffer: cheek 2 is round under the eye: 0 of 21 hidden px not the cheek colour #FD7D90 (dE at most 8)
   info puffer: outline weight at 512 about 6.4 px, lash stroke 6.4 px
   info puffer: eye 1 on the canvas: centre (295.0, 251.0), radii (24.4, 26.6), rotation 0.0
   info puffer: eye 2 on the canvas: centre (390.9, 244.9), radii (19.6, 24.8), rotation 0.0
@@ -123,6 +139,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   turtle: eyes.json fit (origin [-136.0, -106.0], side 1305.0) is the computed fit (origin (-136, -106), side 1305); tools/check_skin.gd places the cheeks with it
   ok   turtle: eye 1 fill kept 220 of 220 ring samples (at least 12)
   info turtle: eye 1 fill plane: top #DFF288, centre #D9ED82, bottom #D2E97C, ring residual median 0.007
+  ok   turtle: cheek 1 keeps the source: 0 of 378 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   turtle: cheek 1 is round under the eye: 0 of 5 hidden px not the cheek colour #FE9293 (dE at most 8)
   info turtle: outline weight at 512 about 6.1 px, lash stroke 6.1 px
   info turtle: eye 1 on the canvas: centre (355.8, 208.7), radii (18.8, 21.6), rotation 0.0
   ok   turtle: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
@@ -146,6 +164,10 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   info octopus: eye 1 fill plane: top #D179F6, centre #CA72F4, bottom #C36BF1, ring residual median 0.010
   ok   octopus: eye 2 fill kept 219 of 223 ring samples (at least 12)
   info octopus: eye 2 fill plane: top #C66DF2, centre #C168EE, bottom #BB64EB, ring residual median 0.009
+  ok   octopus: cheek 1 keeps the source: 0 of 295 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   octopus: cheek 1 is round under the eye: 0 of 6 hidden px not the cheek colour #FE8984 (dE at most 8)
+  ok   octopus: cheek 2 keeps the source: 0 of 282 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   octopus: cheek 2 is round under the eye: 0 of 1 hidden px not the cheek colour #FE8984 (dE at most 8)
   info octopus: outline weight at 512 about 5.3 px, lash stroke 5.3 px
   info octopus: eye 1 on the canvas: centre (222.7, 214.1), radii (18.1, 20.3), rotation 0.0
   info octopus: eye 2 on the canvas: centre (309.6, 213.3), radii (17.7, 20.3), rotation 0.0
@@ -169,6 +191,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   dolphin: eyes.json fit (origin [-71.0, -57.0], side 1198.0) is the computed fit (origin (-71, -57), side 1198); tools/check_skin.gd places the cheeks with it
   ok   dolphin: eye 1 fill kept 192 of 212 ring samples (at least 12)
   info dolphin: eye 1 fill plane: top #7DCCFD, centre #68C1FD, bottom #54B5FC, ring residual median 0.010
+  ok   dolphin: cheek 1 keeps the source: 0 of 346 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   dolphin: cheek 1 is round under the eye: 0 of 2 hidden px not the cheek colour #FE8F92 (dE at most 8)
   info dolphin: outline weight at 512 about 5.1 px, lash stroke 5.1 px
   info dolphin: eye 1 on the canvas: centre (353.0, 231.2), radii (17.9, 19.7), rotation 0.0
   ok   dolphin: base reach: 0 px beyond r 190 (farthest 185.9, target 186)
@@ -190,6 +214,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   shark: eyes.json fit (origin [-126.0, -123.0], side 1296.0) is the computed fit (origin (-126, -123), side 1296); tools/check_skin.gd places the cheeks with it
   ok   shark: eye 1 fill kept 204 of 210 ring samples (at least 12)
   info shark: eye 1 fill plane: top #A4ABC3, centre #99A1BB, bottom #8E96B2, ring residual median 0.006
+  ok   shark: cheek 1 keeps the source: 0 of 236 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   shark: cheek 1 is round under the eye: 0 of 4 hidden px not the cheek colour #FE9999 (dE at most 8)
   info shark: outline weight at 512 about 5.2 px, lash stroke 5.2 px
   info shark: eye 1 on the canvas: centre (331.9, 256.0), radii (18.2, 20.1), rotation 0.0
   ok   shark: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
@@ -211,6 +237,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   whale: eyes.json fit (origin [-51.0, -25.0], side 1112.0) is the computed fit (origin (-51, -25), side 1112); tools/check_skin.gd places the cheeks with it
   ok   whale: eye 1 fill kept 221 of 225 ring samples (at least 12)
   info whale: eye 1 fill plane: top #58C0FD, centre #49B8FD, bottom #3AB1FD, ring residual median 0.009
+  ok   whale: cheek 1 keeps the source: 0 of 530 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   whale: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FD94A8 (dE at most 8)
   info whale: outline weight at 512 about 5.2 px, lash stroke 5.2 px
   info whale: eye 1 on the canvas: centre (325.5, 283.2), radii (22.1, 22.6), rotation 0.0
   ok   whale: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
@@ -232,6 +260,8 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   blue_whale: eyes.json fit (origin [-175.0, -151.0], side 1399.0) is the computed fit (origin (-175, -151), side 1399); tools/check_skin.gd places the cheeks with it
   ok   blue_whale: eye 1 fill kept 194 of 205 ring samples (at least 12)
   info blue_whale: eye 1 fill plane: top #44A2F8, centre #3495F4, bottom #2487F0, ring residual median 0.009
+  ok   blue_whale: cheek 1 keeps the source: 0 of 233 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   blue_whale: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FE9093 (dE at most 8)
   info blue_whale: outline weight at 512 about 4.1 px, lash stroke 4.1 px
   info blue_whale: eye 1 on the canvas: centre (341.8, 239.3), radii (15.4, 17.2), rotation 0.0
   ok   blue_whale: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
@@ -248,33 +278,33 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   info blue_whale: eye 1 fill: 1049 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.791 of it
 
 == sets
-  info cs_candy_shore/plankton: Classic body #C6EB5D -> set body #E1F18E (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.321 for luminance +0.090; before this Task #A0F59D)
+  info cs_candy_shore/plankton: Classic body #C6EB5D -> set body #E2F18E (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.322 for luminance +0.090; before this Task #A0F59D)
   ok   cs_candy_shore/plankton: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/plankton: the printed set body #E1F18E describes the PNG (measured on it #E2F18E, dE 0.4, at most 10)
+  ok   cs_candy_shore/plankton: the printed set body #E2F18E describes the PNG (measured on it #E2F18E, dE 0.4, at most 10)
   ok   cs_candy_shore/plankton: reach: 0 px beyond r 190
   ok   cs_candy_shore/plankton: alpha identical to the Classic base
   ok   cs_candy_shore/plankton: no alpha between 0 and 0.06
-  info cs_candy_shore/shrimp: Classic body #FD924F -> set body #FDC087 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.183; before this Task #FFA8BB)
+  info cs_candy_shore/shrimp: Classic body #FD924F -> set body #EBB27D (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.072 for luminance +0.090; before this Task #FFA8BB)
   ok   cs_candy_shore/shrimp: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/shrimp: the printed set body #FDC087 describes the PNG (measured on it #FDBC86, dE 2.5, at most 10)
+  ok   cs_candy_shore/shrimp: the printed set body #EBB27D describes the PNG (measured on it #EBAE7C, dE 2.6, at most 10)
   ok   cs_candy_shore/shrimp: reach: 0 px beyond r 190
   ok   cs_candy_shore/shrimp: alpha identical to the Classic base
   ok   cs_candy_shore/shrimp: no alpha between 0 and 0.06
-  info cs_candy_shore/crab: Classic body #F73C2B -> set body #F7866C (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.147; before this Task #F2886D)
+  info cs_candy_shore/crab: Classic body #F73C2B -> set body #E67C65 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.070 for luminance +0.090; before this Task #F2886D)
   ok   cs_candy_shore/crab: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/crab: the printed set body #F7866C describes the PNG (measured on it #F7856C, dE 0.4, at most 10)
+  ok   cs_candy_shore/crab: the printed set body #E67C65 describes the PNG (measured on it #E67C65, dE 0.4, at most 10)
   ok   cs_candy_shore/crab: reach: 0 px beyond r 190
   ok   cs_candy_shore/crab: alpha identical to the Classic base
   ok   cs_candy_shore/crab: no alpha between 0 and 0.06
-  info cs_candy_shore/clownfish: Classic body #FE8E09 -> set body #FEB957 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.159; before this Task #FFBC70)
+  info cs_candy_shore/clownfish: Classic body #FE8E09 -> set body #F0AE52 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.056 for luminance +0.090; before this Task #FFBC70)
   ok   cs_candy_shore/clownfish: the creature keeps its hue (body hue moves 2.4 deg, at most 10)
-  ok   cs_candy_shore/clownfish: the printed set body #FEB957 describes the PNG (measured on it #FEB857, dE 0.3, at most 10)
+  ok   cs_candy_shore/clownfish: the printed set body #F0AE52 describes the PNG (measured on it #F0AE52, dE 0.3, at most 10)
   ok   cs_candy_shore/clownfish: reach: 0 px beyond r 190
   ok   cs_candy_shore/clownfish: alpha identical to the Classic base
   ok   cs_candy_shore/clownfish: no alpha between 0 and 0.06
-  info cs_candy_shore/puffer: Classic body #FDDC31 -> set body #FEDA73 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.550 for luminance -0.000; before this Task #FFE97A)
-  ok   cs_candy_shore/puffer: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/puffer: the printed set body #FEDA73 describes the PNG (measured on it #FED972, dE 0.3, at most 10)
+  info cs_candy_shore/puffer: Classic body #FDDC31 -> set body #FEEA83 (sat x 0.60, sat power 1.00, warm 0.0 deg, value lift 0.268 for luminance +0.090; before this Task #FFE97A)
+  ok   cs_candy_shore/puffer: the creature keeps its hue (body hue moves 0.0 deg, at most 10)
+  ok   cs_candy_shore/puffer: the printed set body #FEEA83 describes the PNG (measured on it #FEEA83, dE 0.2, at most 10)
   ok   cs_candy_shore/puffer: reach: 0 px beyond r 190
   ok   cs_candy_shore/puffer: alpha identical to the Classic base
   ok   cs_candy_shore/puffer: no alpha between 0 and 0.06
@@ -284,15 +314,15 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   cs_candy_shore/turtle: reach: 0 px beyond r 190
   ok   cs_candy_shore/turtle: alpha identical to the Classic base
   ok   cs_candy_shore/turtle: no alpha between 0 and 0.06
-  info cs_candy_shore/octopus: Classic body #C56DF1 -> set body #DC97F1 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.146; before this Task #B980D6)
+  info cs_candy_shore/octopus: Classic body #C56DF1 -> set body #CF8EE3 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.060 for luminance +0.090; before this Task #B980D6)
   ok   cs_candy_shore/octopus: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/octopus: the printed set body #DC97F1 describes the PNG (measured on it #DC97F1, dE 0.2, at most 10)
+  ok   cs_candy_shore/octopus: the printed set body #CF8EE3 describes the PNG (measured on it #CF8FE3, dE 0.4, at most 10)
   ok   cs_candy_shore/octopus: reach: 0 px beyond r 190
   ok   cs_candy_shore/octopus: alpha identical to the Classic base
   ok   cs_candy_shore/octopus: no alpha between 0 and 0.06
-  info cs_candy_shore/dolphin: Classic body #5BB8FC -> set body #8FD9FC (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.188; before this Task #A1DAE6)
+  info cs_candy_shore/dolphin: Classic body #5BB8FC -> set body #84C9EA (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.073 for luminance +0.090; before this Task #A1DAE6)
   ok   cs_candy_shore/dolphin: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/dolphin: the printed set body #8FD9FC describes the PNG (measured on it #8ED8FC, dE 0.5, at most 10)
+  ok   cs_candy_shore/dolphin: the printed set body #84C9EA describes the PNG (measured on it #83C8EA, dE 0.8, at most 10)
   ok   cs_candy_shore/dolphin: reach: 0 px beyond r 190
   ok   cs_candy_shore/dolphin: alpha identical to the Classic base
   ok   cs_candy_shore/dolphin: no alpha between 0 and 0.06
@@ -302,15 +332,15 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   cs_candy_shore/shark: reach: 0 px beyond r 190
   ok   cs_candy_shore/shark: alpha identical to the Classic base
   ok   cs_candy_shore/shark: no alpha between 0 and 0.06
-  info cs_candy_shore/whale: Classic body #4BB7FC -> set body #84D9FC (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.192; before this Task #8189CC)
+  info cs_candy_shore/whale: Classic body #4BB7FC -> set body #79C8E8 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.077 for luminance +0.090; before this Task #8189CC)
   ok   cs_candy_shore/whale: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/whale: the printed set body #84D9FC describes the PNG (measured on it #82D9FC, dE 0.4, at most 10)
+  ok   cs_candy_shore/whale: the printed set body #79C8E8 describes the PNG (measured on it #78C8E8, dE 0.3, at most 10)
   ok   cs_candy_shore/whale: reach: 0 px beyond r 190
   ok   cs_candy_shore/whale: alpha identical to the Classic base
   ok   cs_candy_shore/whale: no alpha between 0 and 0.06
-  info cs_candy_shore/blue_whale: Classic body #2E82EC -> set body #6BB1EC (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift 0.000 for luminance +0.179; before this Task #51A2CC)
+  info cs_candy_shore/blue_whale: Classic body #2E82EC -> set body #5F9ED3 (sat x 0.68, sat power 1.00, warm 6.0 deg, value lift -0.107 for luminance +0.090; before this Task #51A2CC)
   ok   cs_candy_shore/blue_whale: the creature keeps its hue (body hue moves 6.0 deg, at most 10)
-  ok   cs_candy_shore/blue_whale: the printed set body #6BB1EC describes the PNG (measured on it #6DB7EF, dE 3.1, at most 10)
+  ok   cs_candy_shore/blue_whale: the printed set body #5F9ED3 describes the PNG (measured on it #62A4D6, dE 3.0, at most 10)
   ok   cs_candy_shore/blue_whale: reach: 0 px beyond r 190
   ok   cs_candy_shore/blue_whale: alpha identical to the Classic base
   ok   cs_candy_shore/blue_whale: no alpha between 0 and 0.06
@@ -350,9 +380,9 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   cs_neon_reef/turtle: reach: 0 px beyond r 190
   ok   cs_neon_reef/turtle: alpha identical to the Classic base
   ok   cs_neon_reef/turtle: no alpha between 0 and 0.06
-  info cs_neon_reef/octopus: Classic body #C56DF1 -> set body #B22BF6 (sat x 1.00, sat power 2.20, warm 0.0 deg, value lift 0.350 for luminance -0.113; before this Task #BE3DFF)
+  info cs_neon_reef/octopus: Classic body #C56DF1 -> set body #B92DFF (sat x 1.00, sat power 2.20, warm 0.0 deg, value lift 1.000 for luminance -0.098; before this Task #BE3DFF)
   ok   cs_neon_reef/octopus: the creature keeps its hue (body hue moves 0.0 deg, at most 10)
-  ok   cs_neon_reef/octopus: the printed set body #B22BF6 describes the PNG (measured on it #B12BF5, dE 0.5, at most 10)
+  ok   cs_neon_reef/octopus: the printed set body #B92DFF describes the PNG (measured on it #B92DFF, dE 0.2, at most 10)
   ok   cs_neon_reef/octopus: reach: 0 px beyond r 190
   ok   cs_neon_reef/octopus: alpha identical to the Classic base
   ok   cs_neon_reef/octopus: no alpha between 0 and 0.06
@@ -362,9 +392,9 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   cs_neon_reef/dolphin: reach: 0 px beyond r 190
   ok   cs_neon_reef/dolphin: alpha identical to the Classic base
   ok   cs_neon_reef/dolphin: no alpha between 0 and 0.06
-  info cs_neon_reef/shark: Classic body #929AB5 -> set body #8193CF (sat x 1.00, sat power 2.20, warm 0.0 deg, value lift 0.350 for luminance -0.026; before this Task #969BD6)
+  info cs_neon_reef/shark: Classic body #929AB5 -> set body #919FCF (sat x 1.00, sat power 2.20, warm 0.0 deg, value lift 0.350 for luminance +0.027; before this Task #969BD6)
   ok   cs_neon_reef/shark: the creature keeps its hue (body hue moves 0.0 deg, at most 10)
-  ok   cs_neon_reef/shark: the printed set body #8193CF describes the PNG (measured on it #8193CF, dE 0.1, at most 10)
+  ok   cs_neon_reef/shark: the printed set body #919FCF describes the PNG (measured on it #91A0CF, dE 0.7, at most 10)
   ok   cs_neon_reef/shark: reach: 0 px beyond r 190
   ok   cs_neon_reef/shark: alpha identical to the Classic base
   ok   cs_neon_reef/shark: no alpha between 0 and 0.06
@@ -374,9 +404,9 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   cs_neon_reef/whale: reach: 0 px beyond r 190
   ok   cs_neon_reef/whale: alpha identical to the Classic base
   ok   cs_neon_reef/whale: no alpha between 0 and 0.06
-  info cs_neon_reef/blue_whale: Classic body #2E82EC -> set body #076FF3 (sat x 1.00, sat power 2.20, warm 0.0 deg, value lift 0.350 for luminance -0.047; before this Task #1AA0FF)
+  info cs_neon_reef/blue_whale: Classic body #2E82EC -> set body #0774FD (sat x 1.00, sat power 2.20, warm 0.0 deg, value lift 0.881 for luminance -0.031; before this Task #1AA0FF)
   ok   cs_neon_reef/blue_whale: the creature keeps its hue (body hue moves 0.0 deg, at most 10)
-  ok   cs_neon_reef/blue_whale: the printed set body #076FF3 describes the PNG (measured on it #076FF3, dE 0.2, at most 10)
+  ok   cs_neon_reef/blue_whale: the printed set body #0774FD describes the PNG (measured on it #0874FD, dE 0.2, at most 10)
   ok   cs_neon_reef/blue_whale: reach: 0 px beyond r 190
   ok   cs_neon_reef/blue_whale: alpha identical to the Classic base
   ok   cs_neon_reef/blue_whale: no alpha between 0 and 0.06
@@ -396,29 +426,21 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
   ok   check_skin cs_classic S6: pattern: 11 of 11 pass; worst plankton: 0 mark(s), 0 light-edge part(s), max mark dE 0.0, smallest free mark -, specks 0.000
   ok   check_skin cs_classic S7: not a special: 11 of 11 pass; worst clownfish: red 0.01 white 0.15 near-white 0.13 translucent 0
   ok   check_skin cs_classic S9: filled silhouette at 64 px: 11 of 11 pass; worst plankton: 64 px filled xor 0.0000
-  info check_skin cs_candy_shore declared bases: plankton #E1F18E, shrimp #FDC087, crab #F7866C, clownfish #FEB957, puffer #FEDA73, turtle #E2EB9E, octopus #DC97F1, dolphin #8FD9FC, shark #A8ACC2, whale #84D9FC, blue_whale #6BB1EC
+  info check_skin cs_candy_shore declared bases: plankton #E2F18E, shrimp #EBB27D, crab #E67C65, clownfish #F0AE52, puffer #FEEA83, turtle #E2EB9E, octopus #CF8EE3, dolphin #84C9EA, shark #A8ACC2, whale #79C8E8, blue_whale #5F9ED3
   ok   check_skin cs_candy_shore S1: silhouette XOR to Classic: 11 of 11 pass; worst plankton: xor 0.0000
   ok   check_skin cs_candy_shore S2: reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
-  ok   check_skin cs_candy_shore S3: outline colour and width: 11 of 11 pass; worst whale: navy xor 0.0175, edge ring navy 0.181 (Classic 0.177)
-  FAIL check_skin cs_candy_shore S4: hue, luminance, grey, contrast: 6 of 11 pass; worst turtle: base #E2EB9E (Classic #CBE376) hue -6.0 lum +0.090 S 0.33 contrast 10.7:1, recolour explains 1.00
-        FAIL shrimp base #FDC087 (Classic #FD924F) hue +6.0 lum +0.183 S 0.47 contrast 8.4:1, recolour explains 1.00: luminance +0.183
-        FAIL clownfish base #FEB957 (Classic #FE8E09) hue +2.4 lum +0.159 S 0.66 contrast 7.9:1, recolour explains 1.00: luminance +0.159
-        FAIL dolphin base #8FD9FC (Classic #5BB8FC) hue -6.0 lum +0.188 S 0.43 contrast 8.6:1, recolour explains 1.00: luminance +0.188
-        FAIL whale base #84D9FC (Classic #4BB7FC) hue -6.0 lum +0.192 S 0.48 contrast 8.6:1, recolour explains 1.00: luminance +0.192
-        FAIL blue_whale base #6BB1EC (Classic #2E82EC) hue -6.0 lum +0.179 S 0.55 contrast 5.9:1, recolour explains 1.00: luminance +0.179
-  ok   check_skin cs_candy_shore S5: chain dE: adjacent min 17.6 (>= 13.0), all pairs min 2.8 (>= 1.9); steps 37.5 29.7 37.2 17.6 24.2 92.3 56.9 24.9 27.0 20.5
+  ok   check_skin cs_candy_shore S3: outline colour and width: 11 of 11 pass; worst whale: navy xor 0.0391, edge ring navy 0.185 (Classic 0.177)
+  ok   check_skin cs_candy_shore S4: hue, luminance, grey, contrast: 11 of 11 pass; worst turtle: base #E2EB9E (Classic #CBE376) hue -6.0 lum +0.090 S 0.33 contrast 10.7:1, recolour explains 1.00
+  ok   check_skin cs_candy_shore S5: chain dE: adjacent min 18.0 (>= 13.0), all pairs min 2.7 (>= 1.9); steps 39.1 27.9 35.8 27.2 18.0 90.6 53.9 21.3 23.3 20.1
   ok   check_skin cs_candy_shore S6: pattern: 11 of 11 pass; worst plankton: 0 mark(s), 0 light-edge part(s), max mark dE 0.0, smallest free mark -, specks 0.000
-  ok   check_skin cs_candy_shore S7: not a special: 11 of 11 pass; worst clownfish: red 0.00 white 0.16 near-white 0.13 translucent 0
+  ok   check_skin cs_candy_shore S7: not a special: 11 of 11 pass; worst clownfish: red 0.00 white 0.15 near-white 0.13 translucent 0
   ok   check_skin cs_candy_shore S9: filled silhouette at 64 px: 11 of 11 pass; worst plankton: 64 px filled xor 0.0000
-  info check_skin cs_neon_reef declared bases: plankton #BBF21F, shrimp #FE6E14, crab #FA1A05, clownfish #FE8A00, puffer #FED607, turtle #C4EC38, octopus #B22BF6, dolphin #1B9EFD, shark #8193CF, whale #12A1FD, blue_whale #076FF3
+  info check_skin cs_neon_reef declared bases: plankton #BBF21F, shrimp #FE6E14, crab #FA1A05, clownfish #FE8A00, puffer #FED607, turtle #C4EC38, octopus #B92DFF, dolphin #1B9EFD, shark #919FCF, whale #12A1FD, blue_whale #0774FD
   ok   check_skin cs_neon_reef S1: silhouette XOR to Classic: 11 of 11 pass; worst plankton: xor 0.0000
   ok   check_skin cs_neon_reef S2: reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
   ok   check_skin cs_neon_reef S3: outline colour and width: 11 of 11 pass; worst plankton: navy xor 0.0000, edge ring navy 0.994 (Classic 0.994)
-  FAIL check_skin cs_neon_reef S4: hue, luminance, grey, contrast: 8 of 11 pass; worst shrimp: base #FE6E14 (Classic #FD924F) hue +0.0 lum -0.098 S 0.92 contrast 4.8:1, recolour explains 1.00
-        FAIL octopus base #B22BF6 (Classic #C56DF1) hue +0.0 lum -0.113 S 0.83 contrast 2.9:1, recolour explains 1.00: outline contrast 2.94:1
-        FAIL shark base #8193CF (Classic #929AB5) hue +0.0 lum -0.026 S 0.38 contrast 4.5:1, recolour explains 1.00: grey creature saturation 0.38
-        FAIL blue_whale base #076FF3 (Classic #2E82EC) hue +0.0 lum -0.047 S 0.97 contrast 2.9:1, recolour explains 1.00: outline contrast 2.94:1
-  ok   check_skin cs_neon_reef S5: chain dE: adjacent min 24.3 (>= 13.0), all pairs min 3.1 (>= 1.9); steps 98.0 27.6 43.4 44.4 34.9 193.3 81.9 24.7 24.3 35.1
+  ok   check_skin cs_neon_reef S4: hue, luminance, grey, contrast: 11 of 11 pass; worst shrimp: base #FE6E14 (Classic #FD924F) hue +0.0 lum -0.098 S 0.92 contrast 4.8:1, recolour explains 1.00
+  ok   check_skin cs_neon_reef S5: chain dE: adjacent min 27.6 (>= 13.0), all pairs min 3.1 (>= 1.9); steps 98.0 27.6 43.4 44.4 34.9 196.1 84.3 30.9 29.9 36.4
   ok   check_skin cs_neon_reef S6: pattern: 11 of 11 pass; worst plankton: 0 mark(s), 0 light-edge part(s), max mark dE 0.0, smallest free mark -, specks 0.000
   ok   check_skin cs_neon_reef S7: not a special: 11 of 11 pass; worst clownfish: red 0.02 white 0.15 near-white 0.13 translucent 0
   ok   check_skin cs_neon_reef S9: filled silhouette at 64 px: 11 of 11 pass; worst plankton: 64 px filled xor 0.0000
@@ -504,4 +526,4 @@ SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs ass
 
 == review sheets
 
-RESULT: 2 failed check(s), 0 error(s), 65 PNG written
+RESULT: 0 failed check(s), 0 error(s), 65 PNG written
