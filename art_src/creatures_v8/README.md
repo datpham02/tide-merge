@@ -8,9 +8,40 @@ and runs `tools/check_skin.gd`.
 
 | File | Species | Status |
 | --- | --- | --- |
-| `whale.svg` | whale (size 10) | pilot candidate, round 6 (redrawn from the Board's reference in round 5; the Board's six points of 2026-12-20) |
-| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 6 |
+| `whale.svg` | whale (size 10) | pilot candidate, round 7 (redrawn from the Board's reference in round 5; round 6 the Board's six points; round 7 the tail, the body and the flipper) |
+| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 6, **accepted by the Board as it is** (not changed in round 7) |
 | `tools/render_review.gd` | the task-local review renderer and preflight (writes `art_src/review/SOU-p4-creatures/`) | |
+
+## Round 7: the whale's tail (Board review of round 6, 2026-12-20, "sửa đuôi cá voi")
+
+Round 6 passed every check and the Board accepted the clownfish. The whale's tail was still a long straight stalk
+pointing left with a small notch, the body a long wedge, the flipper a thin blade. Round 7 redraws the whale's
+contour from the reference (the mirrored crop of `reference_512.png`, cropped and enlarged 3 x with `art-ops.py`
+for study; 2.55 study px per cu); everything else is round 6.
+
+1. **Tail as in the reference.** The underside rises from the belly bottom (322,422) into a short, thick tail stock
+   (stock bottom (156,314)) that curves up-left and ends in a two-lobed fluke: a wide V (136 degrees between the
+   lobes) of two rounded lobes opening up-left, the upper lobe pointing up (tip (130,164), 98 cu above the armpit
+   and roughly level with the head top at 150-164), the lower lobe pointing left (tip (46,254), at the bubble's
+   mid-height). The notch (106,226) and the armpit (166,262) are the contour's two rounded corners, as in the
+   reference; the stock is about 55 cu thick where the lobes begin (the reference's 39-60). Still one closed cubic
+   path (14 segments), ink + inset colour + the navy 8 anchor.
+2. **Rounder, fuller body.** A plump egg 272 cu tall (round 6: 248) and x 166..468 wide without the fluke (round 6's
+   wedge ran to x 42): snout (468,250) at the upper right, lower right (430,380), belly bottom (322,422), the
+   upper-left edge sweeping from the hump (300,150) down to the armpit. With the raised tail the whale fills the
+   circle on the right, the bottom and the upper-left; the lower-left quarter holds the flipper and the stock.
+3. **Flipper.** A rounded paddle hanging from the belly down-left, as the reference: ink paddle from its root on the
+   belly (x 284..306) to a rounded tip (apex (180,432)), about 40 cu across; colour paddle inset 7 (the ring check
+   samples 2..4 px inside the edge); the pale lens along its upper edge; the fold shade under the root.
+4. **Kept from round 6.** The spout (unchanged; the hump top is still (300,150) under its stem), the eye construction
+   (centre moved with the taller head to (330,262): 143 cu behind the snout, 112 below the top, the reference's
+   143 / 110), the blush, the smile, the white ribbed belly (its line now ends on the stock bottom at (186,352)),
+   the outline weights (inset 4 on top and the head, 5-6 on the fluke, 7 under the belly, on the navy 8 anchor),
+   the colours, the closed-eye arc, the recolour anchors, the skin recolours and the renderer (no whale geometry is
+   hard-coded in it, so it is unchanged).
+5. **Reach, checked along the curves.** The largest is the snout-to-lower-right curve: 215.2 + 4 = 219.2 cu = 186.3
+   final (t 0.5 215.1, t 0.75 214.9); snout 212.1 + 4 = 216.1 = 183.7; lower lobe tip 210 + 4 = 214 = 181.9 (the
+   curves beside it 203.5 and 206); flipper apex 191.7 (no stroke); spout top 182.4 + 2 = 156.7. Collider untouched.
 
 ## Round 6: the Board's six points on round 5 (Board review 2026-12-20)
 
