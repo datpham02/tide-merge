@@ -382,6 +382,7 @@ func test_today_card_play_and_daily_win() -> bool:
 	assert_true(game.level_runner.is_daily(), "a daily attempt")
 	assert_eq(game.level_runner.level_id, today, "of today's level")
 	assert_eq(game.level_runner.queue_seed(), 20261207, "with the date seed")
+	ui.level_win_screen.follow_system_motion = false
 	await _win(main)
 	assert_true(ui.level_win_screen.is_open(), "the win overlay")
 	assert_true(ui.level_win_screen.is_daily(), "the daily win")

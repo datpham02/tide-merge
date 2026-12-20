@@ -318,7 +318,9 @@ func test_touches_in_pause_settings_the_sink_and_game_over_drop_nothing() -> boo
 	# larger than it, at least 48 dp, inside the safe area, at the three phone sizes.
 	var window: Window = tree().root
 	var original: Vector2i = window.size
-	for size: Vector2i in [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640)]:
+	# Phase 4 (SOU-245, phase4-screens.md 2.2, part 10): the gap is exactly 16, the column
+	# ends at S_bot - 48 (Shop; S_bot = H - 56 here, no insets), and the tablet is added.
+	for size: Vector2i in [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1080, 2640), Vector2i(1440, 1920)]:
 		window.size = size
 		await step_physics(4)
 		await tree().process_frame
@@ -329,7 +331,9 @@ func test_touches_in_pause_settings_the_sink_and_game_over_drop_nothing() -> boo
 		var tag: String = "%dx%d" % [size.x, size.y]
 		assert_true(again_rect.get_center().y > screen.y * 0.5, "%s: Play again is in the lower half of the screen" % tag)
 		assert_true(home_rect.position.y >= again_rect.end.y and not home_rect.intersects(again_rect), "%s: Home is below Play again (Home %s, Play again %s)" % [tag, home_rect, again_rect])
-		assert_true(home_rect.position.y - again_rect.end.y <= 40.0, "%s: Home is directly below it (gap %.0f px)" % [tag, home_rect.position.y - again_rect.end.y])
+		assert_true(absf(home_rect.position.y - again_rect.end.y - 16.0) <= 1.0, "%s: Home is 16 below it (gap %.0f px)" % [tag, home_rect.position.y - again_rect.end.y])
+		var shop_rect: Rect2 = ui.game_over_screen.shop_button().get_global_rect()
+		assert_true(absf(shop_rect.end.y - (screen.y - 56.0 - 48.0)) <= 1.0, "%s: the column ends at S_bot - 48 (%.0f)" % [tag, shop_rect.end.y])
 		assert_true(home_rect.size.x * home_rect.size.y < again_rect.size.x * again_rect.size.y, "%s: Home is the smaller, secondary button" % tag)
 		assert_true(home_rect.size.x <= again_rect.size.x and home_rect.size.y <= again_rect.size.y, "%s: Home is no larger than Play again" % tag)
 		assert_true(home_rect.size.y >= 48.0 and home_rect.size.x >= 48.0, "%s: Home is at least 48 dp (%s)" % [tag, home_rect.size])
