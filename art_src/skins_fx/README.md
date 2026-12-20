@@ -183,7 +183,8 @@ opacity 0.88, light from the upper left.
   toward it lit white at 0.55; a radial white core; a white rim light just inside the lower-right edges.
 - **Confetti:** the slip is scaled 1.1 (its box was about 80 %). It has a front gradient `#F3F3F3` to `#E0E0E0`, a back
   gradient `#A9A9A9` under the fold to `#C6C6C6`, a rim light on the back's lower edge and a lit corner on the front.
-  The streamer is scaled 1.05 (it was 86 %). Its front segments are `#E4E4E4` with an offset white lit side; its
+  The streamer is scaled 1.17. At 1.05 the Board's render (f5c93bb) measured its box at 78 % with a 14 px margin
+  (the -20 degree turn shortens it); 1.17 gives about 87 %. Its front segments are `#E4E4E4` with an offset white lit side; its
   back segments are `#C0C0C0` with a `#D8D8D8` rim light.
 - **Pearls:** the bead grows from r 50 to 52 (it was 84 %). The pearls are lighter (darkest `#B4B4B4`, was `#A6A6A6`)
   with a soft rim-light band, and each bead has **one** highlight with a soft halo. SOU-221's second dot is removed
@@ -193,7 +194,8 @@ opacity 0.88, light from the upper left.
   of the band.
 
 **Peak area (S17):** the stars, the pair and the wave keep their SOU-221 footprints. The bead grows 7.5 %. The
-slip grows 21 %, the streamer 10 % and the curl 21 %. Their profiles had the most headroom (confetti 18 x 28 to
+slip grows 21 %, the streamer 37 % and the curl 21 %. The Board's render of run 2 passed S17 for confetti at
+4593 px2 of 14989 (with the streamer at 1.05). Their profiles had the most headroom (confetti 18 x 28 to
 36 px, ribbons 6 x 48 to 64 px). `tools/check_skin.gd` is the authority. If one is over, its fill is reduced first,
 then the data (m6 4.5).
 

@@ -6,8 +6,10 @@
      (55.5, 74) (72.5, 54) (89.5, 74) (106.5, 54), strip width 14, round caps; segments 2 and 4 the back of the
      paper, 1, 3 and 5 the front drawn over them (it flips at every kink); the #6B6B6B edge, width 22 under the
      strip; one group opacity 0.88. Five sharp kinks: never a letter, never the smooth ribbon curl.
-     Changed: the piece is scaled 1.05 about (64, 64) after its -20 degree turn (SOU-221's box was 86 %, at the
-     edge of part 3's 85 %): painted about x 6..122 (90 %).
+     Changed: the piece is scaled 1.17 about (64, 64) after its -20 degree turn. At 1.05 the Board's render
+     (f5c93bb) measured the box long side at 78 % with a 14 px margin (the turn shortens the x extent): the turned
+     extent with the 22 px edge is +-47.5 px unscaled, so 1.17 gives about x 8.4..119.6 (87 %, margin about 8),
+     y about 23..105. Drawn area x1.24 against 1.05; pop_fall's peak was 4593 px2 of the 14989 limit.
        front   segments 1, 3, 5: base #E4E4E4 (the soft inner shade on the lower-right side of the strip), with a
                white stroke 8 over each, offset 2.5 toward the upper left: the lit side and the highlight.
        back    segments 2, 4: base #C0C0C0 (lighter than SOU-221's #BDBDBD), with a #D8D8D8 stroke 3 offset 4.5
@@ -17,7 +19,7 @@
      Author: game-artist, SOU-243 (2026-12-20); SOU-221 before. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <g opacity="0.88">
-    <g transform="translate(64 64) scale(1.05) rotate(-20) translate(-64 -64)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(64 64) scale(1.17) rotate(-20) translate(-64 -64)" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M 21.5 74 L 38.5 54 L 55.5 74 L 72.5 54 L 89.5 74 L 106.5 54" stroke="#6B6B6B" stroke-width="22"/>
       <path d="M 38.5 54 L 55.5 74" stroke="#C0C0C0" stroke-width="14"/>
       <path d="M 72.5 54 L 89.5 74" stroke="#C0C0C0" stroke-width="14"/>
