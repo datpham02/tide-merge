@@ -59,7 +59,7 @@ func _paint_disc(img: Image, centre: Vector2i, radius: float, colour: Color) -> 
 			if Vector2(x - centre.x, y - centre.y).length() > radius:
 				continue
 			var p: Color = img.get_pixel(x, y)
-			if p.a8 == 255 and CheckSkin.Checker.delta_e(p, NAVY) > 20.0:
+			if p.a8 == 255 and not CheckSkin.Checker.is_outline(p):
 				img.set_pixel(x, y, Color(colour, 1.0))
 
 
@@ -127,9 +127,14 @@ func test_the_report_names_every_check_and_the_calibration() -> bool:
 func test_classic_reads_its_declared_base_colours() -> bool:
 	var classic: Dictionary = _checker().declared_bases("cs_classic")
 	assert_eq(classic.size(), 11, "a base colour for each of the 11")
-	assert_eq(CheckSkin.Checker.hex(classic["crab"]), "#F0533A", "crab: the middle stop of crab_body_grad")
+	# SOU-246: Classic's base is the body colour of the AI Classic PNG (was the SVG's crab_body_grad stop #F0533A).
+	var crab: Color = classic["crab"]
+	var crab_png: Image = _checker().classic["bases"]["crab"]
+	assert_eq(CheckSkin.Checker.hex(crab), CheckSkin.Checker.hex(CheckSkin.Checker.CreatureArt.dominant_body_colour(crab_png)),
+		"crab: the body colour measured on its base PNG")
+	assert_true(minf(crab.h, 1.0 - crab.h) * 360.0 <= 25.0 and crab.s >= 0.4, "the crab's body is red (%s)" % CheckSkin.Checker.hex(crab))
 	var candy: Dictionary = _checker().declared_bases("cs_candy_shore")
-	assert_eq(candy.size(), 11, "the set's data-skin-base for each of the 11")
+	assert_eq(candy.size(), 11, "the set's base colour (sets.json style) for each of the 11")
 	return true
 
 
@@ -199,7 +204,7 @@ func test_s3_fails_when_the_outline_is_recoloured() -> bool:
 	for y: int in 512:
 		for x: int in 512:
 			var p: Color = img.get_pixel(x, y)
-			if p.a8 >= 200 and CheckSkin.Checker.delta_e(p, NAVY) <= 10.0:
+			if p.a8 >= 200 and CheckSkin.Checker.is_outline(p):
 				img.set_pixel(x, y, Color("#5A2D82", p.a))
 	var one: Dictionary = _checker().check_creature(SP, img, _classic_base())
 	assert_true(not _status(one, "S3"), "S3 fails: the outline is not navy (%s)" % one["S3"]["detail"])
@@ -232,7 +237,10 @@ func test_s4_fails_a_dark_body_and_a_base_the_png_does_not_carry() -> bool:
 
 func test_s4_grey_creature_stays_grey() -> bool:
 	var b: Color = _classic_base("shark")
-	var shark: Dictionary = _check("shark", _recoloured("shark", Color.from_hsv(b.h, minf(b.s * 3.0, 1.0), b.v)))
+	assert_true(b.s < CheckSkin.Checker.GREY_CLASSIC_SAT, "Classic's shark is grey (S %.2f)" % b.s)
+	# SOU-246: the AI shark is greyer than the SVG one, so 3 x its saturation can stay under the grey limit; the
+	# case colours it clearly (at least 0.6).
+	var shark: Dictionary = _check("shark", _recoloured("shark", Color.from_hsv(b.h, maxf(0.6, minf(b.s * 3.0, 1.0)), b.v)))
 	assert_true(not _status(shark, "S4"), "S4 fails: the shark is no longer grey (%s)" % shark["S4"]["detail"])
 	return true
 

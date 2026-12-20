@@ -1,0 +1,114 @@
+{
+  "_about": "SOU-246. Eye and cheek ellipses of art_src/creatures_ai/<id>.webp in SOURCE pixels (1024 x 1024). Measured by eye on 3x crops of the sources (game-artist, 2026-12-20); each eye ellipse encloses the whole eye including its dark rim, with about 4 px of margin. `rotation` is in degrees, clockwise on screen, around the centre. tools/export_creatures_ai.gd grows each eye by 2 output px for the base fill, cuts eyes_open with the ellipse as given, draws eyes_closed centred on it, and keeps the cheek ellipses out of the set recolours.",
+  "crab_note": "The crab's eyes are on stalks: the eye is the dark pupil inside the red orb, so the orb and its rim stay in the base and the closed lash sits on the orb.",
+  "fit_note": "fit = the crop square the export tool computes from the source's alpha (origin in source px, side in source px; canvas px = (source px - origin) x 512 / side). Copied from the tool's round-1 preflight; the tool fails a check when it differs from what it computes. tools/check_skin.gd places the cheek ellipses on the canvas with it.",
+  "creatures": {
+    "plankton": {
+      "fit": { "origin": [-36, -38], "side": 1116 },
+      "eyes": [
+        { "centre": [599, 597], "radii": [52, 59], "rotation": 0 },
+        { "centre": [794, 575], "radii": [42, 54], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [571, 672], "radii": [41, 31], "rotation": 0 },
+        { "centre": [827, 638], "radii": [27, 28], "rotation": 0 }
+      ]
+    },
+    "shrimp": {
+      "fit": { "origin": [-14, -48], "side": 1123 },
+      "eyes": [
+        { "centre": [534, 459], "radii": [55, 56], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [502, 523], "radii": [34, 30], "rotation": 0 }
+      ]
+    },
+    "crab": {
+      "fit": { "origin": [-190, -187], "side": 1407 },
+      "eyes": [
+        { "centre": [397, 398], "radii": [44, 42], "rotation": 0 },
+        { "centre": [617, 400], "radii": [44, 44], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [350, 507], "radii": [37, 28], "rotation": 0 },
+        { "centre": [643, 507], "radii": [35, 28], "rotation": 0 }
+      ]
+    },
+    "clownfish": {
+      "fit": { "origin": [-76, -87], "side": 1181 },
+      "eyes": [
+        { "centre": [776, 516], "radii": [48, 55], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [745, 579], "radii": [35, 31], "rotation": 0 }
+      ]
+    },
+    "puffer": {
+      "fit": { "origin": [-68, -69], "side": 1175 },
+      "eyes": [
+        { "centre": [609, 507], "radii": [56, 61], "rotation": 0 },
+        { "centre": [829, 493], "radii": [45, 57], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [572, 587], "radii": [43, 35], "rotation": 0 },
+        { "centre": [854, 562], "radii": [34, 31], "rotation": 0 }
+      ]
+    },
+    "turtle": {
+      "fit": { "origin": [-136, -106], "side": 1305 },
+      "eyes": [
+        { "centre": [771, 426], "radii": [48, 55], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [739, 492], "radii": [37, 29], "rotation": 0 }
+      ]
+    },
+    "octopus": {
+      "fit": { "origin": [-165, -157], "side": 1361 },
+      "eyes": [
+        { "centre": [427, 412], "radii": [48, 54], "rotation": 0 },
+        { "centre": [658, 410], "radii": [47, 54], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [396, 475], "radii": [36, 27], "rotation": 0 },
+        { "centre": [688, 475], "radii": [33, 27], "rotation": 0 }
+      ]
+    },
+    "dolphin": {
+      "fit": { "origin": [-71, -57], "side": 1198 },
+      "eyes": [
+        { "centre": [755, 484], "radii": [42, 46], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [720, 537], "radii": [32, 25], "rotation": 0 }
+      ]
+    },
+    "shark": {
+      "fit": { "origin": [-126, -123], "side": 1296 },
+      "eyes": [
+        { "centre": [714, 525], "radii": [46, 51], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [680, 580], "radii": [32, 23], "rotation": 0 }
+      ]
+    },
+    "whale": {
+      "fit": { "origin": [-51, -25], "side": 1112 },
+      "eyes": [
+        { "centre": [656, 590], "radii": [48, 49], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [619, 652], "radii": [34, 28], "rotation": 0 }
+      ]
+    },
+    "blue_whale": {
+      "fit": { "origin": [-175, -151], "side": 1399 },
+      "eyes": [
+        { "centre": [759, 503], "radii": [42, 47], "rotation": 0 }
+      ],
+      "cheeks": [
+        { "centre": [725, 560], "radii": [32, 23], "rotation": 0 }
+      ]
+    }
+  }
+}

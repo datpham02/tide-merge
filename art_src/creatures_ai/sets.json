@@ -1,0 +1,40 @@
+{
+  "_about": "SOU-246 round 3. Colour mapping of the two creature sets on the AI Classic bases, applied by tools/export_creatures_ai.gd (recolour_image) to assets/skins/<set>/<id>_base.png and rebuilt the same way by tools/check_skin.gd. Every creature keeps its own hue (Board, run 1: 'Today's sets keep each creature's own hue'). Per body pixel: saturation x sat_scale, then eased toward full by sat_power (1 = none, above 1 = more vivid) and, for a grey creature (Classic body saturation under 0.25), capped at grey_sat_max; value moved by `lift` (above 0 toward 1, below 0 scaled down); hue turned toward 35 deg (warm) by at most warm_deg. `lift` is solved per creature within lift_min..lift_max so the creature's body colour (the median of its main hue band, measured on the Classic base) changes its relative luminance by lum_shift (round 3: a negative lift lets a set whose desaturation alone already lightens past lum_shift land on it, inside check_skin S4's skin_lum_shift_max 0.15); then, when contrast_min is set, raised until the body has that WCAG contrast to the #2B2D42 outline (S4's skin_outline_contrast_min is 3.0). Body pixel = opaque, not outline ink, not white, outside the cheek ellipses of eyes.json (2 px soft edge); the eye-fill area is recoloured with the body around it so the blink stays seamless in the set.",
+  "style_note": "`style` is the set's look; `creatures.<id>` may override any key for one creature (round 3: the puffer in Candy Shore, see its `why`). `before` is the set's body colour before this Task (data-skin-base of the old SVG set art), for reference only: it is not used.",
+  "sets": {
+    "cs_candy_shore": {
+      "look": "the soft pastel version: lighter, less saturated, a touch warmer",
+      "style": { "sat_scale": 0.68, "sat_power": 1.0, "warm_deg": 6.0, "lum_shift": 0.09, "lift_min": -0.4, "lift_max": 0.55 },
+      "creatures": {
+        "plankton": { "before": "#A0F59D" },
+        "shrimp": { "before": "#FFA8BB" },
+        "crab": { "before": "#F2886D" },
+        "clownfish": { "before": "#FFBC70" },
+        "puffer": { "before": "#FFE97A", "warm_deg": 0.0, "sat_scale": 0.6, "why": "the Classic yellow is already at full value, so a lift cannot lighten it, and turning it warm darkens it (run 2: 'Candy Shore is lighter' failed); no warm turn and a little less saturation make it lighter" },
+        "turtle": { "before": "#7ACCAA" },
+        "octopus": { "before": "#B980D6" },
+        "dolphin": { "before": "#A1DAE6" },
+        "shark": { "before": "#AFB1CC" },
+        "whale": { "before": "#8189CC" },
+        "blue_whale": { "before": "#51A2CC" }
+      }
+    },
+    "cs_neon_reef": {
+      "look": "the vivid version: more saturated, a little brighter",
+      "style": { "sat_scale": 1.0, "sat_power": 2.2, "warm_deg": 0.0, "lum_shift": 0.03, "lift_max": 0.35, "contrast_min": 3.15, "grey_sat_max": 0.30 },
+      "creatures": {
+        "plankton": { "before": "#A0F224" },
+        "shrimp": { "before": "#FF708D" },
+        "crab": { "before": "#FF4326" },
+        "clownfish": { "before": "#FF9900" },
+        "puffer": { "before": "#FFE01A" },
+        "turtle": { "before": "#21D94F" },
+        "octopus": { "before": "#BE3DFF" },
+        "dolphin": { "before": "#40CFFF" },
+        "shark": { "before": "#969BD6" },
+        "whale": { "before": "#776BFF" },
+        "blue_whale": { "before": "#1AA0FF" }
+      }
+    }
+  }
+}
