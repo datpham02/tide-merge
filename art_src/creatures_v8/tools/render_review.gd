@@ -3,8 +3,9 @@ extends SceneTree
 ## Artwork production script (game-artist, kind 3): deterministic (no random numbers, no network, no clock in the
 ## output). It reads only res://art_src/creatures_v8/*.svg, res://art_src/skins/cs_*/<species>.svg, the creature
 ## PNGs of res://assets/creatures/, the skin PNGs of res://assets/skins/, the pool art of res://assets/pool_bg/, the
-## Home and Phase 2 UI art of res://assets/ui/art/home/ and /phase2/, res://data/skins.json and the Board's concept
-## res://docs/design/home-revamp/concept.webp (one crop, for fit_90.png only), and writes only into
+## Home and Phase 2 UI art of res://assets/ui/art/home/ and /phase2/, res://data/skins.json and the Board's creature
+## reference res://docs/design/phase4-revamp/creatures_reference.png (two crops, for fit_90.png and
+## reference_512.png only), and writes only into
 ## res://art_src/review/SOU-p4-creatures/. Never loaded by the game (art_src/ has a .gdignore). Nothing in
 ## assets/ changes: the v8 candidates are rasterised here, in memory, with the same layer isolation as
 ## tools/export_creatures.gd, and the recolours with the same rule as tools/export_skins.gd (copied, so this tool does
@@ -31,9 +32,13 @@ extends SceneTree
 ##                        (assets/skins PNG) | v8 (the v8 SVG through the export_skins rule) at 360, 90 and 48
 ##   silhouette.png       per species: today's alpha mask, v8's, their XOR (red = only one of them, grey = both),
 ##                        and the filled 64 px silhouettes (the S9 test) blown up 4 x
-##   fit_90.png           (Board, round 2) the concept's whale (a crop of docs/design/home-revamp/concept.webp), the v8
-##                        whale and clownfish, then today's other nine, all at a 90 px bubble: on the Classic water, on
-##                        paper, and blown up 2 x nearest on the water
+##   fit_90.png           (Board, round 2) the reference's whale (round 5: a crop of creatures_reference.png, mirrored
+##                        to face right; rounds 2-4 used the Home concept), the v8 whale and clownfish, then today's
+##                        other nine, all at a 90 px bubble: on the Classic water, on paper, and blown up 2 x nearest
+##   reference_512.png    (Board, round 5) per species on paper: the reference crop scaled so the creature is the size
+##                        of the drawing at the 512 canvas, the same crop mirrored (the drawing faces right), the v8
+##                        with the eyes open and with the eyes closed (no bubble), so the redraw can be checked
+##                        against the picture it was drawn from
 ##   outline_512.png      (Board, round 3) per species at 512 px on paper: the line work alone with the eyes open, the
 ##                        same with the eyes closed, then the full render. "Line work alone" = only the elements tagged
 ##                        data-line in the SVG (the navy ink silhouette, the 16 outline, the tapered inner lines, the
@@ -59,9 +64,19 @@ const POOL: String = "res://assets/pool_bg/"
 const HOME: String = "res://assets/ui/art/home/"
 const PHASE2: String = "res://assets/ui/art/phase2/"
 const DATA: String = "res://data/skins.json"
-const CONCEPT: String = "res://docs/design/home-revamp/concept.webp"
-## The concept's whale (body, blush, belly and the splash under it) in that 941 x 1672 image.
-const CONCEPT_WHALE: Rect2i = Rect2i(340, 560, 310, 210)
+## The Board's creature reference (1280 x 720, Board decision 2026-12-20) and the crops of the two pilot creatures
+## in it (whale bottom middle, clownfish top right), in reference pixels.
+const REFERENCE: String = "res://docs/design/phase4-revamp/creatures_reference.png"
+const REF_CROP: Dictionary = {
+	"whale": Rect2i(420, 455, 300, 235),
+	"clownfish": Rect2i(930, 35, 300, 210),
+}
+## Final pixels (512 canvas, 0.85 scale) per reference pixel: the mapping scale of each v8 file's header
+## (1.56 cu / px whale, 1.54 cu / px clownfish) times 0.85.
+const REF_SCALE: Dictionary = {
+	"whale": 1.326,
+	"clownfish": 1.309,
+}
 const OUT: String = "res://art_src/review/SOU-p4-creatures/"
 
 const CANVAS: int = 512
@@ -70,11 +85,11 @@ const PILOT: Array[String] = ["whale", "clownfish"]
 const SPECIES: Array[String] = ["plankton", "shrimp", "crab", "clownfish", "puffer", "turtle", "octopus", "dolphin",
 	"shark", "whale", "blue_whale"]
 const SETS: Array[String] = ["cs_candy_shore", "cs_neon_reef"]
-## Species whose declared base the Board changed in round 4 (2026-12-19), with the reason: the "same as today"
-## check becomes a note for them, and the skin overlays authored on the old base are recoloured through the
-## fallback in _read_recipe.
+## Species whose declared base the Board changed (round 4, 2026-12-19; round 5 takes the reference's blue), with the
+## reason: the "same as today" check becomes a note for them, and the skin overlays authored on the old base are
+## recoloured through the fallback in _read_recipe.
 const PALETTE_CHANGED: Dictionary = {
-	"whale": "the concept's sky blue, about #6EC6F5 to #3D9BE0, with a white belly and pink cheeks",
+	"whale": "the reference's sky blue (#7BC9F7 top, #4FA8EE base, #3789D8 bottom) with a white belly and a rosy cheek",
 }
 const THEMES: Array[String] = ["pt_classic", "pt_twilight_reef", "pt_emerald_cove"]
 
@@ -200,6 +215,7 @@ func _initialize() -> void:
 	_sheet_silhouette()
 	_sheet_fit()
 	_sheet_outline()
+	_sheet_reference()
 	_report.append("")
 	_report.append("RESULT: %d failed check(s), %d error(s), %d PNG written" % [_fails, _errors, _written.size()])
 	for path: String in _written:
@@ -1168,12 +1184,14 @@ func _sheet_silhouette() -> void:
 
 # --------------------------------------------------------------------------------------------- sheet: fit
 
-## (Board, round 2) Does the new style fit the rest? The concept's whale, the v8 whale and clownfish, then today's
-## other nine in ladder order, every creature at a 90 px bubble (the concept crop scaled so its whale is about that
-## size): row 1 on the Classic water, row 2 on paper, row 3 the water row blown up 2 x nearest.
+## (Board, round 2) Does the new style fit the rest? The reference's whale (round 5; mirrored to face right), the v8
+## whale and clownfish, then today's other nine in ladder order, every creature at a 90 px bubble (the reference
+## crop scaled so its whale is about that size): row 1 on the Classic water, row 2 on paper, row 3 the water row
+## blown up 2 x nearest.
 func _sheet_fit() -> void:
 	var side: int = roundi(90.0 * 512.0 / 400.0)
-	var concept: Image = _concept_whale(side + 24)
+	var concept: Image = _reference_crop("whale", float(side + 24) / float((REF_CROP["whale"] as Rect2i).size.y))
+	concept.flip_x()
 	var others: Array[String] = []
 	for sp: String in SPECIES:
 		if not PILOT.has(sp):
@@ -1217,21 +1235,47 @@ func _sheet_fit() -> void:
 	_save(canvas, OUT + "fit_90.png")
 
 
-## The concept's whale crop, scaled so the crop is `height` px high (its whale body is then close to a 90 px piece).
-func _concept_whale(height: int) -> Image:
-	var src: Image = Image.load_from_file(ProjectSettings.globalize_path(CONCEPT))
-	if src == null or src.is_empty():
-		_error("cannot read %s" % CONCEPT)
-		return Image.create_empty(height, height, false, Image.FORMAT_RGBA8)
-	src.convert(Image.FORMAT_RGBA8)
-	var rect: Rect2i = CONCEPT_WHALE.intersection(Rect2i(0, 0, src.get_width(), src.get_height()))
+## The reference crop of a pilot species (REF_CROP), scaled by `scale` (output px per reference px), Lanczos.
+func _reference_crop(sp: String, scale: float) -> Image:
+	var src: Image = _png(REFERENCE)
+	var rect: Rect2i = (REF_CROP[sp] as Rect2i).intersection(Rect2i(0, 0, src.get_width(), src.get_height()))
 	if rect.size.x <= 0 or rect.size.y <= 0:
-		_error("concept crop %s is outside the image" % rect)
-		return Image.create_empty(height, height, false, Image.FORMAT_RGBA8)
+		_error("reference crop %s of %s is outside the image" % [rect, sp])
+		return Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
 	var crop: Image = src.get_region(rect)
-	var w: int = maxi(1, roundi(float(rect.size.x) * float(height) / float(rect.size.y)))
-	crop.resize(w, height, Image.INTERPOLATE_LANCZOS)
+	var w: int = maxi(1, roundi(float(rect.size.x) * scale))
+	var h: int = maxi(1, roundi(float(rect.size.y) * scale))
+	crop.resize(w, h, Image.INTERPOLATE_LANCZOS)
 	return crop
+
+
+# --------------------------------------------------------------------------------------- sheet: reference
+
+## (Board, round 5) Each redraw beside the picture it was drawn from, at the same size: per species on paper, the
+## reference crop scaled by REF_SCALE (so its creature is as large as the drawing at the 512 canvas), the same crop
+## mirrored (the drawing faces right, the reference left), the v8 eyes open and the v8 eyes closed (no bubble).
+func _sheet_reference() -> void:
+	var cell: int = CANVAS
+	var cols: int = 4
+	var w: int = PAD + cols * (cell + GAP) - GAP + PAD
+	var row_h: int = cell + 2 * PAD
+	var canvas: Image = Image.create_empty(w, PILOT.size() * row_h, false, Image.FORMAT_RGBA8)
+	canvas.fill(PAPER)
+	for r: int in PILOT.size():
+		var sp: String = PILOT[r]
+		var top: int = r * row_h + PAD
+		var crop: Image = _reference_crop(sp, float(REF_SCALE[sp]))
+		var mirrored: Image = crop.duplicate() as Image
+		mirrored.flip_x()
+		var cells: Array[Image] = [crop, mirrored, _piece(sp, "v8", 400.0, false, false), _piece(sp, "v8", 400.0, true, false)]
+		for c: int in cols:
+			var img: Image = cells[c]
+			var x: int = PAD + c * (cell + GAP) + (cell - img.get_width()) / 2
+			var y: int = top + (cell - img.get_height()) / 2
+			_put(canvas, img, Vector2i(x, y))
+		if r > 0:
+			canvas.fill_rect(Rect2i(0, r * row_h, w, 4), RULE)
+	_save(canvas, OUT + "reference_512.png")
 
 
 # ----------------------------------------------------------------------------------------- sheet: outline

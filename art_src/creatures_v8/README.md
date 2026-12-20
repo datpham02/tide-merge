@@ -8,9 +8,52 @@ and runs `tools/check_skin.gd`.
 
 | File | Species | Status |
 | --- | --- | --- |
-| `whale.svg` | whale (size 10) | pilot candidate, round 4 (identity, colour, line weight) |
-| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 4 |
+| `whale.svg` | whale (size 10) | pilot candidate, round 5 (redrawn from the Board's reference) |
+| `clownfish.svg` | clownfish (size 4) | pilot candidate, round 5 |
 | `tools/render_review.gd` | the task-local review renderer and preflight (writes `art_src/review/SOU-p4-creatures/`) | |
+
+## Round 5: redrawn from the Board's reference (Board decision 2026-12-20)
+
+After four hand-drawn rounds the Board made a reference with an image generator,
+`docs/design/phase4-revamp/creatures_reference.png` (README part 4: a reference only; the game art stays
+hand-authored SVG). Round 5 redraws the whale (bottom middle of that picture) and the clownfish (top right) from
+it: silhouette, face, eye construction, colours, gradients, rim light, gloss and the continuous navy outline, as
+close as the game rules allow. Each file's header gives the pixel-to-unit mapping (1.56 / 1.54 cu per reference
+pixel), the nodes, the reaches and the clearances.
+
+What the reference gives, and what the files take:
+
+1. **Side view, one eye.** Both creatures are drawn in profile with one eye: a navy ring, a large dark iris with
+   a blue bottom set toward the front, a white crescent at the lower front, a big catch-light upper-left and a
+   small one lower-right. The eye is drawn a little larger than the reference's (whale ink r 30 cu against about
+   25, clownfish r 26 against about 21) so it still reads at 48 px. `eyes_closed` is a happy closed-eye arc at the
+   same centre.
+2. **Shapes.** Whale: a big round head, a short body tapering to a small two-lobed fluke, a small spout, a leaf
+   flipper that hangs below the belly, a white belly from the lip line to the tail stock with four grooves, a flat
+   rosy cheek behind-below the eye, a small upturned mouth between the eye and the snout. Clownfish: an oval body
+   longer than tall, a tall rounded dorsal fin, a fan tail, small pectoral, pelvic and anal fins, all with darker
+   ray lines; three white bands (head, body, tail base) bowed toward the snout, each edged navy; a lighter cream
+   front.
+3. **Colour and light.** Whale `#7BC9F7` top, `#4FA8EE` base, `#3789D8` bottom (the declared base is now the
+   reference's mid blue), belly white to `#D5E0EE`; clownfish `#FFB84D` top, `#FF9F1C` base (the species colour,
+   kept), `#E07818` bottom. A thin lighter rim along the lit top edge (the reference's light edge along the back,
+   so the rim stroke's gradient is now strongest at the top and gone below 55 %), one pale gloss plus a dot on
+   the upper front of the head, a soft dome light, a lower-back core shadow, the ambient shade.
+4. **Line.** One closed outer contour per creature (ink fill + inset colour fill + the navy 16 anchor stroke, as
+   rounds 3-4), with corners only where the reference has them (the fin bases, the whale's fluke armpit); the
+   fins that overlap the body (whale flipper; clownfish pectoral, pelvic, anal) are separate outlined shapes in
+   front or behind, as the reference draws them; their outer edges carry 8+ cu of navy for the outline-ring
+   check. The lip / belly line of the whale meets the outline at the lip as in the reference.
+
+**Game rules that win over the reference** (the Board's two, plus the standing ones): facing **right** (style
+sheet: creatures face +x; the reference faces left, so every point is mirrored and `reference_512.png` shows the
+crop both as is and mirrored); everything inside r 190 final with the tail as drawn (whale 186.0, clownfish 184.7;
+no curl was needed, the spout stays small); collider r 200 untouched; the five layer names, the eight groups and
+the canvas; the recolour anchors.
+
+**Skin sets.** As round 4: `tools/export_skins.gd` needs no change; the Candy Shore and Neon Reef whale overlays'
+`data-classic-base` must become the new base (`#4FA8EE`) and both species' overlays must be re-authored on the new
+geometry in the skin Task. The renderer's fallback recolours with the v8 declared base and notes it.
 
 ## Round 4: identity, colour, line weight (Board review of round 3, 2026-12-19)
 
@@ -115,11 +158,14 @@ amended (a v8 section) in a follow-up documentation Task once the Board approves
 
 ## Provenance
 
-Original, hand-authored SVG text by `game-artist`, no image model, no traced reference. The Board's Home concept
-(`docs/design/home-revamp/concept.webp`) is the target described in words (round mass, pale belly, small rounded
-fins, dome light, broad rim light, big soft gloss, large glossy eyes, rosy cheeks, wide smile, closed-eye smile;
-round 4: sky blue back, white belly, lifted tail with a heart-shaped fluke, bold white bands edged in navy);
-no shape is copied from it. The renderer crops the concept's whale into `fit_90.png` for comparison only.
+Original, hand-authored SVG text by `game-artist`. Round 5: drawn from the Board's reference
+`docs/design/phase4-revamp/creatures_reference.png` (made with an image generator; Board decision 2026-12-20,
+README part 4, which relaxes the style sheet's "no image model" rule for references only): the picture was
+cropped and enlarged with `art-ops.py crop` / `resize` for study, its landmarks measured and mirrored into
+creature units (the mapping is in each file's header), and the shapes authored as cubic paths; nothing is traced
+or embedded. Rounds 1-4 used the Board's Home concept (`docs/design/home-revamp/concept.webp`) described in words.
+The renderer crops the reference's whale and clownfish into `fit_90.png` and `reference_512.png` for comparison
+only.
 
 ## Rendering (the Board runs it; `game-artist` cannot run `godot --script`)
 
