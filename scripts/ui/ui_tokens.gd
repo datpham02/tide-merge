@@ -602,3 +602,44 @@ const GAME_OVER_SPARKLE_S: float = 0.7
 const STAR_SPARKLES: int = 6
 const STAR_SPARKLE_REACH: float = 90.0
 const STAR_SPARKLE_S: float = 0.4
+
+# --- Phase 4: the HUD and the power-up tray (phase4-screens.md 4; SOU-247) ----------------
+## The rectangles are today's (4.1); only the plates change. Art in `assets/ui/art/phase4/`,
+## margins from `art_src/phase4/README.md`.
+const HUD_PAUSE: float = 136.0
+## The Best pill: `star` 44 + "BEST" 36 over the value 52. Today's real rectangle is
+## 270 x 144 (4.1: the same rectangles; the goal pill that replaces it is 144 tall too and
+## the score hangs 6 px under either), not the 136 of 4.2's table.
+const HUD_BEST_PILL: Vector2 = Vector2(270.0, 144.0)
+const HUD_BEST_CAPTION_FONT: int = 36
+const HUD_BEST_VALUE_FONT: int = 52
+## The goal pill keeps one width for every goal and drops count (m3 7.4).
+const HUD_GOAL_PILL: Vector2 = Vector2(392.0, 144.0)
+## `hud_pill`: nine-patch 40 all round; `hud_chip` / `hud_chip_amber` 40 / 40 / 40 / 44;
+## `hud_toast` 40 / 40 / 40 / 46; `hud_next_tag` 24 / 24 / 24 / 30.
+const HUD_PILL_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 40.0)
+const HUD_CHIP_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 44.0)
+## The amber drops part is 80 tall inside the goal pill: the top margin gives up 4 px so
+## the two caps (36 + 44) fit it without overlapping.
+const HUD_CHIP_AMBER_MARGINS: Vector4 = Vector4(40.0, 36.0, 40.0, 44.0)
+const HUD_TOAST_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 46.0)
+const HUD_NEXT_TAG: Vector2 = Vector2(136.0, 56.0)
+const HUD_NEXT_TAG_MARGINS: Vector4 = Vector4(24.0, 24.0, 24.0, 30.0)
+const HUD_PORTHOLE: float = 208.0
+## The event chips sit at T + 278 (they move with the top inset).
+const HUD_CHIP_Y: float = 278.0
+## The hint pill's text fits the slot's real width minus this (24 a side).
+const HUD_HINT_PAD: float = 48.0
+## Board (SOU-245 review): a number and an icon beside it are at least 16 px apart.
+const HUD_NUMBER_ICON_GAP: int = 16
+## The fan: `tray_slot_armed` 148 behind an armed slot; the badges `tray_badge` 60 x 44
+## (nine-patch 20) and `tray_badge_free` 60 x 32 (20 / 12 / 20 / 12).
+const TRAY_ARMED_RING: float = 148.0
+const TRAY_BADGE: Vector2 = Vector2(60.0, 44.0)
+const TRAY_BADGE_FREE: Vector2 = Vector2(60.0, 32.0)
+const TRAY_BADGE_MARGINS: Vector4 = Vector4(20.0, 20.0, 20.0, 20.0)
+const TRAY_BADGE_FREE_MARGINS: Vector4 = Vector4(20.0, 12.0, 20.0, 12.0)
+const TRAY_BADGE_FONT: int = 38
+const TRAY_BADGE_FREE_FONT: int = 32
+## The assist slot's gold ring (the armed ring art) while it waits unarmed.
+const TRAY_ASSIST_RING_ALPHA: float = 0.6
