@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge, Phase 4 Track B (SOU-243, run 2): CANDIDATE B for fx_droplet, rendered to the review sheet only
+     (never exported to assets/). A different silhouette, not a recolour: a long thin streak drop (a drop in fast
+     flight), bulb circle (32, 49) r 11, tip (32, 3), the long side 1 : 2.6, body FX_FOAM at a flat 0.65, a 3 px
+     FX_WHITE rim, one highlight. Painted y 1.5..61.5 = 94 %.
+     Expected to lose: at 24 px the bulb is about 8 px and the streak reads as a dash, close to the Current's
+     streaks (part 8.4) and to a falling line, not a splash; A's round bulb reads as a drop at every size.
+     Provenance: original, hand-authored SVG text. Author: game-artist, SOU-243 (2026-12-20). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g opacity="0.88">
+    <path d="M 32 3 Q 37 26 42.68 46.37 A 11 11 0 1 1 21.32 46.37 Q 27 26 32 3 Z" fill="#A8F0EE" fill-opacity="0.65"/>
+    <path d="M 32 3 Q 37 26 42.68 46.37 A 11 11 0 1 1 21.32 46.37 Q 27 26 32 3 Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="27.5" cy="47" rx="2.4" ry="4.5" transform="rotate(15 27.5 47)" fill="#FFFFFF"/>
+  </g>
+</svg>

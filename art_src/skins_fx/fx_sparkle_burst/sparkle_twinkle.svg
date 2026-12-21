@@ -1,31 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 2 of 2. Redrawn in SOU-221 for the new
-     particle rule (drawn 28 to 64 px at 1080 width); first drawn in SOU-205. 128 x 128, transparent, white and greys
-     only (tinted by modulate).
-       star    a chubby five-point star centred at (64, 67) (the optical centre of a five-point star sits low): outer
-               radius 56 (tips at -90 + k x 72 degrees), inner radius 25 (a full, rounded-looking star rather than a
-               thin one, so it stays a star at 36 px):
+<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 2 of 2. Redrawn in SOU-243 (Phase 4 part 3:
+     a soft inner shade, a rim light, a highlight); SOU-221 and SOU-205 before it (the SOU-221 source is in
+     art_src/review/SOU-phase4-fx/before/). 128 x 128, transparent, white and light greys only (tinted by modulate).
+     Kept from SOU-221 (identity): the chubby five-point star centred at (64, 67), outer radius 56, inner 25:
                outer (64, 11) (117.26, 49.70) (96.92, 112.30) (31.08, 112.30) (10.74, 49.70)
                inner (78.69, 46.77) (87.78, 74.73) (64, 92) (40.22, 74.73) (49.31, 46.77)
-               Radial fill centred upper left (58, 60): #FFFFFF to 0.35 (white core), #E2E2E2 at 0.65, #BCBCBC at the
-               tips (the warm rim under the gold tint).
-       edge    stroke #6B6B6B, width 8, round joins, under the fill (4 units visible).
-       opacity one group opacity 0.88 (E2 cap 0.9).
-     Painted x 6..122, y 7..117. No text, no number, no red.
-     The level and Best stars are gold five-point stars with the navy outline, drawn large on the HUD and the map;
-     this one is a small white-to-grey particle with a grey edge that leaves the merge and fades in 0.6 s, so it
-     is not read as a reward (the Board asked for five-point stars, SOU-221).
-     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+     the #6B6B6B edge, width 8 under the fill; one group opacity 0.88. Painted x 6..122, y 7..117 (91 %).
+       body    radial fill centred upper left (58, 60): #FFFFFF to 0.35, #E8E8E8 at 0.65, #C8C8C8 at the tips
+               (lighter than SOU-221's #BCBCBC, so the tint stays bright).
+       shade   the soft inner shade: the facets turned away from the light, the right arm's lower half and the
+               lower-right arm, triangles (64,67)(117.26,49.70)(87.78,74.73), (64,67)(87.78,74.73)(96.92,112.30)
+               and (64,67)(96.92,112.30)(64,92), in #9C9C9C at 0.28.
+       light   the facets facing the upper left, the top arm's left half and the left arm's upper half, triangles
+               (64,67)(64,11)(49.31,46.77) and (64,67)(49.31,46.77)(10.74,49.70), white at 0.55.
+       core    a radial white glow centred (62, 64), r 22, 0.9 to 0: the bright core that part 3 keeps.
+       rim     a white line just inside the lower-right edges, (108, 54.5) (84.5, 73.6) (92, 104), stroke 3, round,
+               at 0.8: the rim light.
+     Five points with a bright core (part 3), told from the four-point star by its count and its round, full shape;
+     still a small white-to-grey particle with a grey edge, never the gold navy-outlined reward star.
+     No text, no number, no red, no navy. Footprint unchanged from SOU-221 (the S17 peak area is the same).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-243 (2026-12-20); SOU-221 and SOU-205 before. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
     <radialGradient id="sparkle_twinkle_fill" gradientUnits="userSpaceOnUse" cx="58" cy="60" r="58">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="0.35" stop-color="#FFFFFF"/>
-      <stop offset="0.65" stop-color="#E2E2E2"/>
-      <stop offset="1" stop-color="#BCBCBC"/>
+      <stop offset="0.65" stop-color="#E8E8E8"/>
+      <stop offset="1" stop-color="#C8C8C8"/>
+    </radialGradient>
+    <radialGradient id="sparkle_twinkle_core" gradientUnits="userSpaceOnUse" cx="62" cy="64" r="22">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <g opacity="0.88">
     <path d="M 64 11 L 78.69 46.77 L 117.26 49.70 L 87.78 74.73 L 96.92 112.30 L 64 92 L 31.08 112.30 L 40.22 74.73 L 10.74 49.70 L 49.31 46.77 Z" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M 64 11 L 78.69 46.77 L 117.26 49.70 L 87.78 74.73 L 96.92 112.30 L 64 92 L 31.08 112.30 L 40.22 74.73 L 10.74 49.70 L 49.31 46.77 Z" fill="url(#sparkle_twinkle_fill)"/>  </g>
+    <path d="M 64 11 L 78.69 46.77 L 117.26 49.70 L 87.78 74.73 L 96.92 112.30 L 64 92 L 31.08 112.30 L 40.22 74.73 L 10.74 49.70 L 49.31 46.77 Z" fill="url(#sparkle_twinkle_fill)"/>
+    <path d="M 64 67 L 117.26 49.70 L 87.78 74.73 Z M 64 67 L 87.78 74.73 L 96.92 112.30 Z M 64 67 L 96.92 112.30 L 64 92 Z" fill="#9C9C9C" fill-opacity="0.28"/>
+    <path d="M 64 67 L 64 11 L 49.31 46.77 Z M 64 67 L 49.31 46.77 L 10.74 49.70 Z" fill="#FFFFFF" fill-opacity="0.55"/>
+    <circle cx="62" cy="64" r="22" fill="url(#sparkle_twinkle_core)"/>
+    <path d="M 108 54.5 L 84.5 73.6 L 92 104" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>

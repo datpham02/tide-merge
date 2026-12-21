@@ -1,29 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 1 of 2. Redrawn in SOU-221 for the new
-     particle rule (drawn 28 to 64 px at 1080 width); first drawn in SOU-205. 128 x 128, transparent.
-     White and greys only: the engine multiplies it by a tint of data/skins.json (modulate), so white takes the tint
-     exactly and a grey takes a darker tone of it.
-       star    a crisp four-point star with straight sides: tips (64, 8) (114, 64) (64, 120) (14, 64), waist vertices
-               (77, 51) (77, 77) (51, 77) (51, 51). Each arm is 26 wide at its base, about 7 px at 36 px displayed.
-               Radial fill from the centre: #FFFFFF to 0.3 (the white core), #E4E4E4 at 0.6 and #B8B8B8 at the tips,
-               so under the gold tint the tips are a deeper, warmer gold than the core (the warm rim).
-       edge    the same path stroked #6B6B6B, width 8, round joins, UNDER the fill: 4 units show outside the fill,
-               about 0.9 px at 28 px displayed and 2 px at 64 px. It keeps the star readable on pale water.
-       opacity one group opacity 0.88 over opaque children (E2: painted alpha at most 0.9, never stacked; 0.88 is
-               8-bit 224 = 0.878).
-     Painted x 10..118, y 4..124 (the round joins add 4 at the tips). No text, no number, no red.
-     Provenance: original, hand-authored SVG text. No image model, nothing traced. Author: game-artist, SOU-221. -->
+<!-- Tide Merge M6 merge effect Sparkle Burst (fx_sparkle_burst), texture 1 of 2. Redrawn in SOU-243 (Phase 4 part 3:
+     the Phase 2 and 3 rendering: a soft inner shade, a rim light, a highlight); SOU-221 and SOU-205 before it (the
+     SOU-221 source is kept in art_src/review/SOU-phase4-fx/before/). 128 x 128, transparent, white and light greys
+     only: the engine multiplies it by a tint of data/skins.json, so the texture must stay light.
+     Kept from SOU-221 (identity): the crisp four-point star with straight sides and the same points, tips (64, 8)
+     (114, 64) (64, 120) (14, 64), waists (77, 51) (77, 77) (51, 77) (51, 51); the #6B6B6B edge, width 8 under the
+     fill (4 units visible, the pale-water read); one group opacity 0.88. Painted x 10..118, y 4..124 (94 %).
+       body    radial fill from the centre: #FFFFFF to 0.3 (the bright core), #EAEAEA at 0.6, #C6C6C6 at the tips
+               (lighter than SOU-221's #B8B8B8: under the gold tint the tips are a warm gold, not a brown).
+       shade   the soft inner shade: the two facets turned away from the light (the right arm's lower half and the
+               bottom arm's right half, centre-tip-waist triangles (64,64)(114,64)(77,77) and (64,64)(77,77)(64,120))
+               in #9C9C9C at 0.28 over the body: the star reads as a faceted, raised shape.
+       light   the two facets facing the upper left (top arm's left half, left arm's upper half) in white at 0.55.
+       core    a radial white glow at the centre, r 20, 0.9 to 0: the bright core of the brief, a little brighter
+               than the tips under any tint.
+       rim     the rim light: a white line just inside the lower-right edges, (102, 66) (78, 75) (66, 102), stroke 3,
+               round joins and caps, at 0.8: light caught on the far edge, as on the Phase 2 and 3 plates.
+       The highlight is the lit facets plus the core (a separate glint would be white on white there).
+     No text, no number, no red, no navy (I6). Footprint unchanged from SOU-221 (the S17 peak area is the same).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-243 (2026-12-20); SOU-221 and SOU-205 before. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
     <radialGradient id="sparkle_star_fill" gradientUnits="userSpaceOnUse" cx="64" cy="64" r="56">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="0.3" stop-color="#FFFFFF"/>
-      <stop offset="0.6" stop-color="#E4E4E4"/>
-      <stop offset="1" stop-color="#B8B8B8"/>
+      <stop offset="0.6" stop-color="#EAEAEA"/>
+      <stop offset="1" stop-color="#C6C6C6"/>
+    </radialGradient>
+    <radialGradient id="sparkle_star_core" gradientUnits="userSpaceOnUse" cx="64" cy="64" r="20">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <g opacity="0.88">
     <path d="M 64 8 L 77 51 L 114 64 L 77 77 L 64 120 L 51 77 L 14 64 L 51 51 Z" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="8" stroke-linejoin="round"/>
     <path d="M 64 8 L 77 51 L 114 64 L 77 77 L 64 120 L 51 77 L 14 64 L 51 51 Z" fill="url(#sparkle_star_fill)"/>
-  </g>
+    <path d="M 64 64 L 114 64 L 77 77 Z M 64 64 L 77 77 L 64 120 Z" fill="#9C9C9C" fill-opacity="0.28"/>
+    <path d="M 64 64 L 64 8 L 51 51 Z M 64 64 L 51 51 L 14 64 Z" fill="#FFFFFF" fill-opacity="0.55"/>
+    <circle cx="64" cy="64" r="20" fill="url(#sparkle_star_core)"/>
+    <path d="M 102 66 L 78 75 L 66 102" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>  </g>
 </svg>

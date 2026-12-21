@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge SOU-243, candidate B for FX_BURST_RING ("double"): two rings, the burst of two bubbles read
+     literally. A 4 px FX_WHITE ring at r 50 (the centre-line diameter 100 as A), a 2 px FX_FOAM ring at r 42 inside
+     it, and a shorter 7 px glow outside. Why B is expected to lose: at a plankton merge (ring diameter 81 px, the
+     sprite 104 px) the two rings are 6 px apart and the inner one is 1.6 px wide, so they fuse into one soft band;
+     at a blue whale (6 x magnified) they become two hard lines, a target, not a splash. The render decides. Never
+     exported to assets/.
+     Canvas 128 x 128. Group opacity 0.88. Colours FX_WHITE and FX_FOAM only.
+     Provenance: original, hand-authored SVG text. Author: game-artist, SOU-243 (2026-12-20). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fx4_ring_b_glow" gradientUnits="userSpaceOnUse" cx="64" cy="64" r="60">
+      <stop offset="0" stop-color="#A8F0EE" stop-opacity="0"/>
+      <stop offset="0.866" stop-color="#A8F0EE" stop-opacity="0"/>
+      <stop offset="0.883" stop-color="#A8F0EE" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#A8F0EE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.88">
+    <circle cx="64" cy="64" r="60" fill="url(#fx4_ring_b_glow)"/>
+    <circle cx="64" cy="64" r="42" fill="none" stroke="#A8F0EE" stroke-width="2"/>
+    <circle cx="64" cy="64" r="50" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  </g>
+</svg>

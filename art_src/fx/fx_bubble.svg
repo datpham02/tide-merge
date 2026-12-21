@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge, UI revamp Phase 4 Track B (SOU-243, pilot): FX_BUBBLE, the Classic merge bubble, used by every
+     Classic ring (the merge splash, Pop, the whale's double ring, the crest foam, the sink bubbles, the drop trail
+     and the landing; phase4-effects.md parts 2, 5, 6, 8.1, 9, 12). Replaces the procedural 32 px disc of
+     Effects._make_bubble_texture (a blurred dot). Drawn with modulate white 1.0: the texture carries its own alpha.
+     Canvas 64 x 64, transparent. Drawn at 10 to 38 px (18 px at a plankton or shrimp merge, 25 at a clownfish,
+     38 at a blue whale; 12 to 20 sink; 20 to 36 foam; 10 to 16 trail), so it is always minified.
+       bubble  a circle (32, 32) of outer radius 29 (diameter 58 = 90.6 % of the canvas; painted x 3..61, y 3..61).
+       fill    the inside, circle r 26: FX_WHITE with a soft inner shade, a radial fill from 0.12 at the centre to
+               0.28 at the rim (a bubble is clearer in the middle and denser where the wall curves away), 20 % on
+               average. Never opaque: a Classic bubble is a clear sphere, the skin pearl is a solid one.
+       rim     a crisp 3 px ring of FX_WHITE: circle r 27.5, stroke 3 (r 26 to 29), the one hard edge of the shape.
+       bounce  the rim light on the lower right, FX_FOAM #A8F0EE: an arc of r 24 from 15 to 75 degrees (SVG angles,
+               y down: the lower-right quadrant), stroke 2.5 round caps, over a softer arc of stroke 4.5 at 0.45,
+               so the foam colour bleeds a little into the fill. Light comes from the upper left; this is the light
+               caught on the far wall of the bubble.
+       shine   the specular highlight at 10 o'clock: a white ellipse (21.5, 21) rx 5 ry 3.2 turned -40 degrees
+               (10 px long, the spec's "10 px highlight dot"), plus a white dot (28, 15.5) r 1.6 nearer the rim.
+       opacity one group opacity 0.88 (part 1.1: no pixel above 0.9; 0.9 itself rasterises to 230 = 0.902).
+     Colours: FX_WHITE #FFFFFF and FX_FOAM #A8F0EE only (part 1.2). No navy outline (I6), no red, no gold, no text.
+     Provenance: original, hand-authored SVG text. No image model, no input image, nothing traced.
+     Author: game-artist, SOU-243 (2026-12-20). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="fx_bubble_fill" gradientUnits="userSpaceOnUse" cx="32" cy="32" r="26">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.28"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.88">
+    <circle cx="32" cy="32" r="26" fill="url(#fx_bubble_fill)"/>
+    <path d="M 55.18 38.21 A 24 24 0 0 1 38.21 55.18" fill="none" stroke="#A8F0EE" stroke-width="4.5" stroke-opacity="0.45" stroke-linecap="round"/>
+    <path d="M 55.18 38.21 A 24 24 0 0 1 38.21 55.18" fill="none" stroke="#A8F0EE" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="27.5" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <ellipse cx="21.5" cy="21" rx="5" ry="3.2" transform="rotate(-40 21.5 21)" fill="#FFFFFF"/>
+    <circle cx="28" cy="15.5" r="1.6" fill="#FFFFFF"/>
+  </g>
+</svg>

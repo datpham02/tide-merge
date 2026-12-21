@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tide Merge, UI revamp Phase 4 Track B (SOU-243, run 2): FX_MOTE, the plankton bloom's glowing mote
+     (phase4-effects.md part 8.2). Replaces BloomView's two draw_circle calls (a hard halo at 0.25 and a hard core).
+     The view draws it with draw_texture_rect, tinted MOTE_COLOUR #FFF6B0 (a multiply: the texture is white, so the
+     tint is taken exactly); the motes keep their count, sizes, speeds and paths. Today the halo's radius is 2 x the
+     core's (core 3.5 to 7 px), so the rect is about 14 to 28 px: the texture is drawn at about 0.45 to 0.9 x.
+     Canvas 32 x 32, transparent.
+       glow    one circle (16, 16) r 15 with a radial fill, white throughout, opacity by radius:
+                 0.00 .. 0.22  0.88  the core (about 3.3 px of radius on the canvas: the hard core of today, softened)
+                 0.40          0.50
+                 0.62          0.22  the halo (today's 0.25 halo, now fading instead of a hard disc edge)
+                 0.82          0.07
+                 1.00          0     the edge (no visible rim at any size)
+               Painted x and y 1..31: 30 px = 94 % of the canvas (part 13: at least 85 %); the outermost pixels are
+               near 0 so the view's scale never shows a square edge.
+     Alpha at most 0.88 (part 1.1: 0.9). No outline, no colour (the tint is data of the view, I7: P7 the wash and
+     motes must read gold-green; the texture adds no hue of its own).
+     Provenance: original, hand-authored SVG text. No image model, nothing traced.
+     Author: game-artist, SOU-243 (2026-12-20). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <radialGradient id="fx_mote_glow" gradientUnits="userSpaceOnUse" cx="16" cy="16" r="15">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="0.22" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="0.62" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.82" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="16" cy="16" r="15" fill="url(#fx_mote_glow)"/>
+</svg>
