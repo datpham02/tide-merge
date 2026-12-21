@@ -394,11 +394,15 @@ func test_never_skinned_effects_stay_classic() -> bool:
 	effects.golden_pop(at, 60.0)
 	effects.bubble_ring(at, 60.0, 6)
 	assert_eq(_skinned_count(effects), 0, "the jellyfish / whale clear / wave / Pop / revive ring, swap burst, sink bubble and golden pop are Classic (E4)")
+	# SOU-250 (phase4-effects.md part 2): every non-skinned burst is on fx_bubble.png.
 	for sprite: Sprite2D in _particles(effects, 0):
-		assert_eq(sprite.texture.get_width(), Effects.BUBBLE_TEXTURE_SIZE, "%s: the Classic bubble" % sprite.name)
+		assert_eq(sprite.texture, effects.bubble_texture(), "%s: the Classic bubble" % sprite.name)
 	var label: Label = effects.score_pop(at, 40, true)
 	assert_eq(label.text, "+40 " + Effects.BLOOM_MARK, "the score pop is not skinned")
-	effects.wave_sweep(0.2, Vector2(1080.0, 1920.0))
+	# SOU-250 (B12): the full-screen wave_sweep is retired; the whale's splash, sparkles and caption stay Classic.
+	effects.whale_splash(at, 200.0)
+	effects.rising_sparkles(40.0, 1040.0, 1840.0, 380.0, 1.2, Effects.GOLD_LIGHT)
+	effects.whale_caption(at, 570, 1.2)
 	assert_eq(_skinned_count(effects), 0, "nothing else is skinned")
 	effects.queue_free()
 	_remove_files()
@@ -412,15 +416,17 @@ func test_reduce_motion_shows_the_classic_splash() -> bool:
 	effects.reduce_motion = true
 	var at: Vector2 = Vector2(540.0, 900.0)
 	effects.merge_burst(at, 80.0)
-	var classic: Array[Sprite2D] = _particles(effects, 0)
-	var first: int = effects.get_child_count()
+	# SOU-250 (part 1.1): Classic's bubbles are pooled, so they are read from the Effects node's own list.
+	var classic: Array[Sprite2D] = effects.classic_particles()
+	var first: int = classic.size()
 	effects.merge_splash(at, 80.0)
-	var shown: Array[Sprite2D] = _particles(effects, first)
+	var shown: Array[Sprite2D] = effects.classic_particles().slice(first)
 	assert_eq(shown.size(), classic.size(), "Reduce Motion: Classic's count")
 	assert_eq(_skinned_count(effects), 0, "Reduce Motion: no skinned particle (E6)")
 	for index: int in mini(shown.size(), classic.size()):
-		assert_eq(shown[index].texture.get_width(), Effects.BUBBLE_TEXTURE_SIZE, "#%d: the Classic bubble" % index)
-		assert_eq(shown[index].modulate, Effects.BUBBLE_COLOUR, "#%d: the Classic colour" % index)
+		# SOU-250 (part 2, B10): fx_bubble.png, drawn white 1.0 (BUBBLE_COLOUR 0.8 retired).
+		assert_eq(shown[index].texture, effects.bubble_texture(), "#%d: the Classic bubble" % index)
+		assert_eq(shown[index].modulate, Color(1, 1, 1, 1), "#%d: the Classic colour" % index)
 		assert_true(shown[index].scale.is_equal_approx(classic[index].scale), "#%d: the Classic size" % index)
 	effects.queue_free()
 	_remove_files()
