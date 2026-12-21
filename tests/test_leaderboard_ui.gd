@@ -271,7 +271,9 @@ func test_the_settings_switch_and_the_developer_leaderboard_mode() -> bool:
 	assert_eq(toggle.text, "Leaderboard", "the switch reads Leaderboard")
 	var haptics: Control = settings.get_node("%HapticsToggle") as Control
 	assert_eq(toggle.get_index(), haptics.get_index() + 1, "under Haptics")
-	assert_true(toggle.get_global_rect().size.y >= 96.0, "a full row")
+	# Phase 4 (phase4-screens.md 6.2, part 10; SOU-248): a settings_row 136 tall (was a global
+	# height >= 96). Read as the row's own size: two frames in, the screen is still popping in.
+	assert_true(absf(toggle.size.y - 136.0) <= 0.5, "a full row, 136 tall (%.1f)" % toggle.size.y)
 	assert_true(settings.dev_leaderboard_visible(), "debug with the stub: the Leaderboard mode")
 	var control: SegmentedControl = settings.leaderboard_mode_control()
 	assert_eq(control.selected_id, "signed_in", "it shows the stub's mode")

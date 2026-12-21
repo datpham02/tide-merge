@@ -89,6 +89,9 @@ func test_segmented_control_selects_one_and_signals() -> bool:
 	assert_eq(control.selected_id, "buttons", "a touch changes the selection")
 	assert_true(not control.button_for("motion").button_pressed, "only one is selected")
 	assert_eq(_picks, ["buttons"], "selection_changed fires once with the id")
+	# Phase 4 (phase4-screens.md 6.2, part 10; SOU-248): the selected chip is on tab_plate_on.
+	assert_eq(control.plate_of("buttons").resource_path, "res://assets/ui/art/phase2/tab_plate_on.png", "the selected chip's plate is tab_plate_on")
+	assert_eq(control.plate_of("motion").resource_path, "res://assets/ui/art/phase2/tab_plate.png", "the other chip's plate is tab_plate")
 	_drop(control)
 	return true
 
@@ -138,8 +141,13 @@ func test_theme_matches_the_design_tokens() -> bool:
 	var card: StyleBoxFlat = theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
 	_same(card.bg_color, UiTokens.CREAM, "panel fill")
 	assert_eq(card.corner_radius_top_left, UiTokens.RADIUS_L, "panel radius")
-	var segment: StyleBoxFlat = theme.get_stylebox("pressed", "SegmentButton") as StyleBoxFlat
-	_same(segment.bg_color, UiTokens.GOLD, "selected segment fill")
+	# Phase 4 (phase4-screens.md part 10; SOU-248): the segment row reads the plate instead of
+	# the theme's `SegmentButton` fill: a selected chip is drawn on the gold `tab_plate_on`.
+	var control: SegmentedControl = _make_segmented()
+	control.select("motion")
+	var pressed: StyleBoxTexture = control.button_for("motion").get_theme_stylebox("pressed") as StyleBoxTexture
+	assert_true(pressed != null and pressed.texture.resource_path == "res://assets/ui/art/phase2/tab_plate_on.png", "selected segment plate")
+	_drop(control)
 	return true
 
 

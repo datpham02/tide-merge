@@ -3,8 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/components/toggle_switch.gd" id="1_toggle"]
 
 [node name="ToggleSwitch" type="Button"]
-custom_minimum_size = Vector2(0, 140)
-theme_type_variation = &"ToggleRow"
+custom_minimum_size = Vector2(0, 136)
 toggle_mode = true
 alignment = 0
 script = ExtResource("1_toggle")
