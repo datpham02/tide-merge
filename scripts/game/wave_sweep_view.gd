@@ -25,6 +25,9 @@ extends Control
 ## still wash of the water instead (`start_wash`). Every value is a pure
 ## function of the time (`whale_front_share`, `foam_rects`), so the strip
 ## tool draws what the game draws.
+##
+## SOU-251 (part 5.3): the sweep's block carries 10 foam bubbles of 16 to
+## 28 px on its crest (`start_sweep_foam`), bobbing on the sweep's own clock.
 
 ## Whale mode (part 6): the band's share of the inner width, the lifted body
 ## colours and the white rim.
@@ -42,6 +45,10 @@ const FADE_S: float = 0.15
 const WHALE_FOAM_COUNT: int = 16
 const WHALE_FOAM_MIN_PX: float = 20.0
 const WHALE_FOAM_MAX_PX: float = 36.0
+## SOU-251 (part 5.3): the sweep's crest foam, 10 boxes of 16 to 28 px.
+const SWEEP_FOAM_COUNT: int = 10
+const SWEEP_FOAM_MIN_PX: float = 16.0
+const SWEEP_FOAM_MAX_PX: float = 28.0
 const FOAM_TOP_SHARE: float = 0.02
 const FOAM_BOTTOM_SHARE: float = 0.98
 const FOAM_BOB_PX: float = 6.0
@@ -161,6 +168,26 @@ func start_whale(seconds: float, size_scale: float) -> void:
 	set_process(true)
 
 
+## The sweep's crest foam (part 5.3): SWEEP_FOAM_COUNT `fx_bubble` boxes of
+## 16 to 28 px (at 1080 px width; `size_scale` is the screen's share) riding
+## the leading edge, bobbing on the sweep's clock (`set_sweep_time`). They go
+## with the block's fade. Not called under Reduce Motion (no foam).
+func start_sweep_foam(size_scale: float) -> void:
+	_foam_count = SWEEP_FOAM_COUNT
+	_foam_min = SWEEP_FOAM_MIN_PX * size_scale
+	_foam_max = SWEEP_FOAM_MAX_PX * size_scale
+	if _foam_texture == null and ResourceLoader.exists(FOAM_TEXTURE_PATH):
+		_foam_texture = load(FOAM_TEXTURE_PATH) as Texture2D
+	queue_redraw()
+
+
+## The sweep's clock (seconds since it began; the game hands it with the band
+## every physics step): the foam's bob follows it, so Pause freezes it.
+func set_sweep_time(seconds: float) -> void:
+	if _mode == Mode.SWEEP:
+		_time = seconds
+
+
 ## Reduce Motion's whale wave (part 6): a still wash of the water at
 ## WASH_ALPHA, fading in and out, for `seconds`; nothing moves.
 func start_wash(seconds: float) -> void:
@@ -224,7 +251,7 @@ func wash_alpha() -> float:
 
 ## The foam boxes of the current frame, in this control's coordinates: one
 ## per fixed height, on the leading edge, bobbing, kept inside the water body.
-## Empty in sweep mode (B2 adds the sweep's) and while the band is empty.
+## Empty while the band is empty, under Reduce Motion and in the wash.
 func foam_rects() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	if _foam_count <= 0 or _rows == 0 or _front <= _trail:
