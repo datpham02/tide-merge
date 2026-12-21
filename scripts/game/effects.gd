@@ -16,12 +16,91 @@ extends Node2D
 ## Its particles are pooled Sprite2D children that are hidden and reused when
 ## a splash ends (no allocation per merge), moved each frame by `advance_fx`.
 ## Classic, and every splash under Reduce Motion (E6), is the Classic ring.
+##
+## SOU-250 (phase4-effects.md parts 1.1, 2 and 6): Classic's bubbles take
+## `fx_bubble.png` (white 1.0, a linear fade, an 18 px floor), the merge
+## splash adds one burst ring, and the blue whale gets its own double ring,
+## rising sparkles and caption. Every Classic particle is a pooled Sprite2D
+## moved by `advance_fx` as a pure function of its time (`classic_offset`
+## and friends), so `tools/render_fx_strip.gd` draws what the game draws, and
+## a global live cap (LIVE_CAP) halves and then skips unprotected effects.
 
+## The procedural bubble's colour (the fallback texture, the Skins screen's
+## Classic card and `tools/check_skin.gd` read it); `fx_bubble.png` is drawn
+## with white 1.0 (part 2: the texture carries its own alpha).
 const BUBBLE_COLOUR: Color = Color(1, 1, 1, 0.8)
 const SCORE_COLOUR: Color = Color("#FFF8EA")
 const SCORE_OUTLINE: Color = Color("#2B2D42")
-const WAVE_COLOUR: Color = Color("#7EE0DB", 0.55)
+## The procedural fallback bubble's side (px), and Classic's drawn box at
+## scale 1 (part 2: `32 x clamp(r / 120, 0.35, 1.2)`).
 const BUBBLE_TEXTURE_SIZE: int = 32
+const CLASSIC_DRAWN_PX: float = 32.0
+## Part 2: the drawn box never falls under this (px at 1080 width).
+const CLASSIC_DRAWN_MIN_PX: float = 18.0
+## The art of parts 2 and 6 (SOU-243) and the Phase 2 sparkle.
+const BUBBLE_TEXTURE_PATH: String = "res://assets/fx/fx_bubble.png"
+const BURST_RING_TEXTURE_PATH: String = "res://assets/fx/fx_burst_ring.png"
+const SPARKLE_TEXTURE_PATH: String = "res://assets/ui/art/phase2/sparkle.png"
+## The ring's diameter on the 128 px burst ring canvas (part 13).
+const BURST_RING_CANVAS_DIAMETER: float = 100.0
+const BURST_RING_CANVAS_PX: float = 128.0
+## Part 2: the merge splash's burst ring, 1.8 r to 3.0 r (ring diameter, in
+## the new piece's radius) over 0.25 s (ease out), alpha 0.7 to 0.
+const BURST_FROM_X: float = 1.8
+const MERGE_BURST_TO_X: float = 3.0
+const MERGE_BURST_S: float = 0.25
+const BURST_ALPHA: float = 0.7
+## Part 6: the blue whale's own splash. 10 bubbles on Classic's angles at the
+## radius travelling 160 px, 10 at half a step further starting at 0.7 r
+## travelling 110 px, over 0.8 s; a burst ring 1.8 r to 3.4 r over 0.3 s.
+const WHALE_RING_COUNT: int = 10
+const WHALE_OUTER_TRAVEL_PX: float = 160.0
+const WHALE_INNER_TRAVEL_PX: float = 110.0
+const WHALE_INNER_START_X: float = 0.7
+const WHALE_RING_S: float = 0.8
+const WHALE_BURST_TO_X: float = 3.4
+const WHALE_BURST_S: float = 0.3
+## Part 6: 12 rising sparkles, box 24 to 40 px, twinkling 0.7 to 1.2 over 2
+## cycles, fading in the last 30 % of their time.
+const RISING_SPARKLES: int = 12
+const SPARKLE_BOX_MIN_PX: float = 24.0
+const SPARKLE_BOX_MAX_PX: float = 40.0
+const SPARKLE_TWINKLE_MIN: float = 0.7
+const SPARKLE_TWINKLE_MAX: float = 1.2
+const SPARKLE_TWINKLE_CYCLES: float = 2.0
+const SPARKLE_FADE_FROM: float = 0.7
+## Part 6: the whale caption. "BLUE WHALE!" 36 px GOLD_LIGHT (outline 8)
+## above the bonus at 72 px GOLD (outline 10); both pop in from 0.6 to 1.0 in
+## 0.15 s (ease out, back), hold, and fade over the last 0.4 s; no rise.
+const WHALE_CAPTION_TEXT: String = "BLUE WHALE!"
+const WHALE_CAPTION_FONT_PX: int = 36
+const WHALE_CAPTION_OUTLINE_PX: int = 8
+const WHALE_NUMBER_FONT_PX: int = 72
+const WHALE_NUMBER_OUTLINE_PX: int = 10
+const WHALE_CAPTION_GAP_PX: float = 10.0
+const WHALE_POP_FROM: float = 0.6
+const WHALE_POP_S: float = 0.15
+const WHALE_FADE_S: float = 0.4
+const GOLD: Color = Color("#FFC531")
+const GOLD_LIGHT: Color = Color("#FFE27A")
+const CAPTION_FONT_PATH: String = "res://assets/ui/fonts/Fredoka-Variable.ttf"
+## Fredoka's weight axis ("wght") and the bold weight of the UI theme.
+const FONT_WEIGHT_TAG: int = 2003265652
+const FONT_WEIGHT_BOLD: float = 700.0
+## Part 1.1: live pooled effect sprites. From LIVE_HALF_FROM a new unprotected
+## effect draws half its count (rounded up), at LIVE_CAP nothing.
+const LIVE_CAP: int = 160
+const LIVE_HALF_FROM: int = 120
+## Hidden Classic sprites kept for reuse (the cap and a whale's protected 21).
+const CLASSIC_POOL_MAX: int = LIVE_CAP + 40
+## Tags: a Classic pooled particle, a burst ring, a rising sparkle, the whale
+## caption (tests, QA).
+const META_CLASSIC: StringName = &"classic_fx"
+const META_BURST_RING: StringName = &"burst_ring"
+const META_RISING_SPARKLE: StringName = &"rising_sparkle"
+const META_WHALE_CAPTION: StringName = &"whale_caption"
+## The kinds of a Classic burst's motion.
+enum Kind { RING, BURST_RING, SINK, RISE }
 ## The bloom's doubled score pop and golden pop (m5-design.md 8.1).
 const BLOOM_GOLD: Color = Color("#FFD35C")
 const BLOOM_MARK: String = "×2"
@@ -87,6 +166,56 @@ var _size_scale: float = 1.0
 ## Hidden particles ready for reuse, and the splashes on screen.
 var _fx_free: Array[Sprite2D] = []
 var _fx_splashes: Array[FxSplash] = []
+## Classic's pooled particles (part 1.1): hidden ones ready for reuse, and
+## the bursts on screen. The burst ring and sparkle textures (null when the
+## art is missing: those effects are then not drawn).
+var _burst_ring_texture: Texture2D
+var _sparkle_texture: Texture2D
+var _classic_free: Array[Sprite2D] = []
+var _classic_bursts: Array[ClassicBurst] = []
+## The whale captions on screen.
+var _captions: Array[CaptionState] = []
+static var _caption_font: Font = null
+
+
+## One Classic burst on screen (part 1.1, 2, 6): its kind, where and when it
+## started, its sizes and the ring index of each of its sprites. Every value
+## the sprites take is a pure function of `elapsed` (see `classic_offset`,
+## `classic_scale_at`, `classic_alpha_at`, `burst_ring_diameter`).
+class ClassicBurst:
+	extends RefCounted
+
+	var kind: int = 0
+	var at: Vector2 = Vector2.ZERO
+	## RING / SINK: the start ring (px), the travel (px), the full count of the
+	## ring's angles and the angle offset (a share of one step). BURST_RING:
+	## `ring` is the piece's radius, `from_x` / `to_x` the diameters in radii.
+	## RISE: `ring` is the rise (px), `spread` the width the sprites cover.
+	var ring: float = 0.0
+	var travel: float = 0.0
+	var count: int = 0
+	var angle_offset: float = 0.0
+	var from_x: float = 0.0
+	var to_x: float = 0.0
+	var alpha: float = 1.0
+	var spread: float = 0.0
+	## The drawn box at t = 0 (px) of a bubble; a sparkle's size by index.
+	var side: float = 0.0
+	var lifetime: float = 0.0
+	var elapsed: float = 0.0
+	var is_protected: bool = false
+	var sprites: Array[Sprite2D] = []
+	var indices: Array[int] = []
+
+
+## The whale caption on screen (part 6) and its clock.
+class CaptionState:
+	extends RefCounted
+
+	var node: Control = null
+	var elapsed: float = 0.0
+	var duration: float = 0.0
+	var reduce_motion: bool = false
 
 
 ## A motion profile of m6-design.md 4.5: the `fx` block of an effect's row and
@@ -277,10 +406,33 @@ func _ready() -> void:
 func setup(balance: Balance, layout: PoolLayout) -> void:
 	_balance = balance
 	_layout = layout
-	_bubble_texture = _make_bubble_texture()
+	if _bubble_texture == null:
+		# Part 13: the procedural bubble is only the fallback, so a broken
+		# import never breaks a merge.
+		_bubble_texture = _load_texture(BUBBLE_TEXTURE_PATH)
+		if _bubble_texture == null:
+			_bubble_texture = _make_bubble_texture()
+		_burst_ring_texture = _load_texture(BURST_RING_TEXTURE_PATH)
+		_sparkle_texture = _load_texture(SPARKLE_TEXTURE_PATH)
 	_px_per_unit = layout.pixels_per_unit
 	_size_scale = layout.pixels_per_unit / reference_px_per_unit(balance)
-	set_process(not _fx_splashes.is_empty())
+	set_process(_has_live_effects())
+
+
+static func _load_texture(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+## The Classic bubble's texture (fx_bubble.png, or the procedural fallback).
+func bubble_texture() -> Texture2D:
+	return _bubble_texture
+
+
+## Screen px per 1080 px of width (`size_px` values are given at 1080).
+func size_scale() -> float:
+	return _size_scale
 
 
 ## Pool px per unit on the reference screen (1080 px wide), the screen an
@@ -311,8 +463,16 @@ func merge_burst(at: Vector2, radius_px: float) -> void:
 ## effect's motion and gone after its `lifetime_s` (E1, E2). Its size grows
 ## with the merge (E3). Under Reduce Motion, or with Classic equipped, it is
 ## exactly `merge_burst` (E6): the profile is not used at all.
+##
+## Classic with motion on (part 2): the ring plus one burst ring drawn under
+## the bubbles, 1.8 r to 3.0 r over 0.25 s. Never on a skinned splash and
+## never under Reduce Motion.
 func merge_splash(at: Vector2, radius_px: float) -> void:
-	if reduce_motion or not is_skinned():
+	if reduce_motion:
+		merge_burst(at, radius_px)
+		return
+	if not is_skinned():
+		burst_ring(at, radius_px, BURST_FROM_X, MERGE_BURST_TO_X, MERGE_BURST_S, BURST_ALPHA)
 		merge_burst(at, radius_px)
 		return
 	_profile_splash(at, radius_px)
@@ -432,28 +592,432 @@ func swap_burst(at: Vector2, radius_px: float) -> void:
 
 
 ## Ring of `count` Classic bubbles leaving a piece of `radius_px` at `at`:
-## straight out (ease out) with a rise, fading and shrinking over
-## `merge_particle_lifetime` (Classic's numbers of balance.json, E1).
-func bubble_ring(at: Vector2, radius_px: float, count: int) -> void:
+## straight out (ease out) with a rise, shrinking and fading linearly from
+## 1.0 over `merge_particle_lifetime` (Classic's numbers of balance.json, E1;
+## the fade is part 2's). Pooled and capped (part 1.1). Returns the sprites
+## drawn (fewer than `count` near the cap).
+func bubble_ring(at: Vector2, radius_px: float, count: int) -> Array[Sprite2D]:
 	var lifetime: float = _balance.get_float("merge_particle_lifetime")
 	var travel: float = _layout.px(_balance.get_float("merge_particle_speed")) * lifetime
-	for index: int in count:
-		var angle: float = TAU * float(index) / float(count)
-		var direction: Vector2 = Vector2.from_angle(angle)
-		var bubble: Sprite2D = Sprite2D.new()
-		bubble.texture = _bubble_texture
-		bubble.modulate = BUBBLE_COLOUR
-		bubble.position = at + direction * radius_px
-		var bubble_scale: float = clampf(radius_px / CLASSIC_SCALE_RADIUS, CLASSIC_SCALE_MIN, CLASSIC_SCALE_MAX)
-		bubble.scale = Vector2(bubble_scale, bubble_scale)
-		add_child(bubble)
-		bubble.reset_physics_interpolation()
-		var target: Vector2 = bubble.position + direction * travel + Vector2(0, -travel * CLASSIC_RISE)
-		var tween: Tween = bubble.create_tween().set_parallel(true)
-		tween.tween_property(bubble, "position", target, lifetime).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		tween.tween_property(bubble, "modulate:a", 0.0, lifetime).set_ease(Tween.EASE_IN)
-		tween.tween_property(bubble, "scale", bubble.scale * CLASSIC_SHRINK, lifetime)
-		tween.chain().tween_callback(bubble.queue_free)
+	return _ring(at, radius_px, travel, count, 0.0, lifetime, classic_side(radius_px, _size_scale), false)
+
+
+## The burst ring of part 2 (the two bubbles bursting): one `fx_burst_ring`
+## at `at` whose ring diameter goes from `from_x` to `to_x` times `radius_px`
+## over `seconds` (ease out) while its alpha goes from `alpha` to 0. Drawn
+## under the bubbles. Pooled and capped (part 1.1) unless `protect`.
+func burst_ring(at: Vector2, radius_px: float, from_x: float, to_x: float, seconds: float, alpha: float, protect: bool = false) -> Sprite2D:
+	if _burst_ring_texture == null or _allowed(1, protect) < 1:
+		return null
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.BURST_RING
+	burst.at = at
+	burst.ring = radius_px
+	burst.from_x = from_x
+	burst.to_x = to_x
+	burst.alpha = alpha
+	burst.lifetime = seconds
+	burst.is_protected = protect
+	var sprite: Sprite2D = _take_classic(_burst_ring_texture)
+	sprite.set_meta(META_BURST_RING, true)
+	# Under every other effect sprite (the bubbles of the same splash).
+	move_child(sprite, 0)
+	burst.sprites.append(sprite)
+	burst.indices.append(0)
+	_start(burst)
+	return sprite
+
+
+## The blue whale's own splash (part 6): a double ring of 20 bubbles (10 on
+## Classic's angles at the radius travelling 160 px, 10 half a step on from
+## 0.7 r travelling 110 px) over 0.8 s, and a burst ring 1.8 r to 3.4 r over
+## 0.3 s. Protected: never halved or skipped by the cap. Under Reduce Motion
+## it is Classic's ring (`merge_burst`).
+func whale_splash(at: Vector2, radius_px: float) -> void:
+	if reduce_motion:
+		merge_burst(at, radius_px)
+		return
+	burst_ring(at, radius_px, BURST_FROM_X, WHALE_BURST_TO_X, WHALE_BURST_S, BURST_ALPHA, true)
+	var side: float = classic_side(radius_px, _size_scale)
+	_ring(at, radius_px, WHALE_OUTER_TRAVEL_PX * _size_scale, WHALE_RING_COUNT, 0.0, WHALE_RING_S, side, true)
+	_ring(at, radius_px * WHALE_INNER_START_X, WHALE_INNER_TRAVEL_PX * _size_scale, WHALE_RING_COUNT, 0.5, WHALE_RING_S, side, true)
+
+
+## The rising sparkles of part 6: RISING_SPARKLES `sparkle.png` tinted
+## `tint`, leaving `floor_y` at fixed x positions spread over `left_x` to
+## `right_x` and rising to `surface_y` over `seconds` (ease out), twinkling
+## and fading in their last 30 %. Not drawn under Reduce Motion.
+func rising_sparkles(left_x: float, right_x: float, floor_y: float, surface_y: float, seconds: float, tint: Color) -> Array[Sprite2D]:
+	var drawn: Array[Sprite2D] = []
+	if reduce_motion or _sparkle_texture == null:
+		return drawn
+	var count: int = _allowed(RISING_SPARKLES, false)
+	if count < 1:
+		return drawn
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.RISE
+	burst.at = Vector2(left_x, floor_y)
+	burst.spread = right_x - left_x
+	burst.ring = floor_y - surface_y
+	burst.count = RISING_SPARKLES
+	burst.lifetime = seconds
+	for index: int in _spread_indices(RISING_SPARKLES, count):
+		var sprite: Sprite2D = _take_classic(_sparkle_texture)
+		sprite.modulate = Color(tint, 1.0)
+		sprite.set_meta(META_RISING_SPARKLE, true)
+		burst.sprites.append(sprite)
+		burst.indices.append(index)
+		drawn.append(sprite)
+	_start(burst)
+	return drawn
+
+
+## The whale clear's caption (part 6): "BLUE WHALE!" above the bonus, centred
+## on `at`, popping in, holding and fading out by `seconds`. Under Reduce
+## Motion it fades in and out with no scale. Never catches a touch.
+func whale_caption(at: Vector2, bonus: int, seconds: float) -> Control:
+	var font: Font = caption_font()
+	var box: Control = Control.new()
+	box.name = "WhaleCaption"
+	box.set_meta(META_WHALE_CAPTION, true)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var caption: Label = _caption_label("Caption", WHALE_CAPTION_TEXT, font, WHALE_CAPTION_FONT_PX, GOLD_LIGHT, WHALE_CAPTION_OUTLINE_PX)
+	var number: Label = _caption_label("Number", "+%d" % bonus, font, WHALE_NUMBER_FONT_PX, GOLD, WHALE_NUMBER_OUTLINE_PX)
+	var caption_h: float = whale_caption_line_height(WHALE_CAPTION_FONT_PX, WHALE_CAPTION_OUTLINE_PX)
+	var number_h: float = whale_caption_line_height(WHALE_NUMBER_FONT_PX, WHALE_NUMBER_OUTLINE_PX)
+	var width: float = 720.0
+	caption.position = Vector2.ZERO
+	caption.size = Vector2(width, caption_h)
+	number.position = Vector2(0.0, caption_h + WHALE_CAPTION_GAP_PX)
+	number.size = Vector2(width, number_h)
+	box.add_child(caption)
+	box.add_child(number)
+	box.size = Vector2(width, caption_h + WHALE_CAPTION_GAP_PX + number_h)
+	box.pivot_offset = box.size * 0.5
+	box.position = at - box.size * 0.5
+	add_child(box)
+	box.reset_physics_interpolation()
+	var state: CaptionState = CaptionState.new()
+	state.node = box
+	state.duration = seconds
+	state.reduce_motion = reduce_motion
+	_captions.append(state)
+	_place_caption(state)
+	set_process(true)
+	return box
+
+
+## The height of one caption line: the font's line height plus the outline
+## on both sides (the Label's own box, so two lines never overlap).
+static func whale_caption_line_height(font_px: int, outline_px: int) -> float:
+	return caption_font().get_height(font_px) + float(outline_px)
+
+
+## The captions' font: Fredoka at the theme's bold weight (part 4, 6).
+static func caption_font() -> Font:
+	if _caption_font == null:
+		var variation: FontVariation = FontVariation.new()
+		var file: Font = load(CAPTION_FONT_PATH) as Font if ResourceLoader.exists(CAPTION_FONT_PATH) else null
+		if file == null:
+			_caption_font = ThemeDB.fallback_font
+			return _caption_font
+		variation.base_font = file
+		variation.variation_opentype = {FONT_WEIGHT_TAG: FONT_WEIGHT_BOLD}
+		_caption_font = variation
+	return _caption_font
+
+
+static func _caption_label(label_name: String, text: String, font: Font, font_px: int, colour: Color, outline_px: int) -> Label:
+	var label: Label = Label.new()
+	label.name = label_name
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", font_px)
+	label.add_theme_color_override("font_color", colour)
+	label.add_theme_color_override("font_outline_color", SCORE_OUTLINE)
+	label.add_theme_constant_override("outline_size", outline_px)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
+
+
+## The caption's scale at `seconds` (part 6): 0.6 to 1.0 over 0.15 s with an
+## ease out back, then 1.0; always 1.0 under Reduce Motion.
+static func whale_caption_scale(seconds: float, still: bool) -> float:
+	if still:
+		return 1.0
+	var x: float = clampf(seconds / WHALE_POP_S, 0.0, 1.0)
+	return lerpf(WHALE_POP_FROM, 1.0, ease_out_back(x))
+
+
+## The caption's alpha at `seconds` of `duration` (part 6): 1 until the last
+## 0.4 s, then down to 0 at `duration`; under Reduce Motion it also fades in
+## over the pop's 0.15 s.
+static func whale_caption_alpha(seconds: float, duration: float, still: bool) -> float:
+	var alpha: float = clampf((duration - seconds) / WHALE_FADE_S, 0.0, 1.0)
+	if still:
+		alpha = minf(alpha, clampf(seconds / WHALE_POP_S, 0.0, 1.0))
+	return alpha
+
+
+## Godot's TRANS_BACK EASE_OUT curve (overshoot 1.70158).
+static func ease_out_back(x: float) -> float:
+	var s: float = 1.70158
+	var u: float = x - 1.0
+	return 1.0 + (s + 1.0) * u * u * u + s * u * u
+
+
+## Classic's drawn bubble box (part 2): `max(18, 32 x clamp(r / 120, 0.35,
+## 1.2))`, the floor scaled with the screen.
+static func classic_side(radius_px: float, size_scale_value: float) -> float:
+	var factor: float = clampf(radius_px / CLASSIC_SCALE_RADIUS, CLASSIC_SCALE_MIN, CLASSIC_SCALE_MAX)
+	return maxf(CLASSIC_DRAWN_MIN_PX * size_scale_value, CLASSIC_DRAWN_PX * factor)
+
+
+## Classic's quadratic ease out (the old Tween's TRANS_QUAD EASE_OUT).
+static func ease_out_quad(t: float) -> float:
+	return 1.0 - (1.0 - t) * (1.0 - t)
+
+
+## Where bubble `index` of a Classic ring of `count` is at time share `t`,
+## relative to the burst point: it starts on the ring of `ring_px` at angle
+## (index + angle_offset) / count, travels `travel_px` out with a 40 % rise
+## (ease out).
+static func classic_offset(index: int, count: int, ring_px: float, travel_px: float, t: float, angle_offset: float = 0.0) -> Vector2:
+	var direction: Vector2 = Vector2.from_angle(TAU * (float(index) + angle_offset) / float(count))
+	return direction * ring_px + (direction * travel_px + Vector2(0.0, -travel_px * CLASSIC_RISE)) * ease_out_quad(clampf(t, 0.0, 1.0))
+
+
+## A Classic bubble's size share at `t` (1 to CLASSIC_SHRINK, linear).
+static func classic_scale_at(t: float) -> float:
+	return lerpf(1.0, CLASSIC_SHRINK, clampf(t, 0.0, 1.0))
+
+
+## A Classic bubble's alpha at `t`: linear from 1.0 to 0 (part 2).
+static func classic_alpha_at(t: float) -> float:
+	return 1.0 - clampf(t, 0.0, 1.0)
+
+
+## A burst ring's ring diameter (px) at `t` (ease out from `from_x` to `to_x`
+## times the radius).
+static func burst_ring_diameter(radius_px: float, from_x: float, to_x: float, t: float) -> float:
+	return radius_px * lerpf(from_x, to_x, ease_out_quad(clampf(t, 0.0, 1.0)))
+
+
+## A burst ring's alpha at `t`: `alpha` to 0, linear.
+static func burst_ring_alpha(alpha: float, t: float) -> float:
+	return alpha * (1.0 - clampf(t, 0.0, 1.0))
+
+
+## A rising sparkle's offset from (left, floor) at `t`: its fixed x share of
+## the spread, then up `rise_px` with an ease out.
+static func sparkle_offset(index: int, count: int, spread_px: float, rise_px: float, t: float) -> Vector2:
+	var x: float = spread_px * (float(index) + 0.5) / float(count)
+	return Vector2(x, -rise_px * ease_out_quad(clampf(t, 0.0, 1.0)))
+
+
+## A rising sparkle's box (px at 1080 width): deterministic by index.
+static func sparkle_side(index: int) -> float:
+	return SPARKLE_BOX_MIN_PX + (SPARKLE_BOX_MAX_PX - SPARKLE_BOX_MIN_PX) * fposmod(float(index) * SIZE_SPREAD, 1.0)
+
+
+## A rising sparkle's twinkle (0.7 to 1.2, 2 cycles, phases spread by index).
+static func sparkle_scale_at(index: int, t: float) -> float:
+	var mid: float = (SPARKLE_TWINKLE_MIN + SPARKLE_TWINKLE_MAX) * 0.5
+	var amp: float = (SPARKLE_TWINKLE_MAX - SPARKLE_TWINKLE_MIN) * 0.5
+	return mid + amp * sin(TAU * (SPARKLE_TWINKLE_CYCLES * t + fposmod(float(index) * SIZE_SPREAD, 1.0)))
+
+
+## A rising sparkle's alpha: 1, then down to 0 over the last 30 %.
+static func sparkle_alpha_at(t: float) -> float:
+	if t <= SPARKLE_FADE_FROM:
+		return 1.0
+	return clampf((1.0 - t) / (1.0 - SPARKLE_FADE_FROM), 0.0, 1.0)
+
+
+## `drawn` of `count` ring indices, spread evenly round the ring.
+static func _spread_indices(count: int, drawn: int) -> Array[int]:
+	var result: Array[int] = []
+	for k: int in drawn:
+		result.append(int(floor(float(k) * float(count) / float(drawn))))
+	return result
+
+
+## The live pooled effect sprites (part 1.1): Classic particles, burst rings,
+## sparkles and the profile splashes' particles on screen.
+func live_fx_count() -> int:
+	var live: int = fx_particles().size()
+	for burst: ClassicBurst in _classic_bursts:
+		for sprite: Variant in burst.sprites:
+			if _alive(sprite) and (sprite as Sprite2D).visible:
+				live += 1
+	return live
+
+
+## The live unprotected sprites (the cap's own count, B2).
+func live_unprotected_count() -> int:
+	var live: int = 0
+	for burst: ClassicBurst in _classic_bursts:
+		if burst.is_protected:
+			continue
+		for sprite: Variant in burst.sprites:
+			if _alive(sprite) and (sprite as Sprite2D).visible:
+				live += 1
+	return live
+
+
+## Part 1.1: how many of `requested` sprites a new effect may draw now. A
+## protected one draws all; an unprotected one draws all under
+## LIVE_HALF_FROM live, half (rounded up) from there, never past LIVE_CAP,
+## and nothing at LIVE_CAP.
+func _allowed(requested: int, protect: bool) -> int:
+	if protect:
+		return requested
+	var live: int = live_fx_count()
+	if live >= LIVE_CAP:
+		return 0
+	var count: int = requested if live < LIVE_HALF_FROM else int(ceil(float(requested) / 2.0))
+	return mini(count, LIVE_CAP - live)
+
+
+## A ring burst of `count` angles (fewer drawn near the cap).
+func _ring(at: Vector2, ring_px: float, travel: float, count: int, angle_offset: float, lifetime: float, side: float, protect: bool) -> Array[Sprite2D]:
+	var drawn: Array[Sprite2D] = []
+	var allowed: int = _allowed(count, protect)
+	if allowed < 1 or count < 1:
+		return drawn
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.RING
+	burst.at = at
+	burst.ring = ring_px
+	burst.travel = travel
+	burst.count = count
+	burst.angle_offset = angle_offset
+	burst.lifetime = lifetime
+	burst.side = side
+	burst.is_protected = protect
+	for index: int in _spread_indices(count, allowed):
+		var sprite: Sprite2D = _take_classic(_bubble_texture)
+		burst.sprites.append(sprite)
+		burst.indices.append(index)
+		drawn.append(sprite)
+	_start(burst)
+	return drawn
+
+
+## Puts a new burst's sprites at t = 0 on this frame and starts the clock.
+func _start(burst: ClassicBurst) -> void:
+	_classic_bursts.append(burst)
+	_place_classic(burst)
+	for sprite: Sprite2D in burst.sprites:
+		sprite.visible = true
+		sprite.reset_physics_interpolation()
+	set_process(true)
+
+
+## Puts each sprite of a Classic burst where its motion is at its time.
+func _place_classic(burst: ClassicBurst) -> void:
+	var t: float = clampf(burst.elapsed / burst.lifetime, 0.0, 1.0) if burst.lifetime > 0.0 else 1.0
+	for k: int in burst.sprites.size():
+		var entry: Variant = burst.sprites[k]
+		if not _alive(entry):
+			continue
+		var sprite: Sprite2D = entry as Sprite2D
+		var index: int = burst.indices[k]
+		var texture_side: float = float(maxi(sprite.texture.get_width(), sprite.texture.get_height()))
+		match burst.kind:
+			Kind.RING:
+				sprite.position = burst.at + classic_offset(index, burst.count, burst.ring, burst.travel, t, burst.angle_offset)
+				sprite.scale = Vector2.ONE * (burst.side * classic_scale_at(t) / texture_side)
+				sprite.modulate.a = classic_alpha_at(t)
+			Kind.SINK:
+				# One bubble rising `travel` straight up, linear, fading (section 11).
+				sprite.position = burst.at + Vector2(0.0, -burst.travel * t)
+				sprite.scale = Vector2.ONE * (burst.side / texture_side)
+				sprite.modulate.a = classic_alpha_at(t)
+			Kind.BURST_RING:
+				sprite.position = burst.at
+				var diameter: float = burst_ring_diameter(burst.ring, burst.from_x, burst.to_x, t)
+				var canvas_diameter: float = BURST_RING_CANVAS_DIAMETER * float(sprite.texture.get_width()) / BURST_RING_CANVAS_PX
+				sprite.scale = Vector2.ONE * (diameter / canvas_diameter)
+				sprite.modulate.a = burst_ring_alpha(burst.alpha, t)
+			Kind.RISE:
+				sprite.position = burst.at + sparkle_offset(index, burst.count, burst.spread, burst.ring, t)
+				sprite.scale = Vector2.ONE * (sparkle_side(index) * _size_scale * sparkle_scale_at(index, t) / texture_side)
+				sprite.modulate.a = sparkle_alpha_at(t)
+
+
+## A hidden Classic sprite from the pool, or a new one when the pool is empty.
+func _take_classic(texture: Texture2D) -> Sprite2D:
+	var sprite: Sprite2D = null
+	while not _classic_free.is_empty():
+		var entry: Variant = _classic_free.pop_back()
+		if _alive(entry):
+			sprite = entry as Sprite2D
+			break
+	if sprite == null:
+		sprite = Sprite2D.new()
+		sprite.set_meta(META_CLASSIC, true)
+		sprite.visible = false
+		add_child(sprite)
+	sprite.texture = texture
+	sprite.modulate = Color.WHITE
+	sprite.rotation = 0.0
+	return sprite
+
+
+## Hides a Classic sprite and keeps it for reuse (up to CLASSIC_POOL_MAX).
+func _release_classic(entry: Variant) -> void:
+	if not _alive(entry):
+		return
+	var sprite: Sprite2D = entry as Sprite2D
+	for tag: StringName in [META_GOLDEN_POP, META_BURST_RING, META_RISING_SPARKLE]:
+		if sprite.has_meta(tag):
+			sprite.remove_meta(tag)
+	if _classic_free.size() >= CLASSIC_POOL_MAX:
+		sprite.queue_free()
+		return
+	sprite.visible = false
+	_classic_free.append(sprite)
+
+
+## The Classic bursts on screen (tests, QA).
+func classic_burst_count() -> int:
+	return _classic_bursts.size()
+
+
+## The visible Classic sprites (bubbles, burst rings, sparkles), oldest first.
+func classic_particles() -> Array[Sprite2D]:
+	var result: Array[Sprite2D] = []
+	for burst: ClassicBurst in _classic_bursts:
+		for sprite: Variant in burst.sprites:
+			if _alive(sprite) and (sprite as Sprite2D).visible:
+				result.append(sprite as Sprite2D)
+	return result
+
+
+## The whale captions on screen (tests).
+func captions() -> Array[Control]:
+	var result: Array[Control] = []
+	for state: CaptionState in _captions:
+		if is_instance_valid(state.node) and not state.node.is_queued_for_deletion():
+			result.append(state.node)
+	return result
+
+
+func _place_caption(state: CaptionState) -> void:
+	var box: Control = state.node
+	# Over every other effect (the sparkles pass behind the words).
+	if box.get_index() != get_child_count() - 1:
+		move_child(box, get_child_count() - 1)
+	var s: float = whale_caption_scale(state.elapsed, state.reduce_motion)
+	box.scale = Vector2(s, s)
+	box.modulate.a = whale_caption_alpha(state.elapsed, state.duration, state.reduce_motion)
+
+
+func _has_live_effects() -> bool:
+	return not _fx_splashes.is_empty() or not _classic_bursts.is_empty() or not _captions.is_empty()
 
 
 ## The splash of the equipped profile (see `merge_splash`): `count`
@@ -482,6 +1046,9 @@ func _profile_splash(at: Vector2, radius_px: float) -> void:
 ## Moves every profile splash on by `seconds` (the frame's delta; tests call
 ## it directly). A splash whose lifetime is over hides its particles and gives
 ## them back to the pool on that same call: nothing outlives `lifetime_s`.
+##
+## The Classic bursts and the whale captions move on the same clock: a burst
+## whose lifetime is over gives its sprites back to the pool on that call.
 func advance_fx(seconds: float) -> void:
 	var index: int = 0
 	while index < _fx_splashes.size():
@@ -494,7 +1061,29 @@ func advance_fx(seconds: float) -> void:
 			continue
 		_place(splash)
 		index += 1
-	if _fx_splashes.is_empty():
+	index = 0
+	while index < _classic_bursts.size():
+		var burst: ClassicBurst = _classic_bursts[index]
+		burst.elapsed += seconds
+		if burst.elapsed >= burst.lifetime:
+			for sprite: Variant in burst.sprites:
+				_release_classic(sprite)
+			_classic_bursts.remove_at(index)
+			continue
+		_place_classic(burst)
+		index += 1
+	index = 0
+	while index < _captions.size():
+		var state: CaptionState = _captions[index]
+		state.elapsed += seconds
+		if not is_instance_valid(state.node) or state.node.is_queued_for_deletion() or state.elapsed >= state.duration:
+			if is_instance_valid(state.node) and not state.node.is_queued_for_deletion():
+				state.node.queue_free()
+			_captions.remove_at(index)
+			continue
+		_place_caption(state)
+		index += 1
+	if not _has_live_effects():
 		set_process(false)
 
 
@@ -513,10 +1102,15 @@ func fx_particles() -> Array[Sprite2D]:
 	return result
 
 
-## The hidden particles waiting for reuse.
+## The hidden particles waiting for reuse: the profile's and Classic's.
 func fx_pool_size() -> int:
 	_prune_free()
-	return _fx_free.size()
+	var index: int = _classic_free.size() - 1
+	while index >= 0:
+		if not _alive(_classic_free[index]):
+			_classic_free.remove_at(index)
+		index -= 1
+	return _fx_free.size() + _classic_free.size()
 
 
 func _process(delta: float) -> void:
@@ -586,21 +1180,21 @@ static func _alive(entry: Variant) -> bool:
 	return is_instance_valid(entry) and not (entry as Node).is_queued_for_deletion()
 
 
-## One bubble leaving a sinking piece (game over).
+## One bubble leaving a sinking piece (game over): it rises 2 radii over
+## `merge_particle_lifetime` while fading (section 11), on the new texture
+## and box floor (part 2 "Where else"). Pooled and capped (part 1.1).
 func sink_bubble(at: Vector2, radius_px: float) -> void:
-	var bubble: Sprite2D = Sprite2D.new()
-	bubble.texture = _bubble_texture
-	bubble.modulate = BUBBLE_COLOUR
-	bubble.position = at
-	var bubble_scale: float = clampf(radius_px / 120.0, 0.35, 1.2)
-	bubble.scale = Vector2(bubble_scale, bubble_scale)
-	add_child(bubble)
-	bubble.reset_physics_interpolation()
-	var lifetime: float = _balance.get_float("merge_particle_lifetime")
-	var tween: Tween = bubble.create_tween().set_parallel(true)
-	tween.tween_property(bubble, "position:y", at.y - radius_px * 2.0, lifetime)
-	tween.tween_property(bubble, "modulate:a", 0.0, lifetime)
-	tween.chain().tween_callback(bubble.queue_free)
+	if _allowed(1, false) < 1:
+		return
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.SINK
+	burst.at = at
+	burst.travel = radius_px * 2.0
+	burst.side = classic_side(radius_px, _size_scale)
+	burst.lifetime = _balance.get_float("merge_particle_lifetime")
+	burst.sprites.append(_take_classic(_bubble_texture))
+	burst.indices.append(0)
+	_start(burst)
 
 
 ## Floating "+N" text. A bloom merge (m5-design.md 3.2, 8.1) is `doubled`:
@@ -630,13 +1224,9 @@ func score_pop(at: Vector2, points: int, doubled: bool = false) -> Label:
 ## The golden pop of a bloom merge (m5-design.md 8.1): one extra ring of
 ## gold bubbles, at most one per merge. Cut with Reduce Motion by the caller.
 func golden_pop(at: Vector2, radius_px: float) -> void:
-	var before: int = get_child_count()
-	bubble_ring(at, radius_px, _balance.get_int("merge_particles"))
-	for index: int in range(before, get_child_count()):
-		var bubble: Sprite2D = get_child(index) as Sprite2D
-		if bubble != null:
-			bubble.set_meta(META_GOLDEN_POP, true)
-			bubble.modulate = BLOOM_GOLD
+	for bubble: Sprite2D in bubble_ring(at, radius_px, _balance.get_int("merge_particles")):
+		bubble.set_meta(META_GOLDEN_POP, true)
+		bubble.modulate = BLOOM_GOLD
 
 
 ## Detaches a piece's visual so it can shrink after the body is freed.
@@ -652,20 +1242,8 @@ func shrink_ghost(visual: PieceVisual, at: Vector2, seconds: float) -> void:
 	tween.tween_callback(visual.queue_free)
 
 
-## Full-screen wave sweeping left to right over the blue whale celebration.
-func wave_sweep(seconds: float, viewport_size: Vector2) -> void:
-	var wave: ColorRect = ColorRect.new()
-	wave.color = WAVE_COLOUR
-	wave.size = Vector2(viewport_size.x * 0.6, viewport_size.y)
-	wave.position = Vector2(-wave.size.x, 0)
-	wave.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(wave)
-	wave.reset_physics_interpolation()
-	var tween: Tween = wave.create_tween()
-	tween.tween_property(wave, "position:x", viewport_size.x, seconds).set_trans(Tween.TRANS_SINE)
-	tween.tween_callback(wave.queue_free)
-
-
+## The procedural bubble: the fallback when `fx_bubble.png` is missing (part
+## 13), and the texture `tools/check_skin.gd` measures Classic with.
 func _make_bubble_texture() -> Texture2D:
 	var image: Image = Image.create(BUBBLE_TEXTURE_SIZE, BUBBLE_TEXTURE_SIZE, false, Image.FORMAT_RGBA8)
 	var centre: Vector2 = Vector2(BUBBLE_TEXTURE_SIZE, BUBBLE_TEXTURE_SIZE) * 0.5
