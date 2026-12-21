@@ -11,17 +11,55 @@ extends SceneTree
 ## r 54 at 1080 px width), its ring drawn faintly, at 1080 px width (10 px per pool unit). Classic is drawn as
 ## effects.gd draws it (Effects.bubble_ring). The motion is exact; the pixels are a plain bilinear blend, so the
 ## strip shows the motion and the size, not the final on-device anti-aliasing.
+##
+## SOU-250 (phase4-effects.md parts 2, 6 and 15 B11): Classic is drawn from `fx_bubble.png` with its 18 px floor and
+## the burst ring under it, from the same pure functions the game moves its pooled sprites with
+## (Effects.classic_offset, classic_scale_at, classic_alpha_at, burst_ring_diameter). Two more modes:
+##
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=classic --out=art_src/review/SOU-250/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=whale --out=art_src/review/SOU-250/
+##
+## `--effect=classic` writes only the Classic strip (6 frames at 0, 0.2, ... 1.0 s). `--effect=whale` writes the blue
+## whale celebration (`fx_strip_whale.png`): 6 frames of 1080 x 1920 at 0, 0.3, ... 1.5 s on the mock pile of
+## data/skins.json (the pool tableau's 7 creatures, popped smallest first, the blue whale last), with the whale-mode
+## WaveSweepView mesh and foam, the rising sparkles, the caption (glyphs from the game's font) and the whale's double
+## ring, composed on the CPU (`Whale`). The pool behind them is a plain backdrop of the tank's water colours, not
+## PoolView's drawing.
 
 func _initialize() -> void:
 	var out: String = Strip.DEFAULT_OUT
+	var effect: String = "all"
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out = arg.trim_prefix("--out=")
-	var strip: Strip = Strip.new()
-	var written: PackedStringArray = strip.render_all(out)
-	for line: String in strip.report:
+		elif arg.begins_with("--effect="):
+			effect = arg.trim_prefix("--effect=")
+	var report: PackedStringArray = []
+	var errors: PackedStringArray = []
+	var written: PackedStringArray = []
+	match effect:
+		"whale":
+			var whale: Whale = Whale.new()
+			written = whale.render_to(out)
+			report = whale.report
+			errors = whale.errors
+		"classic":
+			var strip: Strip = Strip.new()
+			written = strip.render_classic_to(out)
+			report = strip.report
+			errors = strip.errors
+		"all":
+			var strip: Strip = Strip.new()
+			written = strip.render_all(out)
+			report = strip.report
+			errors = strip.errors
+		_:
+			errors.append("unknown --effect=%s (classic, whale or all)" % effect)
+	for line: String in report:
 		print(line)
-	quit(0 if not written.is_empty() and strip.errors.is_empty() else 1)
+	for line: String in errors:
+		printerr(line)
+	quit(0 if not written.is_empty() and errors.is_empty() else 1)
 
 
 ## The renderer, usable from tests: `Strip.new()`, then `render(id)` (one strip Image) or `render_all(folder)`.
@@ -70,11 +108,41 @@ class Strip:
 		return ids
 
 
+	## Writes only the Classic strip into `folder` (B11); returns the file written.
+	func render_classic_to(folder: String) -> PackedStringArray:
+		var written: PackedStringArray = []
+		var global_dir: String = Strip.global_folder(folder)
+		DirAccess.make_dir_recursive_absolute(global_dir)
+		var classic_id: String = catalog.default_of(SkinCatalog.CATEGORY_MERGE_EFFECT)
+		var row: Image = render(classic_id)
+		if row == null:
+			return written
+		var file: String = global_dir + "fx_strip_%s.png" % classic_id
+		if row.save_png(file) == OK:
+			written.append(file)
+			report.append("render_fx_strip: Classic, frames at %s s, ring r %.0f px -> %s" % [", ".join(_moments()), ring, file])
+		else:
+			errors.append("cannot write %s" % file)
+		return written
+
+
+	## A folder argument as an absolute path ending in "/".
+	static func global_folder(folder: String) -> String:
+		var dir: String = folder if folder.ends_with("/") else folder + "/"
+		return ProjectSettings.globalize_path(dir) if dir.contains("://") else dir
+
+
+	func _moments() -> PackedStringArray:
+		var moments: PackedStringArray = []
+		for seconds: float in frame_seconds():
+			moments.append("%.1f" % seconds)
+		return moments
+
+
 	## Writes one strip per effect and the sheet into `folder`; returns the files written.
 	func render_all(folder: String) -> PackedStringArray:
 		var written: PackedStringArray = []
-		var dir: String = folder if folder.ends_with("/") else folder + "/"
-		var global_dir: String = ProjectSettings.globalize_path(dir) if dir.contains("://") else dir
+		var global_dir: String = Strip.global_folder(folder)
 		DirAccess.make_dir_recursive_absolute(global_dir)
 		var rows: Array[Image] = []
 		for skin_id: String in effect_ids():
@@ -121,8 +189,9 @@ class Strip:
 		var particles: Callable
 		if catalog.is_default(skin_id):
 			particles = _classic_particles
-			report.append("%s: Classic, %d bubbles, %.2f s" % [skin_id, balance.get_int("merge_particles"),
-				balance.get_float("merge_particle_lifetime")])
+			report.append("%s: Classic, %d bubbles (fx_bubble, %.0f px) + 1 burst ring (%.1f r to %.1f r, %.2f s), %.2f s" % [
+				skin_id, balance.get_int("merge_particles"), Effects.classic_side(ring, 1.0), Effects.BURST_FROM_X,
+				Effects.MERGE_BURST_TO_X, Effects.MERGE_BURST_S, balance.get_float("merge_particle_lifetime")])
 		else:
 			var profile: Effects.FxProfile = Effects.FxProfile.from_data(catalog.fx_block(skin_id),
 				balance.values.get("skin_fx_motion_params", {}))
@@ -169,33 +238,88 @@ class Strip:
 		return result
 
 
-	## Classic's ring at `seconds`, as Effects.bubble_ring tweens it (ease-out travel with the rise, linear fade
-	## from the bubble's alpha, linear shrink).
+	## Classic's merge splash at `seconds`, as Effects.merge_splash draws it on the 1080 px screen: the burst ring
+	## first (under the bubbles; 1.8 r to 3.0 r over 0.25 s, alpha 0.7 to 0), then the 12 bubbles of `fx_bubble.png`
+	## at white 1.0 (ease-out travel with the rise, linear shrink to 0.4 and linear fade from 1.0, part 2).
 	func _classic_particles(seconds: float) -> Array[Dictionary]:
+		return Strip.classic_splash(balance, Effects.reference_px_per_unit(balance), Vector2.ZERO, ring, seconds, true)
+
+
+	## The particles of a Classic splash of a piece of `radius` at `at`, `seconds` after it, on a screen of `ppu`
+	## px per pool unit (positions absolute): the burst ring (when `with_ring`) and `merge_particles` bubbles.
+	static func classic_splash(bal: Balance, ppu: float, at: Vector2, radius: float, seconds: float, with_ring: bool) -> Array[Dictionary]:
 		var result: Array[Dictionary] = []
-		var lifetime: float = balance.get_float("merge_particle_lifetime")
-		if seconds >= lifetime:
+		if with_ring and seconds < Effects.MERGE_BURST_S:
+			result.append(burst_ring_particle(at, radius, Effects.BURST_FROM_X, Effects.MERGE_BURST_TO_X, Effects.MERGE_BURST_S, seconds))
+		var lifetime: float = bal.get_float("merge_particle_lifetime")
+		var travel: float = ppu * bal.get_float("merge_particle_speed") * lifetime
+		var size_scale: float = ppu / Effects.reference_px_per_unit(bal)
+		result.append_array(classic_ring(at, radius, travel, bal.get_int("merge_particles"), 0.0, lifetime,
+			Effects.classic_side(radius, size_scale), seconds))
+		return result
+
+
+	## One Classic ring of `count` bubbles (Effects._ring's motion) at `seconds`; none once `lifetime` is over.
+	static func classic_ring(at: Vector2, ring_px: float, travel: float, count: int, angle_offset: float, lifetime: float, side: float, seconds: float) -> Array[Dictionary]:
+		var result: Array[Dictionary] = []
+		if seconds < 0.0 or seconds >= lifetime:
 			return result
 		var t: float = seconds / lifetime
-		var fx: Effects = Effects.new()
-		var bubble: Image = fx._make_bubble_texture().get_image()
-		fx.free()
-		var count: int = balance.get_int("merge_particles")
-		var travel: float = Effects.reference_px_per_unit(balance) * balance.get_float("merge_particle_speed") * lifetime
-		var start_scale: float = clampf(ring / Effects.CLASSIC_SCALE_RADIUS, Effects.CLASSIC_SCALE_MIN, Effects.CLASSIC_SCALE_MAX)
-		var eased: float = 1.0 - (1.0 - t) * (1.0 - t)
+		var colour: Color = Color(1, 1, 1, Effects.classic_alpha_at(t))
 		for index: int in count:
-			var direction: Vector2 = Vector2.from_angle(TAU * float(index) / float(count))
-			var colour: Color = Effects.BUBBLE_COLOUR
-			colour.a = Effects.BUBBLE_COLOUR.a * (1.0 - t)
 			result.append({
-				"image": bubble,
-				"position": direction * ring + (direction * travel + Vector2(0.0, -travel * Effects.CLASSIC_RISE)) * eased,
-				"side": float(Effects.BUBBLE_TEXTURE_SIZE) * start_scale * lerpf(1.0, Effects.CLASSIC_SHRINK, t),
+				"image": Strip.bubble_image(),
+				"position": at + Effects.classic_offset(index, count, ring_px, travel, t, angle_offset),
+				"side": side * Effects.classic_scale_at(t),
 				"rotation": 0.0,
 				"colour": colour,
 			})
 		return result
+
+
+	## A burst ring (Effects.burst_ring) at `seconds`: its drawn side is the canvas, the ring 100 px of 128.
+	static func burst_ring_particle(at: Vector2, radius: float, from_x: float, to_x: float, lifetime: float, seconds: float) -> Dictionary:
+		var t: float = clampf(seconds / lifetime, 0.0, 1.0)
+		var diameter: float = Effects.burst_ring_diameter(radius, from_x, to_x, t)
+		return {
+			"image": Strip.burst_ring_image(),
+			"position": at,
+			"side": diameter * Effects.BURST_RING_CANVAS_PX / Effects.BURST_RING_CANVAS_DIAMETER,
+			"rotation": 0.0,
+			"colour": Color(1, 1, 1, Effects.burst_ring_alpha(Effects.BURST_ALPHA, t)) if seconds < lifetime else Color(1, 1, 1, 0),
+		}
+
+
+	static var _bubble: Image = null
+	static var _burst: Image = null
+	static var _sparkle: Image = null
+
+
+	## The game's textures as images (the PNG files the imports read).
+	static func bubble_image() -> Image:
+		if _bubble == null:
+			_bubble = Strip.load_png(Effects.BUBBLE_TEXTURE_PATH)
+		return _bubble
+
+
+	static func burst_ring_image() -> Image:
+		if _burst == null:
+			_burst = Strip.load_png(Effects.BURST_RING_TEXTURE_PATH)
+		return _burst
+
+
+	static func sparkle_image() -> Image:
+		if _sparkle == null:
+			_sparkle = Strip.load_png(Effects.SPARKLE_TEXTURE_PATH)
+		return _sparkle
+
+
+	static func load_png(path: String) -> Image:
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img == null or img.is_empty():
+			return Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		img.convert(Image.FORMAT_RGBA8)
+		return img
 
 
 	## The effect's PNGs in file-name order (as Effects.set_merge_effect loads them).
@@ -281,3 +405,440 @@ class Strip:
 		if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
 			return Color(0, 0, 0, 0)
 		return img.get_pixel(x, y)
+
+
+## The blue whale celebration strip (phase4-effects.md part 6, 15 B11): `Whale.new()`, then `render_frame(s)` (one
+## 1080 x 1920 Image), `render()` (the strip) or `render_to(folder)`. Every moving value comes from the functions the
+## game uses: Effects (the rings, the burst rings, the sparkles, the caption's scale and alpha, Classic's box),
+## WaveSweepView (the whale-mode mesh, its colours, its fade and the foam boxes) and the game's timings (the pop
+## order smallest first, spaced `whale_clear_duration` x i / n; the 0.08 s shrink). Drawn in the game's order: the
+## pool, the pieces still in it, the burst rings, the wave, the shrinking ghosts, the bubbles and sparkles, the
+## caption on top. The burst rings, bubbles and sparkles are clipped to the water body as the game's
+## Effects.tank_clip clips them (Effects.water_body_polygon as the mask).
+class Whale:
+	extends RefCounted
+
+	const WIDTH: int = 1080
+	const HEIGHT: int = 1920
+	const FRAMES: int = 6
+	const FRAME_STEP_S: float = 0.3
+	const GAP: int = 6
+	const FILE_NAME: String = "fx_strip_whale.png"
+	const GAP_COLOUR: Color = Color("#0E2140")
+	## The backdrop: a sky above the tank, its water (PoolView's colours), the glass and the surface line.
+	const SKY_TOP: Color = Color("#1D5FA8")
+	const SKY_BOTTOM: Color = Color("#3C8FD6")
+	const GLASS: Color = Color(0.917647, 0.964706, 0.972549, 0.55)
+	const SURFACE: Color = Color(1, 1, 1, 0.9)
+	## The wave mesh is rasterised at 1 / WAVE_RASTER_SHARE of the frame, then scaled up (a smooth gradient).
+	const WAVE_RASTER_SHARE: int = 2
+
+	var balance: Balance = Balance.load_default()
+	var layout: PoolLayout = null
+	var report: PackedStringArray = []
+	var errors: PackedStringArray = []
+	## The mock pile, smallest first (the pop order): {id, size, at, r, pop_s}.
+	var pile: Array[Dictionary] = []
+	var glyphs_drawn: int = 0
+	var _creatures: Dictionary = {}
+	var _backdrop: Image = null
+	var _mask: Image = null
+	var _glyph_pages: Dictionary = {}
+
+
+	func _init() -> void:
+		layout = PoolLayout.new(balance, Vector2(WIDTH, HEIGHT))
+		var root: Variant = JSON.parse_string(FileAccess.get_file_as_string(SkinCatalog.PATH))
+		var pieces: Array = []
+		if root is Dictionary:
+			for category: Variant in (root as Dictionary).get("categories", []):
+				if category is Dictionary and str((category as Dictionary).get("id", "")) == SkinCatalog.CATEGORY_POOL_THEME:
+					var preview: Dictionary = (category as Dictionary).get("preview", {})
+					pieces = (preview.get("pieces", []) as Array).duplicate()
+		if pieces.is_empty():
+			errors.append("no pool tableau in %s" % SkinCatalog.PATH)
+			return
+		# The tableau sits on its own floor (the lowest piece bottom); it is moved down onto the tank's floor.
+		var mock_floor: float = 0.0
+		for entry: Variant in pieces:
+			mock_floor = maxf(mock_floor, float((entry as Dictionary)["y"]) + float((entry as Dictionary)["r"]))
+		pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["r"]) < float(b["r"]))
+		var duration: float = balance.get_float("whale_clear_duration")
+		for index: int in pieces.size():
+			var entry: Dictionary = pieces[index]
+			var creature: String = str(entry["id"])
+			var size: int = 0
+			for code: int in range(1, balance.max_size() + 1):
+				if balance.creature_id(code) == creature:
+					size = code
+			pile.append({
+				"id": creature, "size": size, "r": float(entry["r"]),
+				"at": Vector2(float(entry["x"]), float(entry["y"]) + layout.floor_y - mock_floor),
+				"pop_s": duration * float(index) / float(pieces.size()),
+			})
+
+
+	## The moments of the frames, in seconds after the celebration starts.
+	func frame_seconds() -> Array[float]:
+		var result: Array[float] = []
+		for k: int in FRAMES:
+			result.append(FRAME_STEP_S * float(k))
+		return result
+
+
+	## The bonus the mock pile would score (whale_clear_bonus + whale_clear_per_piece x its pieces).
+	func bonus() -> int:
+		return balance.get_int("whale_clear_bonus") + balance.get_int("whale_clear_per_piece") * pile.size()
+
+
+	## Writes the whale strip into `folder`; returns the file written.
+	func render_to(folder: String) -> PackedStringArray:
+		var written: PackedStringArray = []
+		var global_dir: String = Strip.global_folder(folder)
+		DirAccess.make_dir_recursive_absolute(global_dir)
+		var strip: Image = render()
+		if strip == null:
+			return written
+		var file: String = global_dir + FILE_NAME
+		if strip.save_png(file) == OK:
+			written.append(file)
+		else:
+			errors.append("cannot write %s" % file)
+		var moments: PackedStringArray = []
+		for seconds: float in frame_seconds():
+			moments.append("%.1f" % seconds)
+		report.append("render_fx_strip --effect=whale: %d frames of %d x %d at %s s, %d pieces (the whale pops at %.2f s), %d glyphs -> %s" % [
+			FRAMES, WIDTH, HEIGHT, ", ".join(moments), pile.size(), float(pile[-1]["pop_s"]), glyphs_drawn, file])
+		return written
+
+
+	## The strip: FRAMES frames left to right.
+	func render() -> Image:
+		if pile.is_empty():
+			return null
+		var strip: Image = Image.create(FRAMES * (WIDTH + GAP) - GAP, HEIGHT, false, Image.FORMAT_RGBA8)
+		strip.fill(GAP_COLOUR)
+		var k: int = 0
+		for seconds: float in frame_seconds():
+			var frame: Image = render_frame(seconds)
+			strip.blit_rect(frame, Rect2i(0, 0, WIDTH, HEIGHT), Vector2i(k * (WIDTH + GAP), 0))
+			k += 1
+		if glyphs_drawn == 0:
+			errors.append("the caption drew no glyph")
+		return strip
+
+
+	## The celebration `seconds` after it starts.
+	func render_frame(seconds: float) -> Image:
+		var frame: Image = _make_backdrop().duplicate() as Image
+		var shrink: float = balance.get_float("merge_shrink_time")
+		var duration: float = balance.get_float("whale_clear_duration")
+		var ppu: float = layout.pixels_per_unit
+		var size_scale: float = ppu / Effects.reference_px_per_unit(balance)
+		for piece: Dictionary in pile:
+			if seconds < float(piece["pop_s"]):
+				_draw_creature(frame, piece, 1.0)
+		var rings: Array[Dictionary] = []
+		var bubbles: Array[Dictionary] = []
+		for piece: Dictionary in pile:
+			var since: float = seconds - float(piece["pop_s"])
+			if since < 0.0:
+				continue
+			var at: Vector2 = piece["at"]
+			var radius: float = float(piece["r"])
+			if is_whale(piece):
+				if since < Effects.WHALE_BURST_S:
+					rings.append(Strip.burst_ring_particle(at, radius, Effects.BURST_FROM_X, Effects.WHALE_BURST_TO_X, Effects.WHALE_BURST_S, since))
+				var side: float = Effects.classic_side(radius, size_scale)
+				bubbles.append_array(Strip.classic_ring(at, radius, Effects.WHALE_OUTER_TRAVEL_PX * size_scale,
+					Effects.WHALE_RING_COUNT, 0.0, Effects.WHALE_RING_S, side, since))
+				bubbles.append_array(Strip.classic_ring(at, radius * Effects.WHALE_INNER_START_X,
+					Effects.WHALE_INNER_TRAVEL_PX * size_scale, Effects.WHALE_RING_COUNT, 0.5, Effects.WHALE_RING_S, side, since))
+			else:
+				bubbles.append_array(Strip.classic_splash(balance, ppu, at, radius, since, false))
+		# Every effect sprite of the celebration is clipped to the water body (Effects.tank_clip).
+		_draw_clipped(frame, rings)
+		_draw_wave(frame, seconds)
+		for piece: Dictionary in pile:
+			var since: float = seconds - float(piece["pop_s"])
+			if since >= 0.0 and since < shrink:
+				_draw_creature(frame, piece, 1.0 - since / shrink)
+		bubbles.append_array(_sparkles(seconds, duration, size_scale))
+		_draw_clipped(frame, bubbles)
+		_draw_caption(frame, seconds, duration)
+		return frame
+
+
+	## `particles` drawn on a clear layer, then laid over `frame` only inside the water body (the clip's mask).
+	func _draw_clipped(frame: Image, particles: Array[Dictionary]) -> void:
+		if particles.is_empty():
+			return
+		var layer: Image = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		layer.fill(Color(0, 0, 0, 0))
+		for p: Dictionary in particles:
+			Strip.draw_particle(layer, p["image"], p["position"], p["side"], p["rotation"], p["colour"])
+		frame.blend_rect_mask(layer, water_mask(), Rect2i(0, 0, WIDTH, HEIGHT), Vector2i.ZERO)
+
+
+	## The clip's mask: opaque inside Effects.water_body_polygon (the pixel centres inside the convex polygon, row by
+	## row), clear elsewhere.
+	func water_mask() -> Image:
+		if _mask != null:
+			return _mask
+		var polygon: PackedVector2Array = Effects.water_body_polygon(layout)
+		_mask = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		_mask.fill(Color(0, 0, 0, 0))
+		for y: int in HEIGHT:
+			var cy: float = float(y) + 0.5
+			var low: float = INF
+			var high: float = -INF
+			for k: int in polygon.size():
+				var a: Vector2 = polygon[k]
+				var b: Vector2 = polygon[(k + 1) % polygon.size()]
+				if (a.y <= cy and b.y > cy) or (b.y <= cy and a.y > cy):
+					var x: float = a.x + (cy - a.y) / (b.y - a.y) * (b.x - a.x)
+					low = minf(low, x)
+					high = maxf(high, x)
+			if high <= low:
+				continue
+			var x0: int = clampi(int(ceil(low - 0.5)), 0, WIDTH)
+			var x1: int = clampi(int(floor(high - 0.5)), -1, WIDTH - 1)
+			if x1 >= x0:
+				_mask.fill_rect(Rect2i(x0, y, x1 - x0 + 1, 1), Color.WHITE)
+		return _mask
+
+
+	func is_whale(piece: Dictionary) -> bool:
+		return int(piece["size"]) == balance.max_size()
+
+
+	## The rising sparkles as Effects.rising_sparkles places them (with game.gd's floor and surface margins).
+	func _sparkles(seconds: float, duration: float, size_scale: float) -> Array[Dictionary]:
+		var result: Array[Dictionary] = []
+		if seconds >= duration:
+			return result
+		var margin: float = Effects.SPARKLE_BOX_MAX_PX * 0.5 * size_scale
+		var floor_y: float = layout.floor_y - margin
+		var rise: float = floor_y - (layout.wall_top_y + margin)
+		for index: int in Effects.RISING_SPARKLES:
+			var own_t: float = Effects.sparkle_time_share(index, seconds, duration)
+			result.append({
+				"image": Strip.sparkle_image(),
+				"position": Vector2(layout.left_x, floor_y) + Effects.sparkle_offset(index, Effects.RISING_SPARKLES, layout.right_x - layout.left_x, rise, seconds, duration),
+				"side": Effects.sparkle_side(index) * size_scale * Effects.sparkle_scale_at(index, own_t),
+				"rotation": 0.0,
+				"colour": Color(Effects.GOLD_LIGHT, Effects.sparkle_alpha(index, seconds, duration)),
+			})
+		return result
+
+
+	## The whale-mode WaveSweepView at `seconds`: its mesh (rasterised with its vertex colours and fade) and its foam.
+	func _draw_wave(frame: Image, seconds: float) -> void:
+		var view: WaveSweepView = (load("res://scenes/game/wave_sweep_view.tscn") as PackedScene).instantiate() as WaveSweepView
+		view.setup(layout, 0.0, Callable())
+		view.start_whale(balance.get_float("whale_wave_sweep_time"), layout.pixels_per_unit / Effects.reference_px_per_unit(balance))
+		if seconds >= view.whale_lifetime():
+			view.free()
+			return
+		view.set_whale_time(seconds)
+		var fade: float = view.modulate.a
+		var origin: Vector2 = view.position
+		var share: float = float(WAVE_RASTER_SHARE)
+		var layer: Image = Image.create(WIDTH / WAVE_RASTER_SHARE, HEIGHT / WAVE_RASTER_SHARE, false, Image.FORMAT_RGBA8)
+		layer.fill(Color(WaveSweepView.WHALE_BODY_MID, 0.0))
+		var points: PackedVector2Array = view.points()
+		var colours: PackedColorArray = view.colours()
+		var indices: PackedInt32Array = view.triangle_indices()
+		for tri: int in range(0, indices.size(), 3):
+			var a: Vector2 = (points[indices[tri]] + origin) / share
+			var b: Vector2 = (points[indices[tri + 1]] + origin) / share
+			var c: Vector2 = (points[indices[tri + 2]] + origin) / share
+			_fill_triangle(layer, a, b, c, colours[indices[tri]], colours[indices[tri + 1]], colours[indices[tri + 2]], fade)
+		layer.resize(WIDTH, HEIGHT, Image.INTERPOLATE_BILINEAR)
+		# The scale-up's soft edge would spill a pixel past the water; the game's view clips to it (no vertex outside).
+		frame.blend_rect_mask(layer, water_mask(), Rect2i(0, 0, WIDTH, HEIGHT), Vector2i.ZERO)
+		for rect: Rect2 in view.foam_rects():
+			Strip.draw_particle(frame, Strip.bubble_image(), rect.get_center() + origin, rect.size.x, 0.0,
+				Color(1, 1, 1, view.foam_alpha() * fade))
+		view.free()
+
+
+	## A triangle with vertex colours, blended over `layer` (the pixel centres inside it).
+	static func _fill_triangle(layer: Image, a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color, fade: float) -> void:
+		var area: float = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)
+		if absf(area) < 0.0001:
+			return
+		var x0: int = maxi(int(floor(minf(a.x, minf(b.x, c.x)))), 0)
+		var x1: int = mini(int(ceil(maxf(a.x, maxf(b.x, c.x)))), layer.get_width() - 1)
+		var y0: int = maxi(int(floor(minf(a.y, minf(b.y, c.y)))), 0)
+		var y1: int = mini(int(ceil(maxf(a.y, maxf(b.y, c.y)))), layer.get_height() - 1)
+		for y: int in range(y0, y1 + 1):
+			for x: int in range(x0, x1 + 1):
+				var p: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5)
+				var w0: float = ((b.x - p.x) * (c.y - p.y) - (c.x - p.x) * (b.y - p.y)) / area
+				var w1: float = ((c.x - p.x) * (a.y - p.y) - (a.x - p.x) * (c.y - p.y)) / area
+				var w2: float = 1.0 - w0 - w1
+				if w0 < -0.0001 or w1 < -0.0001 or w2 < -0.0001:
+					continue
+				var colour: Color = Color(
+					ca.r * w0 + cb.r * w1 + cc.r * w2, ca.g * w0 + cb.g * w1 + cc.g * w2,
+					ca.b * w0 + cb.b * w1 + cc.b * w2, (ca.a * w0 + cb.a * w1 + cc.a * w2) * fade)
+				if colour.a <= 0.0:
+					continue
+				layer.set_pixel(x, y, layer.get_pixel(x, y).blend(colour))
+
+
+	## A creature of the pile at `scale` of its size: the layers PieceVisual stacks (bubble back, body, open eyes,
+	## bubble front) on CreatureTextures.CANVAS_SIZE for a bubble of BUBBLE_RADIUS.
+	func _draw_creature(frame: Image, piece: Dictionary, scale: float) -> void:
+		var creature: String = str(piece["id"])
+		if not _creatures.has(creature):
+			var canvas: int = int(CreatureTextures.CANVAS_SIZE)
+			var image: Image = Image.create(canvas, canvas, false, Image.FORMAT_RGBA8)
+			image.fill(Color(0, 0, 0, 0))
+			for layer_name: String in [CreatureTextures.LAYER_BUBBLE_BACK, CreatureTextures.LAYER_BASE, CreatureTextures.LAYER_EYES_OPEN, CreatureTextures.LAYER_BUBBLE_FRONT]:
+				var part: Image = Strip.load_png(CreatureTextures.path_for(creature, layer_name))
+				if part.get_width() != canvas or part.get_height() != canvas:
+					continue
+				image.blend_rect(part, Rect2i(0, 0, canvas, canvas), Vector2i.ZERO)
+			_creatures[creature] = image
+		var side: int = int(round(CreatureTextures.CANVAS_SIZE * float(piece["r"]) / CreatureTextures.BUBBLE_RADIUS * scale))
+		if side < 2:
+			return
+		var drawn: Image = (_creatures[creature] as Image).duplicate() as Image
+		drawn.resize(side, side, Image.INTERPOLATE_BILINEAR)
+		var at: Vector2 = piece["at"]
+		frame.blend_rect(drawn, Rect2i(0, 0, side, side), Vector2i(int(round(at.x - float(side) * 0.5)), int(round(at.y - float(side) * 0.5))))
+
+
+	## The pool behind the effects: a sky gradient, the tank's water (PoolView's three colours and rounded bottom
+	## corners), a light glass edge and the surface line.
+	func _make_backdrop() -> Image:
+		if _backdrop != null:
+			return _backdrop
+		var image: Image = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		for y: int in HEIGHT:
+			image.fill_rect(Rect2i(0, y, WIDTH, 1), SKY_TOP.lerp(SKY_BOTTOM, float(y) / float(HEIGHT)))
+		var top: int = int(layout.wall_top_y)
+		var bottom: int = int(layout.floor_y)
+		var corner: float = PoolView.CORNER_RADIUS
+		var centre_y: float = layout.floor_y - corner
+		for y: int in range(top, bottom):
+			var share: float = float(y - top) / float(maxi(bottom - top, 1))
+			var colour: Color = PoolView.WATER_MID.lerp(PoolView.WATER_BOTTOM, (share - PoolView.WATER_MID_AT) / (1.0 - PoolView.WATER_MID_AT))
+			if share < PoolView.WATER_MID_AT:
+				colour = PoolView.WATER_TOP.lerp(PoolView.WATER_MID, share / PoolView.WATER_MID_AT)
+			var inset: float = 0.0
+			if float(y) > centre_y:
+				var dy: float = float(y) - centre_y
+				inset = corner - sqrt(maxf(corner * corner - dy * dy, 0.0))
+			var left: int = int(layout.left_x + inset)
+			var right: int = int(layout.right_x - inset)
+			image.fill_rect(Rect2i(left, y, right - left, 1), colour)
+			image.fill_rect(Rect2i(left - 4, y, 4, 1), GLASS)
+			image.fill_rect(Rect2i(right, y, 4, 1), GLASS)
+		image.fill_rect(Rect2i(int(layout.left_x), top - 3, int(layout.right_x - layout.left_x), 6), SURFACE)
+		_backdrop = image
+		return _backdrop
+
+
+	## The caption and the bonus as Effects.whale_caption lays them out (centred on the game's caption point: the
+	## caption line, the gap, the number line, each text centred in its line), scaled about that point and faded by
+	## Effects.whale_caption_scale / whale_caption_alpha. The glyphs come from the game's caption font.
+	func _draw_caption(frame: Image, seconds: float, duration: float) -> void:
+		if seconds >= duration:
+			return
+		var alpha: float = Effects.whale_caption_alpha(seconds, duration, false)
+		var scale: float = Effects.whale_caption_scale(seconds, false)
+		if alpha <= 0.0:
+			return
+		var at: Vector2 = Vector2(layout.centre_x, layout.wall_top_y + layout.wall_height_px * 0.5)
+		var caption_h: float = Effects.whale_caption_line_height(Effects.WHALE_CAPTION_FONT_PX, Effects.WHALE_CAPTION_OUTLINE_PX)
+		var number_h: float = Effects.whale_caption_line_height(Effects.WHALE_NUMBER_FONT_PX, Effects.WHALE_NUMBER_OUTLINE_PX)
+		var top: float = at.y - (caption_h + Effects.WHALE_CAPTION_GAP_PX + number_h) * 0.5
+		_draw_text(frame, Effects.WHALE_CAPTION_TEXT, Effects.WHALE_CAPTION_FONT_PX, Effects.WHALE_CAPTION_OUTLINE_PX,
+			Effects.GOLD_LIGHT, Vector2(at.x, top + caption_h * 0.5), at, scale, alpha)
+		_draw_text(frame, "+%d" % bonus(), Effects.WHALE_NUMBER_FONT_PX, Effects.WHALE_NUMBER_OUTLINE_PX,
+			Effects.GOLD, Vector2(at.x, top + caption_h + Effects.WHALE_CAPTION_GAP_PX + number_h * 0.5), at, scale, alpha)
+
+
+	## `text` centred on `line_centre` (a Label line, centred vertically): the outline first, then the fill, both
+	## scaled by `scale` about `pivot`.
+	func _draw_text(frame: Image, text: String, font_px: int, outline_px: int, fill: Color, line_centre: Vector2, pivot: Vector2, scale: float, alpha: float) -> void:
+		var font: Font = Effects.caption_font()
+		var ts: TextServer = TextServerManager.get_primary_interface()
+		var shaped: RID = ts.create_shaped_text()
+		ts.shaped_text_add_string(shaped, text, font.get_rids(), font_px)
+		var width: float = ts.shaped_text_get_width(shaped)
+		var ascent: float = ts.shaped_text_get_ascent(shaped)
+		var descent: float = ts.shaped_text_get_descent(shaped)
+		var glyphs: Array[Dictionary] = ts.shaped_text_get_glyphs(shaped)
+		var baseline: Vector2 = Vector2(line_centre.x - width * 0.5, line_centre.y - (ascent + descent) * 0.5 + ascent)
+		# Every glyph of both passes is rendered into the font's cache first, then the cache pages are read: a page
+		# read before a later glyph lands on it would miss that glyph.
+		for glyph: Dictionary in glyphs:
+			var glyph_rid: RID = glyph["font_rid"]
+			if glyph_rid.is_valid():
+				ts.font_render_glyph(glyph_rid, Vector2i(font_px, outline_px), int(glyph["index"]))
+				ts.font_render_glyph(glyph_rid, Vector2i(font_px, 0), int(glyph["index"]))
+		_glyph_pages.clear()
+		for pass_outline: bool in [true, false]:
+			var key: Vector2i = Vector2i(font_px, outline_px if pass_outline else 0)
+			var colour: Color = Color(Effects.SCORE_OUTLINE if pass_outline else fill, alpha)
+			var pen: float = 0.0
+			for glyph: Dictionary in glyphs:
+				var rid: RID = glyph["font_rid"]
+				var index: int = int(glyph["index"])
+				var offset: Vector2 = glyph.get("offset", Vector2.ZERO)
+				var origin: Vector2 = baseline + Vector2(pen, 0.0) + offset
+				pen += float(glyph["advance"])
+				if not rid.is_valid():
+					continue
+				var page: int = ts.font_get_glyph_texture_idx(rid, key, index)
+				if page < 0:
+					continue
+				var uv: Rect2 = ts.font_get_glyph_uv_rect(rid, key, index)
+				var glyph_size: Vector2 = ts.font_get_glyph_size(rid, key, index)
+				var glyph_offset: Vector2 = ts.font_get_glyph_offset(rid, key, index)
+				if uv.size.x <= 0.0 or uv.size.y <= 0.0:
+					continue
+				var image: Image = _glyph_page(ts, rid, key, page)
+				var dest: Rect2 = Rect2(pivot + (origin + glyph_offset - pivot) * scale, glyph_size * scale)
+				_draw_region(frame, image, uv, dest, colour)
+				glyphs_drawn += 1
+		ts.free_rid(shaped)
+
+
+	func _glyph_page(ts: TextServer, rid: RID, key: Vector2i, page: int) -> Image:
+		var cache_key: String = "%d/%d/%d/%d" % [rid.get_id(), key.x, key.y, page]
+		if not _glyph_pages.has(cache_key):
+			var source: Image = ts.font_get_texture_image(rid, key, page)
+			var image: Image = source.duplicate() as Image if source != null else Image.create(1, 1, false, Image.FORMAT_RGBA8)
+			if image.is_compressed():
+				image.decompress()
+			image.convert(Image.FORMAT_RGBA8)
+			_glyph_pages[cache_key] = image
+		return _glyph_pages[cache_key]
+
+
+	## `region` of `image` drawn into `dest` (bilinear), multiplied by `colour`, "over" `frame`.
+	static func _draw_region(frame: Image, image: Image, region: Rect2, dest: Rect2, colour: Color) -> void:
+		if dest.size.x <= 0.0 or dest.size.y <= 0.0:
+			return
+		var x0: int = maxi(int(floor(dest.position.x)), 0)
+		var x1: int = mini(int(ceil(dest.end.x)), frame.get_width() - 1)
+		var y0: int = maxi(int(floor(dest.position.y)), 0)
+		var y1: int = mini(int(ceil(dest.end.y)), frame.get_height() - 1)
+		var kx: float = region.size.x / dest.size.x
+		var ky: float = region.size.y / dest.size.y
+		for y: int in range(y0, y1 + 1):
+			for x: int in range(x0, x1 + 1):
+				var u: float = region.position.x + (float(x) + 0.5 - dest.position.x) * kx - 0.5
+				var v: float = region.position.y + (float(y) + 0.5 - dest.position.y) * ky - 0.5
+				if u < region.position.x - 1.0 or v < region.position.y - 1.0 or u > region.end.x or v > region.end.y:
+					continue
+				var texel: Color = Strip._bilinear(image, u, v)
+				if texel.a <= 0.0:
+					continue
+				var src: Color = Color(texel.r * colour.r, texel.g * colour.g, texel.b * colour.b, texel.a * colour.a)
+				frame.set_pixel(x, y, frame.get_pixel(x, y).blend(src))

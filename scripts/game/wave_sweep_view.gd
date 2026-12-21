@@ -15,6 +15,51 @@ extends Control
 ## floor, inside both walls and the rounded bottom corners. Nothing here is
 ## animated over time: the colours are fixed per vertex and the curves are
 ## fixed in the tank, so only the block's two edges move.
+##
+## SOU-250 (phase4-effects.md part 6): whale mode. The blue whale
+## celebration's wave is this same block with a wider band, lighter colours
+## and 16 foam bubbles riding its crest (drawn with `draw_texture_rect`, no
+## nodes). It runs itself on its own clock (`start_whale`): the front crosses
+## the inner width over the given seconds (sine in and out), then the block
+## fades out over FADE_S and frees itself. Under Reduce Motion the block is a
+## still wash of the water instead (`start_wash`). Every value is a pure
+## function of the time (`whale_front_share`, `foam_rects`), so the strip
+## tool draws what the game draws.
+
+## Whale mode (part 6): the band's share of the inner width, the lifted body
+## colours and the white rim.
+const WHALE_BAND_FRACTION: float = 0.45
+const WHALE_BODY_TOP: Color = Color("#D2FAF8")
+const WHALE_BODY_MID: Color = Color("#A8F0EE")
+const WHALE_BODY_BOTTOM: Color = Color("#7EE0DB")
+const WHALE_HIGHLIGHT: Color = Color("#FFFFFF")
+## The block's fade at the end of its travel (the game's WAVE_FADE_S).
+const FADE_S: float = 0.15
+## Crest foam (parts 5.3 and 6): `fx_bubble` boxes riding the leading edge at
+## fixed heights spread over FOAM_TOP_SHARE to FOAM_BOTTOM_SHARE of the tank,
+## bobbing FOAM_BOB_PX up and down (peak to peak) at FOAM_BOB_HZ, their
+## centre FOAM_AHEAD_PX ahead of the front, at FOAM_ALPHA.
+const WHALE_FOAM_COUNT: int = 16
+const WHALE_FOAM_MIN_PX: float = 20.0
+const WHALE_FOAM_MAX_PX: float = 36.0
+const FOAM_TOP_SHARE: float = 0.02
+const FOAM_BOTTOM_SHARE: float = 0.98
+const FOAM_BOB_PX: float = 6.0
+const FOAM_BOB_HZ: float = 3.0
+const FOAM_AHEAD_PX: float = 1.5
+const FOAM_ALPHA: float = 0.8
+## The deterministic size spread (Effects.SIZE_SPREAD).
+const FOAM_SPREAD: float = 0.618034
+const FOAM_TEXTURE_PATH: String = "res://assets/fx/fx_bubble.png"
+## Reduce Motion (part 6): a still wash of the water, fading in over WASH_FADE_S
+## and out over the last WASH_FADE_S.
+const WASH_COLOUR: Color = Color("#A8F0EE")
+const WASH_ALPHA: float = 0.35
+const WASH_FADE_S: float = 0.3
+## Points along each rounded bottom corner of the wash polygon.
+const WASH_CORNER_STEPS: int = 8
+
+enum Mode { SWEEP, WHALE, WASH }
 
 ## Inner margin from every water edge (pixels), on top of the surface clearance.
 const EDGE_INSET_PX: float = 1.0
@@ -77,11 +122,160 @@ var _colours: PackedColorArray = PackedColorArray()
 var _indices: PackedInt32Array = PackedInt32Array()
 ## Surface clearance of the current frame, as the top line max(flat, tilted).
 var _rise: float = 0.0
+## The leading curve of the current frame (for the foam).
+var _lead_depth: float = 0.0
+var _lead_wave: float = 1.0
+## Whale mode and the wash: the mode, the clock and the travel time.
+var _mode: Mode = Mode.SWEEP
+var _time: float = 0.0
+var _seconds: float = 0.0
+var _fading: bool = false
+var _foam_count: int = 0
+var _foam_min: float = 0.0
+var _foam_max: float = 0.0
+var _foam_texture: Texture2D = null
+var _wash_alpha: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
+
+
+## Whale mode (part 6): the lifted colours, the wider band and the crest foam;
+## the front crosses the inner width over `seconds` from now. `size_scale` is
+## the screen's share of 1080 px (the foam's boxes are given at 1080).
+## Call after `setup`.
+func start_whale(seconds: float, size_scale: float) -> void:
+	_mode = Mode.WHALE
+	_seconds = maxf(seconds, 0.001)
+	_time = 0.0
+	_foam_count = WHALE_FOAM_COUNT
+	_foam_min = WHALE_FOAM_MIN_PX * size_scale
+	_foam_max = WHALE_FOAM_MAX_PX * size_scale
+	if _foam_texture == null and ResourceLoader.exists(FOAM_TEXTURE_PATH):
+		_foam_texture = load(FOAM_TEXTURE_PATH) as Texture2D
+	if _rows > 0:
+		_build_topology(_rows)
+	set_whale_time(0.0)
+	set_process(true)
+
+
+## Reduce Motion's whale wave (part 6): a still wash of the water at
+## WASH_ALPHA, fading in and out, for `seconds`; nothing moves.
+func start_wash(seconds: float) -> void:
+	_mode = Mode.WASH
+	_seconds = maxf(seconds, 0.001)
+	_time = 0.0
+	_foam_count = 0
+	set_whale_time(0.0)
+	set_process(true)
+
+
+## The mode the view draws in.
+func mode() -> Mode:
+	return _mode
+
+
+## Whale mode: the front's share of the inner width at `seconds` (sine in
+## and out over the travel, as the old full-screen wave's tween).
+static func whale_front_share(seconds: float, travel_s: float) -> float:
+	var t: float = clampf(seconds / maxf(travel_s, 0.001), 0.0, 1.0)
+	return 0.5 - 0.5 * cos(PI * t)
+
+
+## The wash's alpha at `seconds` of `duration`.
+static func wash_alpha_at(seconds: float, duration: float) -> float:
+	var fade: float = minf(seconds / WASH_FADE_S, (duration - seconds) / WASH_FADE_S)
+	return WASH_ALPHA * clampf(fade, 0.0, 1.0)
+
+
+## Puts the whale wave (or the wash) at `seconds` of its clock: the band, the
+## foam's bob, the wash's alpha. The game's frames call it through
+## `_process`; the strip tool calls it directly.
+func set_whale_time(seconds: float) -> void:
+	_time = seconds
+	match _mode:
+		Mode.WHALE:
+			var front: float = whale_front_share(seconds, _seconds) * size.x
+			var band: float = size.x * WHALE_BAND_FRACTION
+			set_band(position.x + maxf(0.0, front - band), position.x + front)
+			# At the far wall the block fades out over FADE_S.
+			modulate.a = clampf(1.0 - (seconds - _seconds) / FADE_S, 0.0, 1.0)
+		Mode.WASH:
+			_wash_alpha = wash_alpha_at(seconds, _seconds)
+			queue_redraw()
+
+
+## The whale wave's (or the wash's) whole life: the travel and the fade.
+func whale_lifetime() -> float:
+	return _seconds + FADE_S if _mode == Mode.WHALE else _seconds
+
+
+## The whale clock (seconds since `start_whale` or `start_wash`).
+func whale_time() -> float:
+	return _time
+
+
+## The wash's alpha now (Reduce Motion; 0 in the other modes).
+func wash_alpha() -> float:
+	return _wash_alpha if _mode == Mode.WASH else 0.0
+
+
+## The foam boxes of the current frame, in this control's coordinates: one
+## per fixed height, on the leading edge, bobbing, kept inside the water body.
+## Empty in sweep mode (B2 adds the sweep's) and while the band is empty.
+func foam_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	if _foam_count <= 0 or _rows == 0 or _front <= _trail:
+		return result
+	var bottom: float = size.y - EDGE_INSET_PX
+	for index: int in _foam_count:
+		var share: float = lerpf(FOAM_TOP_SHARE, FOAM_BOTTOM_SHARE, float(index) / float(maxi(_foam_count - 1, 1)))
+		var side: float = lerpf(_foam_min, _foam_max, fposmod(float(index) * FOAM_SPREAD, 1.0))
+		var half: float = side * 0.5
+		var phase: float = TAU * fposmod(float(index) * FOAM_SPREAD, 1.0)
+		var y: float = size.y * share + FOAM_BOB_PX * 0.5 * sin(TAU * FOAM_BOB_HZ * _time + phase)
+		var x: float = _lead_at(y) + FOAM_AHEAD_PX
+		# Keep the whole box in the water body (below the surface foam, inside
+		# the walls and the rounded bottom corners).
+		y = clampf(y, top_at(x) + half, bottom - half)
+		var span: Vector2 = x_range_at(y + half)
+		var span_top: Vector2 = x_range_at(y - half)
+		x = clampf(x, maxf(span.x, span_top.x) + half, maxf(minf(span.y, span_top.y) - half, maxf(span.x, span_top.x) + half))
+		y = maxf(y, top_at(x) + half)
+		result.append(Rect2(x - half, y - half, side, side))
+	return result
+
+
+## The foam's alpha (a share of the texture's).
+func foam_alpha() -> float:
+	return FOAM_ALPHA
+
+
+## The wash polygon: the water body (under the surface, inside the walls and
+## the rounded bottom corners), in this control's coordinates.
+func water_polygon() -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	var bottom: float = size.y - EDGE_INSET_PX
+	var radius: float = PoolView.CORNER_RADIUS - EDGE_INSET_PX
+	points.append(Vector2(EDGE_INSET_PX, top_at(EDGE_INSET_PX)))
+	points.append(Vector2(size.x - EDGE_INSET_PX, top_at(size.x - EDGE_INSET_PX)))
+	var right_centre: Vector2 = Vector2(size.x - PoolView.CORNER_RADIUS, size.y - PoolView.CORNER_RADIUS)
+	for step: int in WASH_CORNER_STEPS + 1:
+		var angle: float = PI * 0.5 * float(step) / float(WASH_CORNER_STEPS)
+		points.append(right_centre + Vector2(cos(angle), sin(angle)) * radius)
+	var left_centre: Vector2 = Vector2(PoolView.CORNER_RADIUS, size.y - PoolView.CORNER_RADIUS)
+	for step: int in WASH_CORNER_STEPS + 1:
+		var angle: float = PI * 0.5 + PI * 0.5 * float(step) / float(WASH_CORNER_STEPS)
+		points.append(left_centre + Vector2(cos(angle), sin(angle)) * radius)
+	for index: int in points.size():
+		points[index].y = minf(points[index].y, bottom)
+	return points
+
+
+func _lead_at(y: float) -> float:
+	return _front - _lead_depth * (0.5 - 0.5 * cos(TAU * y / _lead_wave))
 
 
 ## Fits the control to the water body of `layout`. `tilt_fraction` returns the
@@ -111,7 +305,15 @@ func set_band(trail_x: float, front_x: float) -> void:
 	rebuild()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _mode != Mode.SWEEP:
+		# Whale mode and the wash run on their own clock and free themselves.
+		set_whale_time(_time + delta)
+		if _time >= whale_lifetime():
+			queue_free()
+			return
+		if _mode == Mode.WASH:
+			return
 	# The surface may tilt between physics steps; follow it at draw time.
 	rebuild()
 
@@ -129,6 +331,8 @@ func rebuild() -> void:
 	var trail_depth: float = minf(TRAIL_DEPTH_UNITS * _pixels_per_unit, width * MAX_CURVE_FRACTION)
 	var lead_wave: float = maxf(LEAD_WAVELENGTH_UNITS * _pixels_per_unit, 1.0)
 	var trail_wave: float = maxf(TRAIL_WAVELENGTH_UNITS * _pixels_per_unit, 1.0)
+	_lead_depth = lead_depth
+	_lead_wave = lead_wave
 	var bottom: float = size.y - EDGE_INSET_PX
 	var columns: int = COLUMNS.size()
 	for row: int in _rows:
@@ -147,9 +351,16 @@ func rebuild() -> void:
 
 
 func _draw() -> void:
+	if _mode == Mode.WASH:
+		if _wash_alpha > 0.0:
+			draw_colored_polygon(water_polygon(), Color(WASH_COLOUR, _wash_alpha))
+		return
 	if _rows == 0 or _indices.is_empty():
 		return
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _indices, _points, _colours)
+	if _foam_texture != null:
+		for rect: Rect2 in foam_rects():
+			draw_texture_rect(_foam_texture, rect, false, Color(1, 1, 1, FOAM_ALPHA))
 
 
 ## Local y of the top of the allowed region at local x: below the surface
@@ -192,6 +403,11 @@ func colours() -> PackedColorArray:
 	return _colours
 
 
+## The mesh's triangles, three vertex indices each (the strip tool).
+func triangle_indices() -> PackedInt32Array:
+	return _indices
+
+
 ## The band's trailing and front x in this control's coordinates (for tests).
 func band() -> Vector2:
 	return Vector2(_trail, _front)
@@ -216,10 +432,15 @@ func _build_topology(rows: int) -> void:
 	_indices.resize((rows - 1) * (columns - 1) * 6)
 	for row: int in rows:
 		var v: float = float(row) / float(rows - 1)
-		var body: Color = BODY_TOP.lerp(BODY_MID, v / 0.5) if v < 0.5 else BODY_MID.lerp(BODY_BOTTOM, (v - 0.5) / 0.5)
+		var whale: bool = _mode == Mode.WHALE
+		var top: Color = WHALE_BODY_TOP if whale else BODY_TOP
+		var mid: Color = WHALE_BODY_MID if whale else BODY_MID
+		var low: Color = WHALE_BODY_BOTTOM if whale else BODY_BOTTOM
+		var rim: Color = WHALE_HIGHLIGHT if whale else HIGHLIGHT
+		var body: Color = top.lerp(mid, v / 0.5) if v < 0.5 else mid.lerp(low, (v - 0.5) / 0.5)
 		for column: int in columns:
 			var spec: Dictionary = COLUMNS[column]
-			var colour: Color = body.lerp(HIGHLIGHT, float(spec["white"]))
+			var colour: Color = body.lerp(rim, float(spec["white"]))
 			var alpha: float = float(spec["alpha"])
 			if column >= VARIED_FIRST and column <= VARIED_LAST:
 				var wobble: float = sin(v * 9.0 + float(spec["fraction"]) * 4.0) * sin(v * 4.0 + 1.7)

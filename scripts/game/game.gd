@@ -1587,9 +1587,15 @@ func _start_whale_clear() -> void:
 			scored += 1
 	var bonus: int = balance.get_int("whale_clear_bonus") + balance.get_int("whale_clear_per_piece") * scored
 	score.add(bonus)
-	_effects.score_pop(Vector2(layout.centre_x, layout.wall_top_y + layout.wall_height_px * 0.5), bonus)
 	var duration: float = balance.get_float("whale_clear_duration")
-	_effects.wave_sweep(balance.get_float("whale_wave_sweep_time"), get_viewport_rect().size)
+	# Part 6 (phase4-effects.md): the caption and bonus at today's place, the
+	# whale-mode wave in the tank (a still wash under Reduce Motion) and the
+	# rising sparkles. All cosmetic; the timings below are unchanged.
+	_effects.whale_caption(whale_caption_point(), bonus, duration)
+	_start_whale_wave()
+	var sparkle_margin: float = Effects.SPARKLE_BOX_MAX_PX * 0.5 * _effects.size_scale()
+	_effects.rising_sparkles(layout.left_x, layout.right_x, layout.floor_y - sparkle_margin,
+		layout.wall_top_y + sparkle_margin, duration, Effects.GOLD_LIGHT)
 	sound.play(SoundStub.CUE_WHALE)
 	_haptic(balance.get_int("haptic_whale_ms"))
 	var shrink: float = balance.get_float("merge_shrink_time")
@@ -1597,7 +1603,7 @@ func _start_whale_clear() -> void:
 		var piece: Piece = pieces[index]
 		piece.retire()
 		var delay: float = duration * float(index) / float(maxi(count, 1))
-		get_tree().create_timer(delay, false).timeout.connect(_pop_piece.bind(piece, shrink))
+		get_tree().create_timer(delay, false).timeout.connect(_pop_piece.bind(piece, shrink, true))
 	var game_id: int = _game_id
 	await get_tree().create_timer(duration, false).timeout
 	if game_id != _game_id or state != State.CELEBRATING:
@@ -1619,10 +1625,41 @@ func _smaller_then_lower(x: Piece, y: Piece) -> bool:
 	return x.position.y > y.position.y
 
 
-func _pop_piece(piece: Piece, shrink: float) -> void:
+## Where the whale clear's caption and bonus are centred (today's place of
+## its score pop: the pool's middle).
+func whale_caption_point() -> Vector2:
+	return Vector2(layout.centre_x, layout.wall_top_y + layout.wall_height_px * 0.5)
+
+
+## The whale wave (part 6): a `WaveSweepView` in whale mode in `%Effects`,
+## clipped to the tank, crossing it over `whale_wave_sweep_time` and fading;
+## under Reduce Motion a still wash of the water over the celebration.
+func _start_whale_wave() -> WaveSweepView:
+	var view: WaveSweepView = WAVE_SWEEP_VIEW_SCENE.instantiate() as WaveSweepView
+	view.name = "WhaleWave"
+	_effects.add_child(view)
+	# Under every other effect: the caption, the sparkles and the bubbles read
+	# over the water.
+	_effects.move_child(view, 0)
+	view.setup(layout, balance.get_float("tilt_visual_max_deg"), _sweep_surface_tilt)
+	if _effects.reduce_motion:
+		view.start_wash(balance.get_float("whale_clear_duration"))
+	else:
+		view.start_whale(balance.get_float("whale_wave_sweep_time"), _effects.size_scale())
+	view.reset_physics_interpolation()
+	return view
+
+
+## `in_whale_clear`: a pop of the blue whale celebration. Its bubbles are
+## clipped to the tank's water body, and the blue whale gets its own splash.
+func _pop_piece(piece: Piece, shrink: float, in_whale_clear: bool = false) -> void:
 	if not is_instance_valid(piece) or piece.is_queued_for_deletion():
 		return
-	_effects.merge_burst(piece.position, piece.radius_px)
+	# The blue whale (the largest, so the last) gets its own splash (part 6).
+	if in_whale_clear and not piece.is_special() and piece.size == balance.max_size():
+		_effects.whale_splash(piece.position, piece.radius_px)
+	else:
+		_effects.merge_burst(piece.position, piece.radius_px, in_whale_clear)
 	_effects.shrink_ghost(piece.visual, piece.position, shrink)
 	_pieces.remove_child(piece)
 	piece.queue_free()

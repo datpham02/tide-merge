@@ -308,15 +308,18 @@ func test_reduce_motion_shows_classics_fade_e6() -> bool:
 		var effects: Effects = _effects(skin_id)
 		effects.reduce_motion = true
 		effects.merge_burst(AT, 80.0)
-		var classic: int = effects.get_child_count()
+		var classic: int = effects.classic_particles().size()
 		effects.merge_splash(AT, 80.0)
 		assert_eq(effects.fx_splash_count(), 0, "%s: the profile is not used (E6)" % skin_id)
 		assert_eq(_visible_skinned(effects).size(), 0, "%s: no effect particle (E6)" % skin_id)
 		var count: int = _balance().get_int("merge_particles")
-		assert_eq(effects.get_child_count() - classic, count, "%s: Classic's %d bubbles" % [skin_id, count])
-		for index: int in range(classic, effects.get_child_count()):
-			var bubble: Sprite2D = effects.get_child(index) as Sprite2D
-			assert_eq(bubble.modulate, Effects.BUBBLE_COLOUR, "%s #%d: the Classic bubble" % [skin_id, index])
+		var shown: Array[Sprite2D] = effects.classic_particles()
+		assert_eq(shown.size() - classic, count, "%s: Classic's %d bubbles" % [skin_id, count])
+		for index: int in range(classic, shown.size()):
+			var bubble: Sprite2D = shown[index]
+			# SOU-250 (phase4-effects.md part 2, B10): fx_bubble.png drawn white 1.0 (BUBBLE_COLOUR 0.8 retired).
+			assert_eq(bubble.modulate, Color(1, 1, 1, 1), "%s #%d: the Classic bubble" % [skin_id, index])
+			assert_eq(bubble.texture, effects.bubble_texture(), "%s #%d: on fx_bubble" % [skin_id, index])
 		effects.queue_free()
 	return true
 
@@ -326,8 +329,9 @@ func test_classic_keeps_classics_numbers_e1() -> bool:
 	assert_true(not effects.is_skinned(), "Classic equipped")
 	assert_eq(effects.effect_profile(), null, "no profile")
 	effects.merge_splash(AT, 60.0)
-	assert_eq(effects.fx_splash_count(), 0, "Classic's tweened ring, not a profile splash")
-	assert_eq(effects.get_child_count(), _balance().get_int("merge_particles"), "merge_particles bubbles")
+	assert_eq(effects.fx_splash_count(), 0, "Classic's ring, not a profile splash")
+	# SOU-250 (phase4-effects.md part 2, B10): merge_particles bubbles plus one burst ring (13).
+	assert_eq(effects.get_child_count(), _balance().get_int("merge_particles") + 1, "merge_particles bubbles and the burst ring")
 	effects.queue_free()
 	return true
 
