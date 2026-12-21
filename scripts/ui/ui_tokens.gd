@@ -633,13 +633,19 @@ const HUD_HINT_PAD: float = 48.0
 ## Board (SOU-245 review): a number and an icon beside it are at least 16 px apart.
 const HUD_NUMBER_ICON_GAP: int = 16
 ## The fan: `tray_slot_armed` 148 behind an armed slot; the badges `tray_badge` 60 x 44
-## (nine-patch 20) and `tray_badge_free` 60 x 32 (20 / 12 / 20 / 12).
+## (nine-patch 20) and `tray_badge_free` (20 / 12 / 20 / 12). Board (SOU-247 render
+## review 2): FREE is a gift tag in the x2 badge's family: as tall as the x2 badge, the
+## word at 25 (57 % of 44) with 2 px letter spacing, at least 12 px at its right end, and
+## the bow on its left end, a third of the bow's ink over the pill, 6 px clear of the word.
 const TRAY_ARMED_RING: float = 148.0
 const TRAY_BADGE: Vector2 = Vector2(60.0, 44.0)
-const TRAY_BADGE_FREE: Vector2 = Vector2(60.0, 32.0)
+const TRAY_BADGE_FREE: Vector2 = Vector2(60.0, 44.0)
 const TRAY_BADGE_MARGINS: Vector4 = Vector4(20.0, 20.0, 20.0, 20.0)
 const TRAY_BADGE_FREE_MARGINS: Vector4 = Vector4(20.0, 12.0, 20.0, 12.0)
 const TRAY_BADGE_FONT: int = 38
-const TRAY_BADGE_FREE_FONT: int = 32
+const TRAY_BADGE_FREE_FONT: int = 25
+const TRAY_FREE_SPACING: int = 2
+const TRAY_FREE_PAD: float = 12.0
+const TRAY_FREE_BOW_GAP: float = 6.0
 ## The assist slot's gold ring (the armed ring art) while it waits unarmed.
 const TRAY_ASSIST_RING_ALPHA: float = 0.6

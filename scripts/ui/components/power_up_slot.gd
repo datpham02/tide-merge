@@ -11,7 +11,8 @@ extends Button
 ## Phase 4 (phase4-screens.md 4.2 items 9 and 10, SOU-247): the plate is the
 ## `tray_slot` picture (glass, at most 70 % opaque), the icons are the Phase 3 Shop
 ## icons `shop_icon_*` in 104, the count sits on `tray_badge` (60 x 44, "×n" 38
-## white) and FREE on `tray_badge_free` (60 x 32, 32 navy). An armed slot shows the
+## white) and FREE on `tray_badge_free` (a gift tag 44 tall, 25 navy, with the bow on its
+## left end; Board, SOU-247 render review 2). An armed slot shows the
 ## gold `tray_slot_armed` ring (148) behind it and lifts 12 px; the assist slot
 ## keeps the ring at TRAY_ASSIST_RING_ALPHA as its gold outline. All are nodes with
 ## textures: nothing is drawn by code.
@@ -27,14 +28,16 @@ const BADGE_FREE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_badge
 ## corner and a FREE pill instead of the count, and never dims.
 const ASSIST: String = "assist"
 const RIBBON_PATH: String = "res://assets/ui/art/levels/gift_ribbon.svg"
-## The bow sits on the slot's top-left corner (Board, SOU-247 render review): its 96 box
-## centred on the corner's x, its ink (file x 15..113, y 31..107 of 128, so 11..85 and
-## 23..81 of 96) ending 4 px above the top edge. The FREE pill is centred under the top
-## edge, 4 px in, so the bow and the word stay at least 8 px apart and never touch.
+## FREE is a gift tag (Board, SOU-247 render review 2): a pill as tall as the x2 badge,
+## centred on the slot and straddling its top edge (half above, half below), the word at
+## 25 with 2 px letter spacing. The bow is tied on the pill's left end: its ink (file x
+## 15..113, y 31..107 of 128, so RIBBON_INK in the 96 box) is centred on the pill's middle
+## line and a third of its width lies over the pill; the word starts TRAY_FREE_BOW_GAP
+## after it. The bow is drawn over the pill.
 const RIBBON_SIDE: float = 96.0
-const RIBBON_POS: Vector2 = Vector2(-48.0, -85.0)
-## The FREE pill's distance below the slot's top edge.
-const FREE_TOP: float = 4.0
+const RIBBON_INK: Rect2 = Rect2(11.25, 23.25, 73.5, 57.0)
+## On the assist slot the Pop icon sits this much lower, so its spark clears the FREE tag.
+const ASSIST_ICON_DROP: float = 8.0
 const FREE_TEXT: String = "FREE"
 const PULSE_SCALE: float = 1.14
 const PULSE_S: float = 0.5
@@ -115,6 +118,11 @@ func _build_body() -> void:
 	_badge_label.add_theme_font_size_override("font_size", UiTokens.TRAY_BADGE_FREE_FONT if is_ribbon() else UiTokens.TRAY_BADGE_FONT)
 	_badge_label.add_theme_color_override("font_color", UiTokens.NAVY if is_ribbon() else UiTokens.WHITE)
 	_badge_label.add_theme_constant_override("outline_size", 0)
+	if is_ribbon():
+		var spaced: FontVariation = FontVariation.new()
+		spaced.base_font = _badge_label.get_theme_font("font")
+		spaced.spacing_glyph = UiTokens.TRAY_FREE_SPACING
+		_badge_label.add_theme_font_override("font", spaced)
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_badge.add_child(_badge_label)
@@ -126,11 +134,9 @@ func _build_body() -> void:
 	_ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_ribbon.texture = load(RIBBON_PATH) as Texture2D
 	_ribbon.size = Vector2(RIBBON_SIDE, RIBBON_SIDE)
-	_ribbon.position = RIBBON_POS
 	_ribbon.visible = is_ribbon()
+	# Last: the bow is tied over the FREE pill's left end (it never reaches the word).
 	_body.add_child(_ribbon)
-	# The FREE label (assist) or the count (others) is drawn over the ribbon's tails.
-	_body.move_child(_badge, -1)
 	_set_badge_text()
 
 
@@ -281,23 +287,35 @@ func _set_badge_text() -> void:
 	_place_badge()
 
 
-## The badge: at least 60 x 44 (FREE: 60 x 32), wider for a long text with 10 px
-## each side, at the top right 4 px in (FREE: centred under the top edge, 4 px in). The text is centred on the plate's text
-## row by hand (a Label never shrinks below its line, which is taller than 32).
+## The count badge: at least 60 x 44, wider for a long text with 10 px each side, at
+## the top right 4 px in. The FREE tag: 44 tall, the bow's third, the gap, the word and
+## TRAY_FREE_PAD, centred on the slot across its top edge, the bow on its left end. The
+## text is centred on the plate's text row by hand (a Label never shrinks below its line).
 func _place_badge() -> void:
 	var box: Vector2 = UiTokens.TRAY_BADGE_FREE if is_ribbon() else UiTokens.TRAY_BADGE
 	var font: Font = _badge_label.get_theme_font("font")
 	var font_size: int = _badge_label.get_theme_font_size("font_size")
-	var text_width: float = font.get_string_size(_badge_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
-	var badge_size: Vector2 = Vector2(maxf(box.x, ceilf(text_width) + 20.0), box.y)
-	_badge.size = badge_size
-	if is_ribbon():
-		_badge.position = Vector2((size.x - badge_size.x) * 0.5, FREE_TOP)
-	else:
-		_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
+	var text_width: float = ceilf(font.get_string_size(_badge_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x)
 	var line: Vector2 = _badge_label.get_minimum_size()
+	if is_ribbon():
+		var text_left: float = bow_overlap() + UiTokens.TRAY_FREE_BOW_GAP
+		var tag_size: Vector2 = Vector2(maxf(box.x, text_left + text_width + UiTokens.TRAY_FREE_PAD), box.y)
+		_badge.size = tag_size
+		_badge.position = Vector2((size.x - tag_size.x) * 0.5, -tag_size.y * 0.5)
+		_badge_label.size = Vector2(text_width, line.y)
+		_badge_label.position = Vector2(text_left, (tag_size.y - line.y) * 0.5)
+		_ribbon.position = _badge.position + Vector2(bow_overlap() - RIBBON_INK.end.x, tag_size.y * 0.5 - RIBBON_INK.get_center().y)
+		return
+	var badge_size: Vector2 = Vector2(maxf(box.x, text_width + 20.0), box.y)
+	_badge.size = badge_size
+	_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
 	_badge_label.size = Vector2(badge_size.x, line.y)
 	_badge_label.position = Vector2(0.0, (badge_size.y - line.y) * 0.5)
+
+
+## How far the bow's ink lies over the FREE pill's left end: a third of its width.
+static func bow_overlap() -> float:
+	return RIBBON_INK.size.x / 3.0
 
 
 func _on_resized() -> void:
@@ -306,6 +324,8 @@ func _on_resized() -> void:
 	var icon_side: float = float(UiTokens.SLOT_ICON)
 	_icon.size = Vector2(icon_side, icon_side)
 	_icon.position = (size - _icon.size) * 0.5
+	if is_ribbon():
+		_icon.position.y += ASSIST_ICON_DROP
 	_plate.size = size
 	_plate.position = Vector2.ZERO
 	var ring: float = UiTokens.TRAY_ARMED_RING
