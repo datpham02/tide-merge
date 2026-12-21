@@ -1314,7 +1314,12 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	# Every player merge feeds the wave meter; it adds nothing while frozen
 	# (a sweep running). The merge that makes a blue whale is a player merge
 	# and counts; the celebration it starts then freezes the meter.
+	# Part 4: the combo level this merge shows (none while the meter is frozen:
+	# `record_merge` adds nothing then).
+	var combo: int = 0 if wave.frozen else 1
 	wave.record_merge()
+	if combo > 0:
+		combo = wave.combo
 	var piece: Piece = _create_pool_piece(new_size, at, velocity)
 	piece.visual.play_pop()
 	# A merge in a frame that started with the bloom on scores the multiple
@@ -1325,7 +1330,8 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	_effects.merge_splash(at, piece.radius_px)
 	var bloom_merge: bool = _bloom_doubles and points > 0
 	if points > 0:
-		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points, bloom_merge)
+		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points, bloom_merge,
+			Effects.combo_caption(combo), Effects.score_font_px(combo))
 	sound.play_merge(new_size, balance.max_size())
 	if bloom_merge:
 		_on_bloom_merge(at, piece.radius_px, points)
@@ -1718,6 +1724,10 @@ func _begin_sweep(bought: bool) -> void:
 	_sweep_view = WAVE_SWEEP_VIEW_SCENE.instantiate() as WaveSweepView
 	_effects.add_child(_sweep_view)
 	_place_sweep_view()
+	# Part 5.3: foam on the crest (none under Reduce Motion: the block alone
+	# is the rule's signal).
+	if not _effects.reduce_motion:
+		_sweep_view.start_sweep_foam(_effects.size_scale())
 	_sweep_view.reset_physics_interpolation()
 	sound.play(SoundStub.CUE_WAVE_SWEEP)
 	_haptic(balance.get_int("haptic_wave_ms"))
@@ -1777,7 +1787,8 @@ func _wave_pop(piece: Piece) -> void:
 	var at: Vector2 = piece.position
 	wave_pop_xs.append(at.x)
 	piece.retire()
-	_effects.merge_burst(at, piece.radius_px)
+	# Part 5.3: Classic's ring (E1, E4), drawn inside the tank's water body.
+	_effects.merge_burst(at, piece.radius_px, true)
 	_effects.shrink_ghost(piece.visual, at, balance.get_float("merge_shrink_time"))
 	_sweep_points += points
 	_sweep_pop_sum += at + Vector2(0.0, -piece.radius_px)
@@ -1793,7 +1804,9 @@ func _wave_pop(piece: Piece) -> void:
 func _show_sweep_total() -> void:
 	if _sweep_points <= 0 or wave_pop_xs.is_empty():
 		return
-	_effects.score_pop(_sweep_pop_sum / float(wave_pop_xs.size()), _sweep_points)
+	# Part 5.3: the total carries "WAVE", its number at 56 px.
+	_effects.score_pop(_sweep_pop_sum / float(wave_pop_xs.size()), _sweep_points, false,
+		Effects.WAVE_CAPTION, Effects.WAVE_NUMBER_FONT_PX)
 
 
 ## The water block's trailing x: on the left wall while the block expands,
@@ -1816,6 +1829,7 @@ func _place_sweep_view() -> void:
 	if _sweep_view == null or not is_instance_valid(_sweep_view):
 		return
 	_sweep_view.setup(layout, balance.get_float("tilt_visual_max_deg"), _sweep_surface_tilt)
+	_sweep_view.set_sweep_time(_sweep_time)
 	_sweep_view.set_band(_sweep_trail_x(), _sweep_front_x())
 
 
@@ -1911,8 +1925,10 @@ func _power_up_tap(point: Vector2) -> void:
 func _pop_piece_by_power_up(piece: Piece) -> void:
 	var at: Vector2 = piece.position
 	piece.retire()
-	_effects.merge_burst(at, piece.radius_px)
-	_effects.shrink_ghost(piece.visual, at, balance.get_float("merge_shrink_time"))
+	# Part 5.1: Classic's ring plus the burst ring, and the ghost's 1.12 bump
+	# before its shrink (the body goes at once, as before).
+	_effects.pop_burst(at, piece.radius_px)
+	_effects.pop_ghost(piece.visual, at, balance.get_float("merge_shrink_time"))
 	_remove_piece(piece)
 	sound.play(SoundStub.CUE_DROP_SWAP)
 	_haptic(balance.get_int("haptic_powerup_ms"))
@@ -1922,9 +1938,12 @@ func _pop_piece_by_power_up(piece: Piece) -> void:
 ## swap ring. No score, no coins, no book count; the drop age is kept. A
 ## merge it then causes is a normal merge.
 func _shrink_piece_by_power_up(piece: Piece) -> void:
+	var old_radius: float = piece.radius_px
 	if not piece.shrink_one_size(balance, layout, textures, PowerUps.SHRINK_VISUAL_S):
 		return
-	_effects.swap_burst(piece.position, piece.radius_px)
+	# Part 5.2: the bubbles move inward onto the smaller piece (Reduce Motion:
+	# today's outward swap ring).
+	_effects.shrink_burst(piece.position, old_radius, piece.radius_px)
 	sound.play(SoundStub.CUE_DROP_SWAP, PowerUps.SHRINK_CUE_PITCH)
 	_haptic(balance.get_int("haptic_powerup_ms"))
 

@@ -676,8 +676,9 @@ func _process(delta: float) -> void:
 	_step_gift_ring(delta)
 
 
-## A white ring (navy edge on both sides, so it shows on light and dark water)
-## round each valid target, pulsing: it follows the piece's picture on screen.
+## A ring (navy edge on both sides, so it shows on light and dark water) round
+## each valid target, pulsing from white to the armed kind's colour
+## (`target_ring_peak`): it follows the piece's picture on screen.
 func _draw_target_rings() -> void:
 	var pulse: float = 0.5 - 0.5 * cos(_ring_clock * TAU / UiTokens.TARGET_RING_PULSE_S)
 	for piece: Piece in _targets:
@@ -687,10 +688,32 @@ func _draw_target_rings() -> void:
 		var centre: Vector2 = _target_rings.get_global_transform().affine_inverse() * canvas.origin
 		var radius: float = piece.radius_px * canvas.get_scale().x + UiTokens.TARGET_RING_GAP + 4.0 * pulse
 		var edge: float = UiTokens.TARGET_RING_WIDTH + 6.0
-		var white: Color = UiTokens.WHITE
-		white.a = 0.65 + 0.35 * pulse
+		var fill: Color = target_ring_colour(target_ring_peak(), pulse)
 		_target_rings.draw_arc(centre, radius, 0.0, TAU, 48, UiTokens.NAVY, edge, true)
-		_target_rings.draw_arc(centre, radius, 0.0, TAU, 48, white, UiTokens.TARGET_RING_WIDTH, true)
+		_target_rings.draw_arc(centre, radius, 0.0, TAU, 48, fill, UiTokens.TARGET_RING_WIDTH, true)
+
+
+## SOU-251 (phase4-effects.md part 5): the target ring's colour at the pulse's
+## peak by the armed kind: GOLD_LIGHT for Pop and the assist Pop, OCEAN_CYAN
+## (FX_CYAN) for Shrink; white with nothing armed.
+func target_ring_peak() -> Color:
+	if _assist_armed:
+		return UiTokens.GOLD_LIGHT
+	var kind: String = _power_ups.armed_kind if _power_ups != null else PowerUps.NONE
+	if kind == PowerUps.POP:
+		return UiTokens.GOLD_LIGHT
+	if kind == PowerUps.SHRINK:
+		return UiTokens.OCEAN_CYAN
+	return UiTokens.WHITE
+
+
+## The ring's fill at `pulse` (0 at the trough, 1 at the peak): white at the
+## trough to `peak` at the peak, alpha 0.65 to 1 as before.
+static func target_ring_colour(peak: Color, pulse: float) -> Color:
+	var p: float = clampf(pulse, 0.0, 1.0)
+	var colour: Color = UiTokens.WHITE.lerp(peak, p)
+	colour.a = 0.65 + 0.35 * p
+	return colour
 
 
 # --- Hint pill and toast slot -------------------------------------------------------------

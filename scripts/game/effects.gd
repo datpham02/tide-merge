@@ -24,6 +24,11 @@ extends Node2D
 ## moved by `advance_fx` as a pure function of its time (`classic_offset`
 ## and friends), so `tools/render_fx_strip.gd` draws what the game draws, and
 ## a global live cap (LIVE_CAP) halves and then skips unprotected effects.
+##
+## SOU-251 (parts 4 and 5): the score pop's combo sizes and its captions
+## ("COMBO n", "WAVE"; `score_pop`), Pop's burst ring and ghost bump
+## (`pop_burst`, `pop_ghost`) and Shrink's inward ring (`shrink_burst`,
+## `bubble_ring_in`), pooled and moved as pure functions of their time.
 
 ## The procedural bubble's colour (the fallback texture, the Skins screen's
 ## Classic card and `tools/check_skin.gd` read it); `fx_bubble.png` is drawn
@@ -127,7 +132,7 @@ const TANK_CLIP_NAME: String = "TankClip"
 ## Points along each rounded bottom corner of the clip polygon.
 const TANK_CLIP_CORNER_STEPS: int = 12
 ## The kinds of a Classic burst's motion.
-enum Kind { RING, BURST_RING, SINK, RISE }
+enum Kind { RING, BURST_RING, SINK, RISE, RING_IN }
 ## The bloom's doubled score pop and golden pop (m5-design.md 8.1).
 const BLOOM_GOLD: Color = Color("#FFD35C")
 const BLOOM_MARK: String = "×2"
@@ -135,6 +140,40 @@ const BLOOM_MARK: String = "×2"
 ## pop bubble.
 const META_BLOOM_POP: StringName = &"bloom_pop"
 const META_GOLDEN_POP: StringName = &"golden_pop"
+## SOU-251 (part 4): the score pop's number by combo level (44, 52, 56, 60
+## from 4 up), its 8 px navy outline and its box width; the caption ("COMBO
+## n" from combo 2, "WAVE" on the sweep's total) at 28 px in FX_CYAN with a
+## 6 px navy outline, its ink 4 px under the number's.
+const SCORE_FONT_PX: int = 44
+const SCORE_FONT_STEPS: Array[int] = [44, 52, 56, 60]
+const SCORE_OUTLINE_PX: int = 8
+const SCORE_POP_WIDTH: float = 480.0
+const FX_CYAN: Color = Color("#6FE3EF")
+const COMBO_CAPTION: String = "COMBO %d"
+const COMBO_CAPTION_FROM: int = 2
+const WAVE_CAPTION: String = "WAVE"
+const WAVE_NUMBER_FONT_PX: int = 56
+const POP_CAPTION_FONT_PX: int = 28
+const POP_CAPTION_OUTLINE_PX: int = 6
+const POP_CAPTION_GAP_PX: float = 4.0
+## The glyphs whose ink sets a line's height (no descender in either).
+const INK_DIGITS: String = "0123456789"
+const INK_CAPTION: String = "COMBOWAVE0123456789"
+const META_POP_CAPTION: StringName = &"pop_caption"
+## Part 5.1: Pop's ghost bumps to 1.12 over 0.04 s before its 0.08 s shrink.
+const POP_BUMP_SCALE: float = 1.12
+const POP_BUMP_S: float = 0.04
+## Part 5.2: Shrink's inward ring. The bubbles start at 1.6 x the old radius
+## and reach the new radius over 0.25 s (ease in), shrinking to 0.6 of their
+## box and fading from 1.0 to 0 over the last 40 %; the burst ring shrinks
+## from 2.4 r(old) to 1.8 r(new) at alpha 0.5 to 0 over the same 0.25 s.
+const SHRINK_IN_FROM_X: float = 1.6
+const SHRINK_IN_S: float = 0.25
+const SHRINK_IN_END_SCALE: float = 0.6
+const SHRINK_IN_FADE_FROM: float = 0.6
+const SHRINK_BURST_FROM_X: float = 2.4
+const SHRINK_BURST_TO_X: float = 1.8
+const SHRINK_BURST_ALPHA: float = 0.5
 ## Tag of a particle of a skinned merge splash (m6-design.md 4.5; tests, QA).
 const META_SKIN_SPLASH: StringName = &"skin_splash"
 ## An effect folder holds at most this many particle textures (m6 9.2, E2).
@@ -202,6 +241,8 @@ var _classic_free: Array[Sprite2D] = []
 var _classic_bursts: Array[ClassicBurst] = []
 ## The whale captions on screen.
 var _captions: Array[CaptionState] = []
+## Pop's ghosts on screen (part 5.1).
+var _ghosts: Array[GhostState] = []
 static var _caption_font: Font = null
 ## The celebration's clip node (made on first use; the game frees every child
 ## of this node at a new game, so it is made again then).
@@ -239,6 +280,15 @@ class ClassicBurst:
 	var is_protected: bool = false
 	var sprites: Array[Sprite2D] = []
 	var indices: Array[int] = []
+
+
+## A Pop ghost on screen (part 5.1) and its clock.
+class GhostState:
+	extends RefCounted
+
+	var node: Node2D = null
+	var elapsed: float = 0.0
+	var shrink_s: float = 0.0
 
 
 ## The whale caption on screen (part 6) and its clock.
@@ -635,6 +685,118 @@ func bubble_ring(at: Vector2, radius_px: float, count: int, clipped: bool = fals
 	var lifetime: float = _balance.get_float("merge_particle_lifetime")
 	var travel: float = _layout.px(_balance.get_float("merge_particle_speed")) * lifetime
 	return _ring(at, radius_px, travel, count, 0.0, lifetime, classic_side(radius_px, _size_scale), false, clipped)
+
+
+## Pop's use (part 5.1): Classic's ring plus the burst ring of part 2 at the
+## popped piece's radius (1.8 r to 3.0 r over 0.25 s). Under Reduce Motion
+## Classic's ring only. Clipped to the tank's water body (`tank_clip`; the
+## Board's pilot rule: effects stay inside the tank).
+func pop_burst(at: Vector2, radius_px: float) -> void:
+	if not reduce_motion:
+		burst_ring(at, radius_px, BURST_FROM_X, MERGE_BURST_TO_X, MERGE_BURST_S, BURST_ALPHA, false, true)
+	merge_burst(at, radius_px, true)
+
+
+## Shrink's use (part 5.2): `drop_swap_particles` bubbles moving inward from
+## 1.6 x `old_radius_px` to `new_radius_px` and a burst ring shrinking from
+## 2.4 r(old) to 1.8 r(new), both over 0.25 s. Under Reduce Motion today's
+## outward swap ring (`swap_burst`), no burst ring. Clipped to the tank's
+## water body (`tank_clip`).
+func shrink_burst(at: Vector2, old_radius_px: float, new_radius_px: float) -> void:
+	if reduce_motion:
+		swap_burst(at, new_radius_px)
+		return
+	if new_radius_px > 0.0:
+		burst_ring(at, new_radius_px, SHRINK_BURST_FROM_X * old_radius_px / new_radius_px, SHRINK_BURST_TO_X,
+			SHRINK_IN_S, SHRINK_BURST_ALPHA, false, true)
+	bubble_ring_in(at, SHRINK_IN_FROM_X * old_radius_px, new_radius_px, _balance.get_int("drop_swap_particles"), true)
+
+
+## A ring of `count` Classic bubbles moving inward (part 5.2): each starts on
+## the ring of `from_px` at Classic's angles and reaches the ring of `to_px`
+## at SHRINK_IN_S (ease in), shrinking from its box (Classic's box of the
+## piece it ends on) to 0.6 of it and fading over the last 40 %. Pooled and
+## capped (part 1.1). Returns the sprites drawn. `clipped`: drawn inside the
+## tank's water body (`tank_clip`).
+func bubble_ring_in(at: Vector2, from_px: float, to_px: float, count: int, clipped: bool = false) -> Array[Sprite2D]:
+	var drawn: Array[Sprite2D] = []
+	var allowed: int = _allowed(count, false)
+	if allowed < 1 or count < 1:
+		return drawn
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.RING_IN
+	burst.at = at
+	burst.ring = from_px
+	burst.travel = to_px
+	burst.count = count
+	burst.lifetime = SHRINK_IN_S
+	burst.side = classic_side(to_px, _size_scale)
+	for index: int in _spread_indices(count, allowed):
+		var sprite: Sprite2D = _take_classic(_bubble_texture, clipped)
+		burst.sprites.append(sprite)
+		burst.indices.append(index)
+		drawn.append(sprite)
+	_start(burst)
+	return drawn
+
+
+## Where bubble `index` of an inward ring of `count` is at time share `t`:
+## on Classic's angle, from the ring of `from_px` to the ring of `to_px`
+## (quadratic ease in).
+static func ring_in_offset(index: int, count: int, from_px: float, to_px: float, t: float) -> Vector2:
+	var u: float = clampf(t, 0.0, 1.0)
+	return Vector2.from_angle(TAU * float(index) / float(maxi(count, 1))) * lerpf(from_px, to_px, u * u)
+
+
+## An inward bubble's size share at `t` (1 to 0.6, linear).
+static func ring_in_scale_at(t: float) -> float:
+	return lerpf(1.0, SHRINK_IN_END_SCALE, clampf(t, 0.0, 1.0))
+
+
+## An inward bubble's alpha at `t`: 1.0, then down to 0 over the last 40 %.
+static func ring_in_alpha_at(t: float) -> float:
+	var u: float = clampf(t, 0.0, 1.0)
+	if u <= SHRINK_IN_FADE_FROM:
+		return 1.0
+	return clampf((1.0 - u) / (1.0 - SHRINK_IN_FADE_FROM), 0.0, 1.0)
+
+
+## Pop's ghost (part 5.1): the detached picture scales 1.0 to 1.12 over 0.04 s,
+## then to 0 over `seconds` (`merge_shrink_time`), moved by `advance_fx` as
+## the pure function `pop_ghost_scale`, and is freed at the end. The body is
+## already gone (nothing of play waits on the ghost). Under Reduce Motion the
+## plain `shrink_ghost`.
+func pop_ghost(visual: PieceVisual, at: Vector2, seconds: float) -> void:
+	if reduce_motion:
+		shrink_ghost(visual, at, seconds)
+		return
+	var owner_piece: Node = visual.get_parent()
+	if owner_piece != null:
+		owner_piece.remove_child(visual)
+	visual.blink_enabled = false
+	visual.finish_pop()
+	visual.position = at
+	add_child(visual)
+	visual.reset_physics_interpolation()
+	var ghost: GhostState = GhostState.new()
+	ghost.node = visual
+	ghost.shrink_s = seconds
+	_ghosts.append(ghost)
+	visual.scale = Vector2.ONE * pop_ghost_scale(0.0, seconds)
+	set_process(true)
+
+
+## Pop's ghosts in flight (tests).
+func pop_ghost_count() -> int:
+	return _ghosts.size()
+
+
+## Pop's ghost scale at `seconds` after the tap (the tween's linear path; the
+## strip tool draws it): 1.0 to 1.12 over 0.04 s, then to 0 over `shrink_s`.
+static func pop_ghost_scale(seconds: float, shrink_s: float) -> float:
+	if seconds < POP_BUMP_S:
+		return lerpf(1.0, POP_BUMP_SCALE, maxf(seconds, 0.0) / POP_BUMP_S)
+	return lerpf(POP_BUMP_SCALE, 0.0, clampf((seconds - POP_BUMP_S) / maxf(shrink_s, 0.0001), 0.0, 1.0))
 
 
 ## The burst ring of part 2 (the two bubbles bursting): one `fx_burst_ring`
@@ -1063,6 +1225,10 @@ func _place_classic(burst: ClassicBurst) -> void:
 				sprite.position = burst.at + classic_offset(index, burst.count, burst.ring, burst.travel, t, burst.angle_offset)
 				sprite.scale = Vector2.ONE * (burst.side * classic_scale_at(t) / texture_side)
 				sprite.modulate.a = classic_alpha_at(t)
+			Kind.RING_IN:
+				sprite.position = burst.at + ring_in_offset(index, burst.count, burst.ring, burst.travel, t)
+				sprite.scale = Vector2.ONE * (burst.side * ring_in_scale_at(t) / texture_side)
+				sprite.modulate.a = ring_in_alpha_at(t)
 			Kind.SINK:
 				# One bubble rising `travel` straight up, linear, fading (section 11).
 				sprite.position = burst.at + Vector2(0.0, -burst.travel * t)
@@ -1156,7 +1322,7 @@ func _place_caption(state: CaptionState) -> void:
 
 
 func _has_live_effects() -> bool:
-	return not _fx_splashes.is_empty() or not _classic_bursts.is_empty() or not _captions.is_empty()
+	return not _fx_splashes.is_empty() or not _classic_bursts.is_empty() or not _captions.is_empty() or not _ghosts.is_empty()
 
 
 ## The splash of the equipped profile (see `merge_splash`): `count`
@@ -1221,6 +1387,17 @@ func advance_fx(seconds: float) -> void:
 			_captions.remove_at(index)
 			continue
 		_place_caption(state)
+		index += 1
+	index = 0
+	while index < _ghosts.size():
+		var ghost: GhostState = _ghosts[index]
+		ghost.elapsed += seconds
+		if not is_instance_valid(ghost.node) or ghost.node.is_queued_for_deletion() or ghost.elapsed >= POP_BUMP_S + ghost.shrink_s:
+			if is_instance_valid(ghost.node) and not ghost.node.is_queued_for_deletion():
+				ghost.node.queue_free()
+			_ghosts.remove_at(index)
+			continue
+		ghost.node.scale = Vector2.ONE * pop_ghost_scale(ghost.elapsed, ghost.shrink_s)
 		index += 1
 	if not _has_live_effects():
 		set_process(false)
@@ -1339,26 +1516,154 @@ func sink_bubble(at: Vector2, radius_px: float) -> void:
 
 ## Floating "+N" text. A bloom merge (m5-design.md 3.2, 8.1) is `doubled`:
 ## gold, with a small "×2" mark after the (already doubled) number.
-func score_pop(at: Vector2, points: int, doubled: bool = false) -> Label:
+##
+## SOU-251 (phase4-effects.md parts 4 and 5.3): the captions family. The
+## number is `font_px` (`score_font_px` of the combo: 44, 52, 56, 60; the
+## sweep's total 56) in Fredoka bold, and a `caption` ("COMBO n", "WAVE") is
+## drawn 4 px under it in FX_CYAN at 28 px with a 6 px navy outline. The
+## caption is a child Label of the number, so it rises and fades with it
+## (one moving node, two lines). A bloom's doubled pop never carries a caption
+## and keeps 44 px (E4). Under Reduce Motion the pop fades in place (no rise)
+## over the same `score_pop_time`. The pop is kept inside the tank's walls and
+## under the wall top at the end of its rise. Never catches a touch.
+func score_pop(at: Vector2, points: int, doubled: bool = false, caption: String = "", font_px: int = SCORE_FONT_PX) -> Label:
+	if doubled:
+		caption = ""
+		font_px = SCORE_FONT_PX
+	var font: Font = caption_font()
 	var label: Label = Label.new()
+	label.name = "ScorePop"
 	label.set_meta(META_BLOOM_POP, doubled)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = ("+%d " + BLOOM_MARK) % points if doubled else "+%d" % points
-	label.add_theme_font_size_override("font_size", 44)
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", font_px)
 	label.add_theme_color_override("font_color", BLOOM_GOLD if doubled else SCORE_COLOUR)
 	label.add_theme_color_override("font_outline_color", SCORE_OUTLINE)
-	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_constant_override("outline_size", SCORE_OUTLINE_PX)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.size = Vector2(200, 60)
-	label.position = at - label.size * 0.5
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size = Vector2(SCORE_POP_WIDTH, whale_caption_line_height(font_px, SCORE_OUTLINE_PX))
+	var rise: float = 0.0 if reduce_motion else _layout.px(_balance.get_float("score_pop_rise"))
+	if not caption.is_empty():
+		var line: Label = _caption_label("Caption", caption, font, POP_CAPTION_FONT_PX, FX_CYAN, POP_CAPTION_OUTLINE_PX)
+		line.set_meta(META_POP_CAPTION, true)
+		line.size = Vector2(SCORE_POP_WIDTH, whale_caption_line_height(POP_CAPTION_FONT_PX, POP_CAPTION_OUTLINE_PX))
+		line.position = Vector2(0.0, label.size.y * 0.5 + pop_caption_offset(font_px) - line.size.y * 0.5)
+		label.add_child(line)
+	label.position = pop_centre(_layout, pop_anchor(at, font_px, caption), pop_half_width(label.text, font_px, caption), number_ink(font_px).x, rise) - label.size * 0.5
 	add_child(label)
 	label.reset_physics_interpolation()
-	var rise: float = _layout.px(_balance.get_float("score_pop_rise"))
 	var seconds: float = _balance.get_float("score_pop_time")
 	var tween: Tween = label.create_tween().set_parallel(true)
-	tween.tween_property(label, "position:y", label.position.y - rise, seconds).set_ease(Tween.EASE_OUT)
+	if rise > 0.0:
+		tween.tween_property(label, "position:y", label.position.y - rise, seconds).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate:a", 0.0, seconds).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(label.queue_free)
 	return label
+
+
+## Part 4: the number's font by combo level (44 at 1, 52 at 2, 56 at 3, 60
+## at 4 and above; 44 with no combo, a frozen meter).
+static func score_font_px(combo: int) -> int:
+	return SCORE_FONT_STEPS[clampi(combo, 1, SCORE_FONT_STEPS.size()) - 1]
+
+
+## Part 4: "COMBO n" from combo 2 up, else "" (no caption).
+static func combo_caption(combo: int) -> String:
+	return COMBO_CAPTION % combo if combo >= COMBO_CAPTION_FROM else ""
+
+
+## The pop's start centre (its number line's centre) for a pop asked at `at`:
+## moved in so its widest line stays inside the tank's inner walls and the
+## number's ink (top `ink_top` from the line's centre) stays under the wall
+## top at the end of its `rise`. The Board's pilot rule: effects stay inside
+## the tank.
+static func pop_centre(layout: PoolLayout, at: Vector2, half_width: float, ink_top: float, rise: float) -> Vector2:
+	if layout == null:
+		return at
+	var low: float = layout.left_x + half_width
+	var high: float = layout.right_x - half_width
+	var x: float = clampf(at.x, low, high) if high >= low else layout.centre_x
+	var y: float = maxf(at.y, layout.wall_top_y + rise - ink_top)
+	return Vector2(x, y)
+
+
+## The number line's centre for a pop asked at `at` (the top of the merged
+## piece): `at` itself with no caption, as today; with a caption the pair is
+## lifted by the caption's height, so the caption sits where the number's
+## lower half sat and never covers the new piece (the Board's pilot rule:
+## nothing touches anything else).
+static func pop_anchor(at: Vector2, font_px: int, caption: String) -> Vector2:
+	if caption.is_empty():
+		return at
+	return at - Vector2(0.0, pop_caption_offset(font_px) + caption_ink().y - number_ink(font_px).y)
+
+
+## Half the width of a pop's widest line (the number or its caption) with its
+## outline (px).
+static func pop_half_width(number_text: String, font_px: int, caption: String) -> float:
+	var font: Font = caption_font()
+	var half: float = font.get_string_size(number_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_px).x * 0.5 + float(SCORE_OUTLINE_PX)
+	if not caption.is_empty():
+		half = maxf(half, font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1.0, POP_CAPTION_FONT_PX).x * 0.5 + float(POP_CAPTION_OUTLINE_PX))
+	return half
+
+
+static var _ink_cache: Dictionary = {}
+
+
+## The ink of a line of `text_sample` glyphs at `font_px` with `outline_px`
+## (the outline drawn), relative to the centre of its Label line (a Label of
+## `whale_caption_line_height` with the text centred vertically): x the top
+## (negative, up), y the bottom. Read from the caption font's rendered glyphs
+## and cached, so a pop and the strip tool lay out the same lines.
+static func ink_span(text_sample: String, font_px: int, outline_px: int) -> Vector2:
+	var key: String = "%s|%d|%d" % [text_sample, font_px, outline_px]
+	if _ink_cache.has(key):
+		return _ink_cache[key]
+	var font: Font = caption_font()
+	var ts: TextServer = TextServerManager.get_primary_interface()
+	var shaped: RID = ts.create_shaped_text()
+	ts.shaped_text_add_string(shaped, text_sample, font.get_rids(), font_px)
+	var ascent: float = ts.shaped_text_get_ascent(shaped)
+	var descent: float = ts.shaped_text_get_descent(shaped)
+	var baseline: float = (ascent - descent) * 0.5
+	var top: float = INF
+	var bottom: float = -INF
+	var glyph_key: Vector2i = Vector2i(font_px, outline_px)
+	for glyph: Dictionary in ts.shaped_text_get_glyphs(shaped):
+		var rid: RID = glyph["font_rid"]
+		if not rid.is_valid():
+			continue
+		var index: int = int(glyph["index"])
+		ts.font_render_glyph(rid, glyph_key, index)
+		var glyph_size: Vector2 = ts.font_get_glyph_size(rid, glyph_key, index)
+		if glyph_size.y <= 0.0:
+			continue
+		var offset: Vector2 = ts.font_get_glyph_offset(rid, glyph_key, index)
+		top = minf(top, offset.y)
+		bottom = maxf(bottom, offset.y + glyph_size.y)
+	ts.free_rid(shaped)
+	var span: Vector2 = Vector2(baseline + top, baseline + bottom) if top <= bottom else Vector2(-float(font_px) * 0.5, float(font_px) * 0.5)
+	_ink_cache[key] = span
+	return span
+
+
+## The ink of a score pop's digits at `font_px` (the number's outline drawn).
+static func number_ink(font_px: int) -> Vector2:
+	return ink_span(INK_DIGITS, font_px, SCORE_OUTLINE_PX)
+
+
+## The ink of a caption line (capitals and digits, its outline drawn).
+static func caption_ink() -> Vector2:
+	return ink_span(INK_CAPTION, POP_CAPTION_FONT_PX, POP_CAPTION_OUTLINE_PX)
+
+
+## The caption line's centre below the number line's centre (px): the
+## caption's ink top POP_CAPTION_GAP_PX under the number's ink bottom.
+static func pop_caption_offset(font_px: int) -> float:
+	return number_ink(font_px).y + POP_CAPTION_GAP_PX - caption_ink().x
 
 
 ## The golden pop of a bloom merge (m5-design.md 8.1): one extra ring of
