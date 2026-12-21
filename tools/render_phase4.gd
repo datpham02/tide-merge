@@ -57,14 +57,32 @@ extends SceneTree
 ## Pause is drawn over the game's background (the frozen pool is not part of this tool);
 ## Settings over its own deep water. The rays stand still (Reduce Motion) so a frame is
 ## the same on every run.
+## Levels and the start card (phase4-screens.md part 7, C32; SOU-249), into
+## `art_src/review/SOU-249/`:
+## - `levels_climb`: unlocked 8 (2-3 next and pulsing, 2-4 and 2-5 locked, tier 1 cleared
+##   with mixed stars, tiers 3 to 8 locked), no Today card;
+## - `levels_today`: unlocked 38 (tier 8 reached: 8-3 next), the Today card with Play;
+## - `levels_today_cleared`: the same, today's daily cleared (Replay and "+40");
+## - `levels_events`: the Events tab, E-01 to E-03 cleared, the list on E-04;
+## - `levels_events_dot`: Climb with the "new" badge on the Events tab (never opened);
+## - `levels_events_locked`: unlocked 15 after a tap on the locked Events tab (the lock and
+##   "Clear 3-5 to open");
+## - `card_1_1`: the start card of 1-1 (a Make goal, No rules, three earned stars);
+## - `card_5_4`: 5-4 (C28 names it; its three chips fit one line) with its first-time line;
+## - `card_8_5`: 8-5, the two-line chips case (five hazards, Bloom and Slack: seven chips),
+##   its first-time line on one line at 604 and the 80 px sockets;
+## - `card_e_01`: Event Map 1 (First clear +40).
+## The cards are drawn over the map, as in the game. The node pulse is stopped on its rest
+## size so a frame is the same on every run.
 ##
 ## Needs a renderer (not --headless). Run from the repository root, muted:
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd
-## One group only (over, clear, fail, hud, pause or settings):
+## One group only (over, clear, fail, hud, pause, settings or levels):
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=over
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=hud
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=pause
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=settings
+##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=levels
 ## Each frame is drawn in a SubViewport of exactly that size (1 px = 1 base px) over the
 ## game's sky and sea background (the frozen pool is not part of this tool).
 ## Every save lives in memory only: the progress store is a subclass whose `save()` writes
@@ -106,6 +124,16 @@ class Renderer:
 	const PAUSE_CASES: Array[String] = ["pause_endless", "pause_level", "pause_level_tilt", "pause_over_hud"]
 	const SETTINGS_CASES: Array[String] = ["settings_release", "settings_debug_bottom", "settings_confirm"]
 	const PRIVACY_URL: String = "https://example.org/privacy"
+	const LEVELS_OUT_DIR: String = "res://art_src/review/SOU-249/"
+	const MAP_SCENE: String = "res://scenes/ui/levels/level_map.tscn"
+	const CARD_SCENE: String = "res://scenes/ui/levels/level_start_card.tscn"
+	const DAILY_SCRIPT: String = "res://scripts/common/daily.gd"
+	const LEVELS_CASES: Array[String] = ["levels_climb", "levels_today", "levels_today_cleared", "levels_events", "levels_events_dot", "levels_events_locked", "card_1_1", "card_5_4", "card_8_5", "card_e_01"]
+	const CARD_CASES: Array[String] = ["card_1_1", "card_5_4", "card_8_5", "card_e_01"]
+	## The Today cases' date (any date: the day's level follows the rotation).
+	const LEVELS_DAY: String = "2026-12-07"
+	## The stars of the cleared levels (the masks cycle so the frames show every mix).
+	const STAR_MASKS: Array[int] = [7, 3, 1, 5, 7, 3]
 	const MEMORY_DIR: String = "user://render_phase4_memory/"
 	const HUD_SCENE: String = "res://scenes/ui/hud/hud.tscn"
 	const HUD_CASES: Array[String] = ["hud_endless", "hud_toast", "hud_level", "hud_level_amber", "hud_fan_armed", "hud_assist", "hud_hint_level"]
@@ -146,7 +174,7 @@ class Renderer:
 	## False: everything but the picture (tests run it headless).
 	var capture: bool = true
 	var sizes: Array[Vector2i] = SIZES
-	var cases: Array[String] = OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES
+	var cases: Array[String] = OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES + LEVELS_CASES
 	var written: Array[String] = []
 	var failures: int = 0
 	var _tree: SceneTree = null
@@ -165,7 +193,9 @@ class Renderer:
 				return PAUSE_CASES
 			"settings":
 				return SETTINGS_CASES
-		return OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES
+			"levels":
+				return LEVELS_CASES
+		return OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES + LEVELS_CASES
 
 	## The folders the frames of this run went to, in order (the message names them; it
 	## named SOU-245 for every run before, SOU-248 render review).
@@ -183,6 +213,8 @@ class Renderer:
 			return HUD_OUT_DIR
 		if PAUSE_CASES.has(case_name) or SETTINGS_CASES.has(case_name):
 			return MENU_OUT_DIR
+		if LEVELS_CASES.has(case_name):
+			return LEVELS_OUT_DIR
 		return OUT_DIR
 
 	func render_all(root: Window) -> void:
@@ -201,6 +233,8 @@ class Renderer:
 						await _render_pause(root, file_name, size, insets, case_name)
 					elif SETTINGS_CASES.has(case_name):
 						await _render_settings(root, file_name, size, insets, case_name)
+					elif LEVELS_CASES.has(case_name):
+						await _render_levels(root, file_name, size, insets, case_name)
 					else:
 						await _render(root, file_name, size, insets, case_name)
 
@@ -476,6 +510,249 @@ class Renderer:
 		for toggle: Variant in [screen.sound_toggle(), screen.music_toggle(), screen.haptics_toggle(), screen.leaderboard_toggle()]:
 			if toggle.label_width() > toggle.label_room() + 0.5:
 				_fail("%s: \"%s\" (%.0f px) meets its switch (room %.0f px)" % [file_name, toggle.text, toggle.label_width(), toggle.label_room()])
+
+	## A Levels frame (part 7): the map over its own deep water, the progress in memory; the
+	## card cases open the start card over it.
+	func _render_levels(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		var viewport: SubViewport = _viewport(root, size)
+		var balance: Balance = Balance.load_default()
+		var book: LevelBook = LevelBook.load_default(balance)
+		var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "progress_%s.cfg" % case_name)
+		store.starter_granted = true
+		_fill_levels_store(store, book, case_name)
+		var daily: GDScript = load(DAILY_SCRIPT) as GDScript
+		daily.set("date_override", LEVELS_DAY)
+		var map: Variant = (load(MAP_SCENE) as PackedScene).instantiate()
+		viewport.add_child(map)
+		var card: Variant = null
+		if CARD_CASES.has(case_name):
+			card = (load(CARD_SCENE) as PackedScene).instantiate()
+			viewport.add_child(card)
+		await _tree.process_frame
+		map.set_insets(insets.x, insets.y)
+		map.setup(store, book)
+		map.open_on(1 if case_name == "levels_events" else 0)
+		map.set_reduce_motion(true)
+		if case_name == "levels_events_locked":
+			map.events_tab_button().pressed.emit()
+		if card != null:
+			card.set_insets(insets.x, insets.y)
+			card.setup(store, book, balance)
+			match case_name:
+				"card_1_1":
+					card.show_level("1-1")
+				"card_5_4":
+					card.show_level("5-4")
+				"card_8_5":
+					card.show_level("8-5")
+				"card_e_01":
+					card.show_map("E-01")
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		await _tree.create_timer(SETTLE_S).timeout
+		# The next node's pulse rests at 1.0, so every run draws the same frame.
+		for panel: Variant in map.panels():
+			for node: Variant in panel.nodes():
+				node.set("is_next", false)
+				node.call("_update_pulse")
+		await _tree.process_frame
+		_check_levels(map, card, file_name, size, insets, case_name)
+		await _capture(viewport, out_dir(case_name) + file_name, size)
+		if card != null:
+			card.close()
+			viewport.remove_child(card)
+			card.free()
+		map.close()
+		viewport.remove_child(map)
+		map.free()
+		root.remove_child(viewport)
+		viewport.free()
+		daily.set("date_override", "")
+		await _tree.process_frame
+
+	## The progress of each Levels case (in memory).
+	func _fill_levels_store(store: ProgressStore, book: LevelBook, case_name: String) -> void:
+		var unlocked: int = 8
+		match case_name:
+			"levels_today", "levels_today_cleared":
+				unlocked = 38
+			"levels_events", "levels_events_dot", "card_e_01":
+				unlocked = 16
+			"levels_events_locked":
+				unlocked = 15
+			"card_5_4":
+				unlocked = 30
+			"card_8_5":
+				unlocked = 40
+		store.unlocked = unlocked
+		var ids: Array[String] = book.ids()
+		for index: int in range(unlocked - 1):
+			# 3-2 opens the daily: the Climb and card frames keep it closed (no Today card).
+			if not case_name.begins_with("levels_today") and ids[index] == book.daily[0]:
+				continue
+			store.level_stars[ids[index]] = STAR_MASKS[index % STAR_MASKS.size()]
+		if case_name == "card_5_4" or case_name == "card_8_5":
+			store.rules_seen.clear()
+		else:
+			for rule: String in ProgressStore.RULES:
+				store.rules_seen[rule] = true
+		store.events_seen = case_name != "levels_events_dot"
+		if case_name == "levels_events":
+			for map_id: String in ["E-01", "E-02", "E-03"]:
+				store.record_event_clear(map_id)
+		if case_name == "levels_today_cleared":
+			store.daily_last_cleared = LEVELS_DAY
+
+	## The rectangles of 7.1 (and 7.4 for a card) and the Board's checks: the tab words navy,
+	## labels inside their plates and never touching, the star captions apart, a number 16 px
+	## from its icon.
+	func _check_levels(map: Variant, card: Variant, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		if not map.is_open():
+			_fail("%s: the map did not open" % file_name)
+			return
+		var cx: float = float(size.x) * 0.5
+		var s_top: float = insets.x + 24.0
+		var s_bot: float = float(size.y) - insets.y - 56.0
+		var today: bool = case_name.begins_with("levels_today")
+		if (map.today_card() != null and map.today_card().is_visible_in_tree()) != today:
+			_fail("%s: the Today card %s" % [file_name, "is missing" if today else "shows"])
+		var list_top: float = s_top + (318.0 if today else 144.0)
+		var expected: Dictionary = {
+			"header": Rect2(cx - 500.0, s_top, 1000.0, 120.0),
+			"pill": Rect2(cx + 100.0, s_top + 12.0, 400.0, 96.0),
+			"tabs": Rect2(cx - 476.0, s_bot - 296.0, 952.0, 136.0),
+			"back": Rect2(cx - 476.0, s_bot - 136.0, 952.0, 136.0),
+		}
+		var actual: Dictionary = {
+			"header": (map.header() as Control).get_global_rect(),
+			"pill": (map.total_pill() as Control).get_global_rect(),
+			"tabs": (map.tab_strip() as Control).get_global_rect(),
+			"back": (map.back_button() as Control).get_global_rect(),
+		}
+		var list: Control = map.events_panel() if case_name == "levels_events" else map.scroll()
+		expected["list"] = Rect2(cx - 476.0, list_top if case_name != "levels_events" else s_top + 144.0, 952.0, s_bot - 320.0 - (list_top if case_name != "levels_events" else s_top + 144.0))
+		actual["list"] = list.get_global_rect()
+		for key: String in expected:
+			if not _near(actual[key], expected[key]):
+				_fail("%s: %s is %s, not %s" % [file_name, key, actual[key], expected[key]])
+		for tab: Variant in [map.climb_tab_button(), map.events_tab_button()]:
+			if tab.word_label().get_theme_color("font_color") != UiTokens.NAVY:
+				_fail("%s: the %s tab's word is not navy" % [file_name, tab.text])
+		var events_selected: bool = case_name == "levels_events"
+		if map.events_tab_button().is_selected() != events_selected or map.climb_tab_button().is_selected() == events_selected:
+			_fail("%s: the wrong tab is selected" % file_name)
+		_inside(file_name, "the total", (map.star_total_label() as Control).get_global_rect(), (map.total_pill() as Control).get_global_rect())
+		if case_name == "levels_events_dot" and not map.events_dot_visible():
+			_fail("%s: no badge on the Events tab" % file_name)
+		if case_name == "levels_events_locked" and (map.lock_line_text() != "Clear 3-5 to open" or not map.events_tab_button().is_locked()):
+			_fail("%s: the locked tab's lock and reason do not show" % file_name)
+		for panel: Variant in map.panels():
+			var emblem: Rect2 = (panel.emblem() as Control).get_global_rect()
+			if _text_rect(panel.name_label()).end.x > emblem.position.x - 16.0 + 0.5:
+				_fail("%s: tier %d's name meets its emblem" % [file_name, panel.tier])
+		if today:
+			var card_today: Variant = map.today_card()
+			var button: Rect2 = (card_today.play_button() as Control).get_global_rect()
+			for line: Variant in card_today.lines():
+				if (line as Control).get_global_rect().end.x > button.position.x - 16.0 + 0.5:
+					_fail("%s: a Today line runs into its button" % file_name)
+			if (case_name == "levels_today_cleared") != (card_today.play_button().text == "Replay"):
+				_fail("%s: the Today button is not %s" % [file_name, "Replay" if case_name == "levels_today_cleared" else "Play"])
+		if card != null:
+			_check_card(card, file_name, size, insets, case_name)
+
+	## The start card (7.4, C28) and the Board's notes.
+	func _check_card(card: Variant, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		if not card.is_open():
+			_fail("%s: the card did not open" % file_name)
+			return
+		var cx: float = float(size.x) * 0.5
+		var s_bot: float = float(size.y) - insets.y - 56.0
+		var p: float = s_bot - 1212.0
+		var two_lines: bool = case_name == "card_8_5"
+		if bool(card.chips_two_lines()) != two_lines:
+			_fail("%s: the chips take %s" % [file_name, "one line" if two_lines else "two lines"])
+		var expected: Dictionary = {
+			"panel": Rect2(cx - 476.0, p, 952.0, 1212.0),
+			"banner": Rect2(cx - 360.0, p - 80.0, 720.0, 160.0),
+			"tier": Rect2(cx - 428.0, p + 104.0, 856.0, 48.0),
+			"goal": Rect2(cx - 428.0, p + 168.0, 400.0, 200.0),
+			"drops": Rect2(cx + 28.0, p + 168.0, 400.0, 200.0),
+			"start": Rect2(cx - 428.0, p + 792.0, 856.0, 220.0),
+			"back": Rect2(cx - 428.0, p + 1028.0, 856.0, 136.0),
+		}
+		var actual: Dictionary = {
+			"panel": (card.panel() as Control).get_global_rect(),
+			"banner": (card.banner() as Control).get_global_rect(),
+			"tier": (card.tier_label() as Control).get_global_rect(),
+			"goal": (card.goal_tile() as Control).get_global_rect(),
+			"drops": (card.drops_tile() as Control).get_global_rect(),
+			"start": (card.start_button() as Control).get_global_rect(),
+			"back": (card.back_button() as Control).get_global_rect(),
+		}
+		for key: String in expected:
+			if not _near(actual[key], expected[key]):
+				_fail("%s: %s is %s, not %s" % [file_name, key, actual[key], expected[key]])
+		var chips: Rect2 = (card.rules_row() as Control).get_global_rect()
+		var chips_end: float = p + (592.0 if two_lines else 480.0)
+		if absf(chips.position.y - (p + 384.0)) > 2.0 or absf(chips.end.y - chips_end) > 2.0:
+			_fail("%s: the chips are %s, not %.0f to %.0f" % [file_name, chips, p + 384.0, chips_end])
+		for chip: Variant in card.chips():
+			var rect: Rect2 = (chip as Control).get_global_rect()
+			var words: Rect2 = _text_rect(chip.find_child("Words", true, false))
+			if words.end.x > rect.end.x - 16.0 or words.position.x < rect.position.x + 16.0 or rect.end.y > chips.end.y + 0.5:
+				_fail("%s: a chip's words leave its plate (%s in %s)" % [file_name, words, rect])
+		if card.is_map():
+			var row: Rect2 = ((card.first_clear_row() as Control).get_child(0) as Control).get_global_rect()
+			if row.position.y < chips.end.y or row.end.y > actual["start"].position.y:
+				_fail("%s: the First clear chip is not between the chips and Start" % file_name)
+		else:
+			var stars: Variant = card.stars()
+			var side: float = 80.0 if two_lines else 96.0
+			var top: float = p + (652.0 if two_lines else 608.0)
+			var last_end: float = -INF
+			for slot: int in 3:
+				var socket: Rect2 = (stars.slot_icon(slot) as Control).get_global_rect()
+				if absf(socket.size.x - side) > 0.5 or absf(socket.position.y - top) > 2.0:
+					_fail("%s: socket %d is %s, not %.0f at %.0f" % [file_name, slot, socket, side, top])
+				var caption: Rect2 = _text_rect(stars.captions()[slot])
+				# Board (SOU-249): the captions never touch (16 px at least between them).
+				if caption.position.x < last_end + 16.0:
+					_fail("%s: caption %d is %.0f px from the one before" % [file_name, slot, caption.position.x - last_end])
+				last_end = caption.end.x
+				if caption.end.y > actual["start"].position.y:
+					_fail("%s: caption %d reaches Start" % [file_name, slot])
+		for tile: String in ["goal", "drops"]:
+			var group: Control = (card.goal_tile() if tile == "goal" else card.drops_tile()).get_node("Top") as Control
+			if group.get_child_count() == 2:
+				var icon: Rect2 = (group.get_child(0) as Control).get_global_rect()
+				var number: Rect2 = _text_rect(group.get_child(1))
+				if number.position.x - icon.end.x < 16.0 - 0.5:
+					_fail("%s: the %s number is %.0f px from its icon" % [file_name, tile, number.position.x - icon.end.x])
+			_inside(file_name, "the %s word" % tile, _text_rect((card.goal_tile() if tile == "goal" else card.drops_tile()).get_node("Word")), actual[tile])
+		var explainer: Label = card.explainer_label()
+		if explainer.visible:
+			var box_top: float = p + (604.0 if two_lines else 496.0)
+			if explainer.get_global_rect().get_center().y < box_top or explainer.get_line_count() > (1 if two_lines else 2):
+				_fail("%s: the explainer is out of its box" % file_name)
+
+	## The ink of a label's text: its width centred in the label as it is aligned.
+	func _text_rect(label: Variant) -> Rect2:
+		var control: Label = label as Label
+		var rect: Rect2 = control.get_global_rect()
+		var font: Font = control.get_theme_font("font")
+		var width: float = font.get_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, control.get_theme_font_size("font_size")).x
+		width = minf(width, rect.size.x)
+		var left: float = rect.position.x
+		if control.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+			left += (rect.size.x - width) * 0.5
+		elif control.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+			left += rect.size.x - width
+		return Rect2(left, rect.position.y, width, rect.size.y)
+
+	func _inside(file_name: String, what: String, inner: Rect2, outer: Rect2) -> void:
+		if inner.position.x < outer.position.x - 0.5 or inner.end.x > outer.end.x + 0.5:
+			_fail("%s: %s (%s) leaves its plate (%s)" % [file_name, what, inner, outer])
 
 	func _near(actual: Rect2, expected: Rect2) -> bool:
 		return actual.position.distance_to(expected.position) <= 2.0 and absf(actual.size.x - expected.size.x) <= 2.0 and absf(actual.size.y - expected.size.y) <= 2.0
