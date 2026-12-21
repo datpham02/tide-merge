@@ -11,10 +11,13 @@ extends Button
 
 enum State { LOCKED, OPEN, CLEARED }
 
-const ART_LOCKED: Texture2D = preload("res://assets/ui/art/levels/level_node_locked.svg")
-const ART_OPEN: Texture2D = preload("res://assets/ui/art/levels/level_node_open.svg")
-const ART_CLEARED: Texture2D = preload("res://assets/ui/art/levels/level_node_cleared.svg")
-const ART_FINALE_RING: Texture2D = preload("res://assets/ui/art/levels/level_node_finale_ring.svg")
+## Phase 4 (phase4-screens.md 7.2; SOU-249): `node_locked`, `node_open`, `node_cleared`
+## (pictures 136, the number 68 navy centred on the art's (68, 66)) and `node_finale_ring`
+## 176 behind node 5. The pulse and the shake are unchanged (part 8).
+const ART_LOCKED: Texture2D = preload("res://assets/ui/art/phase4/node_locked.png")
+const ART_OPEN: Texture2D = preload("res://assets/ui/art/phase4/node_open.png")
+const ART_CLEARED: Texture2D = preload("res://assets/ui/art/phase4/node_cleared.png")
+const ART_FINALE_RING: Texture2D = preload("res://assets/ui/art/phase4/node_finale_ring.png")
 
 var level_id: String = ""
 var state: State = State.LOCKED
@@ -63,10 +66,14 @@ func _init() -> void:
 	_number = Label.new()
 	_number.name = "Number"
 	_number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_number.offset_bottom = -8.0
+	# The label's centre on y 66 of the 136 art.
+	_number.offset_bottom = -(float(UiTokens.LEVEL_NODE) - UiTokens.LEVEL_NODE_NUMBER_Y * 2.0)
 	_number.theme_type_variation = &"SectionLabel"
 	_number.add_theme_font_size_override("font_size", UiTokens.LEVEL_NODE_FONT)
 	_number.add_theme_color_override("font_color", UiTokens.NAVY)
+	_number.add_theme_constant_override("outline_size", 0)
+	_number.add_theme_constant_override("shadow_offset_y", 0)
+	_number.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.0))
 	_number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_number.mouse_filter = Control.MOUSE_FILTER_IGNORE

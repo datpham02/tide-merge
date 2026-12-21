@@ -64,7 +64,9 @@ func test_events_is_locked_until_3_5_is_cleared_and_a_tap_shows_the_reason() -> 
 	await _open_map()
 	var map: LevelMapScreen = _ui.level_map_screen
 	assert_true(not _store.events_unlocked(), "unlocked 15 (3-5 open, not cleared): the tab is locked")
-	assert_true(map.events_tab_button().icon != null, "the locked tab wears the lock")
+	# Phase 4 (phase4-screens.md 7.1 item 5, part 10; SOU-249): the lock is `state_lock` 44
+	# on the tab's face before the word (was `map.events_tab_button().icon != null`).
+	assert_true(map.events_tab_button().is_locked() and map.events_tab_button().lock_icon().is_visible_in_tree(), "the locked tab wears the lock")
 	assert_eq(map.lock_line_text(), "", "no reason shown before a tap")
 	map.events_tab_button().pressed.emit()
 	await tree().process_frame
@@ -122,15 +124,17 @@ func test_the_screen_opens_on_climb_and_the_active_tab_changes_the_header() -> b
 	assert_eq(map.current_tab(), LevelMapScreen.Tab.CLIMB, "opens on Climb")
 	assert_eq(map.star_total_text(), "0 / 120", "Climb shows the star total")
 	assert_true(map.scroll().visible and not map.events_panel().visible, "Climb shows the tier list")
-	assert_eq(map.climb_tab_button().theme_type_variation, &"PrimaryButton", "the active tab is the gold plate")
-	assert_eq(map.events_tab_button().theme_type_variation, &"SecondaryButton", "the other one is glass")
+	# Phase 4 (part 10; SOU-249): was `theme_type_variation` PrimaryButton / SecondaryButton.
+	assert_true(map.climb_tab_button().is_selected() and map.climb_tab_button().plate_texture() == LevelsTab.PLATE_ON, "the active tab is the gold plate")
+	assert_true(not map.events_tab_button().is_selected() and map.events_tab_button().plate_texture() == LevelsTab.PLATE, "the other one is the blue plate")
 	map.events_tab_button().pressed.emit()
 	await _settle()
 	assert_eq(map.current_tab(), LevelMapScreen.Tab.EVENTS, "Events opens")
 	assert_eq(map.star_total_text(), "0 / 12", "Events shows the maps cleared")
 	assert_true(not map.scroll().visible and map.events_panel().visible, "Events shows the band list")
 	assert_true(map.today_card() == null or not map.today_card().visible, "no Today card on Events")
-	assert_eq(map.events_tab_button().theme_type_variation, &"PrimaryButton", "Events is now the gold plate")
+	# Phase 4 (part 10; SOU-249): was `theme_type_variation == &"PrimaryButton"`.
+	assert_true(map.events_tab_button().is_selected() and map.events_tab_button().plate_texture() == LevelsTab.PLATE_ON, "Events is now the gold plate")
 	_stop()
 	return true
 

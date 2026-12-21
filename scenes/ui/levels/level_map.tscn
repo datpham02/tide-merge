@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/levels/level_map.gd" id="1_map"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/ui/background/ocean_background.gd" id="3_ocean"]
+[ext_resource type="Script" path="res://scripts/ui/common/deep_backdrop.gd" id="3_deep"]
 
 [node name="LevelMap" type="Control"]
 visible = false
@@ -14,8 +14,11 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_map")
+edge_top = 24
+edge_bottom = 56
 
 [node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +26,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("3_ocean")
+script = ExtResource("3_deep")
 
 [node name="Safe" type="MarginContainer" parent="."]
 unique_name_in_owner = true
@@ -34,12 +37,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 64
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 64
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 56
 
-[node name="Layout" type="VBoxContainer" parent="Safe"]
+[node name="Layout" type="Control" parent="Safe"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2

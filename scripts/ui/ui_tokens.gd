@@ -718,3 +718,170 @@ const SEGMENT_FONT: int = 40
 const SEGMENT_MARGINS: Vector4 = Vector4(44.0, 44.0, 44.0, 60.0)
 const SEGMENT_TEXT_Y: float = 60.0
 const SEGMENT_SIDE: float = 16.0
+
+# --- Phase 4: Levels and the start card (phase4-screens.md 7; SOU-249) ------------------------
+## The screen (7.1): a full screen like Settings (S_top = T + 24, S_bot = H - B - 56). The top
+## bar is LEVELS_TOP_BAR tall: the ribbon's 560 x 120 box at cx - 500 and the total pill
+## 400 x 96 ending at cx + 500, centred on S_top + 60. The list (or the Today card) starts
+## LEVELS_LIST_TOP under S_top; the Today card is 952 x 150 and the list starts 24 under it.
+const LEVELS_TOP_BAR: float = 120.0
+const LEVELS_LIST_TOP: float = 144.0
+const LEVELS_TODAY_HEIGHT: float = 150.0
+const LEVELS_TODAY_GAP: float = 24.0
+const LEVELS_PILL: Vector2 = Vector2(400.0, 96.0)
+const LEVELS_PILL_ICON: int = 48
+const LEVELS_PILL_FONT: int = 44
+## The `hud_pill` face sits above a lip: the group is centred on this y of the 96 px pill.
+const LEVELS_PILL_TEXT_Y: float = 45.0
+## The list ends LEVELS_LIST_BOTTOM above S_bot; the tabs' top is LEVELS_TABS_TOP above
+## S_bot; Back is 136 on S_bot (gaps of 24 between them).
+const LEVELS_LIST_BOTTOM: float = 320.0
+const LEVELS_TABS_TOP: float = 296.0
+const LEVELS_TAB: Vector2 = Vector2(468.0, 136.0)
+const LEVELS_TAB_GAP: float = 16.0
+const LEVELS_TAB_FONT: int = 52
+const LEVELS_TAB_LOCK: int = 44
+const LEVELS_TAB_LOCK_GAP: int = 16
+## The "new" badge (`badge_alert` 48) stays inside the tab's rectangle (part 10, test_events_ui)
+## over the plate's top right corner: its centre this far in from the tab's corner.
+const LEVELS_TAB_BADGE_INSET: float = 28.0
+## "Clear 3-5 to open": 36 white with a 5 px navy outline, 16 above the tabs.
+const LEVELS_LOCK_LINE_FONT: int = 36
+const LEVELS_LOCK_LINE_OUTLINE: int = 5
+const LEVELS_LOCK_LINE_GAP: float = 16.0
+## The list cross-fades when the tab changes (part 8).
+const LEVELS_TAB_FADE_S: float = 0.15
+## The tier panel (7.2): `tier_panel` (nine-patch 48 / 48 / 48 / 58), 596 open, 292 locked.
+const TIER_PANEL_MARGINS: Vector4 = Vector4(48.0, 48.0, 48.0, 58.0)
+const TIER_PANEL_OPEN: float = 596.0
+const TIER_PANEL_LOCKED: float = 292.0
+const TIER_PANEL_INSET: float = 12.0
+## The header band `tier_band_light` / `tier_band_dark` (nine-patch 48 / 48 / 48 / 56), 916 x
+## 148, its face 140 tall above the lip. Name 56 at x 40 (shrinking by 2 to 44 to keep 16 px
+## from the emblem); the emblem 120 at the right, 16 in.
+const TIER_BAND: Vector2 = Vector2(916.0, 148.0)
+const TIER_BAND_MARGINS: Vector4 = Vector4(48.0, 48.0, 48.0, 56.0)
+const TIER_BAND_FACE: float = 140.0
+const TIER_NAME_X: float = 40.0
+const TIER_NAME_FONT: int = 56
+const TIER_NAME_FONT_MIN: int = 44
+const TIER_NAME_OUTLINE: int = 6
+const TIER_EMBLEM: float = 120.0
+const TIER_EMBLEM_RIGHT: float = 16.0
+## The rule discs (`rule_plate` 56 with the m3 icon 44), 16 apart, their top at y 80 of the
+## band; the name above them is centred on 8 to 76, so the two lines share the face evenly.
+const TIER_RULE_PLATE: float = 56.0
+const TIER_RULE_ICON: float = 44.0
+const TIER_RULE_GAP: int = 16
+const TIER_RULE_Y: float = 80.0
+const TIER_NAME_BOX: Vector2 = Vector2(8.0, 76.0)
+## The nodes: rows of 3 and 2 starting 12 under the band, cells 136 x 194 (the node, 14, the
+## sockets 44), 12 between the rows.
+const TIER_ROWS_TOP: float = 172.0
+const TIER_ROW_STEP: float = 206.0
+## A locked tier: `lock_band` (nine-patch 40 / 40 / 40 / 44) 916 x 96 centred under the band,
+## `state_lock` 44 + "Locked" 40 navy on its face (88 tall).
+const TIER_LOCK_BAND_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 44.0)
+const TIER_LOCK_ICON: int = 44
+const TIER_LOCK_FONT: int = 40
+const TIER_LOCK_FACE: float = 88.0
+## The path (7.2): `map_dot` / `map_dot_on` 20, evenly spaced about MAP_DOT_STEP apart on the
+## part of each segment outside the nodes (a node's 68 radius, the finale ring's 88, plus
+## MAP_DOT_CLEAR) and never over a node's star sockets (the art README leaves this rule to
+## the build).
+const MAP_DOT: float = 20.0
+const MAP_DOT_STEP: float = 36.0
+const MAP_DOT_CLEAR: float = 10.0
+const LEVEL_FINALE_RADIUS: float = 88.0
+## The node's number centre in the node art (README: (68, 66)).
+const LEVEL_NODE_NUMBER_Y: float = 66.0
+## The star sockets (`star_socket` / `star_gold`) with the condition glyph centred at 90 / 112
+## of the socket (as on Level clear): map 44 (glyph 18), card 96 (glyph 40), two-line card 80
+## (glyph 32).
+const STAR_GLYPH_CENTRE: float = 90.0 / 112.0
+const LEVEL_NODE_STAR_GLYPH: int = 18
+const LEVEL_CARD_STAR_GLYPH: int = 40
+const LEVEL_CARD_STAR_SMALL: int = 80
+const LEVEL_CARD_STAR_SMALL_GLYPH: int = 32
+## Board (SOU-249): the card's star captions never touch. Each socket and caption is centred in
+## a column of 242 (the Level clear row's columns), so "No power-ups" and "Calm water" at 30
+## keep more than 60 px between them.
+const LEVEL_CARD_STAR_COLUMN: float = 242.0
+## The Events band panel (7.3): `tier_panel` with a 24 inset, 296 tall: the header 72 (the name
+## 56 navy, `pip_on` 28 dots 8 apart), 40, the row of four nodes 136.
+const BAND_PANEL_INSET: int = 24
+const BAND_HEADER: float = 72.0
+const BAND_HEADER_GAP: int = 40
+const BAND_PIP: int = 28
+const BAND_PIP_GAP: int = 8
+## The Today card (7.1 item 3): `today_card` (nine-patch 48 / 48 / 48 / 56), 952 x 150, its
+## face 142 tall. Line 1 ("Today" 44 GOLD_DARK, the status 36) centred on y 44, line 2 (goal,
+## drops, rule discs 48 with icons 36, 36 px text) on y 104; Play / Replay 248 x 120 at the
+## right, 24 in, centred on the face.
+const TODAY_FACE: float = 142.0
+const TODAY_PAD: float = 32.0
+const TODAY_LINE_1_Y: float = 44.0
+const TODAY_LINE_2_Y: float = 104.0
+const TODAY_TITLE_FONT: int = 44
+const TODAY_INFO_FONT: int = 36
+const TODAY_INFO_ICON: int = 48
+const TODAY_RULE_DISC: int = 48
+const TODAY_RULE_ICON: int = 36
+const TODAY_RULE_GAP: int = 6
+const TODAY_GROUP_GAP: int = 24
+const TODAY_BUTTON: Vector2 = Vector2(248.0, 120.0)
+const TODAY_BUTTON_RIGHT: float = 24.0
+const TODAY_BUTTON_FONT: int = 48
+const TODAY_BUTTON_ICON: int = 44
+## The plates' file heights: their caps are taller than the 120 px Today buttons, so the
+## whole plate is drawn at its file height and scaled down (as Aquarium's Done).
+const BACK_PLATE_FILE_HEIGHT: float = 140.0
+const PLAY_PLATE_FILE_HEIGHT: float = 240.0
+## The start card (7.4), y from p: the tier line 856 x 48 at 104 (40); the tiles 400 x 200 at
+## 168, 56 apart (`book_stat_tile` 40 / 36 / 40 / 44): the icon 112 or the creature's body 136
+## with the number 88 (16 apart) centred on y 78, the word 36 centred on y 164; the chips from
+## 384 (96 tall, 16 apart, two lines at most: 40 px words, 32 when 40 would need a third line);
+## the explainer 856 x 96 at 496 (two lines at most), or 856 x 40 at 604 after two chip lines;
+## the sockets 96 at 608 (captions 30 under them), or 80 at 652 (captions 736 to 768);
+## Start 856 x 220 at 792; Back 856 x 136 at 1028.
+const CARD_TIER_Y: float = 104.0
+const CARD_TIER_HEIGHT: float = 48.0
+const CARD_TIER_FONT: int = 40
+const CARD_TILE: Vector2 = Vector2(400.0, 200.0)
+const CARD_TILE_Y: float = 168.0
+const CARD_TILE_GAP: float = 56.0
+const CARD_TILE_MARGINS: Vector4 = Vector4(40.0, 36.0, 40.0, 44.0)
+const CARD_TILE_GROUP_Y: float = 78.0
+const CARD_TILE_WORD_Y: float = 164.0
+const CARD_TILE_WORD_FONT: int = 36
+const CARD_GOAL_ICON: float = 112.0
+const CARD_GOAL_BODY: float = 136.0
+const CARD_GOAL_FONT: int = 88
+const CARD_NUMBER_ICON_GAP: int = 16
+const CARD_CHIPS_Y: float = 384.0
+const CARD_CHIP_HEIGHT: float = 96.0
+const CARD_CHIP_GAP: int = 16
+const CARD_CHIP_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 44.0)
+const CARD_CHIP_TEXT_Y: float = 44.0
+const CARD_CHIP_SIDE: float = 28.0
+const CARD_CHIP_ICON: int = 56
+const CARD_CHIP_ICON_GAP: int = 12
+const CARD_CHIP_FONT: int = 40
+const CARD_CHIP_FONT_SMALL: int = 32
+## The compact chip (only when 40 px words would take a third line): icon 48, 8 to the words,
+## 20 px sides (the words keep 16 px inside the plate).
+const CARD_CHIP_ICON_SMALL: int = 48
+const CARD_CHIP_ICON_GAP_SMALL: int = 8
+const CARD_CHIP_SIDE_SMALL: float = 20.0
+const CARD_EXPLAINER_Y: float = 496.0
+const CARD_EXPLAINER_HEIGHT: float = 96.0
+const CARD_EXPLAINER_Y_TWO_LINES: float = 604.0
+const CARD_EXPLAINER_HEIGHT_TWO_LINES: float = 40.0
+const CARD_EXPLAINER_FONT: int = 40
+const CARD_EXPLAINER_FONT_MIN: int = 30
+const CARD_STARS_Y: float = 608.0
+const CARD_STARS_Y_TWO_LINES: float = 652.0
+const CARD_STARS_BOTTOM: float = 768.0
+const CARD_CAPTION_HEIGHT: float = 32.0
+const CARD_START_Y: float = 792.0
+const CARD_BACK_Y: float = 1028.0

@@ -11,9 +11,13 @@ extends ScrollContainer
 
 signal map_chosen(map_id: String)
 
+##
+## Phase 4 (phase4-screens.md 7.3; SOU-249): each band is a `tier_panel` plate, its
+## difficulty dots Phase 3's `pip_on`; the nodes `node_open` / `node_cleared` with "01" to
+## "12"; no stars, no finale ring, no path.
+
 const NODE_SCENE: PackedScene = preload("res://scenes/ui/levels/level_node.tscn")
-const PAD: int = 12
-const DOT_SIZE: int = 28
+const PIP_ART: Texture2D = preload("res://assets/ui/art/phase3/pip_on.png")
 const SETTLE_FRAMES: int = 6
 
 var _store: ProgressStore = null
@@ -28,7 +32,8 @@ var _drag: DragScroll = null
 
 func _init() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	# As the Climb list: no bar, the 952 panels keep the whole width; a finger scrolls.
+	vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll_deadzone = DragScroll.TAP_DEADZONE
 	_content = VBoxContainer.new()
@@ -116,53 +121,52 @@ func scroll_to_current() -> void:
 	scroll_vertical = maxi(int(centre - size.y * UiTokens.LEVEL_SCROLL_FOCUS), 0)
 
 
+## A band panel (7.3): `tier_panel` with a 24 inset; the header 72 tall (the band name 56
+## navy at the left, band-number `pip_on` dots 28 at the right), 40, one row of four nodes.
+## 24 + 72 + 40 + 136 + 24 = 296 (the art README's band panel).
 func _band_panel(band_number: int) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "Band%d" % band_number
 	panel.custom_minimum_size.x = float(UiTokens.LEVEL_PANEL_WIDTH)
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = UiTokens.SKY_LIGHT
-	style.set_border_width_all(UiTokens.BORDER)
-	style.border_color = UiTokens.NAVY
-	style.set_corner_radius_all(UiTokens.RADIUS_M)
-	style.shadow_color = UiTokens.SHADOW
-	style.shadow_size = UiTokens.SHADOW_SOFT_SIZE
-	style.shadow_offset = Vector2(0.0, float(UiTokens.SHADOW_OFFSET_Y))
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = TierPanel.PANEL_ART
+	style.texture_margin_left = UiTokens.TIER_PANEL_MARGINS.x
+	style.texture_margin_top = UiTokens.TIER_PANEL_MARGINS.y
+	style.texture_margin_right = UiTokens.TIER_PANEL_MARGINS.z
+	style.texture_margin_bottom = UiTokens.TIER_PANEL_MARGINS.w
+	style.set_content_margin_all(0.0)
 	panel.add_theme_stylebox_override("panel", style)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.name = "Margin"
 	margin.mouse_filter = Control.MOUSE_FILTER_PASS
 	for side: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(side, PAD * 2)
+		margin.add_theme_constant_override(side, UiTokens.BAND_PANEL_INSET)
 	panel.add_child(margin)
 	var body: VBoxContainer = VBoxContainer.new()
 	body.name = "Body"
 	body.mouse_filter = Control.MOUSE_FILTER_PASS
-	body.add_theme_constant_override("separation", UiTokens.SPACE_3)
+	body.add_theme_constant_override("separation", UiTokens.BAND_HEADER_GAP)
 	margin.add_child(body)
 	var head: HBoxContainer = HBoxContainer.new()
 	head.name = "Head"
+	head.custom_minimum_size.y = UiTokens.BAND_HEADER
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_theme_constant_override("separation", UiTokens.SPACE_3)
 	body.add_child(head)
-	var title: Label = Label.new()
-	title.name = "BandName"
-	title.text = str(_book.band_names.get(band_number, "Band %d" % band_number))
-	title.theme_type_variation = &"SectionLabel"
-	title.add_theme_font_size_override("font_size", UiTokens.LEVEL_NAME_FONT)
-	title.add_theme_color_override("font_color", UiTokens.NAVY)
+	var title: Label = ResultKit.make_label("BandName", str(_book.band_names.get(band_number, "Band %d" % band_number)), UiTokens.TIER_NAME_FONT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
 	var dots: HBoxContainer = HBoxContainer.new()
 	dots.name = "Dots"
 	dots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dots.add_theme_constant_override("separation", UiTokens.SPACE_1)
+	dots.add_theme_constant_override("separation", UiTokens.BAND_PIP_GAP)
 	dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(dots)
 	for _i: int in band_number:
-		dots.add_child(_dot())
+		dots.add_child(ResultKit.make_icon("Pip", PIP_ART, float(UiTokens.BAND_PIP)))
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "Row"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -170,20 +174,6 @@ func _band_panel(band_number: int) -> PanelContainer:
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	body.add_child(row)
 	return panel
-
-
-## One gold difficulty dot with the navy border.
-func _dot() -> Control:
-	var dot: Panel = Panel.new()
-	dot.custom_minimum_size = Vector2.ONE * float(DOT_SIZE)
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = UiTokens.GOLD
-	style.set_border_width_all(UiTokens.BORDER_THIN)
-	style.border_color = UiTokens.NAVY
-	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
-	dot.add_theme_stylebox_override("panel", style)
-	return dot
 
 
 # --- Reading the panel (tests, the Levels screen) --------------------------------------------
