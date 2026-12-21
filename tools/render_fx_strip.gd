@@ -1009,19 +1009,29 @@ class Power:
 		var caption: String = "" if bloom else Effects.combo_caption(combo)
 		var text: String = ("+%d " + Effects.BLOOM_MARK) % points if bloom else "+%d" % points
 		_draw_pop(frame, at + Vector2(0.0, -radius), text, font_px, Effects.BLOOM_GOLD if bloom else Effects.SCORE_COLOUR,
-			caption, COMBO_AT_S)
+			caption, COMBO_AT_S, pile_circles(COMBO_PIECE, maxf(1.0, peak)))
 		return _crop(frame, at + Vector2(0.0, -radius))
 
 
+	## The pile as circles (x, y, radius) for a score pop to keep clear of, as game.gd's `_pop_obstacles`: the
+	## `grown` creature at `grown_scale` (its merge pop's peak).
+	func pile_circles(grown: String, grown_scale: float) -> PackedVector3Array:
+		var circles: PackedVector3Array = PackedVector3Array()
+		for piece: Dictionary in pile:
+			var at: Vector2 = piece["at"]
+			var r: float = float(piece["r"]) * (grown_scale if str(piece["id"]) == grown else 1.0)
+			circles.append(Vector3(at.x, at.y, r))
+		return circles
+
+
 	## A score pop as Effects.score_pop lays it out, `seconds` after it started: the number line (and the caption line
-	## under it) at Effects.pop_centre, risen and faded linearly over `score_pop_time`.
-	func _draw_pop(frame: Image, at: Vector2, text: String, font_px: int, colour: Color, caption: String, seconds: float) -> void:
+	## under it) at Effects.pop_clear_centre, risen and faded linearly over `score_pop_time`.
+	func _draw_pop(frame: Image, at: Vector2, text: String, font_px: int, colour: Color, caption: String, seconds: float, circles: PackedVector3Array = PackedVector3Array()) -> void:
 		var duration: float = balance.get_float("score_pop_time")
 		if seconds < 0.0 or seconds >= duration:
 			return
 		var rise: float = layout.px(balance.get_float("score_pop_rise"))
-		var centre: Vector2 = Effects.pop_centre(layout, Effects.pop_anchor(at, font_px, caption),
-			Effects.pop_half_width(text, font_px, caption), Effects.number_ink(font_px).x, rise)
+		var centre: Vector2 = Effects.pop_clear_centre(layout, at, text, font_px, caption, rise, circles)
 		var t: float = seconds / duration
 		var line: Vector2 = centre - Vector2(0.0, rise * t)
 		var alpha: float = 1.0 - t
@@ -1147,8 +1157,13 @@ class Power:
 			spot += (piece["at"] as Vector2) + Vector2(0.0, -float(piece["r"]))
 		_draw_clipped(frame, bubbles)
 		if seconds >= duration and not swept.is_empty():
+			# The pieces the sweep left, which the total keeps clear of (game.gd `_pop_obstacles`).
+			var left: PackedVector3Array = PackedVector3Array()
+			for piece: Dictionary in sweep_pile:
+				if not swept.has(piece):
+					left.append(Vector3((piece["at"] as Vector2).x, (piece["at"] as Vector2).y, float(piece["r"])))
 			_draw_pop(frame, spot / float(swept.size()), "+%d" % total, Effects.WAVE_NUMBER_FONT_PX, Effects.SCORE_COLOUR,
-				Effects.WAVE_CAPTION, seconds - duration)
+				Effects.WAVE_CAPTION, seconds - duration, left)
 		return frame
 
 

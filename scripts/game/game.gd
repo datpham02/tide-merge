@@ -1331,7 +1331,7 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 	var bloom_merge: bool = _bloom_doubles and points > 0
 	if points > 0:
 		_effects.score_pop(at + Vector2(0.0, -piece.radius_px), points, bloom_merge,
-			Effects.combo_caption(combo), Effects.score_font_px(combo))
+			Effects.combo_caption(combo), Effects.score_font_px(combo), _pop_obstacles(piece))
 	sound.play_merge(new_size, balance.max_size())
 	if bloom_merge:
 		_on_bloom_merge(at, piece.radius_px, points)
@@ -1806,7 +1806,22 @@ func _show_sweep_total() -> void:
 		return
 	# Part 5.3: the total carries "WAVE", its number at 56 px.
 	_effects.score_pop(_sweep_pop_sum / float(wave_pop_xs.size()), _sweep_points, false,
-		Effects.WAVE_CAPTION, Effects.WAVE_NUMBER_FONT_PX)
+		Effects.WAVE_CAPTION, Effects.WAVE_NUMBER_FONT_PX, _pop_obstacles())
+
+
+## The pieces in the tank as circles (x, y, radius) for a score pop to keep
+## clear of (the Board's pilot rule: nothing touches anything else); `grown`
+## is drawn at its pop's peak scale, as it is while the score pop is fresh.
+func _pop_obstacles(grown: Piece = null) -> PackedVector3Array:
+	var circles: PackedVector3Array = PackedVector3Array()
+	var peak: float = maxf(1.0, balance.get_float("merge_pop_peak"))
+	for child: Node in _pieces.get_children():
+		var piece: Piece = child as Piece
+		if piece == null or piece.is_queued_for_deletion():
+			continue
+		var r: float = piece.radius_px * (peak if piece == grown else 1.0)
+		circles.append(Vector3(piece.position.x, piece.position.y, r))
+	return circles
 
 
 ## The water block's trailing x: on the left wall while the block expands,

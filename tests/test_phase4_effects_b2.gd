@@ -257,6 +257,97 @@ func test_b5_reduce_motion_the_pop_fades_in_place() -> bool:
 	return true
 
 
+## True if the circle (x, y, r) and `rect` overlap or come closer than `gap`.
+func _touches(circle: Vector3, rect: Rect2, gap: float) -> bool:
+	var nearest: Vector2 = Vector2(clampf(circle.x, rect.position.x, rect.end.x), clampf(circle.y, rect.position.y, rect.end.y))
+	return nearest.distance_to(Vector2(circle.x, circle.y)) < circle.z + gap - EPS
+
+
+## The bounding box of a circle (x, y, r).
+func _circle_box(circle: Vector3) -> Rect2:
+	return Rect2(circle.x - circle.z, circle.y - circle.z, circle.z * 2.0, circle.z * 2.0)
+
+
+func test_b13_a_pop_keeps_clear_of_the_merged_piece_and_its_neighbours() -> bool:
+	var layout: PoolLayout = PoolLayout.new(_balance(), Vector2(1080.0, 1920.0))
+	var rise: float = layout.px(_balance().get_float("score_pop_rise"))
+	var merged: Vector3 = Vector3(AT.x, AT.y + 60.0, 60.0 * 1.15)
+	var top: Vector2 = Vector2(AT.x, AT.y + 60.0 - 60.0)
+	# No pieces: the place is the one of before (pop_anchor kept inside the tank).
+	var plain: Vector2 = Effects.pop_clear_centre(layout, top, "+12", 52, "COMBO 2", rise)
+	var before: Vector2 = Effects.pop_centre(layout, Effects.pop_anchor(top, 52, "COMBO 2"), Effects.pop_half_width("+12", 52, "COMBO 2"), Effects.number_ink(52).x, rise)
+	assert_true(plain.is_equal_approx(before), "no pieces: unmoved")
+	# A neighbour right where the caption would sit (the strip's shrimp): the block moves off it, never down.
+	var unmoved: Rect2 = Effects.pop_caption_rect(before, 52, "COMBO 2")
+	var neighbour: Vector3 = Vector3(unmoved.end.x, unmoved.get_center().y, 28.0)
+	for combo: int in [2, 3, 4, 7]:
+		var px: int = Effects.score_font_px(combo)
+		var caption: String = Effects.combo_caption(combo)
+		var circles: PackedVector3Array = PackedVector3Array([merged, neighbour])
+		var centre: Vector2 = Effects.pop_clear_centre(layout, top, "+12", px, caption, rise, circles)
+		var block: Rect2 = Effects.pop_block_rect(centre, "+12", px, caption)
+		var caption_rect: Rect2 = Effects.pop_caption_rect(centre, px, caption)
+		assert_true(not caption_rect.intersects(_circle_box(merged)), "combo %d: the caption's box clear of the merged piece's box" % combo)
+		for circle: Vector3 in circles:
+			assert_true(not _touches(circle, block.grow_side(SIDE_TOP, rise), Effects.POP_CLEAR_GAP_PX), "combo %d: the block (over its rise) keeps 4 px from %s" % [combo, circle])
+		assert_true(centre.y <= Effects.pop_anchor(top, px, caption).y + EPS, "combo %d: never moved down" % combo)
+	# The pop the game draws sits at that place.
+	var effects: Effects = _effects()
+	var circles2: PackedVector3Array = PackedVector3Array([merged, neighbour])
+	var pop: Label = effects.score_pop(top, 12, false, "COMBO 3", 56, circles2)
+	var expected: Vector2 = Effects.pop_clear_centre(layout, top, "+12", 56, "COMBO 3", rise, circles2)
+	assert_true((pop.position + pop.size * 0.5).is_equal_approx(expected), "score_pop starts at pop_clear_centre")
+	_free_effects(effects)
+	return true
+
+
+func test_b13_the_combo_strips_pops_touch_no_piece() -> bool:
+	var power: Variant = StripTool.Power.new()
+	var rise: float = power.layout.px(_balance().get_float("score_pop_rise"))
+	var piece: Dictionary = power._piece(power.COMBO_PIECE)
+	var top: Vector2 = (piece["at"] as Vector2) + Vector2(0.0, -float(piece["r"]))
+	var peak: float = maxf(1.0, _balance().get_float("merge_pop_peak"))
+	var circles: PackedVector3Array = power.pile_circles(power.COMBO_PIECE, peak)
+	var merged: Vector3 = Vector3((piece["at"] as Vector2).x, (piece["at"] as Vector2).y, float(piece["r"]) * peak)
+	for combo: int in power.COMBO_LEVELS:
+		var px: int = Effects.score_font_px(combo)
+		var caption: String = Effects.combo_caption(combo)
+		var centre: Vector2 = Effects.pop_clear_centre(power.layout, top, "+12", px, caption, rise, circles)
+		var block: Rect2 = Effects.pop_block_rect(centre, "+12", px, caption)
+		if not caption.is_empty():
+			assert_true(not Effects.pop_caption_rect(centre, px, caption).intersects(_circle_box(merged)), "combo %d: the caption clear of the merged piece's box" % combo)
+		for circle: Vector3 in circles:
+			assert_true(not _touches(circle, block, Effects.POP_CLEAR_GAP_PX), "combo %d: the pop keeps 4 px from the piece at %s" % [combo, circle])
+	var bloom: String = "+24 " + Effects.BLOOM_MARK
+	var bloom_block: Rect2 = Effects.pop_block_rect(Effects.pop_clear_centre(power.layout, top, bloom, 44, "", rise, circles), bloom, 44, "")
+	for circle: Vector3 in circles:
+		assert_true(not _touches(circle, bloom_block, Effects.POP_CLEAR_GAP_PX), "the bloom's pop keeps 4 px from %s" % circle)
+	return true
+
+
+func test_b13_the_games_merge_pop_keeps_clear_of_the_pieces() -> bool:
+	var game: Node2D = await _boot()
+	var effects: Effects = game._effects
+	# A neighbour beside the merge spot, then two merges (the second with a caption).
+	var neighbour: Piece = _on_floor(game, 3, 40.0)
+	_merge(game, 1, 20.0)
+	_merge(game, 1, 50.0)
+	var pop: Label = _pops(effects)[-1]
+	var caption: String = _caption_of(pop).text if _caption_of(pop) != null else ""
+	var px: int = pop.get_theme_font_size("font_size")
+	var centre: Vector2 = pop.position + pop.size * 0.5
+	var block: Rect2 = Effects.pop_block_rect(centre, pop.text, px, caption)
+	assert_true(caption == "COMBO 2", "the second merge carries COMBO 2")
+	var touching: int = 0
+	for circle: Vector3 in game._pop_obstacles():
+		if _touches(circle, block, 0.0):
+			touching += 1
+	assert_eq(touching, 0, "the pop touches no piece in the tank")
+	assert_true(is_instance_valid(neighbour), "the neighbour still there")
+	await _shut_down(game)
+	return true
+
+
 # --- B14: Pop ------------------------------------------------------------------------
 
 func test_b14_the_target_ring_peaks_gold_for_pop_and_the_assist_and_cyan_for_shrink() -> bool:

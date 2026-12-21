@@ -160,6 +160,14 @@ const POP_CAPTION_GAP_PX: float = 4.0
 const INK_DIGITS: String = "0123456789"
 const INK_CAPTION: String = "COMBOWAVE0123456789"
 const META_POP_CAPTION: StringName = &"pop_caption"
+## The Board's pilot rule "nothing touches anything else" for a score pop: its
+## block (number and caption ink) keeps this gap from every piece's circle, and
+## is moved at most POP_CLEAR_SIDE_PX sideways and POP_CLEAR_UP_PX up, in
+## POP_CLEAR_STEP_PX steps, to find such a place (never down, onto the pile).
+const POP_CLEAR_GAP_PX: float = 4.0
+const POP_CLEAR_SIDE_PX: float = 160.0
+const POP_CLEAR_UP_PX: float = 200.0
+const POP_CLEAR_STEP_PX: float = 8.0
 ## Part 5.1: Pop's ghost bumps to 1.12 over 0.04 s before its 0.08 s shrink.
 const POP_BUMP_SCALE: float = 1.12
 const POP_BUMP_S: float = 0.04
@@ -1525,8 +1533,10 @@ func sink_bubble(at: Vector2, radius_px: float) -> void:
 ## (one moving node, two lines). A bloom's doubled pop never carries a caption
 ## and keeps 44 px (E4). Under Reduce Motion the pop fades in place (no rise)
 ## over the same `score_pop_time`. The pop is kept inside the tank's walls and
-## under the wall top at the end of its rise. Never catches a touch.
-func score_pop(at: Vector2, points: int, doubled: bool = false, caption: String = "", font_px: int = SCORE_FONT_PX) -> Label:
+## under the wall top at the end of its rise, and clear of the `pieces` (each
+## a Vector3: centre x, y and radius; the game passes every piece in the tank,
+## the new one at its pop's peak), see `pop_clear_centre`. Never catches a touch.
+func score_pop(at: Vector2, points: int, doubled: bool = false, caption: String = "", font_px: int = SCORE_FONT_PX, pieces: PackedVector3Array = PackedVector3Array()) -> Label:
 	if doubled:
 		caption = ""
 		font_px = SCORE_FONT_PX
@@ -1551,7 +1561,7 @@ func score_pop(at: Vector2, points: int, doubled: bool = false, caption: String 
 		line.size = Vector2(SCORE_POP_WIDTH, whale_caption_line_height(POP_CAPTION_FONT_PX, POP_CAPTION_OUTLINE_PX))
 		line.position = Vector2(0.0, label.size.y * 0.5 + pop_caption_offset(font_px) - line.size.y * 0.5)
 		label.add_child(line)
-	label.position = pop_centre(_layout, pop_anchor(at, font_px, caption), pop_half_width(label.text, font_px, caption), number_ink(font_px).x, rise) - label.size * 0.5
+	label.position = pop_clear_centre(_layout, at, label.text, font_px, caption, rise, pieces) - label.size * 0.5
 	add_child(label)
 	label.reset_physics_interpolation()
 	var seconds: float = _balance.get_float("score_pop_time")
@@ -1598,6 +1608,100 @@ static func pop_anchor(at: Vector2, font_px: int, caption: String) -> Vector2:
 	if caption.is_empty():
 		return at
 	return at - Vector2(0.0, pop_caption_offset(font_px) + caption_ink().y - number_ink(font_px).y)
+
+
+## The pop's start centre (its number line's centre) for a pop asked at `at`
+## with `number_text`, `font_px` and `caption`, rising `rise` px: the
+## `pop_anchor`, kept inside the tank by `pop_centre`, then moved the least
+## distance (sideways or up, never down) so that its block, over its whole
+## rise, keeps POP_CLEAR_GAP_PX from every circle in `pieces` (x, y, radius).
+## If no such place exists within POP_CLEAR_SIDE_PX / POP_CLEAR_UP_PX, the
+## nearest place where its start block is clear (the moment it is most
+## opaque); failing that, the unmoved centre. The Board's pilot rule: nothing
+## touches anything else.
+static func pop_clear_centre(layout: PoolLayout, at: Vector2, number_text: String, font_px: int, caption: String, rise: float, pieces: PackedVector3Array = PackedVector3Array()) -> Vector2:
+	var half: float = pop_half_width(number_text, font_px, caption)
+	var ink_top: float = number_ink(font_px).x
+	var base: Vector2 = pop_anchor(at, font_px, caption)
+	var home: Vector2 = pop_centre(layout, base, half, ink_top, rise)
+	if pieces.is_empty():
+		return home
+	# Only the circles the block can reach in the search matter.
+	var reach: Rect2 = pop_block_rect(home, number_text, font_px, caption).grow_individual(
+		POP_CLEAR_SIDE_PX + POP_CLEAR_GAP_PX, POP_CLEAR_UP_PX + rise + POP_CLEAR_GAP_PX,
+		POP_CLEAR_SIDE_PX + POP_CLEAR_GAP_PX, POP_CLEAR_GAP_PX)
+	var near: PackedVector3Array = PackedVector3Array()
+	for circle: Vector3 in pieces:
+		if _circle_hits_rect(circle, reach, 0.0):
+			near.append(circle)
+	if near.is_empty():
+		return home
+	var start_clear: Vector2 = Vector2.INF
+	for step: Vector2 in _pop_clear_steps():
+		var centre: Vector2 = pop_centre(layout, base + step, half, ink_top, rise)
+		var block: Rect2 = pop_block_rect(centre, number_text, font_px, caption)
+		if not _any_circle_hits(near, block.grow_side(SIDE_TOP, rise)):
+			return centre
+		if start_clear == Vector2.INF and not _any_circle_hits(near, block):
+			start_clear = centre
+	return start_clear if start_clear != Vector2.INF else home
+
+
+## The ink box of a pop whose number line is centred at `centre`: the
+## number's ink (and the caption's under it), as wide as its widest line.
+static func pop_block_rect(centre: Vector2, number_text: String, font_px: int, caption: String) -> Rect2:
+	var half: float = pop_half_width(number_text, font_px, caption)
+	var top: float = centre.y + number_ink(font_px).x
+	var bottom: float = centre.y + (pop_caption_offset(font_px) + caption_ink().y if not caption.is_empty() else number_ink(font_px).y)
+	return Rect2(centre.x - half, top, half * 2.0, bottom - top)
+
+
+## The caption line's ink box of a pop centred at `centre` (an empty Rect2
+## with no caption): as wide as the caption's text with its outline.
+static func pop_caption_rect(centre: Vector2, font_px: int, caption: String) -> Rect2:
+	if caption.is_empty():
+		return Rect2()
+	var half: float = caption_font().get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1.0, POP_CAPTION_FONT_PX).x * 0.5 + float(POP_CAPTION_OUTLINE_PX)
+	var line_y: float = centre.y + pop_caption_offset(font_px)
+	var ink: Vector2 = caption_ink()
+	return Rect2(centre.x - half, line_y + ink.x, half * 2.0, ink.y - ink.x)
+
+
+## True if the circle (x, y, radius) widened by `gap` overlaps `rect`.
+static func _circle_hits_rect(circle: Vector3, rect: Rect2, gap: float) -> bool:
+	var nearest: Vector2 = Vector2(clampf(circle.x, rect.position.x, rect.end.x), clampf(circle.y, rect.position.y, rect.end.y))
+	var r: float = circle.z + gap
+	return nearest.distance_squared_to(Vector2(circle.x, circle.y)) < r * r
+
+
+static func _any_circle_hits(circles: PackedVector3Array, rect: Rect2) -> bool:
+	for circle: Vector3 in circles:
+		if _circle_hits_rect(circle, rect, POP_CLEAR_GAP_PX):
+			return true
+	return false
+
+
+static var _clear_steps: Array[Vector2] = []
+
+
+## The moves `pop_clear_centre` tries, nearest first (ties: up before
+## sideways, left before right), from no move to the search's limits.
+static func _pop_clear_steps() -> Array[Vector2]:
+	if _clear_steps.is_empty():
+		var side: int = int(POP_CLEAR_SIDE_PX / POP_CLEAR_STEP_PX)
+		var up: int = int(POP_CLEAR_UP_PX / POP_CLEAR_STEP_PX)
+		for j: int in up + 1:
+			for i: int in range(-side, side + 1):
+				_clear_steps.append(Vector2(float(i), -float(j)) * POP_CLEAR_STEP_PX)
+		_clear_steps.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+			var la: float = a.length_squared()
+			var lb: float = b.length_squared()
+			if la != lb:
+				return la < lb
+			if absf(a.x) != absf(b.x):
+				return absf(a.x) < absf(b.x)
+			return a.x < b.x)
+	return _clear_steps
 
 
 ## Half the width of a pop's widest line (the number or its caption) with its
