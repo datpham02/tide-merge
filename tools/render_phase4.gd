@@ -42,12 +42,26 @@ extends SceneTree
 ##   slot, 248 wide).
 ## The HUD is drawn alone over the background: the pool, the waiting piece and its timer
 ## ring are game-layer draws and are not part of this tool.
+## Pause and Settings (phase4-screens.md parts 5 and 6, C32; SOU-248), into
+## `art_src/review/SOU-248/`:
+## - `pause_endless`: Resume, Restart, Settings, Home;
+## - `pause_level`: level mode (Levels last, no Home);
+## - `pause_level_tilt`: level mode with Recalibrate tilt (the 944 panel);
+## - `settings_release`: a release build (no Developer section), the Leaderboard switch,
+##   both Privacy buttons; Sound on, Music off;
+## - `settings_debug_bottom`: a debug build scrolled to the bottom of the Developer section;
+## - `settings_confirm`: a release build with Reset best score's confirm open.
+## Pause is drawn over the game's background (the frozen pool is not part of this tool);
+## Settings over its own deep water. The rays stand still (Reduce Motion) so a frame is
+## the same on every run.
 ##
 ## Needs a renderer (not --headless). Run from the repository root, muted:
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd
-## One group only (over, clear, fail or hud):
+## One group only (over, clear, fail, hud, pause or settings):
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=over
 ##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=hud
+##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=pause
+##   godot --path . --audio-driver Dummy --script res://tools/render_phase4.gd -- --screen=settings
 ## Each frame is drawn in a SubViewport of exactly that size (1 px = 1 base px) over the
 ## game's sky and sea background (the frozen pool is not part of this tool).
 ## Every save lives in memory only: the progress store is a subclass whose `save()` writes
@@ -83,6 +97,12 @@ class Renderer:
 
 	const OUT_DIR: String = "res://art_src/review/SOU-245/"
 	const HUD_OUT_DIR: String = "res://art_src/review/SOU-247/"
+	const MENU_OUT_DIR: String = "res://art_src/review/SOU-248/"
+	const PAUSE_SCENE: String = "res://scenes/ui/pause/pause.tscn"
+	const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings.tscn"
+	const PAUSE_CASES: Array[String] = ["pause_endless", "pause_level", "pause_level_tilt"]
+	const SETTINGS_CASES: Array[String] = ["settings_release", "settings_debug_bottom", "settings_confirm"]
+	const PRIVACY_URL: String = "https://example.org/privacy"
 	const MEMORY_DIR: String = "user://render_phase4_memory/"
 	const HUD_SCENE: String = "res://scenes/ui/hud/hud.tscn"
 	const HUD_CASES: Array[String] = ["hud_endless", "hud_toast", "hud_level", "hud_level_amber", "hud_fan_armed", "hud_assist", "hud_hint_level"]
@@ -123,7 +143,7 @@ class Renderer:
 	## False: everything but the picture (tests run it headless).
 	var capture: bool = true
 	var sizes: Array[Vector2i] = SIZES
-	var cases: Array[String] = OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES
+	var cases: Array[String] = OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES
 	var written: Array[String] = []
 	var failures: int = 0
 	var _tree: SceneTree = null
@@ -138,11 +158,20 @@ class Renderer:
 				return FAIL_CASES
 			"hud":
 				return HUD_CASES
-		return OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES
+			"pause":
+				return PAUSE_CASES
+			"settings":
+				return SETTINGS_CASES
+		return OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES
 
-	## The review folder of the case's Task: SOU-245 for the results, SOU-247 for the HUD.
+	## The review folder of the case's Task: SOU-245 for the results, SOU-247 for the HUD,
+	## SOU-248 for Pause and Settings.
 	static func out_dir(case_name: String) -> String:
-		return HUD_OUT_DIR if HUD_CASES.has(case_name) else OUT_DIR
+		if HUD_CASES.has(case_name):
+			return HUD_OUT_DIR
+		if PAUSE_CASES.has(case_name) or SETTINGS_CASES.has(case_name):
+			return MENU_OUT_DIR
+		return OUT_DIR
 
 	func render_all(root: Window) -> void:
 		_tree = root.get_tree()
@@ -156,6 +185,10 @@ class Renderer:
 					var file_name: String = "%s_%dx%d_%s.png" % [case_name, size.x, size.y, inset_tag]
 					if HUD_CASES.has(case_name):
 						await _render_hud(root, file_name, size, insets, case_name)
+					elif PAUSE_CASES.has(case_name):
+						await _render_pause(root, file_name, size, insets, case_name)
+					elif SETTINGS_CASES.has(case_name):
+						await _render_settings(root, file_name, size, insets, case_name)
 					else:
 						await _render(root, file_name, size, insets, case_name)
 
@@ -266,6 +299,131 @@ class Renderer:
 		game.free()
 		PowerUps._shared = shared_before
 		await _tree.process_frame
+
+	## A Pause frame (part 5): the screen over the game's background.
+	func _render_pause(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		var viewport: SubViewport = _viewport(root, size)
+		var background: Node = (load(BACKGROUND_SCENE) as PackedScene).instantiate()
+		viewport.add_child(background)
+		var screen: Variant = (load(PAUSE_SCENE) as PackedScene).instantiate()
+		viewport.add_child(screen)
+		await _tree.process_frame
+		screen.set_insets(insets.x, insets.y)
+		screen.set_level_mode(case_name != "pause_endless")
+		screen.show_recalibrate(case_name == "pause_level_tilt")
+		screen.open()
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		await _tree.create_timer(SETTLE_S).timeout
+		_check_pause(screen, file_name, size, insets, case_name)
+		await _capture(viewport, out_dir(case_name) + file_name, size)
+		screen.close()
+		viewport.remove_child(screen)
+		screen.free()
+		viewport.remove_child(background)
+		background.free()
+		root.remove_child(viewport)
+		viewport.free()
+		await _tree.process_frame
+
+	## The panel of part 5 at its rectangle; the last button is Home or Levels.
+	func _check_pause(screen: Variant, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		if not screen.is_open():
+			_fail("%s: Pause did not open" % file_name)
+			return
+		var tilt: bool = case_name == "pause_level_tilt"
+		var height: float = 944.0 if tilt else 792.0
+		var bottom: float = float(size.y) - insets.y - 56.0 - 96.0
+		var expected: Rect2 = Rect2(float(size.x) * 0.5 - 476.0, bottom - height, 952.0, height)
+		var panel: Rect2 = (screen.panel() as Control).get_global_rect()
+		if not _near(panel, expected):
+			_fail("%s: the panel is %s, not %s" % [file_name, panel, expected])
+		var last: Control = screen.home_button() if case_name == "pause_endless" else screen.levels_button()
+		if not last.visible or absf(last.get_global_rect().end.y - (bottom - 48.0)) > 2.0:
+			_fail("%s: the last button does not end 48 above the panel's bottom" % file_name)
+		var banner: Rect2 = (screen.banner() as Control).get_global_rect()
+		if not Rect2(Vector2.ZERO, Vector2(size)).encloses(banner) or absf(banner.position.y - (expected.position.y - 80.0)) > 2.0:
+			_fail("%s: the banner is not at p - 80 inside the screen" % file_name)
+
+	## A Settings frame (part 6): the screen over its own deep water, the store and the
+	## progress in memory, the debug ad and leaderboard stubs behind it.
+	func _render_settings(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		var viewport: SubViewport = _viewport(root, size)
+		var balance: Balance = Balance.load_default()
+		var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "progress_%s.cfg" % case_name)
+		store.starter_granted = true
+		var economy: Economy = Economy.new(store, balance)
+		var ads: AdServiceDebugStub = AdServiceDebugStub.new()
+		ads.privacy_required = true
+		var board: LeaderboardServiceStub = LeaderboardServiceStub.new()
+		var settings: SettingsStore = SettingsStore.load_from(MEMORY_DIR + "settings_%s.cfg" % case_name)
+		settings.set_music(false)
+		var screen: Variant = (load(SETTINGS_SCENE) as PackedScene).instantiate()
+		screen.set("debug_build", case_name == "settings_debug_bottom")
+		screen.set("ad_service_override", ads)
+		screen.set("leaderboard_service_override", board)
+		screen.set("privacy_url", PRIVACY_URL)
+		screen.set_economy(economy)
+		screen.setup(settings)
+		viewport.add_child(screen)
+		await _tree.process_frame
+		screen.set_insets(insets.x, insets.y)
+		screen.open()
+		screen.set_reduce_motion(true)
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		await _tree.create_timer(SETTLE_S).timeout
+		if case_name == "settings_confirm":
+			screen.reset_best_button().pressed.emit()
+		if case_name == "settings_debug_bottom":
+			var scroll: ScrollContainer = screen.scroll()
+			scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+		for _frame: int in range(SETTLE_FRAMES):
+			await _tree.process_frame
+		_check_settings(screen, file_name, size, insets, case_name)
+		await _capture(viewport, out_dir(case_name) + file_name, size)
+		screen.close()
+		viewport.remove_child(screen)
+		screen.free()
+		root.remove_child(viewport)
+		viewport.free()
+		await _tree.process_frame
+
+	## The rectangles of 6.1, the Developer section only in the debug build, the release
+	## content without a scroll, and every row label clear of its switch.
+	func _check_settings(screen: Variant, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
+		if not screen.is_open():
+			_fail("%s: Settings did not open" % file_name)
+			return
+		var cx: float = float(size.x) * 0.5
+		var s_top: float = insets.x + 24.0
+		var s_bot: float = float(size.y) - insets.y - 56.0
+		var expected_panel: Rect2 = Rect2(cx - 476.0, s_top + 144.0, 952.0, s_bot - 160.0 - s_top - 144.0)
+		var panel: Rect2 = (screen.panel() as Control).get_global_rect()
+		if not _near(panel, expected_panel):
+			_fail("%s: the panel is %s, not %s" % [file_name, panel, expected_panel])
+		var back: Rect2 = (screen.back_button() as Control).get_global_rect()
+		if not _near(back, Rect2(cx - 476.0, s_bot - 136.0, 952.0, 136.0)):
+			_fail("%s: Back is %s" % [file_name, back])
+		var debug: bool = case_name == "settings_debug_bottom"
+		var dev: Node = screen.dev_section()
+		if (dev.is_inside_tree()) != debug:
+			_fail("%s: the Developer section %s" % [file_name, "is missing" if debug else "is in a release screen"])
+		var scroll: ScrollContainer = screen.scroll()
+		var bar: ScrollBar = scroll.get_v_scroll_bar()
+		var room: float = bar.max_value - bar.page
+		if not debug and case_name == "settings_release" and room > 0.5:
+			_fail("%s: the release content scrolls (%.0f px)" % [file_name, room])
+		if debug and (room < 1.0 or float(scroll.scroll_vertical) < room - 1.0):
+			_fail("%s: not scrolled to the bottom (%d of %.0f)" % [file_name, scroll.scroll_vertical, room])
+		if case_name == "settings_confirm" and not screen.confirm_visible():
+			_fail("%s: the confirm is not open" % file_name)
+		for toggle: Variant in [screen.sound_toggle(), screen.music_toggle(), screen.haptics_toggle(), screen.leaderboard_toggle()]:
+			if toggle.label_width() > toggle.label_room() + 0.5:
+				_fail("%s: \"%s\" (%.0f px) meets its switch (room %.0f px)" % [file_name, toggle.text, toggle.label_width(), toggle.label_room()])
+
+	func _near(actual: Rect2, expected: Rect2) -> bool:
+		return actual.position.distance_to(expected.position) <= 2.0 and absf(actual.size.x - expected.size.x) <= 2.0 and absf(actual.size.y - expected.size.y) <= 2.0
 
 	## Fills the HUD for its case (dynamically: the HUD is a screen class).
 	func _show_hud(hud: Variant, game: RenderGame, machine: PowerUps, case_name: String) -> void:
