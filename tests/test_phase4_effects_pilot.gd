@@ -609,6 +609,13 @@ func test_b12_the_celebration_in_the_game() -> bool:
 	var game: Node2D = await _boot()
 	var effects: Effects = game._effects
 	var hz: float = float(physics_hz())
+	# SOU-252: start the celebration on the first tick of a frame. Its `create_timer` runs on process time, and
+	# a timer made on a later tick of a multi-tick frame (the boot's frame runs 8) is credited with the whole
+	# frame, ticks before it existed included; `game_seconds()` would then read it up to 7 ticks early. Which tick
+	# the boot ends on depends on the test run before this one (main's code gives 1.117 s after a game booted and
+	# freed at once), so the start is aligned here. The 1.2 s and the 3-tick tolerance are unchanged.
+	await tree().process_frame
+	await step_physics(1)
 	var whale: Piece = _pile_and_clear(game, false)
 	assert_eq(game.state, game.State.CELEBRATING, "the celebration runs")
 	var started: float = game_seconds()

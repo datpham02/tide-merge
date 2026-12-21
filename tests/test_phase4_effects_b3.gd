@@ -18,15 +18,10 @@ var PROGRESS_PATH: String = unique_user_path("test_phase4_effects_b3_progress.cf
 var _real_economy: Economy = null
 
 
-## These sample timers, tweens and effects over process frames against the game's clock (see
-## TestCase.real_time_tests).
+## None: every test runs at the runner's speed. The timed checks are made at a frame's start (`_frame_start`), where
+## the process clock (timers, tweens, effects) has caught up with the ticks counted.
 func real_time_tests() -> Array[String]:
-	return [
-		"test_b23_the_game_sinks_the_pile_with_its_bubbles_and_wash_and_game_over_on_time",
-		"test_b23_the_revive_reverses_the_move_and_the_wash",
-		"test_b24_level_clear_raises_12_white_sparkles_and_the_pops_have_no_burst_ring",
-		"test_b26_a_falling_creature_trails_at_most_6_faint_bubbles_above_its_centre",
-	]
+	return []
 
 
 # --- Helpers -----------------------------------------------------------------
@@ -113,6 +108,15 @@ func _shut_down(game: Node2D) -> void:
 	game.free()
 	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
 	_remove_files()
+
+
+## The first tick of the next frame. The frame before has run its process step (`_process`, timers, tweens) over
+## every tick it ran, so the process clock has caught up with the ticks; a timer or tween started here is not
+## credited with ticks from before it existed (a frame can run several ticks, and a process-time timer made on a
+## later tick of one gets the whole frame).
+func _frame_start() -> void:
+	await tree().process_frame
+	await step_physics(1)
 
 
 func _wait_until(condition: Callable, limit: int = MAX_FRAMES) -> int:
@@ -355,6 +359,7 @@ func test_b23_the_game_sinks_the_pile_with_its_bubbles_and_wash_and_game_over_on
 		sinking_after_over[0] = game.state == game.State.SINKING
 	GameEvents.game_over.connect(on_over)
 	assert_eq(pool.sink_wash(), 0.0, "no wash in play")
+	await _frame_start()
 	var started_usec: int = Time.get_ticks_usec()
 	game._start_game_over()
 	assert_eq(game.state, game.State.SINKING, "the sink starts")
@@ -365,7 +370,8 @@ func test_b23_the_game_sinks_the_pile_with_its_bubbles_and_wash_and_game_over_on
 	while ended[0] < 0 and frames[0] < MAX_FRAMES:
 		await step_physics(1)
 		frames[0] += 1
-		if frames[0] == half:
+		if frames[0] == half and ended[0] < 0:
+			await _frame_start()
 			assert_true(pool.sink_wash() > 0.05 and pool.sink_wash() < 0.2, "the wash fades in (%.3f at half time)" % pool.sink_wash())
 	GameEvents.game_over.disconnect(on_over)
 	# The wait is today's `await create_timer(game_over_sink_time)`, unchanged (B1). It runs on process time, which a
@@ -421,12 +427,15 @@ func test_b23_the_revive_reverses_the_move_and_the_wash() -> bool:
 	Effects.apply_sink(1.0, piece.visual, r)
 	game._fade_sink_wash(PoolView.SINK_WASH_ALPHA, 0.0)
 	var seconds: float = game.balance.get_float("revive_unsink_s")
+	await _frame_start()
 	game._bring_back(piece, seconds, false)
 	game._fade_sink_wash(0.0, seconds)
-	await step_physics(int(TestCase.physics_hz() * seconds * 0.5))
+	await step_physics(int(TestCase.physics_hz() * seconds * 0.5) - 1)
+	await _frame_start()
 	assert_true(piece.visual.position.y > 0.5 and piece.visual.position.y < 0.6 * r, "half way: rising back (%.1f)" % piece.visual.position.y)
 	assert_true(game._pool_view.sink_wash() > 0.0 and game._pool_view.sink_wash() < 0.25, "half way: the wash fading out")
-	await step_physics(int(TestCase.physics_hz() * seconds * 0.5) + 3)
+	await step_physics(int(TestCase.physics_hz() * seconds * 0.5) + 2)
+	await _frame_start()
 	assert_true(is_zero_approx(piece.visual.position.y), "back in place")
 	assert_true(piece.visual.scale.is_equal_approx(Vector2.ONE) and is_equal_approx(piece.visual.modulate.a, 1.0), "full size and alpha")
 	assert_eq(game._pool_view.sink_wash(), 0.0, "the wash is gone")
@@ -480,6 +489,8 @@ func test_b24_level_clear_raises_12_white_sparkles_and_the_pops_have_no_burst_ri
 	var radius: float = game.balance.radius_units(3)
 	var a: Piece = game._create_pool_piece(3, Vector2(game.layout.units_to_x(15.0), game.layout.height_to_y(radius)), Vector2.ZERO)
 	var b: Piece = game._create_pool_piece(3, Vector2(game.layout.units_to_x(85.0), game.layout.height_to_y(radius)), Vector2.ZERO)
+	await _frame_start()
+	var started: float = game_seconds()
 	game._complete_merge(a, b, 4)
 	await step_physics(1)
 	assert_eq(game.state, game.State.LEVEL_CLEAR, "the goal starts the celebration")
@@ -492,10 +503,11 @@ func test_b24_level_clear_raises_12_white_sparkles_and_the_pops_have_no_burst_ri
 	var rings_after: int = 0
 	var sparkle_frames: int = 0
 	while game.state == game.State.LEVEL_CLEAR and frames < MAX_FRAMES:
-		await step_physics(1)
+		# Sampled at each frame's start, where the effects' clock has caught up with the ticks.
+		await _frame_start()
 		frames += 1
 		# The win's own merge splash has its burst ring (0.25 s); none of the celebration's pops does.
-		if float(frames) / float(TestCase.physics_hz()) > 0.3:
+		if game_seconds() - started > 0.3:
 			rings_after += _tagged(effects, Effects.META_BURST_RING).size()
 		if _tagged(effects, Effects.META_RISING_SPARKLE).size() > 0:
 			sparkle_frames += 1
@@ -544,6 +556,7 @@ func test_b26_a_falling_creature_trails_at_most_6_faint_bubbles_above_its_centre
 		assert_true(sprite.position.y > piece.position.y, "they leave beside the contact (under the centre)")
 		assert_true(sprite.position.distance_to(piece.position) >= piece.radius_px - 2.0, "outside the piece")
 	await step_physics(int(TestCase.physics_hz() * 0.3) + 2)
+	await _frame_start()
 	assert_eq(effects.trail_particles().size(), 0, "the trail is gone 0.3 s after landed")
 	assert_eq(_tagged(effects, Effects.META_LANDING).size(), 0, "the landing bubbles are gone by 0.3 s")
 	# B7: the trail layer is under the pieces.
@@ -672,20 +685,35 @@ func test_b6_b8_the_new_effects_use_no_reserved_colour_and_catch_no_touch() -> b
 
 # --- The strips --------------------------------------------------------------------------------------------------------
 
+## The whole path (6 frames composed, written, read back) on the smallest strip; for the other four, one frame each
+## at its size and 6 moments each (composing and writing all five 6-frame strips took over 3 s of the suite's
+## watchdog; the Board's PNGs come from the render commands).
 func test_the_five_strips_compose_6_frames_each() -> bool:
 	var signals: Variant = StripTool.Signals.new()
 	assert_eq(signals.errors, PackedStringArray(), "no error")
-	var heights: Dictionary = {"limit": 420, "tide_turn": 720, "drop": 1920, "sink": 1920, "level_clear": 1920}
-	var widths: Dictionary = {"limit": 1080, "tide_turn": 720, "drop": 1080, "sink": 1080, "level_clear": 1080}
-	for effect: String in StripTool.Signals.EFFECTS:
-		var written: PackedStringArray = signals.render_signals_to(effect, STRIP_OUT)
-		assert_eq(written.size(), 1, "%s: one strip written" % effect)
-		if written.is_empty():
-			continue
+	var written: PackedStringArray = signals.render_signals_to("limit", STRIP_OUT)
+	assert_eq(written.size(), 1, "limit: one strip written")
+	if not written.is_empty():
 		var image: Image = Image.load_from_file(written[0])
-		var w: int = int(widths[effect])
-		assert_eq(image.get_width(), 6 * w + 5 * 6, "%s: 6 frames of %d px" % [effect, w])
-		assert_eq(image.get_height(), int(heights[effect]), "%s: %d px tall" % [effect, int(heights[effect])])
+		assert_eq(image.get_width(), 6 * 1080 + 5 * 6, "limit: 6 frames of 1080 px")
+		assert_eq(image.get_height(), 420, "limit: 420 px tall")
+	assert_eq(1 + StripTool.Signals.WARNING_MOMENTS.size() + 1, 6, "limit: 6 moments")
+	assert_eq(StripTool.Signals.TURN_MOMENTS.size(), 6, "tide_turn: 6 moments")
+	assert_eq(StripTool.Signals.DROP_FALL_MOMENTS.size() + StripTool.Signals.DROP_LAND_MOMENTS.size(), 6, "drop: 6 moments")
+	assert_eq(StripTool.Signals.SINK_MOMENTS.size(), 6, "sink: 6 moments")
+	assert_eq(StripTool.Signals.CLEAR_MOMENTS.size(), 6, "level_clear: 6 moments")
+	var frames: Dictionary = {
+		"tide_turn": signals.turn_frame(StripTool.Signals.TURN_MOMENTS[3]),
+		"drop": signals.drop_frame(signals.drop_land_s() + StripTool.Signals.DROP_LAND_MOMENTS[1]),
+		"sink": signals.sink_frame(StripTool.Signals.SINK_MOMENTS[2]),
+		"level_clear": signals.clear_frame(StripTool.Signals.CLEAR_MOMENTS[2]),
+	}
+	var sizes: Dictionary = {"tide_turn": Vector2i(720, 720), "drop": Vector2i(1080, 1920), "sink": Vector2i(1080, 1920), "level_clear": Vector2i(1080, 1920)}
+	for effect: String in frames:
+		var frame: Image = frames[effect]
+		assert_not_null(frame, "%s: a frame" % effect)
+		if frame != null:
+			assert_eq(frame.get_size(), sizes[effect], "%s: a frame of %s" % [effect, str(sizes[effect])])
 	assert_eq(signals.errors, PackedStringArray(), "no error after the renders")
 	return true
 
