@@ -6,8 +6,27 @@ extends UiScreen
 ## and writes a `SettingsStore` (the shared one in the game) and saves after
 ## every change. Reset best score and Export log are requests: the core has no
 ## `GameEvents` request for them, so `UiRoot` forwards them. Back returns to
-## Pause. The content scrolls when it is taller than the panel, also under a
-## finger that starts on a card or a button (`DragScroll`, SOU-219).
+## the screen that opened it (Pause or Home). The content scrolls when it is taller than
+## the panel, also under a finger that starts on a card or a button (`DragScroll`,
+## SOU-219).
+##
+## Phase 4 (phase4-screens.md part 6; SOU-248): a full screen over Home's water
+## (`DeepBackdrop`; no dim, no `OceanBackground`). The `title_ribbon` "Settings" in a
+## 560 x 120 box at (cx - 500, S_top); the `panel_cream` panel 952 wide from S_top + 144
+## to S_bot - 160 with a 48 px inset (inner 856) holding the scroll; Back `button_back`
+## 952 x 136 on S_bot (the word only). Sections are `settings_section` plates 856 wide,
+## 24 apart, with a 24 px inset: a header (icon 56 + name 48) and rows 16 apart. Toggle
+## rows are `ToggleSwitch`es on `settings_row` (808, or 396 two-up); action rows are
+## `button_back` plates (icon 56 + label 44 shrinking to 30); a confirm swaps its row for
+## a line and Cancel + the gold action (396 each); the segmented choices are `tab_plate`
+## chips. The Developer section is on `card_plate_locked` (a tool, not a setting).
+##
+## Release builds (6.2, C22): no node of the Developer section is in the screen (it was
+## shown before this Task: the m1 10 / m3 6.3 defect). The section is built and then
+## kept out of the tree, so its buttons still exist for the calls that reach them and
+## each still checks `debug_build` and does nothing. The status line stays in the section
+## that owns it: "Best score reset." under Reset best score in Controls, the developer
+## messages at the end of the Developer section.
 ##
 ## No "Tilt control" (Board 2026-12-06): Tilt is phone motion only.
 ##
@@ -34,7 +53,7 @@ extends UiScreen
 ## `leaderboard_enabled` in `settings.cfg`), drawn only when this build has a
 ## leaderboard (`LeaderboardService.is_available()`); and the developer control
 ## "Leaderboard mode" (Signed in, Signed out, Offline, Error) in debug builds
-## with the leaderboard stub only. Both are built here in code.
+## with the leaderboard stub only.
 ##
 ## M6 (m6-design.md 8.2, row M6-11; SOU-213): three skin developer buttons in
 ## debug builds only, under the level buttons: "Own all skins"
@@ -57,46 +76,40 @@ signal skins_changed
 ## Coins the developer "Grant" button adds (10.3).
 const DEV_GRANT_COINS: int = 500
 
+const TOGGLE_SCENE: String = "res://scenes/ui/components/toggle_switch.tscn"
+const SEGMENTED_SCENE: String = "res://scenes/ui/components/segmented_control.tscn"
+const LEADERBOARD_ICON: String = "res://assets/ui/art/m4/leaderboard_cup.png"
+## The developer Leaderboard mode in two rows of three (`LeaderboardServiceStub.MODE_IDS`):
+## the account modes, then Error and the Ranking screen's Empty and Slow (m4 5.8.7).
+const LEADERBOARD_MODE_ROWS: Array[Array] = [["signed_in", "signed_out", "offline"], ["error", "empty", "slow"]]
+const LEADERBOARD_MODE_LABELS: Array[Array] = [["In", "Out", "Offline"], ["Error", "Empty", "Slow"]]
+
+const SECTION_ART: Texture2D = preload("res://assets/ui/art/phase4/settings_section.png")
+const DEV_SECTION_ART: Texture2D = preload("res://assets/ui/art/phase2/card_plate_locked.png")
+const AUDIO_ICON: Texture2D = preload("res://assets/ui/art/phase4/icon_audio.png")
+const CONTROLS_ICON: Texture2D = preload("res://assets/ui/art/phase4/icon_controls.png")
+const PRIVACY_ICON: Texture2D = preload("res://assets/ui/art/phase4/icon_privacy.png")
+const DEVELOPER_ICON: Texture2D = preload("res://assets/ui/art/phase4/icon_developer.png")
+const SOUND_ON: Texture2D = preload("res://assets/icons/sound_on.svg")
+const SOUND_OFF: Texture2D = preload("res://assets/icons/sound_off.svg")
+const MUSIC_ON: Texture2D = preload("res://assets/icons/music_on.svg")
+const MUSIC_OFF: Texture2D = preload("res://assets/icons/music_off.svg")
+const HAPTICS_ON: Texture2D = preload("res://assets/icons/haptics_on.svg")
+const HAPTICS_OFF: Texture2D = preload("res://assets/icons/haptics_off.svg")
+const TROPHY_ICON: Texture2D = preload("res://assets/ui/art/trophy.svg")
+const BACK_ART: Texture2D = preload("res://assets/ui/art/phase2/button_back.png")
+const BACK_PRESSED_ART: Texture2D = preload("res://assets/ui/art/phase2/button_back_pressed.png")
+const PLAY_ART: Texture2D = preload("res://assets/ui/art/home/home_play.png")
+const PLAY_PRESSED_ART: Texture2D = preload("res://assets/ui/art/home/home_play_pressed.png")
+## The gold action of a confirm (396 x 136): the whole `home_play` plate scaled to 136
+## (its caps are taller than the row), the label centred above its lip.
+const CONFIRM_GOLD_CONTENT: Vector4 = Vector4(24.0, 0.0, 24.0, 14.0)
+const ROW_FULL: float = 808.0
+const ROW_HALF: float = 396.0
+
 ## True in a debug build (the editor, a debug export). Read in `_ready`; tests
 ## set it before adding the screen to stand for a release build.
 var debug_build: bool = OS.is_debug_build()
-
-@onready var _sound: ToggleSwitch = %SoundToggle
-@onready var _music: ToggleSwitch = %MusicToggle
-@onready var _haptics: ToggleSwitch = %HapticsToggle
-@onready var _reset_button: Button = %ResetBestButton
-@onready var _confirm_box: Control = %ConfirmBox
-@onready var _confirm_cancel: Button = %ConfirmCancelButton
-@onready var _confirm_reset: Button = %ConfirmResetButton
-@onready var _variant_heading: Control = %VariantHeading
-@onready var _variant_control: SegmentedControl = %VariantControl
-@onready var _export_button: Button = %ExportLogButton
-@onready var _debug_toggle: ToggleSwitch = %DebugPhysicsToggle
-@onready var _status_label: Label = %StatusLabel
-@onready var _back_button: Button = %BackButton
-@onready var _scroll: ScrollContainer = %Scroll
-@onready var _progress_row: Control = %ProgressRow
-@onready var _reset_progress_button: Button = %ResetProgressButton
-@onready var _grant_coins_button: Button = %GrantCoinsButton
-@onready var _progress_confirm_box: Control = %ProgressConfirmBox
-@onready var _progress_cancel: Button = %ProgressCancelButton
-@onready var _progress_confirm: Button = %ProgressConfirmButton
-@onready var _level_row: Control = %LevelRow
-@onready var _unlock_levels_button: Button = %UnlockLevelsButton
-@onready var _clear_levels_button: Button = %ClearLevelsButton
-@onready var _level_confirm_box: Control = %LevelConfirmBox
-@onready var _level_cancel: Button = %LevelCancelButton
-@onready var _level_confirm: Button = %LevelConfirmButton
-@onready var _skin_box: Control = %SkinBox
-@onready var _own_all_skins_button: Button = %OwnAllSkinsButton
-@onready var _unlock_earned_skins_button: Button = %UnlockEarnedSkinsButton
-@onready var _reset_skins_button: Button = %ResetSkinsButton
-@onready var _privacy_card: Control = %PrivacyCard
-@onready var _privacy_policy: Button = %PrivacyPolicyButton
-@onready var _privacy_options: Button = %PrivacyOptionsButton
-@onready var _ad_mode_heading: Control = %AdModeHeading
-@onready var _ad_mode: SegmentedControl = %AdModeControl
-@onready var _reset_ads_button: Button = %ResetAdCountersButton
 
 var _store: SettingsStore
 var _loading: bool = false
@@ -111,32 +124,83 @@ var leaderboard_service_override: LeaderboardService = null
 ## `MainMenu` next to this screen under the UI root (tests give their own).
 var menu_override: MainMenuScreen = null
 
-const TOGGLE_SCENE: String = "res://scenes/ui/components/toggle_switch.tscn"
-const SEGMENTED_SCENE: String = "res://scenes/ui/components/segmented_control.tscn"
-const LEADERBOARD_ICON: String = "res://assets/ui/art/m4/leaderboard_cup.png"
-## The developer Leaderboard mode in two rows of three (`LeaderboardServiceStub.MODE_IDS`):
-## the account modes, then Error and the Ranking screen's Empty and Slow (m4 5.8.7).
-const LEADERBOARD_MODE_ROWS: Array[Array] = [["signed_in", "signed_out", "offline"], ["error", "empty", "slow"]]
-const LEADERBOARD_MODE_LABELS: Array[Array] = [["In", "Out", "Offline"], ["Error", "Empty", "Slow"]]
+var _backdrop: DeepBackdrop
+var _layout: Control
+var _title: TextureRect
+var _title_text: Label
+var _card: NinePatchRect
+var _scroll: ScrollContainer
+var _content: VBoxContainer
+var _back_button: HomeArtButton
 
+var _sound: ToggleSwitch
+var _music: ToggleSwitch
+var _haptics: ToggleSwitch
 var _leaderboard_toggle: ToggleSwitch = null
+var _reset_button: Button
+var _confirm_box: Control
+var _confirm_cancel: Button
+var _confirm_reset: Button
+var _controls_status: Label
+var _privacy_card: Control
+var _privacy_policy: Button
+var _privacy_options: Button
+var _dev_card: Control
+var _variant_heading: Control
+var _variant_control: SegmentedControl
+var _export_button: Button
+var _debug_toggle: ToggleSwitch
+var _progress_row: Control
+var _reset_progress_button: Button
+var _grant_coins_button: Button
+var _progress_confirm_box: Control
+var _progress_cancel: Button
+var _progress_confirm: Button
+var _level_row: Control
+var _unlock_levels_button: Button
+var _clear_levels_button: Button
+var _level_confirm_box: Control
+var _level_cancel: Button
+var _level_confirm: Button
+var _skin_box: Control
+var _own_all_skins_button: Button
+var _unlock_earned_skins_button: Button
+var _reset_skins_button: Button
+var _ad_mode_heading: Control
+var _ad_mode: SegmentedControl
+var _reset_ads_button: Button
 var _lb_mode_heading: Label = null
 var _lb_mode: SegmentedControl = null
 var _lb_mode_more: SegmentedControl = null
+var _status_label: Label
+## The last status text, wherever it shows.
+var _status: String = ""
+var _reduce_motion: bool = false
 ## Finger drag scrolling of the content (SOU-219): a swipe that starts on a card,
 ## a switch or a button scrolls; a tap still presses.
 var _drag: DragScroll = null
 
 
 func _ready() -> void:
-	_build_leaderboard_rows()
+	_backdrop = %Backdrop as DeepBackdrop
+	_layout = %Panel as Control
+	_title = %Title as TextureRect
+	_title_text = %TitleText as Label
+	_card = %Card as NinePatchRect
+	_scroll = %Scroll as ScrollContainer
+	_content = %Content as VBoxContainer
+	_back_button = %BackButton as HomeArtButton
+	_build()
+	_claim_all()
+	# As the Book and Ranking lists: the content scrolls under a finger with no bar, so the
+	# column keeps its 856 (6.1) in a debug build too.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.scroll_deadzone = DragScroll.TAP_DEADZONE
 	_drag = DragScroll.attach(_scroll)
 	_privacy_policy.pressed.connect(_on_privacy_policy_pressed)
 	_privacy_options.pressed.connect(_on_privacy_options_pressed)
 	_ad_mode.selection_changed.connect(_on_ad_mode_changed)
 	_reset_ads_button.pressed.connect(_on_reset_ads_pressed)
-	_refresh_ad_rows()
 	_variant_control.selection_changed.connect(func(id: String) -> void: _change(func() -> void: _store.set_variant(id)))
 	# The variant selector is a developer control (6.3): a release build hides it.
 	_variant_heading.visible = debug_build
@@ -153,7 +217,10 @@ func _ready() -> void:
 	_sound.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_sound(on)))
 	_music.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_music(on)))
 	_haptics.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_haptics(on)))
+	_leaderboard_toggle.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_leaderboard_enabled(on)))
 	_debug_toggle.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_debug_physics(on)))
+	for control: SegmentedControl in [_lb_mode, _lb_mode_more]:
+		control.selection_changed.connect(_on_leaderboard_mode_changed)
 	_reset_button.pressed.connect(_on_reset_pressed)
 	_confirm_cancel.pressed.connect(_hide_confirm)
 	_confirm_reset.pressed.connect(_on_reset_confirmed)
@@ -165,8 +232,21 @@ func _ready() -> void:
 	_grant_coins_button.pressed.connect(_on_grant_coins_pressed)
 	_hide_confirm()
 	_hide_progress_confirm()
+	_set_status("")
+	_refresh_ad_rows()
+	# Release (6.2, C22): the whole Developer section leaves the screen.
+	if not debug_build:
+		_content.remove_child(_dev_card)
+	_layout.resized.connect(_apply_layout)
+	_apply_layout()
 	if _store == null:
 		setup(SettingsStore.shared())
+
+
+func _notification(what: int) -> void:
+	# The Developer section kept out of a release screen goes with the screen.
+	if what == NOTIFICATION_PREDELETE and _dev_card != null and is_instance_valid(_dev_card) and _dev_card.get_parent() == null:
+		_dev_card.free()
 
 
 ## Binds the screen to a store and shows its values. Changes are saved to the
@@ -210,14 +290,453 @@ func open() -> void:
 	_set_status("")
 	_drag.stop()
 	_scroll.scroll_vertical = 0
+	_reduce_motion = CurrentView.system_reduce_motion()
+	_apply_layout()
 	super.open()
+	_backdrop.set_reduce_motion(_reduce_motion)
 
 
+## Every tween ends (the rays stand; a switch's slide jumps to its end).
 func close() -> void:
 	_hide_confirm()
 	_hide_progress_confirm()
 	_hide_level_confirm()
 	super.close()
+
+
+## Reduce Motion: the rays stand still (the switches still slide: 0.12 s is feedback).
+func set_reduce_motion(on: bool) -> void:
+	_reduce_motion = on
+	_backdrop.set_reduce_motion(on)
+
+
+# --- Building (6.2) ----------------------------------------------------------------------
+
+func _build() -> void:
+	# Audio: Sound and Music two-up.
+	var audio: VBoxContainer = _section("AudioCard", "Audio", AUDIO_ICON, false)
+	var audio_row: HBoxContainer = _hbox("AudioRow")
+	audio.add_child(audio_row)
+	_sound = _toggle("SoundToggle", "Sound", SOUND_ON, SOUND_OFF)
+	_music = _toggle("MusicToggle", "Music", MUSIC_ON, MUSIC_OFF)
+	for toggle: ToggleSwitch in [_sound, _music]:
+		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		audio_row.add_child(toggle)
+	# Controls: Haptics, Leaderboard, Reset best score (its confirm), the status line.
+	var controls: VBoxContainer = _section("ControlsCard", "Controls", CONTROLS_ICON, false)
+	_haptics = _toggle("HapticsToggle", "Haptics", HAPTICS_ON, HAPTICS_OFF)
+	controls.add_child(_haptics)
+	var cup: Texture2D = load(LEADERBOARD_ICON) as Texture2D
+	_leaderboard_toggle = _toggle("LeaderboardToggle", "Leaderboard", cup, cup)
+	controls.add_child(_leaderboard_toggle)
+	_reset_button = _action("ResetBestButton", "Reset best score", TROPHY_ICON, ROW_FULL)
+	controls.add_child(_reset_button)
+	var confirm: Array = _confirm("Confirm", "Reset your best score to 0?", "Reset")
+	_confirm_box = confirm[0]
+	_confirm_cancel = confirm[1]
+	_confirm_reset = confirm[2]
+	controls.add_child(_confirm_box)
+	_controls_status = _caption("ControlsStatus", "")
+	_controls_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_child(_controls_status)
+	# Privacy: the two buttons two-up (one alone is full width).
+	var privacy: VBoxContainer = _section("PrivacyCard", "Privacy", PRIVACY_ICON, false)
+	_privacy_card = privacy.get_parent() as Control
+	var privacy_row: HBoxContainer = _hbox("PrivacyRow")
+	privacy.add_child(privacy_row)
+	_privacy_policy = _action("PrivacyPolicyButton", "Privacy policy", PRIVACY_ICON, ROW_HALF)
+	_privacy_options = _action("PrivacyOptionsButton", "Privacy options", PRIVACY_ICON, ROW_HALF)
+	for button: Button in [_privacy_policy, _privacy_options]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		privacy_row.add_child(button)
+	_build_developer()
+
+
+## The Developer section (debug builds), in today's order.
+func _build_developer() -> void:
+	var dev: VBoxContainer = _section("DevCard", "Developer (M1 playtest)", DEVELOPER_ICON, true)
+	_dev_card = dev.get_parent() as Control
+	_variant_heading = _caption("VariantHeading", "Twist variant (endless game only). Changing it restarts the game.")
+	dev.add_child(_variant_heading)
+	_variant_control = _segmented("VariantControl", PackedStringArray(["none", "tilt", "tide", "both"]), PackedStringArray(["None", "Tilt", "Tide", "Both"]))
+	dev.add_child(_variant_control)
+	var dev_row: VBoxContainer = VBoxContainer.new()
+	dev_row.name = "DevRow"
+	dev_row.add_theme_constant_override("separation", UiTokens.SETTINGS_ROW_GAP)
+	_own(dev_row)
+	dev.add_child(dev_row)
+	_export_button = _action("ExportLogButton", "Export log", null, ROW_FULL)
+	dev_row.add_child(_export_button)
+	_debug_toggle = _toggle("DebugPhysicsToggle", "Physics debug", null, null)
+	dev_row.add_child(_debug_toggle)
+	_progress_row = _hbox("ProgressRow")
+	dev.add_child(_progress_row)
+	_reset_progress_button = _action("ResetProgressButton", "Reset progress", null, ROW_HALF)
+	_grant_coins_button = _action("GrantCoinsButton", "Grant 500 coins", null, ROW_HALF)
+	_add_two_up(_progress_row, _reset_progress_button, _grant_coins_button)
+	var progress_confirm: Array = _confirm("ProgressConfirm", "Delete all coins, power-ups and Ocean Book entries?", "Reset", "ProgressCancelButton", "ProgressConfirmButton")
+	_progress_confirm_box = progress_confirm[0]
+	_progress_cancel = progress_confirm[1]
+	_progress_confirm = progress_confirm[2]
+	dev.add_child(_progress_confirm_box)
+	_level_row = _hbox("LevelRow")
+	dev.add_child(_level_row)
+	_unlock_levels_button = _action("UnlockLevelsButton", "Unlock all levels", null, ROW_HALF)
+	_clear_levels_button = _action("ClearLevelsButton", "Clear level progress", null, ROW_HALF)
+	_add_two_up(_level_row, _unlock_levels_button, _clear_levels_button)
+	var level_confirm: Array = _confirm("LevelConfirm", "Delete all level stars, attempts and unlocks?", "Clear", "LevelCancelButton", "LevelConfirmButton")
+	_level_confirm_box = level_confirm[0]
+	_level_cancel = level_confirm[1]
+	_level_confirm = level_confirm[2]
+	dev.add_child(_level_confirm_box)
+	var skin_box: VBoxContainer = VBoxContainer.new()
+	skin_box.name = "SkinBox"
+	skin_box.add_theme_constant_override("separation", UiTokens.SETTINGS_ROW_GAP)
+	_own(skin_box)
+	dev.add_child(skin_box)
+	_skin_box = skin_box
+	var skin_row: HBoxContainer = _hbox("SkinRow")
+	skin_box.add_child(skin_row)
+	_own_all_skins_button = _action("OwnAllSkinsButton", "Own all skins", null, ROW_HALF)
+	_reset_skins_button = _action("ResetSkinsButton", "Reset skins", null, ROW_HALF)
+	_add_two_up(skin_row, _own_all_skins_button, _reset_skins_button)
+	_unlock_earned_skins_button = _action("UnlockEarnedSkinsButton", "Unlock all earned skins", null, ROW_FULL)
+	skin_box.add_child(_unlock_earned_skins_button)
+	_ad_mode_heading = _caption("AdModeHeading", "Test ad mode: On = available, Off = unavailable, Early = closed early, Error.")
+	dev.add_child(_ad_mode_heading)
+	_ad_mode = _segmented("AdModeControl", PackedStringArray(["available", "unavailable", "closed_early", "error"]), PackedStringArray(["On", "Off", "Early", "Error"]))
+	dev.add_child(_ad_mode)
+	_reset_ads_button = _action("ResetAdCountersButton", "Reset ad counters", null, ROW_FULL)
+	dev.add_child(_reset_ads_button)
+	_lb_mode_heading = _caption("LeaderboardModeHeading", "Test leaderboard mode: In = signed in, Out = signed out, Offline, Error, Empty (no rows), Slow (3 s).")
+	dev.add_child(_lb_mode_heading)
+	for row: int in range(LEADERBOARD_MODE_ROWS.size()):
+		var control: SegmentedControl = _segmented("LeaderboardModeControl" if row == 0 else "LeaderboardModeControl%d" % (row + 1), PackedStringArray(LEADERBOARD_MODE_ROWS[row]), PackedStringArray(LEADERBOARD_MODE_LABELS[row]))
+		dev.add_child(control)
+		if row == 0:
+			_lb_mode = control
+		else:
+			_lb_mode_more = control
+	_status_label = _caption("StatusLabel", "")
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dev.add_child(_status_label)
+
+
+## A section plate (`settings_section`, or `card_plate_locked` for the Developer section)
+## added to the content, with its header; returns the box its rows go in.
+func _section(node_name: String, title: String, icon: Texture2D, developer: bool) -> VBoxContainer:
+	var plate: PanelContainer = PanelContainer.new()
+	plate.name = node_name
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = DEV_SECTION_ART if developer else SECTION_ART
+	var margins: Vector4 = UiTokens.SETTINGS_DEV_MARGINS if developer else UiTokens.SETTINGS_SECTION_MARGINS
+	style.texture_margin_left = margins.x
+	style.texture_margin_top = margins.y
+	style.texture_margin_right = margins.z
+	style.texture_margin_bottom = margins.w
+	style.set_content_margin_all(UiTokens.SETTINGS_SECTION_INSET)
+	plate.add_theme_stylebox_override("panel", style)
+	plate.set_meta("plate", "card_plate_locked" if developer else "settings_section")
+	_own(plate)
+	_content.add_child(plate)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "Box"
+	box.add_theme_constant_override("separation", UiTokens.SETTINGS_ROW_GAP)
+	plate.add_child(box)
+	var header: HBoxContainer = HBoxContainer.new()
+	header.name = "Header"
+	header.custom_minimum_size = Vector2(0.0, UiTokens.SETTINGS_HEADER_HEIGHT)
+	header.add_theme_constant_override("separation", UiTokens.SETTINGS_HEADER_GAP)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(header)
+	var picture: TextureRect = ResultKit.make_icon("Icon", icon, float(UiTokens.SETTINGS_HEADER_ICON))
+	header.add_child(picture)
+	var label: Label = ResultKit.make_label("Title", title, UiTokens.SETTINGS_HEADER_FONT, UiTokens.DEEP_OCEAN)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(label)
+	return box
+
+
+func _hbox(node_name: String) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = node_name
+	row.add_theme_constant_override("separation", UiTokens.SETTINGS_ROW_GAP)
+	_own(row)
+	return row
+
+
+func _add_two_up(row: HBoxContainer, left: Control, right: Control) -> void:
+	for control: Control in [left, right]:
+		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(control)
+
+
+## A switch row (`ToggleSwitch`): the icon swaps with the state; no ": On" text.
+func _toggle(node_name: String, words: String, on_icon: Texture2D, off_icon: Texture2D) -> ToggleSwitch:
+	var toggle: ToggleSwitch = (load(TOGGLE_SCENE) as PackedScene).instantiate() as ToggleSwitch
+	toggle.name = node_name
+	toggle.label_text = words
+	toggle.show_state_text = false
+	toggle.icon_on = on_icon
+	toggle.icon_off = off_icon
+	toggle.icon = on_icon
+	_own(toggle)
+	return toggle
+
+
+## An action row on `button_back` (6.2): icon 56 + the label as one centred group (or the
+## label alone), the label 44 shrinking in steps of 2 to 30 to fit `width` on one line.
+func _action(node_name: String, words: String, icon: Texture2D, width: float) -> HomeArtButton:
+	var button: HomeArtButton = HomeArtButton.new()
+	button.name = node_name
+	button.text = words
+	button.normal_art = BACK_ART
+	button.pressed_art = BACK_PRESSED_ART
+	button.art_margins = UiTokens.BACK_PLATE_MARGINS
+	button.content_margins = UiTokens.BACK_PLATE_CONTENT
+	button.pressed_brightness = UiTokens.HOME_PRESSED
+	button.sink_px = UiTokens.HOME_SINK
+	button.gold_focus = false
+	button.custom_minimum_size = Vector2(0.0, UiTokens.SETTINGS_ROW_HEIGHT)
+	button.add_theme_color_override("font_color", UiTokens.NAVY)
+	button.add_theme_constant_override("outline_size", 0)
+	# The width comes from the column (808 or 396), never from the words.
+	button.clip_text = true
+	var room: float = width - UiTokens.BACK_PLATE_CONTENT.x - UiTokens.BACK_PLATE_CONTENT.z
+	if icon != null:
+		button.icon = icon
+		button.expand_icon = true
+		button.centred_group = true
+		button.add_theme_constant_override("icon_max_width", UiTokens.SETTINGS_ROW_ICON)
+		button.add_theme_constant_override("h_separation", UiTokens.MODAL_BUTTON_ICON_GAP)
+		room -= float(UiTokens.SETTINGS_ROW_ICON + UiTokens.MODAL_BUTTON_ICON_GAP)
+	button.add_theme_font_size_override("font_size", _fit(words, UiTokens.SETTINGS_ROW_FONT, room))
+	button.set_meta("plate", "button_back")
+	_own(button)
+	return button
+
+
+## The confirm swap (6.2): a line 40 navy, then Cancel (`button_back`) and the action
+## (`home_play`, 64 navy), 396 x 136 each. Returns [box, cancel, action].
+func _confirm(prefix: String, line: String, action: String, cancel_name: String = "ConfirmCancelButton", action_name: String = "ConfirmResetButton") -> Array:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = prefix + "Box"
+	box.add_theme_constant_override("separation", UiTokens.SETTINGS_ROW_GAP)
+	_own(box)
+	var label: Label = ResultKit.make_label(prefix + "Label", line, UiTokens.SETTINGS_CONFIRM_FONT)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(label)
+	var row: HBoxContainer = _hbox(prefix + "Row")
+	box.add_child(row)
+	var cancel: HomeArtButton = _action(cancel_name, "Cancel", null, ROW_HALF)
+	cancel.add_theme_font_size_override("font_size", _fit("Cancel", UiTokens.SETTINGS_CONFIRM_BUTTON_FONT, ROW_HALF - UiTokens.BACK_PLATE_CONTENT.x - UiTokens.BACK_PLATE_CONTENT.z))
+	var gold: AquariumDoneButton = AquariumDoneButton.new()
+	gold.name = action_name
+	gold.text = action
+	gold.normal_art = PLAY_ART
+	gold.pressed_art = PLAY_PRESSED_ART
+	gold.art_margins = UiTokens.PLAY_PLATE_MARGINS
+	gold.content_margins = CONFIRM_GOLD_CONTENT
+	gold.pressed_brightness = UiTokens.HOME_PRESSED_PLAY
+	gold.sink_px = UiTokens.HOME_SINK
+	gold.gold_focus = false
+	gold.custom_minimum_size = Vector2(0.0, UiTokens.SETTINGS_ROW_HEIGHT)
+	gold.add_theme_font_size_override("font_size", UiTokens.SETTINGS_CONFIRM_BUTTON_FONT)
+	gold.add_theme_color_override("font_color", UiTokens.NAVY)
+	gold.add_theme_constant_override("outline_size", 0)
+	gold.set_meta("plate", "home_play")
+	_own(gold)
+	_add_two_up(row, cancel, gold)
+	return [box, cancel, gold]
+
+
+## A caption (6.2): 36 navy at 85 %, wrapping, 808 wide.
+func _caption(node_name: String, words: String) -> Label:
+	var label: Label = ResultKit.make_label(node_name, words, UiTokens.SETTINGS_CAPTION_FONT, Color(UiTokens.NAVY, UiTokens.SETTINGS_CAPTION_ALPHA))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_own(label)
+	return label
+
+
+func _segmented(node_name: String, ids: PackedStringArray, labels: PackedStringArray) -> SegmentedControl:
+	var control: SegmentedControl = (load(SEGMENTED_SCENE) as PackedScene).instantiate() as SegmentedControl
+	control.name = node_name
+	control.option_ids = ids
+	control.option_labels = labels
+	_own(control)
+	return control
+
+
+## The largest size from `largest` down to 30 in steps of 2 at which `words` fit `room`.
+func _fit(words: String, largest: int, room: float) -> int:
+	var font: Font = get_theme_font(&"font", &"Button")
+	var fitted: int = largest
+	while fitted > UiTokens.SETTINGS_ROW_FONT_MIN and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
+		fitted -= UiTokens.SETTINGS_ROW_FONT_STEP
+	return fitted
+
+
+## Marks a built node as the screen's: `_claim_all` makes it findable by `%Name` once the
+## whole content is in the screen's tree.
+func _own(node: Node) -> void:
+	node.set_meta(&"settings_owned", true)
+
+
+func _claim_all() -> void:
+	for node: Node in find_children("*", "", true, false):
+		if node.has_meta(&"settings_owned"):
+			node.owner = self
+			node.unique_name_in_owner = true
+
+
+# --- Layout (6.1) --------------------------------------------------------------------------
+
+## The rectangles of 6.1 in the layout's coordinates (y 0 is S_top, the layout's height
+## is S_bot - S_top), for a layout of `width` x `height`. By name: title, panel, back.
+static func layout_rects(width: float, height: float) -> Dictionary:
+	var cx: float = width * 0.5
+	var panel_left: float = cx - UiTokens.SETTINGS_PANEL_WIDTH * 0.5
+	var panel_top: float = UiTokens.SETTINGS_PANEL_TOP
+	var panel_bottom: float = height - UiTokens.SETTINGS_PANEL_BOTTOM_GAP
+	var back: Vector2 = UiTokens.SETTINGS_BACK
+	return {
+		"title": Rect2(cx - UiTokens.SETTINGS_TITLE_LEFT_FROM_CX, 0.0, UiTokens.SETTINGS_TITLE_BOX.x, UiTokens.SETTINGS_TITLE_BOX.y),
+		"panel": Rect2(panel_left, panel_top, UiTokens.SETTINGS_PANEL_WIDTH, panel_bottom - panel_top),
+		"back": Rect2(cx - back.x * 0.5, height - back.y, back.x, back.y),
+	}
+
+
+func _apply_layout() -> void:
+	if _layout == null or _layout.size.x < 1.0:
+		return
+	var rects: Dictionary = layout_rects(_layout.size.x, _layout.size.y)
+	_place_title(rects["title"] as Rect2)
+	_put(_card, rects["panel"] as Rect2)
+	_put(_back_button, rects["back"] as Rect2)
+
+
+func _put(control: Control, rect: Rect2) -> void:
+	control.position = rect.position
+	control.size = rect.size
+
+
+## The ribbon as on the Shop and the Skins screen: aspect kept in its 560 x 120 box,
+## left-aligned; the title between the two stars with 14 px to each, 46 shrinking in
+## steps of 2 (the Board's rule on SOU-231: 52 covered the stars), placed again after its
+## font size changed.
+func _place_title(box: Rect2) -> void:
+	var file: Vector2 = AquariumTokens.RIBBON_FILE
+	var factor: float = minf(box.size.x / file.x, box.size.y / file.y)
+	var drawn: Vector2 = file * factor
+	_title.stretch_mode = TextureRect.STRETCH_SCALE
+	_title.position = Vector2(box.position.x, box.position.y + (box.size.y - drawn.y) * 0.5)
+	_title.size = drawn
+	var left: float = AquariumTokens.RIBBON_STAR_LEFT_END * factor + AquariumTokens.TITLE_STAR_GAP
+	var right: float = AquariumTokens.RIBBON_STAR_RIGHT_START * factor - AquariumTokens.TITLE_STAR_GAP
+	var outline: float = float(AquariumTokens.TITLE_OUTLINE)
+	var band: float = right - left - outline
+	var font: Font = _title_text.get_theme_font("font")
+	var font_size: int = AquariumTokens.TITLE_FONT
+	while font_size > AquariumTokens.TITLE_FONT_MIN and font.get_string_size(_title_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > band:
+		font_size -= 2
+	_title_text.add_theme_font_size_override("font_size", font_size)
+	_title_text.add_theme_constant_override("outline_size", AquariumTokens.TITLE_OUTLINE)
+	_title_text.reset_size()
+	var words: Vector2 = _title_text.get_combined_minimum_size()
+	var width: float = font.get_string_size(_title_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x + outline
+	_title_text.size = Vector2(maxf(width, words.x), words.y)
+	_title_text.position = Vector2((left + right - _title_text.size.x) * 0.5, AquariumTokens.RIBBON_TEXT_Y * factor - words.y * 0.5)
+
+
+## S_top and S_bot in this screen's coordinates.
+func s_top() -> float:
+	return _layout.position.y + (_safe as Control).position.y
+
+
+func s_bot() -> float:
+	return s_top() + _layout.size.y
+
+
+# --- Accessors (tests and the render tool) -------------------------------------------------
+
+func backdrop() -> DeepBackdrop:
+	return _backdrop
+
+
+func title_ribbon() -> TextureRect:
+	return _title
+
+
+func title_label() -> Label:
+	return _title_text
+
+
+## The cream panel (6.1 item 2).
+func panel() -> NinePatchRect:
+	return _card
+
+
+func back_button() -> Button:
+	return _back_button
+
+
+## The section plates in the screen, top to bottom (the Developer section only in a
+## debug build).
+func sections() -> Array[Control]:
+	var list: Array[Control] = []
+	for child: Node in _content.get_children():
+		if child is PanelContainer:
+			list.append(child as Control)
+	return list
+
+
+## The Developer section's plate (in the screen only in a debug build).
+func dev_section() -> Control:
+	return _dev_card
+
+
+func sound_toggle() -> ToggleSwitch:
+	return _sound
+
+
+func music_toggle() -> ToggleSwitch:
+	return _music
+
+
+func haptics_toggle() -> ToggleSwitch:
+	return _haptics
+
+
+func debug_physics_toggle() -> ToggleSwitch:
+	return _debug_toggle
+
+
+func export_log_button() -> Button:
+	return _export_button
+
+
+func variant_control() -> SegmentedControl:
+	return _variant_control
+
+
+func confirm_reset_button() -> Button:
+	return _confirm_reset
+
+
+func confirm_cancel_button() -> Button:
+	return _confirm_cancel
+
+
+## The status line under Reset best score (Controls).
+func controls_status_label() -> Label:
+	return _controls_status
+
+
+## The status line at the end of the Developer section.
+func dev_status_label() -> Label:
+	return _status_label
 
 
 ## True when the developer progress buttons are on screen (debug builds).
@@ -268,7 +787,7 @@ func progress_confirm_button() -> Button:
 
 
 func status_text() -> String:
-	return _status_label.text
+	return _status
 
 
 func confirm_visible() -> bool:
@@ -308,7 +827,7 @@ func _hide_confirm() -> void:
 func _on_reset_confirmed() -> void:
 	_hide_confirm()
 	reset_best_requested.emit()
-	_set_status("Best score reset.")
+	_set_status("Best score reset.", false)
 
 
 func _on_export_pressed() -> void:
@@ -549,44 +1068,6 @@ func _leaderboard_stub() -> LeaderboardServiceStub:
 	return leaderboard_service() as LeaderboardServiceStub if debug_build else null
 
 
-## The Leaderboard switch under Haptics, and the developer "Leaderboard mode"
-## after "Reset ad counters", made from the shared components.
-func _build_leaderboard_rows() -> void:
-	var toggle_scene: PackedScene = load(TOGGLE_SCENE) as PackedScene
-	var toggle: ToggleSwitch = toggle_scene.instantiate() as ToggleSwitch
-	toggle.name = "LeaderboardToggle"
-	toggle.label_text = "Leaderboard"
-	toggle.show_state_text = false
-	var cup: Texture2D = load(LEADERBOARD_ICON) as Texture2D
-	toggle.icon_on = cup
-	toggle.icon_off = cup
-	toggle.icon = cup
-	_haptics.add_sibling(toggle)
-	toggle.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_leaderboard_enabled(on)))
-	_leaderboard_toggle = toggle
-	var heading: Label = Label.new()
-	heading.name = "LeaderboardModeHeading"
-	heading.theme_type_variation = &"CaptionLabel"
-	heading.text = "Test leaderboard mode: In = signed in, Out = signed out, Offline, Error, Empty (no rows), Slow (3 s)."
-	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_reset_ads_button.add_sibling(heading)
-	_lb_mode_heading = heading
-	var segmented_scene: PackedScene = load(SEGMENTED_SCENE) as PackedScene
-	var after: Control = heading
-	for row: int in range(LEADERBOARD_MODE_ROWS.size()):
-		var control: SegmentedControl = segmented_scene.instantiate() as SegmentedControl
-		control.name = "LeaderboardModeControl" if row == 0 else "LeaderboardModeControl%d" % (row + 1)
-		control.option_ids = PackedStringArray(LEADERBOARD_MODE_ROWS[row])
-		control.option_labels = PackedStringArray(LEADERBOARD_MODE_LABELS[row])
-		after.add_sibling(control)
-		control.selection_changed.connect(_on_leaderboard_mode_changed)
-		after = control
-		if row == 0:
-			_lb_mode = control
-		else:
-			_lb_mode_more = control
-
-
 ## The switch only where the build has a leaderboard; the developer mode only in
 ## a debug build with the stub (a release build shows neither the mode nor the
 ## stub's test panel).
@@ -648,7 +1129,12 @@ func _on_leaderboard_mode_changed(id: String) -> void:
 	_set_status("Leaderboard mode: %s." % LeaderboardServiceStub.MODE_LABELS[LeaderboardServiceStub.MODE_IDS.find(id)])
 
 
-## The status line takes no room until it has text.
-func _set_status(text: String) -> void:
-	_status_label.text = text
-	_status_label.visible = text != ""
+## The status line takes no room until it has text. It shows in the section that owns
+## the action: "Best score reset." in Controls (`in_dev` false), the developer messages at
+## the end of the Developer section. An empty text clears both.
+func _set_status(text: String, in_dev: bool = true) -> void:
+	_status = text
+	for label: Label in [_controls_status, _status_label]:
+		var mine: bool = text != "" and (label == _status_label) == in_dev
+		label.text = text if mine else ""
+		label.visible = mine

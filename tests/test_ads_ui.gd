@@ -527,6 +527,11 @@ func test_settings_shows_the_privacy_rows_only_when_needed_and_the_test_ad_rows_
 	await _frames(2)
 	settings.open()
 	assert_true(not settings.dev_ads_visible() and not settings.reset_ad_counters_button().visible, "a release build hides the test-ad rows")
+	# Phase 4 (phase4-screens.md 6.2, part 10, C22; SOU-248): no Developer section at all in
+	# a release build (its header and Export log / Physics debug showed before).
+	assert_true(settings.get_node_or_null("%DevCard") == null, "release: no DevCard")
+	for node: Node in settings.find_children("*", "Button", true, false):
+		assert_true(not ["Export log", "Physics debug"].has((node as Button).text), "release: no %s" % (node as Button).text)
 	_clean_up([settings])
 	return true
 
