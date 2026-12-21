@@ -650,6 +650,9 @@ class Renderer:
 			var emblem: Rect2 = (panel.emblem() as Control).get_global_rect()
 			if _text_rect(panel.name_label()).end.x > emblem.position.x - 16.0 + 0.5:
 				_fail("%s: tier %d's name meets its emblem" % [file_name, panel.tier])
+			_check_tier_ring(panel, file_name)
+		if case_name == "levels_events":
+			_check_events(map.events_panel(), file_name)
 		if today:
 			var card_today: Variant = map.today_card()
 			var button: Rect2 = (card_today.play_button() as Control).get_global_rect()
@@ -661,6 +664,46 @@ class Renderer:
 		if card != null:
 			_check_card(card, file_name, size, insets, case_name)
 
+	## Board (SOU-249 render): node 5's finale ring, with its dots and at the pulse's peak,
+	## keeps 16 px from the star rows above it and (at rest) from its own row's sockets; no
+	## path dot is drawn.
+	func _check_tier_ring(panel: Variant, file_name: String) -> void:
+		for node: Node in (panel as Node).find_children("*", "TextureRect", true, false):
+			var art: Texture2D = (node as TextureRect).texture
+			if art != null and art.resource_path.get_file().begins_with("map_dot"):
+				_fail("%s: tier %d draws a path dot" % [file_name, panel.tier])
+				break
+		if panel.tier_locked or (panel.nodes() as Array).size() < 5:
+			return
+		var origin: Vector2 = (panel as Control).get_global_rect().position
+		var peak: Rect2 = TierPanel.finale_ring_rect(UiTokens.LEVEL_PULSE_PEAK)
+		var rest: Rect2 = TierPanel.finale_ring_rect()
+		for number: int in [1, 2, 3]:
+			var stars: Rect2 = (panel.stars_of(panel.nodes()[number - 1].level_id) as Control).get_global_rect()
+			if origin.y + peak.position.y - stars.end.y < 16.0 - 0.5:
+				_fail("%s: tier %d's ring is %.0f px from node %d's stars" % [file_name, panel.tier, origin.y + peak.position.y - stars.end.y, number])
+		for number: int in [4, 5]:
+			var own: Rect2 = (panel.stars_of(panel.nodes()[number - 1].level_id) as Control).get_global_rect()
+			if own.position.y - (origin.y + rest.end.y) < 16.0 - 0.5:
+				_fail("%s: tier %d's node %d stars are %.0f px under the ring" % [file_name, panel.tier, number, own.position.y - (origin.y + rest.end.y)])
+
+	## Board (SOU-249 render): the coins' numbers at most 60 % of the face, one size; the three
+	## bands centred in the list.
+	func _check_events(panel: Variant, file_name: String) -> void:
+		var bands: Array = panel.bands()
+		var list: Rect2 = (panel as Control).get_global_rect()
+		var top: float = (bands[0] as Control).get_global_rect().position.y
+		var bottom: float = (bands[bands.size() - 1] as Control).get_global_rect().end.y
+		if bottom - top < list.size.y and absf((top - list.position.y) - (list.end.y - bottom)) > 2.0:
+			_fail("%s: the bands are not centred (%.0f above, %.0f below)" % [file_name, top - list.position.y, list.end.y - bottom])
+		for index: int in 12:
+			var node: Variant = panel.node_for("E-%02d" % (index + 1))
+			var label: Label = node.number_label()
+			if label.get_theme_font_size("font_size") != int(panel.number_font_size()):
+				_fail("%s: %s's number has its own size" % [file_name, node.level_id])
+			if _text_rect(label).size.x > UiTokens.LEVEL_NODE_FACE * 0.6 + 0.5:
+				_fail("%s: %s's number is %.0f px on an %.0f face" % [file_name, node.level_id, _text_rect(label).size.x, UiTokens.LEVEL_NODE_FACE])
+
 	## The start card (7.4, C28) and the Board's notes.
 	func _check_card(card: Variant, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
 		if not card.is_open():
@@ -668,18 +711,22 @@ class Renderer:
 			return
 		var cx: float = float(size.x) * 0.5
 		var s_bot: float = float(size.y) - insets.y - 56.0
-		var p: float = s_bot - 1212.0
 		var two_lines: bool = case_name == "card_8_5"
+		# Board (SOU-249 render): the card fits its content (no explainer: its slot is out).
+		var shift: float = 0.0 if card.explainer_text() != "" else (44.0 if two_lines else 112.0)
+		if absf(float(card.fit_shift()) - shift) > 0.5:
+			_fail("%s: the card is %.0f shorter, not %.0f" % [file_name, float(card.fit_shift()), shift])
+		var p: float = s_bot - (1212.0 - shift)
 		if bool(card.chips_two_lines()) != two_lines:
 			_fail("%s: the chips take %s" % [file_name, "one line" if two_lines else "two lines"])
 		var expected: Dictionary = {
-			"panel": Rect2(cx - 476.0, p, 952.0, 1212.0),
+			"panel": Rect2(cx - 476.0, p, 952.0, 1212.0 - shift),
 			"banner": Rect2(cx - 360.0, p - 80.0, 720.0, 160.0),
 			"tier": Rect2(cx - 428.0, p + 104.0, 856.0, 48.0),
 			"goal": Rect2(cx - 428.0, p + 168.0, 400.0, 200.0),
 			"drops": Rect2(cx + 28.0, p + 168.0, 400.0, 200.0),
-			"start": Rect2(cx - 428.0, p + 792.0, 856.0, 220.0),
-			"back": Rect2(cx - 428.0, p + 1028.0, 856.0, 136.0),
+			"start": Rect2(cx - 428.0, p + 792.0 - shift, 856.0, 220.0),
+			"back": Rect2(cx - 428.0, p + 1028.0 - shift, 856.0, 136.0),
 		}
 		var actual: Dictionary = {
 			"panel": (card.panel() as Control).get_global_rect(),
@@ -706,10 +753,19 @@ class Renderer:
 			var row: Rect2 = ((card.first_clear_row() as Control).get_child(0) as Control).get_global_rect()
 			if row.position.y < chips.end.y or row.end.y > actual["start"].position.y:
 				_fail("%s: the First clear chip is not between the chips and Start" % file_name)
+			else:
+				# Midway between the block above it (the explainer's box, else the chips) and Start.
+				var above: float = chips.end.y
+				if card.explainer_text() != "":
+					above = p + (644.0 if two_lines else 592.0)
+				if absf((actual["start"].position.y - row.end.y) - (row.position.y - above)) > 16.0:
+					_fail("%s: the First clear chip is not midway (%.0f above, %.0f below)" % [file_name, row.position.y - above, actual["start"].position.y - row.end.y])
 		else:
 			var stars: Variant = card.stars()
 			var side: float = 80.0 if two_lines else 96.0
-			var top: float = p + (652.0 if two_lines else 608.0)
+			var top: float = p + (652.0 if two_lines else 608.0) - shift
+			if card.explainer_text() == "" and top - chips.end.y > 16.0 + 2.0:
+				_fail("%s: %.0f px empty between the chips and the stars" % [file_name, top - chips.end.y])
 			var last_end: float = -INF
 			for slot: int in 3:
 				var socket: Rect2 = (stars.slot_icon(slot) as Control).get_global_rect()
@@ -732,7 +788,7 @@ class Renderer:
 			_inside(file_name, "the %s word" % tile, _text_rect((card.goal_tile() if tile == "goal" else card.drops_tile()).get_node("Word")), actual[tile])
 		var explainer: Label = card.explainer_label()
 		if explainer.visible:
-			var box_top: float = p + (604.0 if two_lines else 496.0)
+			var box_top: float = p + (604.0 if two_lines else 496.0) - shift
 			if explainer.get_global_rect().get_center().y < box_top or explainer.get_line_count() > (1 if two_lines else 2):
 				_fail("%s: the explainer is out of its box" % file_name)
 

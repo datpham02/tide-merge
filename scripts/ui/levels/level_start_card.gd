@@ -21,8 +21,9 @@ extends UiScreen
 ## second line when they do not fit 856; the explainer; the star sockets with captions (or
 ## a map's First clear / Cleared chip); Start (gold, 856 x 220) and Back (cream, 856 x 136).
 ## In the two-line chips case the explainer is one line at 604 and the sockets are 80 at
-## 652; Start and Back never move. Board (SOU-249): the star captions never touch (each
-## socket and caption centred in a 242 px column).
+## 652. Board (SOU-249): the star captions never touch (each socket and caption centred in
+## a 242 px column), and the card fits its content: with no explainer, everything under the
+## chips moves up into its slot and the panel is that much shorter (`fit_shift`).
 
 signal start_pressed(level_id: String)
 signal back_pressed
@@ -230,17 +231,35 @@ func _layout() -> void:
 		ResultKit.place_label(_explainer, ResultKit.row(UiTokens.CARD_EXPLAINER_Y, UiTokens.CARD_EXPLAINER_HEIGHT))
 	var socket: int = UiTokens.LEVEL_CARD_STAR_SMALL if _two_lines else UiTokens.LEVEL_CARD_STAR
 	_stars.set_slot_size(socket, UiTokens.LEVEL_CARD_STAR_SMALL_GLYPH if _two_lines else UiTokens.LEVEL_CARD_STAR_GLYPH)
-	var stars_top: float = UiTokens.CARD_STARS_Y_TWO_LINES if _two_lines else UiTokens.CARD_STARS_Y
+	var shift: float = fit_shift()
+	var stars_top: float = (UiTokens.CARD_STARS_Y_TWO_LINES if _two_lines else UiTokens.CARD_STARS_Y) - shift
 	var stars_width: float = UiTokens.LEVEL_CARD_STAR_COLUMN * 3.0
 	_stars.size = Vector2.ZERO
 	var stars_size: Vector2 = _stars.get_combined_minimum_size()
 	ResultKit.place(_stars, Rect2((UiTokens.MODAL_PANEL_WIDTH - stars_width) * 0.5, stars_top, stars_width, stars_size.y))
 	# A map's chip: centred on the star slot (96 at 640), or at 652 under two chip lines.
 	var chip_top: float = UiTokens.CARD_STARS_Y_TWO_LINES if _two_lines else (UiTokens.CARD_STARS_Y + UiTokens.CARD_STARS_BOTTOM - UiTokens.CARD_CHIP_HEIGHT) * 0.5
-	ResultKit.place(_first_clear_row, ResultKit.row(chip_top, UiTokens.CARD_CHIP_HEIGHT))
-	ResultKit.place(_start, ResultKit.row(UiTokens.CARD_START_Y, float(UiTokens.MENU_PLAY_HEIGHT)))
-	ResultKit.place(_back, ResultKit.row(UiTokens.CARD_BACK_Y, float(UiTokens.ICON_BUTTON)))
-	(%Panel as Control).offset_top = -UiTokens.START_CARD_PANEL_HEIGHT
+	ResultKit.place(_first_clear_row, ResultKit.row(chip_top - shift, UiTokens.CARD_CHIP_HEIGHT))
+	ResultKit.place(_start, ResultKit.row(UiTokens.CARD_START_Y - shift, float(UiTokens.MENU_PLAY_HEIGHT)))
+	ResultKit.place(_back, ResultKit.row(UiTokens.CARD_BACK_Y - shift, float(UiTokens.ICON_BUTTON)))
+	(%Panel as Control).offset_top = -panel_height()
+
+
+## Board (SOU-249 render): the card fits its content. Without an explainer its slot is
+## taken out: the stars (or a map's chip), Start and Back move up to keep CARD_CHIP_GAP
+## under the chips, and the panel (on S_bot) is that much shorter. 0 with an explainer.
+func fit_shift() -> float:
+	if _explainer != null and _explainer.visible:
+		return 0.0
+	var lines: int = 2 if _two_lines else 1
+	var chips_end: float = UiTokens.CARD_CHIPS_Y + UiTokens.CARD_CHIP_HEIGHT * lines + float(UiTokens.CARD_CHIP_GAP) * (lines - 1)
+	var stars_top: float = UiTokens.CARD_STARS_Y_TWO_LINES if _two_lines else UiTokens.CARD_STARS_Y
+	return maxf(stars_top - chips_end - float(UiTokens.CARD_CHIP_GAP), 0.0)
+
+
+## The panel's height: 1212 (7.4) less the explainer's slot when there is none.
+func panel_height() -> float:
+	return UiTokens.START_CARD_PANEL_HEIGHT - fit_shift()
 
 
 ## The chips' box: one line (384 to 480) or two (384 to 592). Placed again when the flow's
@@ -508,7 +527,7 @@ func back_button() -> Button:
 	return _back
 
 
-## The panel (952 x 1212 on S_bot).
+## The panel (952 x `panel_height()` on S_bot).
 func panel() -> Control:
 	return %Panel as Control
 

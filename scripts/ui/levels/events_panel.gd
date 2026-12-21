@@ -14,7 +14,8 @@ signal map_chosen(map_id: String)
 ##
 ## Phase 4 (phase4-screens.md 7.3; SOU-249): each band is a `tier_panel` plate, its
 ## difficulty dots Phase 3's `pip_on`; the nodes `node_open` / `node_cleared` with "01" to
-## "12"; no stars, no finale ring, no path.
+## "12" (one size, at most 58 % of the coin's face); no stars, no finale ring, no path.
+## The bands are centred in the list when they are shorter than it.
 
 const NODE_SCENE: PackedScene = preload("res://scenes/ui/levels/level_node.tscn")
 const PIP_ART: Texture2D = preload("res://assets/ui/art/phase3/pip_on.png")
@@ -39,6 +40,10 @@ func _init() -> void:
 	_content = VBoxContainer.new()
 	_content.name = "Bands"
 	_content.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# Board (SOU-249 render): on a tall screen the three bands are centred in the list, not
+	# left at its top over an empty half (the list fills the scroll when shorter than it).
+	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_theme_constant_override("separation", UiTokens.LEVEL_PANEL_GAP)
 	add_child(_content)
 	_drag = DragScroll.attach(self)
@@ -78,12 +83,33 @@ func refresh() -> void:
 			node.setup(id, index + 1, false, state, id == current_map_id())
 			node.accessibility_name = "%s, %s, %s" % [id, str(_book.map(id).get("name", "")), "cleared" if state == LevelNode.State.CLEARED else "open"]
 			# A node shows its number "01" to "12" (m5 6.3).
-			(node.get_node("Face/Number") as Label).text = "%02d" % (index + 1)
+			node.number_label().text = "%02d" % (index + 1)
 			node.pressed.connect(func() -> void: map_chosen.emit(id))
 			_nodes[id] = node
+	_size_numbers()
 	_drag.stop()
 	DragScroll.pass_drag(_content)
 	queue_scroll()
+
+
+## Board (SOU-249 render): two digits at the node's 68 filled the coin to its ring. Every
+## coin's number takes one size, the largest at which the widest number is at most
+## EVENT_NUMBER_SHARE of the cream face.
+func _size_numbers() -> void:
+	var room: float = UiTokens.LEVEL_NODE_FACE * UiTokens.EVENT_NUMBER_SHARE
+	var font_size: int = UiTokens.LEVEL_NODE_FONT
+	for node: LevelNode in _nodes.values():
+		var label: Label = node.number_label()
+		font_size = mini(font_size, ResultKit.fit_font(label, label.text, UiTokens.LEVEL_NODE_FONT, UiTokens.EVENT_NUMBER_FONT_MIN, room))
+	for node: LevelNode in _nodes.values():
+		node.number_label().add_theme_font_size_override("font_size", font_size)
+
+
+## The size of the coins' numbers (tests and the render tool).
+func number_font_size() -> int:
+	for node: LevelNode in _nodes.values():
+		return node.number_label().get_theme_font_size("font_size")
+	return 0
 
 
 ## The first map not cleared yet, the last map when all are cleared, "" without data.
@@ -180,6 +206,11 @@ func _band_panel(band_number: int) -> PanelContainer:
 
 func bands() -> Array[PanelContainer]:
 	return _bands
+
+
+## The column of bands (centred in the list when shorter than it).
+func bands_column() -> Control:
+	return _content
 
 
 func scroll_drag() -> DragScroll:

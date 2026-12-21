@@ -133,6 +133,11 @@ func number_visible() -> bool:
 	return _number.visible
 
 
+## The number's label (the Events coins set their own text and size).
+func number_label() -> Label:
+	return _number
+
+
 ## 0.15 s sideways shake of the face for a tap on a locked node (the button itself
 ## stays where its container put it).
 func shake() -> void:

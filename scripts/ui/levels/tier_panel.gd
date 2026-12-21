@@ -10,13 +10,12 @@ extends PanelContainer
 ## locked) with a 12 px inset; the header band `tier_band_light` (tiers 1 to 5) or
 ## `tier_band_dark` (6 to 8) 916 x 148 with the tier's emblem `tier_emblem_n` 120 at the
 ## right, the name 56 (navy on light, white with a navy outline 6 on dark) and the rule
-## discs `rule_plate` 56 holding the m3 icons 44; then the nodes in cells of 136 x 194 and
-## the path: `map_dot` every ~36 px along node 1 to 2 to 3, 3 to 4, 4 to 5, behind the
-## nodes, `map_dot_on` between two cleared nodes. The path's rule (the art README leaves it
-## to the build): a dot is only drawn outside the nodes (and node 5's finale ring) and never
-## over a node's star sockets, so the 3 to 4 segment leaves a gap where it crosses the
-## sockets of node 2. A locked tier: `lock_band` 916 x 96 with `state_lock` 44 + "Locked".
-## Every part is a node with its texture; nothing draws.
+## discs `rule_plate` 56 holding the m3 icons 44; then the nodes, rows 240 apart, so node 5's
+## finale ring (with its dots, at the pulse's peak) keeps 16 px from the star row above it
+## and from its own sockets (Board, SOU-249 render). No `map_dot` path (Board, same review):
+## the rows are 32 apart and the 3 to 4 diagonal crosses node 2's sockets, so a path could
+## only show stray single dots. A locked tier: `lock_band` 916 x 96 with `state_lock` 44 +
+## "Locked". Every part is a node with its texture; nothing draws.
 ##
 ## The map owns the data: `build` and `add_node` only draw what they are given.
 
@@ -36,8 +35,6 @@ const EMBLEMS: Array[Texture2D] = [
 const RULE_PLATE_ART: Texture2D = preload("res://assets/ui/art/phase4/rule_plate.png")
 const LOCK_BAND_ART: Texture2D = preload("res://assets/ui/art/phase4/lock_band.png")
 const LOCK_ICON: Texture2D = preload("res://assets/ui/art/phase2/state_lock.png")
-const DOT_ART: Texture2D = preload("res://assets/ui/art/phase4/map_dot.png")
-const DOT_ON_ART: Texture2D = preload("res://assets/ui/art/phase4/map_dot_on.png")
 ## The five rule icons of a panel, by `ProgressStore` rule id. A gift is not a rule of
 ## the panel (it has no icon there).
 const RULE_ICONS: Dictionary = {
@@ -59,7 +56,6 @@ var tier: int = 0
 var tier_locked: bool = false
 
 var _body: Control = null
-var _path: Control = null
 var _band: NinePatchRect = null
 var _emblem: TextureRect = null
 var _name_label: Label = null
@@ -67,8 +63,6 @@ var _rule_box: HBoxContainer = null
 var _lock_band: NinePatchRect = null
 var _nodes: Array[LevelNode] = []
 var _stars: Dictionary = {}
-var _states: Array[LevelNode.State] = []
-var _dots: Array[TextureRect] = []
 
 
 func _init() -> void:
@@ -87,11 +81,6 @@ func _init() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_PASS
 	_body.custom_minimum_size = Vector2(float(UiTokens.LEVEL_PANEL_WIDTH), UiTokens.TIER_PANEL_LOCKED)
 	add_child(_body)
-	# The path first: the nodes are drawn over it.
-	_path = Control.new()
-	_path.name = "Path"
-	_path.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_body.add_child(_path)
 
 
 ## Draws the header: `tier` 1 to 8, its `tier_name`, the rule ids it uses and whether
@@ -158,11 +147,22 @@ static func node_rect(number: int) -> Rect2:
 	return Rect2(left, UiTokens.TIER_ROWS_TOP + UiTokens.TIER_ROW_STEP * row, node, node)
 
 
-## The star sockets' row of node `number` (14 under the node, 44 tall, centred on it).
+## The star sockets' row of node `number` (44 tall, centred on it): 14 under a row-1 node,
+## 34 under a row-2 node (clear of the finale ring's bottom; one line for the whole row).
 static func stars_rect(number: int) -> Rect2:
 	var node: Rect2 = node_rect(number)
 	var width: float = float(UiTokens.LEVEL_NODE_STAR) * 3.0
-	return Rect2(node.get_center().x - width * 0.5, node.end.y + float(UiTokens.LEVEL_NODE_STARS_TOP), width, float(UiTokens.LEVEL_NODE_STAR))
+	var gap: int = UiTokens.LEVEL_NODE_STARS_TOP if number <= ROW_COUNTS[0] else UiTokens.TIER_ROW_2_STARS_TOP
+	return Rect2(node.get_center().x - width * 0.5, node.end.y + float(gap), width, float(UiTokens.LEVEL_NODE_STAR))
+
+
+## The finale ring of node 5 (176 with its dots) in the panel, scaled by `scale` about the
+## node's centre (the pulse's peak is `LEVEL_PULSE_PEAK`).
+static func finale_ring_rect(factor: float = 1.0) -> Rect2:
+	var node: Rect2 = node_rect(ROW_COUNTS[0] + ROW_COUNTS[1])
+	var ring: Rect2 = Rect2(node.position + UiTokens.LEVEL_FINALE_OFFSET, Vector2.ONE * float(UiTokens.LEVEL_FINALE_RING))
+	var centre: Vector2 = node.get_center()
+	return Rect2(centre + (ring.position - centre) * factor, ring.size * factor)
 
 
 ## Adds the next node. `mask` is the level's stars mask: a cleared node shows its three
@@ -186,62 +186,8 @@ func add_node(id: String, number: int, finale: bool, node_state: LevelNode.State
 	stars.show_mask(mask)
 	stars.modulate.a = 1.0 if node_state == LevelNode.State.CLEARED else 0.0
 	_nodes.append(node)
-	_states.append(node_state)
 	_stars[id] = stars
-	if _nodes.size() == ROW_COUNTS[0] + ROW_COUNTS[1]:
-		_build_path()
 	return node
-
-
-## The path dots (7.2), behind the nodes: segments 1-2, 2-3, 3-4, 4-5.
-func _build_path() -> void:
-	for dot: TextureRect in _dots:
-		_path.remove_child(dot)
-		dot.free()
-	_dots.clear()
-	for number: int in range(1, _nodes.size()):
-		var lit: bool = _states[number - 1] == LevelNode.State.CLEARED and _states[number] == LevelNode.State.CLEARED
-		for centre: Vector2 in path_dots(number, number + 1):
-			var dot: TextureRect = ResultKit.make_icon("Dot", DOT_ON_ART if lit else DOT_ART, UiTokens.MAP_DOT)
-			dot.position = centre - Vector2.ONE * UiTokens.MAP_DOT * 0.5
-			dot.set_meta("on", lit)
-			_path.add_child(dot)
-			_dots.append(dot)
-
-
-## The dot centres between node `from` and node `to`: evenly spaced, about MAP_DOT_STEP
-## apart, on the part of the segment outside both nodes (node 5's finale ring counts), and
-## none whose dot would touch a node's star sockets.
-static func path_dots(from: int, to: int) -> Array[Vector2]:
-	var a: Vector2 = node_rect(from).get_center()
-	var b: Vector2 = node_rect(to).get_center()
-	var length: float = a.distance_to(b)
-	var half_dot: float = UiTokens.MAP_DOT * 0.5
-	var clear_a: float = _clear_radius(from) + half_dot
-	var clear_b: float = _clear_radius(to) + half_dot
-	var free: float = length - clear_a - clear_b
-	var centres: Array[Vector2] = []
-	if free < 0.0:
-		return centres
-	var count: int = int(floorf(free / UiTokens.MAP_DOT_STEP)) + 1
-	var step: float = free / float(count) if count > 1 else 0.0
-	var first: float = clear_a + (free - step * float(count - 1)) * 0.5
-	for index: int in count:
-		var centre: Vector2 = a.lerp(b, (first + step * float(index)) / length)
-		var dot: Rect2 = Rect2(centre - Vector2.ONE * half_dot, Vector2.ONE * UiTokens.MAP_DOT)
-		var hits: bool = false
-		for number: int in range(1, ROW_COUNTS[0] + ROW_COUNTS[1] + 1):
-			hits = hits or stars_rect(number).grow(UiTokens.MAP_DOT_CLEAR * 0.5).intersects(dot)
-		if not hits:
-			centres.append(centre)
-	return centres
-
-
-## How far from a node's centre the path keeps clear: the node's radius (the finale ring's
-## on node 5) and MAP_DOT_CLEAR.
-static func _clear_radius(number: int) -> float:
-	var radius: float = UiTokens.LEVEL_FINALE_RADIUS if number == ROW_COUNTS[0] + ROW_COUNTS[1] else float(UiTokens.LEVEL_NODE) * 0.5
-	return radius + UiTokens.MAP_DOT_CLEAR
 
 
 func nodes() -> Array[LevelNode]:
@@ -266,11 +212,6 @@ func band() -> NinePatchRect:
 
 func emblem() -> TextureRect:
 	return _emblem
-
-
-## The path dots, in order (tests and the render tool).
-func dots() -> Array[TextureRect]:
-	return _dots
 
 
 ## The rule ids drawn in the header, in order.

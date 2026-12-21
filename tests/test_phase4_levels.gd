@@ -210,7 +210,7 @@ func test_c25_tier_panels_emblems_rule_discs_lock_band_and_heights() -> bool:
 		assert_eq(panel.name_label().get_theme_color("font_color"), colour, "%s: the name's colour" % tag)
 		for plate: Node in panel.rule_plates():
 			assert_true((plate as TextureRect).texture.resource_path.ends_with("rule_plate.png") and absf((plate as Control).size.x - 56.0) < 0.5, "%s: a rule_plate disc 56" % tag)
-		assert_true(absf(panel.size.y - (292.0 if panel.tier_locked else 596.0)) < 0.5, "%s: %s panel height (%.0f)" % [tag, "locked" if panel.tier_locked else "open", panel.size.y])
+		assert_true(absf(panel.size.y - (292.0 if panel.tier_locked else 650.0)) < 0.5, "%s: %s panel height (%.0f)" % [tag, "locked" if panel.tier_locked else "open", panel.size.y])
 		if panel.tier_locked:
 			assert_true(panel.has_lock_band() and panel.nodes().is_empty(), "%s: the lock band and no node" % tag)
 			assert_true(panel.lock_band().texture.resource_path.ends_with("lock_band.png"), "%s: lock_band art" % tag)
@@ -224,39 +224,44 @@ func test_c25_tier_panels_emblems_rule_discs_lock_band_and_heights() -> bool:
 	return true
 
 
-func test_c25_the_path_dots_sit_behind_the_nodes_and_light_only_between_cleared_nodes() -> bool:
+## Board (SOU-249 render of 10aac15): node 5's finale ring (176 with its gold dots) reached the
+## third star of the row-1 node above it, and a lone path dot sat between nodes 2 and 3. The
+## ring, counted at its full size and at the pulse's peak, keeps 16 px from every star row
+## above it and (at rest) from its own row's sockets; no path dot is drawn.
+func test_c25_the_finale_ring_keeps_16_px_from_the_star_rows_and_no_stray_path_dot() -> bool:
 	_begin()
-	var map: LevelMapScreen = _map(_store(8, MID_PROGRESS))
-	await _settle()
-	for panel: TierPanel in map.panels():
-		if panel.tier_locked:
-			assert_true(panel.dots().is_empty(), "tier %d: no path on a locked tier" % panel.tier)
-			continue
-		assert_true(not panel.dots().is_empty(), "tier %d has its path" % panel.tier)
-		var states: Dictionary = {}
-		for node: LevelNode in panel.nodes():
-			states[node.level_id] = node.state
-		var lit: int = 0
-		for dot: TextureRect in panel.dots():
-			var rect: Rect2 = dot.get_global_rect()
-			assert_true(absf(rect.size.x - 20.0) < 0.5, "a dot is 20")
-			lit += int(bool(dot.get_meta("on")))
-			assert_eq(dot.texture.resource_path.get_file(), "map_dot_on.png" if bool(dot.get_meta("on")) else "map_dot.png", "the dot's art follows its state")
-			for node: LevelNode in panel.nodes():
-				var centre: Vector2 = node.get_global_rect().get_center()
-				assert_true(centre.distance_to(rect.get_center()) >= 68.0 + 10.0 - 0.5, "tier %d: a dot clears node %s" % [panel.tier, node.level_id])
-				var stars: Rect2 = panel.stars_of(node.level_id).get_global_rect()
-				assert_true(not stars.intersects(rect), "tier %d: a dot stays off the sockets of %s" % [panel.tier, node.level_id])
-		# The path is drawn before (behind) the nodes.
-		var path: Node = panel.dots()[0].get_parent()
-		for node: LevelNode in panel.nodes():
-			assert_true(path.get_index() < node.get_index(), "tier %d: the path is behind node %s" % [panel.tier, node.level_id])
-		if panel.tier == 1:
-			assert_eq(lit, panel.dots().size(), "tier 1 (all cleared): every dot is gold")
-		if panel.tier == 2:
-			# 2-1 and 2-2 cleared, 2-3 open: only the 1-2 segment is gold.
-			var expected: int = TierPanel.path_dots(1, 2).size()
-			assert_eq(lit, expected, "tier 2: only the dots between 2-1 and 2-2 are gold")
+	for unlocked: int in [5, 8]:
+		# 5: 1-5 is the next level (its ring pulses) under three cleared row-1 nodes.
+		var map: LevelMapScreen = _map(_store(unlocked, MID_PROGRESS if unlocked == 8 else {"1-1": 7, "1-2": 7, "1-3": 7, "1-4": 7}))
+		await _resize(Vector2i(1080, 1920), Vector2.ZERO, [map] as Array[UiScreen])
+		await _settle()
+		for panel: TierPanel in map.panels():
+			for node: Node in panel.find_children("*", "TextureRect", true, false):
+				var file: String = (node as TextureRect).texture.resource_path.get_file() if (node as TextureRect).texture != null else ""
+				assert_true(not file.begins_with("map_dot"), "tier %d: no path dot (%s)" % [panel.tier, node.name])
+			if panel.tier_locked:
+				continue
+			var finale: LevelNode = panel.nodes()[4]
+			var ring_node: TextureRect = finale.get_node("Face/FinaleRing") as TextureRect
+			assert_true(ring_node.visible, "tier %d: node 5 wears its ring" % panel.tier)
+			# The ring at rest, read from the screen, then scaled about the node's centre.
+			var rest: Rect2 = Rect2(finale.global_position + ring_node.position, ring_node.size)
+			var centre: Vector2 = finale.get_global_rect().get_center()
+			var peak: Rect2 = Rect2(centre + (rest.position - centre) * UiTokens.LEVEL_PULSE_PEAK, rest.size * UiTokens.LEVEL_PULSE_PEAK)
+			assert_true(rest.size.is_equal_approx(Vector2.ONE * 176.0), "tier %d: the ring is 176" % panel.tier)
+			for number: int in [1, 2, 3]:
+				var stars: Rect2 = panel.stars_of(panel.nodes()[number - 1].level_id).get_global_rect()
+				var gap: float = peak.position.y - stars.end.y
+				assert_true(gap >= 16.0 - 0.5, "tier %d: the ring keeps %.1f px from node %d's stars (16 needed)" % [panel.tier, gap, number])
+			for number: int in [4, 5]:
+				var own: Rect2 = panel.stars_of(panel.nodes()[number - 1].level_id).get_global_rect()
+				assert_true(own.position.y - rest.end.y >= 16.0 - 0.5, "tier %d: node %d's stars keep 16 px under the ring (%.1f)" % [panel.tier, number, own.position.y - rest.end.y])
+			# The static rectangle the render tool checks is the one on screen.
+			var origin: Vector2 = panel.get_global_rect().position
+			assert_true(TierPanel.finale_ring_rect(UiTokens.LEVEL_PULSE_PEAK).position.distance_to(peak.position - origin) <= 1.0, "tier %d: finale_ring_rect matches the screen" % panel.tier)
+		if unlocked == 5:
+			assert_true(map.node_for("1-5").is_next, "1-5 is the next level (its ring pulses)")
+		map.close()
 	_end()
 	return true
 
@@ -337,6 +342,22 @@ func test_c27_events_bands_pips_nodes_and_the_badge() -> bool:
 		var row: Node = band.get_node("Margin/Body/Row")
 		assert_eq(row.get_child_count(), 4, "four nodes")
 	assert_eq(panel.node_for("E-12").number_text(), "12", "the numbers 01 to 12")
+	# Board (SOU-249 render): the numbers filled their coins to the ring. One size for all;
+	# every number's ink is 50 to 60 % of the cream face (86 across) and centred on it.
+	var font_size: int = panel.number_font_size()
+	assert_true(font_size < UiTokens.LEVEL_NODE_FONT, "the coins' numbers are smaller than the climb's 68 (%d)" % font_size)
+	for index: int in 12:
+		var node: LevelNode = panel.node_for("E-%02d" % (index + 1))
+		var label: Label = node.number_label()
+		assert_eq(label.get_theme_font_size("font_size"), font_size, "%s: one size for every coin" % node.level_id)
+		var share: float = _text_rect(label).size.x / UiTokens.LEVEL_NODE_FACE
+		if label.text != "11":
+			assert_true(share >= 0.45 and share <= 0.6 + 0.005, "%s: \"%s\" is %.0f %% of the face" % [node.level_id, label.text, share * 100.0])
+		assert_true(absf(_text_rect(label).get_center().x - node.get_global_rect().get_center().x) <= 1.0, "%s: the number is centred on its coin" % node.level_id)
+	# Board (SOU-249 render): on a tall screen the three bands are centred in the list.
+	var list: Rect2 = panel.get_global_rect()
+	var column: Rect2 = Rect2(bands[0].get_global_rect().position, Vector2(952.0, bands[2].get_global_rect().end.y - bands[0].get_global_rect().position.y))
+	assert_true(absf((column.position.y - list.position.y) - (list.end.y - column.end.y)) <= 2.0, "the bands are centred in the list (%.0f above, %.0f below)" % [column.position.y - list.position.y, list.end.y - column.end.y])
 	_end()
 	return true
 
@@ -392,10 +413,16 @@ func test_c28_the_card_rectangles_for_1_1_5_4_8_5_and_e_01_at_every_size() -> bo
 				await _settle()
 				var tag: String = "%s %s" % [case_id, _tag(size, insets)]
 				var cx: float = float(size.x) * 0.5
-				var p: float = float(size.y) - insets.y - 56.0 - 1212.0
 				var two: bool = card.chips_two_lines()
+				# Board (SOU-249 render): the card fits its content. With no explainer its slot
+				# is taken out (112 under one chip line, 44 under two); with one, 1212 as 7.4.
+				var shift: float = card.fit_shift()
+				var expected_shift: float = 0.0 if card.explainer_text() != "" else (44.0 if two else 112.0)
+				assert_true(absf(shift - expected_shift) < 0.5, "%s: the card is %.0f shorter (%.0f)" % [tag, expected_shift, shift])
+				var height: float = 1212.0 - expected_shift
+				var p: float = float(size.y) - insets.y - 56.0 - height
 				assert_eq(two, case_id == "8-5", "%s: the chips take %s" % [tag, "two lines" if case_id == "8-5" else "one line"])
-				assert_true(_near(card.panel().get_global_rect(), Rect2(cx - 476.0, p, 952.0, 1212.0)), "%s: the panel 952 x 1212 on S_bot (%s)" % [tag, card.panel().get_global_rect()])
+				assert_true(_near(card.panel().get_global_rect(), Rect2(cx - 476.0, p, 952.0, height)), "%s: the panel 952 x %.0f on S_bot (%s)" % [tag, height, card.panel().get_global_rect()])
 				assert_true(_near(card.banner().get_global_rect(), Rect2(cx - 360.0, p - 80.0, 720.0, 160.0)), "%s: banner_blue at p - 80" % tag)
 				assert_true(card.banner().art().resource_path.ends_with("banner_blue.png"), "%s: banner_blue" % tag)
 				assert_true(Rect2(Vector2.ZERO, Vector2(size)).encloses(card.banner().get_global_rect()), "%s: the banner is on screen" % tag)
@@ -409,29 +436,40 @@ func test_c28_the_card_rectangles_for_1_1_5_4_8_5_and_e_01_at_every_size() -> bo
 					assert_true(absf(rect.size.y - 96.0) < 0.5 and chips.encloses(rect), "%s: a 96 chip in the chips' box" % tag)
 				var start: Rect2 = card.start_button().get_global_rect()
 				var back: Rect2 = card.back_button().get_global_rect()
-				assert_true(_near(start, Rect2(cx - 428.0, p + 792.0, 856.0, 220.0)), "%s: Start 856 x 220 at 792 (%s)" % [tag, start])
-				assert_true(_near(back, Rect2(cx - 428.0, p + 1028.0, 856.0, 136.0)), "%s: Back 856 x 136 at 1028 (%s)" % [tag, back])
+				assert_true(_near(start, Rect2(cx - 428.0, p + 792.0 - shift, 856.0, 220.0)), "%s: Start 856 x 220 at 792 - %.0f (%s)" % [tag, shift, start])
+				assert_true(_near(back, Rect2(cx - 428.0, p + 1028.0 - shift, 856.0, 136.0)), "%s: Back 856 x 136 at 1028 - %.0f (%s)" % [tag, shift, back])
 				assert_true(absf(back.end.y - (card.panel().get_global_rect().end.y - 48.0)) <= 2.0, "%s: Back ends 48 above the panel's bottom" % tag)
 				var parts: Array[Rect2] = [card.tier_label().get_global_rect(), card.goal_tile().get_global_rect(), chips, start, back]
+				# The block under the chips (explainer, else the stars or the map's chip).
+				var next_top: float = INF
 				if case_id.begins_with("E-"):
 					var map_chip: Rect2 = (card.first_clear_row().get_child(0) as Control).get_global_rect()
-					assert_true(absf(map_chip.position.y - (p + (652.0 if two else 640.0))) <= 2.0, "%s: the First clear chip in the stars' slot" % tag)
+					assert_true(absf(map_chip.position.y - (p + (652.0 if two else 640.0) - shift)) <= 2.0, "%s: the First clear chip in the stars' slot" % tag)
 					parts.append(map_chip)
+					next_top = map_chip.position.y
+					# Balanced: the chip is about as far from the chips as from Start.
+					assert_true(absf((start.position.y - map_chip.end.y) - (map_chip.position.y - chips.end.y)) <= 16.0, "%s: the First clear chip sits midway (%.0f above, %.0f below)" % [tag, map_chip.position.y - chips.end.y, start.position.y - map_chip.end.y])
 				else:
 					var side: float = 80.0 if two else 96.0
-					var top: float = p + (652.0 if two else 608.0)
+					var top: float = p + (652.0 if two else 608.0) - shift
 					var stars: LevelStars = card.stars()
 					for slot: int in 3:
 						var socket: Rect2 = stars.slot_icon(slot).get_global_rect()
 						assert_true(absf(socket.size.x - side) < 0.5 and absf(socket.position.y - top) <= 2.0, "%s: socket %d is %.0f at %.0f (%s)" % [tag, slot, side, top, socket])
 					var last: Rect2 = _text_rect(stars.captions()[2])
-					assert_true(last.end.y <= p + 768.0 + 6.0, "%s: the captions end by 768" % tag)
+					assert_true(last.end.y <= p + 768.0 - shift + 6.0, "%s: the captions end by 768" % tag)
+					# No empty gap: the captions end within 48 of Start (7.4's slot ends 24 above it).
+					assert_true(start.position.y - last.end.y <= 48.0, "%s: the captions end %.0f above Start" % [tag, start.position.y - last.end.y])
+					next_top = top
 					parts.append(Rect2(stars.slot_icon(0).get_global_rect().position, Vector2(stars.get_global_rect().size.x, last.end.y - top)))
 				if card.explainer_text() != "":
 					var line: Rect2 = card.explainer_label().get_global_rect()
 					var box: Rect2 = Rect2(cx - 428.0, p + (604.0 if two else 496.0), 856.0, 40.0 if two else 96.0)
 					assert_true(absf(line.get_center().y - box.get_center().y) <= 2.0, "%s: the explainer in its box (%s)" % [tag, line])
 					parts.append(Rect2(line.position.x, line.get_center().y - 18.0, line.size.x, 36.0))
+					next_top = box.position.y
+				# Board (SOU-249 render): no large empty gap under the chips.
+				assert_true(next_top - chips.end.y <= 16.0 + 2.0 or case_id.begins_with("E-"), "%s: %.0f px between the chips and the next block" % [tag, next_top - chips.end.y])
 				# No two elements intersect (C2).
 				for a: int in parts.size():
 					for b: int in range(a + 1, parts.size()):

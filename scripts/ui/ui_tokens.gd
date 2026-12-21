@@ -751,9 +751,10 @@ const LEVELS_LOCK_LINE_OUTLINE: int = 5
 const LEVELS_LOCK_LINE_GAP: float = 16.0
 ## The list cross-fades when the tab changes (part 8).
 const LEVELS_TAB_FADE_S: float = 0.15
-## The tier panel (7.2): `tier_panel` (nine-patch 48 / 48 / 48 / 58), 596 open, 292 locked.
+## The tier panel (7.2): `tier_panel` (nine-patch 48 / 48 / 48 / 58), 650 open, 292 locked.
+## (Board, SOU-249 render: 596 let node 5's finale ring reach the star row above it.)
 const TIER_PANEL_MARGINS: Vector4 = Vector4(48.0, 48.0, 48.0, 58.0)
-const TIER_PANEL_OPEN: float = 596.0
+const TIER_PANEL_OPEN: float = 650.0
 const TIER_PANEL_LOCKED: float = 292.0
 const TIER_PANEL_INSET: float = 12.0
 ## The header band `tier_band_light` / `tier_band_dark` (nine-patch 48 / 48 / 48 / 56), 916 x
@@ -775,24 +776,25 @@ const TIER_RULE_ICON: float = 44.0
 const TIER_RULE_GAP: int = 16
 const TIER_RULE_Y: float = 80.0
 const TIER_NAME_BOX: Vector2 = Vector2(8.0, 76.0)
-## The nodes: rows of 3 and 2 starting 12 under the band, cells 136 x 194 (the node, 14, the
-## sockets 44), 12 between the rows.
+## The nodes: rows of 3 and 2 starting 12 under the band, 240 apart. Board (SOU-249): the
+## finale ring (176 with its dots, at the pulse's peak) keeps TIER_RING_CLEAR from the star row
+## above it: row 1's sockets end at 366, the ring's top at the peak is 28 above node 5 (412).
+## Row 2's sockets sit 34 under their nodes so they keep 16 px from the ring's bottom too.
 const TIER_ROWS_TOP: float = 172.0
-const TIER_ROW_STEP: float = 206.0
+const TIER_ROW_STEP: float = 240.0
+const TIER_RING_CLEAR: float = 16.0
+const TIER_ROW_2_STARS_TOP: int = 34
+## The Events coins' numbers ("01" to "12"): one size for all, the widest at most
+## EVENT_NUMBER_SHARE of the coin's cream face (LEVEL_NODE_FACE across in the 136 art).
+const LEVEL_NODE_FACE: float = 86.0
+const EVENT_NUMBER_SHARE: float = 0.58
+const EVENT_NUMBER_FONT_MIN: int = 28
 ## A locked tier: `lock_band` (nine-patch 40 / 40 / 40 / 44) 916 x 96 centred under the band,
 ## `state_lock` 44 + "Locked" 40 navy on its face (88 tall).
 const TIER_LOCK_BAND_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 44.0)
 const TIER_LOCK_ICON: int = 44
 const TIER_LOCK_FONT: int = 40
 const TIER_LOCK_FACE: float = 88.0
-## The path (7.2): `map_dot` / `map_dot_on` 20, evenly spaced about MAP_DOT_STEP apart on the
-## part of each segment outside the nodes (a node's 68 radius, the finale ring's 88, plus
-## MAP_DOT_CLEAR) and never over a node's star sockets (the art README leaves this rule to
-## the build).
-const MAP_DOT: float = 20.0
-const MAP_DOT_STEP: float = 36.0
-const MAP_DOT_CLEAR: float = 10.0
-const LEVEL_FINALE_RADIUS: float = 88.0
 ## The node's number centre in the node art (README: (68, 66)).
 const LEVEL_NODE_NUMBER_Y: float = 66.0
 ## The star sockets (`star_socket` / `star_gold`) with the condition glyph centred at 90 / 112
