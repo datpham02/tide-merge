@@ -25,6 +25,20 @@ extends SceneTree
 ## WaveSweepView mesh and foam, the rising sparkles, the caption (glyphs from the game's font) and the whale's double
 ## ring, composed on the CPU (`Whale`). The pool behind them is a plain backdrop of the tank's water colours, not
 ## PoolView's drawing.
+##
+## SOU-251 (phase4-effects.md parts 4 and 5; 15 B13 to B16): four more modes, 6 frames each, on the same mock pile
+## and backdrop (`Power`):
+##
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=combo --out=art_src/review/SOU-251/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=pop --out=art_src/review/SOU-251/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=shrink --out=art_src/review/SOU-251/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=sweep --out=art_src/review/SOU-251/
+##
+## `combo`: a merge's score pop at combo 1, 2, 3, 4 and 7 and a bloom's doubled pop, each 0.1 s after the merge (720 px
+## crops of the tank round the merge). `pop` and `shrink`: the armed target ring at its pulse's peak, then the use at
+## 0, 0.04, 0.08, 0.16, 0.32 s (Pop) or 0, 0.06, 0.12, 0.18, 0.24 s (Shrink), 720 px crops round the target. `sweep`:
+## the whole 1080 x 1920 frame at 0.1, 0.25, 0.4, 0.55, 0.7 and 0.85 s (the block, its foam, the Classic pops of the
+## plankton and shrimp it passes, and the "WAVE" total at the end).
 
 func _initialize() -> void:
 	var out: String = Strip.DEFAULT_OUT
@@ -48,13 +62,18 @@ func _initialize() -> void:
 			written = strip.render_classic_to(out)
 			report = strip.report
 			errors = strip.errors
+		"combo", "pop", "shrink", "sweep":
+			var power: Power = Power.new()
+			written = power.render_effect_to(effect, out)
+			report = power.report
+			errors = power.errors
 		"all":
 			var strip: Strip = Strip.new()
 			written = strip.render_all(out)
 			report = strip.report
 			errors = strip.errors
 		_:
-			errors.append("unknown --effect=%s (classic, whale or all)" % effect)
+			errors.append("unknown --effect=%s (classic, whale, combo, pop, shrink, sweep or all)" % effect)
 	for line: String in report:
 		print(line)
 	for line: String in errors:
@@ -641,6 +660,13 @@ class Whale:
 			view.free()
 			return
 		view.set_whale_time(seconds)
+		_draw_view(frame, view)
+		view.free()
+
+
+	## A WaveSweepView as it is now (its band, colours, fade and foam): its mesh rasterised with its vertex colours and
+	## clipped to the water body, then its foam boxes on `fx_bubble`.
+	func _draw_view(frame: Image, view: WaveSweepView) -> void:
 		var fade: float = view.modulate.a
 		var origin: Vector2 = view.position
 		var share: float = float(WAVE_RASTER_SHARE)
@@ -660,7 +686,6 @@ class Whale:
 		for rect: Rect2 in view.foam_rects():
 			Strip.draw_particle(frame, Strip.bubble_image(), rect.get_center() + origin, rect.size.x, 0.0,
 				Color(1, 1, 1, view.foam_alpha() * fade))
-		view.free()
 
 
 	## A triangle with vertex colours, blended over `layer` (the pixel centres inside it).
@@ -842,3 +867,292 @@ class Whale:
 					continue
 				var src: Color = Color(texel.r * colour.r, texel.g * colour.g, texel.b * colour.b, texel.a * colour.a)
 				frame.set_pixel(x, y, frame.get_pixel(x, y).blend(src))
+
+
+## The power-ups, the sweep and the combo (phase4-effects.md parts 4 and 5, 15 B13 to B16): `Power.new()`, then
+## `render_effect(effect)` (the strip Image) or `render_effect_to(effect, folder)`. On the Whale's tank, backdrop and mock pile (the
+## pool tableau of data/skins.json) plus, for the sweep, two plankton and a shrimp resting on it. Every moving value
+## comes from the functions the game uses: Effects (the score pop's sizes, captions, layout and ink, Classic's ring,
+## the burst ring, the inward ring, Pop's ghost scale), WaveSweepView (the sweep's mesh and foam) and HudScreen (the
+## target ring's colour). The score pop's Tween is linear (TRANS_LINEAR), so its rise and fade are linear in time.
+class Power:
+	extends Whale
+
+	const TILE: int = 720
+	const COMBO_LEVELS: Array[int] = [1, 2, 3, 4, 7]
+	const COMBO_AT_S: float = 0.1
+	## Pop: the armed frame, then these moments after the tap; Shrink likewise.
+	const POP_MOMENTS: Array[float] = [0.0, 0.04, 0.08, 0.16, 0.32]
+	const SHRINK_MOMENTS: Array[float] = [0.0, 0.06, 0.12, 0.18, 0.24]
+	const SWEEP_MOMENTS: Array[float] = [0.1, 0.25, 0.4, 0.55, 0.7, 0.85]
+	## The merge of the combo frames (the tableau's clownfish), Pop's target (the crab by the left wall) and Shrink's
+	## (the puffer by the right wall).
+	const COMBO_PIECE: String = "clownfish"
+	const POP_PIECE: String = "crab"
+	const SHRINK_PIECE: String = "puffer"
+	## The sweep's block: WAVE_BAND_FRACTION of game.gd (the sweep's band) and its fade WAVE_FADE_S.
+	const SWEEP_BAND_FRACTION: float = 0.3
+	const SWEEP_FADE_S: float = 0.15
+
+	var sweep_pile: Array[Dictionary] = []
+
+
+	func _init() -> void:
+		super()
+		if pile.is_empty():
+			return
+		var r1: float = balance.radius_units(1) * layout.pixels_per_unit
+		var r2: float = balance.radius_units(2) * layout.pixels_per_unit
+		sweep_pile = pile.duplicate()
+		sweep_pile.append(_resting("blue_whale", 1, r1, 166.0))
+		sweep_pile.append(_resting("crab", 1, r1, 10.0))
+		sweep_pile.append(_resting("puffer", 2, r2, -12.0))
+
+
+	## A creature of `size` and radius `r` resting on the pile's `base` piece, `dx` px right of its centre.
+	func _resting(base: String, size: int, r: float, dx: float) -> Dictionary:
+		var under: Dictionary = _piece(base)
+		var centre: Vector2 = under["at"]
+		var reach: float = float(under["r"]) + r
+		var at: Vector2 = Vector2(centre.x + dx, centre.y - sqrt(maxf(reach * reach - dx * dx, 0.0)))
+		return {"id": balance.creature_id(size), "size": size, "r": r, "at": at, "pop_s": 0.0}
+
+
+	func _piece(creature: String) -> Dictionary:
+		for piece: Dictionary in pile:
+			if str(piece["id"]) == creature:
+				return piece
+		return pile[0]
+
+
+	## Writes `fx_strip_<effect>.png` into `folder`; returns the file written.
+	func render_effect_to(effect: String, folder: String) -> PackedStringArray:
+		var written: PackedStringArray = []
+		var global_dir: String = Strip.global_folder(folder)
+		DirAccess.make_dir_recursive_absolute(global_dir)
+		var strip: Image = render_effect(effect)
+		if strip == null:
+			return written
+		var file: String = global_dir + "fx_strip_%s.png" % effect
+		if strip.save_png(file) == OK:
+			written.append(file)
+			report.append("render_fx_strip --effect=%s: 6 frames, %d x %d -> %s" % [effect, strip.get_width(), strip.get_height(), file])
+		else:
+			errors.append("cannot write %s" % file)
+		return written
+
+
+	## The strip of `effect` (combo, pop, shrink or sweep): 6 frames left to right; null (and an error) if unknown.
+	func render_effect(effect: String) -> Image:
+		if pile.is_empty():
+			return null
+		var frames: Array[Image] = []
+		match effect:
+			"combo":
+				for combo: int in COMBO_LEVELS:
+					frames.append(combo_frame(combo, false))
+				frames.append(combo_frame(3, true))
+			"pop":
+				frames.append(pop_frame(-1.0))
+				for seconds: float in POP_MOMENTS:
+					frames.append(pop_frame(seconds))
+			"shrink":
+				frames.append(shrink_frame(-1.0))
+				for seconds: float in SHRINK_MOMENTS:
+					frames.append(shrink_frame(seconds))
+			"sweep":
+				for seconds: float in SWEEP_MOMENTS:
+					frames.append(sweep_frame(seconds))
+			_:
+				errors.append("unknown effect %s" % effect)
+				return null
+		var w: int = frames[0].get_width()
+		var h: int = frames[0].get_height()
+		var strip: Image = Image.create(frames.size() * (w + GAP) - GAP, h, false, Image.FORMAT_RGBA8)
+		strip.fill(GAP_COLOUR)
+		for k: int in frames.size():
+			strip.blit_rect(frames[k], Rect2i(0, 0, w, h), Vector2i(k * (w + GAP), 0))
+		return strip
+
+
+	## The pile's frame without the pieces in `skip` (by creature id).
+	func _pile_frame(skip: Array[String]) -> Image:
+		var frame: Image = _make_backdrop().duplicate() as Image
+		for piece: Dictionary in pile:
+			if not skip.has(str(piece["id"])):
+				_draw_creature(frame, piece, 1.0)
+		return frame
+
+
+	## A TILE x TILE crop of `frame` centred on `centre`, kept inside the frame.
+	func _crop(frame: Image, centre: Vector2) -> Image:
+		var x: int = clampi(int(round(centre.x)) - TILE / 2, 0, WIDTH - TILE)
+		var y: int = clampi(int(round(centre.y)) - TILE / 2, 0, HEIGHT - TILE)
+		return frame.get_region(Rect2i(x, y, TILE, TILE))
+
+
+	## A merge at the tableau's clownfish COMBO_AT_S after it: the new piece popping in (0 to the peak over 60 % of
+	## `merge_pop_time`), Classic's splash with its burst ring, and the score pop of `combo` (a bloom's doubled pop
+	## when `bloom`: gold, the mark, 44 px, no caption).
+	func combo_frame(combo: int, bloom: bool) -> Image:
+		var piece: Dictionary = _piece(COMBO_PIECE)
+		var at: Vector2 = piece["at"]
+		var radius: float = float(piece["r"])
+		var frame: Image = _pile_frame([COMBO_PIECE])
+		var peak: float = balance.get_float("merge_pop_peak")
+		var grow_s: float = balance.get_float("merge_pop_time") * 0.6
+		_draw_creature(frame, piece, lerpf(0.0, peak, clampf(COMBO_AT_S / grow_s, 0.0, 1.0)))
+		for p: Dictionary in Strip.classic_splash(balance, layout.pixels_per_unit, at, radius, COMBO_AT_S, true):
+			Strip.draw_particle(frame, p["image"], p["position"], p["side"], p["rotation"], p["colour"])
+		var points: int = 12 * (2 if bloom else 1)
+		var font_px: int = Effects.SCORE_FONT_PX if bloom else Effects.score_font_px(combo)
+		var caption: String = "" if bloom else Effects.combo_caption(combo)
+		var text: String = ("+%d " + Effects.BLOOM_MARK) % points if bloom else "+%d" % points
+		_draw_pop(frame, at + Vector2(0.0, -radius), text, font_px, Effects.BLOOM_GOLD if bloom else Effects.SCORE_COLOUR,
+			caption, COMBO_AT_S)
+		return _crop(frame, at + Vector2(0.0, -radius))
+
+
+	## A score pop as Effects.score_pop lays it out, `seconds` after it started: the number line (and the caption line
+	## under it) at Effects.pop_centre, risen and faded linearly over `score_pop_time`.
+	func _draw_pop(frame: Image, at: Vector2, text: String, font_px: int, colour: Color, caption: String, seconds: float) -> void:
+		var duration: float = balance.get_float("score_pop_time")
+		if seconds < 0.0 or seconds >= duration:
+			return
+		var rise: float = layout.px(balance.get_float("score_pop_rise"))
+		var centre: Vector2 = Effects.pop_centre(layout, Effects.pop_anchor(at, font_px, caption),
+			Effects.pop_half_width(text, font_px, caption), Effects.number_ink(font_px).x, rise)
+		var t: float = seconds / duration
+		var line: Vector2 = centre - Vector2(0.0, rise * t)
+		var alpha: float = 1.0 - t
+		_draw_text(frame, text, font_px, Effects.SCORE_OUTLINE_PX, colour, line, line, 1.0, alpha)
+		if not caption.is_empty():
+			var below: Vector2 = line + Vector2(0.0, Effects.pop_caption_offset(font_px))
+			_draw_text(frame, caption, Effects.POP_CAPTION_FONT_PX, Effects.POP_CAPTION_OUTLINE_PX, Effects.FX_CYAN, below, below, 1.0, alpha)
+
+
+	## The HUD's target ring round a piece at its pulse's peak in `peak`'s colour (HudScreen._draw_target_rings).
+	func _draw_target_ring(frame: Image, piece: Dictionary, peak: Color) -> void:
+		var radius: float = float(piece["r"]) + UiTokens.TARGET_RING_GAP + 4.0
+		_draw_band(frame, piece["at"], radius, UiTokens.TARGET_RING_WIDTH + 6.0, UiTokens.NAVY)
+		_draw_band(frame, piece["at"], radius, UiTokens.TARGET_RING_WIDTH, HudScreen.target_ring_colour(peak, 1.0))
+
+
+	## An anti-aliased circle band of `width` px on the circle of `radius` round `centre`.
+	static func _draw_band(frame: Image, centre: Vector2, radius: float, width: float, colour: Color) -> void:
+		var outer: float = radius + width * 0.5 + 1.0
+		var x0: int = maxi(int(floor(centre.x - outer)), 0)
+		var x1: int = mini(int(ceil(centre.x + outer)), frame.get_width() - 1)
+		var y0: int = maxi(int(floor(centre.y - outer)), 0)
+		var y1: int = mini(int(ceil(centre.y + outer)), frame.get_height() - 1)
+		for y: int in range(y0, y1 + 1):
+			for x: int in range(x0, x1 + 1):
+				var d: float = absf(Vector2(float(x) + 0.5, float(y) + 0.5).distance_to(centre) - radius)
+				var cover: float = clampf(width * 0.5 - d + 0.5, 0.0, 1.0)
+				if cover > 0.0:
+					frame.set_pixel(x, y, frame.get_pixel(x, y).blend(Color(colour, colour.a * cover)))
+
+
+	## Pop on the crab by the left wall: `seconds` < 0 is the armed frame (the gold ring); then the ghost (Effects.
+	## pop_ghost_scale), the burst ring and Classic's ring, clipped to the water body as Effects.pop_burst draws them.
+	func pop_frame(seconds: float) -> Image:
+		var piece: Dictionary = _piece(POP_PIECE)
+		var at: Vector2 = piece["at"]
+		var radius: float = float(piece["r"])
+		var frame: Image = _pile_frame([POP_PIECE])
+		if seconds < 0.0:
+			_draw_creature(frame, piece, 1.0)
+			_draw_target_ring(frame, piece, UiTokens.GOLD_LIGHT)
+			return _crop(frame, at)
+		var ghost: float = Effects.pop_ghost_scale(seconds, balance.get_float("merge_shrink_time"))
+		if ghost > 0.0:
+			_draw_creature(frame, piece, ghost)
+		_draw_clipped(frame, Strip.classic_splash(balance, layout.pixels_per_unit, at, radius, seconds, true))
+		return _crop(frame, at)
+
+
+	## Shrink on the puffer by the right wall: `seconds` < 0 is the armed frame (the cyan ring); then the smaller
+	## creature growing from the old size to its own over SHRINK_VISUAL_S, the shrinking burst ring and the inward ring,
+	## clipped to the water body as Effects.shrink_burst draws them.
+	func shrink_frame(seconds: float) -> Image:
+		var piece: Dictionary = _piece(SHRINK_PIECE)
+		var at: Vector2 = piece["at"]
+		var old_r: float = float(piece["r"])
+		var frame: Image = _pile_frame([SHRINK_PIECE])
+		if seconds < 0.0:
+			_draw_creature(frame, piece, 1.0)
+			_draw_target_ring(frame, piece, UiTokens.OCEAN_CYAN)
+			return _crop(frame, at)
+		var size: int = int(piece["size"]) - 1
+		var new_r: float = balance.radius_units(size) * layout.pixels_per_unit
+		var smaller: Dictionary = {"id": balance.creature_id(size), "size": size, "r": new_r, "at": at}
+		_draw_creature(frame, smaller, lerpf(old_r / new_r, 1.0, clampf(seconds / PowerUps.SHRINK_VISUAL_S, 0.0, 1.0)))
+		var parts: Array[Dictionary] = []
+		if seconds < Effects.SHRINK_IN_S:
+			var t: float = seconds / Effects.SHRINK_IN_S
+			var ring: Dictionary = Strip.burst_ring_particle(at, new_r, Effects.SHRINK_BURST_FROM_X * old_r / new_r,
+				Effects.SHRINK_BURST_TO_X, Effects.SHRINK_IN_S, seconds)
+			ring["colour"] = Color(1, 1, 1, Effects.burst_ring_alpha(Effects.SHRINK_BURST_ALPHA, t))
+			parts.append(ring)
+			var count: int = balance.get_int("drop_swap_particles")
+			var side: float = Effects.classic_side(new_r, 1.0)
+			for index: int in count:
+				parts.append({
+					"image": Strip.bubble_image(),
+					"position": at + Effects.ring_in_offset(index, count, Effects.SHRINK_IN_FROM_X * old_r, new_r, t),
+					"side": side * Effects.ring_in_scale_at(t),
+					"rotation": 0.0,
+					"colour": Color(1, 1, 1, Effects.ring_in_alpha_at(t)),
+				})
+		_draw_clipped(frame, parts)
+		return _crop(frame, at)
+
+
+	## The sweep `seconds` after it began on the pile with its plankton and shrimp: the block (WaveSweepView with its
+	## foam; the front crosses the inner width linearly over `wave_sweep_s`, the band SWEEP_BAND_FRACTION of it, then
+	## the 0.15 s fade), each plankton and shrimp popping (Classic's ring, clipped; the 0.08 s shrink) when the front
+	## passes its centre, and the total pop with "WAVE" at the end.
+	func sweep_frame(seconds: float) -> Image:
+		var frame: Image = _make_backdrop().duplicate() as Image
+		var duration: float = balance.get_float("wave_sweep_s")
+		var shrink: float = balance.get_float("merge_shrink_time")
+		var width: float = layout.right_x - layout.left_x
+		var clears: PackedInt32Array = balance.get_int_array("wave_clears_sizes")
+		var swept: Array[Dictionary] = []
+		for piece: Dictionary in sweep_pile:
+			if clears.has(int(piece["size"])) and sweep_pop_s(piece) <= seconds:
+				swept.append(piece)
+			else:
+				_draw_creature(frame, piece, 1.0)
+		var view: WaveSweepView = (load("res://scenes/game/wave_sweep_view.tscn") as PackedScene).instantiate() as WaveSweepView
+		view.setup(layout, 0.0, Callable())
+		view.start_sweep_foam(layout.pixels_per_unit / Effects.reference_px_per_unit(balance))
+		var travel: float = minf(seconds, duration)
+		var front: float = lerpf(layout.left_x, layout.right_x, travel / duration)
+		view.set_sweep_time(travel)
+		view.set_band(maxf(layout.left_x, front - width * SWEEP_BAND_FRACTION), front)
+		view.modulate.a = clampf(1.0 - (seconds - duration) / SWEEP_FADE_S, 0.0, 1.0)
+		if view.modulate.a > 0.0:
+			_draw_view(frame, view)
+		view.free()
+		var bubbles: Array[Dictionary] = []
+		var total: int = 0
+		var spot: Vector2 = Vector2.ZERO
+		for piece: Dictionary in swept:
+			var since: float = seconds - sweep_pop_s(piece)
+			if since < shrink:
+				_draw_creature(frame, piece, 1.0 - since / shrink)
+			bubbles.append_array(Strip.classic_splash(balance, layout.pixels_per_unit, piece["at"], float(piece["r"]), since, false))
+			total += balance.get_int("wave_score_per_piece")
+			spot += (piece["at"] as Vector2) + Vector2(0.0, -float(piece["r"]))
+		_draw_clipped(frame, bubbles)
+		if seconds >= duration and not swept.is_empty():
+			_draw_pop(frame, spot / float(swept.size()), "+%d" % total, Effects.WAVE_NUMBER_FONT_PX, Effects.SCORE_COLOUR,
+				Effects.WAVE_CAPTION, seconds - duration)
+		return frame
+
+
+	## When the sweep's front passes `piece`'s centre (s).
+	func sweep_pop_s(piece: Dictionary) -> float:
+		var at: Vector2 = piece["at"]
+		return balance.get_float("wave_sweep_s") * (at.x - layout.left_x) / (layout.right_x - layout.left_x)
