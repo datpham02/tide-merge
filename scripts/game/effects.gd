@@ -29,6 +29,12 @@ extends Node2D
 ## ("COMBO n", "WAVE"; `score_pop`), Pop's burst ring and ghost bump
 ## (`pop_burst`, `pop_ghost`) and Shrink's inward ring (`shrink_burst`,
 ## `bubble_ring_in`), pooled and moved as pure functions of their time.
+##
+## SOU-252 (parts 9, 11 and 12): the sink's 3 bubbles per piece and the
+## picture's sink move (`sink_bubble`, `sink_piece`), the drop trail under the
+## pieces (`start_trail`, `trail_layer`), the landing bubbles
+## (`landing_bubbles`) and the level clear's white rising sparkles (FX_WHITE),
+## pooled, capped and moved as pure functions of their time.
 
 ## The procedural bubble's colour (the fallback texture, the Skins screen's
 ## Classic card and `tools/check_skin.gd` read it); `fx_bubble.png` is drawn
@@ -132,7 +138,61 @@ const TANK_CLIP_NAME: String = "TankClip"
 ## Points along each rounded bottom corner of the clip polygon.
 const TANK_CLIP_CORNER_STEPS: int = 12
 ## The kinds of a Classic burst's motion.
-enum Kind { RING, BURST_RING, SINK, RISE, RING_IN }
+enum Kind { RING, BURST_RING, SINK, RISE, RING_IN, TRAIL, LAND }
+## SOU-252 (part 9): the sink's bubbles. SINK_BUBBLES per piece leave its rim
+## at SINK_ANGLES_DEG and rise SINK_RISE_X radii, box 12 to 20 px, over the
+## sink's wait (SINK_BUBBLE_S unless the game gives it). The Board's pilot
+## rule (no rigid row): each has its own start (a share of the life), speed
+## and outward drift (a share of the radius by the end), and fades over the
+## second half of its own time.
+const SINK_BUBBLES: int = 3
+const SINK_ANGLES_DEG: Array[float] = [-60.0, -90.0, -120.0]
+const SINK_RISE_X: float = 2.5
+const SINK_BUBBLE_S: float = 0.4
+const SINK_BOX_MIN_PX: float = 12.0
+const SINK_BOX_MAX_PX: float = 20.0
+const SINK_DELAYS: Array[float] = [0.12, 0.0, 0.22]
+const SINK_SPEEDS: Array[float] = [0.82, 1.0, 0.68]
+const SINK_DRIFT_X: float = 0.35
+const SINK_FADE_FROM: float = 0.5
+## Part 9: the picture sinks SINK_DROP_X radii and scales to SINK_END_SCALE.
+const SINK_DROP_X: float = 0.6
+const SINK_END_SCALE: float = 0.8
+## SOU-252 (part 12): the drop trail. One bubble every TRAIL_EVERY_S, at most
+## TRAIL_MAX_LIVE live, box 10 to 16 px, alpha at most 0.5, within
+## TRAIL_SPREAD_X x the radius of the centre line, rising TRAIL_RISE_PX
+## (times its own speed, 1 to 1 - TRAIL_SPEED_SPREAD) with a drift of up to
+## TRAIL_DRIFT_PX over TRAIL_LIFE_S.
+const TRAIL_MAX_LIVE: int = 6
+const TRAIL_EVERY_S: float = 0.05
+const TRAIL_LIFE_S: float = 0.3
+const TRAIL_RISE_PX: float = 20.0
+const TRAIL_SPEED_SPREAD: float = 0.25
+const TRAIL_DRIFT_PX: float = 4.0
+const TRAIL_BOX_MIN_PX: float = 10.0
+const TRAIL_BOX_MAX_PX: float = 16.0
+const TRAIL_ALPHA_MAX: float = 0.5
+const TRAIL_SPREAD_X: float = 0.6
+## Part 12: the landing. LAND_COUNT bubbles (box 10 to 14 px) leave the lower
+## rim beside the contact point at LAND_RIM_DEG (the mirror of part 12's -45,
+## -75, -105, -135 degrees about the horizontal: where those rays leave the
+## contact point's side of the piece) and run along the rim's upward tangent,
+## so no bubble crosses the piece (the Board's pilot rule: nothing touches
+## anything else); each with its own start and speed.
+const LAND_COUNT: int = 4
+const LAND_RIM_DEG: Array[float] = [45.0, 75.0, 105.0, 135.0]
+const LAND_TRAVEL_PX: float = 30.0
+const LAND_S: float = 0.3
+const LAND_BOX_MIN_PX: float = 10.0
+const LAND_BOX_MAX_PX: float = 14.0
+const LAND_DELAYS: Array[float] = [0.0, 0.12, 0.06, 0.18]
+const LAND_SPEEDS: Array[float] = [1.0, 0.8, 0.9, 0.75]
+const LAND_FADE_FROM: float = 0.4
+## Part 11: the level clear's sparkles are white (the whale's are GOLD_LIGHT).
+const FX_WHITE: Color = Color("#FFFFFF")
+const META_SINK_BUBBLE: StringName = &"sink_bubble"
+const META_TRAIL: StringName = &"drop_trail"
+const META_LANDING: StringName = &"landing_bubble"
 ## The bloom's doubled score pop and golden pop (m5-design.md 8.1).
 const BLOOM_GOLD: Color = Color("#FFD35C")
 const BLOOM_MARK: String = "×2"
@@ -258,6 +318,16 @@ var _tank_clip: Polygon2D = null
 ## Hidden sprites of the clip, kept for reuse (its own pool: they stay its
 ## children).
 var _clip_free: Array[Sprite2D] = []
+## The drop trail's layer under the pieces (part 12; the game makes it). Null:
+## the trail is drawn in this node.
+var trail_layer: Node2D = null
+## The falling piece of the trail (null: none), its radius, its clock and the
+## bubbles it spawned; the trail layer's hidden sprites.
+var _trail_piece: Variant = null
+var _trail_radius: float = 0.0
+var _trail_clock: float = 0.0
+var _trail_spawned: int = 0
+var _trail_free: Array[Sprite2D] = []
 
 
 ## One Classic burst on screen (part 1.1, 2, 6): its kind, where and when it
@@ -1238,10 +1308,18 @@ func _place_classic(burst: ClassicBurst) -> void:
 				sprite.scale = Vector2.ONE * (burst.side * ring_in_scale_at(t) / texture_side)
 				sprite.modulate.a = ring_in_alpha_at(t)
 			Kind.SINK:
-				# One bubble rising `travel` straight up, linear, fading (section 11).
-				sprite.position = burst.at + Vector2(0.0, -burst.travel * t)
+				sprite.position = burst.at + sink_bubble_offset(index, burst.ring, t)
+				sprite.scale = Vector2.ONE * (sink_bubble_side(index) * _size_scale / texture_side)
+				sprite.modulate.a = sink_bubble_alpha(index, t)
+			Kind.TRAIL:
+				sprite.position = burst.at + trail_offset(index, t) * _size_scale
 				sprite.scale = Vector2.ONE * (burst.side / texture_side)
-				sprite.modulate.a = classic_alpha_at(t)
+				sprite.modulate.a = trail_alpha(t)
+			Kind.LAND:
+				var side: float = landing_side(index) * _size_scale
+				sprite.position = burst.at + landing_offset(index, burst.ring, burst.travel, side, t)
+				sprite.scale = Vector2.ONE * (side / texture_side)
+				sprite.modulate.a = landing_alpha(index, t)
 			Kind.BURST_RING:
 				sprite.position = burst.at
 				var diameter: float = burst_ring_diameter(burst.ring, burst.from_x, burst.to_x, t)
@@ -1284,10 +1362,15 @@ func _release_classic(entry: Variant) -> void:
 	if not _alive(entry):
 		return
 	var sprite: Sprite2D = entry as Sprite2D
-	for tag: StringName in [META_GOLDEN_POP, META_BURST_RING, META_RISING_SPARKLE]:
+	for tag: StringName in [META_GOLDEN_POP, META_BURST_RING, META_RISING_SPARKLE, META_SINK_BUBBLE, META_TRAIL, META_LANDING]:
 		if sprite.has_meta(tag):
 			sprite.remove_meta(tag)
-	var spare: Array[Sprite2D] = _clip_free if sprite.get_parent() == _tank_clip else _classic_free
+	var parent: Node = sprite.get_parent()
+	var spare: Array[Sprite2D] = _classic_free
+	if parent == _tank_clip:
+		spare = _clip_free
+	elif parent != null and parent == trail_layer:
+		spare = _trail_free
 	if spare.size() >= CLASSIC_POOL_MAX:
 		sprite.queue_free()
 		return
@@ -1330,7 +1413,8 @@ func _place_caption(state: CaptionState) -> void:
 
 
 func _has_live_effects() -> bool:
-	return not _fx_splashes.is_empty() or not _classic_bursts.is_empty() or not _captions.is_empty() or not _ghosts.is_empty()
+	return not _fx_splashes.is_empty() or not _classic_bursts.is_empty() or not _captions.is_empty() or not _ghosts.is_empty() \
+		or _trail_piece != null
 
 
 ## The splash of the equipped profile (see `merge_splash`): `count`
@@ -1385,6 +1469,7 @@ func advance_fx(seconds: float) -> void:
 			continue
 		_place_classic(burst)
 		index += 1
+	_advance_trail(seconds)
 	index = 0
 	while index < _captions.size():
 		var state: CaptionState = _captions[index]
@@ -1429,13 +1514,13 @@ func fx_particles() -> Array[Sprite2D]:
 ## The hidden particles waiting for reuse: the profile's and Classic's.
 func fx_pool_size() -> int:
 	_prune_free()
-	for spare: Array[Sprite2D] in [_classic_free, _clip_free]:
+	for spare: Array[Sprite2D] in [_classic_free, _clip_free, _trail_free]:
 		var index: int = spare.size() - 1
 		while index >= 0:
 			if not _alive(spare[index]):
 				spare.remove_at(index)
 			index -= 1
-	return _fx_free.size() + _classic_free.size() + _clip_free.size()
+	return _fx_free.size() + _classic_free.size() + _clip_free.size() + _trail_free.size()
 
 
 func _process(delta: float) -> void:
@@ -1505,21 +1590,295 @@ static func _alive(entry: Variant) -> bool:
 	return is_instance_valid(entry) and not (entry as Node).is_queued_for_deletion()
 
 
-## One bubble leaving a sinking piece (game over): it rises 2 radii over
-## `merge_particle_lifetime` while fading (section 11), on the new texture
-## and box floor (part 2 "Where else"). Pooled and capped (part 1.1).
-func sink_bubble(at: Vector2, radius_px: float) -> void:
-	if _allowed(1, false) < 1:
-		return
+## The bubbles of a sinking piece (Game Over, part 9): SINK_BUBBLES
+## `fx_bubble` (box 12 to 20 px) leave the top of the piece of `radius_px` at
+## `at` at -60, -90 and -120 degrees and rise 2.5 radii, each with its own
+## start, speed and outward drift (`sink_bubble_offset`), all gone by
+## `seconds` (the sink's wait, `game_over_sink_time`). Unprotected under the
+## live cap (part 1.1), clipped to the tank's water body. None under Reduce
+## Motion. Returns the sprites drawn.
+func sink_bubble(at: Vector2, radius_px: float, seconds: float = SINK_BUBBLE_S) -> Array[Sprite2D]:
+	var drawn: Array[Sprite2D] = []
+	if reduce_motion:
+		return drawn
+	var allowed: int = _allowed(SINK_BUBBLES, false)
+	if allowed < 1:
+		return drawn
 	var burst: ClassicBurst = ClassicBurst.new()
 	burst.kind = Kind.SINK
 	burst.at = at
-	burst.travel = radius_px * 2.0
-	burst.side = classic_side(radius_px, _size_scale)
-	burst.lifetime = _balance.get_float("merge_particle_lifetime")
-	burst.sprites.append(_take_classic(_bubble_texture))
-	burst.indices.append(0)
+	burst.ring = radius_px
+	burst.count = SINK_BUBBLES
+	burst.lifetime = seconds
+	for index: int in _spread_indices(SINK_BUBBLES, allowed):
+		var sprite: Sprite2D = _take_classic(_bubble_texture, true)
+		sprite.set_meta(META_SINK_BUBBLE, true)
+		burst.sprites.append(sprite)
+		burst.indices.append(index)
+		drawn.append(sprite)
 	_start(burst)
+	return drawn
+
+
+## Sink bubble `index`'s own time share at the burst's share `t`: 0 until its
+## delay, 1 at the end of the burst.
+static func sink_bubble_time(index: int, t: float) -> float:
+	var delay: float = SINK_DELAYS[posmod(index, SINK_BUBBLES)]
+	return clampf((t - delay) / (1.0 - delay), 0.0, 1.0)
+
+
+## Where sink bubble `index` is at the burst's share `t`, from the piece's
+## centre: it leaves the rim at its angle and rises its own share of
+## SINK_RISE_X radii (ease out) while drifting outward.
+static func sink_bubble_offset(index: int, radius_px: float, t: float) -> Vector2:
+	var k: int = posmod(index, SINK_BUBBLES)
+	var direction: Vector2 = Vector2.from_angle(deg_to_rad(SINK_ANGLES_DEG[k]))
+	var u: float = sink_bubble_time(index, t)
+	var rise: float = SINK_RISE_X * radius_px * SINK_SPEEDS[k] * ease_out_quad(u)
+	return direction * radius_px + Vector2(direction.x * SINK_DRIFT_X * radius_px * u, -rise)
+
+
+## A sink bubble's box at 1080 px width: 12 to 20 px by index.
+static func sink_bubble_side(index: int) -> float:
+	return SINK_BOX_MIN_PX + (SINK_BOX_MAX_PX - SINK_BOX_MIN_PX) * fposmod(float(index) * SIZE_SPREAD, 1.0)
+
+
+## A sink bubble's alpha at the burst's share `t`: 0 before its delay, 1,
+## then down to 0 over the second half of its own time.
+static func sink_bubble_alpha(index: int, t: float) -> float:
+	if t < SINK_DELAYS[posmod(index, SINK_BUBBLES)]:
+		return 0.0
+	var u: float = sink_bubble_time(index, t)
+	if u <= SINK_FADE_FROM:
+		return 1.0
+	return clampf((1.0 - u) / (1.0 - SINK_FADE_FROM), 0.0, 1.0)
+
+
+## The sink of a piece's picture (part 9): over `seconds` (ease in) it moves
+## down SINK_DROP_X x `radius_px`, scales to SINK_END_SCALE and fades to 0
+## (`apply_sink`). The picture stays the piece's child; a revive brings it
+## back. Returns the tween (on the picture, so it pauses with the tree).
+func sink_piece(visual: Node2D, radius_px: float, seconds: float) -> Tween:
+	var tween: Tween = visual.create_tween()
+	tween.tween_method(_apply_sink.bind(visual, radius_px), 0.0, 1.0, seconds)
+	return tween
+
+
+func _apply_sink(t: float, visual: Node2D, radius_px: float) -> void:
+	if is_instance_valid(visual):
+		apply_sink(t, visual, radius_px)
+
+
+## The sunk pose at share `t` (0 to 1, the ease in applied here).
+static func apply_sink(t: float, visual: Node2D, radius_px: float) -> void:
+	var u: float = sink_share(t)
+	visual.position.y = SINK_DROP_X * radius_px * u
+	visual.scale = Vector2.ONE * lerpf(1.0, SINK_END_SCALE, u)
+	visual.modulate.a = 1.0 - u
+
+
+## The sink's ease in (quadratic) at `t`.
+static func sink_share(t: float) -> float:
+	var u: float = clampf(t, 0.0, 1.0)
+	return u * u
+
+
+## The drop trail (part 12): while `piece` (a creature; the game never passes
+## a special) falls, one `fx_bubble` every TRAIL_EVERY_S at its upper edge,
+## at most TRAIL_MAX_LIVE live, drawn in `trail_layer` (under the pieces).
+## Ends at its first contact (`has_landed`) or `stop_trail`. None under
+## Reduce Motion.
+func start_trail(piece: Node2D, radius_px: float) -> void:
+	if reduce_motion:
+		stop_trail()
+		return
+	_trail_piece = piece
+	_trail_radius = radius_px
+	_trail_clock = 0.0
+	_trail_spawned = 0
+	set_process(true)
+
+
+## Ends the trail (only `piece`'s when given: a later drop's trail goes on).
+func stop_trail(piece: Node2D = null) -> void:
+	if piece == null or _trail_piece == null or not _alive(_trail_piece) or _trail_piece == piece:
+		_trail_piece = null
+
+
+## True while a trail spawns bubbles.
+func trail_active() -> bool:
+	return _trail_piece != null and _alive(_trail_piece)
+
+
+## The visible trail bubbles (tests, QA).
+func trail_particles() -> Array[Sprite2D]:
+	var result: Array[Sprite2D] = []
+	for burst: ClassicBurst in _classic_bursts:
+		if burst.kind != Kind.TRAIL:
+			continue
+		for sprite: Variant in burst.sprites:
+			if _alive(sprite) and (sprite as Sprite2D).visible:
+				result.append(sprite as Sprite2D)
+	return result
+
+
+## Where trail bubble `n` (the n-th of a drop) leaves the piece, from its
+## centre: on its upper edge, within TRAIL_SPREAD_X x the radius of its centre
+## line (spread by `n`).
+static func trail_spawn_offset(n: int, radius_px: float) -> Vector2:
+	var dx: float = TRAIL_SPREAD_X * radius_px * _index_signed(n, SIZE_SPREAD)
+	return Vector2(dx, -sqrt(maxf(radius_px * radius_px - dx * dx, 0.0)))
+
+
+## Trail bubble `n` at its share `t` of TRAIL_LIFE_S, from where it left: up
+## TRAIL_RISE_PX times its own speed (ease out) with its own small drift.
+static func trail_offset(n: int, t: float) -> Vector2:
+	var u: float = clampf(t, 0.0, 1.0)
+	var speed: float = 1.0 - TRAIL_SPEED_SPREAD * (0.5 + 0.5 * _index_signed(n, SPARKLE_SPEED_SPREAD_STEP))
+	var drift: float = TRAIL_DRIFT_PX * _index_signed(n, SPARKLE_DRIFT_SPREAD)
+	return Vector2(drift * u, -TRAIL_RISE_PX * speed * ease_out_quad(u))
+
+
+## A trail bubble's box at 1080 px width: 10 to 16 px by `n`.
+static func trail_side(n: int) -> float:
+	return TRAIL_BOX_MIN_PX + (TRAIL_BOX_MAX_PX - TRAIL_BOX_MIN_PX) * fposmod(float(n) * SIZE_SPREAD, 1.0)
+
+
+## A trail bubble's alpha at `t`: TRAIL_ALPHA_MAX down to 0, linear.
+static func trail_alpha(t: float) -> float:
+	return TRAIL_ALPHA_MAX * (1.0 - clampf(t, 0.0, 1.0))
+
+
+## The trail's clock (from `advance_fx`, after the bursts moved): a bubble
+## every TRAIL_EVERY_S while the piece falls; it stops at the first contact.
+func _advance_trail(seconds: float) -> void:
+	if _trail_piece == null:
+		return
+	if not _alive(_trail_piece) or (_trail_piece as Node).get("has_landed") == true or (_trail_piece as Node).get("is_held") == true:
+		_trail_piece = null
+		return
+	_trail_clock += seconds
+	while _trail_clock >= TRAIL_EVERY_S:
+		_trail_clock -= TRAIL_EVERY_S
+		_spawn_trail_bubble()
+
+
+func _trail_live() -> int:
+	return trail_particles().size()
+
+
+## The next trail bubble of the falling piece (never past TRAIL_MAX_LIVE or
+## the cap; only inside the water, so nothing rises out of the tank).
+func _spawn_trail_bubble() -> void:
+	var n: int = _trail_spawned
+	_trail_spawned += 1
+	if _trail_live() >= TRAIL_MAX_LIVE or _allowed(1, false) < 1:
+		return
+	var piece: Node2D = _trail_piece as Node2D
+	var at: Vector2 = piece.position + trail_spawn_offset(n, _trail_radius)
+	var side: float = trail_side(n) * _size_scale
+	if _layout != null and at.y - TRAIL_RISE_PX * _size_scale - side < _layout.wall_top_y:
+		return
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.TRAIL
+	burst.at = at
+	burst.side = side
+	burst.count = 1
+	burst.lifetime = TRAIL_LIFE_S
+	var sprite: Sprite2D = _take_trail()
+	sprite.set_meta(META_TRAIL, true)
+	burst.sprites.append(sprite)
+	burst.indices.append(n)
+	_start(burst)
+
+
+## A hidden sprite of the trail layer (its own pool), or a new one.
+func _take_trail() -> Sprite2D:
+	var layer: Node2D = trail_layer if trail_layer != null and _alive(trail_layer) else null
+	if layer == null:
+		return _take_classic(_bubble_texture)
+	var sprite: Sprite2D = null
+	while not _trail_free.is_empty():
+		var entry: Variant = _trail_free.pop_back()
+		if _alive(entry) and (entry as Node).get_parent() == layer:
+			sprite = entry as Sprite2D
+			break
+	if sprite == null:
+		sprite = Sprite2D.new()
+		sprite.set_meta(META_CLASSIC, true)
+		sprite.visible = false
+		layer.add_child(sprite)
+	sprite.texture = _bubble_texture
+	sprite.modulate = Color.WHITE
+	sprite.rotation = 0.0
+	return sprite
+
+
+## The landing (part 12): LAND_COUNT `fx_bubble` (box 10 to 14 px) leave the
+## lower rim of the piece of `radius_px` centred at `at` beside its contact
+## point and run LAND_TRAVEL_PX along the rim's upward tangent (so they never
+## cross the piece) over LAND_S, fading. Every piece (creatures and specials).
+## Clipped to the water body. None under Reduce Motion.
+func landing_bubbles(at: Vector2, radius_px: float) -> Array[Sprite2D]:
+	var drawn: Array[Sprite2D] = []
+	if reduce_motion:
+		return drawn
+	var allowed: int = _allowed(LAND_COUNT, false)
+	if allowed < 1:
+		return drawn
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.LAND
+	burst.at = at
+	burst.ring = radius_px
+	burst.travel = LAND_TRAVEL_PX * _size_scale
+	burst.count = LAND_COUNT
+	burst.lifetime = LAND_S
+	for index: int in _spread_indices(LAND_COUNT, allowed):
+		var sprite: Sprite2D = _take_classic(_bubble_texture, true)
+		sprite.set_meta(META_LANDING, true)
+		burst.sprites.append(sprite)
+		burst.indices.append(index)
+		drawn.append(sprite)
+	_start(burst)
+	return drawn
+
+
+## Landing bubble `k`'s direction: the upward tangent of the lower rim at
+## LAND_RIM_DEG[k] (outward on its own side).
+static func landing_direction(k: int) -> Vector2:
+	var rim: float = LAND_RIM_DEG[posmod(k, LAND_COUNT)]
+	return Vector2.from_angle(deg_to_rad(rim - 90.0 if rim < 90.0 else rim + 90.0))
+
+
+## Landing bubble `k`'s own time share at the burst's share `t`.
+static func landing_time(k: int, t: float) -> float:
+	var delay: float = LAND_DELAYS[posmod(k, LAND_COUNT)]
+	return clampf((t - delay) / (1.0 - delay), 0.0, 1.0)
+
+
+## Where landing bubble `k` is at the burst's share `t`, from the piece's
+## centre: just outside the rim at LAND_RIM_DEG[k], then along its direction
+## its own share of `travel_px` (ease out).
+static func landing_offset(k: int, radius_px: float, travel_px: float, side_px: float, t: float) -> Vector2:
+	var index: int = posmod(k, LAND_COUNT)
+	var rim: Vector2 = Vector2.from_angle(deg_to_rad(LAND_RIM_DEG[index])) * (radius_px + side_px * 0.5)
+	return rim + landing_direction(index) * travel_px * LAND_SPEEDS[index] * ease_out_quad(landing_time(index, t))
+
+
+## A landing bubble's box at 1080 px width: 10 to 14 px by index.
+static func landing_side(k: int) -> float:
+	return LAND_BOX_MIN_PX + (LAND_BOX_MAX_PX - LAND_BOX_MIN_PX) * fposmod(float(k) * SIZE_SPREAD, 1.0)
+
+
+## A landing bubble's alpha at the burst's share `t`: 0 before its delay, 1,
+## then down to 0 over the last 60 % of its own time.
+static func landing_alpha(k: int, t: float) -> float:
+	if t < LAND_DELAYS[posmod(k, LAND_COUNT)]:
+		return 0.0
+	var u: float = landing_time(k, t)
+	if u <= LAND_FADE_FROM:
+		return 1.0
+	return clampf((1.0 - u) / (1.0 - LAND_FADE_FROM), 0.0, 1.0)
 
 
 ## Floating "+N" text. A bloom merge (m5-design.md 3.2, 8.1) is `doubled`:

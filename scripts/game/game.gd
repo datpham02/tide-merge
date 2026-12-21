@@ -313,6 +313,10 @@ var _log_pending: String = ""
 var _best_submit_pending: bool = false
 ## Each piece's physics at the loss, by instance id, to bring it back as it was.
 var _retired_state: Dictionary = {}
+## SOU-252 (phase4-effects.md part 9): the sink wash's fade on the pool view.
+var _sink_wash_tween: Tween = null
+## SOU-252 (part 12): the drop trail's layer, under `%Pieces`.
+var _trail_layer: Node2D = null
 
 @onready var _world: Node2D = %World
 @onready var _pool_view: PoolView = %PoolView
@@ -373,6 +377,7 @@ func _ready() -> void:
 	power_ups.used.connect(_on_power_up_used)
 	score.score_changed.connect(_on_score_changed)
 	get_tree().debug_collisions_hint = settings.debug_physics
+	_add_trail_layer()
 	_apply_layout()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_limit_line.pulsed.connect(func() -> void: sound.play(SoundStub.CUE_PULSE))
@@ -424,6 +429,28 @@ func _notification(what: int) -> void:
 		if not in_level_mode():
 			score.save_best()
 		_save_book_counts()
+
+
+## The drop trail's layer (part 12): a Node2D right under `%Pieces`, so the
+## trail is drawn behind every piece and over the water.
+func _add_trail_layer() -> void:
+	_trail_layer = Node2D.new()
+	_trail_layer.name = "DropTrail"
+	_world.add_child(_trail_layer)
+	_world.move_child(_trail_layer, _pieces.get_index())
+	_effects.trail_layer = _trail_layer
+
+
+## The sink wash (part 9) goes to `to` over `seconds` (at once when 0).
+func _fade_sink_wash(to: float, seconds: float) -> void:
+	if _sink_wash_tween != null and _sink_wash_tween.is_valid():
+		_sink_wash_tween.kill()
+	_sink_wash_tween = null
+	if seconds <= 0.0:
+		_pool_view.set_sink_wash(to)
+		return
+	_sink_wash_tween = create_tween()
+	_sink_wash_tween.tween_method(_pool_view.set_sink_wash, _pool_view.sink_wash(), to, seconds)
 
 
 # --- Layout ------------------------------------------------------------------
@@ -665,6 +692,9 @@ func _reset_game(variant: String) -> void:
 	_end_sweep()
 	for child: Node in _effects.get_children():
 		child.queue_free()
+	_effects.stop_trail()
+	_fade_sink_wash(0.0, 0.0)
+	_limit_line.reduce_motion = CurrentView.system_reduce_motion()
 	wave.reset()
 	wave_sweeps = 0
 	state = State.STARTING
@@ -832,6 +862,8 @@ func _enter_menu() -> void:
 	_end_sweep()
 	for child: Node in _effects.get_children():
 		child.queue_free()
+	_effects.stop_trail()
+	_fade_sink_wash(0.0, 0.0)
 	wave.reset()
 	state = State.MENU
 	# A toast still waiting is dropped with its game (4.4).
@@ -1004,6 +1036,8 @@ func _update_tide(delta: float) -> void:
 	_update_line_height()
 	if tide.turned_between(previous, tide_time):
 		sound.play(SoundStub.CUE_TIDE_TURN)
+		# Part 7.3: the indicator's accent (the arrow already flipped above).
+		_limit_line.turned()
 
 
 func _update_line_height() -> void:
@@ -1188,6 +1222,9 @@ func _drop_held(x: float) -> void:
 	piece.visual.play_snap(slide, balance.get_float("drop_snap_visual_s"))
 	piece.reset_physics_interpolation()
 	piece.landed.connect(_on_dropped_landed, CONNECT_ONE_SHOT)
+	# Part 12: the Classic drop trail while a creature falls (never a special).
+	if not piece.is_special():
+		_effects.start_trail(piece, piece.radius_px)
 	drops += 1
 	if piece.is_special():
 		specials_dropped[piece.special] = int(specials_dropped.get(piece.special, 0)) + 1
@@ -1203,9 +1240,13 @@ func _drop_held(x: float) -> void:
 		_emit_level_goal()
 
 
-func _on_dropped_landed(_piece: Piece) -> void:
+func _on_dropped_landed(piece: Piece) -> void:
 	# The next piece appears on first contact or after the cooldown, whichever is first.
 	_cooldown = 0.0
+	# Part 12: the trail stops and the landing bubbles leave the contact.
+	_effects.stop_trail(piece)
+	if state == State.PLAYING and is_instance_valid(piece) and not piece.is_queued_for_deletion():
+		_effects.landing_bubbles(piece.position, piece.radius_px)
 
 
 ## The drop timer ran out (section 4, "What happens at zero", revision 6):
@@ -1574,6 +1615,7 @@ func _start_whale_clear() -> void:
 	state = State.CELEBRATING
 	whale_clears += 1
 	_drop_queued = false
+	_effects.stop_trail()
 	# A sweep cut short by a blue whale still used the meter; the meter does
 	# not fill during the celebration (section 9).
 	_end_sweep()
@@ -1658,14 +1700,15 @@ func _start_whale_wave() -> WaveSweepView:
 
 ## `in_whale_clear`: a pop of the blue whale celebration. Its bubbles are
 ## clipped to the tank's water body, and the blue whale gets its own splash.
-func _pop_piece(piece: Piece, shrink: float, in_whale_clear: bool = false) -> void:
+## `clipped`: the bubbles are clipped too (the level clear's pops, part 11).
+func _pop_piece(piece: Piece, shrink: float, in_whale_clear: bool = false, clipped: bool = false) -> void:
 	if not is_instance_valid(piece) or piece.is_queued_for_deletion():
 		return
 	# The blue whale (the largest, so the last) gets its own splash (part 6).
 	if in_whale_clear and not piece.is_special() and piece.size == balance.max_size():
 		_effects.whale_splash(piece.position, piece.radius_px)
 	else:
-		_effects.merge_burst(piece.position, piece.radius_px, in_whale_clear)
+		_effects.merge_burst(piece.position, piece.radius_px, in_whale_clear or clipped)
 	_effects.shrink_ghost(piece.visual, piece.position, shrink)
 	_pieces.remove_child(piece)
 	piece.queue_free()
@@ -2267,6 +2310,13 @@ func _start_level_clear() -> void:
 	pieces.sort_custom(_smaller_then_lower)
 	var duration: float = balance.get_float("level_win_celebration_s")
 	var shrink: float = balance.get_float("merge_shrink_time")
+	_effects.stop_trail()
+	# Part 11 (phase4-effects.md): white sparkles rise from the floor over the
+	# celebration, as the whale's (none under Reduce Motion); the pops are
+	# Classic rings with no burst ring, clipped to the tank.
+	var sparkle_margin: float = Effects.SPARKLE_BOX_MAX_PX * 0.5 * _effects.size_scale()
+	_effects.rising_sparkles(layout.left_x, layout.right_x, layout.floor_y - sparkle_margin,
+		layout.wall_top_y + sparkle_margin, duration, Effects.FX_WHITE)
 	for index: int in pieces.size():
 		var piece: Piece = pieces[index]
 		piece.retire()
@@ -2367,7 +2417,7 @@ func play_tier_clear_cue() -> void:
 ## the celebration freed it), so it is taken as a Variant and checked first.
 func _pop_celebrated(piece: Variant, shrink: float) -> void:
 	if is_instance_valid(piece):
-		_pop_piece(piece as Piece, shrink)
+		_pop_piece(piece as Piece, shrink, false, true)
 
 
 ## True when `piece` (the new waiting piece) is the last one the budget lets
@@ -2541,14 +2591,20 @@ func _start_game_over(fade: bool = false) -> void:
 	_pool_view.set_tilt(0.0)
 	sound.play(SoundStub.CUE_GAME_OVER)
 	var sink: float = balance.get_float("game_over_sink_time")
+	_effects.stop_trail()
+	# Part 9 (phase4-effects.md): the pile sinks (down 0.6 r, to 0.8, fading;
+	# 3 bubbles each); out of drops and under Reduce Motion a plain fade. The
+	# sink wash fades in over the tank's water either way.
+	var still: bool = _effects.reduce_motion
 	for piece: Piece in _all_pieces():
 		piece.retire()
 		piece.visual.set_shake(0.0)
-		if fade:
+		if fade or still:
 			piece.visual.play_fade(sink)
 		else:
-			piece.visual.play_shrink(sink)
-			_effects.sink_bubble(piece.position, piece.radius_px)
+			_effects.sink_piece(piece.visual, piece.radius_px, sink)
+			_effects.sink_bubble(piece.position, piece.radius_px, sink)
+	_fade_sink_wash(PoolView.SINK_WASH_ALPHA, sink)
 	if in_level_mode():
 		_set_assist_available(false)
 		# The fail is saved now (9.2) and logged once, here (11.1), unless the
@@ -2561,6 +2617,12 @@ func _start_game_over(fade: bool = false) -> void:
 	await get_tree().create_timer(sink, false).timeout
 	if game_id != _game_id:
 		return
+	# The sink's end pose and the full wash on this frame (a tween's last step
+	# may come after the timer in the same frame).
+	_fade_sink_wash(PoolView.SINK_WASH_ALPHA, 0.0)
+	if not fade and not still:
+		for piece: Piece in _all_pieces():
+			Effects.apply_sink(1.0, piece.visual, piece.radius_px)
 	if not in_level_mode():
 		_end_offer_open = _row_possible()
 	# With a row possible the pool is kept, hidden and still, for the reward.
@@ -2759,21 +2821,26 @@ func _revive_unsink(game_id: int) -> void:
 	var seconds: float = REVIVE_REDUCED_FADE_S if reduce else balance.get_float("revive_unsink_s")
 	for piece: Piece in _all_pieces():
 		_bring_back(piece, seconds, reduce)
+	# Part 9: the sink wash fades out with the pictures' return.
+	_fade_sink_wash(0.0, seconds)
 	var tween: Tween = create_tween()
 	tween.tween_interval(seconds)
 	tween.tween_callback(_revive_pops.bind(game_id))
 
 
-## A kept piece's picture comes back over `seconds`: it grows back from the sink
-## (or, with `fade`, fades in at full size).
+## A kept piece's picture comes back over `seconds`: it rises back from the sink
+## (part 9: from 0.6 r below and 0.8, the sink's ease in reversed) as it fades
+## in (or, with `fade`, fades in at full size and in place).
 func _bring_back(piece: Piece, seconds: float, fade: bool) -> void:
 	var visual: PieceVisual = piece.visual
 	if fade:
 		visual.scale = Vector2.ONE
+		visual.position.y = 0.0
 		visual.modulate.a = 0.0
 	var tween: Tween = visual.create_tween().set_parallel(true)
-	tween.tween_property(visual, "scale", Vector2.ONE, seconds)
-	tween.tween_property(visual, "modulate:a", 1.0, seconds)
+	tween.tween_property(visual, "scale", Vector2.ONE, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(visual, "position:y", 0.0, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(visual, "modulate:a", 1.0, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
 
 ## Step 3: the pieces over the line (the line where it is now) and the
@@ -2846,6 +2913,7 @@ func _start_extra_drops() -> void:
 	sound.play(SoundStub.CUE_UI_TAP, EXTRA_DROPS_CUE_PITCH)
 	for piece: Piece in _all_pieces():
 		_bring_back(piece, EXTRA_DROPS_FADE_S, false)
+	_fade_sink_wash(0.0, EXTRA_DROPS_FADE_S)
 	var game_id: int = _game_id
 	var tween: Tween = create_tween()
 	tween.tween_interval(EXTRA_DROPS_FADE_S)
