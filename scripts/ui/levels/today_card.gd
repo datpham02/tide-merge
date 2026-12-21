@@ -1,22 +1,28 @@
 class_name TodayCard
 extends PanelContainer
-## The Today card of the level map (m3-design.md 7.2, 12.1): 952 px wide, about
-## 150 px tall, at the top of the list (it scrolls away with it), shown only
-## once the daily challenge is open. Left: "Today", the day's level, its goal
-## and drops, and one small chip per rule (or "No rules"). Right: Play.
-## When today's daily is cleared the card says "Cleared today" with the reward
-## it paid ("+40") and Play becomes a secondary "Replay" (a replay pays 0).
+## The Today card of the level map (m3-design.md 7.2, 12.1): 952 x 150, pinned under the
+## top bar, shown only once the daily challenge is open. Left: "Today", the day's level,
+## then its goal and drops and the rules (or "No rules"). Right: Play. When today's
+## daily is cleared the card says "Cleared today" with the reward it paid ("+40") and
+## Play becomes a secondary "Replay" (a replay pays 0).
+##
+## Phase 4 (phase4-screens.md 7.1 item 3; SOU-249): the `today_card` plate (nine-patch
+## 48 / 48 / 48 / 56, cream with a gold edge); line 1 "Today" 44 `GOLD_DARK` and the status
+## 36 navy (the reward `coin_small` + "+40" 36 `GOLD_DARK`, 16 apart), line 2 the goal and
+## drops (icon 48 + number 36, 16 apart) and one `rule_plate` disc 48 per rule (the Timer's
+## seconds beside its disc); Play on `home_play` (`icon_play` + "Play") or Replay on
+## `button_back`, 248 x 120 at the right, both plates drawn whole and scaled to 120.
 ##
 ## The map owns the data: `show_daily` only draws what it is given. Play emits
 ## `play_pressed(level_id)` with the `ui_tap` cue.
 
 signal play_pressed(level_id: String)
 
-const PRIMARY_BUTTON: PackedScene = preload("res://scenes/ui/components/primary_button.tscn")
-const SECONDARY_BUTTON: PackedScene = preload("res://scenes/ui/components/secondary_button.tscn")
-const PLAY_ICON: Texture2D = preload("res://assets/icons/play.svg")
+const CARD_ART: Texture2D = preload("res://assets/ui/art/phase4/today_card.png")
+const PLAY_ICON: Texture2D = preload("res://assets/ui/art/phase4/icon_play.png")
 const COIN_ICON: Texture2D = preload("res://assets/ui/icons/m2/coin_small.svg")
 const DROPS_ICON: Texture2D = preload("res://assets/ui/art/levels/goal_drops.svg")
+const RULE_PLATE_ART: Texture2D = preload("res://assets/ui/art/phase4/rule_plate.png")
 const GOAL_ICONS: Dictionary = {
 	"score": preload("res://assets/ui/art/levels/goal_score.svg"),
 	"survive": preload("res://assets/ui/art/levels/goal_survive.svg"),
@@ -36,30 +42,25 @@ const PLAY_WORD: String = "Play"
 const REPLAY_WORD: String = "Replay"
 const NO_RULES_WORDS: String = "No rules"
 
-## The card's size (7.2: 952 × 150).
+## The card's size (7.1: 952 x 150).
 const HEIGHT: int = 150
-const PAD_X: int = 24
-const PAD_Y: int = 12
-const TITLE_FONT: int = 46
-const INFO_FONT: int = 38
-const INFO_ICON: int = 48
-const CHIP_HEIGHT: int = 52
-const CHIP_ICON: int = 40
-const CHIP_FONT: int = 30
-const PLAY_SIZE: Vector2 = Vector2(248.0, 120.0)
-const PLAY_FONT: int = 48
+## The content of the 120 px buttons (the scaled plates' lips: 12 on gold, 10 on cream).
+const PLAY_CONTENT: Vector4 = Vector4(16.0, 0.0, 16.0, 12.0)
+const REPLAY_CONTENT: Vector4 = Vector4(16.0, 0.0, 16.0, 10.0)
 
 var level_id: String = ""
 var cleared: bool = false
 var reward: int = 0
 
+var _body: Control = null
+var _top: HBoxContainer = null
 var _title: Label = null
 var _status: Label = null
 var _reward_box: HBoxContainer = null
 var _reward_label: Label = null
 var _info_row: HBoxContainer = null
-var _play: Button = null
-var _replay: Button = null
+var _play: ScaledPlateButton = null
+var _replay: ScaledPlateButton = null
 var _balance: Balance = null
 var _textures: CreatureTextures = null
 
@@ -68,79 +69,98 @@ func _init() -> void:
 	name = "TodayCard"
 	custom_minimum_size = Vector2(float(UiTokens.LEVEL_PANEL_WIDTH), float(HEIGHT))
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = UiTokens.CREAM
-	style.set_border_width_all(UiTokens.BORDER)
-	style.border_color = UiTokens.GOLD_DARK
-	style.set_corner_radius_all(UiTokens.RADIUS_M)
-	style.shadow_color = UiTokens.SHADOW
-	style.shadow_size = UiTokens.SHADOW_SOFT_SIZE
-	style.shadow_offset = Vector2(0.0, float(UiTokens.SHADOW_OFFSET_Y))
-	style.content_margin_left = float(PAD_X)
-	style.content_margin_right = float(PAD_X)
-	style.content_margin_top = float(PAD_Y)
-	style.content_margin_bottom = float(PAD_Y)
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = CARD_ART
+	style.texture_margin_left = 48.0
+	style.texture_margin_top = 48.0
+	style.texture_margin_right = 48.0
+	style.texture_margin_bottom = 56.0
+	style.set_content_margin_all(0.0)
 	add_theme_stylebox_override("panel", style)
 	_build()
 
 
 func _build() -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Row"
-	row.add_theme_constant_override("separation", UiTokens.SPACE_3)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
-	var left: VBoxContainer = VBoxContainer.new()
-	left.name = "Info"
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.add_theme_constant_override("separation", UiTokens.SPACE_1)
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(left)
-	var top: HBoxContainer = HBoxContainer.new()
-	top.name = "Top"
-	top.add_theme_constant_override("separation", UiTokens.SPACE_2)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	left.add_child(top)
-	_title = _label("Title", TITLE_WORD, TITLE_FONT, UiTokens.GOLD_DARK, &"SectionLabel")
-	top.add_child(_title)
-	_status = _label("Status", "", INFO_FONT, UiTokens.NAVY, &"SectionLabel")
-	top.add_child(_status)
-	_reward_box = HBoxContainer.new()
-	_reward_box.name = "Reward"
-	_reward_box.add_theme_constant_override("separation", 4)
-	_reward_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(_reward_box)
-	_reward_box.add_child(_icon(COIN_ICON, INFO_ICON))
-	_reward_label = _label("RewardValue", "", INFO_FONT, UiTokens.GOLD_DARK, &"SectionLabel")
+	_body = Control.new()
+	_body.name = "Row"
+	_body.mouse_filter = Control.MOUSE_FILTER_PASS
+	_body.custom_minimum_size = Vector2(float(UiTokens.LEVEL_PANEL_WIDTH), float(HEIGHT))
+	add_child(_body)
+	_top = _row("Top", UiTokens.SPACE_2)
+	_title = _label("Title", TITLE_WORD, UiTokens.TODAY_TITLE_FONT, UiTokens.GOLD_DARK)
+	_top.add_child(_title)
+	_status = _label("Status", "", UiTokens.TODAY_INFO_FONT, UiTokens.NAVY)
+	_top.add_child(_status)
+	_reward_box = _row("Reward", UiTokens.HUD_NUMBER_ICON_GAP)
+	_reward_box.get_parent().remove_child(_reward_box)
+	_top.add_child(_reward_box)
+	_reward_box.add_child(ResultKit.make_icon("Coin", COIN_ICON, float(UiTokens.TODAY_INFO_FONT)))
+	_reward_label = _label("RewardValue", "", UiTokens.TODAY_INFO_FONT, UiTokens.GOLD_DARK)
 	_reward_box.add_child(_reward_label)
-	_info_row = HBoxContainer.new()
-	_info_row.name = "Goal"
-	_info_row.add_theme_constant_override("separation", UiTokens.SPACE_2)
-	_info_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	left.add_child(_info_row)
-	_play = PRIMARY_BUTTON.instantiate() as Button
-	_play.name = "PlayButton"
-	_play.text = PLAY_WORD
-	_play.icon = PLAY_ICON
-	_setup_button(_play)
-	row.add_child(_play)
-	_replay = SECONDARY_BUTTON.instantiate() as Button
-	_replay.name = "ReplayButton"
-	_replay.text = REPLAY_WORD
-	_setup_button(_replay)
-	row.add_child(_replay)
+	_info_row = _row("Goal", UiTokens.TODAY_GROUP_GAP)
+	_play = _button("PlayButton", PLAY_WORD, true)
+	_replay = _button("ReplayButton", REPLAY_WORD, false)
+	_place()
 
 
-func _setup_button(button: Button) -> void:
-	button.custom_minimum_size = PLAY_SIZE
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	button.add_theme_font_size_override("font_size", PLAY_FONT)
+func _row(row_name: String, gap: int) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = row_name
+	row.add_theme_constant_override("separation", gap)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_child(row)
+	return row
+
+
+## Play (gold, `icon_play` + the word) or Replay (cream, the word), 248 x 120.
+func _button(button_name: String, words: String, gold: bool) -> ScaledPlateButton:
+	var button: ScaledPlateButton = ScaledPlateButton.new()
+	button.name = button_name
+	button.text = words
+	button.normal_art = ResultKit.PLAY_ART if gold else ResultKit.BACK_ART
+	button.pressed_art = ResultKit.PLAY_PRESSED_ART if gold else ResultKit.BACK_PRESSED_ART
+	button.art_margins = UiTokens.PLAY_PLATE_MARGINS if gold else UiTokens.BACK_PLATE_MARGINS
+	button.content_margins = PLAY_CONTENT if gold else REPLAY_CONTENT
+	button.file_height = UiTokens.PLAY_PLATE_FILE_HEIGHT if gold else UiTokens.BACK_PLATE_FILE_HEIGHT
+	button.pressed_brightness = UiTokens.HOME_PRESSED_PLAY if gold else UiTokens.HOME_PRESSED
+	button.sink_px = 4
+	button.gold_focus = false
+	button.centred_group = gold
+	if gold:
+		button.icon = PLAY_ICON
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", UiTokens.TODAY_BUTTON_ICON)
+		button.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
+	button.custom_minimum_size = UiTokens.TODAY_BUTTON
+	button.add_theme_font_size_override("font_size", UiTokens.TODAY_BUTTON_FONT)
+	button.add_theme_color_override("font_color", UiTokens.NAVY)
+	button.add_theme_constant_override("outline_size", 0)
+	button.set_meta("plate", "home_play" if gold else "button_back")
 	button.pressed.connect(_on_play)
+	_body.add_child(button)
+	UiMotion.wire_button(button)
+	return button
 
 
-## Draws the day's level `id` (`row` is its data): the goal, the drops, the rule
-## chips; `is_cleared` with the `paid` reward shows the cleared state.
+## Line 1 and line 2 at the left (32 in), centred on y 44 and 104; the button at the right,
+## 24 in, centred on the plate's face.
+func _place() -> void:
+	var width: float = float(UiTokens.LEVEL_PANEL_WIDTH)
+	var button_rect: Rect2 = Rect2(width - UiTokens.TODAY_BUTTON_RIGHT - UiTokens.TODAY_BUTTON.x, (UiTokens.TODAY_FACE - UiTokens.TODAY_BUTTON.y) * 0.5, UiTokens.TODAY_BUTTON.x, UiTokens.TODAY_BUTTON.y)
+	for button: Button in [_play, _replay]:
+		ResultKit.place(button, button_rect)
+	var room: float = button_rect.position.x - UiTokens.SPACE_2 - UiTokens.TODAY_PAD
+	for pair: Array in [[_top, UiTokens.TODAY_LINE_1_Y], [_info_row, UiTokens.TODAY_LINE_2_Y]]:
+		var row: HBoxContainer = pair[0]
+		var line: float = pair[1]
+		var row_size: Vector2 = row.get_combined_minimum_size()
+		row.size = Vector2(minf(row_size.x, room), row_size.y)
+		row.position = Vector2(UiTokens.TODAY_PAD, line - row_size.y * 0.5)
+		row.queue_sort()
+
+
+## Draws the day's level `id` (`row` is its data): the goal, the drops, the rules;
+## `is_cleared` with the `paid` reward shows the cleared state.
 func show_daily(id: String, row: Dictionary, is_cleared: bool, paid: int, balance: Balance) -> void:
 	level_id = id
 	cleared = is_cleared
@@ -155,6 +175,7 @@ func show_daily(id: String, row: Dictionary, is_cleared: bool, paid: int, balanc
 	_play.accessibility_name = "Play %s" % label
 	_replay.accessibility_name = "Replay %s" % label
 	_fill_info(row)
+	_place()
 
 
 func _fill_info(row: Dictionary) -> void:
@@ -164,33 +185,40 @@ func _fill_info(row: Dictionary) -> void:
 	var kind: String = LevelBook.goal_type(row)
 	var value: int = LevelBook.goal_value(row)
 	if kind == LevelBook.GOAL_MAKE:
-		# The goal creature is drawn in the equipped set (m6 7.2).
+		# The goal creature is drawn in the equipped set (m6 7.2), without its bubble.
 		_textures = SkinTextures.equipped()
-		var preview: CreaturePreview = CreaturePreview.new()
-		preview.name = "GoalCreature"
-		preview.custom_minimum_size = Vector2.ONE * float(INFO_ICON + 8)
-		preview.size = preview.custom_minimum_size
-		preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var tunables: Balance = _balance if _balance != null else Balance.load_default()
-		preview.show_creature(value, tunables, _textures, float(INFO_ICON) * 0.5)
-		_info_row.add_child(preview)
+		var creature: ResultCreature = ResultCreature.new()
+		creature.name = "GoalCreature"
+		creature.body_side = float(UiTokens.TODAY_INFO_ICON)
+		creature.custom_minimum_size = Vector2.ONE * float(UiTokens.TODAY_INFO_ICON)
+		creature.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_info_row.add_child(creature)
+		creature.show_creature(value, _balance if _balance != null else Balance.load_default(), _textures)
 	elif GOAL_ICONS.has(kind):
-		_info_row.add_child(_icon(GOAL_ICONS[kind], INFO_ICON))
-		_info_row.add_child(_label("GoalValue", str(value), INFO_FONT, UiTokens.NAVY, &"SectionLabel"))
-	_info_row.add_child(_icon(DROPS_ICON, INFO_ICON))
-	_info_row.add_child(_label("DropsValue", str(int(row.get("drops_max", 0))), INFO_FONT, UiTokens.NAVY, &"SectionLabel"))
+		_info_row.add_child(_pair(GOAL_ICONS[kind], "GoalValue", str(value)))
+	_info_row.add_child(_pair(DROPS_ICON, "DropsValue", str(int(row.get("drops_max", 0)))))
 	var chips: int = 0
 	for rule: String in LevelBook.rules(row):
 		if not RULE_ICONS.has(rule):
 			continue
 		var words: String = ""
 		if rule == ProgressStore.RULE_TIMER:
-			words = "%s s" % LevelStartCard._seconds(LevelBook.timer_s(row))
+			words = "%s s" % LevelStartCard.seconds_text(LevelBook.timer_s(row))
 		_info_row.add_child(_chip(rule, words, RULE_ICONS[rule]))
 		chips += 1
 	if chips == 0:
 		_info_row.add_child(_chip("none", NO_RULES_WORDS, null))
+
+
+## An icon 48 and its number 36, 16 apart (Board: a number keeps 16 px from its icon).
+func _pair(texture: Texture2D, value_name: String, value: String) -> HBoxContainer:
+	var pair: HBoxContainer = HBoxContainer.new()
+	pair.name = value_name + "Pair"
+	pair.add_theme_constant_override("separation", UiTokens.HUD_NUMBER_ICON_GAP)
+	pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pair.add_child(ResultKit.make_icon("Icon", texture, float(UiTokens.TODAY_INFO_ICON)))
+	pair.add_child(_label(value_name, value, UiTokens.TODAY_INFO_FONT, UiTokens.NAVY))
+	return pair
 
 
 func _on_play() -> void:
@@ -200,56 +228,29 @@ func _on_play() -> void:
 	play_pressed.emit(level_id)
 
 
-func _label(label_name: String, words: String, font: int, color: Color, variation: StringName) -> Label:
-	var label: Label = Label.new()
-	label.name = label_name
-	label.text = words
-	label.theme_type_variation = variation
-	label.add_theme_font_size_override("font_size", font)
-	label.add_theme_color_override("font_color", color)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+func _label(label_name: String, words: String, font: int, color: Color) -> Label:
+	var label: Label = ResultKit.make_label(label_name, words, font, color)
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
 
 
-func _icon(texture: Texture2D, px: int) -> TextureRect:
-	var icon: TextureRect = TextureRect.new()
-	icon.texture = texture
-	icon.custom_minimum_size = Vector2.ONE * float(px)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return icon
-
-
-## A small rule chip: the rule's icon (and the Timer's seconds), or a calm
-## "No rules" chip.
-func _chip(rule: String, words: String, icon: Texture2D) -> PanelContainer:
-	var chip: PanelContainer = PanelContainer.new()
+## One rule: its icon on a `rule_plate` disc 48 (and the Timer's seconds beside it), or the
+## words "No rules".
+func _chip(rule: String, words: String, icon: Texture2D) -> Control:
+	var chip: HBoxContainer = HBoxContainer.new()
 	chip.name = "Chip_%s" % rule
-	chip.custom_minimum_size = Vector2(float(CHIP_HEIGHT), float(CHIP_HEIGHT))
-	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.add_theme_constant_override("separation", UiTokens.SPACE_1)
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	chip.set_meta("rule", rule)
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = UiTokens.SKY_LIGHT if icon == null else Color.WHITE
-	style.set_border_width_all(UiTokens.BORDER_THIN)
-	style.border_color = UiTokens.NAVY
-	style.set_corner_radius_all(UiTokens.RADIUS_PILL)
-	style.content_margin_left = float(UiTokens.SPACE_1)
-	style.content_margin_right = float(UiTokens.SPACE_1)
-	chip.add_theme_stylebox_override("panel", style)
-	var inner: HBoxContainer = HBoxContainer.new()
-	inner.add_theme_constant_override("separation", 4)
-	inner.alignment = BoxContainer.ALIGNMENT_CENTER
-	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.add_child(inner)
 	if icon != null:
-		inner.add_child(_icon(icon, CHIP_ICON))
+		var disc: TextureRect = ResultKit.make_icon("Disc", RULE_PLATE_ART, float(UiTokens.TODAY_RULE_DISC))
+		var glyph: TextureRect = ResultKit.make_icon("Icon", icon, float(UiTokens.TODAY_RULE_ICON))
+		glyph.position = Vector2.ONE * float(UiTokens.TODAY_RULE_DISC - UiTokens.TODAY_RULE_ICON) * 0.5
+		disc.add_child(glyph)
+		chip.add_child(disc)
 	if not words.is_empty():
-		inner.add_child(_label("Words", words, CHIP_FONT, UiTokens.NAVY, &"SectionLabel"))
+		chip.add_child(_label("Words", words, UiTokens.TODAY_INFO_FONT, UiTokens.NAVY))
 	return chip
 
 
@@ -268,7 +269,7 @@ func reward_text() -> String:
 	return _reward_label.text if _reward_box.visible else ""
 
 
-## The rule ids of the chips, in order ("none" for the calm "No rules" chip).
+## The rule ids of the chips, in order ("none" for the "No rules" words).
 func chip_rules() -> Array[String]:
 	var rules: Array[String] = []
 	for child: Node in _info_row.get_children():
@@ -279,7 +280,12 @@ func chip_rules() -> Array[String]:
 
 func goal_texts() -> Array[String]:
 	var texts: Array[String] = []
-	for child: Node in _info_row.get_children():
-		if child is Label and (child.name == "GoalValue" or child.name == "DropsValue"):
-			texts.append((child as Label).text)
+	for label: Node in _info_row.find_children("*", "Label", true, false):
+		if label.name == "GoalValue" or label.name == "DropsValue":
+			texts.append((label as Label).text)
 	return texts
+
+
+## The two lines (tests: they end before the button).
+func lines() -> Array[Control]:
+	return [_top, _info_row]

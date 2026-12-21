@@ -26,16 +26,19 @@ func test_the_panel_shadow_token_is_small_and_the_shadow_stays_under_the_corner(
 	return true
 
 
+## Phase 4 (phase4-screens.md 7.2, part 10; SOU-249): the tier panel draws the `tier_panel`
+## nine-patch (48 / 48 / 48 / 58) instead of a `StyleBoxFlat` (border 6, radius 44, a small
+## shadow); its one border and its shadow are in the art.
 func test_the_tier_panel_style_has_one_border_a_small_shadow_and_antialiasing() -> bool:
 	var panel: TierPanel = TierPanel.new()
-	var style: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
-	assert_not_null(style, "tier panel has a flat style")
+	var style: StyleBoxTexture = panel.get_theme_stylebox("panel") as StyleBoxTexture
+	assert_not_null(style, "tier panel has a texture style")
 	if style != null:
-		assert_eq(style.border_width_left, UiTokens.BORDER, "border width")
-		assert_eq(style.corner_radius_top_left, UiTokens.RADIUS_M, "corner radius")
-		assert_true(style.anti_aliasing, "anti-aliased corners")
-		assert_true(style.shadow_size >= 1 and style.shadow_size <= MAX_PANEL_SHADOW, "shadow size is small")
-		assert_eq(style.shadow_offset.x, 0.0, "the shadow is not pushed sideways")
+		assert_eq(style.texture.resource_path, "res://assets/ui/art/phase4/tier_panel.png", "the tier_panel art")
+		assert_eq(style.texture_margin_left, 48.0, "nine-patch left margin")
+		assert_eq(style.texture_margin_top, 48.0, "nine-patch top margin")
+		assert_eq(style.texture_margin_right, 48.0, "nine-patch right margin")
+		assert_eq(style.texture_margin_bottom, 58.0, "nine-patch bottom margin (the lip)")
 	panel.free()
 	return true
 
