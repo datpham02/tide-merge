@@ -514,6 +514,15 @@ func test_pause_in_level_mode_has_levels_last_and_no_home() -> bool:
 		lowest = maxf(lowest, button.get_global_rect().end.y)
 		assert_true(button.size.y >= 136.0 - 0.5, "%s is at least 136 px tall" % button.text)
 	assert_eq(lowest, pause.levels_button().get_global_rect().end.y, "Levels is last")
+	# Phase 4 (phase4-screens.md 5, part 10; SOU-248): Levels at p + 608, or p + 760 with
+	# Recalibrate tilt.
+	var p: float = pause.panel().get_global_rect().position.y
+	assert_true(absf(pause.levels_button().get_global_rect().position.y - (p + 608.0)) <= 2.0, "Levels at p + 608")
+	pause.show_recalibrate(true)
+	await step_physics(2)
+	p = pause.panel().get_global_rect().position.y
+	assert_true(absf(pause.levels_button().get_global_rect().position.y - (p + 760.0)) <= 2.0, "Levels at p + 760 with Recalibrate tilt")
+	pause.show_recalibrate(false)
 	_ui.set_level_mode(false)
 	assert_true(pause.home_button().visible and not pause.levels_button().visible, "the endless Pause is back")
 	pause.close()
