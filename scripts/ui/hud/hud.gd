@@ -18,6 +18,15 @@ extends UiScreen
 ## outside the slots (it closes the fan and drops nothing). Everything else
 ## ignores the mouse (the hint pill, the toast slot, the target rings), so a tap
 ## anywhere else in the play area still drops.
+##
+## Phase 4 (phase4-screens.md part 4, SOU-247): the same rectangles on the Phase 4
+## art. Pause is the `hud_pause` picture; the Best, goal and hint pills are
+## `hud_pill`; the Next porthole is the `hud_porthole` picture with the creature
+## drawn inside; the NEXT tag is `hud_next_tag`; the event chips are `hud_chip` and
+## move with the top inset; the amber drops part is `hud_chip_amber`; the Book
+## toast is on `hud_toast`. The power-up button and the slots draw their own plates
+## (`tray_*`). Reduce Motion (`reduce_motion`) also stops the drops pulse and the
+## meter's halo pulse and wobble (4.3).
 
 ## The tilt buttons feed the core through the `tilt_left` / `tilt_right` input
 ## actions, which the core reads every frame (`Hud.tilt_direction()`).
@@ -75,6 +84,7 @@ const HINT_WAVE: String = "Tap again for wave"
 @onready var _goal_creature: CreaturePreview = %GoalCreature
 @onready var _goal_check: Control = %GoalCheck
 @onready var _goal_label: Label = %GoalLabel
+@onready var _goal_row: HBoxContainer = %GoalRow
 @onready var _goal_bar: GoalBar = %GoalBar
 @onready var _drops_chip: PanelContainer = %DropsChip
 @onready var _drops_ring: RingMeter = %DropsRing
@@ -86,21 +96,23 @@ const HINT_WAVE: String = "Tap again for wave"
 const GOAL_SCORE: String = "score"
 const GOAL_MAKE: String = "make"
 const GOAL_SURVIVE: String = "survive"
-## The goal pill's number: the largest font, the smallest, and the room beside
-## the icon (the pill is 270 px wide, and ends at x 446 like the Best pill).
+## The goal pill's number: the largest font and the smallest. It gets the goal
+## box's width less the icon beside it and the 16 px gap (Board, SOU-245 review).
 const GOAL_FONT_MAX: int = 54
 const GOAL_FONT_MIN: int = 30
-const GOAL_LABEL_ROOM: float = 88.0
 const GOAL_CREATURE_RADIUS: float = 40.0
 ## A Make creature not made yet: a dim silhouette; made: lit, with a check.
 const GOAL_DIM: Color = Color(0.25, 0.28, 0.4, 0.55)
 ## The drops part is the right half of the goal pill (Board decision 2026-12-06:
 ## no separate chip), after a thin divider: a blue drop icon and a big number.
-## Amber and pulsing from 5 left (the game decides, `level_drops_changed`).
+## Amber and pulsing from 5 left (the game decides, `level_drops_changed`); the
+## amber plate is `hud_chip_amber` (phase4-screens.md 4.3).
 const CHIP_PULSE_HZ: float = 2.0
 const CHIP_PULSE_GROW: float = 0.06
-const CHIP_AMBER: Color = UiTokens.GOLD
+const CHIP_AMBER_ART: Texture2D = preload("res://assets/ui/art/phase4/hud_chip_amber.png")
 const CHIP_FONT: int = 56
+## The Book toast's plate (4.2 item 12).
+const TOAST_ART: Texture2D = preload("res://assets/ui/art/phase4/hud_toast.png")
 ## The drops number is clamped to 3 digits and its holder is always as wide as
 ## "000", so the pill never changes width and the divider never moves.
 const DROPS_MAX: int = 999
@@ -126,9 +138,11 @@ const BLOOM_RING: Color = Color("#7FB800")
 ## its pulse peak) starts at x 390, the arrow band is y 380 to 550 at 1920,
 ## and the power button starts at x 886. The Bloom chip (152 px), a 10 px gap
 ## and the Slack chip with its "Calm" label (200 px) fill x 24 to 386 at y 278
-## to 374. The HUD is anchored to the top, so taller phones keep the same place.
+## to 374. The HUD is anchored to the top, so taller phones keep the same place;
+## a top inset moves them down with the rest of the top bar (phase4-screens.md
+## 4.2 item 11: a notch would otherwise put them over the score).
 const EVENT_CHIP_LEFT: float = 24.0
-const EVENT_CHIP_TOP: float = 278.0
+const EVENT_CHIP_TOP: float = UiTokens.HUD_CHIP_Y
 const EVENT_CHIP_GAP: float = 10.0
 
 var _bloom_chip: EventChip = null
@@ -152,8 +166,10 @@ var _end_left: float = -1.0
 var _level_over: bool = false
 var _chip_clock: float = 0.0
 var _chip_style_cream: StyleBox = null
-var _chip_style_amber: StyleBoxFlat = null
+var _chip_style_amber: StyleBoxTexture = null
 var _goal_made_shown: bool = false
+## The top safe-area inset (base px) the HUD was given; the chips move with it.
+var _inset_top: float = 0.0
 
 ## The fan is open (or opening); how far out it is, 0 to 1; its tween.
 var _fan_open: bool = false
@@ -207,8 +223,18 @@ func _ready() -> void:
 		tray_slot.tapped.connect(_on_slot_tapped)
 		tray_slot.visible = false
 	_power_button.tapped.connect(_on_power_button_tapped)
+	_power_button.reduce_motion = reduce_motion
 	_fan_scrim.gui_input.connect(_on_scrim_input)
+	(_hint_pill.get_parent() as Control).resized.connect(_on_hint_slot_resized)
 	bind_power_ups(PowerUps.shared())
+
+
+## The insets move the whole top bar (the `%Safe` margin) and the event chips,
+## which sit outside it (phase4-screens.md 4.2 item 11, C14).
+func set_insets(top: float, bottom: float) -> void:
+	super.set_insets(top, bottom)
+	_inset_top = maxf(top, 0.0)
+	_place_event_chips()
 
 
 func on_score_changed(score: int, best: int) -> void:
@@ -644,11 +670,10 @@ func _process(delta: float) -> void:
 	if _assist_armed and _level_game != null and is_instance_valid(_level_game):
 		var pops: Array[Piece] = _level_game.call("power_up_targets", PowerUps.POP)
 		_set_targets(pops)
-	if not _targets.is_empty():
+	if not _targets.is_empty() and is_visible_in_tree():
 		_ring_clock += delta
 		_target_rings.queue_redraw()
 	_step_gift_ring(delta)
-
 
 
 ## A white ring (navy edge on both sides, so it shows on light and dark water)
@@ -682,14 +707,51 @@ func _hide_hint() -> void:
 	_toast_slot.visible = true
 
 
-## The largest caption size at which the text fits the pill on one line.
+## The largest caption size (42 down to 30) at which the text fits the slot's
+## real width less 48 on one line (phase4-screens.md 4.2 item 4: 370 wide in
+## the endless game, 248 beside the goal pill). A text still too wide at 30
+## wraps onto two lines of the 106 px pill instead of running out of it.
 func _fit_hint_font() -> void:
 	var font: Font = _hint_label.get_theme_font("font")
-	var room: float = 370.0 - 2.0 * 24.0
+	var room: float = hint_text_room()
 	var fitted: int = UiTokens.FONT_CAPTION
 	while fitted > UiTokens.HINT_FONT_MIN and font.get_string_size(_hint_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
 		fitted -= 2
+	var one_line: bool = font.get_string_size(_hint_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x <= room
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_OFF if one_line else TextServer.AUTOWRAP_WORD_SMART
 	_hint_label.add_theme_font_size_override("font_size", fitted)
+
+
+## The room the hint's text may use: the slot's real width less 48.
+func hint_text_room() -> float:
+	var slot_width: float = (_hint_pill.get_parent() as Control).size.x
+	return maxf(slot_width, 1.0) - UiTokens.HUD_HINT_PAD
+
+
+## The slot changes width with the mode (the goal pill is wider than Best): the
+## text showing is fitted again.
+func _on_hint_slot_resized() -> void:
+	if _hint_pill.visible:
+		_fit_hint_font()
+
+
+## The hint's font size now (tests).
+func hint_font_size() -> int:
+	return _hint_label.get_theme_font_size("font_size")
+
+
+## The hint text's drawn width on one line, or the widest of its lines (tests).
+func hint_text_width() -> float:
+	var font: Font = _hint_label.get_theme_font("font")
+	var font_size: int = hint_font_size()
+	if _hint_label.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		return font.get_string_size(_hint_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	return font.get_multiline_string_size(_hint_label.text, HORIZONTAL_ALIGNMENT_LEFT, hint_text_room(), font_size).x
+
+
+## The hint's lines now: 1, or 2 when the text wraps.
+func hint_line_count() -> int:
+	return _hint_label.get_line_count()
 
 
 ## True when the hint pill is showing.
@@ -750,6 +812,7 @@ func show_book_toast(creature_size: int) -> bool:
 	var coins: int = rewards[creature_size - 1] if creature_size <= rewards.size() else 0
 	var toast: BookToast = BookToast.new()
 	toast.setup(creature_size, _balance, _textures, coins)
+	toast.add_theme_stylebox_override("panel", _toast_plate())
 	clear_toast()
 	_toast = toast
 	_toast_tween = toast.play(_book_toast_layer(), reduce_motion)
@@ -757,8 +820,37 @@ func show_book_toast(creature_size: int) -> bool:
 	return true
 
 
-## Reduce Motion: the Ocean Book toast fades in the centre without rising.
-var reduce_motion: bool = false
+## The Book toast's plate: `hud_toast` (nine-patch 40 / 40 / 40 / 46) with the
+## toast's own content margins, so its contents sit where they always did.
+func _toast_plate() -> StyleBoxTexture:
+	var plate: StyleBoxTexture = _nine_patch(TOAST_ART, UiTokens.HUD_TOAST_MARGINS)
+	plate.content_margin_left = float(UiTokens.BOOK_TOAST_PAD)
+	plate.content_margin_right = float(UiTokens.BOOK_TOAST_PAD)
+	plate.content_margin_top = float(UiTokens.BOOK_TOAST_PAD) - 4.0
+	plate.content_margin_bottom = float(UiTokens.BOOK_TOAST_PAD) - 4.0
+	return plate
+
+
+static func _nine_patch(texture: Texture2D, margins: Vector4) -> StyleBoxTexture:
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = texture
+	style.texture_margin_left = margins.x
+	style.texture_margin_top = margins.y
+	style.texture_margin_right = margins.z
+	style.texture_margin_bottom = margins.w
+	return style
+
+
+## Reduce Motion: the Ocean Book toast fades in the centre without rising, and
+## (phase4-screens.md 4.3) the drops part does not pulse and the full meter's
+## halo shows without its pulse and wobble.
+var reduce_motion: bool = false:
+	set(value):
+		reduce_motion = value
+		if _power_button != null:
+			_power_button.reduce_motion = value
+		if value and _drops_chip != null:
+			_drops_chip.scale = Vector2.ONE
 var _toast_layer: Control = null
 
 
@@ -889,7 +981,7 @@ func _place_event_chips() -> void:
 	if _bloom_chip == null:
 		return
 	var x: float = EVENT_CHIP_LEFT
-	var y: float = EVENT_CHIP_TOP
+	var y: float = EVENT_CHIP_TOP + _inset_top
 	for chip: EventChip in [_bloom_chip, _slack_chip]:
 		if not chip.visible:
 			continue
@@ -909,10 +1001,12 @@ func slack_chip() -> EventChip:
 
 func _setup_level_elements() -> void:
 	_chip_style_cream = _drops_chip.get_theme_stylebox("panel")
-	var cream: StyleBoxFlat = _chip_style_cream as StyleBoxFlat
-	if cream != null:
-		_chip_style_amber = cream.duplicate() as StyleBoxFlat
-		_chip_style_amber.bg_color = CHIP_AMBER
+	# Amber: `hud_chip_amber` (phase4-screens.md 4.3) with the cream style's content
+	# margins, so the drop icon and the number never move when it turns amber.
+	_chip_style_amber = _nine_patch(CHIP_AMBER_ART, UiTokens.HUD_CHIP_AMBER_MARGINS)
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_chip_style_amber.set_content_margin(side, _chip_style_cream.get_content_margin(side))
+	_goal_panel.custom_minimum_size = UiTokens.HUD_GOAL_PILL
 	_drops_chip.resized.connect(func() -> void: _drops_chip.pivot_offset = _drops_chip.size * 0.5)
 	(_drops_label.get_parent() as Control).resized.connect(_centre_drops_label)
 	_drops_ring.track_color = Color(UiTokens.NAVY, 0.0)
@@ -1044,7 +1138,18 @@ func _refresh_goal() -> void:
 		if lit and not _goal_made_shown and is_visible_in_tree():
 			UiMotion.bump(_goal_creature)
 		_goal_made_shown = lit
-	_fit_font(_goal_label, GOAL_LABEL_ROOM, GOAL_FONT_MAX, GOAL_FONT_MIN)
+	_fit_font(_goal_label, goal_label_room(), GOAL_FONT_MAX, GOAL_FONT_MIN)
+
+
+## The goal number's room: the goal box's width less the icon (or ring) beside
+## it and the row's 16 px gap.
+func goal_label_room() -> float:
+	var room: float = (_goal_row.get_parent() as Control).custom_minimum_size.x
+	var gap: float = float(_goal_row.get_theme_constant("separation"))
+	for icon: Control in [_goal_icon, _goal_ring]:
+		if icon.visible:
+			room -= icon.custom_minimum_size.x + gap
+	return room
 
 
 ## True while the end window of 2.3 runs (the last drop is made).
@@ -1090,7 +1195,8 @@ func _centre_drops_label() -> void:
 
 ## Amber chip: a gentle 2 Hz grow, so it never relies on colour alone.
 func _pulse_drops_chip(delta: float) -> void:
-	if not _chip_amber():
+	if not _chip_amber() or reduce_motion or not is_visible_in_tree():
+		_drops_chip.scale = Vector2.ONE
 		return
 	_chip_clock += delta
 	var pulse: float = 0.5 - 0.5 * cos(_chip_clock * TAU * CHIP_PULSE_HZ)
@@ -1270,6 +1376,12 @@ func drops_text() -> String:
 
 func drops_amber() -> bool:
 	return _chip_amber()
+
+
+## The drops part's plate: `hud_chip_amber` while amber, null (no plate) otherwise.
+func drops_plate() -> Texture2D:
+	var style: StyleBoxTexture = _drops_chip.get_theme_stylebox("panel") as StyleBoxTexture
+	return style.texture if style != null else null
 
 
 ## The end window's ring: how full it is, and whether it shows.

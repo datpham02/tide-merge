@@ -10,14 +10,21 @@ extends Control
 ##
 ## The HUD drives it with `show_state()` each frame from the game's
 ## `BloomEvent` / `SlackEvent` (pure state, so Pause freezes it).
+##
+## Phase 4 (phase4-screens.md 4.2 item 11): the plate is the `hud_chip` picture
+## (nine-patch, cream at 68 %), a child drawn behind the ring, glyph and text.
 
 const HEIGHT: float = 96.0
+const PLATE_ART: Texture2D = preload("res://assets/ui/art/phase4/hud_chip.png")
 ## Each chip's fixed width: the Bloom chip holds "×2", the Slack chip the word
 ## "Calm" (Board 2026-12-09). Side by side with a 10 px gap from x 24 they end
 ## at x 386, left of the waiting piece's timer ring (x 390 at its widest).
 const BLOOM_WIDTH: float = 152.0
 const SLACK_WIDTH: float = 200.0
 const RING_WIDTH: float = 7.0
+## With a text the ring sits this much left of the round end's centre and shrinks
+## just enough to stay 16 px clear of the text.
+const RING_SHIFT: float = 4.0
 const GLYPH_INSET: float = 12.0
 const BLINK_HZ: float = 2.0
 const BLINK_DIM: float = 0.35
@@ -38,12 +45,30 @@ var reduce_motion: bool = false
 ## 0 to 1: the ring's sweep now.
 var fraction: float = 0.0
 
+var _plate: NinePatchRect = null
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(chip_width, HEIGHT)
 	size = Vector2(chip_width, HEIGHT)
+	_plate = NinePatchRect.new()
+	_plate.name = "Plate"
+	_plate.texture = PLATE_ART
+	_plate.patch_margin_left = int(UiTokens.HUD_CHIP_MARGINS.x)
+	_plate.patch_margin_top = int(UiTokens.HUD_CHIP_MARGINS.y)
+	_plate.patch_margin_right = int(UiTokens.HUD_CHIP_MARGINS.z)
+	_plate.patch_margin_bottom = int(UiTokens.HUD_CHIP_MARGINS.w)
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.show_behind_parent = true
+	_plate.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_plate)
 	visible = false
+
+
+## The plate under the ring and the glyph (tests).
+func plate() -> NinePatchRect:
+	return _plate
 
 
 ## The text's font size: the largest up to FONT_CAPTION that fits beside the glyph.
@@ -84,15 +109,36 @@ func is_blinking() -> bool:
 	return visible and modulate.a < 1.0
 
 
-func _draw() -> void:
-	var plate: StyleBoxFlat = StyleBoxFlat.new()
-	plate.bg_color = UiTokens.CREAM
-	plate.set_border_width_all(UiTokens.BORDER_THIN)
-	plate.border_color = UiTokens.NAVY
-	plate.set_corner_radius_all(int(HEIGHT * 0.5))
-	draw_style_box(plate, Rect2(Vector2.ZERO, size))
-	var centre: Vector2 = Vector2(HEIGHT * 0.5, HEIGHT * 0.5) if not text.is_empty() else size * 0.5
+## The ring's centre: left in the chip when it has a text, else the middle.
+func ring_centre() -> Vector2:
+	if text.is_empty():
+		return size * 0.5
+	return Vector2(HEIGHT * 0.5 - RING_SHIFT, HEIGHT * 0.5)
+
+
+## The ring's radius: as before, but with a text it ends 16 px before the text's
+## room (Board, SOU-245 review: a number and an icon beside it are 16 px apart).
+func ring_radius() -> float:
 	var radius: float = HEIGHT * 0.5 - UiTokens.BORDER_THIN - RING_WIDTH * 0.5 - 2.0
+	if text.is_empty():
+		return radius
+	return minf(radius, HEIGHT - float(UiTokens.HUD_NUMBER_ICON_GAP) - ring_centre().x - RING_WIDTH * 0.5)
+
+
+## The ring's right edge and the text's left edge, in the chip (tests).
+func ring_right() -> float:
+	return ring_centre().x + ring_radius() + RING_WIDTH * 0.5
+
+
+func text_left() -> float:
+	var font: Font = get_theme_default_font()
+	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, text_font_size())
+	return HEIGHT + (size.x - HEIGHT - TEXT_PAD - text_size.x) * 0.5
+
+
+func _draw() -> void:
+	var centre: Vector2 = ring_centre()
+	var radius: float = ring_radius()
 	draw_arc(centre, radius, 0.0, TAU, 48, Color(UiTokens.NAVY, 0.18), RING_WIDTH, true)
 	if fraction > 0.0:
 		draw_arc(centre, radius, -PI * 0.5, -PI * 0.5 + TAU * fraction, 48, ring_color, RING_WIDTH, true)

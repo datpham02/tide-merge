@@ -6,8 +6,18 @@ extends Button
 ## steps, a gold glow pulsing twice a second when full), and a small dot when the
 ## player owns any power-up. It dims to 40 % when nothing is owned and the meter
 ## is not full. A tap opens or closes the fan (the HUD decides); it has no logic.
+##
+## Phase 4 (phase4-screens.md 4.2 item 8, SOU-247): the plate is the `tray_button`
+## picture (a glass disc, at most 70 % opaque), a child drawn behind the ring, the
+## icon and the dots, which stay code-drawn. Open, a gold edge is drawn round it as
+## before. Reduce Motion (4.3): the full meter's halo shows steady, with no pulse
+## and no wobble. Nothing loops while the button is hidden.
 
 signal tapped
+
+const PLATE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_button.png")
+## The steady halo's strength under Reduce Motion (the pulse's middle).
+const STEADY_GLOW: float = 0.5
 
 const WOBBLE_EVERY_S: float = 3.0
 const WOBBLE_RAD: float = 0.07
@@ -30,6 +40,17 @@ var _glow: float = 0.0
 var _flash: float = 0.0
 var _glow_tween: Tween = null
 var _wobble_tween: Tween = null
+var _plate: TextureRect = null
+## The full meter's halo is on (it pulses unless Reduce Motion).
+var _halo_on: bool = false
+
+## Reduce Motion: the halo is steady, no wobble (the HUD sets it).
+var reduce_motion: bool = false:
+	set(value):
+		if value == reduce_motion:
+			return
+		reduce_motion = value
+		_restart_glow()
 
 
 func _ready() -> void:
@@ -45,11 +66,32 @@ func _ready() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_body)
+	_plate = TextureRect.new()
+	_plate.name = "Plate"
+	_plate.texture = PLATE_ART
+	_plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.show_behind_parent = true
+	_plate.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_body.add_child(_plate)
 	_body.draw.connect(_draw_body)
 	pressed.connect(_on_pressed)
 	resized.connect(_on_resized)
 	_on_resized()
 	_apply_look()
+
+
+func _notification(what: int) -> void:
+	# Nothing loops while hidden (phase4-screens.md 8): the halo starts again when
+	# the button shows.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _body != null:
+		_restart_glow()
+
+
+## The plate under the ring (tests).
+func plate() -> TextureRect:
+	return _plate
 
 
 func _on_pressed() -> void:
@@ -123,8 +165,14 @@ func is_meter_full() -> bool:
 	return _meter_value >= _meter_max
 
 
-## True while the full ring's gold glow pulses.
+## True while the full ring's gold glow shows (pulsing, or steady under Reduce Motion).
 func is_glowing() -> bool:
+	return _halo_on
+
+
+## True while the halo pulses and the button wobbles (never under Reduce Motion,
+## never while hidden).
+func is_pulsing() -> bool:
 	return _glow_tween != null and _glow_tween.is_valid()
 
 
@@ -160,6 +208,25 @@ func _apply_look() -> void:
 
 func _start_glow() -> void:
 	_stop_glow()
+	_halo_on = true
+	_restart_glow()
+
+
+## Starts the pulse and the wobble when the halo is on, the button shows and
+## motion is not reduced; else the halo is steady (or off) and nothing loops.
+func _restart_glow() -> void:
+	if _body == null:
+		return
+	for tween: Tween in [_glow_tween, _wobble_tween]:
+		if tween != null:
+			tween.kill()
+	_glow_tween = null
+	_wobble_tween = null
+	_body.rotation = 0.0
+	_glow = STEADY_GLOW if _halo_on else 0.0
+	_body.queue_redraw()
+	if not _halo_on or reduce_motion or not is_visible_in_tree():
+		return
 	var half: float = 0.5 / UiTokens.SLOT_GLOW_HZ
 	_glow_tween = create_tween().set_loops()
 	_glow_tween.tween_method(_set_glow, 0.0, 1.0, half).set_trans(Tween.TRANS_SINE)
@@ -177,6 +244,7 @@ func _stop_glow() -> void:
 			tween.kill()
 	_glow_tween = null
 	_wobble_tween = null
+	_halo_on = false
 	_glow = 0.0
 	_body.rotation = 0.0
 	_body.queue_redraw()
@@ -202,13 +270,10 @@ func _draw_body() -> void:
 	var centre: Vector2 = size * 0.5
 	var outer: float = minf(size.x, size.y) * 0.5
 	var border_width: float = float(UiTokens.BORDER + (2 if _open else 0))
-	# Glass plate: cream at 70 %, a navy (open: gold) edge.
-	var plate: Color = UiTokens.CREAM
-	plate.a = UiTokens.SLOT_PLATE_ALPHA
-	_body.draw_circle(centre, outer, plate, true, -1.0, true)
-	var edge: Color = UiTokens.GOLD if _open else UiTokens.NAVY
-	edge.a = 1.0 if _open else UiTokens.SLOT_PLATE_ALPHA
-	_body.draw_arc(centre, outer - border_width * 0.5, 0.0, TAU, 64, edge, border_width, true)
+	# The glass plate is the `tray_button` picture (the Plate child, behind this
+	# drawing); open, a gold edge is drawn over its rim as before.
+	if _open:
+		_body.draw_arc(centre, outer - border_width * 0.5, 0.0, TAU, 64, UiTokens.GOLD, border_width, true)
 	# The ring sits inside the edge.
 	var ring_width: float = float(UiTokens.SLOT_RING_WIDTH)
 	var ring_radius: float = outer - border_width - ring_width * 0.5

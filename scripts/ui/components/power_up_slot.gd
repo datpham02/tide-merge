@@ -7,28 +7,46 @@ extends Button
 ##
 ## The slot is a Button only for its touch handling; everything drawn lives on
 ## the `Body` child, which is what lifts (armed), shakes (rejected) and dims.
+##
+## Phase 4 (phase4-screens.md 4.2 items 9 and 10, SOU-247): the plate is the
+## `tray_slot` picture (glass, at most 70 % opaque), the icons are the Phase 3 Shop
+## icons `shop_icon_*` in 104, the count sits on `tray_badge` (60 x 44, "×n" 38
+## white) and FREE on `tray_badge_free` (a gift tag 44 tall, 25 navy, with the bow on its
+## left end; Board, SOU-247 render review 2). An armed slot shows the
+## gold `tray_slot_armed` ring (148) behind it and lifts 12 px; the assist slot
+## keeps the ring at TRAY_ASSIST_RING_ALPHA as its gold outline. All are nodes with
+## textures: nothing is drawn by code.
 
 signal tapped(kind: String)
 
-const PLATE_CORNER: float = 44.0
+const PLATE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_slot.png")
+const ARMED_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_slot_armed.png")
+const BADGE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_badge.png")
+const BADGE_FREE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_badge_free.png")
 ## The ribbon variant (m3-design.md 2.5, 14.1 item 12): the free assist Pop. It
-## is not a `PowerUps` kind; it has the Pop icon, the gift ribbon where the
-## count badge sits, never dims and shows no count.
+## is not a `PowerUps` kind; it has the Pop icon, the gift ribbon on its top-left
+## corner and a FREE pill instead of the count, and never dims.
 const ASSIST: String = "assist"
 const RIBBON_PATH: String = "res://assets/ui/art/levels/gift_ribbon.svg"
-## The ribbon is tied across the top of the slot: its bow above the top edge, its
-## tails on the plate; the FREE label sits where the count badge does, over it.
+## FREE is a gift tag (Board, SOU-247 render review 2): a pill as tall as the x2 badge,
+## centred on the slot and straddling its top edge (half above, half below), the word at
+## 25 with 2 px letter spacing. The bow is tied on the pill's left end: its ink (file x
+## 15..113, y 31..107 of 128, so RIBBON_INK in the 96 box) is centred on the pill's middle
+## line and a third of its width lies over the pill; the word starts TRAY_FREE_BOW_GAP
+## after it. The bow is drawn over the pill.
 const RIBBON_SIDE: float = 96.0
-const RIBBON_POS: Vector2 = Vector2(0.0, -60.0)
+const RIBBON_INK: Rect2 = Rect2(11.25, 23.25, 73.5, 57.0)
+## On the assist slot the Pop icon sits this much lower, so its spark clears the FREE tag.
+const ASSIST_ICON_DROP: float = 8.0
 const FREE_TEXT: String = "FREE"
-const GLOW_SIZE: int = 20
 const PULSE_SCALE: float = 1.14
 const PULSE_S: float = 0.5
+## The Classic fan icons are the Phase 3 Shop icons (m6 4.6: never skinned).
 const ICON_PATHS: Dictionary = {
-	ASSIST: "res://assets/ui/icons/powerups/powerup_pop.svg",
-	PowerUps.POP: "res://assets/ui/icons/powerups/powerup_pop.svg",
-	PowerUps.SHRINK: "res://assets/ui/icons/powerups/powerup_shrink.svg",
-	PowerUps.WAVE: "res://assets/ui/icons/powerups/powerup_wave.svg",
+	ASSIST: "res://assets/ui/art/phase3/shop_icon_pop.png",
+	PowerUps.POP: "res://assets/ui/art/phase3/shop_icon_pop.png",
+	PowerUps.SHRINK: "res://assets/ui/art/phase3/shop_icon_shrink.png",
+	PowerUps.WAVE: "res://assets/ui/art/phase3/shop_icon_wave.png",
 }
 const SHAKE_PX: float = 8.0
 const SHAKE_WAVES: float = 3.0
@@ -36,8 +54,11 @@ const SHAKE_WAVES: float = 3.0
 @export var kind: String = PowerUps.POP
 
 var _body: Control
+var _armed_ring: TextureRect
+var _plate: TextureRect
 var _icon: TextureRect
-var _badge: Label
+var _badge: NinePatchRect
+var _badge_label: Label
 var _ribbon: TextureRect
 var _count: int = 0
 var _armed: bool = false
@@ -48,7 +69,6 @@ var _lift_tween: Tween = null
 var _shake_tween: Tween = null
 var _pulse_tween: Tween = null
 var _pulses: int = 0
-var _plate: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _ready() -> void:
@@ -59,7 +79,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_plate.set_corner_radius_all(int(PLATE_CORNER))
 	_build_body()
 	pressed.connect(_on_pressed)
 	resized.connect(_on_resized)
@@ -77,29 +96,36 @@ func _build_body() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_body)
-	_body.draw.connect(_draw_body)
-	_icon = TextureRect.new()
-	_icon.name = "Icon"
-	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon.texture = load(ICON_PATHS[kind]) as Texture2D
+	_armed_ring = _picture("ArmedRing", ARMED_ART)
+	_armed_ring.visible = is_ribbon()
+	_body.add_child(_armed_ring)
+	_plate = _picture("Plate", PLATE_ART)
+	_body.add_child(_plate)
+	_icon = _picture("Icon", load(ICON_PATHS[kind]) as Texture2D)
 	_body.add_child(_icon)
-	_badge = Label.new()
+	_badge = NinePatchRect.new()
 	_badge.name = "Badge"
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_badge.add_theme_font_size_override("font_size", UiTokens.FONT_CAPTION - (10 if is_ribbon() else 4))
-	_badge.add_theme_color_override("font_color", UiTokens.NAVY if is_ribbon() else UiTokens.WHITE)
-	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var pill: StyleBoxFlat = StyleBoxFlat.new()
-	pill.bg_color = UiTokens.GOLD if is_ribbon() else UiTokens.NAVY
-	pill.set_corner_radius_all(UiTokens.RADIUS_PILL)
-	pill.content_margin_left = 10.0
-	pill.content_margin_right = 10.0
-	pill.content_margin_top = 0.0
-	pill.content_margin_bottom = 0.0
-	_badge.add_theme_stylebox_override("normal", pill)
+	_badge.texture = BADGE_FREE_ART if is_ribbon() else BADGE_ART
+	var margins: Vector4 = UiTokens.TRAY_BADGE_FREE_MARGINS if is_ribbon() else UiTokens.TRAY_BADGE_MARGINS
+	_badge.patch_margin_left = int(margins.x)
+	_badge.patch_margin_top = int(margins.y)
+	_badge.patch_margin_right = int(margins.z)
+	_badge.patch_margin_bottom = int(margins.w)
+	_badge_label = Label.new()
+	_badge_label.name = "Text"
+	_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge_label.add_theme_font_size_override("font_size", UiTokens.TRAY_BADGE_FREE_FONT if is_ribbon() else UiTokens.TRAY_BADGE_FONT)
+	_badge_label.add_theme_color_override("font_color", UiTokens.NAVY if is_ribbon() else UiTokens.WHITE)
+	_badge_label.add_theme_constant_override("outline_size", 0)
+	if is_ribbon():
+		var spaced: FontVariation = FontVariation.new()
+		spaced.base_font = _badge_label.get_theme_font("font")
+		spaced.spacing_glyph = UiTokens.TRAY_FREE_SPACING
+		_badge_label.add_theme_font_override("font", spaced)
+	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_badge.add_child(_badge_label)
 	_body.add_child(_badge)
 	_ribbon = TextureRect.new()
 	_ribbon.name = "Ribbon"
@@ -108,12 +134,20 @@ func _build_body() -> void:
 	_ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_ribbon.texture = load(RIBBON_PATH) as Texture2D
 	_ribbon.size = Vector2(RIBBON_SIDE, RIBBON_SIDE)
-	_ribbon.position = RIBBON_POS
 	_ribbon.visible = is_ribbon()
+	# Last: the bow is tied over the FREE pill's left end (it never reaches the word).
 	_body.add_child(_ribbon)
-	# The FREE label (assist) or the count (others) is drawn over the ribbon's tails.
-	_body.move_child(_badge, -1)
 	_set_badge_text()
+
+
+func _picture(node_name: String, texture: Texture2D) -> TextureRect:
+	var picture: TextureRect = TextureRect.new()
+	picture.name = node_name
+	picture.texture = texture
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return picture
 
 
 # --- State the HUD sets ------------------------------------------------------------
@@ -138,7 +172,7 @@ func set_armed(on: bool) -> void:
 		_lift_tween.kill()
 	_lift_tween = create_tween()
 	_lift_tween.tween_method(_set_lift, _lift, float(UiTokens.SLOT_LIFT) if on else 0.0, UiTokens.SLOT_LIFT_S)
-	_body.queue_redraw()
+	_show_ring()
 
 
 func is_armed() -> bool:
@@ -189,12 +223,38 @@ func body_offset() -> Vector2:
 
 
 func badge_text() -> String:
-	return _badge.text
+	return _badge_label.text
+
+
+## The badge's plate and text, the slot's plate, icon and armed ring (tests).
+func badge() -> NinePatchRect:
+	return _badge
+
+
+func badge_label() -> Label:
+	return _badge_label
+
+
+func plate() -> TextureRect:
+	return _plate
+
+
+func icon_rect() -> TextureRect:
+	return _icon
+
+
+func armed_ring() -> TextureRect:
+	return _armed_ring
+
+
+## The gift ribbon's picture (tests).
+func ribbon() -> TextureRect:
+	return _ribbon
 
 
 ## True while the gold FREE label shows where the count badge sits.
 func free_label_visible() -> bool:
-	return is_ribbon() and _badge.visible and _badge.text == FREE_TEXT
+	return is_ribbon() and _badge.visible and _badge_label.text == FREE_TEXT
 
 
 ## True while the gold outline and glow frame the slot (the assist slot, always).
@@ -223,16 +283,39 @@ func pulse_count() -> int:
 # --- Drawing -----------------------------------------------------------------------
 
 func _set_badge_text() -> void:
-	_badge.text = FREE_TEXT if is_ribbon() else "×%d" % _count
+	_badge_label.text = FREE_TEXT if is_ribbon() else "×%d" % _count
 	_place_badge()
 
 
+## The count badge: at least 60 x 44, wider for a long text with 10 px each side, at
+## the top right 4 px in. The FREE tag: 44 tall, the bow's third, the gap, the word and
+## TRAY_FREE_PAD, centred on the slot across its top edge, the bow on its left end. The
+## text is centred on the plate's text row by hand (a Label never shrinks below its line).
 func _place_badge() -> void:
-	var badge_size: Vector2 = _badge.get_minimum_size()
-	badge_size.y = 44.0
-	badge_size.x = maxf(badge_size.x, 60.0)
+	var box: Vector2 = UiTokens.TRAY_BADGE_FREE if is_ribbon() else UiTokens.TRAY_BADGE
+	var font: Font = _badge_label.get_theme_font("font")
+	var font_size: int = _badge_label.get_theme_font_size("font_size")
+	var text_width: float = ceilf(font.get_string_size(_badge_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x)
+	var line: Vector2 = _badge_label.get_minimum_size()
+	if is_ribbon():
+		var text_left: float = bow_overlap() + UiTokens.TRAY_FREE_BOW_GAP
+		var tag_size: Vector2 = Vector2(maxf(box.x, text_left + text_width + UiTokens.TRAY_FREE_PAD), box.y)
+		_badge.size = tag_size
+		_badge.position = Vector2((size.x - tag_size.x) * 0.5, -tag_size.y * 0.5)
+		_badge_label.size = Vector2(text_width, line.y)
+		_badge_label.position = Vector2(text_left, (tag_size.y - line.y) * 0.5)
+		_ribbon.position = _badge.position + Vector2(bow_overlap() - RIBBON_INK.end.x, tag_size.y * 0.5 - RIBBON_INK.get_center().y)
+		return
+	var badge_size: Vector2 = Vector2(maxf(box.x, text_width + 20.0), box.y)
 	_badge.size = badge_size
 	_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
+	_badge_label.size = Vector2(badge_size.x, line.y)
+	_badge_label.position = Vector2(0.0, (badge_size.y - line.y) * 0.5)
+
+
+## How far the bow's ink lies over the FREE pill's left end: a third of its width.
+static func bow_overlap() -> float:
+	return RIBBON_INK.size.x / 3.0
 
 
 func _on_resized() -> void:
@@ -241,9 +324,15 @@ func _on_resized() -> void:
 	var icon_side: float = float(UiTokens.SLOT_ICON)
 	_icon.size = Vector2(icon_side, icon_side)
 	_icon.position = (size - _icon.size) * 0.5
+	if is_ribbon():
+		_icon.position.y += ASSIST_ICON_DROP
+	_plate.size = size
+	_plate.position = Vector2.ZERO
+	var ring: float = UiTokens.TRAY_ARMED_RING
+	_armed_ring.size = Vector2(ring, ring)
+	_armed_ring.position = (size - _armed_ring.size) * 0.5
 	_place_badge()
 	_body.pivot_offset = size * 0.5
-	_body.queue_redraw()
 
 
 func _apply_look() -> void:
@@ -254,7 +343,16 @@ func _apply_look() -> void:
 	if not _enabled:
 		tint = UiTokens.SLOT_GREY
 	_body.modulate = Color(tint.r, tint.g, tint.b, minf(alpha, tint.a))
-	_body.queue_redraw()
+	_show_ring()
+
+
+## The gold ring behind the slot: full while armed; the assist slot keeps it
+## lighter as its outline while it waits.
+func _show_ring() -> void:
+	if _armed_ring == null:
+		return
+	_armed_ring.visible = _armed or is_ribbon()
+	_armed_ring.modulate.a = 1.0 if _armed else UiTokens.TRAY_ASSIST_RING_ALPHA
 
 
 func _set_lift(value: float) -> void:
@@ -273,20 +371,3 @@ func _sync_offset() -> void:
 		var phase: float = _shake_t / PowerUps.REJECT_SHAKE_S
 		dx = sin(phase * TAU * SHAKE_WAVES) * SHAKE_PX * (1.0 - phase)
 	_body.position = Vector2(dx, -_lift)
-
-
-func _draw_body() -> void:
-	var rect: Rect2 = Rect2(Vector2.ZERO, size)
-	var plate_colour: Color = UiTokens.CREAM
-	plate_colour.a = UiTokens.SLOT_PLATE_ALPHA
-	_plate.bg_color = plate_colour
-	var border: Color = UiTokens.GOLD if _armed else UiTokens.NAVY
-	border.a = 1.0 if _armed else UiTokens.SLOT_PLATE_ALPHA
-	if is_ribbon():
-		# The assist slot is always outlined in the gift ring's gold, with a glow.
-		border = UiTokens.GOLD
-		_plate.shadow_color = Color(UiTokens.GOLD_LIGHT.r, UiTokens.GOLD_LIGHT.g, UiTokens.GOLD_LIGHT.b, 0.75)
-		_plate.shadow_size = GLOW_SIZE
-	_plate.border_color = border
-	_plate.set_border_width_all(UiTokens.BORDER + (4 if is_ribbon() else (2 if _armed else 0)))
-	_body.draw_style_box(_plate, rect)
