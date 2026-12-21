@@ -649,3 +649,70 @@ const TRAY_FREE_PAD: float = 12.0
 const TRAY_FREE_BOW_GAP: float = 6.0
 ## The assist slot's gold ring (the armed ring art) while it waits unarmed.
 const TRAY_ASSIST_RING_ALPHA: float = 0.6
+
+# --- Phase 4: Pause and Settings (phase4-screens.md 5, 6; SOU-248) -----------------------------
+## Pause (5): the buttons' tops from p; the panel is PAUSE_PANEL_HEIGHT (or _TILT with
+## Recalibrate tilt), its bottom PAUSE_LIFT above S_bot.
+const PAUSE_RESUME_Y: float = 104.0
+const PAUSE_RESTART_Y: float = 304.0
+const PAUSE_SETTINGS_Y: float = 456.0
+const PAUSE_RECALIBRATE_Y: float = 608.0
+const PAUSE_LAST_Y: float = 608.0
+const PAUSE_LAST_Y_TILT: float = 760.0
+## Settings (6.1): a full screen. The title ribbon's box from S_top; the panel from S_top +
+## SETTINGS_PANEL_TOP to S_bot - SETTINGS_PANEL_BOTTOM_GAP; Back 952 x 136 on S_bot.
+const SETTINGS_TITLE_BOX: Vector2 = Vector2(560.0, 120.0)
+const SETTINGS_TITLE_LEFT_FROM_CX: float = 500.0
+const SETTINGS_PANEL_WIDTH: float = 952.0
+const SETTINGS_PANEL_TOP: float = 144.0
+const SETTINGS_PANEL_BOTTOM_GAP: float = 160.0
+const SETTINGS_PANEL_INSET: float = 48.0
+const SETTINGS_BACK: Vector2 = Vector2(952.0, 136.0)
+const SETTINGS_BACK_FONT: int = 56
+## Sections (6.2): `settings_section` (nine-patch 48 / 48 / 48 / 54) or, for the Developer
+## section, `card_plate_locked` (40 / 40 / 40 / 48); 24 apart, a 24 px inset, rows 16 apart.
+const SETTINGS_SECTION_MARGINS: Vector4 = Vector4(48.0, 48.0, 48.0, 54.0)
+const SETTINGS_DEV_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 48.0)
+const SETTINGS_SECTION_GAP: int = 24
+const SETTINGS_SECTION_INSET: float = 24.0
+const SETTINGS_ROW_GAP: int = 16
+const SETTINGS_HEADER_HEIGHT: float = 64.0
+const SETTINGS_HEADER_ICON: int = 56
+const SETTINGS_HEADER_FONT: int = 48
+const SETTINGS_HEADER_GAP: int = 16
+## Rows (6.2): 136 tall, 808 full or 396 two-up; icon 56 + label 44 shrinking by 2 to 30.
+const SETTINGS_ROW_HEIGHT: float = 136.0
+const SETTINGS_ROW_ICON: int = 56
+const SETTINGS_ROW_FONT: int = 44
+const SETTINGS_ROW_FONT_MIN: int = 30
+const SETTINGS_ROW_FONT_STEP: int = 2
+const SETTINGS_ROW_ICON_GAP: int = 16
+## `settings_row` (nine-patch 40 / 40 / 40 / 48); its label row's centre is y 64 of 136.
+const SETTINGS_ROW_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 48.0)
+const SETTINGS_ROW_TEXT_Y: float = 64.0
+const SETTINGS_ROW_INSET: float = 24.0
+## Board (SOU-245 review): labels never touch the next thing; the switch keeps this gap.
+const SETTINGS_LABEL_GAP: float = 16.0
+## The confirm swap: the line 40 navy, then Cancel and the action (64) at 396 x 136.
+const SETTINGS_CONFIRM_FONT: int = 40
+const SETTINGS_CONFIRM_BUTTON_FONT: int = 64
+## Captions: 36 navy at 85 %, wrapping.
+const SETTINGS_CAPTION_FONT: int = 36
+const SETTINGS_CAPTION_ALPHA: float = 0.85
+## The switch (6.2): `switch_track_off` / `_on` 144 x 80 with `switch_knob` 68; the knob's
+## centre is x 38 (off) or 102 (on) of the track, 64 apart, and slides in SWITCH_SLIDE_S.
+const SWITCH_TRACK: Vector2 = Vector2(144.0, 80.0)
+const SWITCH_KNOB: float = 68.0
+const SWITCH_KNOB_OFF_X: float = 38.0
+const SWITCH_KNOB_TRAVEL: float = 64.0
+const SWITCH_SLIDE_S: float = 0.12
+## Segmented choices (6.2): `tab_plate` / `tab_plate_on` (Phase 2, nine-patch 44 / 44 / 44 / 60)
+## chips of equal width, 12 apart, 136 tall; the label 40 navy on both (Board: never white on
+## light blue), centred on y 60 of the blue plate and 56 of the raised gold one.
+const SEGMENT_HEIGHT: float = 136.0
+const SEGMENT_GAP: int = 12
+const SEGMENT_FONT: int = 40
+const SEGMENT_MARGINS: Vector4 = Vector4(44.0, 44.0, 44.0, 60.0)
+const SEGMENT_TEXT_Y: float = 60.0
+const SEGMENT_TEXT_Y_ON: float = 56.0
+const SEGMENT_SIDE: float = 16.0
