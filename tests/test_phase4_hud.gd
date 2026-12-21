@@ -526,6 +526,56 @@ func test_board_a_number_and_the_icon_beside_it_are_16_px_apart() -> bool:
 	return _end()
 
 
+## The Board's render review (hud_assist): the gift bow lay over the FREE pill ("EREE") and
+## the pill poked above the slot. The bow's drawn ink (the texture's used pixels, scaled into
+## its box) stays at least 4 px from the pill and the word; the pill and the word sit inside
+## the slot, centred under its top edge; at the four sizes with and without insets.
+func test_board_the_gift_bow_and_the_free_pill_never_touch() -> bool:
+	var hud: HudScreen = await _hud()
+	await _level(hud)
+	hud.on_level_assist_changed(true)
+	var assist: PowerUpSlot = hud.slot(PowerUpSlot.ASSIST)
+	var bow_texture: Texture2D = assist.ribbon().texture
+	var image: Image = bow_texture.get_image()
+	assert_true(image != null and not image.is_empty(), "the bow's picture reads")
+	if image == null or image.is_empty():
+		return _end()
+	image.decompress()
+	var used: Rect2 = Rect2(image.get_used_rect())
+	for size: Vector2i in SIZES:
+		for insets: Vector2 in INSETS:
+			await _layout(hud, size, insets)
+			hud.open_fan()
+			await _seconds(UiTokens.FAN_OPEN_S + PowerUpSlot.PULSE_S + 0.2)
+			var tag: String = _tag(size, insets)
+			assert_true(assist.ribbon_visible() and assist.free_label_visible(), "%s: the bow and FREE show" % tag)
+			var box: Rect2 = assist.ribbon().get_global_rect()
+			var factor: float = minf(box.size.x / float(image.get_width()), box.size.y / float(image.get_height()))
+			var offset: Vector2 = box.position + (box.size - Vector2(image.get_size()) * factor) * 0.5
+			var ink: Rect2 = Rect2(offset + used.position * factor, used.size * factor)
+			var slot_rect: Rect2 = assist.plate().get_global_rect()
+			var pill: Rect2 = assist.badge().get_global_rect()
+			var label: Label = assist.badge_label()
+			var font: Font = label.get_theme_font("font")
+			var font_size: int = label.get_theme_font_size("font_size")
+			var text_width: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+			var line: Rect2 = label.get_global_rect()
+			var baseline: float = line.get_center().y - font.get_height(font_size) * 0.5 + font.get_ascent(font_size)
+			var word: Rect2 = Rect2(line.get_center().x - text_width * 0.5, baseline - 0.75 * float(font_size), text_width, 0.75 * float(font_size))
+			assert_true(not ink.grow(4.0).intersects(pill), "%s: the bow %s is 4 px or more from the FREE pill %s" % [tag, ink, pill])
+			assert_true(not ink.grow(4.0).intersects(word), "%s: the bow %s is 4 px or more from the word %s" % [tag, ink, word])
+			assert_true(slot_rect.encloses(pill), "%s: the FREE pill %s is inside the slot %s" % [tag, pill, slot_rect])
+			assert_true(pill.encloses(word), "%s: the word %s is on its pill %s" % [tag, word, pill])
+			assert_true(absf(pill.get_center().x - slot_rect.get_center().x) <= 0.5 and absf(pill.position.y - (slot_rect.position.y + PowerUpSlot.FREE_TOP)) <= 0.5, "%s: the pill is centred under the top edge (%s in %s)" % [tag, pill, slot_rect])
+			assert_true(ink.end.x > slot_rect.position.x and ink.position.x < slot_rect.position.x and ink.end.y <= slot_rect.position.y, "%s: the bow sits on the top-left corner (%s, slot %s)" % [tag, ink, slot_rect])
+			for kind: String in [POP, SHRINK, WAVE]:
+				var other: Rect2 = hud.slot(kind).get_global_rect()
+				assert_true(not ink.intersects(other), "%s: the bow clears the %s slot" % [tag, kind])
+			hud.close_fan()
+			await _seconds(UiTokens.FAN_OPEN_S + 0.1)
+	return _end()
+
+
 # --- 4.3 and part 8: Reduce Motion, nothing running while hidden ----------------------------------------
 
 func test_reduce_motion_stops_the_drops_pulse_and_the_halo_pulse() -> bool:

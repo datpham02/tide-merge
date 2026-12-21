@@ -23,14 +23,18 @@ const ARMED_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_slot_armed
 const BADGE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_badge.png")
 const BADGE_FREE_ART: Texture2D = preload("res://assets/ui/art/phase4/tray_badge_free.png")
 ## The ribbon variant (m3-design.md 2.5, 14.1 item 12): the free assist Pop. It
-## is not a `PowerUps` kind; it has the Pop icon, the gift ribbon where the
-## count badge sits, never dims and shows no count.
+## is not a `PowerUps` kind; it has the Pop icon, the gift ribbon on its top-left
+## corner and a FREE pill instead of the count, and never dims.
 const ASSIST: String = "assist"
 const RIBBON_PATH: String = "res://assets/ui/art/levels/gift_ribbon.svg"
-## The ribbon is tied across the top of the slot: its bow above the top edge, its
-## tails on the plate; the FREE label sits where the count badge does, over it.
+## The bow sits on the slot's top-left corner (Board, SOU-247 render review): its 96 box
+## centred on the corner's x, its ink (file x 15..113, y 31..107 of 128, so 11..85 and
+## 23..81 of 96) ending 4 px above the top edge. The FREE pill is centred under the top
+## edge, 4 px in, so the bow and the word stay at least 8 px apart and never touch.
 const RIBBON_SIDE: float = 96.0
-const RIBBON_POS: Vector2 = Vector2(0.0, -60.0)
+const RIBBON_POS: Vector2 = Vector2(-48.0, -85.0)
+## The FREE pill's distance below the slot's top edge.
+const FREE_TOP: float = 4.0
 const FREE_TEXT: String = "FREE"
 const PULSE_SCALE: float = 1.14
 const PULSE_S: float = 0.5
@@ -237,6 +241,11 @@ func armed_ring() -> TextureRect:
 	return _armed_ring
 
 
+## The gift ribbon's picture (tests).
+func ribbon() -> TextureRect:
+	return _ribbon
+
+
 ## True while the gold FREE label shows where the count badge sits.
 func free_label_visible() -> bool:
 	return is_ribbon() and _badge.visible and _badge_label.text == FREE_TEXT
@@ -273,7 +282,7 @@ func _set_badge_text() -> void:
 
 
 ## The badge: at least 60 x 44 (FREE: 60 x 32), wider for a long text with 10 px
-## each side, at the top right 4 px in. The text is centred on the plate's text
+## each side, at the top right 4 px in (FREE: centred under the top edge, 4 px in). The text is centred on the plate's text
 ## row by hand (a Label never shrinks below its line, which is taller than 32).
 func _place_badge() -> void:
 	var box: Vector2 = UiTokens.TRAY_BADGE_FREE if is_ribbon() else UiTokens.TRAY_BADGE
@@ -282,7 +291,10 @@ func _place_badge() -> void:
 	var text_width: float = font.get_string_size(_badge_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	var badge_size: Vector2 = Vector2(maxf(box.x, ceilf(text_width) + 20.0), box.y)
 	_badge.size = badge_size
-	_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
+	if is_ribbon():
+		_badge.position = Vector2((size.x - badge_size.x) * 0.5, FREE_TOP)
+	else:
+		_badge.position = Vector2(size.x - badge_size.x - 4.0, 4.0)
 	var line: Vector2 = _badge_label.get_minimum_size()
 	_badge_label.size = Vector2(badge_size.x, line.y)
 	_badge_label.position = Vector2(0.0, (badge_size.y - line.y) * 0.5)
