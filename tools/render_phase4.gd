@@ -47,8 +47,11 @@ extends SceneTree
 ## - `pause_endless`: Resume, Restart, Settings, Home;
 ## - `pause_level`: level mode (Levels last, no Home);
 ## - `pause_level_tilt`: level mode with Recalibrate tilt (the 944 panel);
+## - `pause_over_hud`: `pause_endless` over the endless HUD, its tray greyed as in a
+##   paused game;
 ## - `settings_release`: a release build (no Developer section), the Leaderboard switch,
-##   both Privacy buttons; Sound on, Music off;
+##   both Privacy buttons; Sound on, Music off; the panel as tall as its sections, the
+##   title, panel and Back centred as one group;
 ## - `settings_debug_bottom`: a debug build scrolled to the bottom of the Developer section;
 ## - `settings_confirm`: a release build with Reset best score's confirm open.
 ## Pause is drawn over the game's background (the frozen pool is not part of this tool);
@@ -86,7 +89,7 @@ func _run() -> void:
 		if arg.begins_with("--screen="):
 			renderer.cases = Renderer.cases_of(arg.trim_prefix("--screen="))
 	await renderer.render_all(root)
-	print("render_phase4: %d files written to %s, %d failures" % [renderer.written.size(), Renderer.OUT_DIR, renderer.failures])
+	print("render_phase4: %d files written to %s, %d failures" % [renderer.written.size(), ", ".join(renderer.written_dirs()), renderer.failures])
 	for path: String in renderer.written:
 		print("  " + path)
 	quit(1 if renderer.failures > 0 else 0)
@@ -100,7 +103,7 @@ class Renderer:
 	const MENU_OUT_DIR: String = "res://art_src/review/SOU-248/"
 	const PAUSE_SCENE: String = "res://scenes/ui/pause/pause.tscn"
 	const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings.tscn"
-	const PAUSE_CASES: Array[String] = ["pause_endless", "pause_level", "pause_level_tilt"]
+	const PAUSE_CASES: Array[String] = ["pause_endless", "pause_level", "pause_level_tilt", "pause_over_hud"]
 	const SETTINGS_CASES: Array[String] = ["settings_release", "settings_debug_bottom", "settings_confirm"]
 	const PRIVACY_URL: String = "https://example.org/privacy"
 	const MEMORY_DIR: String = "user://render_phase4_memory/"
@@ -163,6 +166,15 @@ class Renderer:
 			"settings":
 				return SETTINGS_CASES
 		return OVER_CASES + CLEAR_CASES + FAIL_CASES + HUD_CASES + PAUSE_CASES + SETTINGS_CASES
+
+	## The folders the frames of this run went to, in order (the message names them; it
+	## named SOU-245 for every run before, SOU-248 render review).
+	func written_dirs() -> PackedStringArray:
+		var dirs: PackedStringArray = PackedStringArray()
+		for case_name: String in cases:
+			if not dirs.has(out_dir(case_name)):
+				dirs.append(out_dir(case_name))
+		return dirs
 
 	## The review folder of the case's Task: SOU-245 for the results, SOU-247 for the HUD,
 	## SOU-248 for Pause and Settings.
@@ -300,31 +312,63 @@ class Renderer:
 		PowerUps._shared = shared_before
 		await _tree.process_frame
 
-	## A Pause frame (part 5): the screen over the game's background.
+	## A Pause frame (part 5): the screen over the game's background; `pause_over_hud` also
+	## has the endless HUD under the dim, its tray greyed as a paused game greys it (the game
+	## turns its power-ups off while the tree is paused).
 	func _render_pause(root: Window, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
 		var viewport: SubViewport = _viewport(root, size)
 		var background: Node = (load(BACKGROUND_SCENE) as PackedScene).instantiate()
 		viewport.add_child(background)
+		var hud: Variant = null
+		var machine: PowerUps = null
+		var shared_before: PowerUps = PowerUps._shared
+		if case_name == "pause_over_hud":
+			var balance: Balance = Balance.load_default()
+			var store: MemoryStore = MemoryStore.new(balance, MEMORY_DIR + "progress_%s.cfg" % case_name)
+			store.starter_granted = true
+			store.power_ups[PowerUps.POP] = 2
+			store.power_ups[PowerUps.SHRINK] = 1
+			store.power_ups[PowerUps.WAVE] = 3
+			machine = PowerUps.new(balance, Economy.new(store, balance), WaveMeter.new(balance))
+			machine.set_enabled(true)
+			PowerUps._shared = machine
+			hud = (load(HUD_SCENE) as PackedScene).instantiate()
+			viewport.add_child(hud)
 		var screen: Variant = (load(PAUSE_SCENE) as PackedScene).instantiate()
 		viewport.add_child(screen)
 		await _tree.process_frame
+		if hud != null:
+			hud.set_insets(insets.x, insets.y)
+			hud.bind_power_ups(machine)
+			hud.set("reduce_motion", true)
+			_show_hud(hud, null, machine, "hud_endless")
+			machine.set_enabled(false)
 		screen.set_insets(insets.x, insets.y)
-		screen.set_level_mode(case_name != "pause_endless")
+		screen.set_level_mode(not _pause_endless(case_name))
 		screen.show_recalibrate(case_name == "pause_level_tilt")
 		screen.open()
 		for _frame: int in range(SETTLE_FRAMES):
 			await _tree.process_frame
 		await _tree.create_timer(SETTLE_S).timeout
 		_check_pause(screen, file_name, size, insets, case_name)
+		if hud != null and machine.is_slot_enabled(PowerUps.POP):
+			_fail("%s: the tray under Pause is not greyed" % file_name)
 		await _capture(viewport, out_dir(case_name) + file_name, size)
 		screen.close()
 		viewport.remove_child(screen)
 		screen.free()
+		if hud != null:
+			viewport.remove_child(hud)
+			hud.free()
+		PowerUps._shared = shared_before
 		viewport.remove_child(background)
 		background.free()
 		root.remove_child(viewport)
 		viewport.free()
 		await _tree.process_frame
+
+	static func _pause_endless(case_name: String) -> bool:
+		return case_name == "pause_endless" or case_name == "pause_over_hud"
 
 	## The panel of part 5 at its rectangle; the last button is Home or Levels.
 	func _check_pause(screen: Variant, file_name: String, size: Vector2i, insets: Vector2, case_name: String) -> void:
@@ -338,7 +382,7 @@ class Renderer:
 		var panel: Rect2 = (screen.panel() as Control).get_global_rect()
 		if not _near(panel, expected):
 			_fail("%s: the panel is %s, not %s" % [file_name, panel, expected])
-		var last: Control = screen.home_button() if case_name == "pause_endless" else screen.levels_button()
+		var last: Control = screen.home_button() if _pause_endless(case_name) else screen.levels_button()
 		if not last.visible or absf(last.get_global_rect().end.y - (bottom - 48.0)) > 2.0:
 			_fail("%s: the last button does not end 48 above the panel's bottom" % file_name)
 		var banner: Rect2 = (screen.banner() as Control).get_global_rect()
@@ -398,13 +442,24 @@ class Renderer:
 		var cx: float = float(size.x) * 0.5
 		var s_top: float = insets.x + 24.0
 		var s_bot: float = float(size.y) - insets.y - 56.0
-		var expected_panel: Rect2 = Rect2(cx - 476.0, s_top + 144.0, 952.0, s_bot - 160.0 - s_top - 144.0)
+		# Debug: the full panel, Back on S_bot. Release: the panel fits the content (and its
+		# 48 px insets) and the title, panel and Back are one group centred in S_top..S_bot.
+		var full: float = s_bot - s_top - 304.0
+		var fit: float = float(screen.fit_height())
+		var height: float = full if fit < 0.0 else minf(ceilf(fit + 96.0), full)
+		var top: float = s_top + roundf((full - height) * 0.5)
+		var expected_panel: Rect2 = Rect2(cx - 476.0, top + 144.0, 952.0, height)
 		var panel: Rect2 = (screen.panel() as Control).get_global_rect()
 		if not _near(panel, expected_panel):
 			_fail("%s: the panel is %s, not %s" % [file_name, panel, expected_panel])
 		var back: Rect2 = (screen.back_button() as Control).get_global_rect()
-		if not _near(back, Rect2(cx - 476.0, s_bot - 136.0, 952.0, 136.0)):
-			_fail("%s: Back is %s" % [file_name, back])
+		if not _near(back, Rect2(cx - 476.0, expected_panel.end.y + 24.0, 952.0, 136.0)):
+			_fail("%s: Back is %s, not 24 under the panel" % [file_name, back])
+		var ribbon: Rect2 = (screen.title_ribbon() as Control).get_global_rect()
+		if ribbon.position.y < top - 0.5 or ribbon.end.y > top + 120.5:
+			_fail("%s: the ribbon %s is not in its box at y %.0f" % [file_name, ribbon, top])
+		if absf((top - s_top) - (s_bot - back.end.y)) > 2.0:
+			_fail("%s: the group is not centred (%.0f above, %.0f below)" % [file_name, top - s_top, s_bot - back.end.y])
 		var debug: bool = case_name == "settings_debug_bottom"
 		var dev: Node = screen.dev_section()
 		if (dev.is_inside_tree()) != debug:

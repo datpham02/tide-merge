@@ -20,6 +20,9 @@ extends UiScreen
 ## `button_back` plates (icon 56 + label 44 shrinking to 30); a confirm swaps its row for
 ## a line and Cancel + the gold action (396 each); the segmented choices are `tab_plate`
 ## chips. The Developer section is on `card_plate_locked` (a tool, not a setting).
+## Board, SOU-248 render review: a release panel is as tall as its sections (no empty
+## cream on a tall screen) and the title, panel and Back sit as one centred group; the
+## confirm's Cancel and action words are the row label size (44 shrinking to 30).
 ##
 ## Release builds (6.2, C22): no node of the Developer section is in the screen (it was
 ## shown before this Task: the m1 10 / m3 6.3 defect). The section is built and then
@@ -238,6 +241,8 @@ func _ready() -> void:
 	if not debug_build:
 		_content.remove_child(_dev_card)
 	_layout.resized.connect(_apply_layout)
+	# A release panel follows its content: a confirm or the status line opening refits it.
+	_content.minimum_size_changed.connect(_apply_layout)
 	_apply_layout()
 	if _store == null:
 		setup(SettingsStore.shared())
@@ -518,7 +523,9 @@ func _action(node_name: String, words: String, icon: Texture2D, width: float) ->
 
 
 ## The confirm swap (6.2): a line 40 navy, then Cancel (`button_back`) and the action
-## (`home_play`, 64 navy), 396 x 136 each. Returns [box, cancel, action].
+## (`home_play`), 396 x 136 each, both words navy at the row label size (44 shrinking to
+## 30; Board, SOU-248 render review: 64 read louder than the section's other rows).
+## Returns [box, cancel, action].
 func _confirm(prefix: String, line: String, action: String, cancel_name: String = "ConfirmCancelButton", action_name: String = "ConfirmResetButton") -> Array:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.name = prefix + "Box"
@@ -530,7 +537,6 @@ func _confirm(prefix: String, line: String, action: String, cancel_name: String 
 	var row: HBoxContainer = _hbox(prefix + "Row")
 	box.add_child(row)
 	var cancel: HomeArtButton = _action(cancel_name, "Cancel", null, ROW_HALF)
-	cancel.add_theme_font_size_override("font_size", _fit("Cancel", UiTokens.SETTINGS_CONFIRM_BUTTON_FONT, ROW_HALF - UiTokens.BACK_PLATE_CONTENT.x - UiTokens.BACK_PLATE_CONTENT.z))
 	var gold: AquariumDoneButton = AquariumDoneButton.new()
 	gold.name = action_name
 	gold.text = action
@@ -542,7 +548,7 @@ func _confirm(prefix: String, line: String, action: String, cancel_name: String 
 	gold.sink_px = UiTokens.HOME_SINK
 	gold.gold_focus = false
 	gold.custom_minimum_size = Vector2(0.0, UiTokens.SETTINGS_ROW_HEIGHT)
-	gold.add_theme_font_size_override("font_size", UiTokens.SETTINGS_CONFIRM_BUTTON_FONT)
+	gold.add_theme_font_size_override("font_size", _fit(action, UiTokens.SETTINGS_ROW_FONT, ROW_HALF - CONFIRM_GOLD_CONTENT.x - CONFIRM_GOLD_CONTENT.z))
 	gold.add_theme_color_override("font_color", UiTokens.NAVY)
 	gold.add_theme_constant_override("outline_size", 0)
 	gold.set_meta("plate", "home_play")
@@ -595,23 +601,42 @@ func _claim_all() -> void:
 
 ## The rectangles of 6.1 in the layout's coordinates (y 0 is S_top, the layout's height
 ## is S_bot - S_top), for a layout of `width` x `height`. By name: title, panel, back.
-static func layout_rects(width: float, height: float) -> Dictionary:
+##
+## `content_height` < 0 (a debug build): the full-height panel from S_top + 144 to
+## S_bot - 160, its content scrolling inside. Otherwise (a release build; Board, SOU-248
+## render review: "the panel's height follows the sections") the panel is as tall as the
+## content and its 48 px insets, at most that full height, and the title, the panel and
+## Back keep their gaps (144 above the panel, 24 below it) as one group centred between
+## S_top and S_bot. Content that needs the full height gives the debug rectangles.
+static func layout_rects(width: float, height: float, content_height: float = -1.0) -> Dictionary:
 	var cx: float = width * 0.5
 	var panel_left: float = cx - UiTokens.SETTINGS_PANEL_WIDTH * 0.5
-	var panel_top: float = UiTokens.SETTINGS_PANEL_TOP
-	var panel_bottom: float = height - UiTokens.SETTINGS_PANEL_BOTTOM_GAP
+	var full: float = height - UiTokens.SETTINGS_PANEL_BOTTOM_GAP - UiTokens.SETTINGS_PANEL_TOP
+	var panel_height: float = full
+	if content_height >= 0.0:
+		panel_height = minf(ceilf(content_height + UiTokens.SETTINGS_PANEL_INSET * 2.0), full)
+	var top: float = roundf((full - panel_height) * 0.5)
+	var panel_top: float = top + UiTokens.SETTINGS_PANEL_TOP
 	var back: Vector2 = UiTokens.SETTINGS_BACK
+	var back_top: float = panel_top + panel_height + UiTokens.SETTINGS_PANEL_BOTTOM_GAP - back.y
 	return {
-		"title": Rect2(cx - UiTokens.SETTINGS_TITLE_LEFT_FROM_CX, 0.0, UiTokens.SETTINGS_TITLE_BOX.x, UiTokens.SETTINGS_TITLE_BOX.y),
-		"panel": Rect2(panel_left, panel_top, UiTokens.SETTINGS_PANEL_WIDTH, panel_bottom - panel_top),
-		"back": Rect2(cx - back.x * 0.5, height - back.y, back.x, back.y),
+		"title": Rect2(cx - UiTokens.SETTINGS_TITLE_LEFT_FROM_CX, top, UiTokens.SETTINGS_TITLE_BOX.x, UiTokens.SETTINGS_TITLE_BOX.y),
+		"panel": Rect2(panel_left, panel_top, UiTokens.SETTINGS_PANEL_WIDTH, panel_height),
+		"back": Rect2(cx - back.x * 0.5, back_top, back.x, back.y),
 	}
+
+
+## The content's height the release panel fits (-1 in a debug build: the full panel).
+func fit_height() -> float:
+	if debug_build or _content == null:
+		return -1.0
+	return _content.get_combined_minimum_size().y
 
 
 func _apply_layout() -> void:
 	if _layout == null or _layout.size.x < 1.0:
 		return
-	var rects: Dictionary = layout_rects(_layout.size.x, _layout.size.y)
+	var rects: Dictionary = layout_rects(_layout.size.x, _layout.size.y, fit_height())
 	_place_title(rects["title"] as Rect2)
 	_put(_card, rects["panel"] as Rect2)
 	_put(_back_button, rects["back"] as Rect2)

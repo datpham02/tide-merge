@@ -693,9 +693,9 @@ const SETTINGS_ROW_TEXT_Y: float = 64.0
 const SETTINGS_ROW_INSET: float = 24.0
 ## Board (SOU-245 review): labels never touch the next thing; the switch keeps this gap.
 const SETTINGS_LABEL_GAP: float = 16.0
-## The confirm swap: the line 40 navy, then Cancel and the action (64) at 396 x 136.
+## The confirm swap: the line 40 navy, then Cancel and the action at 396 x 136, their words
+## at the row label size (SETTINGS_ROW_FONT; Board, SOU-248 render review).
 const SETTINGS_CONFIRM_FONT: int = 40
-const SETTINGS_CONFIRM_BUTTON_FONT: int = 64
 ## Captions: 36 navy at 85 %, wrapping.
 const SETTINGS_CAPTION_FONT: int = 36
 const SETTINGS_CAPTION_ALPHA: float = 0.85
@@ -708,11 +708,13 @@ const SWITCH_KNOB_TRAVEL: float = 64.0
 const SWITCH_SLIDE_S: float = 0.12
 ## Segmented choices (6.2): `tab_plate` / `tab_plate_on` (Phase 2, nine-patch 44 / 44 / 44 / 60)
 ## chips of equal width, 12 apart, 136 tall; the label 40 navy on both (Board: never white on
-## light blue), centred on y 60 of the blue plate and 56 of the raised gold one.
+## light blue), its line centred on y 60 of both plates. Measured on the 136 px chip, the
+## blue face is y 11 to 113 (centre 62) and the raised gold face y 7 to 109 (centre 58, its
+## top a pale highlight): 60 is within 2 px of both and keeps the row's words on one line
+## (Board, SOU-248 render review: at 56 the selected word read higher).
 const SEGMENT_HEIGHT: float = 136.0
 const SEGMENT_GAP: int = 12
 const SEGMENT_FONT: int = 40
 const SEGMENT_MARGINS: Vector4 = Vector4(44.0, 44.0, 44.0, 60.0)
 const SEGMENT_TEXT_Y: float = 60.0
-const SEGMENT_TEXT_Y_ON: float = 56.0
 const SEGMENT_SIDE: float = 16.0

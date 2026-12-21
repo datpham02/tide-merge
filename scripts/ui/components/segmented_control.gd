@@ -8,8 +8,9 @@ extends HBoxContainer
 ## Phase 4 (phase4-screens.md 6.2; SOU-248): the segments are Phase 2 `tab_plate` chips
 ## of equal width, 12 apart, 136 tall (the trough is gone); the selected one is on the
 ## raised gold `tab_plate_on`. The label is 40 navy on both plates (Board: never white on
-## light blue), centred on the plate's face (y 60 on blue, 56 on gold). A toggled button
-## shows its pressed style, so the plate follows the selection with no code.
+## light blue), its line at y 60 on both plates: centred on each face within 2 px and on
+## one line across the row (Board, SOU-248 render review). A toggled button shows its
+## pressed style, so the plate follows the selection with no code.
 
 signal selection_changed(id: String)
 
@@ -32,7 +33,7 @@ func _ready() -> void:
 	custom_minimum_size.y = UiTokens.SEGMENT_HEIGHT
 	_group.allow_unpress = false
 	var off: StyleBoxTexture = _plate(PLATE, UiTokens.SEGMENT_TEXT_Y)
-	var on: StyleBoxTexture = _plate(PLATE_ON, UiTokens.SEGMENT_TEXT_Y_ON)
+	var on: StyleBoxTexture = _plate(PLATE_ON, UiTokens.SEGMENT_TEXT_Y)
 	for index: int in range(option_ids.size()):
 		var id: String = option_ids[index]
 		var button: Button = Button.new()

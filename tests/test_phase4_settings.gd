@@ -195,16 +195,25 @@ func test_c19_settings_rectangles_backdrop_and_release_fit_at_every_size() -> bo
 			var cx: float = float(size.x) * 0.5
 			var s_top: float = insets.x + 24.0
 			var s_bot: float = float(size.y) - insets.y - 56.0
+			# Board, SOU-248 render review: a release panel is as tall as its sections and the
+			# title, panel and Back (144 and 24 apart as before) are one group centred
+			# between S_top and S_bot; never taller than the full panel of 6.1.
 			var panel: Rect2 = screen.panel().get_global_rect()
-			var height: float = float(size.y) - insets.x - insets.y - 384.0
-			assert_true(_rect_near(panel, Rect2(cx - 476.0, s_top + 144.0, 952.0, height)), "%s: the panel is 952 x %.0f from S_top + 144 (%s)" % [tag, height, panel])
-			assert_true(_near(panel.end.y, s_bot - 160.0), "%s: the panel ends 160 above S_bot" % tag)
+			var full: float = float(size.y) - insets.x - insets.y - 384.0
+			var content: float = screen.fit_height()
+			assert_true(content > 0.0, "%s: a release panel fits its content" % tag)
+			var height: float = minf(ceilf(content + 96.0), full)
+			var top: float = s_top + roundf((full - height) * 0.5)
+			assert_true(_rect_near(panel, Rect2(cx - 476.0, top + 144.0, 952.0, height)), "%s: the panel is 952 x %.0f, the content and its 48 px insets (%s)" % [tag, height, panel])
+			assert_true(_near(top - s_top, s_bot - (panel.end.y + 160.0)), "%s: the group is centred (%.0f above, %.0f below)" % [tag, top - s_top, s_bot - panel.end.y - 160.0])
+			if size.y >= 2400:
+				assert_true(height < full - 300.0, "%s: no empty cream under the sections (%.0f of %.0f)" % [tag, height, full])
 			assert_eq(_plate_texture(screen.panel()), "res://assets/ui/art/phase2/panel_cream.png", "%s: on panel_cream" % tag)
 			var back: Rect2 = screen.back_button().get_global_rect()
-			assert_true(_rect_near(back, Rect2(cx - 476.0, s_bot - 136.0, 952.0, 136.0)), "%s: Back is 952 x 136 on S_bot (%s)" % [tag, back])
+			assert_true(_rect_near(back, Rect2(cx - 476.0, panel.end.y + 24.0, 952.0, 136.0)), "%s: Back is 952 x 136, 24 under the panel (%s)" % [tag, back])
 			assert_eq(_plate(screen.back_button()), BACK_ART, "%s: Back on button_back" % tag)
 			assert_true(screen.back_button().icon == null, "%s: Back has the word only" % tag)
-			var box: Rect2 = Rect2(cx - 500.0, s_top, 560.0, 120.0)
+			var box: Rect2 = Rect2(cx - 500.0, top, 560.0, 120.0)
 			var ribbon: Rect2 = screen.title_ribbon().get_global_rect()
 			assert_true(box.grow(0.5).encloses(ribbon) and _near(ribbon.position.x, box.position.x, 0.5), "%s: the ribbon is fitted left-aligned in its 560 x 120 box (%s)" % [tag, ribbon])
 			assert_eq(screen.title_label().text, "Settings", "%s: the title" % tag)
@@ -227,6 +236,12 @@ func test_c19_debug_content_scrolls_and_its_lowest_control_is_reachable() -> boo
 	await _settle()
 	screen.set_insets(120.0, 60.0)
 	await _frames(3)
+	# A debug build keeps the full panel of 6.1 (S_top + 144 to S_bot - 160), Back on S_bot.
+	var s_top: float = 120.0 + 24.0
+	var s_bot: float = 1920.0 - 60.0 - 56.0
+	assert_true(screen.fit_height() < 0.0, "debug: the full panel, not fitted")
+	assert_true(_rect_near(screen.panel().get_global_rect(), Rect2(64.0, s_top + 144.0, 952.0, s_bot - 160.0 - s_top - 144.0)), "debug: the full-height panel (%s)" % screen.panel().get_global_rect())
+	assert_true(_near(screen.back_button().get_global_rect().end.y, s_bot), "debug: Back on S_bot")
 	var scroll: ScrollContainer = screen.scroll()
 	assert_eq(scroll.scroll_deadzone, 40, "the dead zone stays 40")
 	assert_true(DragScroll.of(scroll) == screen.scroll_drag() and screen.scroll_drag() != null, "DragScroll is attached")
@@ -341,6 +356,16 @@ func test_c21_one_chip_on_tab_plate_on_and_navy_words_on_both() -> bool:
 			# Equal shares of the row, give or take the whole pixel the container hands out.
 			assert_true(_near(chip.size.y, 136.0, 0.5) and _near(chip.size.x, chips[0].size.x, 1.0), "%s: equal widths, 136 tall (%s)" % [chip.text, chip.size])
 		assert_eq(on, 1, "%s: exactly one chip on tab_plate_on" % control.name)
+		# Board, SOU-248 render review: the selected word sat higher. Each word's line is
+		# centred (within 2 px) on its plate's face as drawn on the 136 px chip, and
+		# both plates put it on the same line.
+		var off_style: StyleBoxTexture = chips[0].get_theme_stylebox("normal") as StyleBoxTexture
+		var on_style: StyleBoxTexture = chips[0].get_theme_stylebox("pressed") as StyleBoxTexture
+		for style: StyleBoxTexture in [off_style, on_style]:
+			var text_y: float = (style.content_margin_top + chips[0].size.y - style.content_margin_bottom) * 0.5
+			var face: Vector2 = _chip_face(style.texture, chips[0].size.y)
+			assert_true(_near(text_y, (face.x + face.y) * 0.5, 2.0), "%s: the word's line (y %.1f) is centred on the %s face (y %.1f to %.1f)" % [control.name, text_y, style.texture.resource_path.get_file(), face.x, face.y])
+		assert_true(_near(off_style.content_margin_top, on_style.content_margin_top, 0.1) and _near(off_style.content_margin_bottom, on_style.content_margin_bottom, 0.1), "%s: the selected word is on the others' line" % control.name)
 		assert_true(_near(chips[1].position.x - chips[0].get_rect().end.x, 12.0, 0.5), "%s: chips 12 apart" % control.name)
 	var variants: SegmentedControl = screen.variant_control()
 	var picks: Array[String] = []
@@ -352,6 +377,42 @@ func test_c21_one_chip_on_tab_plate_on_and_navy_words_on_both() -> bool:
 	assert_eq(picks, [SettingsStore.VARIANT_TIDE] as Array[String], "a tap emits once")
 	assert_eq(SettingsStore.load_from(_settings_path).variant, SettingsStore.VARIANT_TIDE, "the variant writes what it writes today")
 	return _end()
+
+
+## The face of a chip plate (its fill inside the dark outline) on the centre column, as
+## y from and to on a chip `height` tall: the nine-patch keeps the top 44 and bottom 60
+## rows of the file and stretches the middle.
+func _chip_face(art: Texture2D, height: float) -> Vector2:
+	var image: Image = art.get_image()
+	if image.is_compressed():
+		image.decompress()
+	var x: int = int(image.get_width() * 0.5)
+	var outline: Color = Color("#2b2d42")
+	var first: int = -1
+	var last: int = -1
+	var seen_outline: bool = false
+	for y: int in range(image.get_height()):
+		var pixel: Color = image.get_pixel(x, y)
+		var dark: bool = pixel.a > 0.9 and Color(pixel, 1.0).is_equal_approx(outline)
+		if not seen_outline:
+			seen_outline = dark
+		elif not dark and pixel.a > 0.9:
+			if first < 0:
+				first = y
+			last = y
+		elif dark and first >= 0:
+			break
+	var top: float = UiTokens.SEGMENT_MARGINS.y
+	var bottom: float = UiTokens.SEGMENT_MARGINS.w
+	var file_height: float = float(image.get_height())
+	var scale: float = (height - top - bottom) / (file_height - top - bottom)
+	var place: Callable = func(row: float) -> float:
+		if row <= top:
+			return row
+		if row >= file_height - bottom:
+			return height - (file_height - row)
+		return top + (row - top) * scale
+	return Vector2(place.call(float(first)), place.call(float(last + 1)))
 
 
 # --- C22: the Developer section only in a debug build -------------------------------------------------
@@ -408,9 +469,22 @@ func test_c23_the_confirm_swap_shows_cancel_and_the_gold_action() -> bool:
 	await _frames(2)
 	screen.open()
 	await _settle()
+	var closed_panel: Rect2 = screen.panel().get_global_rect()
 	screen.reset_best_button().pressed.emit()
 	await _frames(2)
 	assert_true(screen.confirm_visible() and not screen.reset_best_button().visible, "the row swaps to the confirm")
+	# The release panel follows its content: taller with the confirm, Back still 24 under it.
+	var open_panel: Rect2 = screen.panel().get_global_rect()
+	assert_true(open_panel.size.y > closed_panel.size.y + 0.5, "the panel grows with the confirm (%.0f -> %.0f)" % [closed_panel.size.y, open_panel.size.y])
+	assert_true(_near(open_panel.size.y, ceilf(screen.fit_height() + 96.0)), "it fits the content with the confirm")
+	assert_true(_near(screen.back_button().get_global_rect().position.y, open_panel.end.y + 24.0), "Back stays 24 under the panel")
+	# Board, SOU-248 render review: Cancel and the action at the row label size (44 to 30),
+	# the same size as "Reset best score" and the Privacy rows, not 64.
+	for button: Button in [screen.confirm_cancel_button(), screen.confirm_reset_button()]:
+		var font_size: int = button.get_theme_font_size("font_size")
+		assert_true(font_size >= UiTokens.SETTINGS_ROW_FONT_MIN and font_size <= UiTokens.SETTINGS_ROW_FONT, "%s is at the row label size (%d)" % [button.text, font_size])
+	assert_eq(screen.confirm_cancel_button().get_theme_font_size("font_size"), screen.reset_best_button().get_theme_font_size("font_size"), "Cancel reads as Reset best score")
+	assert_eq(screen.confirm_reset_button().get_theme_font_size("font_size"), screen.reset_best_button().get_theme_font_size("font_size"), "Reset reads as Reset best score")
 	var cancel: Rect2 = screen.confirm_cancel_button().get_global_rect()
 	var action: Rect2 = screen.confirm_reset_button().get_global_rect()
 	assert_true(_near(cancel.size.x, 396.0, 0.5) and _near(cancel.size.y, 136.0, 0.5), "Cancel is 396 x 136 (%s)" % cancel.size)
@@ -472,7 +546,7 @@ func test_c32_the_render_tool_renders_pause_and_settings_headless() -> bool:
 	var settings_cases: Array = constants.get("SETTINGS_CASES", []) as Array
 	assert_eq(renderer_script.call("cases_of", "pause"), pause_cases, "--screen=pause renders the Pause cases")
 	assert_eq(renderer_script.call("cases_of", "settings"), settings_cases, "--screen=settings renders the Settings cases")
-	for case_name: String in ["pause_endless", "pause_level_tilt"]:
+	for case_name: String in ["pause_endless", "pause_level_tilt", "pause_over_hud"]:
 		assert_true(pause_cases.has(case_name), "the tool renders %s" % case_name)
 	for case_name: String in ["settings_release", "settings_debug_bottom", "settings_confirm"]:
 		assert_true(settings_cases.has(case_name), "the tool renders %s" % case_name)
@@ -491,5 +565,8 @@ func test_c32_the_render_tool_renders_pause_and_settings_headless() -> bool:
 	assert_eq((renderer.get("written") as Array).size(), cases.size() * 2 * sizes.size(), "one frame per case, inset and size")
 	for written: String in renderer.get("written") as Array:
 		assert_true(written.begins_with("res://art_src/review/SOU-248/"), "frames go to SOU-248's review folder (%s)" % written)
+	# Board, SOU-248 render review: the closing message named SOU-245 for these frames.
+	assert_eq(renderer.call("written_dirs"), PackedStringArray(["res://art_src/review/SOU-248/"]), "the message names the folder the frames went to")
+	assert_true(source.contains("renderer.written_dirs()"), "the message prints the folders written")
 	assert_true(not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("user://render_phase4_memory/")), "nothing was saved")
 	return true
