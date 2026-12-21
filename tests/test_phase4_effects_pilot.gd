@@ -369,28 +369,106 @@ func test_b12_the_whale_pop_is_a_double_ring_of_20_and_a_burst_ring_to_3_4_r() -
 	return true
 
 
-func test_b12_twelve_gold_sparkles_rise_from_the_floor_over_the_wait() -> bool:
+## Board operator's review (SOU-250, 2026-12-21): the 12 sparkles rise as a scattered shower, each with its own
+## delay (0 to 0.3 s), speed (+- 20 %) and sideways drift; still 12, still gone at 1.2 s, still GOLD_LIGHT.
+func test_b12_twelve_gold_sparkles_rise_from_the_floor_as_a_scattered_shower() -> bool:
 	var effects: Effects = _effects()
-	var sparkles: Array[Sprite2D] = effects.rising_sparkles(40.0, 1040.0, 1840.0, 380.0, 1.2, Effects.GOLD_LIGHT)
+	var left: float = 40.0
+	var spread: float = 1000.0
+	var floor_y: float = 1840.0
+	var surface_y: float = 380.0
+	var sparkles: Array[Sprite2D] = effects.rising_sparkles(left, left + spread, floor_y, surface_y, 1.2, Effects.GOLD_LIGHT)
 	assert_eq(sparkles.size(), 12, "12 sparkles")
 	var xs: Dictionary = {}
-	for sprite: Sprite2D in sparkles:
-		assert_true(absf(sprite.position.y - 1840.0) < EPS, "%s: starts on the floor line" % sprite.name)
-		assert_eq(Color(sprite.modulate, 1.0), Effects.GOLD_LIGHT, "%s: GOLD_LIGHT" % sprite.name)
-		assert_true(sprite.modulate != Effects.LIMIT_RED and Color(sprite.modulate, 1.0) != Effects.BLOOM_GOLD, "%s: never the limit red or the bloom gold (B6)" % sprite.name)
+	var delays: Array[float] = []
+	var speeds: Array[float] = []
+	for index: int in sparkles.size():
+		var sprite: Sprite2D = sparkles[index]
+		assert_true(absf(sprite.position.y - floor_y) < EPS, "#%d: starts on the floor line" % index)
+		assert_eq(Color(sprite.modulate, 1.0), Effects.GOLD_LIGHT, "#%d: GOLD_LIGHT" % index)
+		assert_true(sprite.modulate != Effects.LIMIT_RED and Color(sprite.modulate, 1.0) != Effects.BLOOM_GOLD, "#%d: never the limit red or the bloom gold (B6)" % index)
 		var side: float = _side(sprite)
-		assert_true(side >= 24.0 * 0.7 - EPS and side <= 40.0 * 1.2 + EPS, "%s: box 24 to 40 px, twinkling 0.7 to 1.2" % sprite.name)
+		assert_true(side >= 24.0 * 0.7 - EPS and side <= 40.0 * 1.2 + EPS, "#%d: box 24 to 40 px, twinkling 0.7 to 1.2" % index)
 		xs[int(sprite.position.x)] = true
-	assert_eq(xs.size(), 12, "12 different fixed x positions")
-	effects.advance_fx(0.6)
+		delays.append(Effects.sparkle_delay(index, 1.2))
+		speeds.append(Effects.sparkle_speed(index))
+		assert_true(delays[index] >= 0.0 and delays[index] <= 0.3 + EPS, "#%d: delay %.3f s within 0 to 0.3 s" % [index, delays[index]])
+		assert_true(speeds[index] >= 0.8 - EPS and speeds[index] <= 1.2 + EPS, "#%d: speed x%.3f within +- 20 %%" % [index, speeds[index]])
+		var waiting: bool = delays[index] > 0.0
+		assert_eq(sprite.modulate.a, 0.0 if waiting else 1.0, "#%d: hidden until its delay is over" % index)
+	assert_eq(xs.size(), 12, "12 different x positions")
+	assert_true(delays.min() < 0.05 and delays.max() > 0.25, "the delays spread over 0 to 0.3 s (%.2f to %.2f)" % [delays.min(), delays.max()])
+	assert_true(speeds.min() < 0.9 and speeds.max() > 1.1, "the speeds spread over +- 20 %% (%.2f to %.2f)" % [speeds.min(), speeds.max()])
+	var starts: Array[float] = []
 	for sprite: Sprite2D in sparkles:
-		assert_true(sprite.position.y < 1840.0 - 0.5 * 1460.0, "%s: past half the rise at half time (ease out)" % sprite.name)
-		assert_eq(sprite.modulate.a, 1.0, "%s: full alpha before the last 30 %%" % sprite.name)
-	effects.advance_fx(0.42)
-	for sprite: Sprite2D in sparkles:
-		assert_true(sprite.modulate.a < 1.0, "%s: fading in the last 30 %%" % sprite.name)
-	effects.advance_fx(0.2)
+		starts.append(sprite.position.x)
+	var elapsed: float = 0.0
+	for moment: float in [0.3, 0.6, 0.9]:
+		effects.advance_fx(moment - elapsed)
+		elapsed = moment
+		var low: float = INF
+		var high: float = -INF
+		for index: int in sparkles.size():
+			var sprite: Sprite2D = sparkles[index]
+			var expected: Vector2 = Vector2(left, floor_y) + Effects.sparkle_offset(index, 12, spread, floor_y - surface_y, moment, 1.2)
+			assert_true(sprite.position.distance_to(expected) < EPS, "%.1f s #%d: a pure function of the time" % [moment, index])
+			assert_true(sprite.position.y >= surface_y - EPS and sprite.position.y <= floor_y + EPS, "%.1f s #%d: between the floor and the surface" % [moment, index])
+			assert_true(sprite.position.x >= left - EPS and sprite.position.x <= left + spread + EPS, "%.1f s #%d: between the walls" % [moment, index])
+			low = minf(low, sprite.position.y)
+			high = maxf(high, sprite.position.y)
+		assert_true(high - low > 150.0, "%.1f s: not one level row (heights span %.0f px)" % [moment, high - low])
+	var drifted: int = 0
+	for index: int in sparkles.size():
+		if absf(sparkles[index].position.x - starts[index]) > 4.0:
+			drifted += 1
+	assert_true(drifted >= 10, "they drift sideways (%d of 12 moved more than 4 px)" % drifted)
+	effects.advance_fx(1.15 - elapsed)
+	for index: int in sparkles.size():
+		assert_true(sparkles[index].modulate.a < 1.0, "#%d: fading at 1.15 s" % index)
+	effects.advance_fx(0.06)
 	assert_eq(effects.classic_particles().size(), 0, "gone at 1.2 s")
+	effects.queue_free()
+	return true
+
+
+## Board operator's review (SOU-250, 2026-12-21): every effect of the celebration is clipped to the water body.
+func test_b12_the_celebrations_effects_are_clipped_to_the_water_body() -> bool:
+	var effects: Effects = _effects()
+	var layout: PoolLayout = PoolLayout.new(_balance(), Vector2(1080.0, 1920.0))
+	var floor_at: Vector2 = Vector2(layout.centre_x, layout.floor_y - 275.0)
+	effects.merge_splash(AT, 93.0)
+	var in_play: Array[Sprite2D] = effects.classic_particles()
+	effects.whale_splash(floor_at, 275.0)
+	effects.merge_burst(floor_at, 60.0, true)
+	effects.rising_sparkles(layout.left_x, layout.right_x, layout.floor_y - 20.0, layout.wall_top_y + 20.0, 1.2, Effects.GOLD_LIGHT)
+	var clip: Polygon2D = effects.tank_clip()
+	assert_eq(clip.clip_children, CanvasItem.CLIP_CHILDREN_ONLY, "the clip masks its children and draws nothing itself")
+	assert_eq(clip.get_parent(), effects, "the clip is a child of Effects")
+	assert_eq(clip.position, Vector2.ZERO, "in the pool's coordinates")
+	var polygon: PackedVector2Array = clip.polygon
+	assert_eq(polygon, Effects.water_body_polygon(layout), "the water body's polygon")
+	for point: Vector2 in polygon:
+		assert_true(point.x >= layout.left_x - EPS and point.x <= layout.right_x + EPS, "%s: inside the walls" % point)
+		assert_true(point.y >= layout.wall_top_y - EPS and point.y <= layout.floor_y + EPS, "%s: between the wall top and the floor" % point)
+	var corner: Vector2 = Vector2(layout.left_x + 2.0, layout.floor_y - 2.0)
+	assert_true(not Geometry2D.is_point_in_polygon(corner, polygon), "the rounded bottom corner is outside the clip")
+	assert_true(Geometry2D.is_point_in_polygon(Vector2(layout.centre_x, layout.floor_y - 2.0), polygon), "the floor's middle is inside")
+	var clipped: int = 0
+	for sprite: Sprite2D in effects.classic_particles():
+		if in_play.has(sprite):
+			assert_eq(sprite.get_parent(), effects, "a merge splash in play is not clipped")
+		else:
+			assert_eq(sprite.get_parent(), clip, "a celebration sprite is drawn in the clip")
+			clipped += 1
+	assert_eq(clipped, 21 + 12 + 12, "the whale's 20 + 1, a pop's 12 and the 12 sparkles are clipped")
+	# The clip has its own pool: after warm-up nothing changes parent and no node is made.
+	effects.advance_fx(2.0)
+	var nodes: int = effects.get_child_count()
+	var clip_nodes: int = clip.get_child_count()
+	effects.whale_splash(floor_at, 275.0)
+	effects.merge_splash(AT, 93.0)
+	assert_eq(effects.get_child_count(), nodes, "no new node in Effects")
+	assert_eq(clip.get_child_count(), clip_nodes, "no new node in the clip")
 	effects.queue_free()
 	return true
 
@@ -402,16 +480,21 @@ func test_b12_the_caption_pops_in_holds_and_is_gone_at_1_2_s_and_never_crowds() 
 	var number: Label = box.get_node("Number") as Label
 	assert_eq(caption.text, "BLUE WHALE!", "the caption's words (D1)")
 	assert_eq(number.text, "+570", "the bonus")
-	assert_eq(caption.get_theme_font_size("font_size"), 36, "caption 36 px")
-	assert_eq(number.get_theme_font_size("font_size"), 72, "number 72 px (1.2 x part 4's 60)")
+	# Board-operator change of part 6 (SOU-250, 2026-12-21): the caption is the headline at 72 px with the big
+	# numbers' 10 px navy outline, the bonus 56 px under it (part 6 had 36 over 72).
+	assert_eq(caption.get_theme_font_size("font_size"), 72, "caption 72 px, the headline")
+	assert_eq(number.get_theme_font_size("font_size"), 56, "number 56 px under it")
 	assert_eq(caption.get_theme_color("font_color"), Effects.GOLD_LIGHT, "caption GOLD_LIGHT")
 	assert_eq(number.get_theme_color("font_color"), Effects.GOLD, "number GOLD")
-	assert_eq(caption.get_theme_constant("outline_size"), 8, "caption outline 8")
-	assert_eq(number.get_theme_constant("outline_size"), 10, "number outline 10")
+	assert_eq(caption.get_theme_color("font_outline_color"), Effects.SCORE_OUTLINE, "caption navy outline")
+	assert_eq(number.get_theme_color("font_outline_color"), Effects.SCORE_OUTLINE, "number navy outline")
+	assert_eq(caption.get_theme_constant("outline_size"), 10, "caption outline 10 (the big numbers')")
+	assert_eq(number.get_theme_constant("outline_size"), 8, "number outline 8")
+	assert_true(caption.get_theme_font_size("font_size") > number.get_theme_font_size("font_size"), "the caption is the larger line")
 	assert_true(caption.position.y + caption.size.y + 8.0 <= number.position.y, "the caption is above the number with a gap (no crowding)")
 	var font: Font = Effects.caption_font()
-	var caption_w: float = font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x + 16.0
-	var number_w: float = font.get_string_size(number.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x + 20.0
+	var caption_w: float = font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x + 20.0
+	var number_w: float = font.get_string_size(number.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x + 16.0
 	assert_true(caption_w <= caption.size.x and number_w <= number.size.x, "both lines fit their boxes (%.0f, %.0f)" % [caption_w, number_w])
 	assert_eq(box.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the caption box catches no touch (B8)")
 	assert_eq(caption.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the caption catches no touch (B8)")
@@ -556,6 +639,11 @@ func test_b12_the_celebration_in_the_game() -> bool:
 					at_whale += 1
 			assert_eq(ring, 1, "the whale's burst ring")
 			assert_true(at_whale >= 20, "the whale's double ring of 20 (%d near it)" % at_whale)
+			var outside: int = 0
+			for sprite: Sprite2D in effects.classic_particles():
+				if sprite.get_parent() != effects.tank_clip():
+					outside += 1
+			assert_eq(outside, 0, "every pop, ring and sparkle of the celebration is drawn in the tank's clip")
 	var took: float = game_seconds() - started
 	assert_eq(game.state, game.State.PLAYING, "play resumes")
 	assert_true(absf(took - 1.2) <= 3.0 / hz, "PLAYING again at 1.2 s (%.3f s)" % took)
@@ -663,4 +751,19 @@ func test_b11_the_whale_strip_composes_the_celebration() -> bool:
 				changed += 1
 	assert_true(changed > 100, "frame 0 draws the pile, the caption and the sparkles (%d samples)" % changed)
 	assert_true(not last.get_pixel(540, 1100).is_equal_approx(Color.BLACK), "the last frame is drawn")
+	# Board operator's review: at 1.2 s the whale's double ring and burst ring are live at the floor; the strip clips
+	# them to the water body as the game does, so nothing changes below the floor or in the rounded corners.
+	var at_pop: Image = whale.render_frame(1.2)
+	var mask: Image = whale.water_mask()
+	var layout: PoolLayout = whale.layout
+	var drawn_outside: int = 0
+	for y: int in range(int(layout.wall_top_y) + 2, 1920, 2):
+		for x: int in range(0, 1080, 2):
+			if mask.get_pixel(x, y).a > 0.0:
+				continue
+			if not at_pop.get_pixel(x, y).is_equal_approx(backdrop.get_pixel(x, y)):
+				drawn_outside += 1
+	assert_eq(drawn_outside, 0, "1.2 s: no effect pixel outside the water body under the wall top")
+	var whale_at: Vector2 = whale.pile[-1]["at"]
+	assert_true(whale_at.y + float(whale.pile[-1]["r"]) > layout.floor_y - 2.0, "the whale sits on the floor (its ring would hang below it)")
 	return true

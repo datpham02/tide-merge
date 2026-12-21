@@ -413,7 +413,8 @@ class Strip:
 ## WaveSweepView (the whale-mode mesh, its colours, its fade and the foam boxes) and the game's timings (the pop
 ## order smallest first, spaced `whale_clear_duration` x i / n; the 0.08 s shrink). Drawn in the game's order: the
 ## pool, the pieces still in it, the burst rings, the wave, the shrinking ghosts, the bubbles and sparkles, the
-## caption on top.
+## caption on top. The burst rings, bubbles and sparkles are clipped to the water body as the game's
+## Effects.tank_clip clips them (Effects.water_body_polygon as the mask).
 class Whale:
 	extends RefCounted
 
@@ -441,6 +442,7 @@ class Whale:
 	var glyphs_drawn: int = 0
 	var _creatures: Dictionary = {}
 	var _backdrop: Image = null
+	var _mask: Image = null
 	var _glyph_pages: Dictionary = {}
 
 
@@ -554,18 +556,56 @@ class Whale:
 					Effects.WHALE_INNER_TRAVEL_PX * size_scale, Effects.WHALE_RING_COUNT, 0.5, Effects.WHALE_RING_S, side, since))
 			else:
 				bubbles.append_array(Strip.classic_splash(balance, ppu, at, radius, since, false))
-		for p: Dictionary in rings:
-			Strip.draw_particle(frame, p["image"], p["position"], p["side"], p["rotation"], p["colour"])
+		# Every effect sprite of the celebration is clipped to the water body (Effects.tank_clip).
+		_draw_clipped(frame, rings)
 		_draw_wave(frame, seconds)
 		for piece: Dictionary in pile:
 			var since: float = seconds - float(piece["pop_s"])
 			if since >= 0.0 and since < shrink:
 				_draw_creature(frame, piece, 1.0 - since / shrink)
 		bubbles.append_array(_sparkles(seconds, duration, size_scale))
-		for p: Dictionary in bubbles:
-			Strip.draw_particle(frame, p["image"], p["position"], p["side"], p["rotation"], p["colour"])
+		_draw_clipped(frame, bubbles)
 		_draw_caption(frame, seconds, duration)
 		return frame
+
+
+	## `particles` drawn on a clear layer, then laid over `frame` only inside the water body (the clip's mask).
+	func _draw_clipped(frame: Image, particles: Array[Dictionary]) -> void:
+		if particles.is_empty():
+			return
+		var layer: Image = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		layer.fill(Color(0, 0, 0, 0))
+		for p: Dictionary in particles:
+			Strip.draw_particle(layer, p["image"], p["position"], p["side"], p["rotation"], p["colour"])
+		frame.blend_rect_mask(layer, water_mask(), Rect2i(0, 0, WIDTH, HEIGHT), Vector2i.ZERO)
+
+
+	## The clip's mask: opaque inside Effects.water_body_polygon (the pixel centres inside the convex polygon, row by
+	## row), clear elsewhere.
+	func water_mask() -> Image:
+		if _mask != null:
+			return _mask
+		var polygon: PackedVector2Array = Effects.water_body_polygon(layout)
+		_mask = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		_mask.fill(Color(0, 0, 0, 0))
+		for y: int in HEIGHT:
+			var cy: float = float(y) + 0.5
+			var low: float = INF
+			var high: float = -INF
+			for k: int in polygon.size():
+				var a: Vector2 = polygon[k]
+				var b: Vector2 = polygon[(k + 1) % polygon.size()]
+				if (a.y <= cy and b.y > cy) or (b.y <= cy and a.y > cy):
+					var x: float = a.x + (cy - a.y) / (b.y - a.y) * (b.x - a.x)
+					low = minf(low, x)
+					high = maxf(high, x)
+			if high <= low:
+				continue
+			var x0: int = clampi(int(ceil(low - 0.5)), 0, WIDTH)
+			var x1: int = clampi(int(floor(high - 0.5)), -1, WIDTH - 1)
+			if x1 >= x0:
+				_mask.fill_rect(Rect2i(x0, y, x1 - x0 + 1, 1), Color.WHITE)
+		return _mask
 
 
 	func is_whale(piece: Dictionary) -> bool:
@@ -580,14 +620,14 @@ class Whale:
 		var margin: float = Effects.SPARKLE_BOX_MAX_PX * 0.5 * size_scale
 		var floor_y: float = layout.floor_y - margin
 		var rise: float = floor_y - (layout.wall_top_y + margin)
-		var t: float = seconds / duration
 		for index: int in Effects.RISING_SPARKLES:
+			var own_t: float = Effects.sparkle_time_share(index, seconds, duration)
 			result.append({
 				"image": Strip.sparkle_image(),
-				"position": Vector2(layout.left_x, floor_y) + Effects.sparkle_offset(index, Effects.RISING_SPARKLES, layout.right_x - layout.left_x, rise, t),
-				"side": Effects.sparkle_side(index) * size_scale * Effects.sparkle_scale_at(index, t),
+				"position": Vector2(layout.left_x, floor_y) + Effects.sparkle_offset(index, Effects.RISING_SPARKLES, layout.right_x - layout.left_x, rise, seconds, duration),
+				"side": Effects.sparkle_side(index) * size_scale * Effects.sparkle_scale_at(index, own_t),
 				"rotation": 0.0,
-				"colour": Color(Effects.GOLD_LIGHT, Effects.sparkle_alpha_at(t)),
+				"colour": Color(Effects.GOLD_LIGHT, Effects.sparkle_alpha(index, seconds, duration)),
 			})
 		return result
 
@@ -615,7 +655,8 @@ class Whale:
 			var c: Vector2 = (points[indices[tri + 2]] + origin) / share
 			_fill_triangle(layer, a, b, c, colours[indices[tri]], colours[indices[tri + 1]], colours[indices[tri + 2]], fade)
 		layer.resize(WIDTH, HEIGHT, Image.INTERPOLATE_BILINEAR)
-		frame.blend_rect(layer, Rect2i(0, 0, WIDTH, HEIGHT), Vector2i.ZERO)
+		# The scale-up's soft edge would spill a pixel past the water; the game's view clips to it (no vertex outside).
+		frame.blend_rect_mask(layer, water_mask(), Rect2i(0, 0, WIDTH, HEIGHT), Vector2i.ZERO)
 		for rect: Rect2 in view.foam_rects():
 			Strip.draw_particle(frame, Strip.bubble_image(), rect.get_center() + origin, rect.size.x, 0.0,
 				Color(1, 1, 1, view.foam_alpha() * fade))

@@ -69,14 +69,34 @@ const SPARKLE_TWINKLE_MIN: float = 0.7
 const SPARKLE_TWINKLE_MAX: float = 1.2
 const SPARKLE_TWINKLE_CYCLES: float = 2.0
 const SPARKLE_FADE_FROM: float = 0.7
-## Part 6: the whale caption. "BLUE WHALE!" 36 px GOLD_LIGHT (outline 8)
-## above the bonus at 72 px GOLD (outline 10); both pop in from 0.6 to 1.0 in
+## The Board operator's review of the pilot strip (SOU-250, 2026-12-21): the
+## sparkles rise as a scattered shower, not one level row. Each has its own
+## start delay (0 to SPARKLE_DELAY_MAX_S), its own speed (1 +- SPARKLE_SPEED_
+## SPREAD), a fixed x jitter (+- SPARKLE_X_JITTER of its slot) and a sideways
+## drift (up to SPARKLE_DRIFT of its slot over its life) with a small sway,
+## all fixed by the index (the multipliers below), so the motion stays a pure
+## function of the time.
+const SPARKLE_DELAY_MAX_S: float = 0.3
+const SPARKLE_SPEED_SPREAD: float = 0.2
+const SPARKLE_X_JITTER: float = 0.3
+const SPARKLE_DRIFT: float = 0.6
+const SPARKLE_SWAY: float = 0.12
+## A sparkle's centre keeps this share of a slot from either wall.
+const SPARKLE_WALL_KEEP: float = 0.3
+const SPARKLE_DELAY_STRIDE: int = 5
+const SPARKLE_SPEED_SPREAD_STEP: float = 0.5698403
+const SPARKLE_JITTER_SPREAD: float = 0.4142136
+const SPARKLE_DRIFT_SPREAD: float = 0.2360680
+## Part 6: the whale caption above the bonus; both pop in from 0.6 to 1.0 in
 ## 0.15 s (ease out, back), hold, and fade over the last 0.4 s; no rise.
+## Board-operator change of part 6 (SOU-250, 2026-12-21): "BLUE WHALE!" is
+## the headline at 72 px GOLD_LIGHT with the big numbers' 10 px navy outline,
+## the bonus under it at 56 px GOLD (outline 8); part 6 had 36 over 72.
 const WHALE_CAPTION_TEXT: String = "BLUE WHALE!"
-const WHALE_CAPTION_FONT_PX: int = 36
-const WHALE_CAPTION_OUTLINE_PX: int = 8
-const WHALE_NUMBER_FONT_PX: int = 72
-const WHALE_NUMBER_OUTLINE_PX: int = 10
+const WHALE_CAPTION_FONT_PX: int = 72
+const WHALE_CAPTION_OUTLINE_PX: int = 10
+const WHALE_NUMBER_FONT_PX: int = 56
+const WHALE_NUMBER_OUTLINE_PX: int = 8
 const WHALE_CAPTION_GAP_PX: float = 10.0
 const WHALE_POP_FROM: float = 0.6
 const WHALE_POP_S: float = 0.15
@@ -99,6 +119,13 @@ const META_CLASSIC: StringName = &"classic_fx"
 const META_BURST_RING: StringName = &"burst_ring"
 const META_RISING_SPARKLE: StringName = &"rising_sparkle"
 const META_WHALE_CAPTION: StringName = &"whale_caption"
+## The celebration's clip (Board operator, SOU-250): every sprite of the blue
+## whale celebration (the pops, the whale's double ring and burst ring, the
+## rising sparkles) is drawn inside the tank's water body. A Polygon2D of the
+## water body with `clip_children` only masks its children; it draws nothing.
+const TANK_CLIP_NAME: String = "TankClip"
+## Points along each rounded bottom corner of the clip polygon.
+const TANK_CLIP_CORNER_STEPS: int = 12
 ## The kinds of a Classic burst's motion.
 enum Kind { RING, BURST_RING, SINK, RISE }
 ## The bloom's doubled score pop and golden pop (m5-design.md 8.1).
@@ -176,6 +203,12 @@ var _classic_bursts: Array[ClassicBurst] = []
 ## The whale captions on screen.
 var _captions: Array[CaptionState] = []
 static var _caption_font: Font = null
+## The celebration's clip node (made on first use; the game frees every child
+## of this node at a new game, so it is made again then).
+var _tank_clip: Polygon2D = null
+## Hidden sprites of the clip, kept for reuse (its own pool: they stay its
+## children).
+var _clip_free: Array[Sprite2D] = []
 
 
 ## One Classic burst on screen (part 1.1, 2, 6): its kind, where and when it
@@ -453,8 +486,10 @@ static func merge_size_factor(radius_ref_px: float, small_x: float) -> float:
 ## Ring of `merge_particles` Classic bubbles leaving a piece of `radius_px` at
 ## `at`. Never skinned: the jellyfish dissolve, the blue whale clear, the wave
 ## sweep, the Pop power-up and the revive pop use it (m6 4.5 E4, D13).
-func merge_burst(at: Vector2, radius_px: float) -> void:
-	bubble_ring(at, radius_px, _balance.get_int("merge_particles"))
+## `clipped`: drawn inside the tank's water body (`tank_clip`; the blue whale
+## celebration's pops).
+func merge_burst(at: Vector2, radius_px: float, clipped: bool = false) -> void:
+	bubble_ring(at, radius_px, _balance.get_int("merge_particles"), clipped)
 
 
 ## The splash of a merge (m6-design.md 4.5). With an effect equipped: its own
@@ -596,17 +631,18 @@ func swap_burst(at: Vector2, radius_px: float) -> void:
 ## 1.0 over `merge_particle_lifetime` (Classic's numbers of balance.json, E1;
 ## the fade is part 2's). Pooled and capped (part 1.1). Returns the sprites
 ## drawn (fewer than `count` near the cap).
-func bubble_ring(at: Vector2, radius_px: float, count: int) -> Array[Sprite2D]:
+func bubble_ring(at: Vector2, radius_px: float, count: int, clipped: bool = false) -> Array[Sprite2D]:
 	var lifetime: float = _balance.get_float("merge_particle_lifetime")
 	var travel: float = _layout.px(_balance.get_float("merge_particle_speed")) * lifetime
-	return _ring(at, radius_px, travel, count, 0.0, lifetime, classic_side(radius_px, _size_scale), false)
+	return _ring(at, radius_px, travel, count, 0.0, lifetime, classic_side(radius_px, _size_scale), false, clipped)
 
 
 ## The burst ring of part 2 (the two bubbles bursting): one `fx_burst_ring`
 ## at `at` whose ring diameter goes from `from_x` to `to_x` times `radius_px`
 ## over `seconds` (ease out) while its alpha goes from `alpha` to 0. Drawn
 ## under the bubbles. Pooled and capped (part 1.1) unless `protect`.
-func burst_ring(at: Vector2, radius_px: float, from_x: float, to_x: float, seconds: float, alpha: float, protect: bool = false) -> Sprite2D:
+## `clipped`: drawn inside the tank's water body (`tank_clip`).
+func burst_ring(at: Vector2, radius_px: float, from_x: float, to_x: float, seconds: float, alpha: float, protect: bool = false, clipped: bool = false) -> Sprite2D:
 	if _burst_ring_texture == null or _allowed(1, protect) < 1:
 		return null
 	var burst: ClassicBurst = ClassicBurst.new()
@@ -618,10 +654,11 @@ func burst_ring(at: Vector2, radius_px: float, from_x: float, to_x: float, secon
 	burst.alpha = alpha
 	burst.lifetime = seconds
 	burst.is_protected = protect
-	var sprite: Sprite2D = _take_classic(_burst_ring_texture)
+	var sprite: Sprite2D = _take_classic(_burst_ring_texture, clipped)
 	sprite.set_meta(META_BURST_RING, true)
-	# Under every other effect sprite (the bubbles of the same splash).
-	move_child(sprite, 0)
+	# Under every other effect sprite of its layer (the bubbles of the same
+	# splash); in the clip, under the clip's other sprites.
+	sprite.get_parent().move_child(sprite, 0)
 	burst.sprites.append(sprite)
 	burst.indices.append(0)
 	_start(burst)
@@ -632,21 +669,57 @@ func burst_ring(at: Vector2, radius_px: float, from_x: float, to_x: float, secon
 ## Classic's angles at the radius travelling 160 px, 10 half a step on from
 ## 0.7 r travelling 110 px) over 0.8 s, and a burst ring 1.8 r to 3.4 r over
 ## 0.3 s. Protected: never halved or skipped by the cap. Under Reduce Motion
-## it is Classic's ring (`merge_burst`).
+## it is Classic's ring (`merge_burst`). All of it is clipped to the tank's
+## water body (`tank_clip`).
 func whale_splash(at: Vector2, radius_px: float) -> void:
 	if reduce_motion:
-		merge_burst(at, radius_px)
+		merge_burst(at, radius_px, true)
 		return
-	burst_ring(at, radius_px, BURST_FROM_X, WHALE_BURST_TO_X, WHALE_BURST_S, BURST_ALPHA, true)
+	burst_ring(at, radius_px, BURST_FROM_X, WHALE_BURST_TO_X, WHALE_BURST_S, BURST_ALPHA, true, true)
 	var side: float = classic_side(radius_px, _size_scale)
-	_ring(at, radius_px, WHALE_OUTER_TRAVEL_PX * _size_scale, WHALE_RING_COUNT, 0.0, WHALE_RING_S, side, true)
-	_ring(at, radius_px * WHALE_INNER_START_X, WHALE_INNER_TRAVEL_PX * _size_scale, WHALE_RING_COUNT, 0.5, WHALE_RING_S, side, true)
+	_ring(at, radius_px, WHALE_OUTER_TRAVEL_PX * _size_scale, WHALE_RING_COUNT, 0.0, WHALE_RING_S, side, true, true)
+	_ring(at, radius_px * WHALE_INNER_START_X, WHALE_INNER_TRAVEL_PX * _size_scale, WHALE_RING_COUNT, 0.5, WHALE_RING_S, side, true, true)
+
+
+## The tank's water body in this node's coordinates (the pool's): the inner
+## wall edges from the wall top down to the floor, with PoolView's rounded
+## bottom corners. Convex.
+static func water_body_polygon(layout: PoolLayout) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	var radius: float = PoolView.CORNER_RADIUS
+	points.append(Vector2(layout.left_x, layout.wall_top_y))
+	points.append(Vector2(layout.right_x, layout.wall_top_y))
+	var right_centre: Vector2 = Vector2(layout.right_x - radius, layout.floor_y - radius)
+	for step: int in TANK_CLIP_CORNER_STEPS + 1:
+		var angle: float = PI * 0.5 * float(step) / float(TANK_CLIP_CORNER_STEPS)
+		points.append(right_centre + Vector2(cos(angle), sin(angle)) * radius)
+	var left_centre: Vector2 = Vector2(layout.left_x + radius, layout.floor_y - radius)
+	for step: int in TANK_CLIP_CORNER_STEPS + 1:
+		var angle: float = PI * 0.5 + PI * 0.5 * float(step) / float(TANK_CLIP_CORNER_STEPS)
+		points.append(left_centre + Vector2(cos(angle), sin(angle)) * radius)
+	return points
+
+
+## The celebration's clip: a Polygon2D of the water body whose children are
+## drawn only inside it (`CLIP_CHILDREN_ONLY`: the polygon itself is not
+## drawn). Made on first use, again after the game freed it.
+func tank_clip() -> Polygon2D:
+	if _tank_clip == null or not _alive(_tank_clip):
+		_tank_clip = Polygon2D.new()
+		_tank_clip.name = TANK_CLIP_NAME
+		_tank_clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		_tank_clip.color = Color.WHITE
+		add_child(_tank_clip)
+	if _layout != null:
+		_tank_clip.polygon = water_body_polygon(_layout)
+	return _tank_clip
 
 
 ## The rising sparkles of part 6: RISING_SPARKLES `sparkle.png` tinted
 ## `tint`, leaving `floor_y` at fixed x positions spread over `left_x` to
-## `right_x` and rising to `surface_y` over `seconds` (ease out), twinkling
-## and fading in their last 30 %. Not drawn under Reduce Motion.
+## `right_x` and rising toward `surface_y`, all gone by `seconds`, twinkling
+## and fading in their last 30 %; scattered by index (`sparkle_offset`).
+## Clipped to the tank's water body. Not drawn under Reduce Motion.
 func rising_sparkles(left_x: float, right_x: float, floor_y: float, surface_y: float, seconds: float, tint: Color) -> Array[Sprite2D]:
 	var drawn: Array[Sprite2D] = []
 	if reduce_motion or _sparkle_texture == null:
@@ -662,7 +735,7 @@ func rising_sparkles(left_x: float, right_x: float, floor_y: float, surface_y: f
 	burst.count = RISING_SPARKLES
 	burst.lifetime = seconds
 	for index: int in _spread_indices(RISING_SPARKLES, count):
-		var sprite: Sprite2D = _take_classic(_sparkle_texture)
+		var sprite: Sprite2D = _take_classic(_sparkle_texture, true)
 		sprite.modulate = Color(tint, 1.0)
 		sprite.set_meta(META_RISING_SPARKLE, true)
 		burst.sprites.append(sprite)
@@ -810,11 +883,61 @@ static func burst_ring_alpha(alpha: float, t: float) -> float:
 	return alpha * (1.0 - clampf(t, 0.0, 1.0))
 
 
-## A rising sparkle's offset from (left, floor) at `t`: its fixed x share of
-## the spread, then up `rise_px` with an ease out.
-static func sparkle_offset(index: int, count: int, spread_px: float, rise_px: float, t: float) -> Vector2:
-	var x: float = spread_px * (float(index) + 0.5) / float(count)
-	return Vector2(x, -rise_px * ease_out_quad(clampf(t, 0.0, 1.0)))
+## A share in [-1, 1] fixed by `index` and a spread step (no random number).
+static func _index_signed(index: int, step: float) -> float:
+	return 2.0 * fposmod(float(index) * step + 0.5, 1.0) - 1.0
+
+
+## A rising sparkle's start delay (s): RISING_SPARKLES even steps from 0 to
+## SPARKLE_DELAY_MAX_S, dealt out by index with a stride of
+## SPARKLE_DELAY_STRIDE (prime to the count), so neighbours start far apart
+## (never more than a quarter of a short `duration`).
+static func sparkle_delay(index: int, duration: float) -> float:
+	var step: int = posmod(index * SPARKLE_DELAY_STRIDE, RISING_SPARKLES)
+	return minf(SPARKLE_DELAY_MAX_S, duration * 0.25) * float(step) / float(RISING_SPARKLES - 1)
+
+
+## A rising sparkle's speed factor: 1 +- SPARKLE_SPEED_SPREAD by index.
+static func sparkle_speed(index: int) -> float:
+	return 1.0 + SPARKLE_SPEED_SPREAD * _index_signed(index, SPARKLE_SPEED_SPREAD_STEP)
+
+
+## A rising sparkle's own time share at `seconds` of a `duration` shower: 0
+## until its delay, 1 at `duration` (it lives from its delay to the end).
+static func sparkle_time_share(index: int, seconds: float, duration: float) -> float:
+	var delay: float = sparkle_delay(index, duration)
+	return clampf((seconds - delay) / maxf(duration - delay, 0.0001), 0.0, 1.0)
+
+
+## True once sparkle `index` has left the floor (its delay is over).
+static func sparkle_started(index: int, seconds: float, duration: float) -> bool:
+	return seconds >= sparkle_delay(index, duration)
+
+
+## The rise of sparkle `index` over its life (px): its speed factor times its
+## life times a base speed set so the farthest of the `count` just reaches
+## `rise_px` (no sparkle passes the surface).
+static func sparkle_rise(index: int, count: int, rise_px: float, duration: float) -> float:
+	var longest: float = 0.0
+	for k: int in count:
+		longest = maxf(longest, sparkle_speed(k) * (duration - sparkle_delay(k, duration)))
+	if longest <= 0.0:
+		return 0.0
+	return rise_px * sparkle_speed(index) * (duration - sparkle_delay(index, duration)) / longest
+
+
+## A rising sparkle's offset from (left, floor) at `seconds` of a `duration`
+## shower: its slot's centre with a fixed jitter, drifting sideways and
+## swaying a little, rising its own `sparkle_rise` with an ease out over its
+## own life; kept SPARKLE_WALL_KEEP of a slot from the walls.
+static func sparkle_offset(index: int, count: int, spread_px: float, rise_px: float, seconds: float, duration: float) -> Vector2:
+	var slot: float = spread_px / float(maxi(count, 1))
+	var t: float = sparkle_time_share(index, seconds, duration)
+	var x: float = slot * (float(index) + 0.5 + SPARKLE_X_JITTER * _index_signed(index, SPARKLE_JITTER_SPREAD))
+	x += slot * SPARKLE_DRIFT * _index_signed(index, SPARKLE_DRIFT_SPREAD) * t
+	x += slot * SPARKLE_SWAY * sin(TAU * (t + fposmod(float(index) * SIZE_SPREAD, 1.0)))
+	x = clampf(x, slot * SPARKLE_WALL_KEEP, spread_px - slot * SPARKLE_WALL_KEEP)
+	return Vector2(x, -sparkle_rise(index, count, rise_px, duration) * ease_out_quad(t))
 
 
 ## A rising sparkle's box (px at 1080 width): deterministic by index.
@@ -829,11 +952,20 @@ static func sparkle_scale_at(index: int, t: float) -> float:
 	return mid + amp * sin(TAU * (SPARKLE_TWINKLE_CYCLES * t + fposmod(float(index) * SIZE_SPREAD, 1.0)))
 
 
-## A rising sparkle's alpha: 1, then down to 0 over the last 30 %.
+## A rising sparkle's alpha at its own time share: 1, then down to 0 over the
+## last 30 %.
 static func sparkle_alpha_at(t: float) -> float:
 	if t <= SPARKLE_FADE_FROM:
 		return 1.0
 	return clampf((1.0 - t) / (1.0 - SPARKLE_FADE_FROM), 0.0, 1.0)
+
+
+## Sparkle `index`'s alpha at `seconds` of a `duration` shower: 0 before its
+## delay, then `sparkle_alpha_at` of its own time share.
+static func sparkle_alpha(index: int, seconds: float, duration: float) -> float:
+	if not sparkle_started(index, seconds, duration):
+		return 0.0
+	return sparkle_alpha_at(sparkle_time_share(index, seconds, duration))
 
 
 ## `drawn` of `count` ring indices, spread evenly round the ring.
@@ -882,7 +1014,7 @@ func _allowed(requested: int, protect: bool) -> int:
 
 
 ## A ring burst of `count` angles (fewer drawn near the cap).
-func _ring(at: Vector2, ring_px: float, travel: float, count: int, angle_offset: float, lifetime: float, side: float, protect: bool) -> Array[Sprite2D]:
+func _ring(at: Vector2, ring_px: float, travel: float, count: int, angle_offset: float, lifetime: float, side: float, protect: bool, clipped: bool = false) -> Array[Sprite2D]:
 	var drawn: Array[Sprite2D] = []
 	var allowed: int = _allowed(count, protect)
 	if allowed < 1 or count < 1:
@@ -898,7 +1030,7 @@ func _ring(at: Vector2, ring_px: float, travel: float, count: int, angle_offset:
 	burst.side = side
 	burst.is_protected = protect
 	for index: int in _spread_indices(count, allowed):
-		var sprite: Sprite2D = _take_classic(_bubble_texture)
+		var sprite: Sprite2D = _take_classic(_bubble_texture, clipped)
 		burst.sprites.append(sprite)
 		burst.indices.append(index)
 		drawn.append(sprite)
@@ -943,16 +1075,22 @@ func _place_classic(burst: ClassicBurst) -> void:
 				sprite.scale = Vector2.ONE * (diameter / canvas_diameter)
 				sprite.modulate.a = burst_ring_alpha(burst.alpha, t)
 			Kind.RISE:
-				sprite.position = burst.at + sparkle_offset(index, burst.count, burst.spread, burst.ring, t)
-				sprite.scale = Vector2.ONE * (sparkle_side(index) * _size_scale * sparkle_scale_at(index, t) / texture_side)
-				sprite.modulate.a = sparkle_alpha_at(t)
+				var seconds: float = minf(burst.elapsed, burst.lifetime)
+				var own_t: float = sparkle_time_share(index, seconds, burst.lifetime)
+				sprite.position = burst.at + sparkle_offset(index, burst.count, burst.spread, burst.ring, seconds, burst.lifetime)
+				sprite.scale = Vector2.ONE * (sparkle_side(index) * _size_scale * sparkle_scale_at(index, own_t) / texture_side)
+				sprite.modulate.a = sparkle_alpha(index, seconds, burst.lifetime)
 
 
 ## A hidden Classic sprite from the pool, or a new one when the pool is empty.
-func _take_classic(texture: Texture2D) -> Sprite2D:
+## `clipped`: a child of `tank_clip` (drawn inside the water body), from the
+## clip's own pool; otherwise a direct child of this node. A sprite never
+## changes parent, so no node moves once both pools are warm.
+func _take_classic(texture: Texture2D, clipped: bool = false) -> Sprite2D:
 	var sprite: Sprite2D = null
-	while not _classic_free.is_empty():
-		var entry: Variant = _classic_free.pop_back()
+	var spare: Array[Sprite2D] = _clip_free if clipped else _classic_free
+	while not spare.is_empty():
+		var entry: Variant = spare.pop_back()
 		if _alive(entry):
 			sprite = entry as Sprite2D
 			break
@@ -960,7 +1098,7 @@ func _take_classic(texture: Texture2D) -> Sprite2D:
 		sprite = Sprite2D.new()
 		sprite.set_meta(META_CLASSIC, true)
 		sprite.visible = false
-		add_child(sprite)
+		(tank_clip() if clipped else self).add_child(sprite)
 	sprite.texture = texture
 	sprite.modulate = Color.WHITE
 	sprite.rotation = 0.0
@@ -975,11 +1113,12 @@ func _release_classic(entry: Variant) -> void:
 	for tag: StringName in [META_GOLDEN_POP, META_BURST_RING, META_RISING_SPARKLE]:
 		if sprite.has_meta(tag):
 			sprite.remove_meta(tag)
-	if _classic_free.size() >= CLASSIC_POOL_MAX:
+	var spare: Array[Sprite2D] = _clip_free if sprite.get_parent() == _tank_clip else _classic_free
+	if spare.size() >= CLASSIC_POOL_MAX:
 		sprite.queue_free()
 		return
 	sprite.visible = false
-	_classic_free.append(sprite)
+	spare.append(sprite)
 
 
 ## The Classic bursts on screen (tests, QA).
@@ -1105,12 +1244,13 @@ func fx_particles() -> Array[Sprite2D]:
 ## The hidden particles waiting for reuse: the profile's and Classic's.
 func fx_pool_size() -> int:
 	_prune_free()
-	var index: int = _classic_free.size() - 1
-	while index >= 0:
-		if not _alive(_classic_free[index]):
-			_classic_free.remove_at(index)
-		index -= 1
-	return _fx_free.size() + _classic_free.size()
+	for spare: Array[Sprite2D] in [_classic_free, _clip_free]:
+		var index: int = spare.size() - 1
+		while index >= 0:
+			if not _alive(spare[index]):
+				spare.remove_at(index)
+			index -= 1
+	return _fx_free.size() + _classic_free.size() + _clip_free.size()
 
 
 func _process(delta: float) -> void:

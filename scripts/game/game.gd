@@ -1603,7 +1603,7 @@ func _start_whale_clear() -> void:
 		var piece: Piece = pieces[index]
 		piece.retire()
 		var delay: float = duration * float(index) / float(maxi(count, 1))
-		get_tree().create_timer(delay, false).timeout.connect(_pop_piece.bind(piece, shrink))
+		get_tree().create_timer(delay, false).timeout.connect(_pop_piece.bind(piece, shrink, true))
 	var game_id: int = _game_id
 	await get_tree().create_timer(duration, false).timeout
 	if game_id != _game_id or state != State.CELEBRATING:
@@ -1650,14 +1650,16 @@ func _start_whale_wave() -> WaveSweepView:
 	return view
 
 
-func _pop_piece(piece: Piece, shrink: float) -> void:
+## `in_whale_clear`: a pop of the blue whale celebration. Its bubbles are
+## clipped to the tank's water body, and the blue whale gets its own splash.
+func _pop_piece(piece: Piece, shrink: float, in_whale_clear: bool = false) -> void:
 	if not is_instance_valid(piece) or piece.is_queued_for_deletion():
 		return
 	# The blue whale (the largest, so the last) gets its own splash (part 6).
-	if not piece.is_special() and piece.size == balance.max_size():
+	if in_whale_clear and not piece.is_special() and piece.size == balance.max_size():
 		_effects.whale_splash(piece.position, piece.radius_px)
 	else:
-		_effects.merge_burst(piece.position, piece.radius_px)
+		_effects.merge_burst(piece.position, piece.radius_px, in_whale_clear)
 	_effects.shrink_ghost(piece.visual, piece.position, shrink)
 	_pieces.remove_child(piece)
 	piece.queue_free()
