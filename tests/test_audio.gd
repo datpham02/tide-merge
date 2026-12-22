@@ -422,6 +422,12 @@ func test_book_unlock_waits_until_the_whale_chord_has_stopped() -> bool:
 	var director: AudioDirector = await _director(5.0, {AudioDirector.CUE_WHALE: _wav(0.3), AudioDirector.CUE_BOOK_UNLOCK: _wav(0.3)})
 	assert_true(director.play_cue(AudioDirector.CUE_BOOK_UNLOCK), "with no chord it plays at once")
 	await _wait(0.4)
+	# SOU-253: the 0.3 s stream ends on the audio thread; on a loaded machine it
+	# can still be active after 0.4 s, and the check below would count it.
+	var ended_by: int = Time.get_ticks_msec() + 2000
+	while director.active_voice_count(AudioDirector.CUE_BOOK_UNLOCK) > 0 and Time.get_ticks_msec() < ended_by:
+		await tree().process_frame
+	assert_eq(director.active_voice_count(AudioDirector.CUE_BOOK_UNLOCK), 0, "the first book_unlock has ended")
 	director.reset_started()
 	director.play_cue(AudioDirector.CUE_WHALE)
 	assert_true(not director.play_cue(AudioDirector.CUE_BOOK_UNLOCK), "asked while the chord sounds: it does not start")
