@@ -571,3 +571,9 @@ func test_the_render_tool_builds_and_checks_the_ranking_cases() -> bool:
 	assert_eq((renderer.get("written") as Array).size(), 6, "three cases at one size, without and with insets")
 	LeaderboardService.set_shared(null)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

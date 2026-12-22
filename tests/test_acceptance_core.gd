@@ -656,3 +656,9 @@ func test_shipped_game_logs_auto_drops_zero() -> bool:
 		assert_eq(lines[1].split(",")[PlaytestLog.COLUMNS.find("auto_drops")], "0", "auto_drops is 0 with the timer off")
 	await _shut_down(game)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

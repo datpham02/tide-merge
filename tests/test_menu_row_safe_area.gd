@@ -112,3 +112,9 @@ func test_the_menu_row_clears_the_gesture_bar_and_the_notch_at_2400_and_2640() -
 			assert_true(safe.get_global_rect().position.y + float(safe.get_theme_constant("margin_top")) >= safe_top,
 					"%s: the menu's content starts below the notch" % tag)
 	return await _stop()
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

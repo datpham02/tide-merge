@@ -723,3 +723,9 @@ func test_the_shop_sells_for_coins_only_with_no_ad_or_money_price() -> bool:
 			assert_true(text != banned and not text.contains(banned + " ") and not text.begins_with(banned + " "), "no %s text in the Shop (%s)" % [banned, text])
 	await _stop_after_menu()
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

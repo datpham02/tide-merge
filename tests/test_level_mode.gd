@@ -454,3 +454,9 @@ func test_main_starts_open_levels_only() -> bool:
 	SettingsStore.shared().set_variant(SettingsStore.VARIANT_NONE)
 	_remove_files()
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

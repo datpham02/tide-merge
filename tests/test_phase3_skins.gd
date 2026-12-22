@@ -836,3 +836,9 @@ func test_the_render_tool_loads_names_no_screen_class_and_builds_its_cases() -> 
 		assert_eq(int(renderer.get("failures")), 0, "the tool's checks pass headless")
 		assert_eq((renderer.get("written") as Array).size(), 4, "two cases at one size, without and with insets")
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

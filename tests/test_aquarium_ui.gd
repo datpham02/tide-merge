@@ -711,3 +711,9 @@ func test_the_menu_row_labels_fit_their_buttons_at_the_three_sizes() -> bool:
 		assert_true(menu.aquarium_button().text == "Aquarium" or menu.aquarium_button().text == "Tank", "%s: Aquarium or Tank" % tag)
 	await _resize(Vector2i(1080, 1920))
 	return _stop()
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

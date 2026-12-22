@@ -48,6 +48,12 @@ var _real_economy: Economy = null
 var _queue_seed: int = -1
 
 
+## The ten seeded games step one tick per frame anyway (see _play); the runner
+## runs them with no sleep between frames (SOU-253; TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return ["test_a_seeded_run_gives_the_same_result_with_every_skin"]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:

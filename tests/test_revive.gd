@@ -460,3 +460,9 @@ func test_an_attempt_may_take_one_revive_and_one_five_more_drops() -> bool:
 	assert_eq(game.revives + game.extra_drops_used, 2, "one of each")
 	await _shut_down(game)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

@@ -574,3 +574,9 @@ func test_current_cue_files() -> bool:
 		assert_eq(int(AudioDirector.VOICE_LIMITS[cue]), 1, "%s: 1 voice" % cue)
 		assert_true(not AudioDirector.TAKEN_FIRST.has(cue) and not AudioDirector.DUCK_CUES.has(cue) and not AudioDirector.UI_CUES.has(cue), "%s is an ordinary game effect" % cue)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]
