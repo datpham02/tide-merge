@@ -234,9 +234,14 @@ func test_part2_every_non_skinned_burst_takes_the_new_texture_and_floor() -> boo
 	effects.sink_bubble(AT, 45.0)
 	effects.golden_pop(AT, 45.0)
 	var shown: Array[Sprite2D] = effects.classic_particles()
-	assert_eq(shown.size(), _balance().get_int("drop_swap_particles") + 1 + 12, "swap ring, sink bubble and golden pop drawn")
+	# SOU-252 (part 9, 15 B23): was `+ 1` (one sink bubble); the sink draws 3 bubbles per piece.
+	assert_eq(shown.size(), _balance().get_int("drop_swap_particles") + 3 + 12, "swap ring, sink bubbles and golden pop drawn")
 	for sprite: Sprite2D in shown:
 		assert_eq(sprite.texture, effects.bubble_texture(), "%s: fx_bubble" % sprite.name)
+		# SOU-252 (part 1.1 and 9, 15 B23): the sink bubbles are small ambient particles, box 12 to 20 px.
+		if sprite.has_meta(Effects.META_SINK_BUBBLE):
+			assert_true(_side(sprite) >= 12.0 - EPS and _side(sprite) <= 20.0 + EPS, "%s: a sink bubble, 12 to 20 px" % sprite.name)
+			continue
 		assert_true(_side(sprite) >= 18.0 - EPS, "%s: at least the 18 px floor" % sprite.name)
 	assert_eq(_rings(effects).size(), 0, "no burst ring on a swap, sink or golden pop")
 	effects.queue_free()
@@ -301,9 +306,9 @@ func test_b2_the_live_cap_halves_then_skips_unprotected_effects() -> bool:
 
 func test_b2_an_80_piece_sink_and_whale_clear_stay_under_the_cap() -> bool:
 	var effects: Effects = _effects()
+	# SOU-252 (part 9, 15 B23): was three `sink_bubble` calls of one bubble per piece; one call now draws the 3.
 	for piece: int in 80:
-		for bubble: int in 3:
-			effects.sink_bubble(Vector2(60.0 + float(piece) * 12.0, 1500.0), 45.0)
+		effects.sink_bubble(Vector2(60.0 + float(piece) * 12.0, 1500.0), 45.0)
 	assert_eq(effects.live_unprotected_count(), Effects.LIVE_CAP, "240 sink bubbles asked: 160 drawn")
 	effects.advance_fx(1.0)
 	# A whale clear of an 80-piece pile: the pops come 1.2 / 80 s apart, the whale last.
@@ -604,6 +609,13 @@ func test_b12_the_celebration_in_the_game() -> bool:
 	var game: Node2D = await _boot()
 	var effects: Effects = game._effects
 	var hz: float = float(physics_hz())
+	# SOU-252: start the celebration on the first tick of a frame. Its `create_timer` runs on process time, and
+	# a timer made on a later tick of a multi-tick frame (the boot's frame runs 8) is credited with the whole
+	# frame, ticks before it existed included; `game_seconds()` would then read it up to 7 ticks early. Which tick
+	# the boot ends on depends on the test run before this one (main's code gives 1.117 s after a game booted and
+	# freed at once), so the start is aligned here. The 1.2 s and the 3-tick tolerance are unchanged.
+	await tree().process_frame
+	await step_physics(1)
 	var whale: Piece = _pile_and_clear(game, false)
 	assert_eq(game.state, game.State.CELEBRATING, "the celebration runs")
 	var started: float = game_seconds()

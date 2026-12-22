@@ -52,8 +52,17 @@ const CALM_LINE: Color = Color(1, 1, 1, 0.95)
 const CALM_LINE_WIDTH: float = 9.0
 const CALM_SHEEN_HEIGHT: float = 34.0
 
+## SOU-252 (phase4-effects.md part 9): the Game Over sink's wash over the
+## water body, under the pieces and over the calm tint. The game sets its
+## alpha (0 to SINK_WASH_ALPHA) as the pile sinks and back to 0 at a revive or
+## a new game.
+const SINK_WASH: Color = Color("#0A2E70")
+const SINK_WASH_ALPHA: float = 0.25
+
 ## Reduce Motion: the calm has no fade; it is full whenever the slack shows.
 var reduce_motion: bool = false
+
+var _sink_wash: float = 0.0
 
 ## False when a `PoolBackground` paints the scene behind this view (SOU-194):
 ## the water fill, rays, fish and floor are then left out, and only the
@@ -108,6 +117,7 @@ func _draw() -> void:
 	if draws_scene:
 		_draw_floor()
 	_draw_calm_tint(surface_left, surface_right)
+	_draw_sink_wash(surface_left, surface_right)
 	# The wavy surface with foam.
 	_draw_surface(surface_left, surface_right)
 	# Glass: pale rim, then the single dark outline outside it.
@@ -305,6 +315,28 @@ func _draw_calm_tint(surface_left: float, surface_right: float) -> void:
 	var body: PackedVector2Array = PackedVector2Array([Vector2(_layout.left_x, surface_left), Vector2(_layout.right_x, surface_right)])
 	body.append_array(_bottom_arcs())
 	draw_colored_polygon(body, Color(CALM_TINT, alpha))
+
+
+## The sink wash's alpha (part 9): clamped to 0 .. SINK_WASH_ALPHA.
+func set_sink_wash(alpha: float) -> void:
+	var value: float = clampf(alpha, 0.0, SINK_WASH_ALPHA)
+	if not is_equal_approx(value, _sink_wash):
+		_sink_wash = value
+		queue_redraw()
+
+
+## The sink wash's alpha now (tests, QA).
+func sink_wash() -> float:
+	return _sink_wash
+
+
+## The sink wash over the whole water body (behind the pieces, over the calm).
+func _draw_sink_wash(surface_left: float, surface_right: float) -> void:
+	if _sink_wash <= 0.0:
+		return
+	var body: PackedVector2Array = PackedVector2Array([Vector2(_layout.left_x, surface_left), Vector2(_layout.right_x, surface_right)])
+	body.append_array(_bottom_arcs())
+	draw_colored_polygon(body, Color(SINK_WASH, _sink_wash))
 
 
 ## The wash's opacity now (tests, QA): 0 with no slack, CALM_TINT_ALPHA when calm.

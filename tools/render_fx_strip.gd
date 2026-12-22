@@ -39,6 +39,21 @@ extends SceneTree
 ## 0, 0.04, 0.08, 0.16, 0.32 s (Pop) or 0, 0.06, 0.12, 0.18, 0.24 s (Shrink), 720 px crops round the target. `sweep`:
 ## the whole 1080 x 1920 frame at 0.1, 0.25, 0.4, 0.55, 0.7 and 0.85 s (the block, its foam, the Classic pops of the
 ## plankton and shrimp it passes, and the "WAVE" total at the end).
+##
+## SOU-252 (phase4-effects.md parts 7, 9, 11 and 12; 15 B17, B18, B23, B24, B26): five more modes, 6 frames each
+## (`Signals`):
+##
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=limit --out=art_src/review/SOU-252/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=tide_turn --out=art_src/review/SOU-252/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=drop --out=art_src/review/SOU-252/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=sink --out=art_src/review/SOU-252/
+##   godot --headless --path . --script res://tools/render_fx_strip.gd -- --effect=level_clear --out=art_src/review/SOU-252/
+##
+## `limit`: 1080 x 420 crops round the line: calm, the warning at 0, 0.125, 0.25 and 0.375 s of its pulse, and the
+## warning under Reduce Motion. `tide_turn`: 240 px round the indicator shown 3 x: 0.1 s before a low-tide turn, then 0,
+## 0.1, 0.2, 0.3 and 0.4 s after it. `drop`: whole frames of a shrimp falling (0.1, 0.25 s), just before its first
+## contact and 0.06, 0.15, 0.28 s after it. `sink`: whole frames at 0, 0.1, 0.2, 0.3, 0.36 and 0.4 s of the wait.
+## `level_clear`: whole frames at 0, 0.2, ... 1.0 s of the celebration.
 
 func _initialize() -> void:
 	var out: String = Strip.DEFAULT_OUT
@@ -67,13 +82,18 @@ func _initialize() -> void:
 			written = power.render_effect_to(effect, out)
 			report = power.report
 			errors = power.errors
+		"limit", "tide_turn", "drop", "sink", "level_clear":
+			var signals: Signals = Signals.new()
+			written = signals.render_signals_to(effect, out)
+			report = signals.report
+			errors = signals.errors
 		"all":
 			var strip: Strip = Strip.new()
 			written = strip.render_all(out)
 			report = strip.report
 			errors = strip.errors
 		_:
-			errors.append("unknown --effect=%s (classic, whale, combo, pop, shrink, sweep or all)" % effect)
+			errors.append("unknown --effect=%s (classic, whale, combo, pop, shrink, sweep, limit, tide_turn, drop, sink, level_clear or all)" % effect)
 	for line: String in report:
 		print(line)
 	for line: String in errors:
@@ -631,8 +651,9 @@ class Whale:
 		return int(piece["size"]) == balance.max_size()
 
 
-	## The rising sparkles as Effects.rising_sparkles places them (with game.gd's floor and surface margins).
-	func _sparkles(seconds: float, duration: float, size_scale: float) -> Array[Dictionary]:
+	## The rising sparkles as Effects.rising_sparkles places them (with game.gd's floor and surface margins), tinted
+	## `tint` (the whale's GOLD_LIGHT; the level clear's FX_WHITE).
+	func _sparkles(seconds: float, duration: float, size_scale: float, tint: Color = Effects.GOLD_LIGHT) -> Array[Dictionary]:
 		var result: Array[Dictionary] = []
 		if seconds >= duration:
 			return result
@@ -646,7 +667,7 @@ class Whale:
 				"position": Vector2(layout.left_x, floor_y) + Effects.sparkle_offset(index, Effects.RISING_SPARKLES, layout.right_x - layout.left_x, rise, seconds, duration),
 				"side": Effects.sparkle_side(index) * size_scale * Effects.sparkle_scale_at(index, own_t),
 				"rotation": 0.0,
-				"colour": Color(Effects.GOLD_LIGHT, Effects.sparkle_alpha(index, seconds, duration)),
+				"colour": Color(tint, Effects.sparkle_alpha(index, seconds, duration)),
 			})
 		return result
 
@@ -714,8 +735,9 @@ class Whale:
 
 
 	## A creature of the pile at `scale` of its size: the layers PieceVisual stacks (bubble back, body, open eyes,
-	## bubble front) on CreatureTextures.CANVAS_SIZE for a bubble of BUBBLE_RADIUS.
-	func _draw_creature(frame: Image, piece: Dictionary, scale: float) -> void:
+	## bubble front) on CreatureTextures.CANVAS_SIZE for a bubble of BUBBLE_RADIUS. `alpha` multiplies its alpha and
+	## `offset` moves it (the sink, SOU-252).
+	func _draw_creature(frame: Image, piece: Dictionary, scale: float, alpha: float = 1.0, offset: Vector2 = Vector2.ZERO) -> void:
 		var creature: String = str(piece["id"])
 		if not _creatures.has(creature):
 			var canvas: int = int(CreatureTextures.CANVAS_SIZE)
@@ -732,7 +754,15 @@ class Whale:
 			return
 		var drawn: Image = (_creatures[creature] as Image).duplicate() as Image
 		drawn.resize(side, side, Image.INTERPOLATE_BILINEAR)
-		var at: Vector2 = piece["at"]
+		if alpha <= 0.0:
+			return
+		if alpha < 1.0:
+			for y: int in side:
+				for x: int in side:
+					var texel: Color = drawn.get_pixel(x, y)
+					if texel.a > 0.0:
+						drawn.set_pixel(x, y, Color(texel, texel.a * alpha))
+		var at: Vector2 = (piece["at"] as Vector2) + offset
 		frame.blend_rect(drawn, Rect2i(0, 0, side, side), Vector2i(int(round(at.x - float(side) * 0.5)), int(round(at.y - float(side) * 0.5))))
 
 
@@ -1171,3 +1201,375 @@ class Power:
 	func sweep_pop_s(piece: Dictionary) -> float:
 		var at: Vector2 = piece["at"]
 		return balance.get_float("wave_sweep_s") * (at.x - layout.left_x) / (layout.right_x - layout.left_x)
+
+
+## The signals, the drop and the sink (phase4-effects.md parts 7, 9, 11 and 12; 15 B17, B18, B23, B24, B26):
+## `Signals.new()`, then `render_effect(effect)` or `render_effect_to(effect, folder)` for `limit`, `tide_turn`,
+## `drop`, `sink` and `level_clear`, 6 frames each, on the Whale's tank, backdrop and mock pile. Every moving value
+## comes from the functions the game uses: LimitLineView (the colour, the band, the dashes, the indicator and its turn
+## scale, read from a LimitLineView driven like the game drives it), Effects (the trail, the landing and sink bubbles,
+## the sink pose, Classic's ring, the rising sparkles) and the data's timings.
+class Signals:
+	extends Power
+
+	const EFFECTS: Array[String] = ["limit", "tide_turn", "drop", "sink", "level_clear"]
+	## `limit`: 1080 x LIMIT_CROP_H crops round the line: calm, then the warning at these moments of its pulse, then
+	## the warning under Reduce Motion.
+	const LIMIT_CROP_H: int = 420
+	const WARNING_MOMENTS: Array[float] = [0.0, 0.125, 0.25, 0.375]
+	## `tide_turn`: TURN_CROP px round the indicator, shown TURN_ZOOM x (720 px tiles): just before a low-tide turn
+	## (falling), then these moments after it (rising, the accent).
+	const TURN_CROP: int = 240
+	const TURN_ZOOM: int = 3
+	const TURN_MOMENTS: Array[float] = [-0.1, 0.0, 0.1, 0.2, 0.3, 0.4]
+	const TURN_PHASE: float = 0.5
+	## `drop`: a shrimp dropped from the waiting place at DROP_DX right of the tank's centre, falling at the
+	## project's default gravity; frames at these moments of the fall, then after its first contact.
+	const DROP_SIZE: int = 2
+	const DROP_DX: float = 150.0
+	const DROP_FALL_MOMENTS: Array[float] = [0.1, 0.25]
+	const DROP_LAND_MOMENTS: Array[float] = [-0.02, 0.06, 0.15, 0.28]
+	## `sink`: the moments of the 0.4 s wait.
+	const SINK_MOMENTS: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.36, 0.4]
+	## `level_clear`: the moments of `level_win_celebration_s`.
+	const CLEAR_MOMENTS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+	const AA_SAMPLES: int = 4
+
+
+	## Writes `fx_strip_<effect>.png` into `folder`; returns the file written.
+	func render_signals_to(effect: String, folder: String) -> PackedStringArray:
+		var written: PackedStringArray = []
+		var global_dir: String = Strip.global_folder(folder)
+		DirAccess.make_dir_recursive_absolute(global_dir)
+		var strip: Image = render_signals(effect)
+		if strip == null:
+			return written
+		var file: String = global_dir + "fx_strip_%s.png" % effect
+		if strip.save_png(file) == OK:
+			written.append(file)
+			report.append("render_fx_strip --effect=%s: 6 frames, %d x %d -> %s" % [effect, strip.get_width(), strip.get_height(), file])
+		else:
+			errors.append("cannot write %s" % file)
+		return written
+
+
+	## The strip of `effect`: 6 frames left to right; null (and an error) if unknown.
+	func render_signals(effect: String) -> Image:
+		if pile.is_empty():
+			return null
+		var frames: Array[Image] = []
+		match effect:
+			"limit":
+				frames.append(limit_frame(-1.0, false))
+				for seconds: float in WARNING_MOMENTS:
+					frames.append(limit_frame(seconds, false))
+				frames.append(limit_frame(0.125, true))
+			"tide_turn":
+				for seconds: float in TURN_MOMENTS:
+					frames.append(turn_frame(seconds))
+			"drop":
+				var land_s: float = drop_land_s()
+				for seconds: float in DROP_FALL_MOMENTS:
+					frames.append(drop_frame(seconds))
+				for after: float in DROP_LAND_MOMENTS:
+					frames.append(drop_frame(land_s + after))
+			"sink":
+				for seconds: float in SINK_MOMENTS:
+					frames.append(sink_frame(seconds))
+			"level_clear":
+				for seconds: float in CLEAR_MOMENTS:
+					frames.append(clear_frame(seconds))
+			_:
+				errors.append("unknown effect %s" % effect)
+				return null
+		var w: int = frames[0].get_width()
+		var h: int = frames[0].get_height()
+		var strip: Image = Image.create(frames.size() * (w + GAP) - GAP, h, false, Image.FORMAT_RGBA8)
+		strip.fill(GAP_COLOUR)
+		for k: int in frames.size():
+			strip.blit_rect(frames[k], Rect2i(0, 0, w, h), Vector2i(k * (w + GAP), 0))
+		return strip
+
+
+	# --- The limit line and the tide indicator (part 7) ---------------------------------------------------------------
+
+	## A LimitLineView set up on the strip's layout as the game sets it (not in the tree; its state only).
+	func line_view(still: bool) -> LimitLineView:
+		var view: LimitLineView = LimitLineView.new()
+		view.setup(layout, balance)
+		view.reduce_motion = still
+		view.set_height(balance.get_float("limit_line_height"))
+		return view
+
+
+	func line_y() -> float:
+		return layout.height_to_y(balance.get_float("limit_line_height"))
+
+
+	## The line `seconds` into a warning (`seconds` < 0: calm), as LimitLineView draws it, over the pile.
+	func limit_frame(seconds: float, still: bool) -> Image:
+		var frame: Image = _pile_frame([])
+		var view: LimitLineView = line_view(still)
+		if seconds >= 0.0:
+			view.set_warning(true)
+			view._process(seconds)
+		draw_line_view(frame, view)
+		view.free()
+		var top: int = clampi(int(round(line_y())) - LIMIT_CROP_H / 2, 0, HEIGHT - LIMIT_CROP_H)
+		return frame.get_region(Rect2i(0, top, WIDTH, LIMIT_CROP_H))
+
+
+	## The indicator `seconds` after a low-tide turn (before it: falling; from it: rising and the accent), zoomed.
+	func turn_frame(seconds: float) -> Image:
+		var frame: Image = _pile_frame([])
+		var view: LimitLineView = line_view(false)
+		view.set_tide(true, TURN_PHASE, seconds >= 0.0)
+		if seconds >= 0.0:
+			view.turned()
+			view._process(seconds)
+		draw_line_view(frame, view)
+		var centre: Vector2 = view.indicator_centre(line_y())
+		view.free()
+		var x: int = clampi(int(round(centre.x)) - TURN_CROP / 2, 0, WIDTH - TURN_CROP)
+		var y: int = clampi(int(round(centre.y)) - TURN_CROP / 2, 0, HEIGHT - TURN_CROP)
+		var crop: Image = frame.get_region(Rect2i(x, y, TURN_CROP, TURN_CROP))
+		crop.resize(TURN_CROP * TURN_ZOOM, TURN_CROP * TURN_ZOOM, Image.INTERPOLATE_CUBIC)
+		return crop
+
+
+	## Draws `view` as its `_draw` does: the soft band, the dashes with round caps, then the indicator.
+	func draw_line_view(frame: Image, view: LimitLineView) -> void:
+		var y: float = line_y()
+		var colour: Color = view.line_colour()
+		var half: float = view.band_half_height()
+		var core: float = view.band_alpha()
+		for row: int in range(int(floor(y - half)), int(ceil(y + half)) + 1):
+			var share: float = 1.0 - absf(float(row) + 0.5 - y) / half
+			if share <= 0.0 or row < 0 or row >= HEIGHT:
+				continue
+			_blend_row(frame, row, int(layout.left_x), int(layout.right_x), Color(LimitLineView.LINE_COLOUR, core * share))
+		var cap: float = LimitLineView.LINE_WIDTH * 0.5
+		for span: Vector2 in LimitLineView.dash_spans(layout.left_x, layout.right_x):
+			var a: Vector2 = Vector2(minf(span.x + cap, (span.x + span.y) * 0.5), y)
+			var b: Vector2 = Vector2(maxf(span.y - cap, (span.x + span.y) * 0.5), y)
+			_draw_capsule(frame, a, b, cap, colour)
+		if view._show_indicator:
+			_draw_indicator(frame, view, colour)
+
+
+	func _draw_indicator(frame: Image, view: LimitLineView, colour: Color) -> void:
+		var centre: Vector2 = view.indicator_drawn_centre(line_y())
+		var s: float = view.indicator_scale()
+		var r: float = view.indicator_radius() * s
+		var halo_r: float = (view.indicator_radius() + LimitLineView.FILL_WIDTH * 0.5 + LimitLineView.HALO_WIDTH * 0.5) * s
+		_draw_band(frame, centre, halo_r, LimitLineView.HALO_WIDTH * s, Color(LimitLineView.LINE_COLOUR, LimitLineView.HALO_ALPHA))
+		_draw_band(frame, centre, r, LimitLineView.TRACK_WIDTH * s, Color(colour, LimitLineView.TRACK_ALPHA))
+		if view._tide_phase > 0.0:
+			_draw_arc(frame, centre, r, LimitLineView.FILL_WIDTH * s, -PI * 0.5, TAU * view._tide_phase, colour)
+		var up: float = -1.0 if view.arrow_up() else 1.0
+		var reach: float = view.indicator_radius() * s
+		var tip: Vector2 = centre + Vector2(0.0, up * reach * LimitLineView.ARROW_REACH)
+		var base_y: float = tip.y - up * reach * LimitLineView.HEAD_HEIGHT
+		var tail: Vector2 = centre + Vector2(0.0, -up * reach * LimitLineView.ARROW_REACH)
+		_draw_capsule(frame, tail, Vector2(centre.x, base_y), LimitLineView.SHAFT_WIDTH * s * 0.5, colour, false)
+		var half_base: float = reach * LimitLineView.HEAD_BASE * 0.5
+		_fill_triangle_aa(frame, tip, Vector2(centre.x + half_base, base_y), Vector2(centre.x - half_base, base_y), colour)
+
+
+	static func _blend_row(frame: Image, row: int, x0: int, x1: int, colour: Color) -> void:
+		for x: int in range(maxi(x0, 0), mini(x1, frame.get_width())):
+			frame.set_pixel(x, row, frame.get_pixel(x, row).blend(colour))
+
+
+	## A segment `a`-`b` of half width `half`, round ends when `round_caps` (else butt ends), anti-aliased.
+	static func _draw_capsule(frame: Image, a: Vector2, b: Vector2, half: float, colour: Color, round_caps: bool = true) -> void:
+		var x0: int = maxi(int(floor(minf(a.x, b.x) - half - 1.0)), 0)
+		var x1: int = mini(int(ceil(maxf(a.x, b.x) + half + 1.0)), frame.get_width() - 1)
+		var y0: int = maxi(int(floor(minf(a.y, b.y) - half - 1.0)), 0)
+		var y1: int = mini(int(ceil(maxf(a.y, b.y) + half + 1.0)), frame.get_height() - 1)
+		var ab: Vector2 = b - a
+		var length_sq: float = maxf(ab.length_squared(), 0.0001)
+		for y: int in range(y0, y1 + 1):
+			for x: int in range(x0, x1 + 1):
+				var p: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5)
+				var u: float = (p - a).dot(ab) / length_sq
+				if not round_caps and (u < 0.0 or u > 1.0):
+					continue
+				var d: float = p.distance_to(a + ab * clampf(u, 0.0, 1.0))
+				var cover: float = clampf(half - d + 0.5, 0.0, 1.0)
+				if cover > 0.0:
+					frame.set_pixel(x, y, frame.get_pixel(x, y).blend(Color(colour, colour.a * cover)))
+
+
+	## An arc band from `from_angle` over `sweep` radians (clockwise on screen, as draw_arc), anti-aliased.
+	static func _draw_arc(frame: Image, centre: Vector2, radius: float, width: float, from_angle: float, sweep: float, colour: Color) -> void:
+		var outer: float = radius + width * 0.5 + 1.0
+		for y: int in range(maxi(int(floor(centre.y - outer)), 0), mini(int(ceil(centre.y + outer)), frame.get_height() - 1) + 1):
+			for x: int in range(maxi(int(floor(centre.x - outer)), 0), mini(int(ceil(centre.x + outer)), frame.get_width() - 1) + 1):
+				var p: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5) - centre
+				if fposmod(p.angle() - from_angle, TAU) > sweep:
+					continue
+				var cover: float = clampf(width * 0.5 - absf(p.length() - radius) + 0.5, 0.0, 1.0)
+				if cover > 0.0:
+					frame.set_pixel(x, y, frame.get_pixel(x, y).blend(Color(colour, colour.a * cover)))
+
+
+	## A filled triangle, AA_SAMPLES x AA_SAMPLES samples a pixel.
+	static func _fill_triangle_aa(frame: Image, a: Vector2, b: Vector2, c: Vector2, colour: Color) -> void:
+		var x0: int = maxi(int(floor(minf(a.x, minf(b.x, c.x)))), 0)
+		var x1: int = mini(int(ceil(maxf(a.x, maxf(b.x, c.x)))), frame.get_width() - 1)
+		var y0: int = maxi(int(floor(minf(a.y, minf(b.y, c.y)))), 0)
+		var y1: int = mini(int(ceil(maxf(a.y, maxf(b.y, c.y)))), frame.get_height() - 1)
+		var polygon: PackedVector2Array = PackedVector2Array([a, b, c])
+		for y: int in range(y0, y1 + 1):
+			for x: int in range(x0, x1 + 1):
+				var inside: int = 0
+				for sy: int in AA_SAMPLES:
+					for sx: int in AA_SAMPLES:
+						var p: Vector2 = Vector2(float(x) + (float(sx) + 0.5) / float(AA_SAMPLES), float(y) + (float(sy) + 0.5) / float(AA_SAMPLES))
+						if Geometry2D.is_point_in_polygon(p, polygon):
+							inside += 1
+				if inside > 0:
+					var cover: float = float(inside) / float(AA_SAMPLES * AA_SAMPLES)
+					frame.set_pixel(x, y, frame.get_pixel(x, y).blend(Color(colour, colour.a * cover)))
+
+
+	# --- The drop (part 12) -----------------------------------------------------------------------------------------
+
+	## The dropped piece: a DROP_SIZE creature at the waiting place, DROP_DX right of the centre.
+	func drop_piece() -> Dictionary:
+		var r: float = balance.radius_units(DROP_SIZE) * layout.pixels_per_unit
+		return {"id": balance.creature_id(DROP_SIZE), "size": DROP_SIZE, "r": r,
+			"at": Vector2(layout.centre_x + DROP_DX, layout.drop_y), "pop_s": 0.0}
+
+
+	func _gravity() -> float:
+		return float(ProjectSettings.get_setting("physics/2d/default_gravity", 980.0))
+
+
+	## Where the dropped piece comes to its first contact (on the pile or the floor): its centre's y.
+	func drop_land_y() -> float:
+		var piece: Dictionary = drop_piece()
+		var at: Vector2 = piece["at"]
+		var r: float = float(piece["r"])
+		var land: float = layout.floor_y - r
+		for other: Dictionary in pile:
+			var centre: Vector2 = other["at"]
+			var reach: float = r + float(other["r"])
+			var dx: float = absf(centre.x - at.x)
+			if dx < reach:
+				land = minf(land, centre.y - sqrt(reach * reach - dx * dx))
+		return land
+
+
+	## The moment of the first contact (s after the tap).
+	func drop_land_s() -> float:
+		var fall: float = drop_land_y() - float((drop_piece()["at"] as Vector2).y)
+		return sqrt(2.0 * maxf(fall, 0.0) / _gravity())
+
+
+	## The dropped piece's centre `seconds` after the tap (a free fall, then at rest).
+	func drop_at(seconds: float) -> Vector2:
+		var start: Vector2 = drop_piece()["at"]
+		var t: float = clampf(seconds, 0.0, drop_land_s())
+		return Vector2(start.x, minf(start.y + 0.5 * _gravity() * t * t, drop_land_y()))
+
+
+	## The trail bubbles live `seconds` after the tap, as Effects spawns them: bubble n at n x TRAIL_EVERY_S while
+	## falling, at the piece's upper edge, only inside the water, living TRAIL_LIFE_S.
+	func trail_particles(seconds: float) -> Array[Dictionary]:
+		var result: Array[Dictionary] = []
+		var r: float = float(drop_piece()["r"])
+		var land: float = drop_land_s()
+		var n: int = 0
+		while true:
+			var born: float = float(n + 1) * Effects.TRAIL_EVERY_S
+			if born >= land or born > seconds:
+				break
+			var age: float = seconds - born
+			var at: Vector2 = drop_at(born) + Effects.trail_spawn_offset(n, r)
+			var side: float = Effects.trail_side(n)
+			var inside: bool = at.y - Effects.TRAIL_RISE_PX - side >= layout.wall_top_y
+			if inside and age < Effects.TRAIL_LIFE_S:
+				var t: float = age / Effects.TRAIL_LIFE_S
+				result.append({"image": Strip.bubble_image(), "position": at + Effects.trail_offset(n, t), "side": side,
+					"rotation": 0.0, "colour": Color(1, 1, 1, Effects.trail_alpha(t))})
+			n += 1
+		return result
+
+
+	## The landing bubbles `since` seconds after the first contact (none before it or after LAND_S).
+	func landing_particles(since: float) -> Array[Dictionary]:
+		var result: Array[Dictionary] = []
+		if since < 0.0 or since >= Effects.LAND_S:
+			return result
+		var at: Vector2 = drop_at(drop_land_s())
+		var r: float = float(drop_piece()["r"])
+		var t: float = since / Effects.LAND_S
+		for k: int in Effects.LAND_COUNT:
+			var side: float = Effects.landing_side(k)
+			result.append({"image": Strip.bubble_image(), "position": at + Effects.landing_offset(k, r, Effects.LAND_TRAVEL_PX, side, t),
+				"side": side, "rotation": 0.0, "colour": Color(1, 1, 1, Effects.landing_alpha(k, t))})
+		return result
+
+
+	## The drop `seconds` after the tap: the trail under the pieces, the pile and the falling shrimp, the landing
+	## bubbles (clipped) over them.
+	func drop_frame(seconds: float) -> Image:
+		var frame: Image = _make_backdrop().duplicate() as Image
+		_draw_clipped(frame, trail_particles(seconds))
+		for piece: Dictionary in pile:
+			_draw_creature(frame, piece, 1.0)
+		var falling: Dictionary = drop_piece()
+		falling["at"] = drop_at(seconds)
+		_draw_creature(frame, falling, 1.0)
+		_draw_clipped(frame, landing_particles(seconds - drop_land_s()))
+		return frame
+
+
+	# --- The sink (part 9) ------------------------------------------------------------------------------------------
+
+	## The sink `seconds` into the wait: the wash over the water (linear to 0.25), each picture sinking (Effects.
+	## apply_sink's pose) and its 3 bubbles (clipped).
+	func sink_frame(seconds: float) -> Image:
+		var frame: Image = _make_backdrop().duplicate() as Image
+		var sink: float = balance.get_float("game_over_sink_time")
+		var t: float = clampf(seconds / sink, 0.0, 1.0)
+		var wash: Image = Image.create(WIDTH, HEIGHT, false, Image.FORMAT_RGBA8)
+		wash.fill(Color(PoolView.SINK_WASH, PoolView.SINK_WASH_ALPHA * t))
+		frame.blend_rect_mask(wash, water_mask(), Rect2i(0, 0, WIDTH, HEIGHT), Vector2i.ZERO)
+		var u: float = Effects.sink_share(t)
+		var bubbles: Array[Dictionary] = []
+		for piece: Dictionary in pile:
+			var r: float = float(piece["r"])
+			_draw_creature(frame, piece, lerpf(1.0, Effects.SINK_END_SCALE, u), 1.0 - u, Vector2(0.0, Effects.SINK_DROP_X * r * u))
+			if seconds >= sink:
+				continue
+			for index: int in Effects.SINK_BUBBLES:
+				bubbles.append({"image": Strip.bubble_image(), "position": (piece["at"] as Vector2) + Effects.sink_bubble_offset(index, r, t),
+					"side": Effects.sink_bubble_side(index), "rotation": 0.0, "colour": Color(1, 1, 1, Effects.sink_bubble_alpha(index, t))})
+		_draw_clipped(frame, bubbles)
+		return frame
+
+
+	# --- The level clear (part 11) ----------------------------------------------------------------------------------
+
+	## The level clear `seconds` in: the pile pops smallest first over `level_win_celebration_s` (Classic's ring, no
+	## burst ring, clipped; the 0.08 s shrink) under 12 white rising sparkles.
+	func clear_frame(seconds: float) -> Image:
+		var frame: Image = _make_backdrop().duplicate() as Image
+		var duration: float = balance.get_float("level_win_celebration_s")
+		var shrink: float = balance.get_float("merge_shrink_time")
+		var bubbles: Array[Dictionary] = []
+		for index: int in pile.size():
+			var piece: Dictionary = pile[index]
+			var since: float = seconds - duration * float(index) / float(pile.size())
+			if since < 0.0:
+				_draw_creature(frame, piece, 1.0)
+				continue
+			if since < shrink:
+				_draw_creature(frame, piece, 1.0 - since / shrink)
+			bubbles.append_array(Strip.classic_splash(balance, layout.pixels_per_unit, piece["at"], float(piece["r"]), since, false))
+		bubbles.append_array(_sparkles(seconds, duration, 1.0, Effects.FX_WHITE))
+		_draw_clipped(frame, bubbles)
+		return frame
