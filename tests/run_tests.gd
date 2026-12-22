@@ -42,6 +42,16 @@ const WATCHDOG_SECONDS: float = 600.0
 const SPEED_UP: int = 8
 ## Godot's default limit of physics ticks run in one frame, at every speed.
 const MAX_PHYSICS_STEPS: int = 8
+## One tick per frame, as fast as the machine runs (SOU-253). A test listed in
+## its file's TestCase.tick_per_frame_tests() runs with the tick rate and the
+## time scale raised by TICK_PER_FRAME_SPEED_UP, at most one physics tick per
+## frame and no sleep after a frame. One tick still simulates 1 / physics_hz()
+## s; the engine shortens each frame's process step to the one tick it ran, so
+## a frame never covers more than one tick of game time, even a slow one (a
+## scene load), and a deferred call (a merge) lands after the tick that made
+## it, as on a phone at 60 frames a second. The factor is a ceiling the
+## machine does not reach: the frame rate, not the tick rate, sets the pace.
+const TICK_PER_FRAME_SPEED_UP: int = 64
 ## The engine's own sleep after each headless frame, read at start.
 var _base_frame_sleep_usec: int = 0
 
@@ -55,7 +65,7 @@ var _finished: bool = false
 var _file_times: Array = []
 var _test_times: Array = []
 ## How many of the slowest tests the end-of-run report lists.
-const SLOWEST_TESTS_SHOWN: int = 15
+const SLOWEST_TESTS_SHOWN: int = 20
 
 
 func _initialize() -> void:
@@ -71,6 +81,14 @@ func set_speed(factor: int) -> void:
 	Engine.max_physics_steps_per_frame = MAX_PHYSICS_STEPS
 	Engine.time_scale = float(factor)
 	OS.low_processor_usage_mode_sleep_usec = _base_frame_sleep_usec / factor
+
+
+## One physics tick per frame and no frame sleep (see TICK_PER_FRAME_SPEED_UP).
+func set_tick_per_frame() -> void:
+	Engine.physics_ticks_per_second = TestCase.physics_hz() * TICK_PER_FRAME_SPEED_UP
+	Engine.max_physics_steps_per_frame = 1
+	Engine.time_scale = float(TICK_PER_FRAME_SPEED_UP)
+	OS.low_processor_usage_mode_sleep_usec = 0
 
 
 func _process(_delta: float) -> bool:
@@ -91,6 +109,7 @@ func _run_all() -> void:
 	if scripts.is_empty():
 		_failed += 1
 		push_error("FAIL: no %s*%s file found in %s" % [TEST_PREFIX, TEST_SUFFIX, TEST_DIR])
+	_start_background_jobs(scripts)
 	for script_path: String in scripts:
 		var file_started: int = Time.get_ticks_msec()
 		await _run_script(script_path)
@@ -114,6 +133,25 @@ func _print_timings() -> void:
 	print("Slowest %d tests (s):" % SLOWEST_TESTS_SHOWN)
 	for entry: Array in slowest.slice(0, SLOWEST_TESTS_SHOWN):
 		print("  %7.2f  %s" % [entry[1] / 1000.0, entry[0]])
+
+
+## SOU-253: a test file may define `static func start_background() -> void`
+## that starts long work on its own threads (a child process, a pure
+## computation on files that never touches the scene tree). The runner calls it
+## for every file before the first test, so that work runs beside the earlier
+## files; the file's tests wait for it. Its tests still pass or fail as before.
+const BACKGROUND_HOOK: String = "start_background"
+
+
+func _start_background_jobs(scripts: Array[String]) -> void:
+	for script_path: String in scripts:
+		var test_script: GDScript = load(script_path) as GDScript
+		if test_script == null or not test_script.can_instantiate():
+			continue
+		for method: Dictionary in test_script.get_script_method_list():
+			if method["name"] == BACKGROUND_HOOK and int(method["flags"]) & METHOD_FLAG_STATIC:
+				test_script.call(BACKGROUND_HOOK)
+				break
 
 
 ## Every test file in TEST_DIR, as `res://` paths sorted by file name.
@@ -146,6 +184,7 @@ func _run_script(script_path: String) -> void:
 		return
 	var tests_found: int = 0
 	var real_time: Array[String] = test_case.real_time_tests()
+	var tick_per_frame: Array[String] = test_case.tick_per_frame_tests()
 	for method: Dictionary in test_script.get_script_method_list():
 		var method_name: String = method["name"]
 		if not method_name.begins_with(TEST_PREFIX):
@@ -154,7 +193,12 @@ func _run_script(script_path: String) -> void:
 		var label: String = "%s.%s" % [script_path.get_file(), method_name]
 		# A test that hits a runtime error aborts and returns null, not true.
 		# `await` is a no-op for a plain return value and waits for a coroutine.
-		set_speed(1 if real_time.has(method_name) else SPEED_UP)
+		if real_time.has(method_name):
+			set_speed(1)
+		elif tick_per_frame.has(method_name) or tick_per_frame.has(TestCase.EVERY_TEST):
+			set_tick_per_frame()
+		else:
+			set_speed(SPEED_UP)
 		var test_started: int = Time.get_ticks_msec()
 		var finished: Variant = await test_case.call(method_name)
 		_test_times.append([label, Time.get_ticks_msec() - test_started])
@@ -175,6 +219,13 @@ func _run_script(script_path: String) -> void:
 			_failed += 1
 			push_error("FAIL %s: real_time_tests() names %s, which is not a test in the file" % [script_path, name])
 			print("FAIL %s.real_time_tests" % script_path.get_file())
+	for name: String in tick_per_frame:
+		if name == TestCase.EVERY_TEST and tick_per_frame.size() == 1:
+			continue
+		if not name.begins_with(TEST_PREFIX) or not method_names.has(name) or real_time.has(name):
+			_failed += 1
+			push_error("FAIL %s: tick_per_frame_tests() names %s, which is not a test in the file or is also a real-time test" % [script_path, name])
+			print("FAIL %s.tick_per_frame_tests" % script_path.get_file())
 	if tests_found == 0:
 		_failed += 1
 		push_error("FAIL %s: no %s methods" % [script_path, TEST_PREFIX])

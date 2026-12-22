@@ -58,6 +58,22 @@ func real_time_tests() -> Array[String]:
 	return []
 
 
+## Names of this file's tests that run with one physics tick per frame and no
+## sleep between frames (SOU-253; see TICK_PER_FRAME_SPEED_UP in
+## run_tests.gd): long physics runs (whole levels, seeded games) that step
+## ticks and read the game's state, and never sample a tween over process
+## frames or the wall clock. Each tick still simulates 1 / physics_hz() s, and
+## no frame covers more than one tick. Override to list them, or return
+## [EVERY_TEST] alone for every test of the file that is not in
+## real_time_tests(); those still run at the real speed.
+func tick_per_frame_tests() -> Array[String]:
+	return []
+
+
+## tick_per_frame_tests() entry for "every test of the file but the real-time ones".
+const EVERY_TEST: String = "*"
+
+
 ## The running SceneTree (the test runner), for tests that add nodes.
 func tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
