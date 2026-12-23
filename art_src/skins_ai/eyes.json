@@ -1,0 +1,254 @@
+{
+  "_about": "SOU-258. Eye and cheek ellipses of art_src/skins_ai/<set>/<id>.webp in SOURCE pixels (1254 x 1254), the same format as art_src/creatures_ai/eyes.json. Measured on each set's own source: each Classic ellipse was moved onto the set source by the alpha bounding boxes, then the eye is the dark connected blob (value under 0.22) from the darkest pixel inside it, and the ellipse is that blob's box plus 4 Classic px (4.9 source px) of margin. On the 11 Classic sources the same measurement lands within 4 px of the hand-measured Classic ellipses. Cheeks are the Classic cheeks moved the same way. `rotation` is in degrees, clockwise on screen. tools/export_creatures_ai.gd grows each eye by 2 output px for the base fill, cuts the set's eyes_open with the ellipse as given and draws its eyes_closed centred on it.",
+  "fit_note": "fit = the crop square the export tool computes from the source's alpha (origin and side in source px; canvas px = (source px - origin) x 512 / side). The tool fails a check when it differs from what it computes.",
+  "lash_note": "lash = the colour of the closed-eye arc. Navy #2B2D42 as Classic where it reads on the skin under the eye (WCAG contrast at least 3:1, checked by the tool); the light #EAF6FF where the body is too dark for navy (10 of the 11 Neon Reef creatures: navy measured 1.04 to 1.94:1 on them).",
+  "ring_dark_note": "ring_dark_value = the darkest skin (HSV value) the eye fill samples around the eye. Classic and Candy Shore use the Classic tool's 0.45; Neon Reef bodies are darker than that, so only the black eye rim (value under 0.12) is left out.",
+  "sets": {
+    "cs_candy_shore": {
+      "ring_dark_value": 0.45,
+      "creatures": {
+        "plankton": {
+          "fit": { "origin": [-56, -51], "side": 1377 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [737, 733], "radii": [68, 74], "rotation": 0 },
+            { "centre": [972, 706], "radii": [51, 67], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [694, 826], "radii": [51, 38], "rotation": 0 },
+            { "centre": [1011, 784], "radii": [33, 35], "rotation": 0 }
+          ]
+        },
+        "shrimp": {
+          "fit": { "origin": [-22, -57], "side": 1380 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [654, 561], "radii": [66, 70], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [612, 644], "radii": [42, 37], "rotation": 0 }
+          ]
+        },
+        "crab": {
+          "fit": { "origin": [-233, -225], "side": 1719 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [481, 491], "radii": [54, 57], "rotation": 0 },
+            { "centre": [755, 491], "radii": [54, 57], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [426, 623], "radii": [46, 34], "rotation": 0 },
+            { "centre": [786, 623], "radii": [43, 34], "rotation": 0 }
+          ]
+        },
+        "clownfish": {
+          "fit": { "origin": [-98, -110], "side": 1454 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [949, 634], "radii": [59, 69], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [911, 710], "radii": [43, 38], "rotation": 0 }
+          ]
+        },
+        "puffer": {
+          "fit": { "origin": [-95, -97], "side": 1460 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [745, 624], "radii": [72, 78], "rotation": 0 },
+            { "centre": [1013, 605], "radii": [52, 71], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [700, 717], "radii": [53, 43], "rotation": 0 },
+            { "centre": [1050, 686], "radii": [42, 38], "rotation": 0 }
+          ]
+        },
+        "turtle": {
+          "fit": { "origin": [-165, -128], "side": 1594 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [944, 523], "radii": [61, 69], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [906, 603], "radii": [45, 36], "rotation": 0 }
+          ]
+        },
+        "octopus": {
+          "fit": { "origin": [-200, -186], "side": 1658 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [522, 504], "radii": [61, 66], "rotation": 0 },
+            { "centre": [803, 504], "radii": [60, 66], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [482, 582], "radii": [44, 33], "rotation": 0 },
+            { "centre": [840, 582], "radii": [41, 33], "rotation": 0 }
+          ]
+        },
+        "dolphin": {
+          "fit": { "origin": [-90, -72], "side": 1472 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [922, 593], "radii": [51, 56], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [881, 657], "radii": [39, 31], "rotation": 0 }
+          ]
+        },
+        "shark": {
+          "fit": { "origin": [-161, -152], "side": 1590 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [877, 646], "radii": [54, 59], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [830, 711], "radii": [39, 28], "rotation": 0 }
+          ]
+        },
+        "whale": {
+          "fit": { "origin": [-67, -34], "side": 1368 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [804, 728], "radii": [60, 62], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [757, 800], "radii": [42, 35], "rotation": 0 }
+          ]
+        },
+        "blue_whale": {
+          "fit": { "origin": [-222, -186], "side": 1716 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [928, 616], "radii": [50, 57], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [884, 687], "radii": [40, 29], "rotation": 0 }
+          ]
+        }
+      }
+    },
+    "cs_neon_reef": {
+      "ring_dark_value": 0.12,
+      "creatures": {
+        "plankton": {
+          "fit": { "origin": [-42, -42], "side": 1358 },
+          "lash": "#2B2D42",
+          "eyes": [
+            { "centre": [737, 733], "radii": [68, 74], "rotation": 0 },
+            { "centre": [973, 706], "radii": [50, 67], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [698, 825], "radii": [50, 38], "rotation": 0 },
+            { "centre": [1013, 783], "radii": [33, 34], "rotation": 0 }
+          ]
+        },
+        "shrimp": {
+          "fit": { "origin": [-22, -55], "side": 1373 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [655, 562], "radii": [65, 69], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [609, 643], "radii": [42, 37], "rotation": 0 }
+          ]
+        },
+        "crab": {
+          "fit": { "origin": [-235, -227], "side": 1725 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [482, 491], "radii": [53, 56], "rotation": 0 },
+            { "centre": [755, 491], "radii": [54, 56], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [427, 624], "radii": [46, 34], "rotation": 0 },
+            { "centre": [786, 624], "radii": [43, 34], "rotation": 0 }
+          ]
+        },
+        "clownfish": {
+          "fit": { "origin": [-97, -109], "side": 1454 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [949, 636], "radii": [59, 69], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [913, 711], "radii": [43, 38], "rotation": 0 }
+          ]
+        },
+        "puffer": {
+          "fit": { "origin": [-87, -87], "side": 1443 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [745, 625], "radii": [72, 78], "rotation": 0 },
+            { "centre": [1014, 605], "radii": [54, 71], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [698, 718], "radii": [53, 43], "rotation": 0 },
+            { "centre": [1044, 687], "radii": [42, 38], "rotation": 0 }
+          ]
+        },
+        "turtle": {
+          "fit": { "origin": [-168, -129], "side": 1601 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [944, 523], "radii": [61, 69], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [906, 604], "radii": [46, 36], "rotation": 0 }
+          ]
+        },
+        "octopus": {
+          "fit": { "origin": [-208, -199], "side": 1678 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [524, 504], "radii": [61, 67], "rotation": 0 },
+            { "centre": [804, 504], "radii": [60, 66], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [483, 580], "radii": [45, 33], "rotation": 0 },
+            { "centre": [844, 580], "radii": [41, 33], "rotation": 0 }
+          ]
+        },
+        "dolphin": {
+          "fit": { "origin": [-90, -69], "side": 1471 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [922, 592], "radii": [52, 56], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [880, 659], "radii": [40, 31], "rotation": 0 }
+          ]
+        },
+        "shark": {
+          "fit": { "origin": [-162, -156], "side": 1594 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [878, 644], "radii": [56, 61], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [830, 709], "radii": [39, 28], "rotation": 0 }
+          ]
+        },
+        "whale": {
+          "fit": { "origin": [-65, -35], "side": 1369 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [804, 727], "radii": [59, 60], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [760, 799], "radii": [42, 35], "rotation": 0 }
+          ]
+        },
+        "blue_whale": {
+          "fit": { "origin": [-219, -185], "side": 1720 },
+          "lash": "#EAF6FF",
+          "eyes": [
+            { "centre": [930, 617], "radii": [49, 57], "rotation": 0 }
+          ],
+          "cheeks": [
+            { "centre": [887, 689], "radii": [40, 28], "rotation": 0 }
+          ]
+        }
+      }
+    }
+  }
+}

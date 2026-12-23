@@ -1,17 +1,21 @@
 extends SceneTree
-## AI creature export (SOU-246). Turns the Board-approved AI sources `art_src/creatures_ai/<id>.webp` (1024 x 1024,
-## alpha; README there) into the layers the game draws, for all 11 creatures, Classic and the two creature sets.
-## Artwork production script (game-artist, kind 3): deterministic (no random numbers, no network, no clock in the
-## output). It reads only the sources, `art_src/creatures_ai/eyes.json` and `sets.json`, today's bubble layers in
+## AI creature export (SOU-246, SOU-258). Turns the Board-approved AI sources into the layers the game draws, for
+## all 11 creatures: Classic from `art_src/creatures_ai/<id>.webp` (1024 x 1024) and each creature set from its own
+## source `art_src/skins_ai/<set>/<id>.webp` (1254 x 1254; README there). Since SOU-258 a set is its own drawing
+## (material, pattern and hue differ on purpose), not a recolour of Classic, and it has its own eye layers.
+## Artwork production script: deterministic (no random numbers, no network, no clock in the output). It reads only
+## the sources, `art_src/creatures_ai/eyes.json`, `art_src/skins_ai/eyes.json`, today's layers in
 ## `assets/creatures/`, the pool art of `assets/pool_bg/`, the Home and Phase 2 UI art of `assets/ui/art/` and
-## `data/balance.json`; it writes only into `assets/creatures/`, `assets/skins/cs_*/` and `art_src/review/SOU-246/`.
-## The bubble layers are never written (they are checked byte for byte against the blobs merged on main).
+## `data/balance.json`; it writes only into `assets/skins/cs_*/` and `art_src/review/SOU-258/`.
+## **No Classic file is ever written** (SOU-258): Classic is rebuilt in memory, compared with the committed files,
+## and the git blob id of every file of `assets/creatures/` is checked to be the same after the run as before it.
 ##
-## Run from the repository root (the permission layer refuses `--script` for game-artist; the Board runs it, muted):
+## Run from the repository root (a test can drive it too: `run()` returns the exit code):
 ##   godot --headless --audio-driver Dummy --path . --script res://tools/export_creatures_ai.gd
 ## Exit code 1 when any check fails or a file cannot be read or written (everything is still written first).
 ##
-## Per creature id:
+## Per creature id (Classic: in memory only, as SOU-246 wrote it; each set: written to assets/skins/<set>/ with the
+## same steps on its own source and its own ellipses of art_src/skins_ai/eyes.json):
 ##   assets/creatures/<id>_base.png         the creature, alpha < 0.06 cleared, centred on the alpha bounding box
 ##                                          and scaled (Lanczos, premultiplied) so the farthest opaque pixel lands at
 ##                                          r 186 of the pivot (256, 256); each eye ellipse of eyes.json, grown by
@@ -25,27 +29,32 @@ extends SceneTree
 ##                                          colour, so the blush stays round during the blink (checked per cheek)
 ##   assets/creatures/<id>_eyes_open.png    the source pixels inside the eye ellipses (1 px feather), through the
 ##                                          same crop and scale, alpha clamped to the base's
-##   assets/creatures/<id>_eyes_closed.png  one upward arc per eye, navy #2B2D42, round caps, 90 % of the eye's
-##                                          width, as wide as the creature's measured outline at 512
-##   assets/skins/<set>/<id>_base.png       the Classic base through the set's style in sets.json on the body
-##                                          pixels only (outline ink, whites and the cheek ellipses are kept); each
-##                                          creature keeps its own hue (round 2). The recolour, the body colour and
-##                                          the ink rule are static and shared with tools/check_skin.gd, which this
-##                                          run also calls on the written files (S1 to S7, S9 of the three sets)
-## Review sheets in art_src/review/SOU-246/: lineup.png, blink.png, eyefill.png, sets.png, pool_<variant>.png,
-## screens_home.png, screens_book.png, screens_aquarium.png, preflight.txt (one line per check).
+##   assets/creatures/<id>_eyes_closed.png  one upward arc per eye, round caps, 90 % of the eye's width, as wide as
+##                                          the creature's measured outline at 512; navy #2B2D42 for Classic, the
+##                                          creature's `lash` of art_src/skins_ai/eyes.json for a set (a light lash
+##                                          where navy does not read on a dark Neon Reef body)
+##   assets/skins/<set>/<id>_base.png, <id>_eyes_open.png, <id>_eyes_closed.png
+##                                          the same three layers made from the set's own source
+## This run also calls tools/check_skin.gd on the files (S1 to S7, S9 of the three sets).
+## Review sheets in art_src/review/SOU-258/: lineup_<set>.png, blink_<set>.png, eyefill_<set>.png, sets.png,
+## pool_<variant>.png, home_<variant>.png, book_<variant>.png, aquarium_<variant>.png, preflight.txt (one line per
+## check).
 ##
-## Checks (each one line in preflight.txt): reach at most r 190 for every base and set base; every eyes_open and
-## eyes_closed pixel inside its base's alpha; the bubble layers byte-identical to main's; no alpha between 0 and
-## 0.06 in any output; every id has all five layers and both set bases; each eye fill found enough ring samples;
-## each set base has exactly the Classic base's alpha.
+## Checks (each one line in preflight.txt): reach at most r 190 for every base; every eyes_open and eyes_closed pixel
+## inside its base's alpha; the bubble layers byte-identical to main's; no alpha between 0 and 0.06 in any output;
+## every id has all five Classic layers and the three layers of each set; each eye fill found enough ring samples;
+## the recorded fit is the computed one; the cheeks keep the source; for a set: the lash has at least 3:1 contrast to
+## the skin under it, the whole eye (its dark blob) lies inside the filled ellipse and no eye ink or highlight is left
+## in the base under the closed eye; Classic: every file of assets/creatures/ has the same git blob id after the run.
 
 const SRC_DIR: String = "res://art_src/creatures_ai/"
 const EYES_PATH: String = SRC_DIR + "eyes.json"
-const SETS_PATH: String = SRC_DIR + "sets.json"
+const SKIN_SRC_DIR: String = "res://art_src/skins_ai/"
+const SKIN_EYES_PATH: String = SKIN_SRC_DIR + "eyes.json"
 const OUT_DIR: String = "res://assets/creatures/"
 const SKIN_DIR: String = "res://assets/skins/"
-const REVIEW_DIR: String = "res://art_src/review/SOU-246/"
+const REVIEW_DIR: String = "res://art_src/review/SOU-258/"
+const CLASSIC: String = "classic"
 const POOL: String = "res://assets/pool_bg/"
 const HOME: String = "res://assets/ui/art/home/"
 const PHASE2: String = "res://assets/ui/art/phase2/"
@@ -59,7 +68,10 @@ const SPECIES: Array[String] = [
 const SETS: Array[String] = ["cs_candy_shore", "cs_neon_reef"]
 const BUBBLE_LAYERS: Array[String] = ["bubble_back", "bubble_front"]
 const EYE_LAYERS: Array[String] = ["eyes_open", "eyes_closed"]
+const LAYERS: Array[String] = ["base", "eyes_open", "eyes_closed"]
 const SOURCE_SIZE: int = 1024
+## The set sources (art_src/skins_ai/README.md) are larger than Classic's; the fit scales both to the same canvas.
+const SET_SOURCE_SIZE: int = 1254
 const CANVAS: int = 512
 const PIVOT: float = 256.0
 ## Style sheet 2a: the collider (bubble) radius on the canvas; sprite side = 512 x bubble px / 400.
@@ -98,9 +110,9 @@ const ALPHA_SOLID: int = 248
 const INK_NAVY_DE: float = 10.0
 const INK_L_MAX: float = 22.0
 const INK_CHROMA_MAX: float = 25.0
-## Set recolour: a pixel's body weight is 0 on outline ink, a soft step on value (not the dark shading next to the
-## outline) and 0 on white (low saturation and high value: highlights, bellies, the clownfish band), times 1
-## inside no cheek ellipse (grown by CHEEK_GROW_PX, 2 px soft edge).
+## Body weight (dominant_body_colour, and tools/check_skin.gd's recolour of a non-AI set): 0 on outline ink, a soft
+## step on value (not the dark shading next to the outline) and 0 on white (low saturation and high value:
+## highlights, bellies, the clownfish band), times 1 inside no cheek ellipse (grown by CHEEK_GROW_PX, 2 px soft edge).
 const BODY_VALUE_LO: float = 0.28
 const BODY_VALUE_HI: float = 0.42
 const BODY_SAT_LO: float = 0.08
@@ -112,13 +124,21 @@ const CHEEK_GROW_PX: float = 2.0
 ## opaque full-weight body pixels at least this bright, then the median hue, saturation and value in that band.
 const HUE_BINS: int = 36
 const DOMINANT_VALUE_MIN: float = 0.40
-## "A touch warmer": hue turns toward this hue (degrees) by at most warm_deg.
-const WARM_HUE: float = 35.0
-## A Classic body below this saturation is a grey creature (the shark; tools/check_skin.gd GREY_CLASSIC_SAT): a set
-## caps its saturation at the style's grey_sat_max.
-const GREY_BODY_SAT: float = 0.25
-## The printed set base must describe the PNG: dE (CIE76) between it and the body colour measured on the set PNG.
-const SET_BASE_MATCH_DE: float = 10.0
+## SOU-258, the set eyes. The closed lash has at least LASH_CONTRAST_MIN (WCAG) to the skin under it (the eye fill's
+## colour at the eye centre). The whole eye lies inside its filled ellipse: the eye is the dark connected blob (HSV
+## value under EYE_BLOB_DARK) from the darkest pixel inside the ellipse, bounded by the ellipse grown EYE_BLOB_BOUND
+## times (so it never runs into the outline), and every blob pixel must lie inside the ellipse grown by
+## EYE_GROW_PX. Under the closed eye no eye ink (value under EYE_LEFT_DARK) or eye highlight (saturation under
+## EYE_LEFT_WHITE_SAT, value over EYE_LEFT_WHITE_VALUE) may be left in the base, inside the grown ellipse plus
+## EYE_LEFT_BAND_PX (0: the filled area itself; outside it the base is the source art around the eye, such as the
+## Candy crab's glossy orb, and the blob check already holds the eye's rim inside).
+const LASH_CONTRAST_MIN: float = 3.0
+const EYE_BLOB_DARK: float = 0.22
+const EYE_BLOB_BOUND: float = 1.6
+const EYE_LEFT_DARK: float = 0.12
+const EYE_LEFT_WHITE_SAT: float = 0.10
+const EYE_LEFT_WHITE_VALUE: float = 0.95
+const EYE_LEFT_BAND_PX: float = 0.0
 ## Eye fill (round 2): ring samples skip cheeks grown by this many output px (their blush runs past the ellipse),
 ## near-white pixels (saturation under RING_WHITE_SAT and value over RING_WHITE_VALUE), and anything darker than
 ## RING_DARK_VALUE (navy rim, shading); outliers are dropped against a plane fit (residual over RING_OUTLIER x the
@@ -206,34 +226,35 @@ var _errors: int = 0
 var _fails: int = 0
 var _lines: PackedStringArray = []
 var _written: PackedStringArray = []
-## id -> {"base", "eyes_open", "eyes_closed": Image (512); "fit": Dictionary; "eyes": Array of canvas ellipses;
-## "cheeks": Array of canvas ellipses; "outline": float}
-var _creatures: Dictionary = {}
-## "set/id" -> Image (512)
-var _set_bases: Dictionary = {}
+## variant ("classic" or a set id) -> id -> {"base", "eyes_open", "eyes_closed": Image (512); "fit": Dictionary;
+## "eyes": Array of canvas ellipses; "cheeks": Array of canvas ellipses; "outline": float}
+var _art: Dictionary = {}
 ## id -> radius in pool units
 var _radius: Dictionary = {}
 var _cache: Dictionary = {}
 var _eyes_data: Dictionary = {}
-var _sets_data: Dictionary = {}
+var _skin_eyes: Dictionary = {}
 
 
 func _initialize() -> void:
-	_lines.append("SOU-246 export_creatures_ai preflight (sources art_src/creatures_ai, outputs assets/creatures and assets/skins)")
+	quit(run())
+
+
+## The whole export; returns the exit code (0 when every check passed and every file was written).
+func run() -> int:
+	_lines.append("SOU-258 export_creatures_ai preflight (sources art_src/creatures_ai and art_src/skins_ai, outputs assets/skins; Classic in memory only)")
 	_lines.append("")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(REVIEW_DIR))
 	_eyes_data = _json(EYES_PATH)
-	_sets_data = _json(SETS_PATH)
+	_skin_eyes = _json(SKIN_EYES_PATH)
 	_read_balance()
-	for sp: String in SPECIES:
-		_lines.append("== %s" % sp)
-		_export_creature(sp)
-		_lines.append("")
-	_lines.append("== sets")
-	for set_id: String in SETS:
+	var classic_before: Dictionary = classic_blobs()
+	for variant: String in _variants():
+		_art[variant] = {}
 		for sp: String in SPECIES:
-			_export_set_base(set_id, sp)
-	_lines.append("")
+			_lines.append("== %s %s" % [variant, sp])
+			_export_creature(variant, sp)
+			_lines.append("")
 	_lines.append("== skin validator (tools/check_skin.gd S1 to S7 and S9 on the files just written)")
 	_run_skin_checks()
 	_lines.append("")
@@ -243,33 +264,75 @@ func _initialize() -> void:
 	_lines.append("== review sheets")
 	_write_review()
 	_lines.append("")
+	_lines.append("== Classic unchanged")
+	var classic_after: Dictionary = classic_blobs()
+	var changed: PackedStringArray = []
+	for path: String in classic_before:
+		if classic_after.get(path, "") != classic_before[path]:
+			changed.append(path)
+	for path: String in classic_after:
+		if not classic_before.has(path):
+			changed.append(path)
+	_check("every file of %s has the same git blob id after the run (%d files; changed or new: %s)" % [
+		OUT_DIR.trim_prefix("res://"), classic_before.size(), ", ".join(changed) if not changed.is_empty() else "none"],
+		changed.is_empty() and not classic_before.is_empty())
+	_lines.append("")
 	_lines.append("RESULT: %d failed check(s), %d error(s), %d PNG written" % [_fails, _errors, _written.size()])
 	_write_report()
 	for line: String in _lines:
 		print(line)
-	quit(1 if _errors > 0 or _fails > 0 else 0)
+	return 1 if _errors > 0 or _fails > 0 else 0
+
+
+## path -> git blob id of every file in assets/creatures/ (the Classic layers and their import sidecars).
+static func classic_blobs() -> Dictionary:
+	var result: Dictionary = {}
+	for name: String in DirAccess.get_files_at(OUT_DIR):
+		result[OUT_DIR + name] = git_blob_sha1(FileAccess.get_file_as_bytes(OUT_DIR + name))
+	return result
 
 
 # ------------------------------------------------------------------------------------------- one creature
 
-func _export_creature(sp: String) -> void:
-	var src: Image = _load_source(sp)
+## The source description of one creature of a variant: {path, size, spec (eyes, cheeks, fit, lash), ring_dark}.
+func _source_of(variant: String, sp: String) -> Dictionary:
+	if variant == CLASSIC:
+		return {
+			"path": SRC_DIR + sp + ".webp", "size": SOURCE_SIZE, "ring_dark": RING_DARK_VALUE, "lash": NAVY,
+			"spec": (_eyes_data.get("creatures", {}) as Dictionary).get(sp, {}),
+		}
+	var set_row: Dictionary = (_skin_eyes.get("sets", {}) as Dictionary).get(variant, {})
+	var spec: Dictionary = (set_row.get("creatures", {}) as Dictionary).get(sp, {})
+	return {
+		"path": "%s%s/%s.webp" % [SKIN_SRC_DIR, variant, sp], "size": SET_SOURCE_SIZE,
+		"ring_dark": float(set_row.get("ring_dark_value", RING_DARK_VALUE)), "lash": Color(str(spec.get("lash", NAVY_HEX))),
+		"spec": spec,
+	}
+
+
+func _export_creature(variant: String, sp: String) -> void:
+	var source: Dictionary = _source_of(variant, sp)
+	var src: Image = _load_source(str(source["path"]), int(source["size"]))
 	if src == null:
 		return
-	var spec: Dictionary = (_eyes_data.get("creatures", {}) as Dictionary).get(sp, {})
+	var label: String = sp if variant == CLASSIC else variant + "/" + sp
+	var ring_dark: float = source["ring_dark"]
+	var lash_colour: Color = source["lash"]
+	var spec: Dictionary = source["spec"]
 	var eyes: Array = spec.get("eyes", [])
 	var cheeks: Array = spec.get("cheeks", [])
-	_check("%s: eyes.json lists at least one eye (%d)" % [sp, eyes.size()], eyes.size() >= 1)
+	_check("%s: eyes.json lists at least one eye (%d)" % [label, eyes.size()], eyes.size() >= 1)
 	_clear_faint(src)
+	var size: int = src.get_width()
 	var fit: Dictionary = _fit(src)
 	_info("%s: alpha bbox x %d..%d y %d..%d, centre (%.1f, %.1f), farthest opaque pixel %.1f src px, scale %.4f, crop origin (%d, %d) side %d" % [
-		sp, (fit["bbox"] as Rect2i).position.x, (fit["bbox"] as Rect2i).end.x - 1, (fit["bbox"] as Rect2i).position.y,
+		label, (fit["bbox"] as Rect2i).position.x, (fit["bbox"] as Rect2i).end.x - 1, (fit["bbox"] as Rect2i).position.y,
 		(fit["bbox"] as Rect2i).end.y - 1, (fit["centre"] as Vector2).x, (fit["centre"] as Vector2).y, fit["max_dist"],
 		fit["scale"], (fit["origin"] as Vector2i).x, (fit["origin"] as Vector2i).y, fit["side"]])
 	var recorded: Dictionary = spec.get("fit", {})
 	var rec_origin: Array = recorded.get("origin", [])
-	_check("%s: eyes.json fit (origin %s, side %s) is the computed fit (origin (%d, %d), side %d); tools/check_skin.gd places the cheeks with it" % [
-		sp, rec_origin, recorded.get("side", "-"), (fit["origin"] as Vector2i).x, (fit["origin"] as Vector2i).y, fit["side"]],
+	_check("%s: eyes.json fit (origin %s, side %s) is the computed fit (origin (%d, %d), side %d)" % [
+		label, rec_origin, recorded.get("side", "-"), (fit["origin"] as Vector2i).x, (fit["origin"] as Vector2i).y, fit["side"]],
 		rec_origin.size() == 2 and int(rec_origin[0]) == (fit["origin"] as Vector2i).x
 		and int(rec_origin[1]) == (fit["origin"] as Vector2i).y and int(recorded.get("side", -1)) == int(fit["side"]))
 	var original: Image = src.duplicate() as Image
@@ -280,61 +343,164 @@ func _export_creature(sp: String) -> void:
 	for e: Dictionary in eyes:
 		src_eyes.append(_ellipse(e))
 	# Eyes-open source: the eye pixels alone, 1 px feather.
-	var eyes_src: Image = Image.create_empty(SOURCE_SIZE, SOURCE_SIZE, false, Image.FORMAT_RGBA8)
+	var eyes_src: Image = Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
 	var canvas_eyes: Array = []
 	var cheek_cols: Array = []
+	var skin_under: Array[Color] = []
 	for i: int in eyes.size():
 		var ell: Dictionary = src_eyes[i]
+		if variant != CLASSIC:
+			var blob: Dictionary = eye_blob(original, ell)
+			var grown: Dictionary = _grow(ell, EYE_GROW_PX / float(fit["scale"]))
+			_check("%s: eye %d: the whole eye lies inside its filled ellipse (dark blob of %d px, %d outside it)" % [
+				label, i + 1, blob["count"], blob_outside(blob, grown)], int(blob["count"]) > 0 and blob_outside(blob, grown) == 0)
 		_cut_eye(original, eyes_src, ell)
-		var fill: Dictionary = _fill_eye(src, original, ell, src_eyes, src_cheeks, fit)
+		var fill: Dictionary = _fill_eye(src, original, ell, src_eyes, src_cheeks, fit, ring_dark)
 		cheek_cols = fill.get("cheek_colours", cheek_cols)
-		_check("%s: eye %d fill kept %d of %d ring samples (at least %d)" % [sp, i + 1, fill["kept"], fill["found"], RING_MIN_SAMPLES],
+		skin_under.append(fill["centre"])
+		_check("%s: eye %d fill kept %d of %d ring samples (at least %d)" % [label, i + 1, fill["kept"], fill["found"], RING_MIN_SAMPLES],
 			int(fill["kept"]) >= RING_MIN_SAMPLES)
-		_info("%s: eye %d fill plane: top %s, centre %s, bottom %s, ring residual median %.3f" % [sp, i + 1,
+		_info("%s: eye %d fill plane: top %s, centre %s, bottom %s, ring residual median %.3f" % [label, i + 1,
 			_hex(fill["top"]), _hex(fill["centre"]), _hex(fill["bottom"]), fill["residual"]])
 		canvas_eyes.append(_to_canvas(ell, fit))
 	var canvas_cheeks: Array = []
 	for c: Dictionary in cheeks:
 		canvas_cheeks.append(_to_canvas(_ellipse(c), fit))
 	var base: Image = _fit_image(src, fit)
-	_check_cheeks(sp, base, _fit_image(original, fit), canvas_eyes, canvas_cheeks, cheek_cols)
+	_check_cheeks(label, base, _fit_image(original, fit), canvas_eyes, canvas_cheeks, cheek_cols)
 	var eyes_open: Image = _fit_image(eyes_src, fit)
 	_clamp_alpha_to(eyes_open, base)
 	var outline: float = _outline_weight(base)
 	var lash: float = clampf(outline, LASH_WIDTH_MIN, LASH_WIDTH_MAX)
-	_info("%s: outline weight at 512 about %.1f px, lash stroke %.1f px" % [sp, outline, lash])
-	var eyes_closed: Image = _draw_lashes(canvas_eyes, lash)
+	_info("%s: outline weight at 512 about %.1f px, lash stroke %.1f px, lash colour %s" % [label, outline, lash, _hex(lash_colour)])
+	var eyes_closed: Image = _draw_lashes(canvas_eyes, lash, lash_colour)
 	_clamp_alpha_to(eyes_closed, base)
 	for i: int in canvas_eyes.size():
 		var ce: Dictionary = canvas_eyes[i]
 		_info("%s: eye %d on the canvas: centre (%.1f, %.1f), radii (%.1f, %.1f), rotation %.1f" % [
-			sp, i + 1, (ce["centre"] as Vector2).x, (ce["centre"] as Vector2).y, (ce["radii"] as Vector2).x,
+			label, i + 1, (ce["centre"] as Vector2).x, (ce["centre"] as Vector2).y, (ce["radii"] as Vector2).x,
 			(ce["radii"] as Vector2).y, ce["rotation"]])
-	_creatures[sp] = {
+		var c_lash: float = contrast(lash_colour, skin_under[i])
+		var c_navy: float = contrast(NAVY, skin_under[i])
+		var lash_line: String = "%s: eye %d: the lash %s has contrast %.2f:1 to the skin under it %s (navy %.2f:1; at least %.1f)" % [
+			label, i + 1, _hex(lash_colour), c_lash, _hex(skin_under[i]), c_navy, LASH_CONTRAST_MIN]
+		if variant == CLASSIC:
+			_info(lash_line)
+		else:
+			_check(lash_line, c_lash >= LASH_CONTRAST_MIN)
+			var left: Vector2i = eye_left_in_base(base, ce)
+			_check("%s: eye %d: nothing of the open eye is left under the closed eye (%d eye-ink px, %d highlight px in the filled ellipse)" % [
+				label, i + 1, left.x, left.y], left == Vector2i.ZERO)
+	_art[variant][sp] = {
 		"base": base, "eyes_open": eyes_open, "eyes_closed": eyes_closed, "fit": fit, "eyes": canvas_eyes,
 		"cheeks": canvas_cheeks, "outline": outline,
 	}
 	# Checks on the three layers.
 	var reach: Dictionary = _reach(base)
-	_check("%s: base reach: %d px beyond r %d (farthest %.1f, target %.0f)" % [sp, reach["beyond"], int(REACH_MAX), reach["farthest"], FIT_RADIUS],
+	_check("%s: base reach: %d px beyond r %d (farthest %.1f, target %.0f)" % [label, reach["beyond"], int(REACH_MAX), reach["farthest"], FIT_RADIUS],
 		int(reach["beyond"]) == 0)
-	_check("%s: base farthest pixel within 1.5 px of r %.0f (%.1f)" % [sp, FIT_RADIUS, reach["farthest"]],
+	_check("%s: base farthest pixel within 1.5 px of r %.0f (%.1f)" % [label, FIT_RADIUS, reach["farthest"]],
 		absf(float(reach["farthest"]) - FIT_RADIUS) <= 1.5)
 	for layer: String in EYE_LAYERS:
-		var img: Image = _creatures[sp][layer]
+		var img: Image = _art[variant][sp][layer]
 		var outside: int = _outside_alpha(img, base)
-		_check("%s: every %s pixel lies inside the base's alpha (%d outside)" % [sp, layer, outside], outside == 0)
-		_check("%s: %s is not empty" % [sp, layer], not img.is_invisible())
-	for layer: String in ["base", "eyes_open", "eyes_closed"]:
-		var img: Image = _creatures[sp][layer]
+		_check("%s: every %s pixel lies inside the base's alpha (%d outside)" % [label, layer, outside], outside == 0)
+		_check("%s: %s is not empty" % [label, layer], not img.is_invisible())
+	for layer: String in LAYERS:
+		var img: Image = _art[variant][sp][layer]
 		var faint: int = _faint_count(img)
-		_check("%s: %s has no alpha between 0 and 0.06 (%d px)" % [sp, layer, faint], faint == 0)
-		_save_png(img, "%s%s_%s.png" % [OUT_DIR, sp, layer])
-	for layer: String in BUBBLE_LAYERS:
-		var path: String = "%s%s_%s.png" % [OUT_DIR, sp, layer]
-		var sha: String = git_blob_sha1(FileAccess.get_file_as_bytes(path))
-		_check("%s: %s is byte-identical to main's (%s)" % [sp, layer, sha], sha == str(BUBBLE_BLOBS[layer]))
-	_eye_diagnostics(sp, base, eyes_open, canvas_eyes)
+		_check("%s: %s has no alpha between 0 and 0.06 (%d px)" % [label, layer, faint], faint == 0)
+		if variant == CLASSIC:
+			# SOU-258: Classic is never written. The rebuild is reported against the committed file.
+			var committed: Image = _png("%s%s_%s.png" % [OUT_DIR, sp, layer])
+			_info("%s: %s rebuilt in memory %s the committed file (not written)" % [label, layer,
+				"equals" if committed.get_data() == img.get_data() else "differs from"])
+		else:
+			_save_png(img, "%s%s/%s_%s.png" % [SKIN_DIR, variant, sp, layer])
+	if variant == CLASSIC:
+		for layer: String in BUBBLE_LAYERS:
+			var path: String = "%s%s_%s.png" % [OUT_DIR, sp, layer]
+			var sha: String = git_blob_sha1(FileAccess.get_file_as_bytes(path))
+			_check("%s: %s is byte-identical to main's (%s)" % [label, layer, sha], sha == str(BUBBLE_BLOBS[layer]))
+	_eye_diagnostics(label, base, eyes_open, canvas_eyes)
+
+
+## The eye of a source: the connected pixels darker than EYE_BLOB_DARK (4-neighbour) from the darkest opaque pixel
+## inside `ell` (shrunk to 0.8), never beyond `ell` grown EYE_BLOB_BOUND times. {count, pixels (PackedVector2Array of
+## pixel centres)}.
+static func eye_blob(img: Image, ell: Dictionary) -> Dictionary:
+	var w: int = img.get_width()
+	var centre: Vector2 = ell["centre"]
+	var radii: Vector2 = ell["radii"]
+	var bound: Dictionary = {"centre": centre, "radii": radii * EYE_BLOB_BOUND, "rotation": ell["rotation"]}
+	var inner: Dictionary = {"centre": centre, "radii": radii * 0.8, "rotation": ell["rotation"]}
+	var box: Rect2i = ellipse_box(bound, 2.0, w)
+	var seed: Vector2i = Vector2i(-1, -1)
+	var seed_v: float = 2.0
+	for y: int in range(box.position.y, box.end.y):
+		for x: int in range(box.position.x, box.end.x):
+			if ellipse_distance(inner, Vector2(x + 0.5, y + 0.5)) > 0.0:
+				continue
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.9 and c.v < seed_v:
+				seed_v = c.v
+				seed = Vector2i(x, y)
+	var pixels: PackedVector2Array = PackedVector2Array()
+	if seed.x < 0 or seed_v >= EYE_BLOB_DARK:
+		return {"count": 0, "pixels": pixels}
+	var seen: Dictionary = {seed: true}
+	var stack: Array[Vector2i] = [seed]
+	while not stack.is_empty():
+		var p: Vector2i = stack.pop_back()
+		pixels.append(Vector2(p.x + 0.5, p.y + 0.5))
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = p + d
+			if seen.has(q) or q.x < 0 or q.y < 0 or q.x >= w or q.y >= img.get_height():
+				continue
+			seen[q] = true
+			if ellipse_distance(bound, Vector2(q.x + 0.5, q.y + 0.5)) > 0.0:
+				continue
+			var c: Color = img.get_pixel(q.x, q.y)
+			if c.a > 0.5 and c.v < EYE_BLOB_DARK:
+				stack.append(q)
+	return {"count": pixels.size(), "pixels": pixels}
+
+
+## How many pixels of an eye blob lie outside `ell`.
+static func blob_outside(blob: Dictionary, ell: Dictionary) -> int:
+	var n: int = 0
+	for p: Vector2 in (blob["pixels"] as PackedVector2Array):
+		if ellipse_distance(ell, p) > 0.0:
+			n += 1
+	return n
+
+
+## What of the open eye is left in a 512 base inside the canvas eye `ce` grown by EYE_GROW_PX + EYE_LEFT_BAND_PX:
+## Vector2i(eye-ink px, highlight px) among the opaque pixels.
+static func eye_left_in_base(base: Image, ce: Dictionary) -> Vector2i:
+	var grown: Dictionary = _grow(ce, EYE_GROW_PX + EYE_LEFT_BAND_PX)
+	var box: Rect2i = ellipse_box(grown, 1.0, CANVAS)
+	var ink: int = 0
+	var white: int = 0
+	for y: int in range(box.position.y, box.end.y):
+		for x: int in range(box.position.x, box.end.x):
+			if ellipse_distance(grown, Vector2(x + 0.5, y + 0.5)) > 0.0:
+				continue
+			var c: Color = base.get_pixel(x, y)
+			if c.a < 0.9:
+				continue
+			if c.v < EYE_LEFT_DARK:
+				ink += 1
+			elif c.s < EYE_LEFT_WHITE_SAT and c.v > EYE_LEFT_WHITE_VALUE:
+				white += 1
+	return Vector2i(ink, white)
+
+
+## WCAG contrast between two colours.
+static func contrast(a: Color, b: Color) -> float:
+	var la: float = lum(a) + 0.05
+	var lb: float = lum(b) + 0.05
+	return maxf(la, lb) / minf(la, lb)
 
 
 ## Round 3 (Board, run 2): each cheek keeps the source's shape. Inside each cheek ellipse on the canvas, every
@@ -381,16 +547,15 @@ func _check_cheeks(sp: String, base: Image, fitted_src: Image, canvas_eyes: Arra
 
 
 ## The source as RGBA8, or null (an error is recorded).
-func _load_source(sp: String) -> Image:
-	var path: String = SRC_DIR + sp + ".webp"
+func _load_source(path: String, size: int) -> Image:
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	var img: Image = Image.new()
 	if bytes.is_empty() or img.load_webp_from_buffer(bytes) != OK:
 		_error("cannot read %s" % path)
 		return null
 	img.convert(Image.FORMAT_RGBA8)
-	if img.get_width() != SOURCE_SIZE or img.get_height() != SOURCE_SIZE:
-		_error("%s is %d x %d, expected %d" % [path, img.get_width(), img.get_height(), SOURCE_SIZE])
+	if img.get_width() != size or img.get_height() != size:
+		_error("%s is %d x %d, expected %d" % [path, img.get_width(), img.get_height(), size])
 		return null
 	return img
 
@@ -517,7 +682,7 @@ static func ellipse_box(ell: Dictionary, margin: float, limit: int) -> Rect2i:
 
 ## Copies the source pixels inside `ell` (1 px feather) into `dst`.
 func _cut_eye(src: Image, dst: Image, ell: Dictionary) -> void:
-	var box: Rect2i = ellipse_box(ell, 2.0, SOURCE_SIZE)
+	var box: Rect2i = ellipse_box(ell, 2.0, src.get_width())
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(box.position.x, box.end.x):
 			var cov: float = clampf(0.5 - ellipse_distance(ell, Vector2(x + 0.5, y + 0.5)), 0.0, 1.0)
@@ -535,7 +700,10 @@ func _cut_eye(src: Image, dst: Image, ell: Dictionary) -> void:
 ## channel through them (the body's light-to-dark gradient across the eye, top to bottom and side to side) with
 ## outliers dropped, plus the ring's own residual near the edge, fading inward so the edge meets its surroundings.
 ## Alpha is unchanged. Returns {found, kept, residual (median, kept), top, centre, bottom (the plane's colours)}.
-func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, cheeks: Array, fit: Dictionary) -> Dictionary:
+## `ring_dark`: skin darker than this HSV value is not sampled (RING_DARK_VALUE for Classic; a set's own value, as
+## Neon Reef's bodies are darker than Classic's eye rim threshold).
+func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, cheeks: Array, fit: Dictionary,
+		ring_dark: float = RING_DARK_VALUE) -> Dictionary:
 	var s: float = fit["scale"]
 	var grown: Dictionary = _grow(ell, EYE_GROW_PX / s)
 	var avoid: Array = []
@@ -549,14 +717,14 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 	var offsets: Array[float] = []
 	for o: float in RING_OFFSETS_PX:
 		offsets.append(o / s)
-	_ring_samples(original, grown, offsets, avoid, samples, colours)
+	_ring_samples(original, grown, offsets, avoid, samples, colours, ring_dark)
 	if samples.size() < 2 * RING_MIN_SAMPLES:
 		samples.clear()
 		colours.clear()
 		offsets.clear()
 		for o: float in RING_OFFSETS_WIDE_PX:
 			offsets.append(o / s)
-		_ring_samples(original, grown, offsets, avoid, samples, colours)
+		_ring_samples(original, grown, offsets, avoid, samples, colours, ring_dark)
 	var found: int = samples.size()
 	var centre: Vector2 = ell["centre"]
 	var unit: float = maxf((grown["radii"] as Vector2).x, (grown["radii"] as Vector2).y)
@@ -605,9 +773,9 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 	# as the round blush when the eye is gone (the blink shows the base).
 	var cheek_cols: Array[Color] = []
 	for ch: Dictionary in cheeks:
-		cheek_cols.append(cheek_colour(original, ch, all_eyes, s))
+		cheek_cols.append(cheek_colour(original, ch, all_eyes, s, ring_dark))
 	result["cheek_colours"] = cheek_cols
-	var box: Rect2i = ellipse_box(grown, 2.0, SOURCE_SIZE)
+	var box: Rect2i = ellipse_box(grown, 2.0, img.get_width())
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(box.position.x, box.end.x):
 			var p: Vector2 = Vector2(x + 0.5, y + 0.5)
@@ -627,7 +795,7 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 					keep_cheek = maxf(keep_cheek, clampf(0.5 - cd, 0.0, 1.0))
 				if keep_cheek > 0.0:
 					var o: Color = original.get_pixel(x, y)
-					keep_cheek *= smoothstep(RING_DARK_VALUE, RING_DARK_VALUE + CHEEK_KEEP_DARK_SOFT, o.v)
+					keep_cheek *= smoothstep(ring_dark, ring_dark + CHEEK_KEEP_DARK_SOFT, o.v)
 					cov *= 1.0 - keep_cheek
 					if cov <= 0.0:
 						continue
@@ -656,11 +824,11 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 ## The blush colour of one cheek (source ellipse `ch`): the per-channel median of the source pixels at least
 ## 1.5 output px inside it, not under an eye (grown by EYE_GROW_PX), opaque, not dark, not ink and not near-white.
 ## Transparent when fewer than CHEEK_MIN_SAMPLES are found (the cheek is then not painted back).
-func cheek_colour(original: Image, ch: Dictionary, all_eyes: Array, s: float) -> Color:
+func cheek_colour(original: Image, ch: Dictionary, all_eyes: Array, s: float, ring_dark: float = RING_DARK_VALUE) -> Color:
 	var rs: Array[float] = []
 	var gs: Array[float] = []
 	var bs: Array[float] = []
-	var box: Rect2i = ellipse_box(ch, 1.0, SOURCE_SIZE)
+	var box: Rect2i = ellipse_box(ch, 1.0, original.get_width())
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(box.position.x, box.end.x):
 			var p: Vector2 = Vector2(x + 0.5, y + 0.5)
@@ -674,7 +842,7 @@ func cheek_colour(original: Image, ch: Dictionary, all_eyes: Array, s: float) ->
 			if under_eye:
 				continue
 			var c: Color = original.get_pixel(x, y)
-			if c.a < 0.9 or c.v < RING_DARK_VALUE or is_ink(c) or (c.s < RING_WHITE_SAT and c.v > RING_WHITE_VALUE):
+			if c.a < 0.9 or c.v < ring_dark or is_ink(c) or (c.s < RING_WHITE_SAT and c.v > RING_WHITE_VALUE):
 				continue
 			rs.append(c.r)
 			gs.append(c.g)
@@ -745,7 +913,7 @@ static func plane_at(plane: Array, p: Vector2, centre: Vector2, unit: float) -> 
 ## eye, the cheeks grown by their blush); not near-white (a highlight or the eye's white); not dark (the navy rim,
 ## outline ink, deep shading).
 func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], avoid: Array, samples: Array[Vector2],
-		colours: Array[Color]) -> void:
+		colours: Array[Color], ring_dark: float = RING_DARK_VALUE) -> void:
 	var c: Vector2 = ell["centre"]
 	var r: Vector2 = ell["radii"]
 	var rot: float = deg_to_rad(float(ell["rotation"]))
@@ -766,7 +934,7 @@ func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], avoi
 			if blocked:
 				continue
 			var col: Color = original.get_pixel(x, y)
-			if col.a < 0.9 or col.v < RING_DARK_VALUE or is_ink(col):
+			if col.a < 0.9 or col.v < ring_dark or is_ink(col):
 				continue
 			if col.s < RING_WHITE_SAT and col.v > RING_WHITE_VALUE:
 				continue
@@ -863,11 +1031,11 @@ static func distance_to(sources: PackedByteArray) -> PackedFloat32Array:
 	return d
 
 
-## The closed eyes: one upward arc per canvas ellipse, rendered from SVG at 512.
-func _draw_lashes(canvas_eyes: Array, width: float) -> Image:
+## The closed eyes: one upward arc per canvas ellipse in `colour`, rendered from SVG at 512.
+func _draw_lashes(canvas_eyes: Array, width: float, colour: Color = NAVY) -> Image:
 	var svg: String = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % [CANVAS, CANVAS, CANVAS, CANVAS]
 	for e: Dictionary in canvas_eyes:
-		svg += lash_path(e, width)
+		svg += lash_path(e, width, "#" + colour.to_html(false).to_upper())
 	svg += "</svg>"
 	var img: Image = Image.new()
 	if img.load_svg_from_string(svg, 1.0) != OK:
@@ -880,14 +1048,14 @@ func _draw_lashes(canvas_eyes: Array, width: float) -> Image:
 
 
 ## The SVG path of one lash: a quadratic arc over LASH_SPAN of the eye's width, ends LASH_END_DROP below the eye
-## centre, control LASH_CONTROL_RISE above it, rotated with the eye.
-static func lash_path(e: Dictionary, width: float) -> String:
+## centre, control LASH_CONTROL_RISE above it, rotated with the eye; stroked in `stroke` (navy by default).
+static func lash_path(e: Dictionary, width: float, stroke: String = NAVY_HEX) -> String:
 	var c: Vector2 = e["centre"]
 	var w: float = 2.0 * (e["radii"] as Vector2).x
 	var half: float = 0.5 * LASH_SPAN * w
 	return '<path d="M %.2f %.2f Q %.2f %.2f %.2f %.2f" fill="none" stroke="%s" stroke-width="%.2f" stroke-linecap="round" transform="rotate(%.2f %.2f %.2f)"/>' % [
 		c.x - half, c.y + LASH_END_DROP * w, c.x, c.y - LASH_CONTROL_RISE * w, c.x + half, c.y + LASH_END_DROP * w,
-		NAVY_HEX, width, float(e["rotation"]), c.x, c.y]
+		stroke, width, float(e["rotation"]), c.x, c.y]
 
 
 ## Per eye: how dark the base still is inside the grown ellipse (should be skin now) and how much of the eye layer
@@ -945,37 +1113,11 @@ func _run_skin_checks() -> void:
 		var cols: PackedStringArray = []
 		for sp: String in SPECIES:
 			cols.append("%s %s" % [sp, _hex(declared[sp]) if declared.has(sp) else "-"])
-		_info("check_skin %s declared bases: %s" % [set_id, ", ".join(cols)])
+		_info("check_skin %s base colours: %s" % [set_id, ", ".join(cols)])
+		# A SKIP (S4 and S6 are not applied to an AI set, SOU-258) is not a failure.
 		for r: Dictionary in checker.check_creature_set(set_id, bases, declared):
-			_check("check_skin %s %s: %s" % [r["subject"], r["check"], r["detail"]], str(r["status"]) == "PASS")
+			_check("check_skin %s %s %s: %s" % [r["subject"], r["check"], r["status"], r["detail"]], str(r["status"]) != "FAIL")
 
-func _export_set_base(set_id: String, sp: String) -> void:
-	if not _creatures.has(sp):
-		_check("%s/%s: Classic base available" % [set_id, sp], false)
-		return
-	var base: Image = _creatures[sp]["base"]
-	var classic: Color = dominant_body_colour(base)
-	var params: Dictionary = set_params(_sets_data, set_id, sp, classic)
-	if params.is_empty():
-		_check("%s/%s: sets.json has the set's style" % [set_id, sp], false)
-		return
-	var declared: Color = map_colour(classic, params)
-	_info("%s/%s: Classic body %s -> set body %s (sat x %.2f, sat power %.2f, warm %.1f deg, value lift %.3f for luminance %+.3f; before this Task %s)" % [
-		set_id, sp, _hex(classic), _hex(declared), params["sat_scale"], params["sat_power"], params["warm_deg"], params["lift"],
-		lum(declared) - lum(classic), params.get("before", "-")])
-	var hue_turn: float = absf(fposmod(declared.h - classic.h + 0.5, 1.0) - 0.5) * 360.0
-	_check("%s/%s: the creature keeps its hue (body hue moves %.1f deg, at most 10)" % [set_id, sp, hue_turn], hue_turn <= 10.0)
-	var img: Image = recolour_image(base, params, canvas_cheeks(_eyes_data, sp))
-	var measured: Color = dominant_body_colour(img)
-	var match_de: float = lab(measured).distance_to(lab(declared))
-	_check("%s/%s: the printed set body %s describes the PNG (measured on it %s, dE %.1f, at most %.0f)" % [set_id, sp,
-		_hex(declared), _hex(measured), match_de, SET_BASE_MATCH_DE], match_de <= SET_BASE_MATCH_DE)
-	_set_bases[set_id + "/" + sp] = img
-	var reach: Dictionary = _reach(img)
-	_check("%s/%s: reach: %d px beyond r %d" % [set_id, sp, reach["beyond"], int(REACH_MAX)], int(reach["beyond"]) == 0)
-	_check("%s/%s: alpha identical to the Classic base" % [set_id, sp], _alpha_equal(img, base))
-	_check("%s/%s: no alpha between 0 and 0.06" % [set_id, sp], _faint_count(img) == 0)
-	_save_png(img, "%s%s/%s_base.png" % [SKIN_DIR, set_id, sp])
 
 
 ## ----------------------------------------------------------------------- shared with tools/check_skin.gd
@@ -1075,63 +1217,9 @@ static func dominant_body_colour(img: Image) -> Color:
 	return Color8(result.r8, result.g8, result.b8)
 
 
-## The set style for one creature: sets.json `sets.<set>.style`, then `sets.<set>.creatures.<sp>` over it, plus
-## `lift`, the value lift solved so the body's luminance moves by `lum_shift` (bisection within 0..lift_max).
-## Empty when the set is not in sets.json.
-static func set_params(sets_data: Dictionary, set_id: String, sp: String, classic: Color) -> Dictionary:
-	var set_row: Dictionary = (sets_data.get("sets", {}) as Dictionary).get(set_id, {})
-	if set_row.is_empty() or not set_row.has("style"):
-		return {}
-	var p: Dictionary = {
-		"mode": "style", "sat_scale": 1.0, "sat_power": 1.0, "warm_deg": 0.0, "lum_shift": 0.0, "lift_min": 0.0,
-		"lift_max": 0.5, "contrast_min": 0.0, "grey_sat_max": 1.0,
-	}
-	p.merge(set_row["style"] as Dictionary, true)
-	p.merge((set_row.get("creatures", {}) as Dictionary).get(sp, {}) as Dictionary, true)
-	for k: String in ["sat_scale", "sat_power", "warm_deg", "lum_shift", "lift_min", "lift_max", "contrast_min", "grey_sat_max"]:
-		p[k] = float(p[k])
-	p["sat_cap"] = float(p["grey_sat_max"]) if classic.s < GREY_BODY_SAT else 1.0
-	# Round 3 (Board, run 2, S4): the lift may also be negative (value scaled down), so a set whose desaturation
-	# alone already lightens the body past lum_shift lands on it instead of overshooting skin_lum_shift_max.
-	var target: float = lum(classic) + float(p["lum_shift"])
-	p["lift"] = _solve_lift(classic, p, float(p["lift_min"]), float(p["lift_max"]), false, target)
-	# Then the outline contrast floor: value raised (never desaturated) until the body reads against the ink.
-	var c_min: float = float(p["contrast_min"])
-	if c_min > 0.0 and contrast_to_ink(map_colour(classic, p)) < c_min:
-		p["lift"] = _solve_lift(classic, p, float(p["lift"]), 1.0, true, c_min)
-	return p
-
-
-## The smallest lift in lo..hi whose mapped colour reaches `goal` (its luminance, or its contrast to the outline
-## when `by_contrast`; both grow with the lift); hi when none does.
-static func _solve_lift(classic: Color, p: Dictionary, lo: float, hi: float, by_contrast: bool, goal: float) -> float:
-	var q: Dictionary = p.duplicate()
-	q["lift"] = lo
-	if _lift_reaches(classic, q, by_contrast, goal):
-		return lo
-	q["lift"] = hi
-	if not _lift_reaches(classic, q, by_contrast, goal):
-		return hi
-	for _i: int in 30:
-		q["lift"] = 0.5 * (lo + hi)
-		if _lift_reaches(classic, q, by_contrast, goal):
-			hi = q["lift"]
-		else:
-			lo = q["lift"]
-	return ceilf(hi * 10000.0) / 10000.0
-
-
-static func _lift_reaches(classic: Color, q: Dictionary, by_contrast: bool, goal: float) -> bool:
-	var c: Color = map_colour(classic, q)
-	return contrast_to_ink(c) >= goal if by_contrast else lum(c) >= goal
-
-
-## WCAG contrast of a body colour against the outline navy #2B2D42 (as tools/check_skin.gd S4).
-static func contrast_to_ink(c: Color) -> float:
-	var a: float = lum(c) + 0.05
-	var b: float = lum(NAVY) + 0.05
-	return maxf(a, b) / minf(a, b)
-
+## SOU-258: the sets.json style recolour (set_params, map_colour's style mode, the lift solver) is gone with the
+## recolour sets; the plain shift below stays for tools/check_skin.gd, which still holds a non-AI set to a recolour
+## of Classic (S4, S6).
 
 ## The plain HSV change that takes `from` to `to` (hue added, saturation and value scaled), as the old
 ## tools/export_skins.gd did; the validator's generic recolour for a declared base that is not a set's.
@@ -1142,22 +1230,10 @@ static func shift_params(from: Color, to: Color) -> Dictionary:
 	}
 
 
-## One colour through a set style (or a plain shift): saturation scaled then eased toward full by `sat_power`
-## (1 = none; above 1 more vivid), value lifted toward 1 by `lift`, hue turned toward WARM_HUE by at most
-## `warm_deg`.
+## One colour through a plain shift (shift_params): hue added, saturation and value scaled.
 static func map_colour(c: Color, p: Dictionary) -> Color:
-	if str(p.get("mode", "style")) == "shift":
-		return Color.from_hsv(fposmod(c.h + float(p["dh"]), 1.0), clampf(c.s * float(p["rs"]), 0.0, 1.0),
-			clampf(c.v * float(p["rv"]), 0.0, 1.0), 1.0)
-	var s1: float = clampf(c.s * float(p["sat_scale"]), 0.0, 1.0)
-	var s2: float = 1.0 - pow(1.0 - s1, float(p["sat_power"]))
-	# A grey creature stays grey: the eased saturation never passes sat_cap (a pixel already above it keeps its own).
-	s2 = minf(s2, maxf(s1, float(p.get("sat_cap", 1.0))))
-	var lift: float = float(p.get("lift", 0.0))
-	var v2: float = clampf(c.v + (1.0 - c.v) * lift if lift >= 0.0 else c.v * (1.0 + lift), 0.0, 1.0)
-	var to_warm: float = fposmod(WARM_HUE / 360.0 - c.h + 0.5, 1.0) - 0.5
-	var turn: float = signf(to_warm) * minf(absf(to_warm), float(p["warm_deg"]) / 360.0)
-	return Color.from_hsv(fposmod(c.h + turn, 1.0), clampf(s2, 0.0, 1.0), v2, 1.0)
+	return Color.from_hsv(fposmod(c.h + float(p["dh"]), 1.0), clampf(c.s * float(p["rs"]), 0.0, 1.0),
+		clampf(c.v * float(p["rv"]), 0.0, 1.0), 1.0)
 
 
 ## The cheek ellipses of eyes.json on the 512 canvas, grown by CHEEK_GROW_PX: placed with the fit recorded there
@@ -1257,17 +1333,6 @@ func _faint_count(img: Image) -> int:
 	return count
 
 
-func _alpha_equal(a_img: Image, b_img: Image) -> bool:
-	var a: PackedByteArray = a_img.get_data()
-	var b: PackedByteArray = b_img.get_data()
-	if a.size() != b.size():
-		return false
-	for i: int in range(3, a.size(), 4):
-		if a[i] != b[i]:
-			return false
-	return true
-
-
 ## The git blob id of a file's bytes: SHA-1 of "blob <size>\0" + bytes.
 static func git_blob_sha1(bytes: PackedByteArray) -> String:
 	var ctx: HashingContext = HashingContext.new()
@@ -1284,44 +1349,65 @@ func _check_files() -> void:
 			var path: String = "%s%s_%s.png" % [OUT_DIR, sp, layer]
 			_check("%s: %s exists" % [sp, path.trim_prefix("res://")], FileAccess.file_exists(path))
 		for set_id: String in SETS:
-			var path: String = "%s%s/%s_base.png" % [SKIN_DIR, set_id, sp]
-			_check("%s: %s exists" % [sp, path.trim_prefix("res://")], FileAccess.file_exists(path))
+			for layer: String in LAYERS:
+				var path: String = "%s%s/%s_%s.png" % [SKIN_DIR, set_id, sp, layer]
+				_check("%s: %s exists" % [sp, path.trim_prefix("res://")], FileAccess.file_exists(path))
 
 
 # --------------------------------------------------------------------------------------- review sheets
 
 func _write_review() -> void:
-	if _creatures.size() != SPECIES.size():
-		_error("review sheets skipped: %d of %d creatures exported" % [_creatures.size(), SPECIES.size()])
-		return
-	_sheet_lineup()
-	_sheet_blink()
-	_sheet_eyefill()
+	for variant: String in _variants():
+		if (_art.get(variant, {}) as Dictionary).size() != SPECIES.size():
+			_error("review sheets skipped: %d of %d %s creatures exported" % [(_art.get(variant, {}) as Dictionary).size(),
+				SPECIES.size(), variant])
+			return
+	for set_id: String in SETS:
+		_sheet_lineup(set_id)
+		_sheet_blink(set_id)
+		_sheet_eyefill(set_id)
 	_sheet_sets()
 	for variant: String in _variants():
 		_save_png(_pool_mock(_standard_scene(), variant), REVIEW_DIR + "pool_%s.png" % variant)
-	_save_png(_mock_home("classic"), REVIEW_DIR + "screens_home.png")
-	_save_png(_mock_book("classic"), REVIEW_DIR + "screens_book.png")
-	_save_png(_mock_aquarium("classic"), REVIEW_DIR + "screens_aquarium.png")
+		_save_png(_mock_home(variant), REVIEW_DIR + "home_%s.png" % variant)
+		_save_png(_mock_book(variant), REVIEW_DIR + "book_%s.png" % variant)
+		_save_png(_mock_aquarium(variant), REVIEW_DIR + "aquarium_%s.png" % variant)
 
 
-## All 11 bases with the open eyes on cream, in tier order (two rows), no bubble.
-func _sheet_lineup() -> void:
-	var cols: int = 6
-	var rows: int = 2
-	var w: int = PAD + cols * (CANVAS + GAP) - GAP + PAD
-	var h: int = PAD + rows * (CANVAS + GAP) - GAP + PAD
+## The 11 pieces in their bubbles at play size (bubble diameter = 2 x radius x 10 px at the 1080 px width), Classic
+## above for comparison, on the water; then the same two rows at 2 x.
+func _sheet_lineup(set_id: String) -> void:
+	# A sprite is 512 / 400 of its bubble's diameter (the canvas around the collider circle).
+	var sprite_k: float = float(CANVAS) / COLLIDER_UNITS
+	var widths: int = 0
+	var tallest: int = 0
+	for sp: String in SPECIES:
+		var side: int = roundi(2.0 * float(_radius.get(sp, 10.0)) * 10.0 * sprite_k)
+		widths += side
+		tallest = maxi(tallest, side)
+	var rows: Array = [[CLASSIC, 1], [set_id, 1], [CLASSIC, 2], [set_id, 2]]
+	var w: int = PAD + 2 * widths + PAD
+	var h: int = PAD
+	for row: Array in rows:
+		h += tallest * int(row[1]) + GAP
+	h += PAD
 	var canvas: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
-	canvas.fill(CREAM)
-	for i: int in SPECIES.size():
-		var x: int = PAD + (i % cols) * (CANVAS + GAP)
-		var y: int = PAD + (i / cols) * (CANVAS + GAP)
-		_put(canvas, _creature(SPECIES[i], "classic", false, false), Vector2i(x, y))
-	_save_png(canvas, REVIEW_DIR + "lineup.png")
+	_gradient(canvas, Rect2i(0, 0, w, h), WATER_TOP, WATER_MID)
+	var y: int = PAD
+	for row: Array in rows:
+		var zoom: int = row[1]
+		var x: int = PAD
+		for sp: String in SPECIES:
+			var d: float = 2.0 * float(_radius.get(sp, 10.0)) * 10.0 * zoom
+			var piece: Image = _piece(sp, str(row[0]), d, false, true)
+			_put(canvas, piece, Vector2i(x, y + tallest * zoom - piece.get_height()))
+			x += piece.get_width()
+		y += tallest * zoom + GAP
+	_save_png(canvas, REVIEW_DIR + "lineup_%s.png" % set_id)
 
 
-## Each creature open | closed at 512 and at a 120 px sprite, on cream; three column groups of four rows.
-func _sheet_blink() -> void:
+## Each creature of a set open | closed at 512 and at a 120 px sprite, on cream; three column groups of four rows.
+func _sheet_blink(variant: String) -> void:
 	var small: int = 120
 	var group_w: int = CANVAS * 2 + small * 2 + 3 * GAP
 	var groups: int = 3
@@ -1336,19 +1422,20 @@ func _sheet_blink() -> void:
 		var r: int = i % rows
 		var x: int = PAD + g * (group_w + PAD)
 		var y: int = PAD + r * row_h
-		_put(canvas, _creature(SPECIES[i], "classic", false, false), Vector2i(x, y))
-		_put(canvas, _creature(SPECIES[i], "classic", false, true), Vector2i(x + CANVAS + GAP, y))
-		var open_small: Image = _scaled(_creature(SPECIES[i], "classic", false, false), small, small)
-		var closed_small: Image = _scaled(_creature(SPECIES[i], "classic", false, true), small, small)
+		_put(canvas, _creature(SPECIES[i], variant, false, false), Vector2i(x, y))
+		_put(canvas, _creature(SPECIES[i], variant, false, true), Vector2i(x + CANVAS + GAP, y))
+		var open_small: Image = _scaled(_creature(SPECIES[i], variant, false, false), small, small)
+		var closed_small: Image = _scaled(_creature(SPECIES[i], variant, false, true), small, small)
 		_put(canvas, open_small, Vector2i(x + 2 * (CANVAS + GAP), y + CANVAS / 2 - small / 2))
 		_put(canvas, closed_small, Vector2i(x + 2 * (CANVAS + GAP) + small + GAP, y + CANVAS / 2 - small / 2))
 	for g: int in range(1, groups):
 		canvas.fill_rect(Rect2i(PAD + g * (group_w + PAD) - PAD / 2 - 2, 0, 4, h), RULE)
-	_save_png(canvas, REVIEW_DIR + "blink.png")
+	_save_png(canvas, REVIEW_DIR + "blink_%s.png" % variant)
 
 
-## Each base without the eye layers, a 260 x 200 px window on the eyes zoomed 2 x (Lanczos), on cream.
-func _sheet_eyefill() -> void:
+## Each base of a set without the eye layers, a 260 x 200 px window on the eyes zoomed 2 x (Lanczos), on cream:
+## what shows under the closed eye.
+func _sheet_eyefill(variant: String) -> void:
 	var win: Vector2i = Vector2i(260, 200)
 	var cell: Vector2i = win * 2
 	var cols: int = 4
@@ -1359,18 +1446,18 @@ func _sheet_eyefill() -> void:
 	canvas.fill(CREAM)
 	for i: int in SPECIES.size():
 		var sp: String = SPECIES[i]
-		var eyes: Array = _creatures[sp]["eyes"]
+		var eyes: Array = _art[variant][sp]["eyes"]
 		var centre: Vector2 = Vector2.ZERO
 		for e: Dictionary in eyes:
 			centre += e["centre"] as Vector2
 		centre /= float(maxi(eyes.size(), 1))
 		var at: Vector2i = Vector2i(clampi(roundi(centre.x) - win.x / 2, 0, CANVAS - win.x), clampi(roundi(centre.y) - win.y / 2, 0, CANVAS - win.y))
-		var crop: Image = (_creatures[sp]["base"] as Image).get_region(Rect2i(at, win))
+		var crop: Image = (_art[variant][sp]["base"] as Image).get_region(Rect2i(at, win))
 		crop.resize(cell.x, cell.y, Image.INTERPOLATE_LANCZOS)
 		var x: int = PAD + (i % cols) * (cell.x + GAP)
 		var y: int = PAD + (i / cols) * (cell.y + GAP)
 		_put(canvas, crop, Vector2i(x, y))
-	_save_png(canvas, REVIEW_DIR + "eyefill.png")
+	_save_png(canvas, REVIEW_DIR + "eyefill_%s.png" % variant)
 
 
 ## Rows Classic, Candy Shore, Neon Reef: the 11 pieces with bubble and open eyes at a 240 px sprite on the water.
@@ -1393,19 +1480,21 @@ func _sheet_sets() -> void:
 
 ## Classic first, then the sets.
 func _variants() -> Array[String]:
-	var result: Array[String] = ["classic"]
+	var result: Array[String] = [CLASSIC]
 	result.append_array(SETS)
 	return result
 
 
-## A whole piece as the engine draws it: bubble_back, base (Classic or a set), bubble_front, eyes; `bubble_px` is
-## the bubble (collider) diameter on screen.
+## A whole piece as the engine draws it: bubble_back, base, bubble_front, eyes, the base and the eyes always of the
+## same variant (SOU-258: a set's base never takes Classic's eyes); `bubble_px` is the bubble (collider) diameter on
+## screen.
 func _piece(sp: String, variant: String, bubble_px: float, eyes_closed: bool, bubble: bool) -> Image:
-	var base: Image = _creatures[sp]["base"] if variant == "classic" else _set_bases.get(variant + "/" + sp, null)
-	if base == null:
-		_error("review: no base for %s %s" % [variant, sp])
-		base = _creatures[sp]["base"]
-	var eyes: Image = _creatures[sp]["eyes_closed" if eyes_closed else "eyes_open"]
+	var layers: Dictionary = (_art.get(variant, {}) as Dictionary).get(sp, {})
+	if layers.is_empty():
+		_error("review: no layers for %s %s" % [variant, sp])
+		layers = _art[CLASSIC][sp]
+	var base: Image = layers["base"]
+	var eyes: Image = layers["eyes_closed" if eyes_closed else "eyes_open"]
 	var img: Image = Image.create_empty(CANVAS, CANVAS, false, Image.FORMAT_RGBA8)
 	if bubble:
 		_put(img, _png("%s%s_bubble_back.png" % [OUT_DIR, sp]), Vector2i.ZERO)
