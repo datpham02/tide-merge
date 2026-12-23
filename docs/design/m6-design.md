@@ -299,6 +299,14 @@ A skin is **not merged** until its Task shows this table filled, with the screen
 | S20 | Equipped in a seeded level: the same result as Classic (M6-AC-30) | All | Test | pass |
 | S21 | Size on disk within the budget of 13.1 | All | Data check | pass |
 
+**AI creature sets (SOU-258).** Candy Shore (`cs_candy_shore`) and Neon Reef (`cs_neon_reef`), and any set listed in `art_src/skins_ai/eyes.json`, are their own drawings with their own eyes, not recolours of Classic. S4 and S6 are not applied to them (reported SKIP). **Board decision 2026-12-24, after seeing the sets in the running game: "Giữ ảnh, chỉnh quy tắc"** (keep the 22 images, change the rules). The rules below change for the AI sets only; **Classic and any recolour set keep every rule and value of the table.** The art is never edited or re-exported to pass a check. The values are new keys of `data/balance.json`, group `skins`:
+
+- **S3** (`skin_ai_ring_dark_tolerance`, 0.50): the edge ring (2 to 6 px inside the silhouette edge) must be **dark**, not navy: its share of pixels with L* ≤ 30 is at least Classic's share for the same creature minus 0.50. The value is the worst measured gap on the shipped sets (Candy Shore puffer: 0.517 against Classic's 0.971, gap 0.453), rounded up to the next 0.05. The inner navy lines are not compared.
+- **S5** (`skin_ai_adjacent_delta_e_min`, 6.0): the 11 shipped images are compared with each other (mean CIE Lab of each base's interior). Adjacent sizes differ by at least ΔE 6.0 (measured minimum 6.4, Neon Reef clownfish–puffer). The all-pairs rule is unchanged. The tool always prints the three closest pairs of each set and the dolphin–blue whale pair.
+- **S7** (`skin_ai_translucent_edge_px`, 3): translucent pixels within 3 px of the silhouette edge are the resize's antialiasing and are ignored. Any pixel deeper inside that is not fully opaque still fails (Jellyfish).
+- **S9** (`skin_ai_silhouette_64_max`, 0.05): the filled 64 px silhouette may differ from Classic's by at most 0.05 (measured maximum 0.045).
+- **S13** (`skin_ai_water_creature_exceptions`): the creature–water minimum stays 8.4. Two named exceptions, each with its measured value as the floor: Candy Shore shark on `pt_twilight_reef` (6.4) and Neon Reef plankton on `pt_emerald_cove` (7.4). Both themes get new pictures in SOU-260, which measures them again and removes the exceptions if it can.
+
 ---
 
 ## 5. How a player gets skins
@@ -406,6 +414,8 @@ The panel is **not physics** (no engine run, no random number): it draws a fixed
 ### 7.2 Where the creature set applies
 
 **Everywhere a creature is drawn,** by one route (`CreatureTextures`, which takes the equipped set id): the pool pieces, the Next porthole, the waiting piece, the Game Over "largest creature", the goal pills ("Make a Turtle"), the level start card, the Ocean Book (7.3), the aquarium residents and the menu creatures, the Skins preview. **Not** the fan slots, the shark event art, the specials, or any other piece of UI art. The creature silhouettes on locked Book cards are Classic's (identical by C1).
+
+An AI creature set (SOU-258, 4.8) draws its own base **and its own eyes** everywhere above: `CreatureTextures` loads a set's base, open eyes and closed eyes as one group, and if any of the three is missing it uses Classic's base and eyes together, never a set's base with Classic's eyes. The silhouettes of an AI set may differ from Classic's within the AI-set S9 value of 4.8 (Board decision 2026-12-24); the collider is Classic's in every set.
 
 ### 7.3 What the Ocean Book shows
 

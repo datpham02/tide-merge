@@ -25,10 +25,15 @@ extends SceneTree
 ##
 ## SOU-258, the AI sets (every set of art_src/skins_ai/eyes.json: Candy Shore and Neon Reef). Each is its own
 ## drawing with its own eyes, differing from Classic in material, pattern and hue on purpose, so the recolour
-## checks cannot fit it. For an AI set: S1, S2 (reach), S7, S9 and S13 run as they are; S3 holds only the edge ring
-## to Classic's (the inner navy pixels are the drawing's own lines and are not compared); S4 and S6 are not applied
-## (SKIP); S5 compares the 11 shipped images with each other (the mean Lab of each base's interior, calibrated on
-## Classic's images the same way) and lists the closest pairs; its base colour (for S13) is measured on its PNG.
+## checks cannot fit it. For an AI set: S1 and S2 (reach) run as they are; S4 and S6 are not applied (SKIP); its
+## base colour (for S13) is measured on its PNG. Board decision 2026-12-24 ("keep the images, change the rules", for
+## the AI sets only; Classic keeps every rule and value; the skin_ai_* keys of data/balance.json, m6-design.md 4.8):
+## S3 checks only that the edge ring is dark (share with L* <= RING_DARK_L at least Classic's minus
+## skin_ai_ring_dark_tolerance), not navy, and does not compare the inner navy pixels; S5 compares the 11 shipped
+## images with each other (the mean Lab of each base's interior): adjacent sizes at least
+## skin_ai_adjacent_delta_e_min, all pairs as before, and prints the three closest pairs; S7 ignores translucent
+## pixels within skin_ai_translucent_edge_px of the silhouette edge (resize antialiasing); S9 allows
+## skin_ai_silhouette_64_max; S13 keeps its minimum except the named skin_ai_water_creature_exceptions.
 ##   S2  reach: no pixel with alpha > 8 beyond r skin_reach_max of the pivot (256, 256) (C2); eyes: no overlay
 ##       pixel within skin_eye_clearance_units of Classic's open-eye layer, the eye ring (C8).
 ##   S3  outline: the navy pixels (outline ink: dE <= NAVY_DE to #2B2D42, or the AI art's deeper navy, see
@@ -104,9 +109,10 @@ class Checker:
 	## SOU-258: the AI creature sets, each its own drawing (not a recolour of Classic): every set listed here.
 	const AI_SKIN_EYES: String = "res://art_src/skins_ai/eyes.json"
 	## S5 of an AI set compares the images: the mean CIE Lab of each base's interior, the opaque pixels deeper than
-	## IMAGE_INTERIOR_PX inside the silhouette (past the outline), and lists the IMAGE_CLOSEST_PAIRS closest pairs.
+	## IMAGE_INTERIOR_PX inside the silhouette (past the outline), and always lists the IMAGE_CLOSEST_PAIRS closest
+	## pairs (three: Board decision 2026-12-24).
 	const IMAGE_INTERIOR_PX: float = 12.0
-	const IMAGE_CLOSEST_PAIRS: int = 5
+	const IMAGE_CLOSEST_PAIRS: int = 3
 	## S5: pairs the Task asks to look at by name (SOU-258).
 	const IMAGE_WATCH_PAIRS: Array[Array] = [["dolphin", "blue_whale"]]
 	const SKINS_PATH: String = "res://data/skins.json"
@@ -267,8 +273,13 @@ class Checker:
 			"skin_swimmers_on_screen_max", "skin_swimmer_alpha_min", "skin_swimmer_alpha_max", "skin_near_count_max",
 			"skin_particle_texture_max_px", "skin_particle_alpha_max", "merge_particles", "merge_particle_lifetime",
 			"merge_particle_speed", "skin_fx_peak_area_x",
+			# SOU-258 Board decision 2026-12-24: the AI-set values of S3, S5, S7, S9 (m6-design.md 4.8).
+			"skin_ai_ring_dark_tolerance", "skin_ai_adjacent_delta_e_min", "skin_ai_translucent_edge_px",
+			"skin_ai_silhouette_64_max",
 		]:
 			thresholds[key] = balance.get_float(key)
+		# S13 of the AI sets: named creature-on-theme exceptions, each with its measured value as the floor.
+		thresholds["skin_ai_water_creature_exceptions"] = balance.values.get("skin_ai_water_creature_exceptions", [])
 		thresholds["skin_water_floor_color"] = Color(balance.get_string("skin_water_floor_color"))
 		thresholds["skin_near_clear_x"] = balance.get_float_array("skin_near_clear_x")
 		var area: Dictionary = balance.values.get("skin_water_play_area", {})
@@ -359,7 +370,6 @@ class Checker:
 				if is_equal_approx(image_labs[i].distance_to(image_labs[j]), img_pair):
 					closest_at = Vector2i(i, j)
 		calibrated["classic_image_pair_where"] = "%s-%s" % [species[closest_at.x], species[closest_at.y]]
-		calibrated["image_adjacent_min"] = _calibrate(thresholds["skin_adjacent_delta_e_min"], img_adj)
 		calibrated["image_pair_min"] = _calibrate(thresholds["skin_pair_delta_e_min"], img_pair)
 		var water_min: float = INF
 		var water_where: String = ""
@@ -401,11 +411,15 @@ class Checker:
 			thresholds["skin_adjacent_delta_e_min"], calibrated["adjacent_min"], _calibration_note("skin_adjacent_delta_e_min", "adjacent_min")])
 		lines.append("  C5 all-pairs dE: Classic min %.1f, file %.1f -> threshold %.1f%s" % [calibrated["classic_pair"],
 			thresholds["skin_pair_delta_e_min"], calibrated["pair_min"], _calibration_note("skin_pair_delta_e_min", "pair_min")])
-		lines.append(("  C5 on the images (AI sets, SOU-258: mean Lab of each base's interior): Classic adjacent min %.1f -> %.1f,"
-			+ " all pairs min %.1f (%s) -> %.1f (the file's %.1f / %.1f, or 0.8 x Classic's when Classic is below them)") % [
-			calibrated["classic_image_adjacent"], calibrated["image_adjacent_min"], calibrated["classic_image_pair"],
-			calibrated["classic_image_pair_where"], calibrated["image_pair_min"], thresholds["skin_adjacent_delta_e_min"],
-			thresholds["skin_pair_delta_e_min"]])
+		lines.append(("  C5 on the images (AI sets, SOU-258: mean Lab of each base's interior): adjacent at least %.1f"
+			+ " (skin_ai_adjacent_delta_e_min, Board 2026-12-24; Classic's own adjacent min %.1f); all pairs: Classic min"
+			+ " %.1f (%s) -> %.1f (the file's %.1f, or 0.8 x Classic's when Classic is below it)") % [
+			thresholds["skin_ai_adjacent_delta_e_min"], calibrated["classic_image_adjacent"], calibrated["classic_image_pair"],
+			calibrated["classic_image_pair_where"], calibrated["image_pair_min"], thresholds["skin_pair_delta_e_min"]])
+		lines.append(("  AI sets (Board 2026-12-24, m6-design 4.8): S3 edge ring dark share >= Classic's - %.2f; S7 translucent"
+			+ " px within %d px of the edge ignored; S9 at most %.2f; S13 exceptions %s") % [
+			thresholds["skin_ai_ring_dark_tolerance"], int(thresholds["skin_ai_translucent_edge_px"]),
+			thresholds["skin_ai_silhouette_64_max"], _exceptions_text()])
 		lines.append("  P3 creature-water dE: Classic min %.1f (%s), file %.1f -> threshold %.1f%s" % [calibrated["classic_water"],
 			calibrated["classic_water_where"], thresholds["skin_water_creature_delta_e_min"], calibrated["water_creature_min"],
 			_calibration_note("skin_water_creature_delta_e_min", "water_creature_min")])
@@ -529,7 +543,7 @@ class Checker:
 			var none: String = "not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)"
 			return {
 				"S1": _s1(sp, c, s), "S2": _s2(sp, s, {"parts": [], "mask": PackedByteArray()}), "S3": _s3(sp, c, s, true),
-				"S4": _skip_sub(sp, none), "S6": _skip_sub(sp, none), "S7": _s7(sp, c, s), "S9": _s9(sp, c, s),
+				"S4": _skip_sub(sp, none), "S6": _skip_sub(sp, none), "S7": _s7(sp, c, s, true), "S9": _s9(sp, c, s, true),
 				"base": base, "lab": interior_lab(s),
 			}
 		var overlay: Dictionary = overlay_parts(c, s, expected_for(sp, base, set_id))
@@ -906,8 +920,10 @@ class Checker:
 			float(int(s["reach_px"]) + under))
 
 
-	## `ring_only` (an AI set, SOU-258): only the edge ring is held to Classic's; the inner navy pixels (the drawing's
-	## own lines) are not compared, their XOR is printed for information.
+	## `ring_only` (an AI set, SOU-258): only the edge ring is checked, and (Board decision 2026-12-24) for being
+	## dark, not navy: its share with L* at most RING_DARK_L is at least Classic's share minus
+	## skin_ai_ring_dark_tolerance. The inner navy pixels (the drawing's own lines) are not compared; the navy ring
+	## and the inner navy XOR are printed for information.
 	func _s3(sp: String, c: Dictionary, s: Dictionary, ring_only: bool = false) -> Dictionary:
 		var xor: int = _xor_count(c["navy"], s["navy"])
 		var share: float = float(xor) / float(maxi(int(c["navy_area"]), 1))
@@ -915,15 +931,18 @@ class Checker:
 		var s_ring: float = _ring_navy(s)
 		var ring_ok: bool = s_ring >= c_ring - OUTLINE_RING_LOSS_MAX
 		if ring_only:
-			return _sub(sp, ring_ok, ("edge ring navy %.3f (Classic %.3f, at least %.3f); for information: ring dark (L* <= %.0f)"
-				+ " %.3f (Classic %.3f), inner navy xor %.4f not compared") % [s_ring, c_ring, c_ring - OUTLINE_RING_LOSS_MAX,
-				RING_DARK_L, _ring_dark(s), _ring_dark(c), share], maxf(c_ring - s_ring, 0.0))
+			var c_dark: float = _ring_dark(c)
+			var s_dark: float = _ring_dark(s)
+			var least: float = c_dark - float(thresholds["skin_ai_ring_dark_tolerance"])
+			return _sub(sp, s_dark >= least, ("edge ring dark (L* <= %.0f) %.3f (Classic %.3f, gap %.3f, at least %.3f);"
+				+ " for information: edge ring navy %.3f (Classic %.3f), inner navy xor %.4f not compared") % [RING_DARK_L,
+				s_dark, c_dark, c_dark - s_dark, least, s_ring, c_ring, share], c_dark - s_dark)
 		var ok: bool = share <= OUTLINE_XOR_MAX and ring_ok
 		return _sub(sp, ok, "navy xor %.4f, edge ring navy %.3f (Classic %.3f)" % [share, s_ring, c_ring], share)
 
 
 	## Share of the ring OUTLINE_RING_MIN..MAX px inside the silhouette that is dark (L* at most RING_DARK_L), whatever
-	## its hue: printed beside S3 for an AI set, not a pass/fail measure.
+	## its hue: S3's measure for an AI set.
 	func _ring_dark(a: Dictionary) -> float:
 		var depth: PackedFloat32Array = a["depth"]
 		var data: PackedByteArray = a["data"]
@@ -1000,7 +1019,9 @@ class Checker:
 			return _result("S5", set_id, FAIL, "image dE: missing %s" % ", ".join(missing))
 		var adj: float = min_adjacent_lab(labs)
 		var pair: float = min_pair_lab(labs)
-		var ok: bool = adj >= float(calibrated["image_adjacent_min"]) and pair >= float(calibrated["image_pair_min"])
+		# Board decision 2026-12-24: adjacent sizes at least skin_ai_adjacent_delta_e_min; the all-pairs rule as before.
+		var adj_min: float = float(thresholds["skin_ai_adjacent_delta_e_min"])
+		var ok: bool = adj >= adj_min and pair >= float(calibrated["image_pair_min"])
 		var steps: PackedStringArray = []
 		for i: int in labs.size() - 1:
 			steps.append("%.1f" % labs[i].distance_to(labs[i + 1]))
@@ -1020,7 +1041,7 @@ class Checker:
 				watched.append(_pair_text(labs, i, j))
 		return _result("S5", set_id, PASS if ok else FAIL,
 			("image dE (mean Lab of the interior): adjacent min %.1f (>= %.1f), all pairs min %.1f (>= %.1f); steps %s;"
-			+ " closest pairs %s; watched %s") % [adj, calibrated["image_adjacent_min"], pair, calibrated["image_pair_min"],
+			+ " closest pairs %s; watched %s") % [adj, adj_min, pair, calibrated["image_pair_min"],
 				" ".join(steps), ", ".join(closest), ", ".join(watched)])
 
 
@@ -1109,12 +1130,16 @@ class Checker:
 
 
 	## Jellyfish: a body pixel deeper than OPAQUE_DEPTH that is less opaque than Classic's at the same place
-	## (Classic's own thin interior gaps are its silhouette, not translucency).
-	func _s7(sp: String, c: Dictionary, s: Dictionary) -> Dictionary:
+	## (Classic's own thin interior gaps are its silhouette, not translucency). `ai` (an AI set, Board decision
+	## 2026-12-24): its silhouette is its own, so any pixel deeper than skin_ai_translucent_edge_px that is not fully
+	## opaque fails; the ones within that distance of the edge are the resize's antialiasing and are ignored.
+	func _s7(sp: String, c: Dictionary, s: Dictionary, ai: bool = false) -> Dictionary:
 		var data: PackedByteArray = s["data"]
 		var cdata: PackedByteArray = c["data"]
 		var depth: PackedFloat32Array = s["depth"]
 		var mask: PackedByteArray = s["mask"]
+		var edge: float = float(thresholds["skin_ai_translucent_edge_px"]) if ai else OPAQUE_DEPTH
+		var edge_ignored: int = 0
 		var body: int = 0
 		var red: int = 0
 		var white: int = 0
@@ -1125,7 +1150,14 @@ class Checker:
 			if mask[i] == 0:
 				continue
 			body += 1
-			if depth[i] > OPAQUE_DEPTH and data[i * 4 + 3] < cdata[i * 4 + 3]:
+			var a: int = data[i * 4 + 3]
+			if ai:
+				if a < 255:
+					if depth[i] > edge:
+						translucent += 1
+					else:
+						edge_ignored += 1
+			elif depth[i] > edge and a < cdata[i * 4 + 3]:
 				translucent += 1
 			var key: int = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]
 			if not cache.has(key):
@@ -1153,18 +1185,23 @@ class Checker:
 			problems.append("%d translucent px (Jellyfish)" % translucent)
 		var detail: String = "red %.2f white %.2f near-white %.2f translucent %d" % [
 			float(red) / b, float(white) / b, float(pearl) / b, translucent]
+		if ai:
+			detail += " (deeper than %d px; %d px within it ignored)" % [int(edge), edge_ignored]
 		return _sub(sp, problems.is_empty(), detail if problems.is_empty() else detail + ": " + ", ".join(problems),
 			float(pearl) / b)
 
 
-	func _s9(sp: String, c: Dictionary, s: Dictionary) -> Dictionary:
+	## `ai` (an AI set): at most skin_ai_silhouette_64_max (Board decision 2026-12-24); Classic and recolours keep
+	## SILHOUETTE_64_MAX.
+	func _s9(sp: String, c: Dictionary, s: Dictionary, ai: bool = false) -> Dictionary:
 		var a: PackedByteArray = _small_silhouette(c["mask"])
 		var b: PackedByteArray = _small_silhouette(s["mask"])
 		var area: int = 0
 		for v: int in a:
 			area += v
 		var share: float = float(_xor_count(a, b)) / float(maxi(area, 1))
-		return _sub(sp, share <= SILHOUETTE_64_MAX, "64 px filled xor %.4f" % share, share)
+		var limit: float = float(thresholds["skin_ai_silhouette_64_max"]) if ai else SILHOUETTE_64_MAX
+		return _sub(sp, share <= limit, "64 px filled xor %.4f (at most %.2f)" % [share, limit], share)
 
 
 	## The mask with its holes filled, at SILHOUETTE_64 px (a cell is in when half of it is).
@@ -1343,26 +1380,41 @@ class Checker:
 		if hue_out > 0:
 			problems.append("%d samples outside hue %d..%d" % [hue_out, hue_min, hue_max])
 		var stops: Array[Color] = water_stops(water)
+		var water_min: float = float(calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"]))
 		var de_min: float = INF
 		var de_where: String = ""
 		var info_min: float = INF
 		var info_where: String = ""
+		var excepted: PackedStringArray = []
 		for set_id: String in sets:
 			var binding: bool = not tier_scene or set_id == CLASSIC_SET
 			var cols: Array[Color] = sets[set_id]
 			for i: int in cols.size():
 				if cols[i].a == 0.0:
 					continue
+				# A named exception (an AI set's creature on this theme, Board decision 2026-12-24): its own floor.
+				var floor_de: float = water_exception(scene_id, set_id, species[i])
+				var creature_min: float = INF
+				var creature_where: String = ""
 				for k: int in stops.size():
 					var de: float = delta_e(cols[i], stops[k])
 					var where: String = "%s %s at %s" % [set_id, species[i], ["top", "40 %", "y 1150", "floor"][k]]
-					if binding and de < de_min:
-						de_min = de
-						de_where = where
-					elif not binding and de < info_min:
-						info_min = de
-						info_where = where
-		if de_min < float(calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"])):
+					if de < creature_min:
+						creature_min = de
+						creature_where = where
+				if not binding:
+					if creature_min < info_min:
+						info_min = creature_min
+						info_where = creature_where
+				elif floor_de >= 0.0:
+					excepted.append("%s dE %.2f (exception, floor %.1f)" % [creature_where, creature_min, floor_de])
+					if creature_min < floor_de:
+						problems.append("creature dE %.2f under its exception floor %.1f (%s)" % [creature_min, floor_de,
+							creature_where])
+				elif creature_min < de_min:
+					de_min = creature_min
+					de_where = creature_where
+		if de_min < water_min:
 			problems.append("creature dE %.1f (%s)" % [de_min, de_where])
 		var stop_hex: PackedStringArray = []
 		for stop: Color in stops:
@@ -1373,8 +1425,32 @@ class Checker:
 			calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"])]
 		if info_min < INF:
 			detail += "; for QA, the sets on this tier scene: dE min %.1f (%s)" % [info_min, info_where]
+		if not excepted.is_empty():
+			detail += "; " + ", ".join(excepted)
 		return _result("S13", scene_id, PASS if problems.is_empty() else FAIL,
 			detail if problems.is_empty() else detail + ": " + ", ".join(problems))
+
+
+	## S13 (Board decision 2026-12-24, SOU-258): the floor of a named exception of skin_ai_water_creature_exceptions
+	## (an AI set's creature on a pool theme, its measured value), or -1 when the creature keeps the shared minimum.
+	## Only an AI set can have one; Classic and the recolour sets never do. SOU-260 re-measures them.
+	func water_exception(scene_id: String, set_id: String, sp: String) -> float:
+		if not is_ai_set(set_id):
+			return -1.0
+		for entry: Variant in thresholds["skin_ai_water_creature_exceptions"]:
+			if entry is Dictionary and str(entry.get("theme", "")) == scene_id and str(entry.get("set", "")) == set_id \
+					and str(entry.get("species", "")) == sp:
+				return float(entry.get("delta_e_min", -1.0))
+		return -1.0
+
+
+	func _exceptions_text() -> String:
+		var parts: PackedStringArray = []
+		for entry: Variant in thresholds["skin_ai_water_creature_exceptions"]:
+			if entry is Dictionary:
+				parts.append("%s %s on %s >= %.1f" % [entry.get("set", ""), entry.get("species", ""), entry.get("theme", ""),
+					float(entry.get("delta_e_min", 0.0))])
+		return "none" if parts.is_empty() else ", ".join(parts)
 
 
 	## The water layer's colour at the top, the 40 % stop, y 1150 and the floor (row average over the play area).

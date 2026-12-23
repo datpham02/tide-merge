@@ -239,6 +239,16 @@ func test_s4_s6_are_not_applied_to_an_ai_set() -> bool:
 	return true
 
 
+## Classic's `sp` with the ring 1 to 7 px inside its silhouette edge painted `colour` (the outline redrawn).
+func _ring_painted(sp: String, colour: Color) -> Image:
+	var ring: Image = _classic_image(sp)
+	var depth: PackedFloat32Array = _checker().classic["analysis"][sp]["depth"]
+	for i: int in depth.size():
+		if depth[i] >= 1.0 and depth[i] <= 7.0:
+			ring.set_pixel(i % 512, i / 512, colour)
+	return ring
+
+
 func test_s3_of_an_ai_set_holds_the_edge_ring_and_not_the_inner_navy() -> bool:
 	# Navy marks inside the body: the recolour rule fails them (inner navy XOR), an AI set does not.
 	var img: Image = _classic_image()
@@ -247,16 +257,21 @@ func test_s3_of_an_ai_set_holds_the_edge_ring_and_not_the_inner_navy() -> bool:
 	var recolour: Dictionary = _checker().check_creature(SP, img, _classic_base())
 	assert_true(not _status(recolour, "S3"), "a recolour set fails S3 on new inner navy (%s)" % recolour["S3"]["detail"])
 	var ai: Dictionary = _checker().check_creature(SP, img, _classic_base(), "cs_candy_shore")
-	assert_true(_status(ai, "S3"), "an AI set passes: its edge ring is navy (%s)" % ai["S3"]["detail"])
-	# The edge ring recoloured: the AI set fails S3 as well.
-	var ring: Image = _classic_image()
-	var a: Dictionary = _checker().classic["analysis"][SP]
-	var depth: PackedFloat32Array = a["depth"]
-	for i: int in depth.size():
-		if depth[i] >= 1.0 and depth[i] <= 7.0:
-			ring.set_pixel(i % 512, i / 512, Color("#5A2D82"))
-	var no_edge: Dictionary = _checker().check_creature(SP, ring, _classic_base(), "cs_candy_shore")
-	assert_true(not _status(no_edge, "S3"), "an AI set fails without a navy edge ring (%s)" % no_edge["S3"]["detail"])
+	assert_true(_status(ai, "S3"), "an AI set passes: its edge ring is dark (%s)" % ai["S3"]["detail"])
+	return true
+
+
+## Board decision 2026-12-24: an AI set's edge ring must be dark, not navy. A dark outline of another hue passes;
+## a pale outline still fails, and a recolour set still needs navy.
+func test_s3_of_an_ai_set_passes_a_dark_outline_of_any_hue_and_fails_a_pale_one() -> bool:
+	var maroon: Image = _ring_painted(SP, Color("#3A0F1E"))
+	var dark: Dictionary = _checker().check_creature(SP, maroon, _classic_base(), "cs_candy_shore")
+	assert_true(_status(dark, "S3"), "a dark maroon outline passes on an AI set (%s)" % dark["S3"]["detail"])
+	var as_recolour: Dictionary = _checker().check_creature(SP, maroon, _classic_base())
+	assert_true(not _status(as_recolour, "S3"), "a recolour set still needs navy (%s)" % as_recolour["S3"]["detail"])
+	for sp: String in [SP, "puffer", "blue_whale"]:
+		var pale: Dictionary = _checker().check_creature(sp, _ring_painted(sp, Color("#F2C6DE")), _classic_base(sp), "cs_neon_reef")
+		assert_true(not _status(pale, "S3"), "a pale outline fails on an AI set, %s (%s)" % [sp, pale["S3"]["detail"]])
 	return true
 
 
@@ -273,6 +288,26 @@ func test_s5_of_an_ai_set_compares_the_images_and_names_the_closest_pairs() -> b
 	assert_eq(fail["status"], "FAIL", "two neighbours with the same picture colour fail")
 	assert_true((fail["detail"] as String).contains("clownfish-puffer dE 0.0"), "and the pair is named first (%s)" % fail["detail"])
 	assert_eq(_checker().image_chain_check("cs_test", labs, PackedStringArray(["crab"]))["status"], "FAIL", "a missing creature fails (C9)")
+	return true
+
+
+## Board decision 2026-12-24: adjacent images at least skin_ai_adjacent_delta_e_min (6.0); exactly the three
+## closest pairs are printed.
+func test_s5_of_an_ai_set_uses_its_own_adjacent_minimum_and_prints_three_pairs() -> bool:
+	var limit: float = float(_checker().thresholds["skin_ai_adjacent_delta_e_min"])
+	assert_eq(limit, 6.0, "the AI-set adjacent minimum is the Board's 6.0")
+	var labs: Array[Vector3] = []
+	labs.assign(_checker().classic["image_labs"])
+	# The puffer (size 5) placed 6.4 and then 5.9 from the clownfish (size 4) in b*: only that step changes.
+	for gap: float in [6.4, 5.9]:
+		var moved: Array[Vector3] = labs.duplicate()
+		moved[4] = moved[3] + Vector3(0.0, 0.0, gap)
+		assert_true(CheckSkin.Checker.min_pair_lab(moved) >= float(_checker().calibrated["image_pair_min"]),
+			"the all-pairs rule holds, so only the adjacent step decides")
+		var r: Dictionary = _checker().image_chain_check("cs_test", moved)
+		var closest: String = (r["detail"] as String).get_slice("closest pairs ", 1).get_slice("; watched", 0)
+		assert_eq(closest.split(", ").size(), 3, "three closest pairs printed (%s)" % closest)
+		assert_eq(r["status"], "PASS" if gap >= limit else "FAIL", "adjacent dE %.1f (%s)" % [gap, r["detail"]])
 	return true
 
 
@@ -491,6 +526,73 @@ func test_s7_classic_passes_and_a_translucent_body_fails() -> bool:
 	return true
 
 
+## Board decision 2026-12-24: on an AI set, translucent pixels within skin_ai_translucent_edge_px (3) of the
+## silhouette edge are resize antialiasing; a see-through body still fails.
+func test_s7_of_an_ai_set_ignores_the_edge_antialiasing_and_fails_a_see_through_body() -> bool:
+	var edge_px: float = float(_checker().thresholds["skin_ai_translucent_edge_px"])
+	var depth: PackedFloat32Array = _checker().classic["analysis"][SP]["depth"]
+	var soft: Image = _classic_image()
+	var softened: int = 0
+	for i: int in depth.size():
+		var c: Color = soft.get_pixel(i % 512, i / 512)
+		if c.a8 > 127 and depth[i] > 0.0 and depth[i] <= edge_px:
+			soft.set_pixel(i % 512, i / 512, Color(c, 230.0 / 255.0))
+			softened += 1
+	assert_true(softened > 100, "the edge band was softened (%d px)" % softened)
+	var edge: Dictionary = _checker().check_creature(SP, soft, _classic_base(), "cs_candy_shore")
+	assert_true(_status(edge, "S7"), "edge antialiasing passes on an AI set (%s)" % edge["S7"]["detail"])
+	var body: Image = _classic_image()
+	for p: Vector2i in _body_points(SP, 10.0, 1):
+		var c: Color = body.get_pixel(p.x, p.y)
+		body.set_pixel(p.x, p.y, Color(c, 0.7))
+	var jelly: Dictionary = _checker().check_creature(SP, body, _classic_base(), "cs_candy_shore")
+	assert_true(not _status(jelly, "S7"), "a see-through body fails on an AI set (%s)" % jelly["S7"]["detail"])
+	# One pixel just past the band is enough.
+	var deep: Image = _classic_image()
+	for i: int in depth.size():
+		if depth[i] > edge_px + 1.0 and depth[i] < edge_px + 3.0 and deep.get_pixel(i % 512, i / 512).a8 == 255:
+			deep.set_pixel(i % 512, i / 512, Color(deep.get_pixel(i % 512, i / 512), 230.0 / 255.0))
+			break
+	var one_px: Dictionary = _checker().check_creature(SP, deep, _classic_base(), "cs_candy_shore")
+	assert_true(not _status(one_px, "S7"), "one translucent px deeper than %d px fails (%s)" % [int(edge_px), one_px["S7"]["detail"]])
+	return true
+
+
+## Board decision 2026-12-24: an AI set's 64 px silhouette may differ by skin_ai_silhouette_64_max (0.05); Classic
+## and recolour sets keep 0.02, and a wrong silhouette still fails.
+func test_s9_of_an_ai_set_allows_its_own_value_and_fails_a_wrong_silhouette() -> bool:
+	assert_eq(float(_checker().thresholds["skin_ai_silhouette_64_max"]), 0.05, "the Board's 0.05")
+	# A thin arc outside the right side: grow it until the 64 px share is between 0.02 and 0.05.
+	var a: Dictionary = _checker().classic["analysis"][SP]
+	var ok_found: bool = false
+	for outer: float in [173.0, 175.0, 177.0, 179.0, 181.0, 183.0, 185.0, 187.0, 189.0]:
+		var img: Image = _classic_image()
+		for y: int in 512:
+			for x: int in range(400, 512):
+				var r: float = Vector2(x - 256, y - 256).length()
+				if r >= 170.0 and r < outer and img.get_pixel(x, y).a8 == 0:
+					img.set_pixel(x, y, NAVY)
+		var recolour: Dictionary = _checker().check_creature(SP, img, _classic_base())
+		var share: float = recolour["S9"]["value"]
+		if share > 0.02 and share <= 0.05:
+			var ai: Dictionary = _checker().check_creature(SP, img, _classic_base(), "cs_candy_shore")
+			assert_true(not _status(recolour, "S9"), "a recolour set fails at %.4f" % share)
+			assert_true(_status(ai, "S9"), "an AI set passes at %.4f (%s)" % [share, ai["S9"]["detail"]])
+			ok_found = true
+			break
+	assert_true(ok_found, "an arc between 0.02 and 0.05 of Classic's 64 px silhouette was made")
+	# A wrong silhouette: a wide skirt around the creature.
+	var wrong: Image = _classic_image()
+	for y: int in 512:
+		for x: int in 512:
+			if wrong.get_pixel(x, y).a8 == 0 and Vector2(x - 256, y - 256).length() < 180.0:
+				wrong.set_pixel(x, y, _classic_base())
+	var grown: Dictionary = _checker().check_creature(SP, wrong, _classic_base(), "cs_neon_reef")
+	assert_true(not _status(grown, "S9"), "a wrong silhouette fails on an AI set (%s)" % grown["S9"]["detail"])
+	assert_true(a["area"] > 0, "Classic measured")
+	return true
+
+
 func test_s7_fails_a_near_white_body() -> bool:
 	var img: Image = _classic_image("puffer")
 	for y: int in 512:
@@ -573,6 +675,57 @@ func test_s13_fails_dark_water_and_water_like_a_creature() -> bool:
 	var same: Dictionary = _by_check(_checker().check_scene("same", SCENE_DIR, _standard_row(), _classic_sets()))
 	assert_eq(same["S13"]["status"], "FAIL", "S13 fails creature-coloured water: %s" % same["S13"]["detail"])
 	assert_true((same["S13"]["detail"] as String).contains("creature dE"), "named as P3")
+	_remove_scene()
+	return true
+
+
+## Board decision 2026-12-24: S13 keeps 8.4; only the two named AI-set creatures on their named themes have their
+## measured value as the floor. Classic, other creatures and other themes are never excepted, and a creature
+## under its floor still fails.
+func test_s13_exceptions_are_named_and_still_catch_water_like_the_creature() -> bool:
+	var checker: Variant = _checker()
+	assert_eq(checker.water_exception("pt_twilight_reef", "cs_candy_shore", "shark"), 6.4, "Candy shark on Twilight Reef")
+	assert_eq(checker.water_exception("pt_emerald_cove", "cs_neon_reef", "plankton"), 7.4, "Neon plankton on Emerald Cove")
+	assert_eq(checker.water_exception("pt_emerald_cove", "cs_candy_shore", "shark"), -1.0, "not on another theme")
+	assert_eq(checker.water_exception("pt_twilight_reef", "cs_candy_shore", "whale"), -1.0, "not another creature")
+	assert_eq(checker.water_exception("pt_twilight_reef", "cs_classic", "shark"), -1.0, "never Classic")
+	# A creature colour 7 to 8 from a plain water: under 8.4, over the 6.4 floor.
+	var water: Color = Color("#3C50BE")
+	var shark_col: Color = water
+	for t: int in range(1, 200):
+		var c: Color = Color.from_hsv(water.h, water.s, clampf(water.v + float(t) / 400.0, 0.0, 1.0))
+		c = Color(c.to_html(false))
+		var de: float = CheckSkin.Checker.delta_e(c, water)
+		if de > 7.0 and de < 8.0:
+			shark_col = c
+			break
+	var de_used: float = CheckSkin.Checker.delta_e(shark_col, water)
+	assert_true(de_used > 7.0 and de_used < 8.0, "a test colour %.2f from the water" % de_used)
+	var cols: Array[Color] = []
+	for sp: String in checker.species:
+		cols.append(shark_col if sp == "shark" else Color(0, 0, 0, 0))
+	var empty: String = _svg("")
+	_write_scene({"water.svg": _svg('<rect width="1000" height="1500" fill="#%s"/>' % water.to_html(false)),
+		"far.svg": empty, "mid.svg": empty})
+	# The checker caches rendered SVGs by path, and other tests wrote this folder before.
+	checker._svg_cache.clear()
+	# A P3 problem reads "creature dE <value>" (the detail's "creature dE min" is always there).
+	var p3_problem: RegEx = RegEx.create_from_string("creature dE \\d")
+	var sets: Dictionary = {"cs_candy_shore": cols}
+	var named: String = _by_check(checker.check_scene("pt_twilight_reef", SCENE_DIR, _standard_row(), sets))["S13"]["detail"]
+	assert_true(p3_problem.search(named) == null, "the named exception holds at %.2f (%s)" % [de_used, named])
+	assert_true(named.contains("exception, floor 6.4"), "and is reported as an exception (%s)" % named)
+	var other: String = _by_check(checker.check_scene("pt_emerald_cove", SCENE_DIR, _standard_row(), sets))["S13"]["detail"]
+	assert_true(p3_problem.search(other) != null, "the same creature on another theme fails (%s)" % other)
+	var as_classic: String = _by_check(checker.check_scene("pt_twilight_reef", SCENE_DIR, _standard_row(),
+		{"cs_classic": cols}))["S13"]["detail"]
+	assert_true(p3_problem.search(as_classic) != null, "Classic is never excepted (%s)" % as_classic)
+	# Water the colour of the excepted creature: under its own floor, it fails.
+	_write_scene({"water.svg": _svg('<rect width="1000" height="1500" fill="#%s"/>' % shark_col.to_html(false))})
+	checker._svg_cache.clear()
+	var same: Dictionary = _by_check(checker.check_scene("pt_twilight_reef", SCENE_DIR, _standard_row(), sets))
+	assert_eq(same["S13"]["status"], "FAIL", "under its exception floor it fails (%s)" % same["S13"]["detail"])
+	assert_true((same["S13"]["detail"] as String).contains("under its exception floor"), "named as the exception's floor")
 	_remove_scene()
 	return true
 
