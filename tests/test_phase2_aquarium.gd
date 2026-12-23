@@ -1088,3 +1088,9 @@ func _finger(at: Vector2) -> void:
 	Input.parse_input_event(lift)
 	await tree().process_frame
 	await tree().process_frame
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

@@ -774,3 +774,9 @@ func test_no_ad_no_money_and_only_the_allowed_words_on_the_screen() -> bool:
 	for node: Node in screen.find_children("*", "WatchButton", true, false):
 		assert_true(false, "no ad button on Skins")
 	return _stop()
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

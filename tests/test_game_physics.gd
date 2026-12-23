@@ -179,3 +179,9 @@ func test_resizing_the_viewport_keeps_the_pile_in_pool_units() -> bool:
 	assert_true(is_equal_approx(game._held.position.x, layout.centre_x), "the waiting piece stays at the top centre")
 	await _shut_down(game)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

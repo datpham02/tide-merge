@@ -611,3 +611,9 @@ func test_c32_the_render_tool_renders_every_levels_case_headless() -> bool:
 	assert_true(Daily.date_override == "", "the date override is cleared")
 	assert_true(not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("user://render_phase4_memory/")), "nothing was saved")
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

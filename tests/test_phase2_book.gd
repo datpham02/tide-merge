@@ -790,3 +790,9 @@ func test_the_render_tool_builds_every_book_case() -> bool:
 	for path: String in written:
 		assert_true(path.begins_with("res://art_src/review/SOU-232/book_1080x1920_"), "%s is a Book render" % path)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

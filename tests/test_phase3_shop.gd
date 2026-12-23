@@ -791,3 +791,9 @@ func test_the_render_tool_builds_and_checks_the_shop_cases() -> bool:
 	AdService.set_shared(null)
 	AdOffers.set_shared(null)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

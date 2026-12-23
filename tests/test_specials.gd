@@ -784,3 +784,9 @@ func test_next_preview_shows_a_special() -> bool:
 	for path: String in [LOG_PATH, BEST_PATH]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

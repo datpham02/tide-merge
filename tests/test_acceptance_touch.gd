@@ -658,3 +658,9 @@ func test_menu_layout_at_the_three_phone_sizes() -> bool:
 	window.size = original
 	await _shut_down(main)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

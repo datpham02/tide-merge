@@ -636,3 +636,9 @@ func test_cues_registered() -> bool:
 		assert_not_null(director.stream_for(SoundStub.CUE_SHARK_GULP), "shark_gulp is loaded")
 	assert_eq(SoundStub.SHARK_DENIED_PITCH, 1.4, "denied: ui_tap at 1.4")
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

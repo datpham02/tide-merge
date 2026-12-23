@@ -362,3 +362,9 @@ func test_the_test_leaderboard_panel_fits_at_the_three_sizes() -> bool:
 		panel.free()
 	await _resize(original)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

@@ -21,6 +21,15 @@ var _best_path: String = "user://test_acceptance_m3_best_%d.cfg" % OS.get_proces
 var _real_economy: Economy = null
 
 
+## Long physics runs that step ticks and read the game's state (SOU-253; see
+## TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [
+		"test_every_level_can_be_won_and_fails_out_of_drops",
+		"test_a_greedy_scripted_player_plays_three_levels_with_real_taps",
+	]
+
+
 # --- Helpers -----------------------------------------------------------------
 
 func _remove_files() -> void:

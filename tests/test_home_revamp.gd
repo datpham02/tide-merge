@@ -814,3 +814,9 @@ func test_text_sizes_contrast_press_focus_and_budget() -> bool:
 	print("  Home textures: %d files, %.2f MB uncompressed; shared creature layers %.2f MB" % [home_files, float(bytes) / 1048576.0, float(shared_bytes) / 1048576.0])
 	assert_true(bytes <= 32 * 1048576, "the Home textures weigh at most 32 MB (%.2f MB)" % (float(bytes) / 1048576.0))
 	return await _stop()
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

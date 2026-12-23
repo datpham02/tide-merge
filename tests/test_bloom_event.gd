@@ -943,3 +943,9 @@ func test_start_card_bloom_chip_and_line() -> bool:
 	for suffix: String in ["", ProgressStore.BAK_SUFFIX, ProgressStore.TMP_SUFFIX]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

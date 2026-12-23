@@ -634,3 +634,9 @@ func test_log_has_the_11_1_columns() -> bool:
 	assert_eq(_field(_last_log_fields(game), "drops_left"), "0", "no drop left")
 	await _shut_down_game(game)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

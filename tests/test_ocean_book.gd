@@ -695,3 +695,9 @@ func test_a_temporary_progress_path_is_used() -> bool:
 	assert_true(_economy.store.path != ProgressStore.SAVE_PATH, "never the player's file")
 	await _finish()
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

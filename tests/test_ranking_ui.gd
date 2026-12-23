@@ -869,3 +869,9 @@ func test_using_the_screen_writes_nothing() -> bool:
 	assert_eq(stub.submissions.size(), sent, "nothing submitted by the screen")
 	await _stop()
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

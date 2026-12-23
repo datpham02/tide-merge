@@ -543,3 +543,9 @@ func test_no_level_screen_has_an_ad_and_the_map_takes_no_game_input() -> bool:
 	assert_true(not (_ui.level_start_screen.get_node("Dim") as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "the card's dim catches touches")
 	_stop()
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

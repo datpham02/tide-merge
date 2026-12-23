@@ -860,3 +860,9 @@ func test_c4_the_banner_text_fits_its_box_from_72_down_to_52() -> bool:
 	tree().root.remove_child(banner)
 	banner.free()
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

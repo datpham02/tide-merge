@@ -379,3 +379,9 @@ func test_an_armed_slot_and_a_sweep_do_not_stop_the_timer_or_the_auto_drop() -> 
 	assert_eq(game.drops, drops + 1, "as a normal drop")
 	await _shut_down(game)
 	return true
+
+
+## SOU-253: every test of this file but the real-time ones runs one physics
+## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
+func tick_per_frame_tests() -> Array[String]:
+	return [EVERY_TEST]

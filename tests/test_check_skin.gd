@@ -11,13 +11,58 @@ const SP: String = "crab"
 
 var SCENE_DIR: String = "user://test_check_skin_%d/" % OS.get_process_id()
 var _shared: Variant = null
+## The shipped-skins report of `_shared`, made by its run_all() (SOU-253: one run for the file).
+var _shipped_results: Array[Dictionary] = []
+
+## SOU-253: the two long jobs of this file run on threads from the start of the suite (the runner calls
+## start_background() before the first file), beside the other files' tests. The checker only reads files and
+## images, never the scene tree. `_shipped_job` is CheckSkin.Checker.run_all() in this process; `_standalone_job`
+## is the standalone tool as a child process. Tests wait for them where they need the result.
+static var _shipped_job: Thread = null
+static var _standalone_job: Thread = null
 
 
-## One calibrated checker for the whole file (calibration renders the 9 redo scenes).
+static func start_background() -> void:
+	if _shipped_job == null:
+		_shipped_job = Thread.new()
+		_shipped_job.start(_run_shipped)
+	if _standalone_job == null:
+		_standalone_job = Thread.new()
+		_standalone_job.start(_run_standalone_tool)
+
+
+## Without the runner's call (a file run on its own) the jobs start with the file.
+func _init() -> void:
+	start_background()
+
+
+## A new checker's run_all() on the shipped skins: [checker, results, seconds].
+static func _run_shipped() -> Array:
+	var started: int = Time.get_ticks_msec()
+	var checker: Variant = CheckSkin.Checker.new()
+	var results: Array[Dictionary] = checker.run_all()
+	return [checker, results, (Time.get_ticks_msec() - started) / 1000.0]
+
+
+## Runs `godot --headless --script res://tools/check_skin.gd` and returns [exit code, output].
+static func _run_standalone_tool() -> Array:
+	var output: Array = []
+	var args: PackedStringArray = ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tools/check_skin.gd"]
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	return [code, "\n".join(output)]
+
+
+## One calibrated checker for the whole file (calibration renders the 9 redo scenes). It is the checker that
+## ran run_all() on the shipped skins (run_all() calibrates first), so the shipped skins are checked once.
+## Waits for the job if it is still running.
 func _checker() -> Variant:
 	if _shared == null:
-		_shared = CheckSkin.Checker.new()
-		_shared.calibrate()
+		var waited: int = Time.get_ticks_msec()
+		var done: Array = _shipped_job.wait_to_finish()
+		_shipped_job = null
+		_shared = done[0]
+		_shipped_results.assign(done[1])
+		print("check_skin took %.1f s on its thread (%.1f s waited for)" % [done[2], (Time.get_ticks_msec() - waited) / 1000.0])
 	return _shared
 
 
@@ -80,11 +125,10 @@ func _lighter(c: Color, amount: float) -> Color:
 # ------------------------------------------------------------------------------------------- shipped skins
 
 func test_shipped_skins_pass() -> bool:
-	var started: int = Time.get_ticks_msec()
-	var checker: Variant = CheckSkin.Checker.new()
-	var results: Array[Dictionary] = checker.run_all()
+	var checker: Variant = _checker()
+	var results: Array[Dictionary] = _shipped_results
+	assert_true(not results.is_empty(), "run_all() reported on the shipped skins")
 	print(CheckSkin.Checker.format_report(results, checker.calibration_lines()))
-	print("check_skin took %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
 	for r: Dictionary in results:
 		if r["status"] == "FAIL":
 			push_error("  %s %s: %s" % [r["subject"], r["check"], r["detail"]])
@@ -106,6 +150,34 @@ func test_shipped_skins_pass() -> bool:
 	for fx_id: String in ["fx_sparkle_burst", "fx_confetti_pop", "fx_pearl_shimmer", "fx_tide_ribbons"]:
 		for check: String in ["S17", "S18", "S19"]:
 			assert_eq(seen.get("%s/%s" % [fx_id, check], "missing"), "PASS", "%s %s" % [fx_id, check])
+	return true
+
+
+## The skin check tool run on its own (`godot --headless --script
+## res://tools/check_skin.gd`) has no autoloads; pool_background.gd and
+## effects.gd, which it loads, must still compile there (no bare `GameEvents`).
+## Runs it as a child process and reads its report. Moved here from
+## test_skin_pool_fx.gd (SOU-253): the process starts with the suite
+## (start_background) and runs beside the other tests instead of after them.
+func test_the_standalone_skin_check_tool_still_compiles_and_passes() -> bool:
+	if _standalone_job == null:
+		start_background()
+	while _standalone_job.is_alive():
+		await tree().process_frame
+	var finished: Array = _standalone_job.wait_to_finish()
+	_standalone_job = null
+	var code: int = finished[0]
+	var text: String = finished[1]
+	assert_true(not text.contains("Compile Error"), "no compile error in the standalone tool")
+	assert_true(not text.contains("Identifier not found"), "no missing identifier (an autoload) in the standalone tool")
+	var summary: RegExMatch = RegEx.create_from_string("check_skin: (\\d+) PASS, (\\d+) FAIL, (\\d+) SKIP").search(text)
+	assert_not_null(summary, "the tool prints its report")
+	if summary != null:
+		assert_true(int(summary.get_string(1)) >= 45, "at least 45 checks pass (got %s)" % summary.get_string(1))
+		assert_eq(int(summary.get_string(2)), 0, "no check fails")
+	assert_eq(code, 0, "the tool exits 0")
+	if code != 0 or summary == null:
+		print(text.right(4000))
 	return true
 
 
