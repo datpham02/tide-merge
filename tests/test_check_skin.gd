@@ -138,7 +138,9 @@ func test_shipped_skins_pass() -> bool:
 		seen["%s/%s" % [r["subject"], r["check"]]] = r["status"]
 	for set_id: String in ["cs_classic", "cs_candy_shore", "cs_neon_reef"]:
 		for check: String in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9"]:
-			assert_eq(seen.get("%s/%s" % [set_id, check], "missing"), "PASS", "%s %s" % [set_id, check])
+			# SOU-258: S4 and S6 are not applied to an AI set (its own drawing, not a recolour of Classic).
+			var expected: String = "SKIP" if set_id != "cs_classic" and (check == "S4" or check == "S6") else "PASS"
+			assert_eq(seen.get("%s/%s" % [set_id, check], "missing"), expected, "%s %s" % [set_id, check])
 	for scene: String in ["pt_classic (standard scene)", "pt_twilight_reef", "pt_emerald_cove"]:
 		for check: String in ["S13", "S15"]:
 			assert_eq(seen.get("%s/%s" % [scene, check], "missing"), "PASS", "%s %s" % [scene, check])
@@ -205,8 +207,72 @@ func test_classic_reads_its_declared_base_colours() -> bool:
 	assert_eq(CheckSkin.Checker.hex(crab), CheckSkin.Checker.hex(CheckSkin.Checker.CreatureArt.dominant_body_colour(crab_png)),
 		"crab: the body colour measured on its base PNG")
 	assert_true(minf(crab.h, 1.0 - crab.h) * 360.0 <= 25.0 and crab.s >= 0.4, "the crab's body is red (%s)" % CheckSkin.Checker.hex(crab))
+	# SOU-258: an AI set's base colour is measured the same way on its own shipped PNG.
 	var candy: Dictionary = _checker().declared_bases("cs_candy_shore")
-	assert_eq(candy.size(), 11, "the set's base colour (sets.json style) for each of the 11")
+	assert_eq(candy.size(), 11, "the set's base colour (measured on its own PNG) for each of the 11")
+	var candy_crab: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/skins/cs_candy_shore/crab_base.png"))
+	assert_eq(CheckSkin.Checker.hex(candy["crab"]), CheckSkin.Checker.hex(CheckSkin.Checker.CreatureArt.dominant_body_colour(candy_crab)),
+		"the Candy Shore crab: the body colour of its own PNG")
+	return true
+
+
+# ------------------------------------------------------------------------------------- AI sets (SOU-258)
+
+func test_the_ai_sets_are_known_and_classic_is_not() -> bool:
+	assert_true(_checker().is_ai_set("cs_candy_shore"), "Candy Shore is an AI set")
+	assert_true(_checker().is_ai_set("cs_neon_reef"), "Neon Reef is an AI set")
+	assert_true(not _checker().is_ai_set("cs_classic"), "Classic is not")
+	assert_true(not _checker().is_ai_set("cs_some_recolour"), "an unknown set is held to the recolour rules")
+	return true
+
+
+func test_s4_s6_are_not_applied_to_an_ai_set() -> bool:
+	# A hue jump S4 fails on a recolour set passes through an AI set as SKIP: it is its own drawing.
+	var b: Color = _classic_base()
+	var far: Array = _recoloured(SP, Color.from_hsv(fposmod(b.h + 90.0 / 360.0, 1.0), b.s, b.v))
+	var one: Dictionary = _checker().check_creature(SP, far[0], far[1], "cs_candy_shore")
+	assert_true(one["S4"].get("skip", false), "S4 is not applied (%s)" % one["S4"]["detail"])
+	assert_true(one["S6"].get("skip", false), "S6 is not applied")
+	assert_true(_status(one, "S1") and _status(one, "S9"), "the silhouette checks still run")
+	var summary: Dictionary = _checker()._summary("S4", "cs_candy_shore", "hue", [one["S4"]], PackedStringArray())
+	assert_eq(summary["status"], "SKIP", "reported SKIP, never PASS")
+	return true
+
+
+func test_s3_of_an_ai_set_holds_the_edge_ring_and_not_the_inner_navy() -> bool:
+	# Navy marks inside the body: the recolour rule fails them (inner navy XOR), an AI set does not.
+	var img: Image = _classic_image()
+	for p: Vector2i in _body_points(SP, 16.0, 30):
+		_paint_disc(img, p, 6.0, NAVY)
+	var recolour: Dictionary = _checker().check_creature(SP, img, _classic_base())
+	assert_true(not _status(recolour, "S3"), "a recolour set fails S3 on new inner navy (%s)" % recolour["S3"]["detail"])
+	var ai: Dictionary = _checker().check_creature(SP, img, _classic_base(), "cs_candy_shore")
+	assert_true(_status(ai, "S3"), "an AI set passes: its edge ring is navy (%s)" % ai["S3"]["detail"])
+	# The edge ring recoloured: the AI set fails S3 as well.
+	var ring: Image = _classic_image()
+	var a: Dictionary = _checker().classic["analysis"][SP]
+	var depth: PackedFloat32Array = a["depth"]
+	for i: int in depth.size():
+		if depth[i] >= 1.0 and depth[i] <= 7.0:
+			ring.set_pixel(i % 512, i / 512, Color("#5A2D82"))
+	var no_edge: Dictionary = _checker().check_creature(SP, ring, _classic_base(), "cs_candy_shore")
+	assert_true(not _status(no_edge, "S3"), "an AI set fails without a navy edge ring (%s)" % no_edge["S3"]["detail"])
+	return true
+
+
+func test_s5_of_an_ai_set_compares_the_images_and_names_the_closest_pairs() -> bool:
+	var labs: Array[Vector3] = []
+	labs.assign(_checker().classic["image_labs"])
+	var ok: Dictionary = _checker().image_chain_check("cs_test", labs)
+	assert_eq(ok["status"], "PASS", "Classic's own images pass (%s)" % ok["detail"])
+	var detail: String = ok["detail"]
+	assert_true(detail.contains("closest pairs") and detail.contains("watched dolphin-blue_whale"), "the closest pairs and the watched pair are listed")
+	var same: Array[Vector3] = labs.duplicate()
+	same[3] = same[4]
+	var fail: Dictionary = _checker().image_chain_check("cs_test", same)
+	assert_eq(fail["status"], "FAIL", "two neighbours with the same picture colour fail")
+	assert_true((fail["detail"] as String).contains("clownfish-puffer dE 0.0"), "and the pair is named first (%s)" % fail["detail"])
+	assert_eq(_checker().image_chain_check("cs_test", labs, PackedStringArray(["crab"]))["status"], "FAIL", "a missing creature fails (C9)")
 	return true
 
 

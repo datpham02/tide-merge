@@ -1,8 +1,9 @@
 extends TestCase
 ## M6-08b (m6-design.md 4.2, 7.2, AC-18): the game's pieces draw the equipped
 ## creature set. With `cs_candy_shore` equipped the pool pieces, the waiting
-## piece and the Next preview draw the Candy Shore `base` layers; the bubbles
-## and the eyes stay Classic's. The set applies in every mode (endless, a Climb
+## piece and the Next preview draw the Candy Shore `base` and eye layers
+## together (SOU-258); the bubbles stay Classic's, and the collider of every
+## size is the same in every set. The set applies in every mode (endless, a Climb
 ## level, an Event Map, the Daily challenge; P8 is about pool themes only) and
 ## is read at game and level start, never during a game (AC-13). Classic
 ## equipped draws Classic. The HUD of main.tscn draws the set in the Next
@@ -81,15 +82,16 @@ func _path_of(sprite: Sprite2D) -> String:
 	return sprite.texture.resource_path
 
 
-## True when `visual` draws its `base` from `base_dir` and every other layer
-## from Classic's folder (4.2: only the base is skinned).
+## True when `visual` draws its `base` and both eye layers from `base_dir` (SOU-258:
+## a set's eyes come with its base) and the bubbles from Classic's folder.
 func _draws(visual: PieceVisual, base_dir: String, what: String) -> void:
 	assert_true(visual != null, "%s: has a visual" % what)
 	if visual == null:
 		return
-	assert_true(_path_of(visual._base).begins_with(base_dir),
-			"%s: base layer from %s (got %s)" % [what, base_dir, _path_of(visual._base)])
-	for layer: Sprite2D in [visual._bubble_back, visual._bubble_front, visual._eyes_open, visual._eyes_closed]:
+	for layer: Sprite2D in [visual._base, visual._eyes_open, visual._eyes_closed]:
+		assert_true(_path_of(layer).begins_with(base_dir),
+				"%s: %s from %s (got %s)" % [what, layer.name, base_dir, _path_of(layer)])
+	for layer: Sprite2D in [visual._bubble_back, visual._bubble_front]:
 		assert_true(_path_of(layer).begins_with(CLASSIC_DIR),
 				"%s: %s is Classic's (got %s)" % [what, layer.name, _path_of(layer)])
 
@@ -184,6 +186,35 @@ func test_classic_equipped_draws_classic() -> bool:
 	assert_true((game.textures as CreatureTextures).is_classic(), "nothing equipped: Classic")
 	_all_draw(game, CLASSIC_DIR, "Classic")
 	await _shut_down(game)
+	return true
+
+
+## SOU-258: the set is art only. For every size the piece's collider (its one
+## CircleShape2D) and its drawn bubble radius are the same in Classic, Candy
+## Shore and Neon Reef, and the collider is the size's radius from the balance.
+func test_the_collider_size_does_not_depend_on_the_set() -> bool:
+	var balance: Balance = Balance.load_default()
+	var radii: Dictionary = {}
+	for owned: Array[String] in [[] as Array[String], [SET_ID] as Array[String], [OTHER_SET_ID] as Array[String]]:
+		var tag: String = "Classic" if owned.is_empty() else owned[0]
+		var game: Node2D = await _boot(owned)
+		game.prepare_game()
+		game.begin_play()
+		assert_eq((game.textures as CreatureTextures).set_id, "" if owned.is_empty() else owned[0], "%s is drawn" % tag)
+		var layout: PoolLayout = game.layout
+		var row: Array[float] = []
+		for size: int in range(1, balance.max_size() + 1):
+			var piece: Piece = game._create_pool_piece(size, Vector2(layout.centre_x, layout.floor_y - 400.0), Vector2.ZERO)
+			assert_true(is_equal_approx(piece.circle_shape.radius, layout.px(balance.radius_units(size))),
+				"%s size %d: the collider is the balance radius" % [tag, size])
+			assert_true(is_equal_approx(piece.visual.radius_px, piece.circle_shape.radius),
+				"%s size %d: the drawn bubble is the collider" % [tag, size])
+			row.append(piece.circle_shape.radius)
+			game._remove_piece(piece)
+		radii[tag] = row
+		await _shut_down(game)
+	assert_eq(radii[SET_ID], radii["Classic"], "Candy Shore colliders are Classic's")
+	assert_eq(radii[OTHER_SET_ID], radii["Classic"], "Neon Reef colliders are Classic's")
 	return true
 
 
