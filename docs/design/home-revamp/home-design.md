@@ -154,7 +154,7 @@ All numbers come from the balance data (`level_tiers`, `levels_per_tier`) and `l
 
 ### 6.1 Type and colour
 
-Font: Fredoka, bold (the theme). All text sizes are base px. Navy = `NAVY` #2B2D42.
+Font: Baloo 2 ExtraBold (the theme; SOU-269, Board 2026-12-24, was Fredoka bold). All text sizes are base px. Navy = `NAVY` #2B2D42. The sizes below are the Fredoka spec; the tokens (`scripts/ui/ui_tokens.gd`) carry about 1.08x of them for Baloo 2, which looks smaller at one size (Play 120, Levels 70, the Best number 82, BEST SCORE 38, the coin number 56, the star total 48, the row labels from 36; minimums unchanged).
 
 | Text | Size | Colour on plate | Contrast (>= 4.5 required) | Longest content to hold |
 | --- | --- | --- | --- | --- |

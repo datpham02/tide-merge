@@ -38,7 +38,7 @@ Primary: `home_play` / `home_play_pressed` (gold nine-patch, margins 60), **856 
 
 ### 1.3 Texts and contrast
 
-Fredoka bold (the theme). Navy `NAVY` on cream (12.2), navy on gold (8.5), white with the 6 px navy outline on the banners and on `tab_plate` (carried by the outline), `COIN_SHORT` on cream (7.1). No text in this document is under 28 except the HUD's "NEXT" at 42 and the slot badges at 38, which are today's. Every control is at least 132 px in both directions.
+Baloo 2 ExtraBold (the theme; SOU-269, was Fredoka bold; the sizes in this document are the Fredoka spec, and the tokens carry about 1.08x of those whose plate has room: the banner 78 shrinking to 52, the modal buttons 90 and 70, the ad rows 60, the result coins 104; the HUD's "NEXT", the badges, the chips, the tier line and the Game Over score keep theirs). Navy `NAVY` on cream (12.2), navy on gold (8.5), white with the 6 px navy outline on the banners and on `tab_plate` (carried by the outline), `COIN_SHORT` on cream (7.1). No text in this document is under 28 except the HUD's "NEXT" at 42 and the slot badges at 38, which are today's. Every control is at least 132 px in both directions.
 
 ## 2. Game Over (the pilot)
 

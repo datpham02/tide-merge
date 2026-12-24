@@ -54,7 +54,7 @@ const FONT_DISPLAY: int = 242
 const FONT_TITLE: int = 90
 const FONT_BODY: int = 62
 const FONT_CAPTION: int = 46
-## Button labels (chunky Fredoka, bold): secondary and primary. The theme repeats
+## Button labels (chunky Baloo 2, ExtraBold): secondary and primary. The theme repeats
 ## these; change them here and there, never per button.
 const FONT_BUTTON: int = 90
 const FONT_BUTTON_PRIMARY: int = 104
