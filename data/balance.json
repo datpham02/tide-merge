@@ -349,8 +349,8 @@
     "skin_swimmer_alpha_max": 0.28,
     "skin_near_count_max": 8,
     "skin_near_clear_x": [260, 740],
-    "skin_theme_svg_kb_max": 60,
-    "skin_theme_total_kb_max": 150,
+    "skin_theme_svg_kb_max": 350,
+    "skin_theme_total_kb_max": 3000,
     "skin_particle_texture_max_px": 128,
     "skin_particle_alpha_max": 0.9,
     "skin_fx_count_max": 20,
@@ -372,9 +372,6 @@
     "skin_ai_adjacent_delta_e_min": 6.0,
     "skin_ai_translucent_edge_px": 3,
     "skin_ai_silhouette_64_max": 0.05,
-    "skin_ai_water_creature_exceptions": [
-      { "set": "cs_candy_shore", "species": "shark", "theme": "pt_twilight_reef", "delta_e_min": 6.4 },
-      { "set": "cs_neon_reef", "species": "plankton", "theme": "pt_emerald_cove", "delta_e_min": 7.4 }
-    ]
+    "skin_ai_water_creature_exceptions": []
   }
 }

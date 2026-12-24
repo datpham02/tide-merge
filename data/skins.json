@@ -150,19 +150,17 @@
       "art": "assets/pool_bg/themes/pt_twilight_reef/",
       "scene": {
         "tint": {
-          "near": "#FFFFFF",
-          "sand": "#F0E0E8",
-          "swimmers": ["#3A2A7A", 0.18],
-          "rays": ["#E6D8FF", 0.9],
-          "caustics": ["#E6D8FF", 0.35]
+          "near": "#D0C4F0",
+          "sand": "#FFFFFF",
+          "swimmers": ["#4A3A8A", 0.16],
+          "rays": ["#E6D8FF", 0.25],
+          "caustics": ["#E6D8FF", 0.18]
         },
         "swimmers": ["jellyfish", "ray"],
         "near": [
-          { "piece": "coral_fan",     "x": 90,  "scale": 0.8,  "flip": false },
-          { "piece": "coral_branch",  "x": 200, "scale": 0.7,  "flip": true },
-          { "piece": "seaweed_short", "x": 225, "scale": 0.6,  "flip": false },
-          { "piece": "coral_fan",     "x": 830, "scale": 0.65, "flip": true },
-          { "piece": "coral_branch",  "x": 940, "scale": 0.75, "flip": false }
+          { "piece": "seaweed_short", "x": 236, "scale": 0.45, "flip": false },
+          { "piece": "grass_tuft",    "x": 748, "scale": 0.45, "flip": true },
+          { "piece": "seaweed_short", "x": 768, "scale": 0.45, "flip": true }
         ]
       }
     },
@@ -178,18 +176,16 @@
         "tint": {
           "near": "#FFFFFF",
           "sand": "#FFFFFF",
-          "swimmers": ["#0F5F5A", 0.16],
-          "rays": ["#FFF6E0", 0.9],
-          "caustics": ["#FFFFFF", 0.4]
+          "swimmers": ["#1F8A78", 0.16],
+          "rays": ["#FFF6E0", 0.25],
+          "caustics": ["#FFFFFF", 0.2]
         },
         "swimmers": ["fish_school", "turtle"],
         "near": [
-          { "piece": "grass_tuft",    "x": 70,  "scale": 0.8,  "flip": false },
-          { "piece": "seaweed_tall",  "x": 170, "scale": 0.6,  "flip": false },
-          { "piece": "seaweed_short", "x": 215, "scale": 0.6,  "flip": true },
-          { "piece": "grass_tuft",    "x": 820, "scale": 0.75, "flip": true },
-          { "piece": "seaweed_tall",  "x": 900, "scale": 0.65, "flip": true },
-          { "piece": "seaweed_short", "x": 960, "scale": 0.7,  "flip": false }
+          { "piece": "seaweed_tall",  "x": 215, "scale": 0.6,  "flip": false },
+          { "piece": "grass_tuft",    "x": 255, "scale": 0.55, "flip": false },
+          { "piece": "grass_tuft",    "x": 748, "scale": 0.5,  "flip": true },
+          { "piece": "seaweed_tall",  "x": 785, "scale": 0.6,  "flip": true }
         ]
       }
     },
