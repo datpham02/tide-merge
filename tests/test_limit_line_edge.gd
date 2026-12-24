@@ -35,3 +35,40 @@ func test_the_limit_line_is_drawn_with_its_edge() -> bool:
 	view.queue_free()
 	await tree().process_frame
 	return true
+
+
+## SOU-260 (Board Operator, performance): the dashes and their edges are rects of one white atlas (edges first,
+## then dashes), so they batch; no line or circle is drawn per dash. The atlas capsules keep the look: the dash
+## 6 px high with round caps, the edge 2 px around it.
+func test_the_limit_line_uses_the_batched_atlas_path() -> bool:
+	var view: LimitLineView = _line()
+	view.queue_redraw()
+	await tree().process_frame
+	await tree().process_frame
+	var spans: Array[Vector2] = LimitLineView.dash_spans(view._layout.left_x, view._layout.right_x)
+	var dots: int = 0
+	for span: Vector2 in spans:
+		if span.y - span.x <= LimitLineView.LINE_WIDTH:
+			dots += 1
+	# Per dash: left cap, middle, right cap (a dot has no middle); twice (edge, dash).
+	assert_eq(view.atlas_rects_drawn(), 2 * (3 * spans.size() - dots), "every dash and edge is atlas rects")
+	assert_eq(view.unbatched_dash_draws(), 0, "no line or circle per dash")
+	var atlas: Image = LimitLineView.dash_atlas().get_image()
+	var edge: Rect2 = LimitLineView.atlas_row(true)
+	var dash: Rect2 = LimitLineView.atlas_row(false)
+	assert_eq(edge.size.y, LimitLineView.LINE_WIDTH + LimitLineView.EDGE_WIDTH * 2.0, "the edge capsule is 10 px high")
+	assert_eq(dash.size.y, LimitLineView.LINE_WIDTH, "the dash capsule is 6 px high")
+	for row: Rect2 in [edge, dash]:
+		var centre: Vector2i = Vector2i(roundi(row.get_center().x), roundi(row.get_center().y))
+		assert_eq(atlas.get_pixelv(centre).a, 1.0, "the capsule is opaque inside")
+		assert_true(atlas.get_pixelv(Vector2i(row.position)).a < 0.5, "and round at its corners (round caps)")
+		assert_eq(atlas.get_pixelv(Vector2i(row.position) - Vector2i.ONE).a, 0.0, "with a transparent margin")
+		assert_eq(atlas.get_pixelv(centre).r, 1.0, "white, so the tint is the colour")
+	# The warning still pulses through the tint and keeps the same path.
+	view.set_warning(true)
+	view._process(0.1)
+	await tree().process_frame
+	assert_eq(view.atlas_rects_drawn(), 2 * (3 * spans.size() - dots), "the warning line is batched too")
+	view.queue_free()
+	await tree().process_frame
+	return true
