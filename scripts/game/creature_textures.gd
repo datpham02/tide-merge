@@ -5,13 +5,15 @@ extends RefCounted
 ## A missing file yields null without an error, so the game stays playable
 ## with the flat placeholder circle until the PNGs are exported.
 ##
-## Creature sets (m6-design.md 4.2, 7.2, task M6-07): a loader made for a set
-## (`for_set`, or `new(set_id, folder)`) takes only the `base` layer from the
-## set's folder (`<folder>/<id>_base.png`); the bubble and eye layers are
-## always Classic's. A set file that is missing falls back to Classic's file
-## with no error (C9), so a set whose art is not in the build yet draws
-## Classic. Each texture is loaded once and cached (AC-32). The specials are
-## never skinned (I5).
+## Creature sets (m6-design.md 4.2, 7.2, task M6-07; SOU-258): a loader made for
+## a set (`for_set`, or `new(set_id, folder)`) takes a creature's `base`,
+## `eyes_open` and `eyes_closed` layers from the set's folder
+## (`<folder>/<id>_<layer>.png`) as one group: a set is its own drawing, so
+## its base only ever shows with its own eyes. When any of the three files is
+## missing, all three are Classic's, with no error (C9), so a set's base is
+## never drawn under Classic's eyes and a set whose art is not in the build
+## yet draws Classic. The bubble layers are always Classic's. Each texture is
+## loaded once and cached (AC-32). The specials are never skinned (I5).
 
 const DIRECTORY: String = "res://assets/creatures/"
 const LAYER_BUBBLE_BACK: String = "bubble_back"
@@ -22,6 +24,8 @@ const LAYER_EYES_CLOSED: String = "eyes_closed"
 const LAYERS: Array[String] = [
 	LAYER_BUBBLE_BACK, LAYER_BASE, LAYER_BUBBLE_FRONT, LAYER_EYES_OPEN, LAYER_EYES_CLOSED,
 ]
+## The layers a set draws itself, always together (SOU-258).
+const SET_LAYERS: Array[String] = [LAYER_BASE, LAYER_EYES_OPEN, LAYER_EYES_CLOSED]
 ## Source canvas and the bubble (= collider) radius on it, style sheet 2a.
 const CANVAS_SIZE: float = 512.0
 const BUBBLE_RADIUS: float = 200.0
@@ -60,19 +64,23 @@ static func path_for(creature_id: String, layer: String) -> String:
 	return "%s%s_%s.png" % [DIRECTORY, creature_id, layer]
 
 
-## Where this loader's set keeps a creature's `base` layer; the Classic path
-## for Classic.
+## Where this loader's set keeps a creature's `layer` (one of SET_LAYERS); the
+## Classic path for Classic or for a layer a set never draws (the bubbles).
+func layer_path(creature_id: String, layer: String) -> String:
+	if _set_folder.is_empty() or not SET_LAYERS.has(layer):
+		return path_for(creature_id, layer)
+	return "%s%s_%s.png" % [_set_folder, creature_id, layer]
+
+
+## Where this loader's set keeps a creature's `base` layer.
 func base_path(creature_id: String) -> String:
-	if _set_folder.is_empty():
-		return path_for(creature_id, LAYER_BASE)
-	return "%s%s_%s.png" % [_set_folder, creature_id, LAYER_BASE]
+	return layer_path(creature_id, LAYER_BASE)
 
 
-## True when the `base` layer of `creature_id` comes from the set's own file,
-## false when it is Classic's (Classic itself, or the fallback).
+## True when `creature_id` is drawn from the set's own files (its base and both
+## eye layers), false when it is Classic's (Classic itself, or the fallback).
 func uses_set_file(creature_id: String) -> bool:
-	return not _set_folder.is_empty() \
-			and get_layer(creature_id, LAYER_BASE) != _classic(creature_id, LAYER_BASE)
+	return not _set_group(creature_id).is_empty()
 
 
 func is_classic() -> bool:
@@ -80,13 +88,30 @@ func is_classic() -> bool:
 
 
 func get_layer(creature_id: String, layer: String) -> Texture2D:
-	if layer == LAYER_BASE and not _set_folder.is_empty():
-		var set_key: String = set_id + "/" + creature_id + "/" + layer
-		if not _cache.has(set_key):
-			var own: Texture2D = _load(base_path(creature_id))
-			_cache[set_key] = own if own != null else _classic(creature_id, layer)
-		return _cache[set_key]
+	if SET_LAYERS.has(layer):
+		var group: Dictionary = _set_group(creature_id)
+		if not group.is_empty():
+			return group[layer]
 	return _classic(creature_id, layer)
+
+
+## The set's base, eyes_open and eyes_closed of `creature_id` (layer ->
+## Texture2D), loaded once; empty for Classic or when any of the three files is
+## missing (then all three are Classic's).
+func _set_group(creature_id: String) -> Dictionary:
+	if _set_folder.is_empty():
+		return {}
+	var key: String = set_id + "/" + creature_id
+	if not _cache.has(key):
+		var group: Dictionary = {}
+		for layer: String in SET_LAYERS:
+			var texture: Texture2D = _load(layer_path(creature_id, layer))
+			if texture == null:
+				group = {}
+				break
+			group[layer] = texture
+		_cache[key] = group
+	return _cache[key]
 
 
 static func special_path(special_id: String) -> String:

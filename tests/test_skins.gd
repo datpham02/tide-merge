@@ -105,14 +105,19 @@ func test_the_shipped_catalogue_passes_the_data_checks() -> bool:
 	assert_eq(catalog.creature_ids().size(), Balance.load_default().max_size(), "one creature per size")
 	for size: int in range(1, balance.max_size() + 1):
 		assert_eq(catalog.creature_ids()[size - 1], balance.creature_id(size), "creature_ids in size order (%d)" % size)
-	# The two wave-1 sets of SOU-202 are in the build: complete, with a card,
-	# and their own base layers drawn (bubbles and eyes stay Classic's).
+	# The two wave-1 sets are in the build: complete, with a card, and (SOU-258)
+	# their own base and eye layers drawn together; the bubbles stay Classic's.
 	for set_id: String in ["cs_candy_shore", "cs_neon_reef"]:
 		assert_eq(catalog.set_missing_files(set_id), [] as Array[String], "%s holds all 11 base layers" % set_id)
 		var textures: CreatureTextures = CreatureTextures.for_set(set_id, catalog)
 		for creature_id: String in catalog.creature_ids():
 			assert_true(textures.uses_set_file(creature_id), "%s draws its own %s" % [set_id, creature_id])
-		assert_eq(textures.get_layer("crab", CreatureTextures.LAYER_EYES_OPEN).resource_path, CreatureTextures.path_for("crab", "eyes_open"), "%s: Classic eyes" % set_id)
+			for layer: String in CreatureTextures.SET_LAYERS:
+				assert_eq(textures.get_layer(creature_id, layer).resource_path,
+					"res://assets/skins/%s/%s_%s.png" % [set_id, creature_id, layer], "%s: its own %s %s" % [set_id, creature_id, layer])
+			for layer: String in [CreatureTextures.LAYER_BUBBLE_BACK, CreatureTextures.LAYER_BUBBLE_FRONT]:
+				assert_eq(textures.get_layer(creature_id, layer).resource_path, CreatureTextures.path_for(creature_id, layer),
+					"%s: Classic's %s %s" % [set_id, creature_id, layer])
 	# Art that a later Task brings (themes, effects) has no card yet and draws
 	# Classic (6.3). Listed for the reviewer.
 	print("  Skin art not in this build yet (no card, Classic drawn): %s" % ", ".join(catalog.missing_art()))
@@ -160,6 +165,8 @@ func test_the_data_checks_catch_each_broken_rule() -> bool:
 
 ## M6-AC-25, C9: a set folder that exists must hold all 11 `base` PNGs; a file
 ## missing at run time draws Classic's with no error; such a set has no card.
+## SOU-258: a set's base and eyes go together, so a missing file draws Classic's
+## base AND eyes, never the set's base under Classic's eyes.
 func test_an_incomplete_set_fails_the_check_and_draws_classic() -> bool:
 	_clean()
 	var balance: Balance = Balance.load_default()
@@ -167,7 +174,8 @@ func test_an_incomplete_set_fails_the_check_and_draws_classic() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var creatures: Array[String] = SkinCatalog.load_default().creature_ids()
 	for index: int in creatures.size() - 1:
-		_write_png(folder + creatures[index] + "_base.png", Color(1.0, 0.8, 0.9))
+		for layer: String in CreatureTextures.SET_LAYERS:
+			_write_png(folder + creatures[index] + "_" + layer + ".png", Color(1.0, 0.8, 0.9))
 	var root: Dictionary = _shipped()
 	_item(root, "cs_candy_shore")["art"] = folder
 	var catalog: SkinCatalog = _write_catalog(root)
@@ -182,10 +190,21 @@ func test_an_incomplete_set_fails_the_check_and_draws_classic() -> bool:
 	assert_true(textures.get_layer("crab", CreatureTextures.LAYER_BASE) != classic.get_layer("crab", CreatureTextures.LAYER_BASE), "a different crab body")
 	assert_eq(textures.get_layer("crab", CreatureTextures.LAYER_BASE).get_width(), 8, "the set's own picture")
 	assert_true(not textures.uses_set_file("blue_whale"), "the missing blue whale falls back")
-	assert_eq(textures.get_layer("blue_whale", CreatureTextures.LAYER_BASE).resource_path, CreatureTextures.path_for("blue_whale", "base"), "Classic's blue whale")
-	for layer: String in [CreatureTextures.LAYER_BUBBLE_BACK, CreatureTextures.LAYER_BUBBLE_FRONT, CreatureTextures.LAYER_EYES_OPEN, CreatureTextures.LAYER_EYES_CLOSED]:
+	for layer: String in CreatureTextures.LAYERS:
+		assert_eq(textures.get_layer("blue_whale", layer).resource_path, CreatureTextures.path_for("blue_whale", layer),
+			"the missing blue whale: Classic's %s" % layer)
+	for layer: String in [CreatureTextures.LAYER_EYES_OPEN, CreatureTextures.LAYER_EYES_CLOSED]:
+		assert_eq(textures.get_layer("crab", layer).get_width(), 8, "the crab's %s is the set's own, with its base" % layer)
+	for layer: String in [CreatureTextures.LAYER_BUBBLE_BACK, CreatureTextures.LAYER_BUBBLE_FRONT]:
 		assert_eq(textures.get_layer("crab", layer).resource_path, CreatureTextures.path_for("crab", layer), "the %s layer is Classic's" % layer)
 	assert_true(textures.get_layer("crab", CreatureTextures.LAYER_BASE) == textures.get_layer("crab", CreatureTextures.LAYER_BASE), "cached: the same texture twice")
+	# A creature whose base is there but one eye layer is not: Classic's base and eyes, never a mix.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder + "shrimp_eyes_closed.png"))
+	var partial: CreatureTextures = CreatureTextures.for_set("cs_candy_shore", catalog)
+	assert_true(not partial.uses_set_file("shrimp"), "a shrimp without its closed eyes is not drawn from the set")
+	for layer: String in CreatureTextures.SET_LAYERS:
+		assert_eq(partial.get_layer("shrimp", layer).resource_path, CreatureTextures.path_for("shrimp", layer),
+			"the shrimp's %s is Classic's, with Classic's base" % layer)
 	# The 11th file completes the set.
 	_write_png(folder + "blue_whale_base.png", Color(1.0, 0.8, 0.9))
 	assert_eq(catalog.art_errors(balance), PackedStringArray(), "a complete set passes")

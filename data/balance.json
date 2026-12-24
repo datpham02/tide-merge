@@ -367,6 +367,14 @@
       "orbit_swirl": { "orbit_turns": 1.0, "fade_start": 0.6 }
     },
     "skin_preview_zoom": 2.0,
-    "skin_preview_replay_reset_s": 2.0
+    "skin_preview_replay_reset_s": 2.0,
+    "skin_ai_ring_dark_tolerance": 0.5,
+    "skin_ai_adjacent_delta_e_min": 6.0,
+    "skin_ai_translucent_edge_px": 3,
+    "skin_ai_silhouette_64_max": 0.05,
+    "skin_ai_water_creature_exceptions": [
+      { "set": "cs_candy_shore", "species": "shark", "theme": "pt_twilight_reef", "delta_e_min": 6.4 },
+      { "set": "cs_neon_reef", "species": "plankton", "theme": "pt_emerald_cove", "delta_e_min": 7.4 }
+    ]
   }
 }

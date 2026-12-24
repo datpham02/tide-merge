@@ -752,7 +752,9 @@ func test_the_equipped_creature_set_is_what_the_screens_read() -> bool:
 	var textures: CreatureTextures = SkinTextures.equipped(_economy.store)
 	assert_eq(textures.set_id, CANDY, "Candy Shore is read")
 	assert_true(textures.uses_set_file("clownfish"), "the base layer comes from the set")
-	assert_true(textures.get_layer("clownfish", CreatureTextures.LAYER_EYES_OPEN) == CreatureTextures.new().get_layer("clownfish", CreatureTextures.LAYER_EYES_OPEN), "the eyes are Classic's")
+	# SOU-258: the set's eyes come with its base.
+	assert_true(textures.get_layer("clownfish", CreatureTextures.LAYER_EYES_OPEN) != CreatureTextures.new().get_layer("clownfish", CreatureTextures.LAYER_EYES_OPEN), "the eyes are the set's own")
+	assert_eq(textures.get_layer("clownfish", CreatureTextures.LAYER_EYES_OPEN).resource_path, "res://assets/skins/%s/clownfish_eyes_open.png" % CANDY, "from the set's folder")
 	assert_true(textures.get_special("buoy") == CreatureTextures.new().get_special("buoy"), "the specials are Classic's")
 	# The book and the aquarium read it when they open.
 	_ui.open_book()

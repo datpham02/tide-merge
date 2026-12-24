@@ -44,6 +44,7 @@ const STATE_CREATURES: Dictionary = {
 	"offline": "crab",
 	"error": "puffer",
 }
+## Classic's creature art (CreatureTextures.path_for); the picture is drawn in the equipped set (SOU-258).
 const CREATURE_ART: String = "res://assets/creatures/%s_%s.png"
 const RIBBON_ART: Texture2D = preload("res://assets/ui/art/phase2/title_ribbon.png")
 const PANEL_ART: Texture2D = preload("res://assets/ui/art/phase2/panel_cream.png")
@@ -64,6 +65,8 @@ var follow_system_motion: bool = true
 
 var _sync: LeaderboardSync = null
 var _model: RankingModel = null
+## The creature art of the state picture: the equipped set's (read on first use); a test may set it.
+var picture_textures: CreatureTextures = null
 var _layout: Control = null
 var _ribbon: TextureRect = null
 var _title: Label = null
@@ -683,8 +686,11 @@ func _refresh() -> void:
 
 func _show_state(state: String) -> void:
 	var creature: String = String(STATE_CREATURES.get(state, "octopus"))
-	_picture_base.texture = load(CREATURE_ART % [creature, "base"]) as Texture2D
-	_picture_eyes.texture = load(CREATURE_ART % [creature, "eyes_open"]) as Texture2D
+	# m6-design 7.2 (SOU-258): the picture is in the equipped creature set, its base with its own eyes.
+	if picture_textures == null:
+		picture_textures = SkinTextures.equipped()
+	_picture_base.texture = picture_textures.get_layer(creature, CreatureTextures.LAYER_BASE)
+	_picture_eyes.texture = picture_textures.get_layer(creature, CreatureTextures.LAYER_EYES_OPEN)
 	var words: String = ""
 	var sub: String = ""
 	match state:
