@@ -1559,6 +1559,9 @@ func _place(splash: FxSplash) -> void:
 func _new_particle() -> Sprite2D:
 	var particle: Sprite2D = Sprite2D.new()
 	particle.set_meta(META_SKIN_SPLASH, true)
+	# The Skin effects' 128 px textures are drawn at 24 to 64 px: sample their
+	# mipmaps (on in the import), not the project's plain linear filter (SOU-264).
+	particle.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	particle.visible = false
 	add_child(particle)
 	return particle

@@ -651,15 +651,48 @@ func test_the_hint_pill_wins_over_the_toast() -> bool:
 	return true
 
 
+## SOU-264 (Board 2026-12-24): the creature sits in the middle of its picture (the layers at half the
+## picture's size) in the toast, a Book card and the Book page, and its layers sample their mipmaps.
+func test_the_creature_is_centred_in_its_picture_in_the_toast_a_card_and_the_page() -> bool:
+	await _start({2: "2026-12-01", 6: "2026-12-05"})
+	var hud: HudScreen = _ui.hud
+	assert_true(hud.show_book_toast(4), "the toast shows")
+	await tree().process_frame
+	await tree().process_frame
+	_assert_centred("toast", _toast(hud).picture())
+	hud.clear_toast()
+	await _open_book()
+	var book: OceanBookScreen = _ui.book_screen
+	_assert_centred("card", book.card_at(2).picture())
+	_assert_centred("locked card", book.card_at(5).picture())
+	book.cards()[5].pressed.emit()
+	await tree().process_frame
+	await tree().process_frame
+	_assert_centred("page", book.page_picture())
+	await _finish()
+	return true
+
+
+func _assert_centred(where: String, picture: BookPicture) -> void:
+	assert_true(picture != null and picture.size.x > 1.0 and picture.layers() != null, "%s: a laid-out picture with layers" % where)
+	if picture == null or picture.layers() == null:
+		return
+	assert_true(picture.layers().position.distance_to(picture.size * 0.5) < 0.5, "%s: the layers at half the size (%s of %s)" % [where, picture.layers().position, picture.size])
+	assert_true(picture.layers().texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "%s: the layers sample their mipmaps" % where)
+	for sprite: Node in picture.layers().get_children():
+		assert_true((sprite as CanvasItem).texture_filter == CanvasItem.TEXTURE_FILTER_PARENT_NODE, "%s %s: inherits it" % [where, sprite.name])
+
+
 func test_the_toast_rises_holds_fades_and_is_freed() -> bool:
 	await _start()
 	var hud: HudScreen = _ui.hud
 	hud.show_book_toast(3)
 	var toast: BookToast = _toast(hud)
-	assert_true(toast.modulate.a < 0.5, "it starts transparent")
+	# SOU-264: the fade-in is the plate's and the row's (the sparkles between them are not dimmed).
+	assert_true(toast.shown_alpha() < 0.5 and toast.row().modulate.a < 0.5, "it starts transparent")
 	var start_y: float = toast.position.y
 	await tree().create_timer(0.3).timeout
-	assert_true(toast.modulate.a > 0.99 and absf(toast.position.y - start_y) < 1.0, "it is fully shown after 0.15 s, not risen yet (a %.2f, y %.1f from %.1f)" % [toast.modulate.a, toast.position.y, start_y])
+	assert_true(toast.shown_alpha() > 0.99 and toast.row().modulate.a > 0.99 and absf(toast.position.y - start_y) < 1.0, "it is fully shown after 0.15 s, not risen yet (a %.2f, y %.1f from %.1f)" % [toast.shown_alpha(), toast.position.y, start_y])
 	await tree().create_timer(0.4).timeout
 	assert_true(hud.toast_showing(), "it is still on screen after 0.7 s")
 	assert_true(toast.position.y < start_y - 10.0, "it floats up")

@@ -188,46 +188,59 @@ static func plate_of(button: Button) -> String:
 	return str(button.get_meta("plate", ""))
 
 
-## A spray of `sparkle.png` sprites (phase4-effects.md 10.1 and 10.2, SOU-264): one per
+## The painted, outlined star of the toast and coin sparkles (SOU-264, Board 2026-12-24:
+## `sparkle.png` hardly showed on the cream panels). 128 px, mipmaps on.
+const SPARKLE_STAR_ART: Texture2D = preload("res://assets/skins/fx/fx_sparkle_burst/sparkle_star.png")
+
+
+## A spray of `sparkle_star.png` sprites (phase4-effects.md 10.1 and 10.2, SOU-264): one per
 ## entry of `angles` (radians, Godot's: -PI / 2 is straight up) leaves `centre` (in
-## `layer`'s coordinates), travels `reach` px with an ease out over `seconds` while it
-## fades from `tint`'s alpha to 0, its box going from `box_from` to `box_to` px (with
-## `twinkles` > 0 it swings between the two that many times instead, starting at
-## `box_to`). The spray is one touch-ignoring Control tagged "sparkle_burst" (so
-## UiMotion.live_sparkles counts it and UiMotion.free_sparkles frees it, with a screen's
+## `layer`'s coordinates) at `start` px from it, travels `reach` px further with an ease
+## out over `seconds`, keeps its tint's alpha for the first `hold` share of the time and
+## then fades to 0, its box going from `box_from` to `box_to` px (with `twinkles` > 0 it
+## swings between the two that many times instead, starting at `box_to`). Sprite `i` takes
+## `tints[i % tints.size()]`. The spray is one touch-ignoring Control tagged "sparkle_burst"
+## (so UiMotion.live_sparkles counts it and UiMotion.free_sparkles frees it, with a screen's
 ## close) and `tag`; it frees itself at the end. Its tween is the meta "tween" (a test
 ## pauses it and drives it with `custom_step`). With `follow`, the centre is that control's
-## centre, read again whenever it moves (a coin icon in a row that re-centres as "+N"
-## widens), so the sparkles keep their place beside it on the frame it moves.
+## centre, read again whenever it or the spray moves (a coin icon in a row that re-centres
+## as "+N" widens; a spray laid out by a container), so the sparkles keep their place.
+## `layer` may be a container: the sprites are placed in the spray's own coordinates.
 static func sparkle_spray(layer: Control, centre: Vector2, angles: Array[float], reach: float, seconds: float,
-		box_from: float, box_to: float, tint: Color, twinkles: float, tag: StringName, follow: Control = null) -> Control:
+		box_from: float, box_to: float, tints: Array[Color], twinkles: float, tag: StringName, follow: Control = null,
+		hold: float = 0.0, start: float = 0.0) -> Control:
 	var spray: Spray = Spray.new()
 	spray.name = "SparkleSpray"
 	spray.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spray.set_meta("sparkle_burst", true)
 	spray.set_meta(tag, true)
+	# Drawn at 24 to 40 px from 128: the star's mipmaps keep its outline smooth.
+	spray.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	spray.centre = centre
 	spray.angles = angles
 	spray.reach = reach
+	spray.start = start
 	spray.box_from = box_from
 	spray.box_to = box_to
-	spray.tint = tint
+	spray.hold = hold
 	spray.twinkles = twinkles
 	spray.follow = follow
 	layer.add_child(spray)
 	for index: int in range(angles.size()):
 		var piece: TextureRect = TextureRect.new()
 		piece.name = "Sparkle%d" % index
-		piece.texture = SPARKLE_ART
+		piece.texture = SPARKLE_STAR_ART
 		piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		piece.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		piece.modulate = tint
+		piece.modulate = tints[index % tints.size()] if not tints.is_empty() else Color.WHITE
 		spray.add_child(piece)
 		spray.pieces.append(piece)
+		spray.alphas.append(piece.modulate.a)
 	if follow != null:
 		# Bound to the spray: the connection goes when the spray is freed.
 		follow.item_rect_changed.connect(spray.place)
+	spray.item_rect_changed.connect(spray.place)
 	spray.step(0.0)
 	var tween: Tween = spray.create_tween()
 	tween.tween_method(spray.step, 0.0, 1.0, seconds)
@@ -243,9 +256,12 @@ class Spray:
 	var angles: Array[float] = []
 	var centre: Vector2 = Vector2.ZERO
 	var reach: float = 0.0
+	var start: float = 0.0
 	var box_from: float = 0.0
 	var box_to: float = 0.0
-	var tint: Color = Color.WHITE
+	var hold: float = 0.0
+	## Each sprite's tint alpha (the alpha it holds).
+	var alphas: Array[float] = []
 	var twinkles: float = 0.0
 	var follow: Control = null
 	var progress: float = 0.0
@@ -256,13 +272,16 @@ class Spray:
 
 	func place() -> void:
 		var side: float = ResultKit.spray_side(progress, box_from, box_to, twinkles)
-		var origin: Vector2 = centre
-		if follow != null and is_instance_valid(follow) and follow.is_inside_tree() and get_parent() is Control:
-			origin = ResultKit.centre_in(get_parent() as Control, follow)
+		# The centre in this spray's coordinates (its parent may have moved it: a container).
+		var origin: Vector2 = centre - position
+		# (Not before `follow` is laid out: until then `centre` is the better guess.)
+		if follow != null and is_instance_valid(follow) and follow.is_inside_tree() and is_inside_tree() and follow.size != Vector2.ZERO:
+			origin = ResultKit.centre_in(self, follow)
+		var share: float = ResultKit.spray_alpha(progress, hold)
 		for index: int in range(pieces.size()):
 			pieces[index].size = Vector2.ONE * side
-			pieces[index].position = origin + ResultKit.spray_offset(angles[index], reach, progress) - Vector2.ONE * side * 0.5
-			pieces[index].modulate.a = tint.a * ResultKit.spray_alpha(progress)
+			pieces[index].position = origin + ResultKit.spray_offset(angles[index], reach, progress, start) - Vector2.ONE * side * 0.5
+			pieces[index].modulate.a = alphas[index] * share
 
 
 ## `control`'s centre in `layer`'s coordinates (a scale about its centre pivot leaves it).
@@ -270,15 +289,19 @@ static func centre_in(layer: Control, control: Control) -> Vector2:
 	return layer.get_global_transform().affine_inverse() * (control.get_global_transform() * (control.size * 0.5))
 
 
-## A spray sprite's offset from its centre at `progress` (0..1): `reach` along `angle`, eased out.
-static func spray_offset(angle: float, reach: float, progress: float) -> Vector2:
+## A spray sprite's offset from its centre at `progress` (0..1): `start` px along `angle`, then
+## `reach` px further, eased out.
+static func spray_offset(angle: float, reach: float, progress: float, start: float = 0.0) -> Vector2:
 	var p: float = clampf(progress, 0.0, 1.0)
-	return Vector2.from_angle(angle) * reach * (1.0 - (1.0 - p) * (1.0 - p))
+	return Vector2.from_angle(angle) * (start + reach * (1.0 - (1.0 - p) * (1.0 - p)))
 
 
-## A spray sprite's alpha share at `progress`: 1 down to 0.
-static func spray_alpha(progress: float) -> float:
-	return 1.0 - clampf(progress, 0.0, 1.0)
+## A spray sprite's alpha share at `progress`: 1 for the first `hold` share, then down to 0.
+static func spray_alpha(progress: float, hold: float = 0.0) -> float:
+	var p: float = clampf(progress, 0.0, 1.0)
+	if p <= hold:
+		return 1.0
+	return 1.0 - (p - hold) / maxf(1.0 - hold, 0.0001)
 
 
 ## A spray sprite's box at `progress`: `box_from` to `box_to`, or a twinkle between them.
@@ -307,13 +330,17 @@ static func free_sprays(root: Node, tag: StringName) -> void:
 
 # --- Coin sparkles (phase4-effects.md 10.2, SOU-264) --------------------------------------
 
-## Each step of the coin count-up: 2 gold sparkles leave the coin icon's centre over
-## COIN_SPARKLE_REACH px in COIN_SPARKLE_S, their box COIN_SPARKLE_BOX_FROM to _TO px.
+## Each step of the coin count-up: 2 GOLD stars leave the coin icon's centre over
+## COIN_SPARKLE_REACH px in COIN_SPARKLE_S, their box COIN_SPARKLE_BOX_FROM to _TO px, at
+## full alpha for the first COIN_SPARKLE_HOLD of the time, then fading (Board 2026-12-24).
+## The reach is 52 px, not 60: with the larger box the -45 degree star's box met "+N"'s
+## text box by up to 2.6 px at 60 (measured), and the Board asked to shorten the path.
 const COIN_SPARKLE_TAG: StringName = &"coin_sparkles"
-const COIN_SPARKLE_REACH: float = 60.0
-const COIN_SPARKLE_S: float = 0.3
-const COIN_SPARKLE_BOX_FROM: float = 24.0
-const COIN_SPARKLE_BOX_TO: float = 16.0
+const COIN_SPARKLE_REACH: float = 52.0
+const COIN_SPARKLE_S: float = 0.45
+const COIN_SPARKLE_HOLD: float = 0.5
+const COIN_SPARKLE_BOX_FROM: float = 34.0
+const COIN_SPARKLE_BOX_TO: float = 24.0
 ## The two angles (degrees) of the even steps, then of the odd steps.
 const COIN_SPARKLE_ANGLES_EVEN: Array[float] = [-45.0, -135.0]
 const COIN_SPARKLE_ANGLES_ODD: Array[float] = [-60.0, -120.0]
@@ -328,7 +355,7 @@ static func coin_sparkle_angles(index: int) -> Array[float]:
 	return out
 
 
-## Step `index` of a count-up on `screen`: 2 GOLD_LIGHT sparkles from `icon`'s centre, drawn
+## Step `index` of a count-up on `screen`: 2 GOLD stars from `icon`'s centre, drawn
 ## in `layer` (the panel). None under `reduce_motion` or when they would take the screen's
 ## live sparkles past UiTokens.SPARKLE_MAX_LIVE. Returns the spray or null.
 static func coin_sparkles(screen: Control, layer: Control, icon: Control, index: int, reduce_motion: bool) -> Control:
@@ -339,7 +366,7 @@ static func coin_sparkles(screen: Control, layer: Control, icon: Control, index:
 		return null
 	# They follow the icon: the row re-centres as "+N" widens, so a fixed point would drift toward the number.
 	return sparkle_spray(layer, centre_in(layer, icon), angles, COIN_SPARKLE_REACH, COIN_SPARKLE_S, COIN_SPARKLE_BOX_FROM,
-			COIN_SPARKLE_BOX_TO, UiTokens.GOLD_LIGHT, 0.0, COIN_SPARKLE_TAG, icon)
+			COIN_SPARKLE_BOX_TO, [UiTokens.GOLD] as Array[Color], 0.0, COIN_SPARKLE_TAG, icon, COIN_SPARKLE_HOLD)
 
 
 ## The divider (2.1 item 5, 3.1 item 2): a 4 px navy line at 18 %.

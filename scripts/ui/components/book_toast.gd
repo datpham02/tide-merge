@@ -17,21 +17,27 @@ const HOLD_S: float = 0.35
 const RISE_S: float = 0.7
 const RISE_PX: float = 200.0
 
-## Phase 4 10.1 (SOU-264): on appearance SPARKLES `sparkle.png` leave the creature
-## picture's centre at evenly spaced angles over SPARKLE_REACH px in SPARKLE_S,
-## twinkling (box SPARKLE_BOX_MIN to _MAX, SPARKLE_TWINKLES swings) and fading, drawn in
-## the toast layer over the toast and freed at the end (or with the toast).
+## Phase 4 10.1 (SOU-264, Board 2026-12-24): on appearance SPARKLES painted stars
+## (`ResultKit.SPARKLE_STAR_ART`, alternating GOLD and white) leave the creature picture's
+## edge (SPARKLE_START px from its centre) at evenly spaced angles and travel SPARKLE_REACH
+## px further in SPARKLE_S, twinkling (box SPARKLE_BOX_MIN to _MAX, SPARKLE_TWINKLES
+## swings), at full alpha for the first SPARKLE_HOLD of the time, then fading. They are
+## drawn in the toast over its plate and behind its row (the picture, "NEW", the name and
+## the coins draw over them) and freed at the end, or with the toast.
 const SPARKLES: int = 6
-const SPARKLE_REACH: float = 70.0
-const SPARKLE_S: float = 0.4
-const SPARKLE_BOX_MIN: float = 20.0
-const SPARKLE_BOX_MAX: float = 32.0
+const SPARKLE_START: float = UiTokens.BOOK_TOAST_PICTURE * 0.5
+const SPARKLE_REACH: float = 90.0
+const SPARKLE_S: float = 0.6
+const SPARKLE_HOLD: float = 0.6
+const SPARKLE_BOX_MIN: float = 28.0
+const SPARKLE_BOX_MAX: float = 40.0
 const SPARKLE_TWINKLES: float = 1.5
 const SPARKLE_TAG: StringName = &"toast_sparkles"
 
 var creature_size: int = 0
 
 var _picture: BookPicture = null
+var _row: HBoxContainer = null
 var _new_label: Label = null
 var _name_label: Label = null
 var _coin_label: Label = null
@@ -45,6 +51,7 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
+	_row = row
 	_picture = BookPicture.new()
 	_picture.name = "Picture"
 	_picture.custom_minimum_size = Vector2.ONE * float(UiTokens.BOOK_TOAST_PICTURE)
@@ -151,7 +158,9 @@ func _fit_name() -> void:
 ## Places the toast at the centre of `layer` (a full-rect, touch-ignoring Control)
 ## and plays it: 0.15 s fade in, a short hold, then it floats up RISE_PX (scaled
 ## to the layer's height, 200 px at 1920) while fading out, about 1.2 s in all.
-## `reduce_motion`: no rise, a plain fade in the centre, no sparkles. Returns the
+## `reduce_motion`: no rise, a plain fade in the centre, no sparkles. The fade-in is
+## the plate's (`self_modulate`) and the row's, so the sparkles between the two are at
+## full alpha from their first frame; the fade-out is the whole toast's. Returns the
 ## tween; the caller frees the toast when it ends.
 func play(layer: Control, reduce_motion: bool = false) -> Tween:
 	layer.add_child(self)
@@ -162,11 +171,13 @@ func play(layer: Control, reduce_motion: bool = false) -> Tween:
 	var scale_y: float = maxf(area.y, 1.0) / 1920.0
 	position = ((area - toast_size) * 0.5).floor()
 	if not reduce_motion:
-		_sparkle(layer)
-	modulate.a = 0.0
+		_sparkle()
+	self_modulate.a = 0.0
+	_row.modulate.a = 0.0
 	var start_y: float = position.y
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "modulate:a", 1.0, FADE_IN_S)
+	tween.tween_property(self, "self_modulate:a", 1.0, FADE_IN_S)
+	tween.parallel().tween_property(_row, "modulate:a", 1.0, FADE_IN_S)
 	tween.tween_interval(HOLD_S)
 	if reduce_motion:
 		tween.tween_property(self, "modulate:a", 0.0, RISE_S)
@@ -182,16 +193,27 @@ func picture_centre() -> Vector2:
 	return Vector2(float(UiTokens.BOOK_TOAST_PAD) + float(UiTokens.BOOK_TOAST_PICTURE) * 0.5, size.y * 0.5)
 
 
-## 10.1: the 6 sparkles, a sibling over the toast in `layer` (the toast's own fade-in
-## does not dim them); they go with the toast if it is freed first.
-func _sparkle(layer: Control) -> void:
+## 10.1: the 6 sparkles, a child of the toast drawn before its row: over the plate, behind
+## the picture and the texts. They follow the picture's centre (the row lays it out after
+## this frame) and go with the toast.
+func _sparkle() -> void:
 	var angles: Array[float] = []
 	for index: int in range(SPARKLES):
 		angles.append(TAU * float(index) / float(SPARKLES))
-	var spray: Control = ResultKit.sparkle_spray(layer, position + picture_centre(), angles, SPARKLE_REACH, SPARKLE_S,
-			SPARKLE_BOX_MIN, SPARKLE_BOX_MAX, Color.WHITE, SPARKLE_TWINKLES, SPARKLE_TAG)
-	# Bound to the spray: Godot drops the connection when the spray is freed first.
-	tree_exiting.connect(spray.queue_free, CONNECT_ONE_SHOT)
+	var tints: Array[Color] = [UiTokens.GOLD, Color.WHITE]
+	var spray: Control = ResultKit.sparkle_spray(self, picture_centre(), angles, SPARKLE_REACH, SPARKLE_S,
+			SPARKLE_BOX_MIN, SPARKLE_BOX_MAX, tints, SPARKLE_TWINKLES, SPARKLE_TAG, _picture, SPARKLE_HOLD, SPARKLE_START)
+	move_child(spray, 0)
+
+
+## The toast's shown alpha: the plate's fade-in times the whole toast's fade-out.
+func shown_alpha() -> float:
+	return self_modulate.a * modulate.a
+
+
+## The row (the picture, "NEW", the name and the coins), drawn over the sparkles.
+func row() -> HBoxContainer:
+	return _row
 
 
 func name_text() -> String:

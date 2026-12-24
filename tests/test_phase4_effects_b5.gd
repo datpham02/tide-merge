@@ -31,6 +31,7 @@ const EPS: float = 0.001
 var _progress_path: String = TestCase.unique_user_path("test_phase4_effects_b5_progress.cfg")
 var _nodes: Array[Node] = []
 var _original_size: Vector2i = Vector2i.ZERO
+var _closest_gap: float = INF
 
 
 # --- Helpers -----------------------------------------------------------------------------------
@@ -301,6 +302,30 @@ func test_classic_card_and_check_tool_use_the_bubble_the_game_draws() -> bool:
 	return true
 
 
+## Board 2026-12-24: the effects' 128 px textures are drawn at 24 to 64 px, so their particles sample the
+## mipmaps the import generates (the project's default filter, plain linear, is not changed).
+func test_b4_the_effect_particles_sample_their_mipmaps() -> bool:
+	var balance: Balance = Balance.load_default()
+	for fx_id: String in FX_ART:
+		var effects: Effects = Effects.new()
+		tree().root.add_child(effects)
+		effects.setup(balance, PoolLayout.new(balance, Vector2(1080.0, 1920.0)))
+		effects.reduce_motion = false
+		effects.set_merge_effect(fx_id, SkinCatalog.load_default())
+		effects.set_process(false)
+		effects.merge_splash(Vector2(540.0, 900.0), 60.0)
+		var particles: Array[Sprite2D] = effects.fx_particles()
+		assert_true(not particles.is_empty(), "%s: a splash" % fx_id)
+		for particle: Sprite2D in particles:
+			assert_true(particle.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "%s: linear with mipmaps" % fx_id)
+			assert_true(particle.texture.get_image().has_mipmaps(), "%s: the texture has mipmaps" % fx_id)
+		effects.advance_fx(3.0)
+		tree().root.remove_child(effects)
+		effects.free()
+	assert_eq(int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", 1)), 1, "the project default stays linear")
+	return true
+
+
 # --- B25: the toast ------------------------------------------------------------------------------
 
 func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_reduce_motion() -> bool:
@@ -308,6 +333,7 @@ func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_redu
 	layer.size = Vector2(1080.0, 1920.0)
 	tree().root.add_child(layer)
 	var toast: BookToast = BookToast.new()
+	toast.setup(4, Balance.load_default(), CreatureTextures.new(), 12)
 	var toast_tween: Tween = toast.play(layer, false)
 	toast_tween.pause()
 	var sprays: Array[Control] = ResultKit.sprays(layer, BookToast.SPARKLE_TAG)
@@ -315,30 +341,55 @@ func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_redu
 	var sprites: Array[TextureRect] = _spray_sprites(layer, BookToast.SPARKLE_TAG)
 	assert_eq(sprites.size(), BookToast.SPARKLES, "6 sparkles")
 	assert_eq(BookToast.SPARKLES, 6, "the spec's 6")
-	var centre: Vector2 = toast.position + toast.picture_centre()
-	var picture: Rect2 = Rect2(toast.position + toast.picture().position, toast.picture().size)
-	assert_true(picture.size.x < 1.0 or picture.has_point(centre), "the centre is on the creature picture")
-	assert_true(layer.get_children().find(sprays[0]) > layer.get_children().find(toast), "drawn over the toast")
+	if sprays.is_empty() or sprites.size() != 6:
+		layer.free()
+		return true
+	# Board 2026-12-24: drawn in the toast over its plate and behind its row (picture, "NEW", name, coins).
+	assert_eq(sprays[0].get_parent(), toast, "a child of the toast")
+	assert_true(sprays[0].get_index() < toast.row().get_index(), "drawn before the row: behind the picture and the texts")
+	assert_true(sprays[0].texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "the star's mipmaps are sampled")
+	for index: int in range(6):
+		assert_eq(sprites[index].texture, ResultKit.SPARKLE_STAR_ART, "#%d: the painted star" % index)
+		var tint: Color = UiTokens.GOLD if index % 2 == 0 else Color.WHITE
+		assert_true(Color(sprites[index].modulate, 1.0).is_equal_approx(tint), "#%d: GOLD and white alternating (%s)" % [index, sprites[index].modulate])
+	# The spray's own tween stays paused while the row lays the picture out.
 	var known: Array[Tween] = []
+	(sprays[0].get_meta("tween") as Tween).pause()
+	known.append(sprays[0].get_meta("tween") as Tween)
+	await tree().process_frame
+	var centre: Vector2 = toast.picture().get_global_rect().get_center()
+	var expected_centre: Vector2 = toast.get_global_rect().position + toast.picture_centre()
+	assert_true(centre.distance_to(expected_centre) < 0.5, "picture_centre() is the laid-out picture's centre (%s, %s)" % [centre, expected_centre])
+	# The toast's fade-in is the plate's and the row's: the sparkles are not dimmed by it.
+	assert_true(toast.self_modulate.a < 0.01 and toast.row().modulate.a < 0.01, "the plate and the row start transparent")
+	assert_true(is_equal_approx(toast.modulate.a, 1.0), "the toast itself (and so the sparkles) is not faded in")
 	var seen_sides: Array[float] = []
-	for frame: int in range(1, 27):
+	var frames: int = int(round(0.6 / FRAME))
+	for frame: int in range(1, frames):
 		_step_sprays(layer, BookToast.SPARKLE_TAG, known)
 		var t: float = float(frame) * FRAME
+		var p: float = t / 0.6
 		for index: int in range(sprites.size()):
 			if not is_instance_valid(sprites[index]):
 				continue
 			var sprite: TextureRect = sprites[index]
 			var side: float = sprite.size.x
 			seen_sides.append(side)
-			assert_true(side >= 20.0 - EPS and side <= 32.0 + EPS, "t %.2f: box 20 to 32 px (%.1f)" % [t, side])
-			var at: Vector2 = sprite.position + sprite.size * 0.5
-			var expected: Vector2 = centre + ResultKit.spray_offset(TAU * float(index) / 6.0, 70.0, t / 0.4)
-			assert_true(at.distance_to(expected) < 0.5, "t %.2f #%d: on its angle, eased over 70 px" % [t, index])
+			assert_true(side >= 28.0 - EPS and side <= 40.0 + EPS, "t %.2f: box 28 to 40 px (%.1f)" % [t, side])
+			var at: Vector2 = sprite.get_global_rect().get_center()
+			var expected: Vector2 = centre + ResultKit.spray_offset(TAU * float(index) / 6.0, 90.0, p, 38.0)
+			assert_true(at.distance_to(expected) < 0.5, "t %.2f #%d: from the picture's edge (38 px), eased 90 px further (%s, %s)" % [t, index, at, expected])
+			var alpha: float = sprite.modulate.a
+			if p <= 0.6:
+				assert_true(is_equal_approx(alpha, 1.0), "t %.2f: full alpha for the first 60 %% (%.2f)" % [t, alpha])
+			else:
+				assert_true(absf(alpha - (1.0 - (p - 0.6) / 0.4)) < 0.01, "t %.2f: fading after 60 %% (%.2f)" % [t, alpha])
 		if frame == 6:
 			assert_eq(_spray_sprites(layer, BookToast.SPARKLE_TAG).size(), 6, "all 6 alive at 0.1 s")
-	assert_true(seen_sides.max() > 30.0 and seen_sides.min() < 22.0, "they twinkle between 20 and 32 px")
+	assert_true(seen_sides.max() > 39.0 and seen_sides.min() < 29.0, "they twinkle between 28 and 40 px")
+	_step_sprays(layer, BookToast.SPARKLE_TAG, known)
 	await tree().process_frame
-	assert_eq(_spray_sprites(layer, BookToast.SPARKLE_TAG).size(), 0, "gone after 0.4 s (freed)")
+	assert_eq(_spray_sprites(layer, BookToast.SPARKLE_TAG).size(), 0, "gone after 0.6 s (freed)")
 	# The toast's own timing is unchanged.
 	assert_true(is_equal_approx(BookToast.FADE_IN_S, 0.15) and is_equal_approx(BookToast.HOLD_S, 0.35) and is_equal_approx(BookToast.RISE_S, 0.7), "0.15 / 0.35 / 0.7 s")
 	toast_tween.kill()
@@ -372,6 +423,7 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 	var known: Array[Tween] = []
 	var made: int = 0
 	var peak: int = 0
+	_closest_gap = INF
 	for frame: int in range(int(round(seconds / FRAME))):
 		if count.is_valid():
 			count.custom_step(FRAME)
@@ -390,10 +442,20 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 		assert_true(live <= UiTokens.SPARKLE_MAX_LIVE, "%s: at most 16 live (%d)" % [tag, live])
 		for sprite: TextureRect in _spray_sprites(screen, ResultKit.COIN_SPARKLE_TAG):
 			var box: Rect2 = sprite.get_global_rect()
-			assert_true(box.size.x >= 16.0 - EPS and box.size.x <= 24.0 + EPS, "%s: box 16 to 24 px (%.1f)" % [tag, box.size.x])
+			assert_true(box.size.x >= 24.0 - EPS and box.size.x <= 34.0 + EPS, "%s: box 34 to 24 px (%.1f)" % [tag, box.size.x])
 			for label: Label in _labels(screen):
-				assert_true(not box.intersects(_text_rect(label)), "%s frame %d: a sparkle %s touches \"%s\" %s" % [tag, frame, box, label.text, _text_rect(label)])
+				var text: Rect2 = _text_rect(label)
+				_closest_gap = minf(_closest_gap, _gap(box, text))
+				assert_true(not box.intersects(text), "%s frame %d: a sparkle %s touches \"%s\" %s" % [tag, frame, box, label.text, text])
+	print("  %s: the closest coin sparkle box came %.1f px from a label's text box" % [tag, _closest_gap])
 	return [steps.size(), made, peak]
+
+
+## The gap between two rectangles (0 when they touch or overlap).
+func _gap(a: Rect2, b: Rect2) -> float:
+	var dx: float = maxf(0.0, maxf(b.position.x - a.end.x, a.position.x - b.end.x))
+	var dy: float = maxf(0.0, maxf(b.position.y - a.end.y, a.position.y - b.end.y))
+	return Vector2(dx, dy).length()
 
 
 func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
@@ -426,19 +488,32 @@ func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
 	assert_eq(first.size(), 1, "step 0 sends one spray")
 	if not first.is_empty():
 		var pair: Array[Node] = first[0].get_children()
-		assert_eq((pair[0] as TextureRect).modulate, Color(UiTokens.GOLD_LIGHT, 1.0), "gold GOLD_LIGHT")
 		for sprite: Node in pair:
+			assert_eq((sprite as TextureRect).modulate, Color(UiTokens.GOLD, 1.0), "tinted GOLD #FFC531")
+			assert_eq((sprite as TextureRect).texture, ResultKit.SPARKLE_STAR_ART, "the painted star")
+			assert_true(is_equal_approx((sprite as Control).size.x, 34.0), "box 34 px at the start")
 			assert_true((sprite as Control).get_global_rect().get_center().distance_to(centre) < 1.0, "they leave the coin icon's centre")
-		for frame: int in range(20):
+		var reach: float = ResultKit.COIN_SPARKLE_REACH
+		var frames: int = int(round(0.45 / FRAME))
+		for frame: int in range(1, frames + 2):
 			_step_sprays(over, ResultKit.COIN_SPARKLE_TAG, known)
-			if frame == 16:
+			if frame >= frames:
+				continue
+			var p: float = float(frame) / float(frames)
+			var alpha: float = (pair[0] as CanvasItem).modulate.a
+			if p <= 0.5:
+				assert_true(is_equal_approx(alpha, 1.0), "frame %d: full alpha for the first half (%.2f)" % [frame, alpha])
+			else:
+				assert_true(absf(alpha - (1.0 - (p - 0.5) / 0.5)) < 0.01, "frame %d: fading in the second half (%.2f)" % [frame, alpha])
+			if frame == frames - 2:
 				centre = icon.get_global_rect().get_center()
 				var a: Vector2 = (pair[0] as Control).get_global_rect().get_center() - centre
 				var b: Vector2 = (pair[1] as Control).get_global_rect().get_center() - centre
 				assert_true(absf(rad_to_deg(a.angle()) + 45.0) < 1.0 and absf(rad_to_deg(b.angle()) + 135.0) < 1.0, "even steps: -45 and -135 degrees (%.1f, %.1f)" % [rad_to_deg(a.angle()), rad_to_deg(b.angle())])
-				assert_true(a.length() > 55.0 and a.length() <= 60.5, "about 60 px out near 0.3 s (%.1f)" % a.length())
+				assert_true(a.length() > reach - 1.0 and a.length() <= reach + 0.5, "about %.0f px out near 0.45 s (%.1f)" % [reach, a.length()])
+				assert_true((pair[0] as Control).size.x < 25.0, "the box ends near 24 px (%.1f)" % (pair[0] as Control).size.x)
 		await tree().process_frame
-		assert_true(not is_instance_valid(first[0]) or first[0].is_queued_for_deletion() or first[0].get_parent() == null, "freed after 0.3 s")
+		assert_true(not is_instance_valid(first[0]) or first[0].is_queued_for_deletion() or first[0].get_parent() == null, "freed after 0.45 s")
 	assert_eq(ResultKit.coin_sparkle_angles(1), [deg_to_rad(-60.0), deg_to_rad(-120.0)] as Array[float], "odd steps: -60 and -120 degrees")
 	# The rest of the count on this clock: one spray per step, at most 16 live, never over a text.
 	var result: Array[int] = await _drive_count(over, count, seconds + 0.5, steps, "Game Over")
@@ -538,7 +613,8 @@ func test_b25_level_results_count_up_sends_two_gold_sparkles_per_step_clear_of_t
 # --- The review renderer ------------------------------------------------------------------------
 
 ## tools/render_b5_review.gd parses and runs every shot headless without a frame (capture off): the 4 merge
-## sheets, the Skins tab and 5 previews, 3 toast moments and 2 x 3 count-up moments (19 pictures).
+## sheets, the Skins tab and 5 previews, 3 toast moments and 2 x 3 count-up moments, and the 2 close-ups of the toast
+## and the coin row (21 pictures).
 func test_review_renderer_runs_without_capture() -> bool:
 	var script: GDScript = load("res://tools/render_b5_review.gd") as GDScript
 	assert_true(script != null and script.can_instantiate(), "the renderer parses")
@@ -556,7 +632,8 @@ func test_review_renderer_runs_without_capture() -> bool:
 	AdOffers.set_shared(null)
 	assert_eq(Engine.time_scale, time_scale, "the time scale is given back")
 	assert_eq(code, 0, "it runs every shot")
-	assert_eq((review.written as Array).size(), 19, "19 pictures")
+	assert_eq((review.written as Array).size(), 21, "21 pictures")
+	assert_true((review.written as Array).has("toast_closeup_2x.png") and (review.written as Array).has("coin_row_closeup_2x.png"), "the two close-ups")
 	return true
 
 

@@ -19,7 +19,9 @@ extends SceneTree
 ##      preview_<effect>.png           the Skins screen with that effect selected, its preview PREVIEW_AT of its lifetime
 ##                                     after the merge (Classic too)
 ##   3. toast_<t>.png                  the Ocean Book toast at TOAST_TIMES s after it appeared (its 6 sparkles)
+##      toast_closeup_2x.png           the toast at CLOSEUP_TOAST_AT s, CLOSEUP_PAD px around it, 2x
 ##      game_over_<n>.png              Game Over's coin count-up of OVER_COINS at COUNT_MOMENTS of its length
+##      coin_row_closeup_2x.png        Game Over's coin row at the second moment, CLOSEUP_PAD px around it, 2x
 ##      level_clear_<n>.png            the level results' count-up of WIN_COINS at COUNT_MOMENTS of its length
 ##   4. perf.txt                       draw calls (RenderingServer.get_rendering_info), objects and the mean frame time
 ##                                     with the full pile and no effect, then at the peak of a merge (PEAK_AT s, every
@@ -81,12 +83,31 @@ class B5Review:
 	const TOAST_SPARKLE_TAG: StringName = &"toast_sparkles"
 	const COIN_SPARKLE_TAG: StringName = &"coin_sparkles"
 	const UI_SETTLE_FRAMES: int = 40
+	## The close-ups (Board 2026-12-24): the toast at CLOSEUP_TOAST_AT s and Game Over's coin row at the
+	## second count moment, CLOSEUP_PAD px around them, CLOSEUP_SCALE times larger.
+	const CLOSEUP_TOAST_AT: float = 0.2
+	const CLOSEUP_PAD: float = 110.0
+	const CLOSEUP_SCALE: int = 2
 
 	var _b5_index: PackedStringArray = []
 	var _jpgs: int = 0
 
 	func expected_b5_count() -> int:
-		return EFFECTS.size() + 1 + EFFECTS.size() + 1 + TOAST_TIMES.size() + 2 * COUNT_MOMENTS.size()
+		return EFFECTS.size() + 1 + EFFECTS.size() + 1 + TOAST_TIMES.size() + 2 * COUNT_MOMENTS.size() + 2
+
+	## `rect` (viewport pixels) of the last frame of `viewport`, CLOSEUP_SCALE times larger (nearest: the pixels as drawn).
+	func _save_closeup(viewport: SubViewport, rect: Rect2, file_name: String) -> void:
+		await _frames(1)
+		var image: Image = await _grab(viewport)
+		if image != null:
+			var region: Rect2i = Rect2i(rect.position.floor(), rect.size.ceil()).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+			image = image.get_region(region)
+			image.resize(region.size.x * CLOSEUP_SCALE, region.size.y * CLOSEUP_SCALE, Image.INTERPOLATE_NEAREST)
+		_save(image, file_name)
+
+	## `control`'s rectangle in its viewport's pixels.
+	static func _view_rect(control: Control) -> Rect2:
+		return control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
 
 	func run_b5() -> int:
 		if capture:
@@ -281,6 +302,14 @@ class B5Review:
 			var file_name: String = "toast_%.1f.png" % t
 			await _save_stage(file_name)
 			_b5_index.append("%s: the Ocean Book toast (creature %d) %.1f s after it appeared, its 6 sparkles" % [file_name, TOAST_SIZE, t])
+			if is_equal_approx(t, CLOSEUP_TOAST_AT):
+				var toast: Variant = _hud.call("toast_slot_child")
+				if toast is Control:
+					await _save_closeup(_stage, _view_rect(toast as Control).grow(CLOSEUP_PAD), "toast_closeup_2x.png")
+				else:
+					push_error("render_b5_review: no toast for the close-up")
+					errors += 1
+				_b5_index.append("toast_closeup_2x.png: the toast at %.1f s, %d px around it, 2x (nearest)" % [t, int(CLOSEUP_PAD)])
 		for tween: Tween in tweens:
 			if tween.is_valid():
 				tween.custom_step(2.0)
@@ -429,6 +458,16 @@ class B5Review:
 			await _save_view(viewport, file_name)
 			_b5_index.append("%s: the %s coin count-up of %d at %.2f s of %.2f s (%s)" % [file_name, "level results'" if level else "Game Over's",
 				coins, t, seconds, screen.call("coin_text") if screen.has_method("coin_text") else ""])
+			if not level and shot == 2:
+				var icon: Variant = screen.get("_coin_icon")
+				var label: Variant = screen.get("_coin_label")
+				if icon is Control and label is Control:
+					var row: Rect2 = _view_rect(icon as Control).merge(_view_rect(label as Control))
+					await _save_closeup(viewport, row.grow(CLOSEUP_PAD), "coin_row_closeup_2x.png")
+				else:
+					push_error("render_b5_review: no coin row for the close-up")
+					errors += 1
+				_b5_index.append("coin_row_closeup_2x.png: Game Over's coin row at %.2f s, %d px around it, 2x (nearest)" % [t, int(CLOSEUP_PAD)])
 		screen.close()
 		viewport.remove_child(screen)
 		screen.free()
