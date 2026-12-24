@@ -115,10 +115,9 @@ const WHALE_POP_S: float = 0.15
 const WHALE_FADE_S: float = 0.4
 const GOLD: Color = Color("#FFC531")
 const GOLD_LIGHT: Color = Color("#FFE27A")
-const CAPTION_FONT_PATH: String = "res://assets/ui/fonts/Fredoka-Variable.ttf"
-## Fredoka's weight axis ("wght") and the bold weight of the UI theme.
-const FONT_WEIGHT_TAG: int = 2003265652
-const FONT_WEIGHT_BOLD: float = 700.0
+## The UI theme's bold font (SOU-269): Baloo 2 at 800 with the font's one line
+## correction (assets/ui/fonts/baloo2_bold.tres), used as it is.
+const CAPTION_FONT_PATH: String = "res://assets/ui/fonts/baloo2_bold.tres"
 ## Part 1.1: live pooled effect sprites. From LIVE_HALF_FROM a new unprotected
 ## effect draws half its count (rounded up), at LIVE_CAP nothing.
 const LIVE_CAP: int = 160
@@ -1033,17 +1032,11 @@ static func whale_caption_line_height(font_px: int, outline_px: int) -> float:
 	return caption_font().get_height(font_px) + float(outline_px)
 
 
-## The captions' font: Fredoka at the theme's bold weight (part 4, 6).
+## The captions' font: the theme's bold font (part 4, 6).
 static func caption_font() -> Font:
 	if _caption_font == null:
-		var variation: FontVariation = FontVariation.new()
-		var file: Font = load(CAPTION_FONT_PATH) as Font if ResourceLoader.exists(CAPTION_FONT_PATH) else null
-		if file == null:
-			_caption_font = ThemeDB.fallback_font
-			return _caption_font
-		variation.base_font = file
-		variation.variation_opentype = {FONT_WEIGHT_TAG: FONT_WEIGHT_BOLD}
-		_caption_font = variation
+		var font: Font = load(CAPTION_FONT_PATH) as Font if ResourceLoader.exists(CAPTION_FONT_PATH) else null
+		_caption_font = font if font != null else ThemeDB.fallback_font
 	return _caption_font
 
 
@@ -2118,7 +2111,8 @@ static func ink_span(text_sample: String, font_px: int, outline_px: int) -> Vect
 		var glyph_size: Vector2 = ts.font_get_glyph_size(rid, glyph_key, index)
 		if glyph_size.y <= 0.0:
 			continue
-		var offset: Vector2 = ts.font_get_glyph_offset(rid, glyph_key, index)
+		# The shaped glyph's own offset carries the font's baseline offset (SOU-269).
+		var offset: Vector2 = ts.font_get_glyph_offset(rid, glyph_key, index) + (glyph.get("offset", Vector2.ZERO) as Vector2)
 		top = minf(top, offset.y)
 		bottom = maxf(bottom, offset.y + glyph_size.y)
 	ts.free_rid(shaped)

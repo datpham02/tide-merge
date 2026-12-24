@@ -47,8 +47,9 @@ const PREVIEW_MAX_RADIUS: float = 64.0
 const SCORE_ROOM: float = 388.0
 ## Gap between the bottom of the Best pill and the top of the score at its peak (px).
 const SCORE_GAP_Y: float = 6.0
-## Height of a digit in Fredoka bold, as a fraction of the font size (generous).
-const SCORE_DIGIT_EM: float = 0.75
+## Height of a digit in Baloo 2 ExtraBold, as a fraction of the font size (generous:
+## measured 0.639 with the overshoot, SOU-269; it was 0.75 for Fredoka).
+const SCORE_DIGIT_EM: float = 0.68
 ## The score's font is fixed: the largest size at which the widest 6-character
 ## value (`UiFormat.score_compact`) fits `SCORE_ROOM` at the peak of its bump,
 ## never above this.

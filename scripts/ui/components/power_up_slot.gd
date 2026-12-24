@@ -119,8 +119,12 @@ func _build_body() -> void:
 	_badge_label.add_theme_color_override("font_color", UiTokens.NAVY if is_ribbon() else UiTokens.WHITE)
 	_badge_label.add_theme_constant_override("outline_size", 0)
 	if is_ribbon():
-		var spaced: FontVariation = FontVariation.new()
-		spaced.base_font = _badge_label.get_theme_font("font")
+		# A copy of the theme's font, not a variation on top of it: a FontVariation of a
+		# FontVariation keeps neither the weight nor the line correction (SOU-269).
+		var theme_font: Font = _badge_label.get_theme_font("font")
+		var spaced: FontVariation = theme_font.duplicate() as FontVariation if theme_font is FontVariation else FontVariation.new()
+		if not (theme_font is FontVariation):
+			spaced.base_font = theme_font
 		spaced.spacing_glyph = UiTokens.TRAY_FREE_SPACING
 		_badge_label.add_theme_font_override("font", spaced)
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
