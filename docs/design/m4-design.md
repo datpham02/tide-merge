@@ -207,6 +207,8 @@ The tank may overlap nothing of the strip. When a floor item sits at the tank's 
 
 M2's Ocean Book toast is a picture plus words. M4 needs three one-line messages ("Tank is full", and the two of 5.5). They use **the same place and motion as the book toast** (centre of the screen, floats up about 200 px while it fades, about 1.2 s; Reduce Motion: a plain fade), a plate with **one short line of at most 24 characters**, ignoring touches. It is a UI component (`ui-designer`); the book toast is not changed.
 
+*Built note (SOU-266, Board 2026-12-24):* the toast can be given a **band** to play in instead of the centre. In a band it starts centred, keeps 16 px to every edge of the band for its whole life (the shadow included) and rises at most 40 px, only as far as the band allows; times, look and fade are unchanged, and under Reduce Motion it does not move. Only the signed-out Ranking screen gives a band (5.8.8); without one (Aquarium, menu, Skins, the other Ranking states) it keeps the centre and the 200 px.
+
 ### 4.5 Android Back
 
 | Screen | Back does |
@@ -431,6 +433,7 @@ The stub's "Test leaderboard" panel (SOU-181) is **retired** when the screen mer
 - **Back during a pending sign-in** leaves the screen at once. If the sign-in later succeeds, the opt-in is saved and the submissions are sent as above and **nothing opens or shows**; if it fails, nothing shows.
 - **Opted in but not signed in** (the device account was signed out): the screen is Signed out too and the same button asks again. **Signed in by the silent start at launch:** the screen goes straight to Loading.
 - **The Settings switch** and "no sign-out call" are as in 5.3. The switch off hides the cup, so the screen cannot be opened.
+- *Built note (SOU-266, Board 2026-12-24):* on the Signed-out screen the centre of the screen is the state's message ("Sign in with Google Play Games to see the ranking."), so the toasts "Not signed in" and "No connection" play in the **empty band between the panel's bottom and Sign in's top** (from the layout rectangles of 7.1, so at every size and inset), as in 4.4's band note. A second message while one is on screen replaces it; two never stack.
 
 #### 5.8.9 Privacy and safety
 
