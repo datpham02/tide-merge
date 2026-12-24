@@ -9,7 +9,8 @@ extends SceneTree
 ##
 ## Written:
 ##   1. scene_<id>_1080x1920.png     the 11 scenes (standard, t1..t8, the 2 themes) in play with a full pile (the
-##                                   pile below, Classic) and the limit line; contact_sheet.png, the 11 side by side
+##                                   pile below, Classic) and the limit line; contact_sheet.png, the 11 side by side;
+##                                   empty_sheet.png, the 11 with no piece (to judge the plants)
 ##   2. standard_1080x2640.png, standard_1440x1920.png
 ##   3. pile_<scene>_<set>.png       The Deep and Abyss Gate with Classic, Candy Shore and Neon Reef
 ##   4. motion_strip_standard.png    4 frames of the standard scene 2 s apart (motion on, a swimmer crossing): sway,
@@ -61,7 +62,10 @@ class Review:
 	const SHEET_COLUMNS: int = 4
 	const SHEET_CELL: Vector2i = Vector2i(360, 640)
 	const PERF_FRAMES: int = 120
-	const SHOTS_EXPECTED: int = 11 + 1 + 2 + 6 + 1 + 2 + 1 + 3
+	## A screen's pop-in (UiMotion.POP_TIME, 0.24 s) and the fan's opening end well within this: frames alone end
+	## too early at a high frame rate (the Board's shop.png was caught mid fade-in).
+	const SCREEN_WAIT_S: float = 1.0
+	const SHOTS_EXPECTED: int = 11 + 1 + 1 + 2 + 6 + 1 + 2 + 1 + 3
 
 	## The in-memory store saves when a skin is equipped or a screen opens; with no path that writes `.tmp` into the
 	## project. It saves to a throwaway user:// file instead, deleted at the end (`_drop_store`).
@@ -99,6 +103,11 @@ class Review:
 				"scene_%s_1080x1920.png" % scene[0])
 			sheet.append(image)
 		_save(_contact_sheet(sheet), "contact_sheet.png")
+		print("render_pool_review: the 11 empty pools")
+		var empty: Array[Image] = []
+		for scene: Array in SCENES:
+			empty.append(await _empty_shot(str(scene[1]), int(scene[2])))
+		_save(_contact_sheet(empty), "empty_sheet.png")
 		await _resize(2640)
 		await _scene_shot("standard", "pt_classic", 0, "cs_classic", "standard_1080x2640.png")
 		_stage.size = Vector2i(1440, 1920)
@@ -145,6 +154,16 @@ class Review:
 		var image: Image = await _grab(_stage)
 		_save(image, file_name)
 		return image
+
+	## The scene of `theme_id` / `tier` with no piece (so the plants can be judged), motion off. Not saved alone:
+	## it goes on empty_sheet.png.
+	func _empty_shot(theme_id: String, tier: int) -> Image:
+		_prepare("cs_classic", theme_id)
+		if tier > 0:
+			_background().set_tier(tier)
+		_background().reduce_motion = true
+		await _frames(SETTLE_FRAMES)
+		return await _grab(_stage)
 
 	func _contact_sheet(images: Array[Image]) -> Image:
 		if not capture:
@@ -195,10 +214,17 @@ class Review:
 		_place_pile()
 		await _frames(SETTLE_FRAMES)
 		await _save_stage("tray_closed.png")
+		# The game is prepared, never in play, so its tray is off and the fan would not open: switch the tray on for
+		# the shot (as render_phase4.gd's hud_fan_armed sees it in play), then off again.
+		_game.power_ups.set_enabled(true)
 		_hud.open_fan()
-		await _frames(SETTLE_FRAMES * 2)
+		await tree.create_timer(SCREEN_WAIT_S).timeout
+		if not _hud.fan_open():
+			push_error("render_pool_review: the power-up fan did not open")
+			errors += 1
 		await _save_stage("tray_open.png")
 		_hud.close_fan()
+		_game.power_ups.set_enabled(false)
 		await _frames(SETTLE_FRAMES)
 
 	## Shot 5: the Shop and the Skins screen with each pool theme selected, each in its own 1080 x 1920 viewport.
@@ -208,7 +234,7 @@ class Review:
 		if shop != null:
 			shop.call("setup", economy)
 			shop.call("open")
-			await _frames(SETTLE_FRAMES * 2)
+			await tree.create_timer(SCREEN_WAIT_S).timeout
 			_save(await _grab(shop.get_parent() as SubViewport), "shop.png")
 			_drop_screen(shop)
 		for theme_id: String in THEMES:
@@ -219,7 +245,7 @@ class Review:
 			skins.call("open")
 			skins.call("select_category", SkinCatalog.CATEGORY_POOL_THEME)
 			skins.call("select_skin", theme_id)
-			await _frames(SETTLE_FRAMES * 3)
+			await tree.create_timer(SCREEN_WAIT_S).timeout
 			_save(await _grab(skins.get_parent() as SubViewport), "skins_%s.png" % theme_id)
 			_drop_screen(skins)
 

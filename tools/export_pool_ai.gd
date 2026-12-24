@@ -54,6 +54,12 @@ const ICON_SIZE: int = 160
 const ICON_FILL: int = 144
 ## The icon's drawing is measured on its body (alpha above this), not its soft edge.
 const ICON_BOX_ALPHA: int = 128
+## Mirrored left to right (Board, SOU-260 review of 4c6d2e0): the tray's count badge sits at the slot's top right
+## and hid Pop's star, the part that says "pop"; mirrored, the star is at the upper left.
+const ICON_FLIP: Array[String] = ["pop"]
+## The drawing moved inside its canvas, in canvas px (+x right, +y down; at most the 8 px margin), so less of it
+## lies under the count badge (the top right of the slot). Measured by tests/test_pool_background.gd's badge check.
+const ICON_SHIFT: Dictionary = {"pop": Vector2i(0, 6), "shrink": Vector2i(-7, 6), "wave": Vector2i(-7, 6)}
 
 var report: PackedStringArray = []
 var quality: float = 0.0
@@ -166,19 +172,24 @@ func _export_icon(icon: String) -> void:
 		_fail("cannot read %s%s.webp" % [ICON_SRC, icon])
 		return
 	clear_faint(img)
+	if ICON_FLIP.has(icon):
+		img.flip_x()
 	var body: Rect2i = alpha_box(img, ICON_BOX_ALPHA)
 	var k: float = float(ICON_FILL) / float(maxi(body.size.x, body.size.y))
-	# The whole visible drawing (soft edge included) at the body's scale, centred on the body.
+	# The whole visible drawing (soft edge included) at the body's scale, centred on the body, then moved by its
+	# shift (the source window moves the other way).
 	var src_side: int = roundi(float(ICON_SIZE) / k)
-	var origin: Vector2i = Vector2i(roundi(body.get_center().x - src_side * 0.5), roundi(body.get_center().y - src_side * 0.5))
+	var shift: Vector2 = Vector2(ICON_SHIFT.get(icon, Vector2i.ZERO)) / k
+	var origin: Vector2i = Vector2i(roundi(body.get_center().x - src_side * 0.5 - shift.x),
+		roundi(body.get_center().y - src_side * 0.5 - shift.y))
 	var square: Image = Image.create_empty(src_side, src_side, false, Image.FORMAT_RGBA8)
 	var src_rect: Rect2i = Rect2i(origin, Vector2i(src_side, src_side)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 	square.blit_rect(img, src_rect, src_rect.position - origin)
 	var out: Image = scaled(square, Vector2i(ICON_SIZE, ICON_SIZE))
 	_save_png(out, ICON_OUT + "shop_icon_" + icon + ".png")
 	var drawn: Rect2i = alpha_box(out, ICON_BOX_ALPHA)
-	report.append("%sshop_icon_%s.png: drawing %d x %d of 160 (source body %s)" % [ICON_OUT, icon, drawn.size.x,
-		drawn.size.y, body])
+	report.append("%sshop_icon_%s.png: drawing %d x %d of 160 at %s%s (source body %s)" % [ICON_OUT, icon, drawn.size.x,
+		drawn.size.y, drawn.position, ", mirrored" if ICON_FLIP.has(icon) else "", body])
 
 
 static func load_source(path: String) -> Image:

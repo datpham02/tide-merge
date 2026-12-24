@@ -567,63 +567,86 @@ static func _pair(value: Variant, alpha: float) -> Array:
 
 
 ## One scene: its folder (the picture is `scene.webp` there), near pieces
-## [piece, x, scale, flip, base y?] at the walls clear of the painted corals
-## and rocks (SOU-260; none with x in skin_near_clear_x), swimmers [name, y,
-## scale] and the engine tints: the near tint lowers the plants to the
-## scene's light, the swimmers are faint dark far shapes, and the rays and
-## caustics only add a soft shimmer to the painted light.
+## [piece, x, scale, flip, base y?] and swimmers [name, y, scale], and the
+## engine tints: the near tint lowers the plants to the scene's light, the
+## swimmers are faint dark far shapes, and the rays and caustics only add a
+## soft shimmer to the painted light.
+## The plants (Board, SOU-260 review of 4c6d2e0) frame both walls as in the
+## approved mock: groups of two or three at x 30 to 190 and 810 to 970 (a
+## small one may stand nearer the clear band, never in skin_near_clear_x),
+## with different heights and flips, not mirrored left to right, in front of
+## the painted rocks' edges and clear of the painted corals' middles. Tall
+## seaweed stands about 200 to 270 px high, kelp 350 to 480 (texture
+## heights 330 and 440 times the scale). Kelp Reef is a kelp forest (5 kelp
+## in two groups); Open Water stays sparse. Each entry is drawn over the one
+## before it, so the tall back plants come first; a lower base (y) stands
+## nearer the viewer.
 static func scene_data(tier: int) -> Dictionary:
 	match tier:
 		1:
 			return _entry("t1_shallows", "tiers/1_shallows/",
-				[["grass_tuft", 22.0, 0.6, false], ["seaweed_short", 228.0, 0.5, false],
-				["seaweed_short", 770.0, 0.5, true], ["grass_tuft", 985.0, 0.6, true]],
+				[["seaweed_tall", 38.0, 0.72, true, 1490.0], ["grass_tuft", 215.0, 0.7, false, 1494.0],
+				["seaweed_tall", 805.0, 0.64, false, 1488.0], ["grass_tuft", 870.0, 0.62, true, 1496.0],
+				["seaweed_short", 975.0, 0.6, true, 1497.0]],
 				[["fish_school", 520.0, 0.8], ["turtle", 860.0, 0.8]],
 				Color.WHITE, Color("#3A9CC8"), 0.16, Color.WHITE, 0.3, Color.WHITE, 0.22)
 		2:
 			return _entry("t2_sandbar", "tiers/2_sandbar/",
-				[["seaweed_short", 222.0, 0.5, false], ["grass_tuft", 255.0, 0.55, false],
-				["grass_tuft", 748.0, 0.55, true]],
+				[["seaweed_tall", 135.0, 0.8, false, 1488.0], ["seaweed_tall", 40.0, 0.66, true, 1495.0],
+				["grass_tuft", 222.0, 0.72, false, 1494.0],
+				["seaweed_tall", 815.0, 0.74, true, 1490.0], ["seaweed_short", 762.0, 0.58, false, 1496.0],
+				["grass_tuft", 985.0, 0.7, true, 1497.0]],
 				[["fish_school", 600.0, 0.8], ["ray", 900.0, 0.7]],
 				Color.WHITE, Color("#4E9E8A"), 0.16, Color("#FFF6E0"), 0.28, Color.WHITE, 0.22)
 		3:
 			return _entry("t3_tide_pools", "tiers/3_tide_pools/",
-				[["grass_tuft", 250.0, 0.7, false], ["grass_tuft", 748.0, 0.65, true]],
+				[["seaweed_tall", 185.0, 0.66, false, 1492.0], ["seaweed_short", 62.0, 0.7, true, 1496.0],
+				["grass_tuft", 240.0, 0.6, true, 1495.0],
+				["seaweed_tall", 820.0, 0.72, true, 1494.0], ["seaweed_short", 950.0, 0.6, false, 1497.0],
+				["grass_tuft", 768.0, 0.55, false, 1496.0]],
 				[["fish_school", 560.0, 0.8], ["jellyfish", 800.0, 0.8]],
 				Color.WHITE, Color("#1E8A8A"), 0.16, Color.WHITE, 0.25, Color.WHITE, 0.2)
 		4:
 			return _entry("t4_open_water", "tiers/4_open_water/",
-				[["seaweed_tall", 185.0, 0.6, false], ["grass_tuft", 248.0, 0.6, false],
-				["kelp_ribbon", 775.0, 0.55, true], ["grass_tuft", 815.0, 0.5, true]],
+				[["seaweed_tall", 160.0, 0.78, false, 1490.0], ["grass_tuft", 95.0, 0.7, true, 1496.0],
+				["kelp_ribbon", 815.0, 0.82, true, 1490.0]],
 				[["whale", 760.0, 1.0], ["ray", 1040.0, 0.7], ["fish_school", 460.0, 0.7]],
 				Color.WHITE, Color("#1A70B8"), 0.16, Color.WHITE, 0.25, Color.WHITE, 0.16)
 		5:
 			return _entry("t5_kelp_reef", "tiers/5_kelp_reef/",
-				[["kelp_ribbon", 225.0, 0.6, false], ["grass_tuft", 255.0, 0.5, false],
-				["grass_tuft", 748.0, 0.5, true], ["kelp_ribbon", 775.0, 0.7, true]],
+				[["kelp_ribbon", 115.0, 1.08, true, 1480.0], ["kelp_ribbon", 38.0, 0.92, false, 1494.0],
+				["kelp_ribbon", 185.0, 0.8, false, 1488.0], ["grass_tuft", 235.0, 0.62, true, 1496.0],
+				["kelp_ribbon", 960.0, 1.04, true, 1490.0], ["kelp_ribbon", 875.0, 0.84, false, 1495.0],
+				["grass_tuft", 812.0, 0.7, false, 1497.0]],
 				[["fish_school", 560.0, 0.8], ["turtle", 900.0, 0.8]],
 				Color.WHITE, Color("#3E8A50"), 0.16, Color("#F2FFE0"), 0.22, Color("#F2FFE0"), 0.15)
 		6:
 			return _entry("t6_the_deep", "tiers/6_the_deep/",
-				[["glow_anemone", 200.0, 0.6, false], ["seaweed_short", 250.0, 0.45, false],
-				["grass_tuft", 752.0, 0.5, true], ["glow_anemone", 795.0, 0.65, true]],
+				[["seaweed_tall", 60.0, 0.7, false, 1494.0], ["glow_anemone", 150.0, 0.8, false, 1494.0],
+				["grass_tuft", 210.0, 0.6, true, 1496.0],
+				["kelp_ribbon", 950.0, 0.82, true, 1490.0], ["glow_anemone", 860.0, 0.72, true, 1496.0]],
 				[["jellyfish", 640.0, 0.9], ["whale", 980.0, 0.8]],
 				Color("#6F90B8"), Color("#021A33"), 0.22, Color("#9FD8FF"), 0.12, Color("#6FE3EF"), 0.08)
 		7:
 			return _entry("t7_storm_shelf", "tiers/7_storm_shelf/",
-				[["grass_tuft", 200.0, 0.6, false], ["grass_tuft", 250.0, 0.5, true],
-				["grass_tuft", 750.0, 0.55, false], ["seaweed_short", 800.0, 0.45, true]],
+				[["seaweed_tall", 175.0, 0.7, false, 1492.0], ["seaweed_short", 60.0, 0.65, true, 1496.0],
+				["grass_tuft", 238.0, 0.6, false, 1496.0],
+				["seaweed_tall", 830.0, 0.66, true, 1494.0], ["grass_tuft", 920.0, 0.7, true, 1497.0]],
 				[["fish_school", 700.0, 0.7], ["ray", 960.0, 0.6]],
 				Color("#A0B0BC"), Color("#1A3448"), 0.2, Color("#D8E4EA"), 0.08, Color.WHITE, 0.06)
 		8:
 			return _entry("t8_abyss_gate", "tiers/8_abyss_gate/",
-				[["glow_anemone", 195.0, 0.6, false], ["glow_anemone", 245.0, 0.45, true],
-				["seaweed_short", 755.0, 0.4, false], ["glow_anemone", 795.0, 0.6, true]],
+				[["seaweed_tall", 70.0, 0.66, false, 1495.0], ["glow_anemone", 175.0, 0.8, false, 1494.0],
+				["glow_anemone", 240.0, 0.55, true, 1497.0],
+				["seaweed_short", 870.0, 0.7, true, 1494.0], ["glow_anemone", 800.0, 0.75, true, 1496.0],
+				["glow_anemone", 950.0, 0.6, false, 1497.0]],
 				[["jellyfish", 640.0, 0.9], ["jellyfish", 900.0, 0.7], ["whale", 1060.0, 0.6]],
 				Color("#8A84C8"), Color("#120A3A"), 0.22, Color.WHITE, 0.0, Color("#B48CFF"), 0.06)
 	return _entry("standard", "standard/",
-		[["seaweed_tall", 212.0, 0.55, false], ["grass_tuft", 252.0, 0.55, true],
-		["grass_tuft", 748.0, 0.5, false], ["seaweed_tall", 790.0, 0.55, true]],
+		[["seaweed_tall", 188.0, 0.8, false, 1478.0], ["seaweed_tall", 30.0, 0.68, true, 1495.0],
+		["grass_tuft", 105.0, 0.7, false, 1494.0],
+		["seaweed_tall", 815.0, 0.76, true, 1482.0], ["seaweed_short", 885.0, 0.7, false, 1495.0],
+		["grass_tuft", 975.0, 0.75, true, 1497.0]],
 		[["fish_school", 520.0, 0.8], ["ray", 820.0, 0.7], ["whale", 1010.0, 0.7], ["turtle", 700.0, 0.8],
 		["jellyfish", 620.0, 0.8]],
 		Color.WHITE, Color("#1F6FB5"), 0.16, Color.WHITE, 0.3, Color.WHITE, 0.2)

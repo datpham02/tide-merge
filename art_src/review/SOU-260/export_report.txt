@@ -15,7 +15,7 @@ res://assets/pool_bg/near/seaweed_short.png: 150 x 170 (source box [P: (281, 453
 res://assets/pool_bg/near/kelp_ribbon.png: 114 x 440 (source box [P: (318, 16), S: (387, 1488)])
 res://assets/pool_bg/near/grass_tuft.png: 54 x 110 (source box [P: (366, 386), S: (311, 633)])
 res://assets/pool_bg/near/glow_anemone.png: 124 x 120 (source box [P: (306, 255), S: (700, 677)])
-res://assets/ui/art/phase3/shop_icon_pop.png: drawing 136 x 144 of 160 (source body [P: (151, 120), S: (974, 1033)])
-res://assets/ui/art/phase3/shop_icon_shrink.png: drawing 144 x 144 of 160 (source body [P: (54, 59), S: (1145, 1147)])
-res://assets/ui/art/phase3/shop_icon_wave.png: drawing 138 x 144 of 160 (source body [P: (211, 222), S: (820, 858)])
+res://assets/ui/art/phase3/shop_icon_pop.png: drawing 136 x 144 of 160 at (12, 14), mirrored (source body [P: (129, 120), S: (974, 1033)])
+res://assets/ui/art/phase3/shop_icon_shrink.png: drawing 144 x 144 of 160 at (1, 14) (source body [P: (54, 59), S: (1145, 1147)])
+res://assets/ui/art/phase3/shop_icon_wave.png: drawing 138 x 144 of 160 at (4, 14) (source body [P: (211, 222), S: (820, 858)])
 exit 0

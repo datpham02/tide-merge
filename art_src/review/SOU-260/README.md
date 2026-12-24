@@ -17,4 +17,11 @@ The Board Operator runs, from the repository root:
 
     godot --path . --audio-driver Dummy --script res://tools/render_pool_review.gd -- art_src/review/SOU-260
 
-It writes 27 PNG files and `perf.txt` into this folder (a headless dry run of the same tool completes, 27 of 27).
+It writes 28 PNG files and `perf.txt` into this folder (a headless dry run of the same tool completes, 28 of 28,
+0 errors). Since the Board Operator's review of 4c6d2e0: `empty_sheet.png` (the 11 scenes with no piece, to judge
+the plants), `tray_open.png` with the fan really open (the tray is switched on for the shot; the tool reports an
+error if the fan does not open), and `shop.png` / `skins_*.png` taken 1 s after the screen opens (after its
+fade-in).
+
+`cpu_preview/` shows the plants and icons of 4c6d2e0 (Pop not yet mirrored); the new ones are only in the engine
+renders.
