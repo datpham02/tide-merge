@@ -7,3 +7,7 @@
 - Approved by the Board: "Duyệt 12 ảnh" and "Duyệt, đưa vào game".
 - Not yet checked: OpenAI's terms for commercial use. This must be settled before release.
 - Do not regenerate or edit these files without the Board's approval.
+
+## Brighter Neon Reef (SOU-268, 2026-12-24)
+
+The 11 `cs_neon_reef` images were replaced by brighter redraws: light body colours, the same pose, face and neon rim. Board: "mấy skin thì đang đậm màu quá khiến nó khó nhìn", then "Nước vừa" after seeing them in the pool. Made by the Game Artist with ChatGPT image generation (Codex image_gen), as edits of the images they replace; lossless WebP of the unmodified PNGs. The older dark images are in the git history. `cs_candy_shore` did not change.
