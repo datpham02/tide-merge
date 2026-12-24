@@ -235,7 +235,7 @@
       "earn": { "rule": "book_complete" },
       "wave": 1,
       "art": "assets/skins/fx/fx_pearl_shimmer/",
-      "tints": ["#F4F7FF", "#FFD6E8"],
+      "tints": ["#FFFFFF", "#FFB3D4"],
       "fx": { "motion": "rise_float", "count": 10, "lifetime_s": 1.2, "size_px": [30, 44], "speed": 10 },
       "unlock_text": "Finish the Ocean Book"
     },
@@ -248,7 +248,7 @@
       "earn": { "rule": "events_cleared", "count": 12 },
       "wave": 1,
       "art": "assets/skins/fx/fx_tide_ribbons/",
-      "tints": ["#4DA6E8", "#7FE3C8"],
+      "tints": ["#F2FEFF", "#8CF7D6"],
       "fx": { "motion": "orbit_swirl", "count": 6, "lifetime_s": 1.0, "size_px": [48, 64], "speed": 14 },
       "unlock_text": "Clear all 12 Event Maps"
     }
