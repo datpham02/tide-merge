@@ -392,6 +392,8 @@ func test_visit_on_screen() -> bool:
 	await _wait_until(func() -> bool: return plankton.has_landed, 120)
 	var view: SharkView = game.shark_view
 	assert_not_null(view, "the game has a shark view")
+	# The system's Reduce Motion may read on in a headless run: the bite's motion is checked here.
+	view.reduce_motion = false
 	assert_eq(_controls(view).size(), 0, "nothing in it catches a touch")
 	game.sound.reset_counts()
 	game.level_time = 19.9
@@ -407,6 +409,7 @@ func test_visit_on_screen() -> bool:
 	if is_instance_valid(plankton):
 		assert_true(view.marker_position().distance_to(plankton.position) < 12.0, "the marker follows the moving piece")
 	await _wait_until(func() -> bool: return game.shark.phase == SharkEvent.Phase.BITE, 240)
+	await tree().process_frame
 	await tree().process_frame
 	assert_true(view.is_pose_visible(), "the bite pose shows at the bite")
 	if view.bite_time() < SharkView.SNAP_AT:

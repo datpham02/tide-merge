@@ -208,6 +208,31 @@ func test_b22_current_art_has_the_deep_blue_rim() -> bool:
 	return true
 
 
+# --- The review renderer ------------------------------------------------------
+
+## tools/render_events_review.gd parses and runs every shot headless without a
+## frame (capture off): the 15 pictures and, with --frames, the whole visit at
+## 60 fps; its warning is the play timing.
+func test_review_renderer_runs_without_capture() -> bool:
+	var script: GDScript = load("res://tools/render_events_review.gd") as GDScript
+	assert_true(script != null and script.can_instantiate(), "the renderer parses")
+	var review: Variant = script.Review.new(tree(), "res://.godot/sou262_review_dry_run")
+	review.capture = false
+	review.frames = true
+	var time_scale: float = Engine.time_scale
+	# The renderer's stand-ins swap the shared power-ups' economy for an in-memory one: put it back after.
+	var shared_economy: Economy = PowerUps._shared.economy if PowerUps._shared != null else null
+	var code: int = await review.run_review()
+	if PowerUps._shared != null and shared_economy != null:
+		PowerUps._shared.economy = shared_economy
+	assert_eq(Engine.time_scale, time_scale, "the time scale is given back")
+	assert_eq(code, 0, "it runs every shot")
+	assert_eq((review.written as Array).size(), 15, "15 pictures")
+	assert_eq(float(script.Review.WARNING_S), Balance.load_default().get_float("shark_warn_s"), "the warning is shark_warn_s")
+	assert_eq((script.Review.KEY_TIMES as Array).size(), 10, "10 key frames")
+	return true
+
+
 # --- B19: the shark -----------------------------------------------------------
 
 ## 8.1: full colour (alpha 1, no tint), 360 px wide x the pool's scale, facing

@@ -791,12 +791,14 @@ The design text §14.1 item 1 says "the existing shark's colours" for the bite w
 
 | # (14.1) | Export | Size px |
 |---|---|---|
-| 1 | `assets/levels/hungry_shark_glide.svg` | 360 × 169 |
-| 1 | `assets/levels/hungry_shark_bite_body.svg`, `_mouth_open.svg`, `_mouth_closed.svg` | 360 × 360 |
-| 1 | `assets/levels/hungry_shark_burp_bubble.svg` | 64 (spawned at 12–28) |
+| 1 | `assets/levels/hungry_shark_glide.png` (SOU-262: painted, full colour, faces right; from `art_src/levels_ai/shark_glide.webp`) | drawn 360 wide; file 540 × 252 (1.5 ×) |
+| 1 | `assets/levels/hungry_shark_bite_open.png`, `_bite_closed.png` (SOU-262: painted, one crop and scale, canvas centred on the mouth; from `shark_bite_open.webp`, `shark_bite_closed.webp`) | drawing drawn 360 wide; file 568 × 654 (1.5 ×) |
+| 1 | burps: `assets/fx/fx_bubble.png` (the old `hungry_shark_burp_bubble.svg` is retired) | spawned at 12–28, one at 44 |
 | 2 | `assets/levels/hungry_shark_marker.svg` | 256 (scaled per piece) |
-| 3 | `assets/levels/current_chevron.svg` (points right; tile ×1–3 at a 96 step; flip for left) | 128 |
-| 4 | `assets/levels/current_streak.svg` | 96 × 32 |
+| 3 | `assets/levels/current_chevron.png` (SOU-262: painted with the deep-blue rim; points right; tile ×1–3 at a 96 step; flip for left). The old `current_chevron.svg` stays only for `art_src/levels/events/tools/export_m5.gd` | drawn 128 (drawing 110 high); file 192 (1.5 ×) |
+| 4 | `assets/levels/current_streak.png` (SOU-262: painted with the deep-blue rim, head right) | drawn 96 × 32 (drawing 84 long); file 144 × 48 (1.5 ×) |
+
+SOU-262 (Board, 2026-12-24: *"Mà tôi nghĩ nên thêm 1 hiệu ứng cắn của cá mập nhỉ ? Có màu , bơi phía sau sinh vật"*): the hungry shark is now the Board-approved painted shark in full colour, swimming behind the pieces, with its own bite effect (`docs/design/phase4-revamp/phase4-effects.md` 8.1). This supersedes the navy-family and "no face, 35 %" rows of 21.2 for the glide and the bite; the visitor is still never in a bubble and still named "hungry shark". The painted sources and their exporter (`tools/export_events_ai.gd`) are the source of these files; the SVG sources under `art_src/levels/shark/` and `current/` no longer feed the game. Rim of the current's art: the art × 0.7 + 80 of 255 over its alpha grown 4.5 px and blurred 1.2 px (drawn size) in RGB (8, 78, 150) at 0.9 (chevron) and 0.75 (streak).
 | 5, 6, 11 | `assets/ui/art/levels/rule_*.svg`, `goal_*.svg`, `menu_levels.svg` | 128 |
 | 7 | `assets/ui/art/levels/star_{clear,no_powerups,calm_water}_{filled,empty}_{48,96}.svg` | 48 and 96 |
 | 8 | `assets/ui/art/levels/level_node_{locked,open,cleared}.svg`; `level_node_finale_ring.svg` (overlay, offset (−20, −22) from the node) | 136; ring 176 |
