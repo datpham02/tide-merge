@@ -30,6 +30,13 @@ Book entries) is used for both.
 - flags for a text whose ink leaves its plate sideways or overlaps another text's ink:
   none, before or after, at any of the three sizes.
 
-To run it again: copy `tools/*.gd` into `tests/`, let `tests/run_tests.gd` pick only
+The end of `text_checks.txt` lists the **free-area gaps** (QA / Board on PR #159): every
+banner title, the screen titles on `title_ribbon`, and every Skins and Aquarium card name,
+measured against the free area of the plate (between the wood board's nail bars, inside
+the ribbon's outline, between the stars, inside the card's cream area), from
+`tests/test_font_free_area.gd`. `level_fail` and `skins` were rendered again after that fix
+("Not this time" 66, Candy Shore 32); the Aquarium picture's first tab did not change.
+
+To run it again (`_only` in the render probe picks the screens of a partial run): copy `tools/*.gd` into `tests/`, let `tests/run_tests.gd` pick only
 `test_zz_probe*` for the run, set `PHASE` in the render probe to "before" (on `main`) or
 "after", and run the headless test command. Put the runner back afterwards.

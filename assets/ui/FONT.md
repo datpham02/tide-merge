@@ -41,6 +41,11 @@
   condition lines, 48 px lines, the Shop card's Board floors, the Game Over
   score), keep their Fredoka value. See the note over the type scale in
   `ui_tokens.gd`.
+- **Free area, not the whole plate.** A fit measures against the part of the
+  plate a word may use: banner titles keep 12 px to the wood board's nail bars
+  or the ribbon's outline (`TitleBanner.text_room`), screen titles 12 px to the
+  ribbon's stars, card names 10 px inside the card's cream area (182 wide).
+  `tests/test_font_free_area.gd` measures the drawn ink against these.
 - **Fredoka** (`Fredoka-Variable.ttf`, its licence `OFL.txt`, Copyright 2016
   The Fredoka Project Authors) is no longer loaded by the game. It stays in this
   folder only because the art export tools under `art_src/` (home, phase 2, 3, 4)

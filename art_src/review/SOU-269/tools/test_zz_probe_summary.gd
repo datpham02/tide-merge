@@ -20,7 +20,9 @@ static func _screen_of(path: String) -> String:
 func _parse(phase: String) -> Dictionary:
 	var by_shot: Dictionary = {}
 	var re: RegEx = RegEx.create_from_string("^(?<shot>\\S+) \\| (?<path>\\S+) \\| '(?<text>.*)' size (?<size>\\d+) lines (?<lines>\\d+) \\| box " + RECT + " ink " + RECT + " \\| cap_centre-box_centre (?<dy>-?[\\d.]+)(?<na> \\(n/a\\))? \\| plate (?<plate>-|" + RECT + ")")
-	for file: String in ["report_ui.txt", "report_hud.txt"]:
+	for file: String in ["report_ui.txt", "report_hud.txt", "report_ui_rerun.txt"]:
+		if not FileAccess.file_exists(DIR + phase + "/" + file):
+			continue
 		# A shot measured again in a later file (a rerun) replaces the earlier lines.
 		var fresh: Dictionary = {}
 		var text: String = FileAccess.get_file_as_string(DIR + phase + "/" + file)

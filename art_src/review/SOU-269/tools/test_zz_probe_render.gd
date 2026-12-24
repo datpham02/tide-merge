@@ -16,7 +16,9 @@ var _ui: UiRoot = null
 var _economy: Economy = null
 var _original_size: Vector2i = Vector2i.ZERO
 var _report: PackedStringArray = []
-var _only: Array[String] = []
+## Screens to render again ("" = all). A partial run writes report_ui_rerun.txt, which the
+## summary reads after report_ui.txt, so its shots replace the earlier ones.
+var _only: Array[String] = ["level_fail", "skins", "aquarium"]
 
 
 func real_time_tests() -> Array[String]:
@@ -284,7 +286,7 @@ func test_probe_render_ui_root_screens() -> bool:
 	AdOffers.set_shared(null)
 	host.queue_free()
 	await _stop()
-	_write_report("report_ui")
+	_write_report("report_ui" if _only.is_empty() else "report_ui_rerun")
 	return true
 
 
@@ -361,5 +363,6 @@ func test_probe_render_hud_and_captions() -> bool:
 	tree().root.size = _original_size
 	await _frames(2)
 	_remove_files()
-	_write_report("report_hud")
+	if _wanted("hud") or _wanted("captions"):
+		_write_report("report_hud")
 	return true
