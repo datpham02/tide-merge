@@ -13,7 +13,8 @@ extends SceneTree
 ##   1. bite_left.png, bite_right.png  the bite on a Clownfish of the full pile as KEY_TIMES (10 frames, s from the
 ##                                     bite) on one sheet (5 x 2, left to right, top to bottom), the shark entering
 ##                                     from the left wall, then from the right wall
-##      bite_wall.png, bite_floor.png  the same for the pile piece nearest a wall and the lowest one
+##      bite_wall.png, bite_floor.png  the same for the biteable pile piece nearest a wall, and for a biteable
+##                                     creature put on the floor in place of the pile's lowest piece
 ##   2. with --frames: frames/visit_0000.jpg ...  the whole visit from the left (warning, bite, leave and the last
 ##                                     burp) at 60 fps, 720 px wide
 ##   3. current_<scene>_<right|left>.png  the gust 0.6 s in (after the surge), strength 2, on standard, Shallows,
@@ -66,8 +67,8 @@ class Review:
 	## The current's scenes: [file id, tier (0: standard)].
 	const CURRENT_SCENES: Array[Array] = [["standard", 0], ["shallows", 1], ["kelp_reef", 5], ["abyss_gate", 8]]
 	## The bite's key frames, seconds from the bite: the glide in, following, the dive, the open pop, the creature
-	## in the mouth, the snap, the splash, the chew, the swim out, leaving.
-	const KEY_TIMES: Array[float] = [-2.4, -1.0, -0.12, 0.03, 0.12, 0.15, 0.24, 0.45, 0.66, 0.86]
+	## in the mouth, the snap, the splash, the chew, the swim out (the pose gone at 0.67), leaving.
+	const KEY_TIMES: Array[float] = [-2.4, -1.0, -0.12, 0.03, 0.12, 0.15, 0.24, 0.45, 0.70, 0.86]
 	const KEY_COLUMNS: int = 5
 	const KEY_CELL: Vector2i = Vector2i(360, 640)
 	## The visit's frames: from the warning's start to the last burp, at FRAME_HZ, FRAME_WIDTH wide.
@@ -175,13 +176,17 @@ class Review:
 		_game._effects.set_process(true)
 		_restore_sources()
 
-	## The pile piece the bite takes: a Clownfish nearest the middle, the one nearest a wall, or the lowest.
+	## The pile piece the bite takes, always one the game can bite (size 1 to `shark_target_max_size`): a
+	## Clownfish nearest the middle, the one nearest a wall, or (`floor`) one put on the floor by `_floor_target`.
 	func _target(placed: Array[Piece], which: String) -> Piece:
+		if which == "floor":
+			return _floor_target(placed)
 		var layout: PoolLayout = _layout()
+		var max_size: int = _balance.get_int("shark_target_max_size")
 		var best: Piece = null
 		var best_score: float = INF
 		for piece: Piece in placed:
-			if not is_instance_valid(piece) or piece.is_special():
+			if not is_instance_valid(piece) or piece.is_special() or piece.size < 1 or piece.size > max_size:
 				continue
 			var score: float = INF
 			match which:
@@ -190,12 +195,32 @@ class Review:
 						score = absf(piece.position.x - (layout.left_x + layout.right_x) * 0.5)
 				"wall":
 					score = minf(piece.position.x - piece.radius_px - layout.left_x, layout.right_x - piece.position.x - piece.radius_px)
-				"floor":
-					score = -piece.position.y
 			if score < best_score:
 				best_score = score
 				best = piece
 		return best
+
+	## The floor's target: the full pile has only big creatures on the floor, which the shark never bites. So the
+	## lowest pile piece is taken out and a `shark_target_max_size` creature is put resting on the floor at its x
+	## (frozen like the pile); it is added to `placed`.
+	func _floor_target(placed: Array[Piece]) -> Piece:
+		var lowest: Piece = null
+		for piece: Piece in placed:
+			if is_instance_valid(piece) and (lowest == null or piece.position.y > lowest.position.y):
+				lowest = piece
+		if lowest == null:
+			return null
+		var layout: PoolLayout = _layout()
+		var size: int = _balance.get_int("shark_target_max_size")
+		var x: float = lowest.position.x
+		placed.erase(lowest)
+		_game._remove_piece(lowest)
+		var at: Vector2 = Vector2(x, layout.height_to_y(_balance.radius_units(size)))
+		var piece: Piece = _game._create_pool_piece(size, at, Vector2.ZERO)
+		piece.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
+		piece.freeze = true
+		placed.append(piece)
+		return piece
 
 	## Runs a visit on `target` from `side` and calls `sink(image, t)` at each of `times` (s from the bite,
 	## ascending). The game's own bite handler takes the piece and hands its picture to the view.
@@ -237,6 +262,12 @@ class Review:
 			push_error("render_events_review: no %s target in the pile" % which)
 			errors += 1
 			return
+		if target.size > _balance.get_int("shark_target_max_size"):
+			push_error("render_events_review: the %s target (size %d) is not one the shark can bite" % [which, target.size])
+			errors += 1
+		if which == "floor" and absf(target.position.y + target.radius_px - _layout().floor_y) > 1.0:
+			push_error("render_events_review: the floor target does not rest on the floor")
+			errors += 1
 		await _frames(SETTLE_FRAMES)
 		var cells: Array[Image] = []
 		await _visit(target, side, KEY_TIMES, func(image: Image, _t: float) -> void: cells.append(image))

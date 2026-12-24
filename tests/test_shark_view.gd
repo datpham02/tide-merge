@@ -282,7 +282,7 @@ func test_bite_pose_and_burps() -> bool:
 	_advance(view, 0.2)
 	assert_true(_near(view.pose_scale(), 1.0, 0.001), "full size by the end of the bite")
 	view.show_leave(-1)
-	_advance(view, SharkView.LEAVE_AT - 0.35 + 0.05)
+	_advance(view, SharkView.SWIM_AT - 0.35 + 0.05)
 	assert_true(view.is_silhouette_visible(), "the shark swims out")
 	var x: float = view.silhouette_position().x
 	_advance(view, 0.2)

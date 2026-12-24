@@ -47,15 +47,21 @@ const CHEVRON_STEP_PX: float = 96.0
 ## sea-white so the whole width reads as water.
 const BAND_TINT: Color = Color(0.86, 0.97, 1.0, 0.24)
 ## Brighter stripes in the wash that move with the push: width, spacing at the
-## base layout, peak alpha and speed in pool units/s.
-const WASH_STRIPE_PX: float = 90.0
+## base layout, peak alpha and speed in pool units/s. Each stripe has soft
+## left and right edges: 0 at its sides, rising over WASH_STRIPE_SOFT of its
+## width on each side to the peak (the core and its half-bright shoulders of
+## round 3 together: same strength in the middle).
+const WASH_STRIPE_PX: float = 120.0
+const WASH_STRIPE_SOFT: float = 0.375
 const WASH_STRIPE_STEP_PX: float = 240.0
 const WASH_STRIPE_ALPHA: float = 0.16
+const WASH_STRIPE_PEAK_ALPHA: float = 1.0 - (1.0 - WASH_STRIPE_ALPHA) * (1.0 - WASH_STRIPE_ALPHA * 0.5)
 const WASH_SPEED_UNITS: float = 60.0
 ## The band's top and bottom feather (phase4-effects.md 8.4; at the base
 ## layout): the wash, the stripes and the surge fade to 0 over it (vertex
-## colours), so the band has no hard edge.
-const BAND_FEATHER_PX: float = 12.0
+## colours), so the band has no hard edge. Board Operator review 2026-12-24:
+## 12 px still read as a hard rectangle on the painted scenes, so 48 px.
+const BAND_FEATHER_PX: float = 48.0
 ## The surge at the gust start: its length, the extra white over the band at
 ## its start (falling to 0), and the share of `current_streak_max` that
 ## bursts in at once.
@@ -335,8 +341,9 @@ func _draw_band() -> void:
 	_band.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## Soft brighter stripes across the band moving with the push: a bright core
-## with half-bright shoulders, repeated across the width.
+## Soft brighter stripes across the band moving with the push, repeated
+## across the width: each fades in from 0 at its left side to the peak and
+## out to 0 at its right side, and has the band's top and bottom feather.
 func _draw_wash_stripes(band: Vector2, wash: float) -> void:
 	var step: float = WASH_STRIPE_STEP_PX * _scale
 	var width: float = WASH_STRIPE_PX * _scale
@@ -344,18 +351,39 @@ func _draw_wash_stripes(band: Vector2, wash: float) -> void:
 		return
 	var offset: float = _wash_offset if _direction > 0 else -_wash_offset
 	var x: float = fposmod(offset, step) - step
-	var core: Color = Color(1.0, 1.0, 1.0, WASH_STRIPE_ALPHA * wash)
-	var shoulder: Color = Color(1.0, 1.0, 1.0, WASH_STRIPE_ALPHA * 0.5 * wash)
+	var peak: Color = Color(1.0, 1.0, 1.0, WASH_STRIPE_PEAK_ALPHA * wash)
+	var soft: float = width * WASH_STRIPE_SOFT
 	while x < band.x:
-		var left: float = maxf(x, 0.0)
-		var right: float = minf(x + width, band.x)
-		if right > left:
-			_feathered(left, right, shoulder)
-		var core_left: float = maxf(x + width * 0.25, 0.0)
-		var core_right: float = minf(x + width * 0.75, band.x)
-		if core_right > core_left:
-			_feathered(core_left, core_right, core)
+		_soft_columns([x, x + soft, x + width - soft, x + width], [0.0, 1.0, 1.0, 0.0], peak, band.x)
 		x += step
+
+
+## A stripe's alpha share at `x` px across it (0 at both sides, 1 in the
+## middle; tests, QA).
+func stripe_profile_at(x: float) -> float:
+	var width: float = WASH_STRIPE_PX * _scale
+	var soft: float = width * WASH_STRIPE_SOFT
+	if soft <= 0.0:
+		return 1.0
+	return clampf(minf(x, width - x) / soft, 0.0, 1.0)
+
+
+## Vertical strips between the columns `xs` whose alpha shares `shares` (one
+## per column) blend linearly across, times the band's top and bottom feather
+## (vertex colours, one batch). The part outside 0 to `limit` is cut, with
+## the share at the cut interpolated, so a stripe leaving the band keeps its
+## soft profile.
+func _soft_columns(xs: Array[float], shares: Array[float], colour: Color, limit: float) -> void:
+	for index: int in xs.size() - 1:
+		var left: float = xs[index]
+		var right: float = xs[index + 1]
+		if right <= left or right <= 0.0 or left >= limit:
+			continue
+		var cut_left: float = maxf(left, 0.0)
+		var cut_right: float = minf(right, limit)
+		var left_share: float = lerpf(shares[index], shares[index + 1], (cut_left - left) / (right - left))
+		var right_share: float = lerpf(shares[index], shares[index + 1], (cut_right - left) / (right - left))
+		_feathered(cut_left, cut_right, colour, left_share, right_share)
 
 
 ## The band's feather now (px): BAND_FEATHER_PX at the pool's scale, at most
@@ -375,21 +403,26 @@ func band_profile_at(y: float) -> float:
 
 
 ## A full-height strip of the band from `left` to `right` in `colour`, its top
-## and bottom feather fading to 0 (three vertex-coloured quads, one batch).
-func _feathered(left: float, right: float, colour: Color) -> void:
+## and bottom feather fading to 0 (three vertex-coloured quads, one batch);
+## its alpha times `left_share` at its left side and `right_share` at its
+## right side.
+func _feathered(left: float, right: float, colour: Color, left_share: float = 1.0, right_share: float = 1.0) -> void:
 	var height: float = _band.size.y
 	var feather: float = band_feather_px()
-	var clear: Color = Color(colour, 0.0)
 	var rows: Array[float] = [0.0, feather, height - feather, height]
-	var alphas: Array[Color] = [clear, colour, colour, clear]
+	var row_shares: Array[float] = [0.0, 1.0, 1.0, 0.0]
 	for row: int in 3:
 		var top: float = rows[row]
 		var bottom: float = rows[row + 1]
 		if bottom <= top:
 			continue
+		var a: float = colour.a
 		_band.draw_polygon(PackedVector2Array([
 			Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom),
-		]), PackedColorArray([alphas[row], alphas[row], alphas[row + 1], alphas[row + 1]]))
+		]), PackedColorArray([
+			Color(colour, a * left_share * row_shares[row]), Color(colour, a * right_share * row_shares[row]),
+			Color(colour, a * right_share * row_shares[row + 1]), Color(colour, a * left_share * row_shares[row + 1]),
+		]))
 
 
 func _draw_streaks() -> void:

@@ -372,9 +372,10 @@ func test_b19_snap_effect_counts_sizes_and_lifetimes() -> bool:
 	return true
 
 
-## 8.1 Chew and leave: two fading wobbles 0.35 to 0.59; then the pose fades
-## while the shark swims from the target up to its band and out through the
-## far wall, behind the pieces; one 44 px burp rises; nothing is left after.
+## 8.1 Chew and leave: two fading wobbles 0.35 to 0.59; then the pose shrinks
+## away by 0.67 and only then the shark swims from the mouth up to its band and
+## out through the far wall, behind the pieces; one 44 px burp rises; nothing
+## is left after.
 func test_b19_chew_and_leave_both_sides() -> bool:
 	for side: int in [-1, 1]:
 		var at: Vector2 = Vector2(540.0, 1500.0)
@@ -390,6 +391,10 @@ func test_b19_chew_and_leave_both_sides() -> bool:
 		assert_true(_near(view.bite_time(), 0.59, 0.002), "side %d: b is 0.59" % side)
 		assert_true(view.is_front_burp_visible(), "side %d: the burp rises" % side)
 		_advance(view, 0.06)
+		assert_true(view.is_pose_visible() and not view.is_silhouette_visible(), "side %d: at 0.65 the pose is still leaving, alone" % side)
+		assert_true(view.pose_scale() < 0.8, "side %d: shrinking away (%.2f)" % [side, view.pose_scale()])
+		_advance(view, 0.03)
+		assert_true(not view.is_pose_visible(), "side %d: the pose is gone by 0.67" % side)
 		assert_true(view.is_silhouette_visible(), "side %d: the shark swims out" % side)
 		var y: float = view.silhouette_position().y
 		assert_true(y < at.y and y > view.band_y(), "side %d: between the target and the band" % side)
@@ -397,9 +402,9 @@ func test_b19_chew_and_leave_both_sides() -> bool:
 		assert_eq(view.silhouette_faces_left(), side > 0, "side %d: still facing its swim" % side)
 		var x: float = view.silhouette_position().x
 		_advance(view, 0.1)
-		assert_true(view.pose_alpha() < 0.01, "side %d: the pose has faded by 0.72" % side)
+		assert_true(view.pose_alpha() < 0.01, "side %d: no pose" % side)
 		assert_true((view.silhouette_position().x - x) * float(-side) > 0.0, "side %d: toward the far wall" % side)
-		_advance(view, 0.21)
+		_advance(view, 0.18)
 		assert_eq(view.phase(), SharkView.Phase.HIDDEN, "side %d: the leave ends at 0.95" % side)
 		view.end_visit()
 		_advance(view, SharkView.BITE_END)
@@ -413,7 +418,8 @@ func test_b19_chew_and_leave_both_sides() -> bool:
 ## 8.1: everything of the effect stays inside the tank: the bite (pose,
 ## picture, effect, burp) is drawn under a clip of the tank's water body, and
 ## so is the swimming shark; for a target at each wall, the floor and the
-## surface some effect positions would leave the tank without it.
+## surface the effect is drawn, and over its life some positions would leave
+## the tank without the clip (the droplets fly about 410 px).
 func test_b19_the_effect_is_bound_to_the_tank() -> bool:
 	var layout: PoolLayout = _layout()
 	var water: PackedVector2Array = Effects.water_body_polygon(layout)
@@ -421,6 +427,7 @@ func test_b19_the_effect_is_bound_to_the_tank() -> bool:
 		Vector2(layout.left_x + 30.0, 1500.0), Vector2(layout.right_x - 30.0, 1500.0),
 		Vector2(540.0, layout.floor_y - 30.0), Vector2(540.0, layout.wall_top_y + 30.0),
 	]
+	var outside: int = 0
 	for at: Vector2 in spots:
 		var setup: Array = _bitten(-1, at)
 		var view: SharkView = setup[0]
@@ -433,14 +440,183 @@ func test_b19_the_effect_is_bound_to_the_tank() -> bool:
 		for name: String in ["%Fx", "%Pose", "%Prey", "%FrontBurp"]:
 			assert_true(bite.is_ancestor_of(view.get_node(name)), "%s: %s is inside the clip" % [at, name])
 		_advance(view, SharkView.SNAP_AT + 0.05)
-		var outside: int = 0
-		for point: Vector2 in view.fx_positions():
-			if not Geometry2D.is_point_in_polygon(point, water):
-				outside += 1
 		assert_true(view.fx_positions().size() > 0, "%s: the effect is drawn" % at)
-		assert_true(outside > 0, "%s: the clip is what keeps it in (%d outside)" % [at, outside])
+		# Every 60 fps frame of the effect's life (the leave starts at 0.35).
+		var leaving: bool = false
+		while view.bite_time() < SharkView.SNAP_AT + SharkView.DROPLET_S:
+			for point: Vector2 in view.fx_positions():
+				if not Geometry2D.is_point_in_polygon(point, water):
+					outside += 1
+			if not leaving and view.bite_time() >= 0.35 - 0.0001:
+				view.show_leave(-1)
+				leaving = true
+			_advance(view, 1.0 / 60.0)
 		_free(view)
 		_free(setup[1])
+	assert_true(outside > 0, "the clip is what keeps the droplets in (%d positions outside)" % outside)
+	return true
+
+
+## Board Operator review 2026-12-24: never two sharks at once. Stepped at 60
+## fps from the warning's start to the end of the visit, for a bite and a
+## denied visit, from both walls, with motion and with Reduce Motion: the
+## swimming shark and the pose are never both visible. With motion the pose is
+## gone by 0.67 s (a denied pose 0.08 s into the leave), the swimming shark is
+## at full alpha within two frames after, and the leave still ends at 0.95 s.
+func test_b19_never_two_sharks_at_once() -> bool:
+	var frame: float = 1.0 / 60.0
+	var bite_s: float = Balance.load_default().get_float("shark_bite_s")
+	var leave_s: float = Balance.load_default().get_float("shark_leave_s")
+	for reduce: bool in [false, true]:
+		for denied: bool in [false, true]:
+			for side: int in [-1, 1]:
+				var tag: String = "%s, %s, side %d" % ["denied" if denied else "bite", "Reduce Motion" if reduce else "motion", side]
+				var view: SharkView = _view()
+				view.reduce_motion = reduce
+				var at: Vector2 = Vector2(540.0, 1500.0)
+				var piece: Piece = _piece(at)
+				view.show_warning(piece, side, 3.0)
+				var both: int = 0
+				var steps: int = 0
+				for _step: int in 180:
+					view.advance(frame)
+					if view.is_silhouette_visible() and view.is_pose_visible():
+						both += 1
+				if denied:
+					view.show_denied(at)
+				else:
+					view.show_bite(at, piece.visual)
+				# t from the bite, at 60 fps; the logic's events at 0.35 and 0.95.
+				var t: float = 0.0
+				var pose_gone_at: float = -1.0
+				var full_at: float = -1.0
+				var hidden_at: float = -1.0
+				var left: bool = false
+				while t < 1.1:
+					view.advance(frame)
+					t += frame
+					steps += 1
+					if not left and t >= bite_s - 0.0001:
+						view.show_leave(side)
+						left = true
+					var shark: bool = view.is_silhouette_visible()
+					var pose: bool = view.is_pose_visible()
+					if shark and pose:
+						both += 1
+					if left and not pose and pose_gone_at < 0.0:
+						pose_gone_at = t
+					if shark and view.silhouette_alpha() >= 1.0 - EPS and full_at < 0.0:
+						full_at = t
+					if left and view.phase() == SharkView.Phase.HIDDEN and hidden_at < 0.0:
+						hidden_at = t
+				assert_eq(both, 0, "%s: never both visible (%d frames of %d)" % [tag, both, steps + 180])
+				assert_true(hidden_at > 0.0 and absf(hidden_at - (bite_s + leave_s)) <= frame + EPS, "%s: the leave ends at 0.95 (%.3f)" % [tag, hidden_at])
+				if not reduce:
+					var gone_by: float = SharkView.SWIM_AT if not denied else bite_s + SharkView.POSE_EXIT_S
+					assert_true(pose_gone_at > 0.0 and pose_gone_at <= gone_by + frame + EPS, "%s: the pose is gone by %.2f (%.3f)" % [tag, gone_by, pose_gone_at])
+					assert_true(full_at > 0.0 and full_at - pose_gone_at <= 2.0 * frame + EPS, "%s: the swimming shark at full alpha within two frames (%.3f after)" % [tag, full_at - pose_gone_at])
+				else:
+					assert_true(full_at < 0.0, "%s: Reduce Motion: no swimming shark in the leave" % tag)
+				_free(view)
+				_free(piece)
+	return true
+
+
+## Board Operator review 2026-12-24: the face is never cut. For a target at
+## each wall, each corner, the floor and the surface, the whole pose (its
+## opaque drawing at its scale, squash and tilt) stays inside the tank in every
+## 60 fps frame of the bite and of a denied visit; the mouth is moved in only as
+## far as needed; the creature's picture travels from its place into the mouth
+## while it shrinks; the effect and the leave start at the mouth; the dive aims
+## at it. At 1440 x 2560 too.
+func test_b19_the_whole_pose_stays_in_the_tank() -> bool:
+	var frame: float = 1.0 / 60.0
+	for viewport: Vector2 in [Vector2(1080.0, 1920.0), Vector2(1440.0, 2560.0)]:
+		var layout: PoolLayout = _layout(viewport)
+		var water: PackedVector2Array = Effects.water_body_polygon(layout)
+		var radius: float = 30.0 * layout.pixels_per_unit / _layout().pixels_per_unit
+		var mid: Vector2 = Vector2((layout.left_x + layout.right_x) * 0.5, (layout.wall_top_y + layout.floor_y) * 0.5)
+		var spots: Dictionary = {
+			"left wall": Vector2(layout.left_x + radius, mid.y), "right wall": Vector2(layout.right_x - radius, mid.y),
+			"floor": Vector2(mid.x, layout.floor_y - radius), "surface": Vector2(mid.x, layout.wall_top_y + radius),
+			"floor left corner": Vector2(layout.left_x + radius, layout.floor_y - radius),
+			"floor right corner": Vector2(layout.right_x - radius, layout.floor_y - radius),
+			"surface left corner": Vector2(layout.left_x + radius, layout.wall_top_y + radius),
+			"surface right corner": Vector2(layout.right_x - radius, layout.wall_top_y + radius),
+		}
+		for name: String in spots:
+			var at: Vector2 = spots[name]
+			for denied: bool in [false, true]:
+				var tag: String = "%s, %s, %dx%d" % [name, "denied" if denied else "bite", int(viewport.x), int(viewport.y)]
+				var view: SharkView = _view(viewport)
+				var piece: Piece = _piece(at, 4, viewport)
+				view.show_warning(piece, -1, 3.0)
+				_advance(view, 3.0)
+				var mouth: Vector2 = view.mouth_position()
+				assert_true(mouth.distance_to(at) > 1.0, "%s: the mouth is moved in" % tag)
+				assert_true(_near(view.silhouette_position().x, mouth.x, 0.5) and _near(view.silhouette_position().y, mouth.y, 0.5), "%s: the dive ends at the mouth" % tag)
+				var picture: Node2D = piece.visual
+				if denied:
+					view.show_denied(at)
+				else:
+					view.show_bite(at, picture)
+					assert_true(picture.position.distance_to(at) < 0.01, "%s: the picture starts at its own place" % tag)
+				var cut: int = 0
+				var frames: int = 0
+				var t: float = 0.0
+				var left: bool = false
+				while t < 0.95:
+					view.advance(frame)
+					t += frame
+					if not left and t >= 0.35 - 0.0001:
+						view.show_leave(-1)
+						left = true
+					if not denied and t < SharkView.SNAP_AT and t >= SharkView.PREY_SHRINK_S:
+						assert_true(picture.position.distance_to(mouth) < 0.5, "%s: the picture is in the mouth" % tag)
+					if not denied and t >= SharkView.SNAP_AT and t < SharkView.SNAP_AT + frame:
+						assert_eq(view.fx_positions()[0], mouth, "%s: the ring starts at the mouth" % tag)
+					if not view.is_pose_visible():
+						continue
+					frames += 1
+					for corner: Vector2 in view.pose_corners():
+						if not Geometry2D.is_point_in_polygon(corner, water):
+							cut += 1
+				assert_true(frames > 0, "%s: the pose was shown" % tag)
+				assert_eq(cut, 0, "%s: the whole pose inside the tank in all %d frames" % [tag, frames])
+				_free(view)
+				_free(piece)
+			# The leave starts at the mouth: just after SWIM_AT the swimming shark is there.
+			var setup: Array = _bitten(-1, at, viewport)
+			var leaver: SharkView = setup[0]
+			_advance(leaver, 0.35)
+			leaver.show_leave(-1)
+			_advance(leaver, SharkView.SWIM_AT - 0.35 + 0.001)
+			assert_true(leaver.is_silhouette_visible(), "%s: the shark swims out" % name)
+			assert_true(leaver.silhouette_position().distance_to(leaver.mouth_position()) < 8.0, "%s: from the mouth (%.1f px)" % [name, leaver.silhouette_position().distance_to(leaver.mouth_position())])
+			_free(leaver)
+			_free(setup[1])
+	# A target in the open water is not moved.
+	var open: SharkView = _view()
+	assert_eq(open.mouth_spot(Vector2(540.0, 1300.0)), Vector2(540.0, 1300.0), "in the open the mouth is the target's spot")
+	_free(open)
+	return true
+
+
+## The view is moved in `_process`, so it and its swim layer opt out of
+## physics interpolation: a new warning shows the marker on its new target in
+## the first frame (the review's floor sheet showed it part of the way from the
+## last target).
+func test_b19_no_physics_interpolation() -> bool:
+	var setup: Array = await _game_with_piece()
+	var game: Node2D = setup[0]
+	var view: SharkView = game.shark_view
+	assert_eq(view.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "the view opts out")
+	assert_eq(view.swim_layer().physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "the swim layer too (in the world)")
+	assert_true(not view.get_node("%Marker").is_physics_interpolated(), "the marker is not interpolated")
+	assert_true(not view.swim_layer().get_child(0).is_physics_interpolated(), "the swimming shark is not interpolated")
+	assert_true(game._pieces.get_child_count() == 0 or (game._pieces.get_child(0) as Node).is_physics_interpolated(), "the pieces still are")
+	assert_true(not view.get_node("%Pose").is_physics_interpolated(), "the pose is not interpolated")
+	await _shut_down(game)
 	return true
 
 
@@ -707,19 +883,30 @@ func test_b21_slack_glints_and_calm_line() -> bool:
 
 # --- B22: the current ---------------------------------------------------------
 
-## 8.4: the band's top and bottom 12 px fade to 0 (no 4 px line); the
-## chevrons and streaks are the painted PNGs.
+## 8.4: the band's top and bottom 48 px fade to 0 (no 4 px line; Board
+## Operator review 2026-12-24: 12 px still read as a hard rectangle); the
+## moving stripes have soft left and right edges and the same strength in the
+## middle; the chevrons and streaks are the painted PNGs.
 func test_b22_current_band_feather_and_painted_art() -> bool:
 	var view: CurrentView = (load(CURRENT_SCENE) as PackedScene).instantiate() as CurrentView
 	tree().root.add_child(view)
 	view.set_process(false)
 	view.setup(_layout(), Balance.load_default())
 	view.show_gust(1, 3)
-	assert_true(_near(view.band_feather_px(), 12.0), "a 12 px feather")
+	assert_true(_near(view.band_feather_px(), 48.0), "a 48 px feather")
 	var height: float = view.band_rect().size.y
+	assert_true(height > 48.0 * 3.0 - EPS, "the band keeps a solid middle (%.0f px)" % height)
 	assert_true(_near(view.band_profile_at(0.0), 0.0) and _near(view.band_profile_at(height), 0.0), "0 at both edges")
-	assert_true(_near(view.band_profile_at(6.0), 0.5), "half way through the feather")
-	assert_true(_near(view.band_profile_at(12.0), 1.0) and _near(view.band_profile_at(height * 0.5), 1.0), "full inside")
+	assert_true(_near(view.band_profile_at(24.0), 0.5), "half way through the feather")
+	assert_true(_near(view.band_profile_at(48.0), 1.0) and _near(view.band_profile_at(height * 0.5), 1.0), "full inside")
+	var stripe: float = CurrentView.WASH_STRIPE_PX
+	assert_true(_near(view.stripe_profile_at(0.0), 0.0) and _near(view.stripe_profile_at(stripe), 0.0), "stripes: 0 at both sides")
+	assert_true(view.stripe_profile_at(stripe * 0.15) > 0.0 and view.stripe_profile_at(stripe * 0.15) < 1.0, "a soft edge")
+	assert_true(_near(view.stripe_profile_at(stripe * 0.5), 1.0), "full in the middle")
+	# Round 3's core over its half-bright shoulder.
+	var round3: float = 1.0 - (1.0 - 0.16) * (1.0 - 0.08)
+	assert_true(_near(CurrentView.WASH_STRIPE_PEAK_ALPHA, round3), "the same strength in the middle (%.3f)" % CurrentView.WASH_STRIPE_PEAK_ALPHA)
+	assert_true(_near(CurrentView.WASH_SPEED_UNITS, 60.0), "the same speed")
 	assert_true(not ("BAND_EDGE_PX" in (view.get_script() as Script).get_script_constant_map()), "no edge lines")
 	assert_eq(CurrentView.CHEVRON_TEXTURE.resource_path, "res://assets/levels/current_chevron.png", "the painted chevron")
 	assert_eq(CurrentView.STREAK_TEXTURE.resource_path, "res://assets/levels/current_streak.png", "the painted streak")

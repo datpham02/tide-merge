@@ -34,20 +34,33 @@ extends Node2D
 ##   STROKES tapered strokes, DROPLETS `fx_droplet` and the
 ##   `shark_gulp_particles` burps on `fx_bubble`.
 ## - **Chew** (b CHEW_AT, CHEW_S): two small squash wobbles, fading.
-## - **Leave** (b LEAVE_AT to the end of `shark_leave_s`): the pose fades over
-##   POSE_FADE_S while the shark swims from the target back up to its band and
-##   out through the far wall, behind the pieces; one FRONT_BURP_PX burp rises.
-## - **Denied**: the dive, then today's closed-mouth shrug; the leave swims out
-##   from the spot.
+## - **Leave** (b LEAVE_AT to the end of `shark_leave_s`): the pose shrinks
+##   away about the mouth over POSE_EXIT_S; only when it is gone (SWIM_AT) does
+##   the swimming shark appear there, at full alpha within one frame, and swim
+##   back up to its band and out through the far wall, behind the pieces; one
+##   FRONT_BURP_PX burp rises. The two sharks are never shown at once (Board
+##   Operator review, 2026-12-24).
+## - **Denied**: the dive, then today's closed-mouth shrug; the leave is the
+##   same exit of the pose, then the swim out from the mouth.
 ##
 ## Everything of the bite (`%Bite`) and the swimming shark (`%Swim`) is clipped
 ## to the tank's water body, so nothing leaves the tank at a wall, the floor or
-## the surface. Sizes are at the 1080 px base layout times `_scale`.
+## the surface. The pose is also kept whole: its centre (the mouth, `_mouth`)
+## is moved in from the target's spot (`_spot`) so that the drawing at its
+## largest scale, squash and tilt fits inside the tank on all four sides
+## (`mouth_spot`); the dive aims there, the creature's picture travels there
+## while it shrinks, and the effect, the burps and the leave start there.
+## Sizes are at the 1080 px base layout times `_scale`.
+##
+## Everything here is moved in `_process`, so the view and its swim layer opt
+## out of physics interpolation: a new warning shows the marker on its new
+## target at once instead of a frame part of the way from the last one.
 ##
 ## Reduce Motion: no glide, swim, dive, pop, snap squash, strokes, ring,
 ## droplets, chew or pulse: the shark and the pose only fade in and out where
 ## they are (open, then closed at SNAP_AT), the marker stays, the burps are
-## today's ring. Time runs in `_process`, so Pause (a paused tree) freezes it.
+## today's ring; the leave fades the pose out and shows no swimming shark.
+## Time runs in `_process`, so Pause (a paused tree) freezes it.
 
 enum Phase { HIDDEN, WARNING, BITE, DENIED, LEAVE, FADING }
 
@@ -107,14 +120,24 @@ const CHEW_AT: float = 0.35
 const CHEW_S: float = 0.24
 const CHEW_AMOUNT: float = 0.07
 const CHEW_CYCLES: float = 2.0
-## The leave of a bite: the pose fades from LEAVE_AT over POSE_FADE_S while
-## the shark swims out (to the end of `shark_leave_s`).
+## The leave of a bite: from LEAVE_AT the pose shrinks to POSE_EXIT_SCALE
+## about the mouth and fades over POSE_EXIT_S; at SWIM_AT, when it is gone,
+## the swimming shark appears at the mouth at full alpha within SWIM_FADE_IN_S
+## (one frame at 60 fps) and swims out by the end of `shark_leave_s`. A denied
+## leave does the same from the start of the leave.
 const LEAVE_AT: float = 0.59
-const POSE_FADE_S: float = 0.13
-## The swim out: the shark tilts up by LEAVE_TILT (radians) at its start and
-## fades in over LEAVE_FADE_IN of the swim.
+const POSE_EXIT_S: float = 0.08
+const POSE_EXIT_SCALE: float = 0.45
+const SWIM_AT: float = LEAVE_AT + POSE_EXIT_S
+const SWIM_FADE_IN_S: float = 1.0 / 60.0
+## The swim out: the shark tilts up by LEAVE_TILT (radians) at its start.
 const LEAVE_TILT: float = 0.35
-const LEAVE_FADE_IN: float = 0.15
+## The pose is kept whole inside the tank: the drawing at its largest clears
+## the walls, the floor and the surface by POSE_MARGIN_PX (at the base layout)
+## and the floor's rounded corners (PoolView.CORNER_RADIUS).
+const POSE_MARGIN_PX: float = 4.0
+## The step at which `pose_reach_rect` samples the bite's motion (s).
+const REACH_SAMPLE_S: float = 0.002
 ## Today's denied shrug, its fade-in under Reduce Motion, and the denied
 ## leave's pose fade (share of `shark_leave_s`).
 const SURGE_FROM: float = 0.55
@@ -205,6 +228,16 @@ var _bite_time: float = -1.0
 var _denied: bool = false
 ## The bitten creature's picture while it shows in the mouth (or null).
 var _prey: Node2D = null
+## The pose's centre (its mouth): `_spot` moved in so the whole pose fits in
+## the tank (`mouth_spot`).
+var _mouth: Vector2 = Vector2.ZERO
+## The tank's inside (the inner walls, the surface line and the floor).
+var _tank: Rect2 = Rect2()
+
+## The opaque drawing of the two bite pictures around the mouth, and the box it
+## can reach through the bite's motion (pose px at scale 1; see the functions).
+static var _art_rect: Rect2 = Rect2()
+static var _reach_rect: Rect2 = Rect2()
 
 @onready var _swim: Polygon2D = %Swim
 @onready var _glide: Sprite2D = %Glide
@@ -219,6 +252,10 @@ var _prey: Node2D = null
 
 
 func _ready() -> void:
+	# Moved in `_process`: no physics interpolation (the swim layer keeps its
+	# own setting when the game moves it into the world).
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_swim.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_glide.texture = GLIDE_TEXTURE
 	_marker.texture = MARKER_TEXTURE
 	_mouth_open.texture = MOUTH_OPEN_TEXTURE
@@ -251,6 +288,7 @@ func setup(layout: PoolLayout, balance: Balance) -> void:
 	_band_y = layout.wall_top_y + (band_centre - base.wall_top_y) * _scale
 	_left_x = layout.left_x
 	_right_x = layout.right_x
+	_tank = Rect2(layout.left_x, layout.wall_top_y, layout.right_x - layout.left_x, layout.floor_y - layout.wall_top_y)
 	var tank: PackedVector2Array = Effects.water_body_polygon(layout)
 	_swim.polygon = tank
 	_bite.polygon = tank
@@ -289,6 +327,7 @@ func show_warning(target: Node2D, side: int, seconds: float = 0.0) -> void:
 		var radius: Variant = target.get("radius_px")
 		_target_radius = float(radius) if radius != null else _target_radius
 	_spot = _target_pos
+	_mouth = mouth_spot(_spot)
 	_phase = Phase.WARNING
 	_time = 0.0
 	_marker_time = 0.0
@@ -301,6 +340,7 @@ func show_warning(target: Node2D, side: int, seconds: float = 0.0) -> void:
 func show_bite(at: Vector2, prey: Node2D = null) -> void:
 	_end_bite()
 	_spot = at
+	_mouth = mouth_spot(at)
 	_has_target = false
 	_target = null
 	_denied = false
@@ -322,6 +362,7 @@ func show_bite(at: Vector2, prey: Node2D = null) -> void:
 func show_denied(at: Vector2) -> void:
 	_end_bite()
 	_spot = at
+	_mouth = mouth_spot(at)
 	_has_target = false
 	_target = null
 	_denied = true
@@ -448,6 +489,68 @@ func _follow_target() -> void:
 	if radius != null:
 		_target_radius = float(radius)
 	_spot = _target_pos
+	_mouth = mouth_spot(_spot)
+
+
+## The opaque drawing of the open and the closed bite pictures together (the
+## union of their used rects), around the mouth, in pose px at scale 1 (the
+## pictures are drawn at 1 / ART_EXPORT_SCALE, centred on the mouth).
+static func pose_art_rect() -> Rect2:
+	if _art_rect.has_area():
+		return _art_rect
+	var box: Rect2 = Rect2()
+	var first: bool = true
+	for texture: Texture2D in [MOUTH_OPEN_TEXTURE, MOUTH_CLOSED_TEXTURE]:
+		var image: Image = texture.get_image()
+		var used: Rect2 = Rect2(image.get_used_rect())
+		used.position -= Vector2(image.get_size()) * 0.5
+		box = used if first else box.merge(used)
+		first = false
+	_art_rect = Rect2(box.position / ART_EXPORT_SCALE, box.size / ART_EXPORT_SCALE)
+	return _art_rect
+
+
+## The box (pose px at scale 1, around the mouth) that the drawing can reach
+## through the bite's motion: every squash of `bite_pose_at` (the pop to
+## POP_TO, the snap's SNAP_SQUASH and its spring, the chew) and the denied
+## shrug's tilt of SHRUG_DEG either way.
+static func pose_reach_rect() -> Rect2:
+	if _reach_rect.has_area():
+		return _reach_rect
+	var art: Rect2 = pose_art_rect()
+	var corners: Array[Vector2] = [art.position, Vector2(art.end.x, art.position.y), art.end, Vector2(art.position.x, art.end.y)]
+	var poses: Array[Transform2D] = []
+	var b: float = 0.0
+	while b <= BITE_END:
+		poses.append(Transform2D(0.0, bite_pose_at(b)[0] as Vector2, 0.0, Vector2.ZERO))
+		b += REACH_SAMPLE_S
+	for tilt: float in [-deg_to_rad(SHRUG_DEG), deg_to_rad(SHRUG_DEG)]:
+		poses.append(Transform2D(tilt, Vector2.ONE, 0.0, Vector2.ZERO))
+	var reach: Rect2 = art
+	for pose: Transform2D in poses:
+		for corner: Vector2 in corners:
+			reach = reach.expand(pose * corner)
+	_reach_rect = reach
+	return _reach_rect
+
+
+## Where the pose's mouth goes for a target at `at`: `at`, moved in just
+## enough that the whole pose at its largest (`pose_reach_rect` x `_scale`)
+## stays inside the tank: off the walls and the floor (and their rounded
+## corners) and under the surface. Without a layout yet: `at`.
+func mouth_spot(at: Vector2) -> Vector2:
+	if not _tank.has_area():
+		return at
+	var reach: Rect2 = pose_reach_rect()
+	reach = Rect2(reach.position * _scale, reach.size * _scale)
+	var margin: float = POSE_MARGIN_PX * _scale
+	# A box corner this far in from a rounded floor corner lies on its arc.
+	var corner: float = PoolView.CORNER_RADIUS * (1.0 - sqrt(0.5))
+	var low: Vector2 = Vector2(_tank.position.x + margin + corner - reach.position.x, _tank.position.y + margin - reach.position.y)
+	var high: Vector2 = Vector2(_tank.end.x - margin - corner - reach.end.x, _tank.end.y - margin - corner - reach.end.y)
+	var x: float = clampf(at.x, low.x, high.x) if low.x <= high.x else (low.x + high.x) * 0.5
+	var y: float = clampf(at.y, low.y, high.y) if low.y <= high.y else (low.y + high.y) * 0.5
+	return Vector2(x, y)
 
 
 func _update() -> void:
@@ -476,6 +579,17 @@ func dive_share() -> float:
 	return share * share
 
 
+## Seconds the swimming shark has swum out in the leave (negative while the
+## pose is still leaving, before SWIM_AT of a bite or POSE_EXIT_S into a
+## denied leave).
+func swim_time() -> float:
+	if _phase != Phase.LEAVE:
+		return -1.0
+	if _denied or _bite_time < 0.0:
+		return _time - POSE_EXIT_S
+	return _bite_time - SWIM_AT
+
+
 func _update_glide() -> void:
 	var alpha: float = 0.0
 	var x: float = _spot.x
@@ -491,22 +605,26 @@ func _update_glide() -> void:
 				var glide: float = clampf(_time / GLIDE_S, 0.0, 1.0)
 				x = lerpf(entry_x, _spot.x, ease(glide, 0.4))
 				var dive: float = dive_share()
-				y = lerpf(y + sin(TAU * BOB_HZ * _time) * BOB_PX * _scale, _spot.y, dive)
+				# The dive ends where the pose's mouth will be.
+				x = lerpf(x, _mouth.x, dive)
+				y = lerpf(y + sin(TAU * BOB_HZ * _time) * BOB_PX * _scale, _mouth.y, dive)
 				tilt = face * DIVE_TILT * dive
 				grow = 1.0 + DIVE_GROW * dive
 		Phase.LEAVE:
-			if reduce_motion:
-				alpha = 1.0 - clampf(_time / maxf(_leave_s, 0.001), 0.0, 1.0)
-			else:
-				var start: float = 0.0 if _denied or _bite_time < 0.0 else LEAVE_AT - _bite_s
-				var swim: float = clampf((_time - start) / maxf(_leave_s - start, 0.001), 0.0, 1.0)
-				if _time >= start and swim < 1.0:
+			# Reduce Motion: the pose fades out where it is and no shark swims.
+			if not reduce_motion:
+				var since: float = swim_time()
+				var length: float = _bite_s + _leave_s - SWIM_AT
+				if _denied or _bite_time < 0.0:
+					length = _leave_s - POSE_EXIT_S
+				var swim: float = clampf(since / maxf(length, 0.001), 0.0, 1.0)
+				if since > 0.0 and swim < 1.0:
 					var half: float = GLIDE_PX * 0.5 * _scale
 					var exit_x: float = (_right_x if _side < 0 else _left_x) + half * face
-					x = lerpf(_spot.x, exit_x, swim * swim)
-					y = lerpf(_spot.y, _band_y, swim)
+					x = lerpf(_mouth.x, exit_x, swim * swim)
+					y = lerpf(_mouth.y, _band_y, swim)
 					tilt = -face * LEAVE_TILT * (1.0 - swim)
-					alpha = clampf(swim / LEAVE_FADE_IN, 0.0, 1.0)
+					alpha = clampf(since / SWIM_FADE_IN_S, 0.0, 1.0)
 		Phase.FADING:
 			alpha = float(_fade_from.get("glide", 0.0)) * clampf(1.0 - _time / FADE_S, 0.0, 1.0)
 			x = _glide.position.x
@@ -557,7 +675,10 @@ static func bite_pose_at(b: float) -> Array:
 		var q: float = clampf((b - CHEW_AT) / CHEW_S, 0.0, 1.0)
 		var wobble: float = sin(q * TAU * CHEW_CYCLES) * (1.0 - q)
 		squash = Vector2(1.0 + CHEW_AMOUNT * wobble, 1.0 - CHEW_AMOUNT * wobble)
-	alpha = 1.0 - clampf((b - LEAVE_AT) / POSE_FADE_S, 0.0, 1.0)
+	# The exit: it shrinks away about the mouth, gone at SWIM_AT.
+	var exit: float = clampf((b - LEAVE_AT) / POSE_EXIT_S, 0.0, 1.0)
+	squash *= lerpf(1.0, POSE_EXIT_SCALE, exit)
+	alpha = 0.0 if b >= SWIM_AT else 1.0 - exit
 	return [squash, alpha]
 
 
@@ -585,10 +706,14 @@ func _update_pose() -> void:
 					squash = Vector2.ONE * lerpf(SURGE_FROM, 1.0, ease(clampf(_time / SURGE_S, 0.0, 1.0), 0.3))
 					tilt = deg_to_rad(SHRUG_DEG) * sin(TAU * _time / maxf(_bite_s, 0.001))
 			Phase.LEAVE:
-				var fade: float = _leave_s * POSE_FADE_OUT_SHARE
-				alpha = clampf(1.0 - _time / maxf(fade, 0.001), 0.0, 1.0)
-				if not reduce_motion:
-					squash = Vector2.ONE * lerpf(1.0, 0.8, clampf(_time / maxf(fade, 0.001), 0.0, 1.0))
+				if reduce_motion:
+					var fade: float = _leave_s * POSE_FADE_OUT_SHARE
+					alpha = clampf(1.0 - _time / maxf(fade, 0.001), 0.0, 1.0)
+				else:
+					# The same exit as a bite's, then the swim (`swim_time`).
+					var exit: float = clampf(_time / POSE_EXIT_S, 0.0, 1.0)
+					alpha = 0.0 if _time >= POSE_EXIT_S else 1.0 - exit
+					squash = Vector2.ONE * lerpf(1.0, POSE_EXIT_SCALE, exit)
 			Phase.FADING:
 				alpha = float(_fade_from.get("pose", 0.0)) * clampf(1.0 - _time / FADE_S, 0.0, 1.0)
 				squash = _pose.scale / maxf(_scale, 0.0001)
@@ -596,7 +721,7 @@ func _update_pose() -> void:
 				open = _mouth_open.visible
 	_mouth_open.visible = open
 	_mouth_closed.visible = not open
-	_pose.position = _spot
+	_pose.position = _mouth
 	_pose.scale = squash * _scale
 	_pose.rotation = tilt
 	_pose.modulate.a = alpha
@@ -608,7 +733,10 @@ func _update_prey() -> void:
 	_prey.position = _spot
 	var shrink: float = 1.0
 	if not reduce_motion:
-		shrink = lerpf(1.0, PREY_SHRINK_TO, clampf(_bite_time / PREY_SHRINK_S, 0.0, 1.0))
+		# From its own place into the (moved-in) mouth while it shrinks.
+		var share: float = clampf(_bite_time / PREY_SHRINK_S, 0.0, 1.0)
+		_prey.position = _spot.lerp(_mouth, ease(share, 0.5))
+		shrink = lerpf(1.0, PREY_SHRINK_TO, share)
 	_prey.scale = Vector2(shrink, shrink)
 
 
@@ -619,17 +747,20 @@ func _update_front_burp() -> void:
 	_front_burp.visible = share > 0.0 and share < 1.0
 	if not _front_burp.visible:
 		return
-	_front_burp.position = _spot + Vector2(sin(share * 6.0) * FRONT_BURP_SWAY_PX, -FRONT_BURP_LIFT_PX - FRONT_BURP_RISE_PX * share) * _scale
+	_front_burp.position = _mouth + Vector2(sin(share * 6.0) * FRONT_BURP_SWAY_PX, -FRONT_BURP_LIFT_PX - FRONT_BURP_RISE_PX * share) * _scale
 	var size: float = FRONT_BURP_PX * _scale / float(BUBBLE_TEXTURE.get_width())
 	_front_burp.scale = Vector2(size, size)
 	_front_burp.modulate.a = clampf((1.0 - share) / 0.3, 0.0, 1.0)
 
 
 func _apply_visibility() -> void:
+	_pose.visible = _pose.modulate.a > 0.0
+	# Never two sharks at once: the pose wins.
+	if _pose.visible:
+		_glide.modulate.a = 0.0
 	_glide.visible = _glide.modulate.a > 0.0
 	_swim.visible = _glide.visible
 	_marker.visible = _marker.modulate.a > 0.0
-	_pose.visible = _pose.modulate.a > 0.0
 	var fx_on: bool = _bite_time >= 0.0
 	_bite.visible = _pose.visible or fx_on or (_prey != null and is_instance_valid(_prey))
 	visible = _phase != Phase.HIDDEN or fx_on
@@ -745,19 +876,19 @@ func fx_positions() -> Array[Vector2]:
 	var c: float = _snap_time()
 	if reduce_motion:
 		for index: int in int(counts["burps"]):
-			points.append(_spot + (ring_burp_at(index, _bite_time - SNAP_AT)[0] as Vector2))
+			points.append(_mouth + (ring_burp_at(index, _bite_time - SNAP_AT)[0] as Vector2))
 		return points
 	if int(counts["ring"]) > 0:
-		points.append(_spot)
+		points.append(_mouth)
 	if int(counts["strokes"]) > 0:
 		for index: int in STROKES:
-			points.append(_spot + (stroke_at(index, c)[0] as Vector2) * _scale)
+			points.append(_mouth + (stroke_at(index, c)[0] as Vector2) * _scale)
 	if int(counts["droplets"]) > 0:
 		for index: int in DROPLETS:
-			points.append(_spot + (droplet_at(index, c)[0] as Vector2) * _scale)
+			points.append(_mouth + (droplet_at(index, c)[0] as Vector2) * _scale)
 	for index: int in maxi(_burp_count, 0):
 		if c < burp_life(index):
-			points.append(_spot + (burp_at(index, c)[0] as Vector2) * _scale)
+			points.append(_mouth + (burp_at(index, c)[0] as Vector2) * _scale)
 	return points
 
 
@@ -772,13 +903,13 @@ func _draw_fx() -> void:
 			return
 		for index: int in maxi(_burp_count, 0):
 			var state: Array = ring_burp_at(index, b)
-			_draw_sprite(BUBBLE_TEXTURE, _spot + (state[0] as Vector2), 0.0, burp_px(index) * _scale, float(state[1]))
+			_draw_sprite(BUBBLE_TEXTURE, _mouth + (state[0] as Vector2), 0.0, burp_px(index) * _scale, float(state[1]))
 		return
 	if c < 0.0:
 		return
 	if c < RING_S:
 		var ring: Vector2 = ring_at(c)
-		_draw_sprite(RING_TEXTURE, _spot, 0.0, ring.x * _scale, ring.y)
+		_draw_sprite(RING_TEXTURE, _mouth, 0.0, ring.x * _scale, ring.y)
 	if c < STROKE_S:
 		for index: int in STROKES:
 			var stroke: Array = stroke_at(index, c)
@@ -792,18 +923,18 @@ func _draw_fx() -> void:
 				Vector2(-long * 0.5, 0.0), Vector2(-long * 0.5 + long * 0.37, -wide),
 				Vector2(long * 0.5, 0.0), Vector2(-long * 0.5 + long * 0.37, wide),
 			])
-			_fx.draw_set_transform(_spot + (stroke[0] as Vector2) * _scale, float(stroke[1]), Vector2.ONE)
+			_fx.draw_set_transform(_mouth + (stroke[0] as Vector2) * _scale, float(stroke[1]), Vector2.ONE)
 			_fx.draw_colored_polygon(points, colour)
 		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if c < DROPLET_S:
 		for index: int in DROPLETS:
 			var drop: Array = droplet_at(index, c)
-			_draw_sprite(DROPLET_TEXTURE, _spot + (drop[0] as Vector2) * _scale, float(drop[1]), droplet_px(index) * _scale, float(drop[2]))
+			_draw_sprite(DROPLET_TEXTURE, _mouth + (drop[0] as Vector2) * _scale, float(drop[1]), droplet_px(index) * _scale, float(drop[2]))
 	for index: int in maxi(_burp_count, 0):
 		if c >= burp_life(index):
 			continue
 		var burp: Array = burp_at(index, c)
-		_draw_sprite(BUBBLE_TEXTURE, _spot + (burp[0] as Vector2) * _scale, 0.0, burp_px(index) * _scale, float(burp[1]))
+		_draw_sprite(BUBBLE_TEXTURE, _mouth + (burp[0] as Vector2) * _scale, 0.0, burp_px(index) * _scale, float(burp[1]))
 
 
 ## `texture` drawn `width` px wide (its own aspect), centred on `at`, turned
@@ -883,6 +1014,20 @@ func marker_scale() -> float:
 
 func pose_position() -> Vector2:
 	return _pose.position
+
+
+## Where the pose's mouth is (the target's spot moved in; the effect, the
+## burps and the leave start there).
+func mouth_position() -> Vector2:
+	return _mouth
+
+
+## The corners of the pose's opaque drawing (`pose_art_rect`) in the world as
+## it is drawn now: its place, scale, squash and tilt.
+func pose_corners() -> PackedVector2Array:
+	var art: Rect2 = pose_art_rect()
+	var xf: Transform2D = _pose.transform
+	return PackedVector2Array([xf * art.position, xf * Vector2(art.end.x, art.position.y), xf * art.end, xf * Vector2(art.position.x, art.end.y)])
 
 
 func pose_scale() -> float:
