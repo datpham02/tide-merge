@@ -79,9 +79,10 @@ func _score_peak_box(hud: HudScreen) -> Rect2:
 	var font_size: int = label.get_theme_font_size("font_size")
 	var outline: float = float(label.get_theme_constant("outline_size"))
 	var line_top: float = rect.get_center().y - font.get_height(font_size) * 0.5
-	var baseline: float = line_top + font.get_ascent(font_size)
+	var baseline: float = line_top + font.get_ascent(font_size) + baseline_drop(font, font_size)
 	var width: float = label.visual_width()
-	var height: float = 0.75 * float(font_size) + outline
+	# A Baloo 2 digit, generous (SOU-269; 0.75 for Fredoka).
+	var height: float = 0.68 * float(font_size) + outline
 	var box: Rect2 = Rect2(rect.get_center().x - width * 0.5, baseline - height + outline * 0.5, width, height)
 	var pivot: Vector2 = rect.get_center()
 	return Rect2(pivot + (box.position - pivot) * UiMotion.BUMP_PEAK, box.size * UiMotion.BUMP_PEAK)

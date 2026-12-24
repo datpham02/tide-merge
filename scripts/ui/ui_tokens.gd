@@ -45,14 +45,19 @@ const DIM: Color = Color(0.03, 0.14, 0.34, 0.5)
 const SHADOW: Color = Color(0.168627, 0.176471, 0.258824, 0.35)
 
 # --- Type scale (four sizes) ----------------------------------------------------
-const FONT_DISPLAY: int = 224
-const FONT_TITLE: int = 84
-const FONT_BODY: int = 58
-const FONT_CAPTION: int = 42
-## Button labels (chunky Fredoka, bold): secondary and primary. The theme repeats
+## SOU-269 (Board, 2026-12-24): the font is Baloo 2 (assets/ui/FONT.md), which looks
+## smaller than Fredoka at one size. Every text size below with room in its plate is
+## about 1.08x its Fredoka size (even sizes stay even); minimums and the sizes of tight
+## plates (badges, chips, tags, card state lines, 48 px lines, the Board floors of the
+## Shop card) keep their Fredoka value. Sizes quoted in the comments are the spec's.
+const FONT_DISPLAY: int = 242
+const FONT_TITLE: int = 90
+const FONT_BODY: int = 62
+const FONT_CAPTION: int = 46
+## Button labels (chunky Baloo 2, ExtraBold): secondary and primary. The theme repeats
 ## these; change them here and there, never per button.
-const FONT_BUTTON: int = 84
-const FONT_BUTTON_PRIMARY: int = 96
+const FONT_BUTTON: int = 90
+const FONT_BUTTON_PRIMARY: int = 104
 
 # --- Lines, corners, shadow ----------------------------------------------------------
 const BORDER: int = 6
@@ -149,7 +154,7 @@ const HOME_RANKING_HIT: int = TOUCH_MIN
 const HOME_COIN_PILL: Vector2 = Vector2(400.0, 96.0)
 const HOME_COIN_NUMBER_LEFT: int = 100
 const HOME_COIN_NUMBER_RIGHT: int = 300
-const HOME_COIN_FONT: int = 52
+const HOME_COIN_FONT: int = 56
 const HOME_COIN_FONT_MIN: int = 36
 ## The "+" (2.1 item 2a): a hit area at the pill's right end from S_top down, the 84 px
 ## icon centred at x 350 of the pill. 132 (TOUCH_MIN, the 48 dp rule every button keeps)
@@ -178,12 +183,12 @@ const HOME_GAP_BEST_PLAY: int = 32
 const HOME_GAP_PLAY_LEVELS: int = 32
 const HOME_GAP_LEVELS_ROW: int = 36
 ## Type (6.1).
-const HOME_BEST_CAPTION_FONT: int = 36
-const HOME_BEST_FONT: int = 76
+const HOME_BEST_CAPTION_FONT: int = 38
+const HOME_BEST_FONT: int = 82
 const HOME_BEST_FONT_MIN: int = 44
-const HOME_PLAY_FONT: int = 112
+const HOME_PLAY_FONT: int = 120
 const HOME_PLAY_ICON: int = 96
-const HOME_LEVELS_FONT: int = 64
+const HOME_LEVELS_FONT: int = 70
 const HOME_LEVELS_ICON: int = 100
 const HOME_CHEVRON: int = 56
 const HOME_TILE_ICON: int = 80
@@ -278,7 +283,7 @@ const TOAST_OUT_S: float = 0.2
 ## Coin pill (menu, Shop): display only, at most 300 x 96 px.
 const COIN_PILL_MAX: Vector2 = Vector2(300.0, 96.0)
 const COIN_PILL_ICON: int = 64
-const COIN_PILL_FONT: int = 56
+const COIN_PILL_FONT: int = 60
 ## The pill's balance moves to a new value in these seconds: a purchase (9.1) and the
 ## return to the menu from an abandoned game (2.4).
 const COIN_PURCHASE_COUNT_S: float = 0.3
@@ -288,7 +293,7 @@ const COIN_RETURN_COUNT_S: float = 0.6
 const MENU_ROW_BUTTON: Vector2 = Vector2(296.0, 140.0)
 const MENU_ROW_GAP: int = 32
 ## Home revamp 9: 34, so the shared fitting starts two below it, at 32 (was 40).
-const MENU_ROW_FONT: int = 34
+const MENU_ROW_FONT: int = 36
 const MENU_ROW_ICON: int = 64
 ## The Home "!" badge on Book, Levels, Tank and Skins (Home revamp 6.5; was a 40 px gold dot).
 const NEW_DOT: int = HOME_BADGE
@@ -296,7 +301,7 @@ const NEW_DOT: int = HOME_BADGE
 const SHOP_CARD_HEIGHT: int = 270
 const SHOP_ICON: int = 150
 const SHOP_BUY: Vector2 = Vector2(260.0, 136.0)
-const SHOP_BUY_FONT: int = 60
+const SHOP_BUY_FONT: int = 64
 const SHOP_BUY_ICON: int = 56
 const SHOP_BOUNCE_PEAK: float = 1.06
 const SHOP_BOUNCE_S: float = 0.15
@@ -351,7 +356,7 @@ const BOOK_TOAST_COIN_W: int = 78
 ## at 56 % of the height).
 const LEVELS_BUTTON_HEIGHT: int = 152
 const LEVELS_BUTTON_ICON: int = 96
-const LEVELS_TOTAL_FONT: int = 44
+const LEVELS_TOTAL_FONT: int = 48
 const LEVELS_TOTAL_STAR: int = 52
 ## Map (7.2): the panel is the content width, 952 px; nodes are round 136 px buttons
 ## 32 px apart; the star slots under a cleared node are 44 px (the 48 px art, scaled).
@@ -360,17 +365,17 @@ const LEVEL_PANEL_GAP: int = 28
 const LEVEL_HEADER_HEIGHT: int = 160
 const LEVEL_NODE: int = 136
 const LEVEL_NODE_GAP: int = 32
-const LEVEL_NODE_FONT: int = 68
+const LEVEL_NODE_FONT: int = 74
 const LEVEL_FINALE_RING: int = 176
 const LEVEL_FINALE_OFFSET: Vector2 = Vector2(-20.0, -22.0)
 const LEVEL_NODE_STAR: int = 44
 const LEVEL_NODE_STARS_TOP: int = 14
-const LEVEL_NAME_FONT: int = 60
+const LEVEL_NAME_FONT: int = 64
 const LEVEL_RULE_PLATE: int = 56
 const LEVEL_RULE_ICON: int = 44
 const LEVEL_LOCKED_BAND: int = 96
 const LEVEL_BACK_HEIGHT: int = 140
-const LEVEL_MAP_HEADER_FONT: int = 84
+const LEVEL_MAP_HEADER_FONT: int = 90
 ## A locked node shakes for this long (7.2), and a node that is next to play pulses.
 const LEVEL_SHAKE_S: float = 0.15
 const LEVEL_SHAKE_PX: float = 12.0
@@ -380,13 +385,13 @@ const LEVEL_PULSE_S: float = 0.9
 const LEVEL_SCROLL_FOCUS: float = 0.75
 ## Start card (7.3): goal and drops cells, chips at least 96 px tall, star slots of 96 px.
 const LEVEL_CARD_GOAL_ICON: int = 112
-const LEVEL_CARD_GOAL_FONT: int = 96
+const LEVEL_CARD_GOAL_FONT: int = 104
 const LEVEL_CHIP_HEIGHT: int = 96
 const LEVEL_CHIP_ICON: int = 64
-const LEVEL_CHIP_FONT: int = 40
+const LEVEL_CHIP_FONT: int = 44
 const LEVEL_CARD_STAR: int = 96
-const LEVEL_CARD_STAR_CAPTION: int = 30
-const LEVEL_EXPLAINER_FONT: int = 42
+const LEVEL_CARD_STAR_CAPTION: int = 32
+const LEVEL_EXPLAINER_FONT: int = 46
 ## Pause in level mode: the Levels button reuses the secondary row height.
 const LEVEL_PAUSE_ICON: int = 64
 
@@ -402,10 +407,10 @@ const AQUA_TAB_ICON: int = 80
 const AQUA_CARD: Vector2 = Vector2(232.0, 280.0)
 const AQUA_CARD_GAP: int = 24
 const AQUA_CARD_PICTURE: int = 168
-const AQUA_CARD_NAME_FONT: int = 34
+const AQUA_CARD_NAME_FONT: int = 36
 const AQUA_CARD_NAME_FONT_MIN: int = 24
-const AQUA_CARD_PRICE_FONT: int = 44
-const AQUA_CARD_COUNT_FONT: int = 30
+const AQUA_CARD_PRICE_FONT: int = 48
+const AQUA_CARD_COUNT_FONT: int = 32
 const AQUA_CARD_BADGE: int = 48
 ## The water disc under a water item's picture on its card (style sheet 22.2).
 const AQUA_WATER_DISC: Color = Color("#7EE0DB")
@@ -430,7 +435,7 @@ const AQUA_BACKDROP_FADE_S: float = 0.3
 const AQUA_BUBBLES_PLACE: int = 6
 const AQUA_BUBBLES_TAP: int = 4
 ## The message toast's text (one line, at most 24 characters, 4.4).
-const AQUA_TOAST_FONT: int = 52
+const AQUA_TOAST_FONT: int = 56
 const AQUA_TOAST_MAX_CHARS: int = 24
 ## The strip starts to scroll only after the finger moved this far (px), so a tap's
 ## jitter never cancels a card's press.
@@ -479,7 +484,7 @@ const RANK_STAR_ICON: int = 48
 ## bronze (WOOD_LIGHT), a thick navy outline and the number in navy.
 const RANK_MEDAL: int = 96
 const RANK_MEDAL_SILVER: Color = Color("#DADDE5")
-const RANK_MEDAL_FONT: int = 44
+const RANK_MEDAL_FONT: int = 48
 ## The player's row: a gold-outlined GOLD_LIGHT plate (pinned slot and list row).
 const RANK_PLAYER_BORDER: Color = Color("#D98A0C")
 ## Skeleton (Loading): 8 grey bars rows pulsing softly, alpha 0.4 to 0.7 over 1.2 s;
@@ -515,7 +520,7 @@ const SKIN_CHIP_GAP: int = 28
 const SKIN_CARD: Vector2 = Vector2(232.0, 280.0)
 const SKIN_CARD_GAP: int = 24
 const SKIN_CARD_PICTURE: int = 140
-const SKIN_CARD_NAME_FONT: int = 34
+const SKIN_CARD_NAME_FONT: int = 36
 const SKIN_CARD_NAME_FONT_MIN: int = 24
 const SKIN_CARD_STATE_FONT: int = 40
 const SKIN_CARD_CONDITION_FONT: int = 26
@@ -523,7 +528,7 @@ const SKIN_CARD_BADGE: int = 44
 ## Bottom bar (3.3): 136 px tall; Back (secondary) left, the action button right.
 const SKIN_BAR_HEIGHT: int = 136
 const SKIN_ACTION_MIN_WIDTH: int = 300
-const SKIN_ACTION_FONT: int = 52
+const SKIN_ACTION_FONT: int = 56
 const SKIN_ACTION_ICON: int = 56
 ## The preview panel (3.3, 7.1): a rounded glass panel, x 64 to 1016.
 const SKIN_PREVIEW_RADIUS: int = 48
@@ -535,7 +540,7 @@ const SKIN_FRAME_WALL_LEFT: float = 70.0
 const SKIN_FRAME_WALL_RIGHT: float = 1010.0
 const SKIN_FRAME_FLOOR: float = 1820.0
 ## The "new" mark on an earned card that has not been selected yet (6.1).
-const SKIN_NEW_MARK_FONT: int = 28
+const SKIN_NEW_MARK_FONT: int = 30
 ## The panel's tap response and the pop after a purchase (12.1).
 const SKIN_POP_PEAK: float = 1.08
 const SKIN_POP_S: float = 0.25
@@ -558,18 +563,25 @@ const PAUSE_PANEL_HEIGHT: float = 792.0
 const PAUSE_PANEL_HEIGHT_TILT: float = 944.0
 const START_CARD_PANEL_HEIGHT: float = 1212.0
 const PAUSE_LIFT: float = 96.0
-## Banner text (1.1): 72 white with a 6 px navy outline, shrinking by 2 to 52 to fit the
-## middle 560 x 96 of the banner.
-const BANNER_FONT: int = 72
+## Banner text (1.1): 78 white with a 6 px navy outline (72 in Fredoka), centred in the
+## middle 560 x 96 of the banner and shrinking by 2 to 52 until the words, outline
+## included, keep BANNER_FREE_GAP to the free area of the art (SOU-269, Board on PR #159):
+## measured on the 720 x 160 files, `banner_wood` is free between its two nail bars
+## (x 142..577, 436 wide) and `banner_blue` / `banner_gold` inside the ribbon's outline
+## (x 99..620, 522 wide).
+const BANNER_FONT: int = 78
 const BANNER_FONT_MIN: int = 52
 const BANNER_FONT_STEP: int = 2
 const BANNER_OUTLINE: int = 6
 const BANNER_TEXT_BOX: Vector2 = Vector2(560.0, 96.0)
+const BANNER_FREE_WOOD: float = 436.0
+const BANNER_FREE_RIBBON: float = 522.0
+const BANNER_FREE_GAP: float = 12.0
 ## Modal buttons (1.2): the gold primary 856 x 184 (label 84, icon 72), the cream
 ## secondary 856 x 136 (label 64, icon 56). The plates keep the Home / Phase 2 margins.
-const MODAL_PRIMARY_FONT: int = 84
+const MODAL_PRIMARY_FONT: int = 90
 const MODAL_PRIMARY_ICON: int = 72
-const MODAL_SECONDARY_FONT: int = 64
+const MODAL_SECONDARY_FONT: int = 70
 const MODAL_SECONDARY_ICON: int = 56
 const MODAL_BUTTON_ICON_GAP: int = 20
 const PLAY_PLATE_MARGINS: Vector4 = Vector4(150.0, 100.0, 150.0, 110.0)
@@ -580,13 +592,13 @@ const BACK_PLATE_CONTENT: Vector4 = Vector4(40.0, 0.0, 40.0, 12.0)
 ## the label 56 navy, the reward picture 88 at the right.
 const WATCH_PLATE_MARGINS: Vector4 = Vector4(56.0, 56.0, 56.0, 64.0)
 const WATCH_ICON: int = 72
-const WATCH_FONT: int = 56
+const WATCH_FONT: int = 60
 const WATCH_REWARD: int = 88
 ## Game Over (2.1): the score 176 shrinking to 58 to fit 640; "+N" 96 on the results.
 const GAME_OVER_SCORE_FONT: int = 176
 const GAME_OVER_SCORE_FONT_MIN: int = 58
 const GAME_OVER_SCORE_BOX: Vector2 = Vector2(640.0, 180.0)
-const RESULT_COIN_FONT: int = 96
+const RESULT_COIN_FONT: int = 104
 ## The divider of 2.1 item 5 and 3.1 item 2: 760 x 4 navy at 18 %.
 const RESULT_DIVIDER: Vector2 = Vector2(760.0, 4.0)
 const RESULT_DIVIDER_COLOR: Color = Color(0.168627, 0.176471, 0.258824, 0.18)
@@ -611,8 +623,8 @@ const HUD_PAUSE: float = 136.0
 ## 270 x 144 (4.1: the same rectangles; the goal pill that replaces it is 144 tall too and
 ## the score hangs 6 px under either), not the 136 of 4.2's table.
 const HUD_BEST_PILL: Vector2 = Vector2(270.0, 144.0)
-const HUD_BEST_CAPTION_FONT: int = 36
-const HUD_BEST_VALUE_FONT: int = 52
+const HUD_BEST_CAPTION_FONT: int = 38
+const HUD_BEST_VALUE_FONT: int = 56
 ## The goal pill keeps one width for every goal and drops count (m3 7.4).
 const HUD_GOAL_PILL: Vector2 = Vector2(392.0, 144.0)
 ## `hud_pill`: nine-patch 40 all round; `hud_chip` / `hud_chip_amber` 40 / 40 / 40 / 44;
@@ -668,7 +680,7 @@ const SETTINGS_PANEL_TOP: float = 144.0
 const SETTINGS_PANEL_BOTTOM_GAP: float = 160.0
 const SETTINGS_PANEL_INSET: float = 48.0
 const SETTINGS_BACK: Vector2 = Vector2(952.0, 136.0)
-const SETTINGS_BACK_FONT: int = 56
+const SETTINGS_BACK_FONT: int = 60
 ## Sections (6.2): `settings_section` (nine-patch 48 / 48 / 48 / 54) or, for the Developer
 ## section, `card_plate_locked` (40 / 40 / 40 / 48); 24 apart, a 24 px inset, rows 16 apart.
 const SETTINGS_SECTION_MARGINS: Vector4 = Vector4(48.0, 48.0, 48.0, 54.0)
@@ -678,12 +690,12 @@ const SETTINGS_SECTION_INSET: float = 24.0
 const SETTINGS_ROW_GAP: int = 16
 const SETTINGS_HEADER_HEIGHT: float = 64.0
 const SETTINGS_HEADER_ICON: int = 56
-const SETTINGS_HEADER_FONT: int = 48
+const SETTINGS_HEADER_FONT: int = 52
 const SETTINGS_HEADER_GAP: int = 16
 ## Rows (6.2): 136 tall, 808 full or 396 two-up; icon 56 + label 44 shrinking by 2 to 30.
 const SETTINGS_ROW_HEIGHT: float = 136.0
 const SETTINGS_ROW_ICON: int = 56
-const SETTINGS_ROW_FONT: int = 44
+const SETTINGS_ROW_FONT: int = 48
 const SETTINGS_ROW_FONT_MIN: int = 30
 const SETTINGS_ROW_FONT_STEP: int = 2
 const SETTINGS_ROW_ICON_GAP: int = 16
@@ -695,9 +707,9 @@ const SETTINGS_ROW_INSET: float = 24.0
 const SETTINGS_LABEL_GAP: float = 16.0
 ## The confirm swap: the line 40 navy, then Cancel and the action at 396 x 136, their words
 ## at the row label size (SETTINGS_ROW_FONT; Board, SOU-248 render review).
-const SETTINGS_CONFIRM_FONT: int = 40
+const SETTINGS_CONFIRM_FONT: int = 44
 ## Captions: 36 navy at 85 %, wrapping.
-const SETTINGS_CAPTION_FONT: int = 36
+const SETTINGS_CAPTION_FONT: int = 38
 const SETTINGS_CAPTION_ALPHA: float = 0.85
 ## The switch (6.2): `switch_track_off` / `_on` 144 x 80 with `switch_knob` 68; the knob's
 ## centre is x 38 (off) or 102 (on) of the track, 64 apart, and slides in SWITCH_SLIDE_S.
@@ -730,7 +742,7 @@ const LEVELS_TODAY_HEIGHT: float = 150.0
 const LEVELS_TODAY_GAP: float = 24.0
 const LEVELS_PILL: Vector2 = Vector2(400.0, 96.0)
 const LEVELS_PILL_ICON: int = 48
-const LEVELS_PILL_FONT: int = 44
+const LEVELS_PILL_FONT: int = 48
 ## The `hud_pill` face sits above a lip: the group is centred on this y of the 96 px pill.
 const LEVELS_PILL_TEXT_Y: float = 45.0
 ## The list ends LEVELS_LIST_BOTTOM above S_bot; the tabs' top is LEVELS_TABS_TOP above
@@ -739,14 +751,14 @@ const LEVELS_LIST_BOTTOM: float = 320.0
 const LEVELS_TABS_TOP: float = 296.0
 const LEVELS_TAB: Vector2 = Vector2(468.0, 136.0)
 const LEVELS_TAB_GAP: float = 16.0
-const LEVELS_TAB_FONT: int = 52
+const LEVELS_TAB_FONT: int = 56
 const LEVELS_TAB_LOCK: int = 44
 const LEVELS_TAB_LOCK_GAP: int = 16
 ## The "new" badge (`badge_alert` 48) stays inside the tab's rectangle (part 10, test_events_ui)
 ## over the plate's top right corner: its centre this far in from the tab's corner.
 const LEVELS_TAB_BADGE_INSET: float = 28.0
 ## "Clear 3-5 to open": 36 white with a 5 px navy outline, 16 above the tabs.
-const LEVELS_LOCK_LINE_FONT: int = 36
+const LEVELS_LOCK_LINE_FONT: int = 38
 const LEVELS_LOCK_LINE_OUTLINE: int = 5
 const LEVELS_LOCK_LINE_GAP: float = 16.0
 ## The list cross-fades when the tab changes (part 8).
@@ -793,7 +805,7 @@ const EVENT_NUMBER_FONT_MIN: int = 28
 ## `state_lock` 44 + "Locked" 40 navy on its face (88 tall).
 const TIER_LOCK_BAND_MARGINS: Vector4 = Vector4(40.0, 40.0, 40.0, 44.0)
 const TIER_LOCK_ICON: int = 44
-const TIER_LOCK_FONT: int = 40
+const TIER_LOCK_FONT: int = 44
 const TIER_LOCK_FACE: float = 88.0
 ## The node's number centre in the node art (README: (68, 66)).
 const LEVEL_NODE_NUMBER_Y: float = 66.0
@@ -824,8 +836,8 @@ const TODAY_FACE: float = 142.0
 const TODAY_PAD: float = 32.0
 const TODAY_LINE_1_Y: float = 44.0
 const TODAY_LINE_2_Y: float = 104.0
-const TODAY_TITLE_FONT: int = 44
-const TODAY_INFO_FONT: int = 36
+const TODAY_TITLE_FONT: int = 48
+const TODAY_INFO_FONT: int = 38
 const TODAY_INFO_ICON: int = 48
 const TODAY_RULE_DISC: int = 48
 const TODAY_RULE_ICON: int = 36
@@ -833,7 +845,7 @@ const TODAY_RULE_GAP: int = 6
 const TODAY_GROUP_GAP: int = 24
 const TODAY_BUTTON: Vector2 = Vector2(248.0, 120.0)
 const TODAY_BUTTON_RIGHT: float = 24.0
-const TODAY_BUTTON_FONT: int = 48
+const TODAY_BUTTON_FONT: int = 52
 const TODAY_BUTTON_ICON: int = 44
 ## The plates' file heights: their caps are taller than the 120 px Today buttons, so the
 ## whole plate is drawn at its file height and scaled down (as Aquarium's Done).
@@ -855,10 +867,10 @@ const CARD_TILE_GAP: float = 56.0
 const CARD_TILE_MARGINS: Vector4 = Vector4(40.0, 36.0, 40.0, 44.0)
 const CARD_TILE_GROUP_Y: float = 78.0
 const CARD_TILE_WORD_Y: float = 164.0
-const CARD_TILE_WORD_FONT: int = 36
+const CARD_TILE_WORD_FONT: int = 38
 const CARD_GOAL_ICON: float = 112.0
 const CARD_GOAL_BODY: float = 136.0
-const CARD_GOAL_FONT: int = 88
+const CARD_GOAL_FONT: int = 96
 const CARD_NUMBER_ICON_GAP: int = 16
 const CARD_CHIPS_Y: float = 384.0
 const CARD_CHIP_HEIGHT: float = 96.0
@@ -868,8 +880,8 @@ const CARD_CHIP_TEXT_Y: float = 44.0
 const CARD_CHIP_SIDE: float = 28.0
 const CARD_CHIP_ICON: int = 56
 const CARD_CHIP_ICON_GAP: int = 12
-const CARD_CHIP_FONT: int = 40
-const CARD_CHIP_FONT_SMALL: int = 32
+const CARD_CHIP_FONT: int = 44
+const CARD_CHIP_FONT_SMALL: int = 34
 ## The compact chip (only when 40 px words would take a third line): icon 48, 8 to the words,
 ## 20 px sides (the words keep 16 px inside the plate).
 const CARD_CHIP_ICON_SMALL: int = 48
@@ -879,7 +891,7 @@ const CARD_EXPLAINER_Y: float = 496.0
 const CARD_EXPLAINER_HEIGHT: float = 96.0
 const CARD_EXPLAINER_Y_TWO_LINES: float = 604.0
 const CARD_EXPLAINER_HEIGHT_TWO_LINES: float = 40.0
-const CARD_EXPLAINER_FONT: int = 40
+const CARD_EXPLAINER_FONT: int = 44
 const CARD_EXPLAINER_FONT_MIN: int = 30
 const CARD_STARS_Y: float = 608.0
 const CARD_STARS_Y_TWO_LINES: float = 652.0

@@ -312,7 +312,7 @@ func _build_state() -> void:
 	_state_box.add_child(_texts)
 	_message = Label.new()
 	_message.name = "Message"
-	_message.add_theme_font_size_override("font_size", UiTokens.FONT_BODY)
+	_message.add_theme_font_size_override("font_size", RankingTokens.STATE_MESSAGE_FONT)
 	_message.add_theme_color_override("font_color", UiTokens.NAVY)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

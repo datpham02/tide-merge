@@ -19,8 +19,9 @@ const SCORES: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(7, 0), Vector2i(12480, 48210),
 	Vector2i(999999, 0), Vector2i(1234567, 1234567),
 ]
-## Height of a digit in Fredoka bold, as a fraction of the font size (generous).
-const DIGIT_HEIGHT_EM: float = 0.75
+## Height of a digit in Baloo 2 ExtraBold, as a fraction of the font size (generous;
+## measured 0.639 with the overshoot, SOU-269; it was 0.75 for Fredoka).
+const DIGIT_HEIGHT_EM: float = 0.68
 
 ## Per-process test files (SOU-145): every checkout shares one `user://` folder.
 var _log_path: String = "user://test_cleanup_m1_log_%d.csv" % OS.get_process_id()
@@ -124,7 +125,8 @@ func _hud_control(hud: HudScreen, unique_name: String) -> Control:
 ## The drawn digits, at rest or at the peak of their bump. Width: the number's
 ## width (outline included), centred on the label. Height: from the baseline
 ## up by DIGIT_HEIGHT_EM of the font size, plus the outline; the label centres
-## its one line vertically. The bump scales by UiMotion.BUMP_PEAK around the
+## its one line vertically and the font moves its glyphs down by its baseline
+## offset (SOU-269). The bump scales by UiMotion.BUMP_PEAK around the
 ## label's centre (UiMotion.bump puts the pivot there).
 func _score_box(hud: HudScreen, at_peak: bool) -> Rect2:
 	var label: ScoreDisplay = _hud_control(hud, "ScoreLabel") as ScoreDisplay
@@ -133,7 +135,7 @@ func _score_box(hud: HudScreen, at_peak: bool) -> Rect2:
 	var font_size: int = label.get_theme_font_size("font_size")
 	var outline: float = float(label.get_theme_constant("outline_size"))
 	var line_top: float = rect.get_center().y - font.get_height(font_size) * 0.5
-	var baseline: float = line_top + font.get_ascent(font_size)
+	var baseline: float = line_top + font.get_ascent(font_size) + baseline_drop(font, font_size)
 	var width: float = label.visual_width()
 	var height: float = DIGIT_HEIGHT_EM * float(font_size) + outline
 	var box: Rect2 = Rect2(rect.get_center().x - width * 0.5, baseline - height + outline * 0.5, width, height)

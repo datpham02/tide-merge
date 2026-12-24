@@ -1,0 +1,21 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+; Baloo 2 ExtraBold (800): titles, buttons and numbers (SOU-269; FONT.md). The one place the
+; font's line is corrected for the whole game. Baloo 2's line box is 1.602 em (ascent 1.078,
+; descent 0.524; Fredoka's was 1.210), and its cap height 0.617 em sat 0.028 em above the
+; box's centre. baseline_offset (a share of the line height, so it holds at every size) moves
+; the glyphs 0.020 em down: caps and digits sit within 0.01 em of the centre of the box a
+; Label or Button centres them in, and lowercase stays close. spacing_top and spacing_bottom
+; trim the same 10 px from both ends of the line box: the box gets shorter and its centre
+; does not move, so the centring above holds at every size.
+
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Baloo2-Variable.ttf" id="1_baloo"]
+
+[resource]
+base_font = ExtResource("1_baloo")
+variation_opentype = {
+2003265652: 800.0
+}
+baseline_offset = 0.0125
+spacing_top = -10
+spacing_bottom = -10

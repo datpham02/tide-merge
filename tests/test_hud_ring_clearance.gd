@@ -18,8 +18,9 @@ const PHONE_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400)
 const SCORES: Array[int] = [5, 1234, 12345, 123456, 1234567, 12345678, 888888, 88888]
 ## The widest Best values: six characters.
 const BESTS: Array[int] = [0, 581, 99999, 888888, 999999, 12345678]
-## Height of a digit in Fredoka bold, as a fraction of the font size (generous).
-const DIGIT_HEIGHT_EM: float = 0.75
+## Height of a digit in Baloo 2 ExtraBold, as a fraction of the font size (generous;
+## measured 0.639 with the overshoot, SOU-269; it was 0.75 for Fredoka).
+const DIGIT_HEIGHT_EM: float = 0.68
 
 
 ## The score's bump peak is sampled over process frames (see
@@ -97,7 +98,7 @@ func _score_peak_box(label: ScoreDisplay) -> Rect2:
 	var font_size: int = label.get_theme_font_size("font_size")
 	var outline: float = float(label.get_theme_constant("outline_size"))
 	var line_top: float = rect.get_center().y - font.get_height(font_size) * 0.5
-	var baseline: float = line_top + font.get_ascent(font_size)
+	var baseline: float = line_top + font.get_ascent(font_size) + baseline_drop(font, font_size)
 	var width: float = label.visual_width()
 	var height: float = DIGIT_HEIGHT_EM * float(font_size) + outline
 	var box: Rect2 = Rect2(rect.get_center().x - width * 0.5, baseline - height + outline * 0.5, width, height)

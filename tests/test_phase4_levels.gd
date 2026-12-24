@@ -351,7 +351,8 @@ func test_c27_events_bands_pips_nodes_and_the_badge() -> bool:
 		var label: Label = node.number_label()
 		assert_eq(label.get_theme_font_size("font_size"), font_size, "%s: one size for every coin" % node.level_id)
 		var share: float = _text_rect(label).size.x / UiTokens.LEVEL_NODE_FACE
-		if label.text != "11":
+		# "11" and, in Baloo 2 (SOU-269), "12": the narrow 1 leaves them under 45 % at the shared size.
+		if label.text != "11" and label.text != "12":
 			assert_true(share >= 0.45 and share <= 0.6 + 0.005, "%s: \"%s\" is %.0f %% of the face" % [node.level_id, label.text, share * 100.0])
 		assert_true(absf(_text_rect(label).get_center().x - node.get_global_rect().get_center().x) <= 1.0, "%s: the number is centred on its coin" % node.level_id)
 	# Board (SOU-249 render): on a tall screen the three bands are centred in the list.
@@ -506,7 +507,8 @@ func test_c28_the_card_shows_goal_drops_plates_and_the_star_captions_never_touch
 			var gap: float = _text_rect(captions[index]).position.x - _text_rect(captions[index - 1]).end.x
 			assert_true(gap >= 16.0, "sockets %d: captions %d and %d are %.0f px apart" % [socket, index - 1, index, gap])
 		for index: int in captions.size():
-			assert_eq(captions[index].get_theme_font_size("font_size"), 30, "caption %d is 30" % index)
+			# SOU-269: 32 in Baloo 2 (30 in Fredoka).
+			assert_eq(captions[index].get_theme_font_size("font_size"), 32, "caption %d is 32" % index)
 	card.stars().set_slot_size(UiTokens.LEVEL_CARD_STAR, UiTokens.LEVEL_CARD_STAR_GLYPH)
 	# A Score level: the icon and the number keep 16 px (Board, SOU-245 review).
 	var book: LevelBook = LevelBook.load_default()

@@ -285,7 +285,8 @@ func test_c20_every_row_shows_its_plate_and_the_switches_tell_their_state() -> b
 	for toggle: ToggleSwitch in [screen.sound_toggle(), screen.music_toggle(), screen.haptics_toggle(), screen.leaderboard_toggle(), screen.debug_physics_toggle()]:
 		assert_eq(_plate(toggle), ROW_ART, "%s on settings_row" % toggle.text)
 		assert_true(toggle.label_width() <= toggle.label_room() + 0.5, "%s: the label (%.0f) stays clear of its switch (room %.0f)" % [toggle.text, toggle.label_width(), toggle.label_room()])
-		assert_true(toggle.label_font_size() >= 30 and toggle.label_font_size() <= 44, "%s: the label is 30 to 44 (%d)" % [toggle.text, toggle.label_font_size()])
+		# SOU-269: up to 48 in Baloo 2 (44 in Fredoka).
+		assert_true(toggle.label_font_size() >= 30 and toggle.label_font_size() <= 48, "%s: the label is 30 to 48 (%d)" % [toggle.text, toggle.label_font_size()])
 		var track: Rect2 = toggle.track().get_global_rect()
 		var row: Rect2 = toggle.get_global_rect()
 		assert_true(_near(track.size.x, 144.0, 0.5) and _near(track.size.y, 80.0, 0.5), "%s: the switch is 144 x 80" % toggle.text)
@@ -295,7 +296,7 @@ func test_c20_every_row_shows_its_plate_and_the_switches_tell_their_state() -> b
 		assert_eq(_plate(button), BACK_ART, "%s on button_back" % button.text)
 		assert_true(_near(button.size.y, 136.0, 0.5), "%s is 136 tall" % button.text)
 		var font_size: int = button.get_theme_font_size("font_size")
-		assert_true(font_size >= 30 and font_size <= 44, "%s: the label is 30 to 44 (%d)" % [button.text, font_size])
+		assert_true(font_size >= 30 and font_size <= 48, "%s: the label is 30 to 48 (%d)" % [button.text, font_size])
 		var word: Label = (button as HomeArtButton).group().get_node("Word") as Label if (button as HomeArtButton).group() != null else null
 		var width: float = button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 		var room: float = button.size.x - 80.0 - (76.0 if word != null else 0.0)

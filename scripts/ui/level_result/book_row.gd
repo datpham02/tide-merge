@@ -10,7 +10,7 @@ extends HBoxContainer
 ## The row shows this many entry pictures, then "+n".
 const MAX_PICTURES: int = 5
 const CAPTION: String = "NEW IN BOOK"
-const FONT: int = 32
+const FONT: int = 34
 const GAP: int = 12
 
 var _caption: Label = null

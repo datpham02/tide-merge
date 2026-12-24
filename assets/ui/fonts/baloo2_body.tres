@@ -1,0 +1,15 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+; Baloo 2 Bold (700): body text and captions (SOU-269; FONT.md). The same line correction as
+; baloo2_bold.tres (see there): glyphs 0.020 em down, 10 px trimmed from both ends of the line.
+
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Baloo2-Variable.ttf" id="1_baloo"]
+
+[resource]
+base_font = ExtResource("1_baloo")
+variation_opentype = {
+2003265652: 700.0
+}
+baseline_offset = 0.0125
+spacing_top = -10
+spacing_bottom = -10

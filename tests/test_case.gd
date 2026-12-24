@@ -48,6 +48,16 @@ static func unique_user_path(file_name: String) -> String:
 	return "user://%s_%d.%s" % [file_name.get_basename(), OS.get_process_id(), file_name.get_extension()]
 
 
+## How far `font` draws its glyphs below the baseline its metrics give (px), read from a
+## shaped digit: the game's FontVariations move them down by their baseline offset
+## (assets/ui/fonts/, SOU-269), which Font.get_ascent() does not include.
+static func baseline_drop(font: Font, font_size: int) -> float:
+	var line: TextLine = TextLine.new()
+	line.add_string("0", font, font_size)
+	var glyphs: Array = TextServerManager.get_primary_interface().shaped_text_get_glyphs(line.get_rid())
+	return (glyphs[0] as Dictionary).get("offset", Vector2.ZERO).y if not glyphs.is_empty() else 0.0
+
+
 ## Names of this file's tests that must run at the real speed (SOU-168): the
 ## runner runs every other test with the simulation sped up (see SPEED_UP in
 ## run_tests.gd). A test belongs here when it samples a tween, an entry

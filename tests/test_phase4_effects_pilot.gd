@@ -491,8 +491,9 @@ func test_b12_the_caption_pops_in_holds_and_is_gone_at_1_2_s_and_never_crowds() 
 	assert_eq(number.text, "+570", "the bonus")
 	# Board-operator change of part 6 (SOU-250, 2026-12-21): the caption is the headline at 72 px with the big
 	# numbers' 10 px navy outline, the bonus 56 px under it (part 6 had 36 over 72).
-	assert_eq(caption.get_theme_font_size("font_size"), 72, "caption 72 px, the headline")
-	assert_eq(number.get_theme_font_size("font_size"), 56, "number 56 px under it")
+	# SOU-269: about 1.08x for Baloo 2 (72 and 56 in Fredoka).
+	assert_eq(caption.get_theme_font_size("font_size"), 78, "caption 78 px, the headline")
+	assert_eq(number.get_theme_font_size("font_size"), 60, "number 60 px under it")
 	assert_eq(caption.get_theme_color("font_color"), Effects.GOLD_LIGHT, "caption GOLD_LIGHT")
 	assert_eq(number.get_theme_color("font_color"), Effects.GOLD, "number GOLD")
 	assert_eq(caption.get_theme_color("font_outline_color"), Effects.SCORE_OUTLINE, "caption navy outline")

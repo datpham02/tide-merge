@@ -318,13 +318,14 @@ func test_c6_c7_game_over_texts_pill_creature_and_book_row() -> bool:
 	var body: Rect2 = view.body_rect()
 	assert_true(_near(maxf(body.size.x, body.size.y), 136.0, 1.0), "the body fits the 136 box (%s)" % body.size)
 	assert_true(_near(body.get_center().x, 200.0, 1.0) and _near(body.get_center().y, 176.0 * 0.52, 1.0), "centred on the scene's x and 52 %% of its height (%s)" % body.get_center())
-	# Fonts (C4).
-	assert_eq((over.get_node("%ScoreCaption") as Label).get_theme_font_size("font_size"), 32, "SCORE 32")
-	assert_eq((over.get_node("%BestLabel") as Label).get_theme_font_size("font_size"), 44, "Best 44")
-	assert_eq((over.get_node("%CreatureName") as Label).get_theme_font_size("font_size"), 40, "the name 40")
-	assert_eq((over.get_node("%CoinLabel") as Label).get_theme_font_size("font_size"), 96, "+N 96")
+	# Fonts (C4), about 1.08x for Baloo 2 (SOU-269: 32, 44, 40, 96 and 36 in Fredoka; the
+	# score keeps 176, its stars leave it no more room).
+	assert_eq((over.get_node("%ScoreCaption") as Label).get_theme_font_size("font_size"), 34, "SCORE 34")
+	assert_eq((over.get_node("%BestLabel") as Label).get_theme_font_size("font_size"), 48, "Best 48")
+	assert_eq((over.get_node("%CreatureName") as Label).get_theme_font_size("font_size"), 44, "the name 44")
+	assert_eq((over.get_node("%CoinLabel") as Label).get_theme_font_size("font_size"), 104, "+N 104")
 	assert_eq((over.get_node("%CoinLabel") as Label).get_theme_color("font_color"), UiTokens.GOLD_DARK, "+N in GOLD_DARK")
-	assert_eq((over.get_node("%TotalLabel") as Label).get_theme_font_size("font_size"), 36, "the total 36")
+	assert_eq((over.get_node("%TotalLabel") as Label).get_theme_font_size("font_size"), 38, "the total 38")
 	assert_eq(over.score_label().get_theme_font_size("font_size"), 176, "the score at 176")
 	assert_eq(over.score_label().get_theme_color("font_color"), UiTokens.SCORE_OUTLINE, "in SCORE_OUTLINE")
 	over.close()
@@ -426,7 +427,7 @@ func test_c9_the_revive_row_is_on_the_watch_plate() -> bool:
 	assert_eq(_plate(row), WATCH_PLATE, "on watch_plate")
 	var rect: Rect2 = row.get_global_rect()
 	assert_true(_near(rect.size.x, 856.0) and _near(rect.size.y, 136.0), "856 x 136 (%s)" % rect.size)
-	assert_eq(row.get_theme_font_size("font_size"), 56, "the label 56")
+	assert_eq(row.get_theme_font_size("font_size"), 60, "the label 60 (SOU-269; 56 in Fredoka)")
 	assert_eq(row.get_theme_constant("icon_max_width"), 72, "the ad icon 72")
 	var reward: Control = row.get_node("RewardIcon") as Control
 	assert_true(_near(reward.size.x, 88.0) and reward.get_global_rect().end.x <= rect.end.x, "the reward picture 88 at the right")
@@ -525,6 +526,9 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 				win.show_win(last_id, 1, 1, 20)
 		await _settle()
 		assert_eq(win.ribbon_text(), str(case[1]), "%s: the banner reads %s" % [case[0], case[1]])
+		# SOU-269: 78 when it fits (72 in Fredoka); "Climb complete" shrinks to 68 to keep
+		# 12 px inside the gold ribbon's outline (test_font_free_area).
+		assert_eq(win.banner().font_size(), 68 if str(case[0]) == "climb" else 78, "%s: the banner text size" % case[0])
 		assert_true(not win.next_button().visible, "%s: no Next level" % case[0])
 		for index: int in rects.size():
 			var button: Button = [win.try_again_button(), win.levels_button(), win.home_button()][index]
@@ -532,7 +536,6 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 		if str(case[0]) != "climb":
 			assert_true(not win.stars_row_visible() and not (win.get_node("%Divider") as Control).visible, "%s: no stars, no divider" % case[0])
 		win.close()
-	assert_eq(win.banner().font_size(), 72, "the banner text at 72 when it fits")
 	return _end()
 
 
@@ -644,8 +647,9 @@ func test_c11_not_this_time_rectangles_texts_and_ad_slot() -> bool:
 			assert_eq(fail.cause_text(), "Out of drops.", "%s: the cause" % tag)
 			assert_eq(fail.progress_text(), "Drops 41 / 60", "%s: the progress" % tag)
 			fail.close()
-	assert_eq(fail.progress_label().get_theme_font_size("font_size"), 48, "the progress 48")
-	assert_eq((fail.get_node("%CauseLabel") as Label).get_theme_font_size("font_size"), 52, "the cause 52")
+	# SOU-269: about 1.08x for Baloo 2 (48 and 52 in Fredoka).
+	assert_eq(fail.progress_label().get_theme_font_size("font_size"), 52, "the progress 52")
+	assert_eq((fail.get_node("%CauseLabel") as Label).get_theme_font_size("font_size"), 56, "the cause 56")
 	assert_true(fail.get_node_or_null("%CoinBox") == null, "no coin row")
 	return _end()
 
@@ -840,14 +844,15 @@ func test_c4_the_banner_text_fits_its_box_from_72_down_to_52() -> bool:
 	banner.size = UiTokens.BANNER_BOX
 	await _frames(1)
 	assert_eq(banner.art().resource_path, BANNER_BLUE, "the blue plate")
-	assert_eq(banner.font_size(), 72, "Game Over fits at 72")
+	# SOU-269: 78 in Baloo 2 (72 in Fredoka), still shrinking to 52.
+	assert_eq(banner.font_size(), 78, "Game Over fits at 78")
 	var label: Label = banner.title_label()
 	assert_true(_near(label.get_global_rect().get_center().x, banner.get_global_rect().get_center().x, 0.5) and _near(label.get_global_rect().get_center().y, banner.get_global_rect().get_center().y, 0.5), "centred on the banner")
 	assert_eq(label.get_theme_constant("outline_size"), 6, "a 6 px navy outline")
 	assert_eq(label.get_theme_color("font_outline_color"), UiTokens.NAVY, "navy")
 	banner.title = "Climb complete and more words"
 	await _frames(1)
-	assert_true(banner.font_size() >= 52 and banner.font_size() < 72, "a long title shrinks, never under 52 (%d)" % banner.font_size())
+	assert_true(banner.font_size() >= 52 and banner.font_size() < 78, "a long title shrinks, never under 52 (%d)" % banner.font_size())
 	assert_true(_near(label.get_global_rect().get_center().y, banner.get_global_rect().get_center().y, 0.5), "placed again after the font change")
 	banner.title = "Climb complete"
 	await _frames(1)

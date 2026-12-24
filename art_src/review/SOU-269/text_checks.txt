@@ -1,0 +1,179 @@
+menu_1080x1920 before texts 11 | cap centre vs box centre: mean +0.027 em, worst +0.042 em | no flag
+menu_1080x1920 after  texts 11 | cap centre vs box centre: mean -0.004 em, worst -0.017 em | no flag
+menu_1080x2400 before texts 11 | cap centre vs box centre: mean +0.027 em, worst +0.042 em | no flag
+menu_1080x2400 after  texts 11 | cap centre vs box centre: mean -0.004 em, worst -0.017 em | no flag
+menu_1440x1920 before texts 11 | cap centre vs box centre: mean +0.027 em, worst +0.042 em | no flag
+menu_1440x1920 after  texts 11 | cap centre vs box centre: mean -0.004 em, worst -0.017 em | no flag
+hud_endless_1080x1920 before texts  4 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+hud_endless_1080x1920 after  texts  4 | cap centre vs box centre: mean -0.009 em, worst -0.014 em | no flag
+hud_endless_1080x2400 before texts  4 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+hud_endless_1080x2400 after  texts  4 | cap centre vs box centre: mean -0.009 em, worst -0.014 em | no flag
+hud_endless_1440x1920 before texts  4 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+hud_endless_1440x1920 after  texts  4 | cap centre vs box centre: mean -0.009 em, worst -0.014 em | no flag
+hud_endless_fan_1080x1920 before texts  7 | cap centre vs box centre: mean +0.023 em, worst +0.028 em | no flag
+hud_endless_fan_1080x1920 after  texts  7 | cap centre vs box centre: mean -0.007 em, worst -0.014 em | no flag
+hud_endless_fan_1080x2400 before texts  7 | cap centre vs box centre: mean +0.023 em, worst +0.028 em | no flag
+hud_endless_fan_1080x2400 after  texts  7 | cap centre vs box centre: mean -0.007 em, worst -0.014 em | no flag
+hud_endless_fan_1440x1920 before texts  7 | cap centre vs box centre: mean +0.023 em, worst +0.028 em | no flag
+hud_endless_fan_1440x1920 after  texts  7 | cap centre vs box centre: mean -0.007 em, worst -0.014 em | no flag
+hud_level_1080x1920 before texts  4 | cap centre vs box centre: mean +0.021 em, worst +0.028 em | no flag
+hud_level_1080x1920 after  texts  4 | cap centre vs box centre: mean -0.015 em, worst -0.020 em | no flag
+hud_level_1080x2400 before texts  4 | cap centre vs box centre: mean +0.021 em, worst +0.028 em | no flag
+hud_level_1080x2400 after  texts  4 | cap centre vs box centre: mean -0.015 em, worst -0.020 em | no flag
+hud_level_1440x1920 before texts  4 | cap centre vs box centre: mean +0.021 em, worst +0.028 em | no flag
+hud_level_1440x1920 after  texts  4 | cap centre vs box centre: mean -0.015 em, worst -0.020 em | no flag
+game_over_1080x1920 before texts 15 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+game_over_1080x1920 after  texts 15 | cap centre vs box centre: mean -0.011 em, worst -0.021 em | no flag
+game_over_1080x2400 before texts 15 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+game_over_1080x2400 after  texts 15 | cap centre vs box centre: mean -0.011 em, worst -0.021 em | no flag
+game_over_1440x1920 before texts 15 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+game_over_1440x1920 after  texts 15 | cap centre vs box centre: mean -0.011 em, worst -0.021 em | no flag
+level_win_1080x1920 before texts 16 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+level_win_1080x1920 after  texts 16 | cap centre vs box centre: mean -0.009 em, worst -0.013 em | no flag
+level_win_1080x2400 before texts 16 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+level_win_1080x2400 after  texts 16 | cap centre vs box centre: mean -0.009 em, worst -0.013 em | no flag
+level_win_1440x1920 before texts 16 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+level_win_1440x1920 after  texts 16 | cap centre vs box centre: mean -0.009 em, worst -0.013 em | no flag
+level_fail_1080x1920 before texts  8 | cap centre vs box centre: mean +0.017 em, worst +0.028 em | no flag
+level_fail_1080x1920 after  texts  8 | cap centre vs box centre: mean -0.010 em, worst -0.016 em | no flag
+level_fail_1080x2400 before texts  8 | cap centre vs box centre: mean +0.017 em, worst +0.028 em | no flag
+level_fail_1080x2400 after  texts  8 | cap centre vs box centre: mean -0.010 em, worst -0.016 em | no flag
+level_fail_1440x1920 before texts  8 | cap centre vs box centre: mean +0.017 em, worst +0.028 em | no flag
+level_fail_1440x1920 after  texts  8 | cap centre vs box centre: mean -0.010 em, worst -0.016 em | no flag
+start_card_1080x1920 before texts 13 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+start_card_1080x1920 after  texts 13 | cap centre vs box centre: mean -0.010 em, worst -0.017 em | no flag
+start_card_1080x2400 before texts 13 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+start_card_1080x2400 after  texts 13 | cap centre vs box centre: mean -0.010 em, worst -0.017 em | no flag
+start_card_1440x1920 before texts 13 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+start_card_1440x1920 after  texts 13 | cap centre vs box centre: mean -0.010 em, worst -0.017 em | no flag
+levels_1080x1920 before texts 16 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+levels_1080x1920 after  texts 16 | cap centre vs box centre: mean -0.013 em, worst -0.021 em | no flag
+levels_1080x2400 before texts 20 | cap centre vs box centre: mean +0.019 em, worst +0.028 em | no flag
+levels_1080x2400 after  texts 20 | cap centre vs box centre: mean -0.013 em, worst -0.021 em | no flag
+levels_1440x1920 before texts 16 | cap centre vs box centre: mean +0.018 em, worst +0.028 em | no flag
+levels_1440x1920 after  texts 16 | cap centre vs box centre: mean -0.013 em, worst -0.021 em | no flag
+events_1080x1920 before texts 20 | cap centre vs box centre: mean +0.014 em, worst +0.027 em | no flag
+events_1080x1920 after  texts 20 | cap centre vs box centre: mean -0.002 em, worst -0.021 em | no flag
+events_1080x2400 before texts 20 | cap centre vs box centre: mean +0.014 em, worst +0.027 em | no flag
+events_1080x2400 after  texts 20 | cap centre vs box centre: mean -0.002 em, worst -0.021 em | no flag
+events_1440x1920 before texts 20 | cap centre vs box centre: mean +0.014 em, worst +0.027 em | no flag
+events_1440x1920 after  texts 20 | cap centre vs box centre: mean -0.002 em, worst -0.021 em | no flag
+shop_1080x1920 before texts 23 | cap centre vs box centre: mean +0.018 em, worst +0.031 em | no flag
+shop_1080x1920 after  texts 23 | cap centre vs box centre: mean -0.005 em, worst -0.017 em | no flag
+shop_1080x2400 before texts 23 | cap centre vs box centre: mean +0.018 em, worst +0.031 em | no flag
+shop_1080x2400 after  texts 23 | cap centre vs box centre: mean -0.005 em, worst -0.017 em | no flag
+shop_1440x1920 before texts 23 | cap centre vs box centre: mean +0.018 em, worst +0.031 em | no flag
+shop_1440x1920 after  texts 23 | cap centre vs box centre: mean -0.005 em, worst -0.017 em | no flag
+book_list_1080x1920 before texts 25 | cap centre vs box centre: mean +0.023 em, worst +0.042 em | no flag
+book_list_1080x1920 after  texts 25 | cap centre vs box centre: mean -0.014 em, worst -0.021 em | no flag
+book_list_1080x2400 before texts 25 | cap centre vs box centre: mean +0.023 em, worst +0.042 em | no flag
+book_list_1080x2400 after  texts 25 | cap centre vs box centre: mean -0.014 em, worst -0.021 em | no flag
+book_list_1440x1920 before texts 25 | cap centre vs box centre: mean +0.023 em, worst +0.042 em | no flag
+book_list_1440x1920 after  texts 25 | cap centre vs box centre: mean -0.014 em, worst -0.021 em | no flag
+book_page_1080x1920 before texts 10 | cap centre vs box centre: mean +0.015 em, worst +0.028 em | no flag
+book_page_1080x1920 after  texts 10 | cap centre vs box centre: mean -0.011 em, worst -0.014 em | no flag
+book_page_1080x2400 before texts 10 | cap centre vs box centre: mean +0.015 em, worst +0.028 em | no flag
+book_page_1080x2400 after  texts 10 | cap centre vs box centre: mean -0.011 em, worst -0.014 em | no flag
+book_page_1440x1920 before texts 10 | cap centre vs box centre: mean +0.015 em, worst +0.028 em | no flag
+book_page_1440x1920 after  texts 10 | cap centre vs box centre: mean -0.011 em, worst -0.014 em | no flag
+aquarium_1080x1920 before texts  9 | cap centre vs box centre: mean +0.014 em, worst +0.019 em | no flag
+aquarium_1080x1920 after  texts  9 | cap centre vs box centre: mean -0.009 em, worst -0.017 em | no flag
+aquarium_1080x2400 before texts  9 | cap centre vs box centre: mean +0.014 em, worst +0.019 em | no flag
+aquarium_1080x2400 after  texts  9 | cap centre vs box centre: mean -0.009 em, worst -0.017 em | no flag
+aquarium_1440x1920 before texts  9 | cap centre vs box centre: mean +0.014 em, worst +0.019 em | no flag
+aquarium_1440x1920 after  texts  9 | cap centre vs box centre: mean -0.009 em, worst -0.017 em | no flag
+skins_1080x1920 before texts 10 | cap centre vs box centre: mean +0.016 em, worst +0.033 em | no flag
+skins_1080x1920 after  texts 10 | cap centre vs box centre: mean -0.005 em, worst -0.013 em | no flag
+skins_1080x2400 before texts 10 | cap centre vs box centre: mean +0.016 em, worst +0.033 em | no flag
+skins_1080x2400 after  texts 10 | cap centre vs box centre: mean -0.005 em, worst -0.013 em | no flag
+skins_1440x1920 before texts 10 | cap centre vs box centre: mean +0.016 em, worst +0.033 em | no flag
+skins_1440x1920 after  texts 10 | cap centre vs box centre: mean -0.005 em, worst -0.013 em | no flag
+ranking_1080x1920 before texts  7 | cap centre vs box centre: mean +0.018 em, worst +0.033 em | no flag
+ranking_1080x1920 after  texts  7 | cap centre vs box centre: mean -0.004 em, worst -0.013 em | no flag
+ranking_1080x2400 before texts  7 | cap centre vs box centre: mean +0.018 em, worst +0.033 em | no flag
+ranking_1080x2400 after  texts  7 | cap centre vs box centre: mean -0.004 em, worst -0.013 em | no flag
+ranking_1440x1920 before texts  7 | cap centre vs box centre: mean +0.018 em, worst +0.033 em | no flag
+ranking_1440x1920 after  texts  7 | cap centre vs box centre: mean -0.004 em, worst -0.013 em | no flag
+settings_1080x1920 before texts 16 | cap centre vs box centre: mean +0.012 em, worst +0.018 em | no flag
+settings_1080x1920 after  texts 17 | cap centre vs box centre: mean -0.008 em, worst -0.017 em | no flag
+settings_1080x2400 before texts 23 | cap centre vs box centre: mean +0.013 em, worst +0.029 em | no flag
+settings_1080x2400 after  texts 23 | cap centre vs box centre: mean -0.009 em, worst -0.017 em | no flag
+settings_1440x1920 before texts 16 | cap centre vs box centre: mean +0.012 em, worst +0.018 em | no flag
+settings_1440x1920 after  texts 17 | cap centre vs box centre: mean -0.008 em, worst -0.017 em | no flag
+pause_1080x1920 before texts  5 | cap centre vs box centre: mean +0.020 em, worst +0.028 em | no flag
+pause_1080x1920 after  texts  5 | cap centre vs box centre: mean -0.008 em, worst -0.010 em | no flag
+pause_1080x2400 before texts  5 | cap centre vs box centre: mean +0.020 em, worst +0.028 em | no flag
+pause_1080x2400 after  texts  5 | cap centre vs box centre: mean -0.008 em, worst -0.010 em | no flag
+pause_1440x1920 before texts  5 | cap centre vs box centre: mean +0.020 em, worst +0.028 em | no flag
+pause_1440x1920 after  texts  5 | cap centre vs box centre: mean -0.008 em, worst -0.010 em | no flag
+captions_combo_1080x1920 before texts  2 | cap centre vs box centre: mean +0.024 em, worst +0.036 em | no flag
+captions_combo_1080x1920 after  texts  2 | cap centre vs box centre: mean -0.007 em, worst -0.017 em | no flag
+captions_combo_1080x2400 before texts  2 | cap centre vs box centre: mean +0.024 em, worst +0.036 em | no flag
+captions_combo_1080x2400 after  texts  2 | cap centre vs box centre: mean -0.007 em, worst -0.017 em | no flag
+captions_combo_1440x1920 before texts  2 | cap centre vs box centre: mean +0.024 em, worst +0.036 em | no flag
+captions_combo_1440x1920 after  texts  2 | cap centre vs box centre: mean -0.007 em, worst -0.017 em | no flag
+captions_whale_1080x1920 before texts  2 | cap centre vs box centre: mean +0.023 em, worst +0.028 em | no flag
+captions_whale_1080x1920 after  texts  2 | cap centre vs box centre: mean -0.009 em, worst -0.013 em | no flag
+captions_whale_1080x2400 before texts  2 | cap centre vs box centre: mean +0.023 em, worst +0.028 em | no flag
+captions_whale_1080x2400 after  texts  2 | cap centre vs box centre: mean -0.009 em, worst -0.013 em | no flag
+captions_whale_1440x1920 before texts  2 | cap centre vs box centre: mean +0.023 em, worst +0.028 em | no flag
+captions_whale_1440x1920 after  texts  2 | cap centre vs box centre: mean -0.009 em, worst -0.013 em | no flag
+
+Free-area gaps (Baloo 2, after the QA / Board fix on PR #159), at 1080 wide in design px.
+Measured by tests/test_font_free_area.gd: the drawn ink (glyph bitmaps with the outline)
+against the FREE area of the plate, measured on the art's pixels, not the whole plate:
+banner_wood between its nail bars (file x 142..577), banner_blue / banner_gold inside the
+ribbon's outline (x 99..620), title_ribbon between its stars (x 137..590, scaled), card
+names inside the cream area (card x 15..217). Need: 12 px for titles, 10 px for card names.
+Before the fix: 'Not this time' 78 was -10 / -13 (over both bars), 'Climb complete' 78 was
+-13.5 / -14.5 (over the gold ribbon's outline), Skins names Candy Shore -0.5, Twilight Reef
+-1, Emerald Cove -1.5, Sparkle Burst -2, Confetti Pop 0, Pearl Shimmer 3, Tide Ribbons 1,
+Aquarium names Coral castle 6.5, Glow jelly lamp 4.5, Treasure chest 7, Blue Lagoon 7,
+Sunset Reef 8.
+GAP banner WOOD 'Not this time' size 66 | ink x 166.5..555.5 | free x 142.0..578.0 | left 24.5 right 22.5 (need 12)
+GAP banner WOOD 'Paused' size 78 | ink x 232.0..488.0 | free x 142.0..578.0 | left 90.0 right 90.0 (need 12)
+GAP banner BLUE 'Game Over' size 78 | ink x 164.5..556.5 | free x 99.0..621.0 | left 65.5 right 64.5 (need 12)
+GAP banner BLUE 'Level 40' size 78 | ink x 212.0..510.0 | free x 99.0..621.0 | left 113.0 right 111.0 (need 12)
+GAP banner BLUE 'Map 40' size 78 | ink x 230.5..490.5 | free x 99.0..621.0 | left 131.5 right 130.5 (need 12)
+GAP banner GOLD 'Level clear' size 78 | ink x 171.0..553.0 | free x 99.0..621.0 | left 72.0 right 68.0 (need 12)
+GAP banner GOLD 'Climb complete' size 68 | ink x 119.5..599.5 | free x 99.0..621.0 | left 20.5 right 21.5 (need 12)
+GAP banner GOLD 'Daily clear' size 78 | ink x 174.5..549.5 | free x 99.0..621.0 | left 75.5 right 71.5 (need 12)
+GAP banner GOLD 'Event clear' size 78 | ink x 164.0..560.0 | free x 99.0..621.0 | left 65.0 right 61.0 (need 12)
+GAP level_fail 'Not this time' size 66 | ink x 346.5..735.5 | free x 322.0..758.0 | left 24.5 right 22.5 (need 12)
+GAP skins card 'Classic' size 36 | ink x 124.0..236.0 | free x 79.0..281.0 | left 45.0 right 45.0 (need 10)
+GAP skins card 'Candy Shore' size 32 | ink x 345.5..526.5 | free x 335.0..537.0 | left 10.5 right 10.5 (need 10)
+GAP skins card 'Neon Reef' size 36 | ink x 609.0..776.0 | free x 591.0..793.0 | left 18.0 right 17.0 (need 10)
+GAP skins card 'Twilight Reef' size 30 | ink x 345.5..526.5 | free x 335.0..537.0 | left 10.5 right 10.5 (need 10)
+GAP skins card 'Emerald Cove' size 28 | ink x 606.5..778.5 | free x 591.0..793.0 | left 15.5 right 14.5 (need 10)
+GAP skins card 'Sparkle Burst' size 30 | ink x 345.0..527.0 | free x 335.0..537.0 | left 10.0 right 10.0 (need 10)
+GAP skins card 'Confetti Pop' size 32 | ink x 602.5..782.5 | free x 591.0..793.0 | left 11.5 right 10.5 (need 10)
+GAP skins card 'Pearl Shimmer' size 26 | ink x 863.0..1034.0 | free x 847.0..1049.0 | left 16.0 right 15.0 (need 10)
+GAP skins card 'Tide Ribbons' size 30 | ink x 1116.0..1292.0 | free x 1103.0..1305.0 | left 13.0 right 13.0 (need 10)
+GAP aquarium card 'Seagrass' size 36 | ink x 107.0..254.0 | free x 79.0..281.0 | left 28.0 right 27.0 (need 10)
+GAP aquarium card 'Kelp' size 36 | ink x 401.5..471.5 | free x 335.0..537.0 | left 66.5 right 65.5 (need 10)
+GAP aquarium card 'Fan coral' size 36 | ink x 108.0..252.0 | free x 79.0..281.0 | left 29.0 right 29.0 (need 10)
+GAP aquarium card 'Brain coral' size 36 | ink x 350.0..522.0 | free x 335.0..537.0 | left 15.0 right 15.0 (need 10)
+GAP aquarium card 'Coral castle' size 34 | ink x 603.0..781.0 | free x 591.0..793.0 | left 12.0 right 12.0 (need 10)
+GAP aquarium card 'Pebbles' size 36 | ink x 117.0..245.0 | free x 79.0..281.0 | left 38.0 right 36.0 (need 10)
+GAP aquarium card 'Starfish' size 36 | ink x 371.0..501.0 | free x 335.0..537.0 | left 36.0 right 36.0 (need 10)
+GAP aquarium card 'Spiral shell' size 36 | ink x 603.0..780.0 | free x 591.0..793.0 | left 12.0 right 13.0 (need 10)
+GAP aquarium card 'Mossy rock' size 36 | ink x 858.0..1039.0 | free x 847.0..1049.0 | left 11.0 right 10.0 (need 10)
+GAP aquarium card 'Giant clam' size 36 | ink x 1118.5..1289.5 | free x 1103.0..1305.0 | left 15.5 right 15.5 (need 10)
+GAP aquarium card 'Sea arch' size 36 | ink x 1391.5..1527.5 | free x 1359.0..1561.0 | left 32.5 right 33.5 (need 10)
+GAP aquarium card 'Bubble stream' size 28 | ink x 89.0..271.0 | free x 79.0..281.0 | left 10.0 right 10.0 (need 10)
+GAP aquarium card 'Anchor' size 36 | ink x 376.5..494.5 | free x 335.0..537.0 | left 41.5 right 42.5 (need 10)
+GAP aquarium card 'Glow jelly lamp' size 26 | ink x 603.5..781.5 | free x 591.0..793.0 | left 12.5 right 11.5 (need 10)
+GAP aquarium card 'Treasure chest' size 26 | ink x 860.5..1034.5 | free x 847.0..1049.0 | left 13.5 right 14.5 (need 10)
+GAP aquarium card 'Blue Lagoon' size 32 | ink x 92.5..268.5 | free x 79.0..281.0 | left 13.5 right 12.5 (need 10)
+GAP aquarium card 'Sunset Reef' size 32 | ink x 349.0..524.0 | free x 335.0..537.0 | left 14.0 right 13.0 (need 10)
+GAP aquarium card 'Deep Blue' size 36 | ink x 611.5..774.5 | free x 591.0..793.0 | left 20.5 right 18.5 (need 10)
+GAP aquarium card 'Kelp Forest' size 36 | ink x 858.0..1039.0 | free x 847.0..1049.0 | left 11.0 right 10.0 (need 10)
+GAP aquarium card 'Tier 1' to 'Tier 8' size 36 | left / right 54.5 to 60.0 (need 10)
+GAP settings ribbon 'Settings' size 50 | ink x 186.2..379.2 | free x 131.3..434.0 | left 54.8 right 54.8 (need 12)
+GAP shop ribbon 'Shop' size 50 | ink x 224.2..342.2 | free x 131.3..434.0 | left 92.8 right 91.8 (need 12)
+GAP book ribbon 'Ocean Book' size 50 | ink x 404.0..676.0 | free x 376.1..703.9 | left 27.9 right 27.9 (need 12)
+GAP aquarium ribbon 'My Aquarium' size 44 | ink x 149.7..415.7 | free x 131.3..434.0 | left 18.3 right 18.3 (need 12)
+GAP skins ribbon 'Skins' size 50 | ink x 220.2..346.2 | free x 131.3..434.0 | left 88.8 right 87.8 (need 12)
+GAP ranking ribbon 'Ranking' size 50 | ink x 189.7..376.7 | free x 131.3..434.0 | left 58.3 right 57.3 (need 12)
+GAP levels ribbon 'Levels' size 50 | ink x 209.7..356.7 | free x 131.3..434.0 | left 78.3 right 77.3 (need 12)
+GAP events ribbon 'Events' size 50 | ink x 205.7..361.7 | free x 131.3..434.0 | left 74.3 right 72.3 (need 12)

@@ -89,8 +89,11 @@ const CARD_CREAM: Rect2 = Rect2(15.0, 15.0, 202.0, 240.0)
 const CARD_PICTURE: Rect2 = Rect2(28.0, 14.0, 176.0, 148.0)
 const CARD_NAME_Y: float = 170.0
 const CARD_NAME_HEIGHT: float = 40.0
-const CARD_NAME_FONT: int = 34
+const CARD_NAME_FONT: int = 36
 const CARD_NAME_FONT_MIN: int = 24
+## SOU-269 (Board on PR #159): the name keeps 10 px to each side of the cream area, so
+## it shrinks to fit 202 - 2 x 10 = 182.
+const CARD_NAME_ROOM: float = 182.0
 ## The state line is 48 tall, centred at y 232: midway between the name row's bottom
 ## (210) and the cream area's bottom (255). The spec's y 218 put the line's bottom at
 ## 266, past the plate's cream area (README: y 15..255); the Board wants the group
@@ -100,7 +103,7 @@ const CARD_STATE_HEIGHT: float = 48.0
 const CARD_STATE_ICON: float = 44.0
 const CARD_STATE_GAP: int = 8
 const CARD_STATE_FONT: int = 40
-const CARD_PRICE_FONT: int = 44
+const CARD_PRICE_FONT: int = 48
 const CARD_STATE_FONT_MIN: int = 24
 ## Board note: the state line keeps at least this much to the cream area's edge.
 const CARD_STATE_PAD: float = 14.0
@@ -120,10 +123,10 @@ const BACKDROP_PICTURE_RADIUS: int = 12
 ## button_back*: nine-patch 72 / 56 / 72 / 74 (README); label row centre y 62 at 136.
 const BUTTON_MARGINS: Vector4 = Vector4(72.0, 56.0, 72.0, 74.0)
 const BUTTON_CONTENT: Vector4 = Vector4(40.0, 0.0, 40.0, 12.0)
-const BACK_FONT: int = 64
-const PUT_AWAY_FONT: int = 56
+const BACK_FONT: int = 70
+const PUT_AWAY_FONT: int = 60
 const PUT_AWAY_ICON: int = 64
-const DONE_FONT: int = 64
+const DONE_FONT: int = 70
 ## home_play (Done): nine-patch 150 / 100 / 150 / 110 on a 240 tall file, drawn at the
 ## bar's 136 by scaling the whole plate (its caps are taller than the bar).
 const DONE_MARGINS: Vector4 = Vector4(150.0, 100.0, 150.0, 110.0)
@@ -132,7 +135,7 @@ const DONE_FILE_HEIGHT: float = 240.0
 # --- Title and coin pill -----------------------------------------------------------------
 ## Board on SOU-231: the words stay between the ribbon's two stars with at least 14 px
 ## each side, at about 46 px (52 covered the stars).
-const TITLE_FONT: int = 46
+const TITLE_FONT: int = 50
 const TITLE_FONT_MIN: int = 32
 const TITLE_OUTLINE: int = 6
 ## title_ribbon: the text's centre line on the arch is file y 75 at the middle
