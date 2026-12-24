@@ -16,7 +16,9 @@ extends UiScreen
 ## Motion (2.4): the panel pops (UiScreen.open), the score counts up over 0.8 s then
 ## bumps, and 12 sparkles leave the banner's centre once per opening. Under Reduce Motion
 ## (read on opening) there are no sparkles and no bump, and the score is cut to its end.
-## The coins count up as before (`show_coins`, its `animate` flag decides).
+## The coins count up as before (`show_coins`, its `animate` flag decides). Each step of
+## the count-up sends 2 gold sparkles from the coin icon (phase4-effects.md 10.2,
+## SOU-264; ResultKit.coin_sparkles): none under Reduce Motion, none left after a skip.
 ##
 ## M4 Revive row (m4-design.md 6.3, 6.4; SOU-180): "Watch: Revive" in its own slot, 48 px
 ## above Play again. The slot is always kept, so Play again, Home and Shop never move.
@@ -501,6 +503,7 @@ static func countup_seconds(earned: int, tunables: Balance) -> float:
 ## `animate` false (Reduce Motion, tests) shows the end state at once.
 func show_coins(earned: int, total: int, animate: bool = true) -> void:
 	_stop_coin_countup()
+	ResultKit.free_sprays(self, ResultKit.COIN_SPARKLE_TAG)
 	_coin_target = maxi(earned, 0)
 	_total_target = maxi(total, 0)
 	_coin_box.visible = true
@@ -529,6 +532,8 @@ func is_coin_counting() -> bool:
 func skip_coin_countup() -> void:
 	if is_coin_counting():
 		_finish_coin_countup()
+		# A skipped count leaves no coin sparkle behind (B25).
+		ResultKit.free_sprays(self, ResultKit.COIN_SPARKLE_TAG)
 
 
 ## Puts the total line to `total` at once (the balance changed in the Shop). The
@@ -552,6 +557,8 @@ func _coin_step(index: int) -> void:
 	if _steps_total > 1:
 		pitch = lerpf(COIN_PITCH_FROM, COIN_PITCH_TO, float(index) / float(_steps_total - 1))
 	_bounce_coin()
+	# Phase 4 10.2 (SOU-264): 2 gold sparkles leave the coin icon per step.
+	ResultKit.coin_sparkles(self, _panel, _coin_icon, index, reduce_motion)
 	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
 	if audio != null and AudioDirector.CUES.has(COIN_CUE):
 		audio.play_cue(COIN_CUE, pitch)

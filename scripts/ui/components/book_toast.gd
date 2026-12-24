@@ -17,6 +17,18 @@ const HOLD_S: float = 0.35
 const RISE_S: float = 0.7
 const RISE_PX: float = 200.0
 
+## Phase 4 10.1 (SOU-264): on appearance SPARKLES `sparkle.png` leave the creature
+## picture's centre at evenly spaced angles over SPARKLE_REACH px in SPARKLE_S,
+## twinkling (box SPARKLE_BOX_MIN to _MAX, SPARKLE_TWINKLES swings) and fading, drawn in
+## the toast layer over the toast and freed at the end (or with the toast).
+const SPARKLES: int = 6
+const SPARKLE_REACH: float = 70.0
+const SPARKLE_S: float = 0.4
+const SPARKLE_BOX_MIN: float = 20.0
+const SPARKLE_BOX_MAX: float = 32.0
+const SPARKLE_TWINKLES: float = 1.5
+const SPARKLE_TAG: StringName = &"toast_sparkles"
+
 var creature_size: int = 0
 
 var _picture: BookPicture = null
@@ -139,8 +151,8 @@ func _fit_name() -> void:
 ## Places the toast at the centre of `layer` (a full-rect, touch-ignoring Control)
 ## and plays it: 0.15 s fade in, a short hold, then it floats up RISE_PX (scaled
 ## to the layer's height, 200 px at 1920) while fading out, about 1.2 s in all.
-## `reduce_motion`: no rise, a plain fade in the centre. Returns the tween; the
-## caller frees the toast when it ends.
+## `reduce_motion`: no rise, a plain fade in the centre, no sparkles. Returns the
+## tween; the caller frees the toast when it ends.
 func play(layer: Control, reduce_motion: bool = false) -> Tween:
 	layer.add_child(self)
 	var toast_size: Vector2 = get_combined_minimum_size().max(Vector2(SLOT_WIDTH, 106.0))
@@ -149,6 +161,8 @@ func play(layer: Control, reduce_motion: bool = false) -> Tween:
 	var area: Vector2 = layer.size if layer.size.x > 1.0 and layer.size.y > 1.0 else layer.get_viewport_rect().size
 	var scale_y: float = maxf(area.y, 1.0) / 1920.0
 	position = ((area - toast_size) * 0.5).floor()
+	if not reduce_motion:
+		_sparkle(layer)
 	modulate.a = 0.0
 	var start_y: float = position.y
 	var tween: Tween = create_tween()
@@ -160,6 +174,24 @@ func play(layer: Control, reduce_motion: bool = false) -> Tween:
 		tween.tween_property(self, "position:y", start_y - RISE_PX * scale_y, RISE_S).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 		tween.parallel().tween_property(self, "modulate:a", 0.0, RISE_S).set_ease(Tween.EASE_IN)
 	return tween
+
+
+## The picture's centre in the toast: the plate's left padding plus half the picture,
+## and the toast's middle (the picture is centred in its row).
+func picture_centre() -> Vector2:
+	return Vector2(float(UiTokens.BOOK_TOAST_PAD) + float(UiTokens.BOOK_TOAST_PICTURE) * 0.5, size.y * 0.5)
+
+
+## 10.1: the 6 sparkles, a sibling over the toast in `layer` (the toast's own fade-in
+## does not dim them); they go with the toast if it is freed first.
+func _sparkle(layer: Control) -> void:
+	var angles: Array[float] = []
+	for index: int in range(SPARKLES):
+		angles.append(TAU * float(index) / float(SPARKLES))
+	var spray: Control = ResultKit.sparkle_spray(layer, position + picture_centre(), angles, SPARKLE_REACH, SPARKLE_S,
+			SPARKLE_BOX_MIN, SPARKLE_BOX_MAX, Color.WHITE, SPARKLE_TWINKLES, SPARKLE_TAG)
+	# Bound to the spray: Godot drops the connection when the spray is freed first.
+	tree_exiting.connect(spray.queue_free, CONNECT_ONE_SHOT)
 
 
 func name_text() -> String:

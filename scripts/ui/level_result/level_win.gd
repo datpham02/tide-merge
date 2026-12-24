@@ -13,8 +13,10 @@ extends UiScreen
 ##
 ## Motion (3.4): stars earned before are filled at once; new ones fill 0.3 s apart from
 ## 0.25 s, popping from 1.5 with the `coin` cue at 1.0 / 1.25 / 1.5 and 6 sparkles each,
-## then the coins count up. Under Reduce Motion (read on opening) the stars are filled at
-## once with no sparkle and the coins show their end value. A tap on the panel skips.
+## then the coins count up, each step sending 2 gold sparkles from the coin icon
+## (phase4-effects.md 10.2, SOU-264; ResultKit.coin_sparkles). Under Reduce Motion (read
+## on opening) the stars are filled at once with no sparkle and the coins show their end
+## value. A tap on the panel skips (and frees the coin sparkles).
 ##
 ## The panel fits what it shows (`_fit_panel`; Board, SOU-245 render review): the stars
 ## and the divider only on a level win, the total and the rows' lines only when shown, Next
@@ -602,6 +604,8 @@ func skip() -> void:
 		_set_star(_pending_stars.pop_front(), true)
 	if is_coin_counting() or _coin_pending:
 		_finish_coin_countup()
+	# A skipped count leaves no coin sparkle behind (B25).
+	ResultKit.free_sprays(self, ResultKit.COIN_SPARKLE_TAG)
 
 
 func _stop_animation() -> void:
@@ -655,6 +659,8 @@ func _on_coin_progress(progress: float) -> void:
 		if _steps_total > 1:
 			pitch = lerpf(COIN_PITCH_FROM, COIN_PITCH_TO, float(_steps_done) / float(_steps_total - 1))
 		_bounce_coin()
+		# Phase 4 10.2 (SOU-264): 2 gold sparkles leave the coin icon per step.
+		ResultKit.coin_sparkles(self, _panel, _coin_icon, _steps_done, reduce_motion)
 		_play_coin_cue(pitch)
 		coin_stepped.emit(_steps_done, _steps_total, pitch)
 		_steps_done += 1
