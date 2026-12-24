@@ -58,6 +58,8 @@ It gives the coins a second use beside the power-ups (M2 section 3) and the clim
 
 Residents swim behind the floor decor, so a tall plant can hide a small fish for a moment. That is accepted: it is a picture.
 
+**Trophies on the back row (SOU-267, Board 2026-12-24: "sửa mấy cái cúp trong bể cá cho đỡ chật đi", make the trophies in the tank less crowded).** The eight catalogue widths added up to 104 % of the tank on the floor decor's line, so trophies always overlapped. Now the trophies are drawn **behind** the floor decor (layers 4 and 5 swap: water decor, trophies, floor decor), smaller (`aquarium_trophy_scale` = 0.62 of the decor scale: picture, shadow, outline, hit area, clamp width and landing mark; the cards do not change) and on one back row at y `aquarium_trophy_y` = 893 (thousandths of the tank height); floor decor stays at 950. The sand in front is free for the player's decor. A tap where items overlap picks the one in front. Trophies and floor decor do not count against each other when a free x is searched.
+
 **Limits.** At most `aquarium_max_placed` = **16** purchased items (water and floor together) are placed at once. Trophies (6) and the backdrop are not counted. A player can own more than they place (the rest is in storage). Overlap is allowed.
 
 ### 2.3 Creatures from the Ocean Book: yes, as free residents
@@ -121,6 +123,7 @@ That is **15 decor items** and **3 paid backdrops** (18 purchasable). The maxima
 - **Auto-placed.** The first time the aquarium opens with a trophy that was never placed (`[aquarium] trophy_seen` bit not set), it is placed on the sand at a free x and the bit is set. The player may put it away and place it again at any time, free; it never counts toward the 16.
 - **Seen on the win overlay.** The level win overlay of the clear that finishes a tier gets a **Trophy row** next to the existing tier row of M3 7.5: the trophy's small picture and the word "Trophy". It plays the existing cues (`level_clear` at pitch 1.15 then `book_unlock`, M3 8.1); no new cue.
 - **Dot on the menu button** (3.2) until the aquarium has been opened once after the trophy was earned.
+- **Home places (SOU-267, Board 2026-12-24).** Auto-place and Place from the card put a trophy at its own x on the back row (`home_x` in `data/aquarium.json`: trophy_1 70, 2 930, 3 178, 4 822, 5 296, 6 706, 7 420, 8 566; the eight do not overlap at 0.62). When another trophy covers it, the freest x of the row. The player may still drag a trophy sideways; it stays on the row. **Old saves:** a trophy saved before the row gets the row's y on load; one whose picture then overlaps another trophy moves to its home place (or the freest x) once, in tier order. A trophy put away stays put away; no placement is lost or added; a trophy already on the row is never moved again.
 - Stars give no trophy. Replays give nothing. "Clear level progress" (M3 9.3, debug) removes the trophies with `[climb]`; `[aquarium]` placements of a trophy that is no longer owned are dropped silently on load.
 
 ### 2.6 Rules of buying, placing and moving
