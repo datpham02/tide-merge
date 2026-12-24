@@ -101,6 +101,8 @@ var _tabs: Dictionary = {}
 var _sign_in: AquariumDoneButton = null
 var _back: HomeArtButton = null
 var _toast_layer: Control = null
+var _toast: MessageToast = null
+var _toast_tween: Tween = null
 var _rows: Array[RankingRow] = []
 var _rows_signature: String = ""
 var _fade_tween: Tween = null
@@ -622,11 +624,42 @@ func _on_model_changed() -> void:
 
 
 ## The one-line message toast (4.4) over the screen: "No connection", "Not signed in".
+## SOU-266: with Sign in drawn it plays in the band between the panel and Sign in (so it
+## covers neither the state's texts nor the button); a new message replaces the one still
+## on screen.
 func show_message(text: String) -> void:
 	_last_message = text
-	var toast: MessageToast = MessageToast.new()
-	toast.setup(text)
-	toast.play(_toast_layer, reduce_motion)
+	if is_instance_valid(_toast):
+		if _toast.get_parent() != null:
+			_toast.get_parent().remove_child(_toast)
+		_toast.queue_free()
+	_toast = MessageToast.new()
+	_toast.setup(text)
+	_toast_tween = _toast.play(_toast_layer, reduce_motion, toast_band())
+
+
+## The empty band between the panel's bottom and Sign in's top, in the toast layer's
+## coordinates, from `layout_rects`; empty when Sign in is not drawn (the toast then plays
+## at the centre, as before).
+func toast_band() -> Rect2:
+	if _layout == null or _layout.size.x < 1.0 or _sign_in == null or not _sign_in.visible:
+		return Rect2()
+	var rects: Dictionary = layout_rects(_layout.size.x, _layout.size.y, false, true)
+	var panel: Rect2 = rects["panel"] as Rect2
+	var sign_in: Rect2 = rects["sign_in"] as Rect2
+	var band: Rect2 = Rect2(panel.position.x, panel.end.y, panel.size.x, sign_in.position.y - panel.end.y)
+	if not band.has_area():
+		return Rect2()
+	return _toast_layer.get_global_transform().affine_inverse() * _layout.get_global_transform() * band
+
+
+## The toast on screen (null when none) and its tween.
+func toast() -> MessageToast:
+	return _toast if is_instance_valid(_toast) and not _toast.is_queued_for_deletion() else null
+
+
+func toast_tween() -> Tween:
+	return _toast_tween
 
 
 func last_message() -> String:

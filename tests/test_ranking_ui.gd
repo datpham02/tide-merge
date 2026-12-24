@@ -871,6 +871,149 @@ func test_using_the_screen_writes_nothing() -> bool:
 	return true
 
 
+# --- SOU-266: the toast on the signed-out screen ------------------------------------------------
+
+const TOAST_STEP_S: float = 1.0 / 60.0
+
+
+## Plays `toast` to its end through `tween` in steps of TOAST_STEP_S (the test's own time,
+## no wall clock): [the toast's own rectangle, the drawn one with the shadow] at the start
+## and after every step.
+func _toast_path(toast: MessageToast, tween: Tween) -> Array[Array]:
+	var out: Array[Array] = []
+	tween.pause()
+	out.append([toast.get_global_rect(), toast.drawn_global_rect()])
+	var total: float = BookToast.FADE_IN_S + BookToast.HOLD_S + BookToast.RISE_S
+	for _step: int in range(ceili(total / TOAST_STEP_S) + 2):
+		tween.custom_step(TOAST_STEP_S)
+		if not is_instance_valid(toast):
+			break
+		out.append([toast.get_global_rect(), toast.drawn_global_rect()])
+	return out
+
+
+## Item 1 and 3: at the four sizes with and without insets, both texts play in the band
+## between the panel's bottom and Sign in's top, centred, 16 px from both for the whole
+## life (shadow included), touching neither the panel, the message, the second line nor
+## Sign in, and rise a little.
+func test_the_signed_out_toast_plays_in_the_band_between_the_panel_and_sign_in() -> bool:
+	await _start(_stub())
+	for insets: Vector2 in INSETS:
+		for size: Vector2i in SIZES:
+			var tag: String = "%s signed out" % _tag(size, insets)
+			var screen: RankingScreen = await _open_at(size, insets)
+			assert_eq(screen.state(), RankingModel.STATE_SIGNED_OUT, "%s: Signed out" % tag)
+			var panel: Rect2 = _rect(screen.list_panel())
+			var sign_in: Rect2 = _rect(screen.sign_in_button())
+			var band: Rect2 = Rect2(panel.position.x, panel.end.y, panel.size.x, sign_in.position.y - panel.end.y)
+			var inner: Rect2 = band.grow(-MessageToast.BAND_GAP).grow(0.01)
+			var others: Dictionary = {
+				"the panel": panel,
+				"the message": _rect(screen.state_message_label()),
+				"the second line": _rect(screen.state_sub_label()),
+				"Sign in": sign_in,
+			}
+			for words: String in ["Not signed in", "No connection"]:
+				screen.show_message(words)
+				var toast: MessageToast = screen.toast()
+				assert_true(toast != null and toast.message() == words, "%s: the toast \"%s\"" % [tag, words])
+				if toast == null:
+					continue
+				var path: Array[Array] = _toast_path(toast, screen.toast_tween())
+				assert_true(path.size() >= 60, "%s %s: sampled from start to end (%d)" % [tag, words, path.size()])
+				var bad: String = ""
+				for sample: Array in path:
+					var drawn: Rect2 = sample[1] as Rect2
+					if not inner.encloses(drawn):
+						bad = "%s outside the band less 16 (%s)" % [drawn, inner]
+					for other: String in others:
+						if drawn.intersects(others[other] as Rect2, true):
+							bad = "%s touches %s (%s)" % [drawn, other, others[other]]
+					if bad != "":
+						break
+				assert_eq(bad, "", "%s %s: in the band, 16 px from the panel and Sign in, all its life" % [tag, words])
+				var first: Rect2 = path.front()[1] as Rect2
+				var last: Rect2 = path.back()[1] as Rect2
+				assert_true(absf(first.get_center().x - band.get_center().x) <= 1.0, "%s %s: centred on the column (%s in %s)" % [tag, words, first, band])
+				assert_true(absf(first.get_center().y - band.get_center().y) <= 1.0, "%s %s: centred in the band (%s in %s)" % [tag, words, first, band])
+				var rise: float = first.position.y - last.position.y
+				assert_true(rise > 0.0 and rise <= MessageToast.BAND_RISE_PX + 0.01, "%s %s: a small rise (%.1f)" % [tag, words, rise])
+			screen.back_button().pressed.emit()
+			await _frames(2)
+	await _stop()
+	return true
+
+
+## Reduce Motion: it does not move. Two quick messages: one toast, the newer. A state
+## without Sign in (the list): no band, the centre and 200 px at 1920 as before.
+func test_the_ranking_toast_under_reduce_motion_one_at_a_time_and_at_the_centre_without_sign_in() -> bool:
+	await _start(_stub())
+	var screen: RankingScreen = await _open_at(Vector2i(1080, 1920), Vector2(120.0, 60.0))
+	assert_true(screen.toast_band().has_area(), "Signed out: a band")
+	screen.reduce_motion = true
+	screen.show_message("Not signed in")
+	var still: Array[Array] = _toast_path(screen.toast(), screen.toast_tween())
+	var moved: bool = false
+	for sample: Array in still:
+		moved = moved or not (sample[0] as Rect2).position.is_equal_approx((still[0][0] as Rect2).position)
+	assert_true(still.size() >= 60 and not moved, "Reduce Motion: the toast does not move")
+	screen.reduce_motion = false
+	screen.show_message("Not signed in")
+	screen.show_message("No connection")
+	var toasts: Array[Node] = screen.toast_layer().find_children("*", "MessageToast", true, false)
+	assert_eq(toasts.size(), 1, "two quick messages: one toast")
+	assert_true(toasts.size() == 1 and (toasts[0] as MessageToast).message() == "No connection", "the newer one")
+	await _frames(2)
+	assert_eq(screen.toast_layer().find_children("*", "MessageToast", true, false).size(), 1, "still one a frame later")
+	_toast_path(screen.toast(), screen.toast_tween())
+	screen.back_button().pressed.emit()
+	await _frames(2)
+	await _stop()
+	await _start(_stub(), true)
+	var listing: RankingScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	assert_eq(listing.state(), RankingModel.STATE_LIST, "opted in: the list")
+	assert_true(not listing.toast_band().has_area(), "no Sign in: no band")
+	listing.show_message("No connection")
+	var toast: MessageToast = listing.toast()
+	var layer: Control = listing.toast_layer()
+	var start: Vector2 = ((layer.size - toast.size) * 0.5).floor()
+	var path: Array[Array] = _toast_path(toast, listing.toast_tween())
+	var origin: Vector2 = layer.get_global_rect().position
+	assert_true(((path.front()[0] as Rect2).position - origin).is_equal_approx(start), "no band: it starts at the centre (%s, %s)" % [(path.front()[0] as Rect2).position - origin, start])
+	assert_true(absf((path.back()[0] as Rect2).position.y - origin.y - (start.y - BookToast.RISE_PX * layer.size.y / 1920.0)) <= 0.5, "and ends 200 px higher at 1920")
+	listing.back_button().pressed.emit()
+	await _frames(2)
+	await _stop()
+	return true
+
+
+## Item 2: `play` without a band is unchanged for the Aquarium, the menu and Skins: the
+## centre of the layer, rising 200 px at 1920 (250 at 2400); Reduce Motion no rise.
+func test_the_message_toast_without_a_band_keeps_the_centre_and_the_200_px() -> bool:
+	for height: float in [1920.0, 2400.0]:
+		for reduce: bool in [false, true]:
+			var layer: Control = Control.new()
+			layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tree().root.add_child(layer)
+			layer.position = Vector2.ZERO
+			layer.size = Vector2(1080.0, height)
+			var toast: MessageToast = MessageToast.new()
+			toast.setup("Tank is full")
+			var tween: Tween = toast.play(layer, reduce)
+			var start: Vector2 = ((layer.size - toast.size) * 0.5).floor()
+			var path: Array[Array] = _toast_path(toast, tween)
+			var first: Vector2 = (path.front()[0] as Rect2).position - layer.global_position
+			var last: Vector2 = (path.back()[0] as Rect2).position - layer.global_position
+			var rise: float = 0.0 if reduce else BookToast.RISE_PX * height / 1920.0
+			var tag: String = "%d%s" % [int(height), " Reduce Motion" if reduce else ""]
+			assert_true(first.is_equal_approx(start), "%s: starts at the centre (%s, %s)" % [tag, first, start])
+			assert_true(absf(last.y - (start.y - rise)) <= 0.5 and is_equal_approx(last.x, start.x), "%s: ends %d px higher (%s)" % [tag, int(rise), last])
+			if is_instance_valid(toast):
+				toast.free()
+			layer.free()
+	return true
+
+
 ## SOU-253: every test of this file but the real-time ones runs one physics
 ## tick per frame, as fast as the machine runs (see TestCase.tick_per_frame_tests).
 func tick_per_frame_tests() -> Array[String]:
