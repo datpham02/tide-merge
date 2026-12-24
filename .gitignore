@@ -10,7 +10,9 @@ exports/
 *.aab
 *.pck
 *.zip
-android/
+# The Gradle build template (installed per machine, docs/build/android.md).
+# Root only: addons/admob/android/ (the AdMob plugin's binaries) is committed.
+/android/
 
 # Signing keys (never commit)
 *.keystore
