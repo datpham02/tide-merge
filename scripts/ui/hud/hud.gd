@@ -53,7 +53,7 @@ const SCORE_DIGIT_EM: float = 0.68
 ## The score's font is fixed: the largest size at which the widest 6-character
 ## value (`UiFormat.score_compact`) fits `SCORE_ROOM` at the peak of its bump,
 ## never above this.
-const SCORE_FONT_MAX: int = 110
+const SCORE_FONT_MAX: int = 118
 ## Widest-looking values of the short form, measured to size the font.
 const SCORE_WIDEST: PackedStringArray = ["888,8K", "999,9K", "100,0K", "88,8M", "8,88M", "888M", "88 888"]
 ## Hint pill texts (m2-design.md 8.2).
@@ -99,8 +99,10 @@ const GOAL_MAKE: String = "make"
 const GOAL_SURVIVE: String = "survive"
 ## The goal pill's number: the largest font and the smallest. It gets the goal
 ## box's width less the icon beside it and the 16 px gap (Board, SOU-245 review).
+## SOU-269: the smallest is 28 (was 30) so "90/90" beside the Survive ring fits the
+## goal box, 4 px narrower since Baloo 2's three-digit drops part is 4 px wider.
 const GOAL_FONT_MAX: int = 54
-const GOAL_FONT_MIN: int = 30
+const GOAL_FONT_MIN: int = 28
 const GOAL_CREATURE_RADIUS: float = 40.0
 ## A Make creature not made yet: a dim silhouette; made: lit, with a check.
 const GOAL_DIM: Color = Color(0.25, 0.28, 0.4, 0.55)

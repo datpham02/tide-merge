@@ -46,7 +46,7 @@ const TAB_ICON_Y_ON: float = AquariumTokens.TAB_ICON_Y_ON
 # --- 2.4 Back --------------------------------------------------------------------------------
 const BACK_MARGINS: Vector4 = AquariumTokens.BUTTON_MARGINS
 const BACK_CONTENT: Vector4 = AquariumTokens.BUTTON_CONTENT
-const BACK_FONT: int = 56
+const BACK_FONT: int = 60
 
 # --- 3 The stage -----------------------------------------------------------------------------
 ## The clip of the stage: the inner radius of `tank_frame2`.
@@ -98,7 +98,7 @@ const CARD_INSET: float = 12.0
 const CARD_INNER_WIDTH: float = 208.0
 const CARD_NAME_Y: float = 170.0
 const CARD_NAME_HEIGHT: float = 40.0
-const CARD_NAME_FONT: int = 34
+const CARD_NAME_FONT: int = 36
 const CARD_NAME_FONT_MIN: int = 24
 const CARD_STATE_Y: float = 218.0
 const CARD_STATE_HEIGHT: float = 48.0
@@ -146,7 +146,7 @@ const EFFECT_RING: float = 0.62
 
 # --- 5 The action button -----------------------------------------------------------------------
 const ACTION_ICON: float = 56.0
-const ACTION_FONT: int = 56
+const ACTION_FONT: int = 60
 const ACTION_FONT_MIN: int = 26
 const ACTION_ICON_GAP: int = 16
 const ACTION_CONTENT_SIDE: float = 32.0

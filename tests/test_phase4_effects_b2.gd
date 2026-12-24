@@ -142,11 +142,12 @@ func _hud(machine: PowerUps) -> HudScreen:
 # --- B13: the combo ----------------------------------------------------------------
 
 func test_b13_the_number_grows_with_the_combo_and_the_caption_reads_combo_n() -> bool:
-	var expected_px: Dictionary = {1: 44, 2: 52, 3: 56, 4: 60, 7: 60}
+	# SOU-269: about 1.08x for Baloo 2 (44, 52, 56, 60 and a 28 px caption in Fredoka).
+	var expected_px: Dictionary = {1: 48, 2: 56, 3: 60, 4: 64, 7: 64}
 	for combo: int in expected_px:
 		assert_eq(Effects.score_font_px(combo), expected_px[combo], "combo %d: %d px" % [combo, expected_px[combo]])
 		assert_eq(Effects.combo_caption(combo), "" if combo < 2 else "COMBO %d" % combo, "combo %d: the caption" % combo)
-	assert_eq(Effects.score_font_px(0), 44, "no combo (a frozen meter): 44")
+	assert_eq(Effects.score_font_px(0), 48, "no combo (a frozen meter): 48")
 	var effects: Effects = _effects()
 	for combo: int in expected_px:
 		var pop: Label = effects.score_pop(AT, 12, false, Effects.combo_caption(combo), Effects.score_font_px(combo))
@@ -164,7 +165,7 @@ func test_b13_the_number_grows_with_the_combo_and_the_caption_reads_combo_n() ->
 			continue
 		assert_eq(caption.text, "COMBO %d" % combo, "combo %d: COMBO n" % combo)
 		assert_eq(caption.get_theme_color("font_color"), Color("#6FE3EF"), "combo %d: FX_CYAN" % combo)
-		assert_eq(caption.get_theme_font_size("font_size"), 28, "combo %d: 28 px" % combo)
+		assert_eq(caption.get_theme_font_size("font_size"), 30, "combo %d: 30 px" % combo)
 		assert_eq(caption.get_theme_color("font_outline_color"), Effects.SCORE_OUTLINE, "combo %d: navy outline" % combo)
 		assert_eq(caption.get_theme_constant("outline_size"), 6, "combo %d: outline 6" % combo)
 		assert_eq(caption.mouse_filter, Control.MOUSE_FILTER_IGNORE, "combo %d: the caption catches no touch (B8)" % combo)
@@ -191,7 +192,7 @@ func test_b13_a_blooms_doubled_pop_never_carries_a_caption() -> bool:
 	assert_eq(pop.text, "+24 " + Effects.BLOOM_MARK, "the doubled number with the mark")
 	assert_eq(pop.get_theme_color("font_color"), Effects.BLOOM_GOLD, "in the bloom's gold")
 	assert_eq(_caption_of(pop), null, "no caption: the bloom wins (E4)")
-	assert_eq(pop.get_theme_font_size("font_size"), 44, "the bloom's pop keeps 44 px")
+	assert_eq(pop.get_theme_font_size("font_size"), 48, "the bloom's pop keeps 48 px (SOU-269; 44 in Fredoka)")
 	_free_effects(effects)
 	return true
 
@@ -201,7 +202,7 @@ func test_b13_combo_in_the_game_and_no_caption_while_the_meter_is_frozen() -> bo
 	var effects: Effects = game._effects
 	# Merges one after another on the same frame (no physics step in between, so the pile cannot merge on its own):
 	# each within the combo window.
-	var expected: Array[int] = [44, 52, 56, 60, 60, 60, 60]
+	var expected: Array[int] = [48, 56, 60, 64, 64, 64, 64]
 	for k: int in expected.size():
 		_merge(game, 1, 10.0 + 11.0 * float(k % 6))
 		var pop: Label = _pops(effects)[-1]
@@ -216,7 +217,7 @@ func test_b13_combo_in_the_game_and_no_caption_while_the_meter_is_frozen() -> bo
 	_merge(game, 1, 50.0)
 	var frozen_pop: Label = _pops(effects)[-1]
 	assert_eq(_caption_of(frozen_pop), null, "frozen meter: no caption")
-	assert_eq(frozen_pop.get_theme_font_size("font_size"), 44, "frozen meter: 44 px")
+	assert_eq(frozen_pop.get_theme_font_size("font_size"), 48, "frozen meter: 48 px (SOU-269; 44 in Fredoka)")
 	game.wave.set_frozen(false)
 	await _shut_down(game)
 	return true
@@ -591,7 +592,7 @@ func test_b16_the_sweep_in_the_game_foam_wave_total_and_classic_pops() -> bool:
 	assert_not_null(total, "the total pop")
 	if total != null:
 		assert_eq(total.text, "+%d" % (3 * game.balance.get_int("wave_score_per_piece")), "the total")
-		assert_eq(total.get_theme_font_size("font_size"), 56, "the number at 56")
+		assert_eq(total.get_theme_font_size("font_size"), 60, "the number at 60 (SOU-269; 56 in Fredoka)")
 		var caption: Label = _caption_of(total)
 		assert_true(caption != null and caption.text == "WAVE", "the caption WAVE")
 		if caption != null:

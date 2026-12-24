@@ -105,9 +105,9 @@ const SPARKLE_DRIFT_SPREAD: float = 0.2360680
 ## the headline at 72 px GOLD_LIGHT with the big numbers' 10 px navy outline,
 ## the bonus under it at 56 px GOLD (outline 8); part 6 had 36 over 72.
 const WHALE_CAPTION_TEXT: String = "BLUE WHALE!"
-const WHALE_CAPTION_FONT_PX: int = 72
+const WHALE_CAPTION_FONT_PX: int = 78
 const WHALE_CAPTION_OUTLINE_PX: int = 10
-const WHALE_NUMBER_FONT_PX: int = 56
+const WHALE_NUMBER_FONT_PX: int = 60
 const WHALE_NUMBER_OUTLINE_PX: int = 8
 const WHALE_CAPTION_GAP_PX: float = 10.0
 const WHALE_POP_FROM: float = 0.6
@@ -200,20 +200,21 @@ const BLOOM_MARK: String = "×2"
 ## pop bubble.
 const META_BLOOM_POP: StringName = &"bloom_pop"
 const META_GOLDEN_POP: StringName = &"golden_pop"
-## SOU-251 (part 4): the score pop's number by combo level (44, 52, 56, 60
+## SOU-251 (part 4): the score pop's number by combo level (48, 56, 60, 64
 ## from 4 up), its 8 px navy outline and its box width; the caption ("COMBO
-## n" from combo 2, "WAVE" on the sweep's total) at 28 px in FX_CYAN with a
-## 6 px navy outline, its ink 4 px under the number's.
-const SCORE_FONT_PX: int = 44
-const SCORE_FONT_STEPS: Array[int] = [44, 52, 56, 60]
+## n" from combo 2, "WAVE" on the sweep's total) at 30 px in FX_CYAN with a
+## 6 px navy outline, its ink 4 px under the number's. SOU-269: about 1.08x
+## the Fredoka sizes (44, 52, 56, 60 and 28).
+const SCORE_FONT_PX: int = 48
+const SCORE_FONT_STEPS: Array[int] = [48, 56, 60, 64]
 const SCORE_OUTLINE_PX: int = 8
 const SCORE_POP_WIDTH: float = 480.0
 const FX_CYAN: Color = Color("#6FE3EF")
 const COMBO_CAPTION: String = "COMBO %d"
 const COMBO_CAPTION_FROM: int = 2
 const WAVE_CAPTION: String = "WAVE"
-const WAVE_NUMBER_FONT_PX: int = 56
-const POP_CAPTION_FONT_PX: int = 28
+const WAVE_NUMBER_FONT_PX: int = 60
+const POP_CAPTION_FONT_PX: int = 30
 const POP_CAPTION_OUTLINE_PX: int = 6
 const POP_CAPTION_GAP_PX: float = 4.0
 ## The glyphs whose ink sets a line's height (no descender in either).
@@ -1892,9 +1893,9 @@ static func landing_alpha(k: int, t: float) -> float:
 ## gold, with a small "×2" mark after the (already doubled) number.
 ##
 ## SOU-251 (phase4-effects.md parts 4 and 5.3): the captions family. The
-## number is `font_px` (`score_font_px` of the combo: 44, 52, 56, 60; the
-## sweep's total 56) in Fredoka bold, and a `caption` ("COMBO n", "WAVE") is
-## drawn 4 px under it in FX_CYAN at 28 px with a 6 px navy outline. The
+## number is `font_px` (`score_font_px` of the combo: 48, 56, 60, 64; the
+## sweep's total 60) in the theme's bold font, and a `caption` ("COMBO n", "WAVE") is
+## drawn 4 px under it in FX_CYAN at 30 px with a 6 px navy outline. The
 ## caption is a child Label of the number, so it rises and fades with it
 ## (one moving node, two lines). A bloom's doubled pop never carries a caption
 ## and keeps 44 px (E4). Under Reduce Motion the pop fades in place (no rise)

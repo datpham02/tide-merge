@@ -230,7 +230,7 @@ func test_r2_r11_the_parts_of_every_card_and_every_label_sit_in_their_boxes() ->
 				var plate: Rect2 = _rect(action)
 				var group: Rect2 = action.word_label().get_global_rect()
 				assert_true(plate.grow(0.5).encloses(group), "%s %s: the action's label is inside its plate (%s in %s)" % [tag, skin_id, group, plate])
-				assert_true(action.label_font_size() >= 26 and action.label_font_size() <= 56, "%s: the action's label is 26 to 56 px" % tag)
+				assert_true(action.label_font_size() >= 26 and action.label_font_size() <= 60, "%s: the action's label is 26 to 60 px (SOU-269; 56 in Fredoka)" % tag)
 	return _stop()
 
 

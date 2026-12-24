@@ -449,7 +449,7 @@ func test_p22_the_page_texts_tiles_and_labels_at_every_size() -> bool:
 				var chip: Rect2 = book.size_chip().get_global_rect()
 				var chip_word: Rect2 = book.size_chip().word_label().get_global_rect()
 				assert_true(chip_word.position.x >= chip.position.x and chip_word.end.x <= chip.end.x and _near(chip_word.get_center().x, chip.get_center().x, 1.0), "%s: the size words lie on the chip" % what)
-				assert_eq(book.size_chip().word_label().get_theme_font_size("font_size"), 36, "%s: the size chip's words are 36 px" % what)
+				assert_eq(book.size_chip().word_label().get_theme_font_size("font_size"), 38, "%s: the size chip's words are 38 px (SOU-269; 36 in Fredoka)" % what)
 				var fact: Label = book.fact_label()
 				var note: Rect2 = book.note().get_global_rect()
 				var text_area: Rect2 = Rect2(note.position + BookTokens.NOTE_TEXT.position, BookTokens.NOTE_TEXT.size)

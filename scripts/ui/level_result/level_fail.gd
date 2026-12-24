@@ -43,14 +43,14 @@ const SHOP_ART: Texture2D = preload("res://assets/ui/art/home/icon_shop.png")
 # --- The boxes of 3.2 (y from p) -------------------------------------------------------
 const CAUSE_Y: float = 104.0
 const CAUSE_HEIGHT: float = 56.0
-const CAUSE_FONT: int = 52
+const CAUSE_FONT: int = 56
 const CHIP_Y: float = 176.0
 const CHIP_BOX: Vector2 = Vector2(760.0, 96.0)
 ## book_chip: white, tinted cream in code (Phase 2 README), nine-patch 24 / 20 / 24 / 26.
 const CHIP_MARGINS: Vector4 = Vector4(24.0, 20.0, 24.0, 26.0)
 const CHIP_TINT: Color = Color("#FFF3D6")
 const CHIP_TEXT_INSET: float = 24.0
-const PROGRESS_FONT: int = 48
+const PROGRESS_FONT: int = 52
 const PROGRESS_FONT_MIN: int = 36
 const BOOK_Y: float = 296.0
 const BOOK_HEIGHT: float = 64.0

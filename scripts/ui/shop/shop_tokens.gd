@@ -43,7 +43,7 @@ const STRIP_CHEST_LEFT: float = 40.0
 ## "Daily chest" starts 16 px right of the chest: navy 52, shrinking in steps of 2 to 40
 ## to keep `STRIP_TITLE_GAP` to the row.
 const STRIP_TEXT_GAP: float = 16.0
-const STRIP_TITLE_FONT: int = 52
+const STRIP_TITLE_FONT: int = 56
 const STRIP_TITLE_FONT_MIN: int = 40
 const STRIP_TITLE_GAP: float = 24.0
 ## The row (play icon, "+40", coin) ends this far from the plate's right end, inside the
@@ -51,7 +51,7 @@ const STRIP_TITLE_GAP: float = 24.0
 const STRIP_ROW_RIGHT_INSET: float = 56.0
 ## Held: the whole strip at 0.95 about its centre, the darker pressed plate.
 const STRIP_PRESS_SCALE: float = UiMotion.PRESS_SCALE
-const WATCH_AMOUNT_FONT: int = 56
+const WATCH_AMOUNT_FONT: int = 60
 const WATCH_PLAY_ICON: float = 64.0
 const WATCH_COIN_ICON: float = 56.0
 const WATCH_ICON_GAP: int = 12

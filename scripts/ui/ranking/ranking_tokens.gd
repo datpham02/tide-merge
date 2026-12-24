@@ -24,7 +24,7 @@ const TITLE_LEFT_FROM_CX: float = SkinsTokens.TITLE_LEFT_FROM_CX
 const TEST_CHIP_SIZE: Vector2 = Vector2(200.0, 56.0)
 const TEST_CHIP_RIGHT_FROM_CX: float = 500.0
 const TEST_CHIP_CENTRE_Y: float = 60.0
-const TEST_CHIP_FONT: int = 30
+const TEST_CHIP_FONT: int = 32
 const TEST_CHIP_FONT_MIN: int = 24
 ## The caption line: 952 x 48 at S_top + 132; 40 white, outline 5 navy, on the water.
 const CAPTION_TOP: float = 132.0
@@ -58,11 +58,11 @@ const SIGN_IN_HEIGHT: float = 184.0
 ## button_back (Back, Try again): the Phase 2 margins, label 56.
 const BACK_MARGINS: Vector4 = SkinsTokens.BACK_MARGINS
 const BACK_CONTENT: Vector4 = SkinsTokens.BACK_CONTENT
-const BACK_FONT: int = 56
+const BACK_FONT: int = 60
 ## home_play (Sign in): the Done button's plate, label 64; "Signing in…" at 0.7 alpha.
 const SIGN_IN_MARGINS: Vector4 = AquariumTokens.DONE_MARGINS
 const SIGN_IN_CONTENT: Vector4 = Vector4(24.0, 0.0, 24.0, 16.0)
-const SIGN_IN_FONT: int = 64
+const SIGN_IN_FONT: int = 70
 const SIGN_IN_PENDING_ALPHA: float = 0.7
 const SIGN_IN_PRESSED_BRIGHTNESS: float = SkinsTokens.PRESSED_BRIGHTNESS
 const SIGN_IN_SINK: int = 12

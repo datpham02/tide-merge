@@ -486,7 +486,7 @@ func test_row_labels_play_group_and_ranking_art_sit_where_the_mock_has_them() ->
 		var icon: Control = group.get_node("Icon") as Control
 		var word: Label = group.get_node("Word") as Label
 		assert_eq(word.text, "Play", "%s: the word is Play" % tag)
-		assert_eq(word.get_theme_font_size("font_size"), 112, "%s: at 112" % tag)
+		assert_eq(word.get_theme_font_size("font_size"), 120, "%s: at 120 (SOU-269; 112 in Fredoka)" % tag)
 		assert_true(play.icon == null and play.get_theme_color("font_color").a == 0.0, "%s: the button draws neither its own icon nor its text" % tag)
 		# In Play's own coordinates, so the breath's scale does not matter.
 		var both: Rect2 = Rect2(group.position + icon.position, icon.size).merge(Rect2(group.position + word.position, word.size))
@@ -538,7 +538,7 @@ func test_the_coin_and_score_numbers_are_large_and_stay_inside_their_plates() ->
 		assert_true(text_rect.position.x >= pill_rect.position.x + 96.0 and text_rect.end.x <= pill_rect.position.x + 304.0, "%d: the digits stay between the coin and the +" % balance)
 		assert_true(pill.number_font_size() >= UiTokens.HOME_COIN_FONT_MIN, "%d: the number is at least 36" % balance)
 	menu.set_coins(2450)
-	assert_eq(pill.number_font_size(), 52, "a short balance shows at 52")
+	assert_eq(pill.number_font_size(), 56, "a short balance shows at 56 (SOU-269; 52 in Fredoka)")
 	for best: int in [0, 581, 999999999]:
 		menu.set_best_score(best)
 		await tree().process_frame
@@ -554,7 +554,7 @@ func test_the_coin_and_score_numbers_are_large_and_stay_inside_their_plates() ->
 		assert_true(_near(panel.get_center().x, 540.0, 1.0), "%d: the panel is centred" % best)
 		assert_true(size >= UiTokens.HOME_BEST_FONT_MIN, "%d: the number is at least 44" % best)
 	menu.set_best_score(581)
-	assert_eq((menu.get_node("%BestLabel") as Label).get_theme_font_size("font_size"), 76, "a short best shows at 76")
+	assert_eq((menu.get_node("%BestLabel") as Label).get_theme_font_size("font_size"), 82, "a short best shows at 82 (SOU-269; 76 in Fredoka)")
 	return await _stop()
 
 
@@ -713,11 +713,12 @@ static func _contrast(a: Color, b: Color) -> float:
 func test_text_sizes_contrast_press_focus_and_budget() -> bool:
 	await _start(0)
 	var menu: MainMenuScreen = await _home_at(Vector2i(1080, 1920), Vector2.ZERO)
-	# H20: the type table of 6.1 (no profile rows: part 0).
-	assert_eq(menu.play_button().get_theme_font_size("font_size"), 112, "Play 112")
-	assert_eq(menu.levels_button().get_theme_font_size("font_size"), 64, "Levels 64")
-	assert_eq((menu.get_node("%TotalLabel") as Label).get_theme_font_size("font_size"), 44, "the star total 44")
-	assert_eq((menu.get_node("Safe/Layout/BestCenter/BestPanel/BestRow/BestCaption") as Label).get_theme_font_size("font_size"), 36, "BEST SCORE 36")
+	# H20: the type table of 6.1 (no profile rows: part 0), about 1.08x for Baloo 2 (SOU-269:
+	# 112, 64, 44 and 36 in Fredoka).
+	assert_eq(menu.play_button().get_theme_font_size("font_size"), 120, "Play 120")
+	assert_eq(menu.levels_button().get_theme_font_size("font_size"), 70, "Levels 70")
+	assert_eq((menu.get_node("%TotalLabel") as Label).get_theme_font_size("font_size"), 48, "the star total 48")
+	assert_eq((menu.get_node("Safe/Layout/BestCenter/BestPanel/BestRow/BestCaption") as Label).get_theme_font_size("font_size"), 38, "BEST SCORE 38")
 	var row_size: int = menu.row_font_size()
 	assert_true(row_size >= 26 and row_size <= 32, "row labels 26 to 32 (%d)" % row_size)
 	for button: Button in menu.row_buttons():
@@ -731,7 +732,7 @@ func test_text_sizes_contrast_press_focus_and_budget() -> bool:
 	menu.set_star_total(120, 120)
 	await tree().process_frame
 	pill = _rect(menu.get_node("Safe/Layout/LevelsButton/StarPill") as Control)
-	var label_end: float = _rect(levels).position.x + 40.0 + 100.0 + 24.0 + levels.get_theme_font("font").get_string_size("Levels", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 64).x
+	var label_end: float = _rect(levels).position.x + 40.0 + 100.0 + 24.0 + levels.get_theme_font("font").get_string_size("Levels", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 70).x
 	assert_true(label_end < pill.position.x and pill.end.x < chevron.position.x, "Levels, 120 / 120 and the chevron do not touch")
 	assert_true(_rect(levels).encloses(pill) and _rect(levels).encloses(chevron), "the pill and the chevron are inside Levels")
 	# H21: every text and plate pair of 6.1 from the tokens.

@@ -24,7 +24,7 @@ const RIBBON_TEXT_Y: float = 75.0
 const RIBBON_STAR_LEFT_END: float = 140.0
 const RIBBON_STAR_RIGHT_START: float = 588.0
 const TITLE_STAR_GAP: float = 14.0
-const TITLE_FONT: int = 46
+const TITLE_FONT: int = 50
 const TITLE_FONT_MIN: int = 28
 const TITLE_OUTLINE: int = 6
 
@@ -36,7 +36,7 @@ const HEADER_MARGINS: Vector4 = Vector4(60.0, 48.0, 60.0, 60.0)
 ## The cream area's centre line (README: cream y 14..94).
 const HEADER_ROW_Y: float = 54.0
 const COUNT_X: float = 32.0
-const COUNT_FONT: int = 52
+const COUNT_FONT: int = 56
 const CROWN: float = 40.0
 const CROWN_GAP: float = 12.0
 const BAR_SIZE: Vector2 = Vector2(520.0, 36.0)
@@ -138,11 +138,11 @@ const CREATURE_HEIGHT_SHARE: float = 0.70
 const CREATURE_WIDTH_SHARE: float = 0.90
 const PAGE_RADIUS_MAX: float = 312.0
 const SIZE_CHIP: Vector2 = Vector2(320.0, 56.0)
-const SIZE_CHIP_FONT: int = 36
+const SIZE_CHIP_FONT: int = 38
 const NOTE_SIZE: Vector2 = Vector2(952.0, 180.0)
 ## The note's text area (README: x 48..904, y 44..156).
 const NOTE_TEXT: Rect2 = Rect2(48.0, 44.0, 856.0, 112.0)
-const FACT_FONT: int = 42
+const FACT_FONT: int = 46
 const FACT_FONT_MIN: int = 34
 const FACT_MAX_LINES: int = 2
 const TILE_WIDTH: float = 296.0
@@ -153,8 +153,8 @@ const TILE_MARGINS: Vector4 = Vector4(40.0, 36.0, 40.0, 44.0)
 ## of 150).
 const TILE_CAPTION_Y: float = 46.0 / 150.0
 const TILE_VALUE_Y: float = 100.0 / 150.0
-const TILE_CAPTION_FONT: int = 30
-const TILE_VALUE_FONT: int = 40
+const TILE_CAPTION_FONT: int = 32
+const TILE_VALUE_FONT: int = 44
 const TILE_FONT_MIN: int = 26
 const TILE_TEXT_PAD: float = 20.0
 const REWARD_COIN: float = 40.0
@@ -172,7 +172,7 @@ const ARROW_DISABLED_ALPHA: float = 0.4
 ## button_back: nine-patch 72 / 56 / 72 / 74; label row centre y 62 at 136 (README).
 const BUTTON_MARGINS: Vector4 = Vector4(72.0, 56.0, 72.0, 74.0)
 const BUTTON_CONTENT: Vector4 = Vector4(40.0, 0.0, 40.0, 12.0)
-const BACK_FONT: int = 64
+const BACK_FONT: int = 70
 
 # --- 6 Motion -----------------------------------------------------------------------------
 const SPARKLE: float = 48.0
