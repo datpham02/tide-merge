@@ -11,7 +11,8 @@ project and the launcher label of the build stay "Tide Merge".
 | --- | --- |
 | Renderer | `mobile` in `project.godot` (Board decision 2026-12-04) |
 | Texture compression | `rendering/textures/vram_compression/import_etc2_astc=true` in `project.godot` (Board decision 2026-12-04). Android needs ETC2/ASTC; with it off the Android export refuses to run (see "Troubleshooting") |
-| Export preset `Android` (debug) | in `export_presets.cfg` (`preset.0`): debug, no Gradle build, ARM64 only, portrait (from the project orientation), package `com.soucean.tidemerge`, permissions VIBRATE, INTERNET, ACCESS_NETWORK_STATE (since SOU-177) |
+| Export preset `Android` (debug) | in `export_presets.cfg` (`preset.0`): debug, **Gradle build** (since SOU-265; the AdMob plugin needs it), APK, ARM64 only, portrait (from the project orientation), package `com.soucean.tidemerge`, permissions VIBRATE, INTERNET, ACCESS_NETWORK_STATE (since SOU-177) plus what the AdMob SDK's manifest adds (see "Checks on the APK") |
+| AdMob plugin | Poing Studios godot-admob-plugin v5.1.0 (MIT) in `addons/admob/`, reduced to the Android rewarded parts, no automatic download (SOU-265, see "AdMob test ads" and `addons/admob/LOCAL_CHANGES.md`). Debug builds show **Google's test ads only**; a release build has no ad service until real ids are configured |
 | Export preset `Android Release` | in `export_presets.cfg` (`preset.1`, since SOU-177): Gradle build, Android App Bundle (`.aab`), ARM64 only, portrait, package `com.soucean.tidemerge`, permissions VIBRATE, INTERNET, ACCESS_NETWORK_STATE and `com.google.android.gms.permission.AD_ID`; release keystore fields empty in git (see "Release build") |
 | Gradle build template | `android/` is git-ignored and installed per machine from the 4.6.3 export templates (see "Release build"). Not installed by SOU-177: the Board runs the install command |
 | Release bundle | `UNVERIFIED`: needs the build template, a Gradle build and the Board's keystore; not built by SOU-177 |
@@ -38,14 +39,24 @@ PC with the same editor settings builds the same APK.
 
 ## Build
 
-From the repository root, on a clean checkout:
+From the repository root, on a clean checkout. Since SOU-265 the debug preset
+uses the Gradle build, so the build template must be installed once per
+machine first (see "Gradle build template"; skip that line when `android/`
+already holds the 4.6.3 template):
 
 ```
 godot --headless --path . --import
+godot --headless --path . --install-android-build-template
 mkdir -p build
 godot --headless --path . --export-debug Android build/tide-merge-debug.apk
 sha256sum build/tide-merge-debug.apk
 ```
+
+The first Gradle build downloads Gradle, the Android Gradle plugin and the
+Google Mobile Ads SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.4.0`,
+named by the plugin) from Google's Maven repository; later builds use the
+local cache. The Godot import and the editor plugin download nothing (the
+plugin's automatic installer is removed, `addons/admob/LOCAL_CHANGES.md`).
 
 Create `build/` before the export (`mkdir -p build`, or `mkdir build` in
 `cmd`): Godot does not create the output folder, and the export fails when
@@ -77,11 +88,14 @@ Signed
   `permissions/access_network_state=true`, nothing else. INTERNET and
   ACCESS_NETWORK_STATE are on since SOU-177 (D15) for the ad and Play Games
   SDK tasks (M4-B2, M4-C3); the debug stubs do not use the network. The debug
-  preset does not request the advertising ID. Godot adds no permission of its
-  own to a command-line debug export. No ad SDK, plugin or Google Play
-  services yet (product rules 2 and 3 in `AGENTS.md`).
-- `gradle_build/use_gradle_build=false`: the debug APK is built from the
-  prebuilt `android_debug.apk` template and does not need `android/`.
+  preset does not request the advertising ID itself; the AdMob SDK's own
+  manifest may add it in the Gradle merge (see "Checks on the APK"). Godot
+  adds no permission of its own to a command-line debug export.
+- `gradle_build/use_gradle_build=true` (since SOU-265),
+  `gradle_build/export_format=0` (APK): the AdMob plugin is an Android library
+  (`.aar`) plus a Maven dependency, which only the Gradle build can add. It
+  needs the build template in `android/` (git-ignored, "Gradle build
+  template"). Before SOU-265 the APK came from the prebuilt `android_debug.apk`.
 - Orientation is not a preset option: Godot takes it from
   `display/window/handheld/orientation=1` (portrait) in `project.godot`.
 - `command_line/extra_args="--print-fps"` so the debug build logs its frame
@@ -115,7 +129,9 @@ deploy and "Remote Debug" keep using the debug preset).
 
 ### Gradle build template (once per machine)
 
-`android/` is listed in `.gitignore` and is not committed: Godot unpacks it
+Both presets need it since SOU-265.
+`/android/` (the root folder only; `addons/admob/android/` holds the AdMob
+plugin's committed binaries) is listed in `.gitignore` and is not committed: Godot unpacks it
 from `android_source.zip` of the installed 4.6.3 export templates, so every
 machine with the same templates gets the same tree. Install it from the
 repository root with one of:
@@ -236,13 +252,22 @@ INTERNET, no ads/gms entry" since SOU-177):
 | `android.permission.VIBRATE` | yes | yes |
 | `android.permission.INTERNET` | yes | yes |
 | `android.permission.ACCESS_NETWORK_STATE` | yes | yes |
-| `com.google.android.gms.permission.AD_ID` | no | yes |
+| `com.google.android.gms.permission.AD_ID` | expected since SOU-265 (from the AdMob SDK's manifest) | yes |
+| `android.permission.ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS` | possible since SOU-265 (the SDK's Privacy Sandbox entries) | possible |
+| `android.permission.WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` | possible since SOU-265 (AndroidX WorkManager, a dependency of the SDK) | possible |
 | anything else | no | only what the AdMob (M4-B2) and Play Games (M4-C3) plugins require, once the Board approved those tasks; each such task adds its lines to this table |
 
+The SOU-265 rows are **`UNVERIFIED`**: they are what Google's ads SDKs usually
+merge into the manifest, written without a Gradle build (the agent does not
+run one). The Board Operator's first `aapt dump permissions` of the Gradle
+debug APK is the record; any permission it shows that is not in this table
+goes back to the Board before the APK is shared.
+
 Also expected: `package: name='com.soucean.tidemerge'`, one native library
-folder `lib/arm64-v8a/`. Until M4-B2 and M4-C3 land, no entry whose name
-contains `ads`, `admob`, `gms` or `firebase` (the AD_ID permission string is
-in the release manifest only and is not an entry). For the release bundle use
+folder `lib/arm64-v8a/`. Since SOU-265 the APK contains the Google Mobile Ads
+SDK (classes in `classes*.dex`, the `com.google.android.gms.ads.APPLICATION_ID`
+meta-data with Google's sample app id `ca-app-pub-3940256099942544~3347511713`);
+still no entry whose name contains `firebase`. For the release bundle use
 `bundletool dump manifest --bundle build/tide-merge-release.aab` instead of
 `aapt`.
 
@@ -267,10 +292,59 @@ icon is set (see "Known limits").
 
 The export log is a second source: it prints one `ADDING: <entry>` line per
 file packed into the APK, so `lib/arm64-v8a/libgodot_android.so` and
-`lib/arm64-v8a/libc++_shared.so` must be the only `lib/` entries and nothing
-under `lib/`, `assets/` or `META-INF/` may name an ad or Play services
-library. A plain text search of the APK bytes does not work: the manifest is
-stored compressed, so `grep -a INTERNET` finds nothing either way.
+`lib/arm64-v8a/libc++_shared.so` must be the only `lib/` entries. Before
+SOU-265 nothing under `lib/`, `assets/` or `META-INF/` could name an ad or Play
+services library; since SOU-265 the ads SDK is expected in the debug APK (and
+in the release bundle, unused there). A plain text search of the APK bytes does
+not work: the manifest is stored compressed, so `grep -a INTERNET` finds
+nothing either way.
+
+## AdMob test ads (M4-B2 part 1, SOU-265)
+
+What the debug APK does, and what to look at on the phone.
+
+- **Ids.** `data/ad_config.json` holds Google's public rewarded **test** unit
+  `ca-app-pub-3940256099942544/5224354917` for all three placements (`revive`,
+  `extra_drops`, `chest`), empty real ids, `max_ad_content_rating` G and both
+  tags (child-directed, under the age of consent) false. The app id in
+  `project.godot` (`admob/general/android/app_id`) is Google's sample app id
+  `ca-app-pub-3940256099942544~3347511713`. No AdMob account is involved.
+- **Which service.** `AdService.create()`: a **debug** build on Android with
+  the plugin's singletons (`PoingGodotAdMob`, `PoingGodotAdMobRewardedAd`) gets
+  `AdServiceAdMob` with the test ids; desktop debug runs keep the simulated
+  stub; a **release** build gets AdMob only when all three real ids are set
+  (none are), otherwise no ad at all.
+- **Settings > Developer** (debug builds): the line "Ad service: Google test
+  ads: revive ready, extra_drops loading, chest failed (code 3)" (each
+  placement: starting, loading, ready, showing, failed with its code), and on
+  the phone the switch **Google test ads** (default) / **Simulated** (the
+  M4 stub, with its ad mode row).
+- **Log.** Every step logs one line with the prefix `[ads]` in debug builds:
+  `adb logcat -s godot | findstr "[ads]"` (or `grep "\[ads\]"`) shows init,
+  init complete with the request configuration, load, loaded, load failed with
+  the code and the retry delay, show, opened, reward, close, expired.
+- **On the phone, check:** the Watch buttons appear a few seconds after launch
+  (Revive on the endless Game Over, +5 drops on "Out of drops", the chest in
+  the Shop); a tap shows Google's test ad (labelled "Test Ad"); watching to the
+  end pays the reward once; closing early pays nothing and the button stays;
+  the music comes back after the ad; a level's timers stay where they were.
+  Airplane mode: no buttons (load failed, code 2 or similar, retried after 15,
+  30, 60 s).
+- **Release builds have no ad.** Build the release bundle as below and install
+  it (or check the code path): Settings has no Developer section, no Watch
+  button is ever drawn, and `adb logcat` shows no `[ads]` line and no request
+  from the ads SDK, because the factory gives AdServiceNone without real ids
+  and nothing initialises the SDK. Real ids, the consent form (UMP) and the
+  real app id are a later task; a release must not ship with Google's sample
+  app id.
+
+### Third-party code
+
+| Component | Version | Licence | Where |
+| --- | --- | --- | --- |
+| Poing Studios godot-admob-plugin (editor plugin and Android template `android-template-v4.6.3`) | 5.1.0 | MIT, `addons/admob/LICENSE` | `addons/admob/` (local changes in `addons/admob/LOCAL_CHANGES.md`) |
+| Google Mobile Ads SDK (next-gen, `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) | 1.4.0 | Google's SDK terms (fetched by Gradle at build time, not in the repository) | Gradle dependency named by the plugin |
+| AndroidX ConstraintLayout | 2.2.0 | Apache 2.0 (fetched by Gradle) | Gradle dependency named by the plugin |
 
 ## Performance check (design section 13, item 14)
 
@@ -328,9 +402,12 @@ Project > Export > "Android" and read the red lines at the bottom of the dialog.
 - The launcher label is the project name "Tide Merge", not the store name.
   Setting `package/name` is a one-line preset change once the Board confirms
   the label it wants on the playtest phones.
-- No ad SDK and no Play Games plugin yet. INTERNET and ACCESS_NETWORK_STATE
-  are requested since SOU-177 but nothing in the game uses the network until
-  M4-B2 and M4-C3.
+- AdMob is in test mode only (SOU-265): Google's test ids, no consent form,
+  no real ids; the release build has no ad service. No Play Games plugin yet.
+  The debug APK uses the network for the test ads only.
+- The Gradle debug build (SOU-265) has not been built by the agent; the
+  Board Operator builds the APK and records its size, checksum and
+  permissions here.
 - No monochrome adaptive icon (`launcher_icons/adaptive_monochrome_432x432`
   is empty), so Android 13+ themed icons use the exporter's fallback and
   `aapt2` warns about `themed_icon.xml`. Non-blocking. A follow-up needs a
