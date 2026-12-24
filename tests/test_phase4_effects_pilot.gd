@@ -235,8 +235,12 @@ func test_part2_every_non_skinned_burst_takes_the_new_texture_and_floor() -> boo
 	effects.golden_pop(AT, 45.0)
 	var shown: Array[Sprite2D] = effects.classic_particles()
 	# SOU-252 (part 9, 15 B23): was `+ 1` (one sink bubble); the sink draws 3 bubbles per piece.
-	assert_eq(shown.size(), _balance().get_int("drop_swap_particles") + 3 + 12, "swap ring, sink bubbles and golden pop drawn")
+	# SOU-262 (part 8.2, B20): was `+ 12` (a Classic ring); the golden pop is 8 gold sparkles.
+	assert_eq(shown.size(), _balance().get_int("drop_swap_particles") + 3 + Effects.GOLDEN_SPARKLES, "swap ring, sink bubbles and golden pop drawn")
 	for sprite: Sprite2D in shown:
+		if sprite.has_meta(Effects.META_GOLDEN_POP):
+			assert_eq(sprite.texture.resource_path, Effects.SPARKLE_TEXTURE_PATH, "%s: a golden pop sparkle" % sprite.name)
+			continue
 		assert_eq(sprite.texture, effects.bubble_texture(), "%s: fx_bubble" % sprite.name)
 		# SOU-252 (part 1.1 and 9, 15 B23): the sink bubbles are small ambient particles, box 12 to 20 px.
 		if sprite.has_meta(Effects.META_SINK_BUBBLE):

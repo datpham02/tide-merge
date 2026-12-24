@@ -6,27 +6,41 @@
 visible = false
 script = ExtResource("1_view")
 
-[node name="Silhouette" type="Sprite2D" parent="."]
+[node name="Swim" type="Polygon2D" parent="."]
+unique_name_in_owner = true
+visible = false
+clip_children = 1
+
+[node name="Glide" type="Sprite2D" parent="Swim"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Bite" type="Polygon2D" parent="."]
+unique_name_in_owner = true
+visible = false
+clip_children = 1
+
+[node name="Fx" type="Node2D" parent="Bite"]
+unique_name_in_owner = true
+
+[node name="Pose" type="Node2D" parent="Bite"]
+unique_name_in_owner = true
+visible = false
+
+[node name="MouthOpen" type="Sprite2D" parent="Bite/Pose"]
+unique_name_in_owner = true
+
+[node name="MouthClosed" type="Sprite2D" parent="Bite/Pose"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Prey" type="Node2D" parent="Bite"]
+unique_name_in_owner = true
+
+[node name="FrontBurp" type="Sprite2D" parent="Bite"]
 unique_name_in_owner = true
 visible = false
 
 [node name="Marker" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 visible = false
-
-[node name="Pose" type="Node2D" parent="."]
-unique_name_in_owner = true
-visible = false
-
-[node name="Body" type="Sprite2D" parent="Pose"]
-unique_name_in_owner = true
-
-[node name="MouthOpen" type="Sprite2D" parent="Pose"]
-unique_name_in_owner = true
-
-[node name="MouthClosed" type="Sprite2D" parent="Pose"]
-unique_name_in_owner = true
-visible = false
-
-[node name="Burps" type="Node2D" parent="."]
-unique_name_in_owner = true

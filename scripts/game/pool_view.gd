@@ -48,9 +48,25 @@ var calm_source: Callable = Callable()
 ## pale, desaturated blue wash of up to CALM_TINT_ALPHA covers the water.
 const CALM_TINT: Color = Color("#DDEBF2")
 const CALM_TINT_ALPHA: float = 0.18
-const CALM_LINE: Color = Color(1, 1, 1, 0.95)
-const CALM_LINE_WIDTH: float = 9.0
+## Phase 4 (phase4-effects.md 8.3, SOU-262): the calm line is 8 px at 0.8.
+const CALM_LINE: Color = Color(1, 1, 1, 0.8)
+const CALM_LINE_WIDTH: float = 8.0
 const CALM_SHEEN_HEIGHT: float = 34.0
+## Surface glints (8.3): while `calm()` is GLINT_FROM_CALM or more, one
+## `sparkle.png` at each of GLINT_X (shares of the inner width) on the surface
+## line, over it; boxes GLINT_MIN_PX to GLINT_MAX_PX (at 1080 px width) by
+## index, white at GLINT_ALPHA x calm, each twinkling on its own GLINT_CYCLE_S
+## (scale GLINT_SCALE_LOW to 1 and alpha 0 to 1 and back, phases spread).
+## All of one texture in this canvas item, so they batch. None under Reduce
+## Motion.
+const GLINT_TEXTURE: Texture2D = preload("res://assets/ui/art/phase2/sparkle.png")
+const GLINT_X: Array[float] = [0.15, 0.32, 0.5, 0.68, 0.85]
+const GLINT_FROM_CALM: float = 0.5
+const GLINT_MIN_PX: float = 16.0
+const GLINT_MAX_PX: float = 24.0
+const GLINT_ALPHA: float = 0.7
+const GLINT_CYCLE_S: float = 1.5
+const GLINT_SCALE_LOW: float = 0.6
 
 ## SOU-252 (phase4-effects.md part 9): the Game Over sink's wash over the
 ## water body, under the pieces and over the calm tint. The game sets its
@@ -70,6 +86,8 @@ var _sink_wash: float = 0.0
 var draws_scene: bool = true
 
 var _layout: PoolLayout
+## Pixel sizes at 1080 px width x this (the pool's scale).
+var _size_scale: float = 1.0
 var _surface_angle_deg: float = 0.0
 var _max_surface_deg: float = 0.0
 var _time: float = 0.0
@@ -80,6 +98,7 @@ var _water_time: float = 0.0
 func setup(layout: PoolLayout, balance: Balance) -> void:
 	_layout = layout
 	_max_surface_deg = balance.get_float("tilt_visual_max_deg")
+	_size_scale = layout.pixels_per_unit / Effects.reference_px_per_unit(balance)
 	queue_redraw()
 
 
@@ -118,8 +137,9 @@ func _draw() -> void:
 		_draw_floor()
 	_draw_calm_tint(surface_left, surface_right)
 	_draw_sink_wash(surface_left, surface_right)
-	# The wavy surface with foam.
+	# The wavy surface with foam, and the slack's glints over it.
 	_draw_surface(surface_left, surface_right)
+	_draw_glints(surface_left, surface_right)
 	# Glass: pale rim, then the single dark outline outside it.
 	var rim_path: PackedVector2Array = _tank_path(RIM_WIDTH * 0.5, Vector2.ZERO)
 	draw_polyline(rim_path, GLASS_RIM, RIM_WIDTH, true)
@@ -298,6 +318,45 @@ func _draw_surface(surface_left: float, surface_right: float) -> void:
 			points.append(Vector2(clamped, base_y + sin((clamped / WAVE_LENGTH) * TAU + phase + float(line)) * amplitude))
 			x += 14.0
 		draw_polyline(points, FOAM if line == 0 else Color(1, 1, 1, 0.35), 6.0 if line == 0 else 4.0, true)
+
+
+## The slack's surface glints now (8.3): [centre, box side, alpha] for each
+## glint drawn (none under GLINT_FROM_CALM or with Reduce Motion).
+func glints() -> Array[Array]:
+	var drawn: Array[Array] = []
+	var still: float = calm()
+	if _layout == null or reduce_motion or still < GLINT_FROM_CALM:
+		return drawn
+	var half_width: float = (_layout.right_x - _layout.left_x) * 0.5
+	var rise: float = tan(deg_to_rad(_surface_angle_deg)) * half_width
+	var surface_left: float = _layout.wall_top_y + rise
+	var surface_right: float = _layout.wall_top_y - rise
+	var count: int = GLINT_X.size()
+	for index: int in count:
+		var share: float = GLINT_X[index]
+		var at: Vector2 = Vector2(lerpf(_layout.left_x, _layout.right_x, share), lerpf(surface_left, surface_right, share))
+		# Phases spread over the cycle with a stride, so neighbours differ.
+		var phase: float = fposmod(_time / GLINT_CYCLE_S + float((index * 2) % count) / float(count), 1.0)
+		var twinkle: float = 0.5 - 0.5 * cos(TAU * phase)
+		var box: float = lerpf(GLINT_MIN_PX, GLINT_MAX_PX, float(index) / float(maxi(count - 1, 1))) * _size_scale
+		var side: float = box * lerpf(GLINT_SCALE_LOW, 1.0, twinkle)
+		drawn.append([at, side, GLINT_ALPHA * still * twinkle])
+	return drawn
+
+
+func _draw_glints(_surface_left: float, _surface_right: float) -> void:
+	for glint: Array in glints():
+		var side: float = float(glint[1])
+		var alpha: float = float(glint[2])
+		if alpha <= 0.0 or side <= 0.0:
+			continue
+		draw_texture_rect(GLINT_TEXTURE, Rect2((glint[0] as Vector2) - Vector2(side, side) * 0.5, Vector2(side, side)), false, Color(1.0, 1.0, 1.0, alpha))
+
+
+## The calm line's width and alpha now (8.3; tests, QA): CALM_LINE_WIDTH at
+## CALM_LINE.a x calm, 0 alpha with no calm.
+func calm_line() -> Vector2:
+	return Vector2(CALM_LINE_WIDTH, CALM_LINE.a * calm())
 
 
 ## The Tilt surface angle in degrees, as drawn here (the background clips its

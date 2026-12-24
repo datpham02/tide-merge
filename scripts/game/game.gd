@@ -2222,13 +2222,16 @@ func _on_bloom_merge(at: Vector2, radius_px: float, points: int) -> void:
 
 ## The hungry shark on screen and its sound (5.2, 7.4, 8.1, m3-audio-spec
 ## 3.3, 3.4, 4.1): the view sits in the world above the pieces and the
-## effects (its marker on the target, nothing that catches a touch) and
-## follows the visit's signals; `shark_warn` plays when the warning starts,
-## `shark_gulp` and the bite haptic at the bite, `ui_tap` at 1.4 when denied.
+## effects (its marker, the bite pose and the bite effect; nothing that
+## catches a touch) and follows the visit's signals; its swimming shark is
+## drawn behind the pieces and over the pool background (phase4-effects.md
+## 8.1, SOU-262). `shark_warn` plays when the warning starts, `shark_gulp` and
+## the bite haptic at the bite, `ui_tap` at 1.4 when denied.
 func _add_shark_view() -> void:
 	shark_view = SHARK_VIEW_SCENE.instantiate() as SharkView
 	shark_view.name = "SharkView"
 	_world.add_child(shark_view)
+	shark_view.attach_swim_layer(_world, _pieces.get_index())
 	shark_view.reduce_motion = CurrentView.system_reduce_motion()
 	shark_view.target_source = shark.target
 	shark.shark_warning.connect(_on_shark_warning)
@@ -2245,16 +2248,21 @@ func _on_shark_warning(target: Piece, side: int, seconds: float) -> void:
 	shark_warning.emit(target, side, seconds)
 
 
-## The bite (5.2 step 2): the piece pops like a bubble (its picture shrinks
-## away; the view adds the burp bubbles) and is removed, like a Pop: no
+## The bite (5.2 step 2): the piece is removed at once, like a Pop: no
 ## score, no merge, no combo step, no meter, no coins, no book count. Pieces
-## resting on it fall; the loss rule sees it gone next frame.
+## resting on it fall; the loss rule sees it gone next frame. Only its picture
+## is handed to the view, which shows it in the shark's open mouth and frees
+## it at the snap (phase4-effects.md 8.1).
 func _on_shark_bit(target: Piece, at: Vector2) -> void:
-	shark_view.show_bite(at)
+	var picture: PieceVisual = null
 	if is_instance_valid(target) and not target.is_queued_for_deletion():
 		target.retire()
-		_effects.shrink_ghost(target.visual, at, balance.get_float("merge_shrink_time"))
+		picture = target.visual
+		if picture != null:
+			picture.blink_enabled = false
+			picture.rotation = target.rotation
 		_remove_piece(target)
+	shark_view.show_bite(at, picture)
 	sound.play(SoundStub.CUE_SHARK_GULP)
 	_haptic(balance.get_int("haptic_bite_ms"))
 	shark_bit.emit(at)

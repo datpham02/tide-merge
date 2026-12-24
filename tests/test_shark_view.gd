@@ -259,9 +259,11 @@ func test_marker_goes_with_the_target() -> bool:
 
 
 ## M3-AC-37, 44: the bite shows the round pose with the open mouth over the
-## piece's spot and 8 burp bubbles; the silhouette and the marker are gone.
+## piece's spot, then (SOU-262, phase4-effects.md 8.1) snaps shut with the 8
+## burp bubbles; the silhouette and the marker are gone.
 func test_bite_pose_and_burps() -> bool:
 	var view: SharkView = _view()
+	view.reduce_motion = false
 	var target: Node2D = _target(Vector2(500.0, 1500.0))
 	view.show_warning(target, -1, 3.0)
 	_advance(view, 3.0)
@@ -270,18 +272,22 @@ func test_bite_pose_and_burps() -> bool:
 	assert_true(view.is_pose_visible(), "the bite pose shows")
 	assert_true(view.is_mouth_open(), "with the open mouth")
 	assert_eq(view.pose_position(), target.position, "over the piece's spot")
-	assert_true(view.pose_scale() < 1.0, "surging in")
-	assert_eq(view.burp_count(), 8, "8 burp bubbles")
+	assert_true(view.pose_scale() < 1.0, "popping in")
+	assert_eq(view.burp_count(), 0, "no burp before the snap")
 	assert_true(not view.is_silhouette_visible(), "no silhouette")
 	assert_true(not view.is_marker_visible(), "no marker")
-	_advance(view, 0.34)
+	_advance(view, SharkView.SNAP_AT)
+	assert_true(not view.is_mouth_open(), "the mouth snaps shut")
+	assert_eq(view.burp_count(), 8, "8 burp bubbles at the snap")
+	_advance(view, 0.2)
 	assert_true(_near(view.pose_scale(), 1.0, 0.001), "full size by the end of the bite")
 	view.show_leave(-1)
-	_advance(view, 0.1)
+	_advance(view, SharkView.LEAVE_AT - 0.35 + 0.05)
 	assert_true(view.is_silhouette_visible(), "the shark swims out")
 	var x: float = view.silhouette_position().x
 	_advance(view, 0.2)
 	assert_true(view.silhouette_position().x > x, "toward the far (right) wall")
+	_advance(view, 0.01)
 	_advance(view, 0.31)
 	assert_eq(view.phase(), SharkView.Phase.HIDDEN, "gone after 0.6 s")
 	assert_true(not view.is_silhouette_visible() and not view.is_pose_visible(), "nothing left of the shark")
@@ -402,12 +408,14 @@ func test_visit_on_screen() -> bool:
 		assert_true(view.marker_position().distance_to(plankton.position) < 12.0, "the marker follows the moving piece")
 	await _wait_until(func() -> bool: return game.shark.phase == SharkEvent.Phase.BITE, 240)
 	await tree().process_frame
-	await tree().process_frame
 	assert_true(view.is_pose_visible(), "the bite pose shows at the bite")
-	assert_true(view.is_mouth_open(), "with the open mouth")
-	assert_eq(view.burp_count(), 8, "8 burp bubbles")
+	if view.bite_time() < SharkView.SNAP_AT:
+		assert_true(view.is_mouth_open(), "with the open mouth")
 	assert_true(not view.is_marker_visible(), "the marker is gone with the piece")
 	assert_eq(game.sound.count(SoundStub.CUE_SHARK_GULP), 1, "shark_gulp at the bite")
+	# SOU-262: the burps come at the snap.
+	await _wait_until(func() -> bool: return view.bite_time() >= SharkView.SNAP_AT + 0.02, 60)
+	assert_eq(view.burp_count(), 8, "8 burp bubbles")
 	await _wait_until(func() -> bool: return not game.shark.is_visiting(), 120)
 	await tree().process_frame
 	assert_true(not view.is_silhouette_visible() and not view.is_pose_visible() and not view.is_marker_visible(), "nothing of the shark after the leave")

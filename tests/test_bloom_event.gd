@@ -630,7 +630,8 @@ func test_doubled_score_pop_and_golden_pop() -> bool:
 	if doubled != null:
 		assert_eq(doubled.text, "+6 ×2", "the doubled number with ×2")
 		assert_eq(doubled.get_theme_color("font_color"), Effects.BLOOM_GOLD, "in gold")
-	assert_eq(_count_golden(effects) - golds_before, game.balance.get_int("merge_particles"), "one golden ring")
+	# SOU-262 (phase4-effects.md 8.2, B20): was `merge_particles` gold bubbles; now 8 gold sparkles.
+	assert_eq(_count_golden(effects) - golds_before, Effects.GOLDEN_SPARKLES, "one golden pop of 8 sparkles")
 	game.bloom_view.reduce_motion = true
 	golds_before = _count_golden(effects)
 	var pops_before: int = _count_pops(effects, true)

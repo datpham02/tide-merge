@@ -138,7 +138,7 @@ const TANK_CLIP_NAME: String = "TankClip"
 ## Points along each rounded bottom corner of the clip polygon.
 const TANK_CLIP_CORNER_STEPS: int = 12
 ## The kinds of a Classic burst's motion.
-enum Kind { RING, BURST_RING, SINK, RISE, RING_IN, TRAIL, LAND }
+enum Kind { RING, BURST_RING, SINK, RISE, RING_IN, TRAIL, LAND, GOLDEN }
 ## SOU-252 (part 9): the sink's bubbles. SINK_BUBBLES per piece leave its rim
 ## at SINK_ANGLES_DEG and rise SINK_RISE_X radii, box 12 to 20 px, over the
 ## sink's wait (SINK_BUBBLE_S unless the game gives it). The Board's pilot
@@ -1332,6 +1332,10 @@ func _place_classic(burst: ClassicBurst) -> void:
 				sprite.position = burst.at + sparkle_offset(index, burst.count, burst.spread, burst.ring, seconds, burst.lifetime)
 				sprite.scale = Vector2.ONE * (sparkle_side(index) * _size_scale * sparkle_scale_at(index, own_t) / texture_side)
 				sprite.modulate.a = sparkle_alpha(index, seconds, burst.lifetime)
+			Kind.GOLDEN:
+				sprite.position = burst.at + classic_offset(index, burst.count, burst.ring, burst.travel, t)
+				sprite.scale = Vector2.ONE * (sparkle_side(index) * _size_scale * sparkle_scale_at(index, t) / texture_side)
+				sprite.modulate.a = golden_alpha_at(t)
 
 
 ## A hidden Classic sprite from the pool, or a new one when the pool is empty.
@@ -2129,12 +2133,50 @@ static func pop_caption_offset(font_px: int) -> float:
 	return number_ink(font_px).y + POP_CAPTION_GAP_PX - caption_ink().x
 
 
-## The golden pop of a bloom merge (m5-design.md 8.1): one extra ring of
-## gold bubbles, at most one per merge. Cut with Reduce Motion by the caller.
-func golden_pop(at: Vector2, radius_px: float) -> void:
-	for bubble: Sprite2D in bubble_ring(at, radius_px, _balance.get_int("merge_particles")):
-		bubble.set_meta(META_GOLDEN_POP, true)
-		bubble.modulate = BLOOM_GOLD
+## The golden pop of a bloom merge (m5-design.md 8.1; phase4-effects.md 1.6
+## and 8.2, SOU-262): GOLDEN_SPARKLES `sparkle.png` in BLOOM_GOLD (boxes 24 to
+## 40 px by index) on Classic's ring angles from the piece's edge, bursting
+## out GOLDEN_TRAVEL_PX with Classic's rise over GOLDEN_S, twinkling 0.7 to 1.2
+## (2 cycles) and fading from GOLDEN_FADE_FROM of the life. At most one per
+## merge; never skinned (E4); unprotected under the live cap (part 1.1). Cut
+## with Reduce Motion by the caller.
+const GOLDEN_SPARKLES: int = 8
+const GOLDEN_TRAVEL_PX: float = 120.0
+const GOLDEN_S: float = 0.5
+const GOLDEN_FADE_FROM: float = 0.4
+
+
+func golden_pop(at: Vector2, radius_px: float) -> Array[Sprite2D]:
+	var drawn: Array[Sprite2D] = []
+	if _sparkle_texture == null:
+		return drawn
+	var count: int = _allowed(GOLDEN_SPARKLES, false)
+	if count < 1:
+		return drawn
+	var burst: ClassicBurst = ClassicBurst.new()
+	burst.kind = Kind.GOLDEN
+	burst.at = at
+	burst.ring = radius_px
+	burst.travel = GOLDEN_TRAVEL_PX * _size_scale
+	burst.count = GOLDEN_SPARKLES
+	burst.lifetime = GOLDEN_S
+	for index: int in _spread_indices(GOLDEN_SPARKLES, count):
+		var sprite: Sprite2D = _take_classic(_sparkle_texture)
+		sprite.modulate = BLOOM_GOLD
+		sprite.set_meta(META_GOLDEN_POP, true)
+		burst.sprites.append(sprite)
+		burst.indices.append(index)
+		drawn.append(sprite)
+	_start(burst)
+	return drawn
+
+
+## A golden pop sparkle's alpha at its time share `t`: 1, then down to 0 from
+## GOLDEN_FADE_FROM.
+static func golden_alpha_at(t: float) -> float:
+	if t <= GOLDEN_FADE_FROM:
+		return 1.0
+	return clampf((1.0 - t) / (1.0 - GOLDEN_FADE_FROM), 0.0, 1.0)
 
 
 ## Detaches a piece's visual so it can shrink after the body is freed.

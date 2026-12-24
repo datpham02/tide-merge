@@ -8,14 +8,17 @@ extends Control
 ##
 ## - The **arrow band** (`%Band`): a translucent band of moving water across
 ##   the pool width, y 380 to 550 at 1080 x 1920 (scaled with the pool
-##   layout), with 1, 2 or 3 chevrons from `assets/levels/current_chevron.svg`
-##   (the strength), flipped for a push to the left. It fades in and pulses at
+##   layout), its top and bottom BAND_FEATHER_PX fading to nothing (a soft
+##   stream, phase4-effects.md 8.4), with 1, 2 or 3 painted chevrons
+##   (`assets/levels/current_chevron.png`, with the deep-blue rim that keeps
+##   them readable on bright water; SOU-262) for the strength, flipped for a
+##   push to the left. It fades in and pulses at
 ##   `current_arrow_pulse_hz` during the 2.0 s warning, is solid during the
 ##   gust, and fades out over FADE_S when the gust ends or is cancelled. It
 ##   sits above the pieces in the world, so the UI layer (the power-up fan)
 ##   is drawn over it.
-## - The **streaks** (`%Streaks`): during the gust, long bubbles from
-##   `assets/levels/current_streak.svg`, stretched along the push, drift the
+## - The **streaks** (`%Streaks`): during the gust, painted bubble streaks
+##   (`assets/levels/current_streak.png`, rimmed), stretched along the push, drift the
 ##   push direction across the whole water height at STREAK_SPEED_UNITS, at
 ##   most `current_streak_max` alive, under the pieces.
 ## - The **surge**: the first SURGE_S of the gust the band flashes brighter
@@ -28,8 +31,8 @@ extends Control
 
 enum Phase { HIDDEN, WARNING, GUST, FADING }
 
-const CHEVRON_TEXTURE: Texture2D = preload("res://assets/levels/current_chevron.svg")
-const STREAK_TEXTURE: Texture2D = preload("res://assets/levels/current_streak.svg")
+const CHEVRON_TEXTURE: Texture2D = preload("res://assets/levels/current_chevron.png")
+const STREAK_TEXTURE: Texture2D = preload("res://assets/levels/current_streak.png")
 
 ## The band in the base 1080 x 1920 layout (7.4); scaled with the pool.
 const BASE_VIEWPORT: Vector2 = Vector2(1080.0, 1920.0)
@@ -49,9 +52,10 @@ const WASH_STRIPE_PX: float = 90.0
 const WASH_STRIPE_STEP_PX: float = 240.0
 const WASH_STRIPE_ALPHA: float = 0.16
 const WASH_SPEED_UNITS: float = 60.0
-## Thin brighter lines at the band's top and bottom edges.
-const BAND_EDGE_PX: float = 4.0
-const BAND_EDGE_ALPHA: float = 0.4
+## The band's top and bottom feather (phase4-effects.md 8.4; at the base
+## layout): the wash, the stripes and the surge fade to 0 over it (vertex
+## colours), so the band has no hard edge.
+const BAND_FEATHER_PX: float = 12.0
 ## The surge at the gust start: its length, the extra white over the band at
 ## its start (falling to 0), and the share of `current_streak_max` that
 ## bursts in at once.
@@ -317,15 +321,11 @@ func _draw_band() -> void:
 		return
 	var band: Vector2 = _band.size
 	# The wash fades with the arrow but does not pulse: the water stays.
-	_band.draw_rect(Rect2(Vector2.ZERO, band), Color(BAND_TINT, BAND_TINT.a * wash))
-	var edge: float = BAND_EDGE_PX * _scale
-	var edge_colour: Color = Color(BAND_TINT, BAND_EDGE_ALPHA * wash)
-	_band.draw_rect(Rect2(0.0, 0.0, band.x, edge), edge_colour)
-	_band.draw_rect(Rect2(0.0, band.y - edge, band.x, edge), edge_colour)
+	_feathered(0.0, band.x, Color(BAND_TINT, BAND_TINT.a * wash))
 	_draw_wash_stripes(band, wash)
 	var surge: float = surge_level()
 	if surge > 0.0:
-		_band.draw_rect(Rect2(Vector2.ZERO, band), Color(1.0, 1.0, 1.0, SURGE_FLASH_ALPHA * surge))
+		_feathered(0.0, band.x, Color(1.0, 1.0, 1.0, SURGE_FLASH_ALPHA * surge))
 	var modulate_colour: Color = Color(1.0, 1.0, 1.0, _alpha)
 	var centre: Vector2 = band * 0.5
 	# Mirror the whole group about the band's centre for a push to the left.
@@ -350,12 +350,46 @@ func _draw_wash_stripes(band: Vector2, wash: float) -> void:
 		var left: float = maxf(x, 0.0)
 		var right: float = minf(x + width, band.x)
 		if right > left:
-			_band.draw_rect(Rect2(left, 0.0, right - left, band.y), shoulder)
+			_feathered(left, right, shoulder)
 		var core_left: float = maxf(x + width * 0.25, 0.0)
 		var core_right: float = minf(x + width * 0.75, band.x)
 		if core_right > core_left:
-			_band.draw_rect(Rect2(core_left, 0.0, core_right - core_left, band.y), core)
+			_feathered(core_left, core_right, core)
 		x += step
+
+
+## The band's feather now (px): BAND_FEATHER_PX at the pool's scale, at most
+## a third of the band.
+func band_feather_px() -> float:
+	return minf(BAND_FEATHER_PX * _scale, _band.size.y / 3.0)
+
+
+## The band's alpha share at `y` px from its top (0 at both edges, 1 inside
+## the feather; tests, QA).
+func band_profile_at(y: float) -> float:
+	var feather: float = band_feather_px()
+	if feather <= 0.0:
+		return 1.0
+	var height: float = _band.size.y
+	return clampf(minf(y, height - y) / feather, 0.0, 1.0)
+
+
+## A full-height strip of the band from `left` to `right` in `colour`, its top
+## and bottom feather fading to 0 (three vertex-coloured quads, one batch).
+func _feathered(left: float, right: float, colour: Color) -> void:
+	var height: float = _band.size.y
+	var feather: float = band_feather_px()
+	var clear: Color = Color(colour, 0.0)
+	var rows: Array[float] = [0.0, feather, height - feather, height]
+	var alphas: Array[Color] = [clear, colour, colour, clear]
+	for row: int in 3:
+		var top: float = rows[row]
+		var bottom: float = rows[row + 1]
+		if bottom <= top:
+			continue
+		_band.draw_polygon(PackedVector2Array([
+			Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom),
+		]), PackedColorArray([alphas[row], alphas[row], alphas[row + 1], alphas[row + 1]]))
 
 
 func _draw_streaks() -> void:
