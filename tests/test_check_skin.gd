@@ -697,7 +697,8 @@ func test_p2_floor_exceptions_are_the_deep_and_the_abyss_gate_by_name() -> bool:
 		assert_eq(deep["S13"]["status"], "PASS", "%s: darker water is the Board's exception (%s)" % [subject, detail])
 		assert_true(detail.contains("Board exception"), "%s: reported as the exception" % subject)
 		assert_true(detail.contains("readability") and detail.contains("cs_classic: plankton"), "%s: every creature's dE" % subject)
-	var other: Dictionary = _by_check(_checker().check_scene("tier 7 (t7_storm_shelf)", SCENE_DIR, _standard_row(),
+	# Open Water's painted row (SOU-260 Board decision) names only luminance, so its P2 floor is the shared one.
+	var other: Dictionary = _by_check(_checker().check_scene("tier 4 (t4_open_water)", SCENE_DIR, _standard_row(),
 		_classic_sets(), true))
 	assert_eq(other["S13"]["status"], "FAIL", "another scene with the same water fails: %s" % other["S13"]["detail"])
 	assert_true((other["S13"]["detail"] as String).contains("darker than #164695"), "against the file's floor, not lowered")
