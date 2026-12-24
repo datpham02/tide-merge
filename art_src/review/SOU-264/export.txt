@@ -1,0 +1,17 @@
+SOU-264 merge effect textures: 128 px canvas, shape in 124 px (2 px margin), alpha x 0.90, tone curve 0.62 / 0.82.
+convert sparkle_star: 1254 x 1254, lossless WebP identical
+convert sparkle_twinkle: 1254 x 1254, lossless WebP identical
+convert confetti_square: 1254 x 1254, lossless WebP identical
+convert confetti_squiggle: 1254 x 1254, lossless WebP identical
+convert pearl_bead: 1254 x 1254, lossless WebP identical
+convert pearl_pair: 1254 x 1254, lossless WebP identical
+convert ribbon_curl: 1254 x 1254, lossless WebP identical
+convert ribbon_wave: 1254 x 1254, lossless WebP identical
+fx_sparkle_burst/sparkle_star: 128 x 128, alpha max 0.898, shape 124 x 120 px (97 % of the longer side), grey neutral, alpha sum 8327; against the film's texture: max channel difference 0, pixels that differ 0
+fx_sparkle_burst/sparkle_twinkle: 128 x 128, alpha max 0.898, shape 118 x 124 px (97 % of the longer side), grey neutral, alpha sum 2551; against the film's texture: max channel difference 0, pixels that differ 0
+fx_confetti_pop/confetti_square: 128 x 128, alpha max 0.898, shape 124 x 124 px (97 % of the longer side), grey neutral, alpha sum 8259; against the film's texture: max channel difference 0, pixels that differ 0
+fx_confetti_pop/confetti_squiggle: 128 x 128, alpha max 0.898, shape 82 x 124 px (97 % of the longer side), grey neutral, alpha sum 5586; against the film's texture: max channel difference 0, pixels that differ 0
+fx_pearl_shimmer/pearl_bead: 128 x 128, alpha max 0.898, shape 124 x 124 px (97 % of the longer side), grey neutral, alpha sum 10631; against the film's texture: max channel difference 0, pixels that differ 0
+fx_pearl_shimmer/pearl_pair: 128 x 128, alpha max 0.898, shape 124 x 114 px (97 % of the longer side), grey neutral, alpha sum 9347; against the film's texture: max channel difference 0, pixels that differ 0
+fx_tide_ribbons/ribbon_curl: 128 x 128, alpha max 0.898, shape 120 x 124 px (97 % of the longer side), grey neutral, alpha sum 8554; against the film's texture: max channel difference 0, pixels that differ 0
+fx_tide_ribbons/ribbon_wave: 128 x 128, alpha max 0.898, shape 117 x 124 px (97 % of the longer side), grey neutral, alpha sum 5567; against the film's texture: max channel difference 0, pixels that differ 0

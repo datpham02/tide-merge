@@ -748,6 +748,51 @@ func test_r27_select_bounce_seal_pop_and_sparkles() -> bool:
 	return _stop()
 
 
+## Board 2026-12-24 (SOU-264): a frame that loads a skin's pictures (50 to 80 ms headless, more on a phone) must not
+## eat the select bounce, the seal's pop or the sparkles. A 200 ms stall in the frame of the press: all are still
+## seen whole.
+func test_r27_a_stall_in_the_frame_of_the_press_does_not_eat_the_bounce_the_pop_or_the_sparkles() -> bool:
+	await _start(800)
+	var screen: SkinsScreen = await _open_at(Vector2i(1080, 1920), Vector2.ZERO)
+	screen.set_reduce_motion(false)
+	screen.select_category(SETS)
+	await tree().process_frame
+	var candy: SkinCard = screen.card_for(CANDY)
+	candy.pressed.emit()
+	OS.delay_msec(200)
+	assert_true(candy.is_bouncing(), "bouncing from the press on")
+	assert_true(_near(candy.scale.x, 1.0, 0.001), "not started in the frame of the press")
+	var peak: float = 1.0
+	var started: int = Time.get_ticks_msec()
+	while candy.is_bouncing() and Time.get_ticks_msec() - started < 1000:
+		await tree().process_frame
+		peak = maxf(peak, candy.scale.x)
+	assert_true(peak > 1.05 and peak <= 1.0601, "after a 200 ms stall it still scales up to 1.06 (%s)" % peak)
+	assert_true(_near(candy.scale.x, 1.0, 0.001), "and back to 1.0")
+	# Buy, with the same stall: the seal still pops to its peak and the sparkles start from the card.
+	screen.action_button().pressed.emit()
+	OS.delay_msec(200)
+	candy = screen.card_for(CANDY)
+	assert_true(candy.is_seal_moving() and candy.seal().scale.x < 0.01, "the seal has not started in the frame of the purchase")
+	assert_eq(screen.sparkles().size(), 8, "8 sparkles")
+	var seal_peak: float = 0.0
+	var first_alpha: float = -1.0
+	started = Time.get_ticks_msec()
+	while candy.is_seal_moving() and Time.get_ticks_msec() - started < 1000:
+		await tree().process_frame
+		seal_peak = maxf(seal_peak, candy.seal().scale.x)
+		if first_alpha < 0.0 and not screen.sparkles().is_empty() and screen.sparkles()[0].modulate.a < 1.0:
+			first_alpha = screen.sparkles()[0].modulate.a
+	assert_true(seal_peak > 1.1 and seal_peak <= SkinsTokens.SEAL_POP_PEAK + 0.001, "after a 200 ms stall the seal still pops to 1.15 (%s)" % seal_peak)
+	# (A linear fade over 0.5 s: a step of at most 1/30 s leaves 0.93 or more; the stall's would leave about 0.57.)
+	assert_true(first_alpha > 0.9, "the sparkles' first step is a short one, not the stall (alpha %s)" % first_alpha)
+	started = Time.get_ticks_msec()
+	while not screen.sparkles().is_empty() and Time.get_ticks_msec() - started < 1000:
+		await tree().process_frame
+	assert_true(screen.sparkles().is_empty(), "the sparkles still end")
+	return _stop()
+
+
 # --- R29: nothing moves while the screen is hidden --------------------------------------------------
 
 func test_r29_after_close_no_looping_tween_runs_and_the_stage_does_not_process() -> bool:

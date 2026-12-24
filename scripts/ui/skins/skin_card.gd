@@ -554,7 +554,8 @@ func _picture_effect(catalog: SkinCatalog, id: String, silhouette: bool) -> void
 		if Color.html_is_valid(hex):
 			tints.append(UiTokens.NAVY if silhouette else Color.html(hex))
 	if tints.is_empty():
-		tints.append(UiTokens.NAVY if silhouette else Effects.BUBBLE_COLOUR)
+		# Classic: fx_bubble.png at white 1.0, as the game draws it (SOU-264).
+		tints.append(UiTokens.NAVY if silhouette else Color.WHITE)
 	var texture: Texture2D = _effect_texture(catalog, id)
 	var centre: Vector2 = box * 0.5
 	for index: int in range(EFFECT_DOTS):
@@ -588,9 +589,12 @@ func _effect_dot(texture: Texture2D, tint: Color) -> Control:
 	return dot
 
 
-## The first particle PNG of an effect's folder (file-name order), null for Classic or
-## when the art is not in the build (a dot is drawn instead).
+## The first particle PNG of an effect's folder (file-name order); for Classic the bubble
+## the game draws, `fx_bubble.png` (SOU-264; was a drawn dot); null when an effect's art
+## is not in the build (a dot is drawn instead).
 static func _effect_texture(catalog: SkinCatalog, id: String) -> Texture2D:
+	if catalog.is_default(id):
+		return Effects.classic_bubble_texture()
 	var folder: String = catalog.art_path(id)
 	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
 		return null
@@ -621,7 +625,43 @@ func _press(down: bool) -> void:
 	_scale_tween.tween_property(self, "scale", Vector2.ONE * (UiMotion.PRESS_SCALE if down else 1.0), UiMotion.PRESS_TIME)
 
 
-## The card was selected: it scales 1.0 to 1.06 to 1.0 in 0.15 s.
+## The longest step a held tween takes in one frame (one 30 fps frame).
+const HELD_MAX_STEP_S: float = 1.0 / 30.0
+
+## Tweens started by a tap that may load pictures in the same frame (a skin's 33 textures
+## take 50 to 80 ms headless, more on a phone). Such a frame's long delta would be spent on
+## the tween before it is drawn (Board 2026-12-24, SOU-264: the select bounce was mostly
+## over). A held tween is paused and stepped by `_process`: not in the frame of the tap nor
+## the next one (whose delta holds the load), then by each frame's delta, at most
+## HELD_MAX_STEP_S, so every part of it is seen however long a frame takes.
+var _held: Array[Tween] = []
+var _held_from_frame: int = 0
+
+
+## Holds `tween` (see `_held`) and returns it.
+func _hold(tween: Tween) -> Tween:
+	tween.pause()
+	_held.append(tween)
+	_held_from_frame = Engine.get_process_frames() + 2
+	set_process(true)
+	return tween
+
+
+func _process(delta: float) -> void:
+	if Engine.get_process_frames() < _held_from_frame:
+		return
+	for tween: Tween in _held.duplicate():
+		if tween == null or not tween.is_valid():
+			_held.erase(tween)
+			continue
+		tween.custom_step(minf(delta, HELD_MAX_STEP_S))
+		if not tween.is_valid():
+			_held.erase(tween)
+	if _held.is_empty():
+		set_process(false)
+
+
+## The card was selected: it scales 1.0 to 1.06 to 1.0 in 0.15 s, held (see `_held`).
 func bounce() -> void:
 	if _scale_tween != null and _scale_tween.is_valid():
 		_scale_tween.kill()
@@ -634,6 +674,7 @@ func bounce() -> void:
 	_bounce = create_tween()
 	_bounce.tween_property(self, "scale", Vector2.ONE * SkinsTokens.SELECT_PEAK, half).set_ease(Tween.EASE_OUT)
 	_bounce.tween_property(self, "scale", Vector2.ONE, half).set_ease(Tween.EASE_IN)
+	_hold(_bounce)
 
 
 func is_bouncing() -> bool:
@@ -649,6 +690,7 @@ func pop_seal() -> void:
 	_seal_tween = create_tween()
 	_seal_tween.tween_property(_seal, "scale", Vector2.ONE * SkinsTokens.SEAL_POP_PEAK, SkinsTokens.SEAL_POP_S * 0.6).set_ease(Tween.EASE_OUT)
 	_seal_tween.tween_property(_seal, "scale", Vector2.ONE, SkinsTokens.SEAL_POP_S * 0.4).set_ease(Tween.EASE_IN_OUT)
+	_hold(_seal_tween)
 
 
 ## This card is no longer equipped: its seal fades out in 0.15 s.
@@ -659,6 +701,7 @@ func fade_seal() -> void:
 	_seal_tween = create_tween()
 	_seal_tween.tween_property(_seal, "modulate:a", 0.0, SkinsTokens.SEAL_FADE_S)
 	_seal_tween.tween_callback(_show_seal.bind(false))
+	_hold(_seal_tween)
 
 
 func is_seal_moving() -> bool:

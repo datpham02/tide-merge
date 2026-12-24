@@ -157,7 +157,8 @@ func test_rise_float_rises_slowly_swaying_and_shimmers() -> bool:
 	var alphas: Array[float] = []
 	for step: int in 41:
 		alphas.append(p.alpha_at(0, float(step) / 40.0 * float(params["fade_start"])))
-	assert_true(alphas.min() < 0.7 and alphas.min() >= float(params["shimmer_alpha_min"]) - EPS, "the shimmer dips to shimmer_alpha_min")
+	# SOU-264: shimmer_alpha_min 0.85 (was 0.6; the Board's film): the dip reaches it, never under it.
+	assert_true(alphas.min() < 1.0 - EPS and absf(alphas.min() - float(params["shimmer_alpha_min"])) < 0.02, "the shimmer dips to shimmer_alpha_min (%.3f)" % alphas.min())
 	assert_eq(p.rotation_at(0, 0.0, 60.0, ppu, 0.5), 0.0, "pearls do not turn")
 	return true
 
