@@ -9,16 +9,10 @@ const NAVY: Color = Color("#2B2D42")
 ## The test creature: a plain body with room for marks away from the eyes and the outline.
 const SP: String = "crab"
 
-## SOU-260: the Board-approved painted scenes fail kept S13 rules (P2 luminance or hue, the Storm Shelf floor, P3
-## for the Classic whale on the standard scene and the turtle on Kelp Reef). The Task forbids loosening a kept
-## check or changing the art: the tool reports them as FAIL with their values, and this exact list of S13 rows,
-## and nothing else, may fail until the Board rules (SOU-260 decision request). A new failure, or one of these
-## passing, breaks the test so the list stays true.
-const KNOWN_PAINTED_FAILS: Array[String] = [
-	"pt_classic (standard scene)/S13", "tier 1 (t1_shallows)/S13", "tier 2 (t2_sandbar)/S13",
-	"tier 3 (t3_tide_pools)/S13", "tier 4 (t4_open_water)/S13", "tier 5 (t5_kelp_reef)/S13",
-	"tier 7 (t7_storm_shelf)/S13", "pt_twilight_reef/S13", "pt_emerald_cove/S13",
-]
+## SOU-260, Board decision 2026-12-24 ("Giữ ảnh nền"): the painted scenes that break a shared S13 limit have a row
+## of skin_painted_water_exceptions with their own measured limits; every shipped check passes again.
+const PAINTED_EXCEPTION_SCENES: Array[String] = ["standard", "t1_shallows", "t2_sandbar", "t3_tide_pools",
+	"t4_open_water", "t5_kelp_reef", "t7_storm_shelf", "pt_twilight_reef", "pt_emerald_cove"]
 
 var SCENE_DIR: String = "user://test_check_skin_%d/" % OS.get_process_id()
 var _shared: Variant = null
@@ -144,16 +138,11 @@ func test_shipped_skins_pass() -> bool:
 	for r: Dictionary in results:
 		if r["status"] == "FAIL":
 			failed.append("%s/%s" % [r["subject"], r["check"]])
-			if not KNOWN_PAINTED_FAILS.has(failed.back()):
-				push_error("  %s %s: %s" % [r["subject"], r["check"], r["detail"]])
-	failed.sort()
-	var known: Array[String] = KNOWN_PAINTED_FAILS.duplicate()
-	known.sort()
-	assert_eq(failed, known, "only the reported painted-scene S13 rows fail on the shipped skins (SOU-260)")
+			push_error("  %s %s: %s" % [r["subject"], r["check"], r["detail"]])
+	assert_eq(failed, [] as Array[String], "no check fails on the shipped skins")
 	var seen: Dictionary = {}
 	for r: Dictionary in results:
-		seen["%s/%s" % [r["subject"], r["check"]]] = r["status"] if r["status"] != "FAIL" or not KNOWN_PAINTED_FAILS.has(
-			"%s/%s" % [r["subject"], r["check"]]) else "PASS"
+		seen["%s/%s" % [r["subject"], r["check"]]] = r["status"]
 	for set_id: String in ["cs_classic", "cs_candy_shore", "cs_neon_reef"]:
 		for check: String in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9"]:
 			# SOU-258: S4 and S6 are not applied to an AI set (its own drawing, not a recolour of Classic).
@@ -193,11 +182,13 @@ func test_the_standalone_skin_check_tool_still_compiles_and_passes() -> bool:
 	var summary: RegExMatch = RegEx.create_from_string("check_skin: (\\d+) PASS, (\\d+) FAIL, (\\d+) SKIP").search(text)
 	assert_not_null(summary, "the tool prints its report")
 	if summary != null:
-		# SOU-260: the known painted-scene S13 rows fail (KNOWN_PAINTED_FAILS), so the tool exits 1.
-		assert_true(int(summary.get_string(1)) + int(summary.get_string(2)) >= 50, "at least 50 checks run (got %s + %s)" % [
-			summary.get_string(1), summary.get_string(2)])
-		assert_eq(int(summary.get_string(2)), KNOWN_PAINTED_FAILS.size(), "only the known painted-scene rows fail")
-	assert_eq(code, 0 if KNOWN_PAINTED_FAILS.is_empty() else 1, "the tool exits 1 while a check fails")
+		assert_true(int(summary.get_string(1)) >= 50, "at least 50 checks pass (got %s)" % summary.get_string(1))
+		assert_eq(int(summary.get_string(2)), 0, "no check fails")
+	assert_eq(code, 0, "the tool exits 0")
+	# Board decision 2026-12-24: the tool prints every painted-scene exception it uses.
+	for scene: String in PAINTED_EXCEPTION_SCENES:
+		assert_true(text.contains(scene + " ("), "the report lists the exception of %s" % scene)
+	assert_true(text.contains("painted-scene exception"), "each S13 row that uses one says so")
 	if summary == null:
 		print(text.right(4000))
 	return true
@@ -685,7 +676,7 @@ func _by_check(results: Array[Dictionary]) -> Dictionary:
 
 
 ## SOU-260: the standard scene is its painted picture: S15 (P4, P5, P9) passes; S13 measures the picture and
-## reports its values (its known failures are in KNOWN_PAINTED_FAILS).
+## reports its values.
 func test_s15_the_standard_scene_passes_and_s13_measures_its_picture() -> bool:
 	var r: Dictionary = _by_check(_checker().check_scene("standard", "res://assets/pool_bg/standard/", _standard_row(),
 		_classic_sets()))
@@ -779,6 +770,88 @@ func test_s13_exceptions_are_named_and_still_catch_water_like_the_creature() -> 
 	var same: Dictionary = _by_check(checker.check_scene("pt_twilight_reef", SCENE_DIR, _standard_row(), sets))
 	assert_eq(same["S13"]["status"], "FAIL", "under its exception floor it fails (%s)" % same["S13"]["detail"])
 	assert_true((same["S13"]["detail"] as String).contains("under its exception floor"), "named as the exception's floor")
+	_remove_scene()
+	return true
+
+
+## Board decision 2026-12-24 (SOU-260, "Giữ ảnh nền"): the shipped rows are the nine painted scenes that break a
+## shared limit, The Deep and Abyss Gate keep their P2 floor exception instead, and the shared limits are unchanged.
+func test_painted_water_exceptions_name_the_nine_scenes_and_keep_the_shared_limits() -> bool:
+	var balance: Balance = Balance.load_default()
+	var scenes: Array[String] = []
+	for row: Variant in balance.values.get("skin_painted_water_exceptions", []):
+		scenes.append(str((row as Dictionary).get("scene", "")))
+	assert_eq(scenes, PAINTED_EXCEPTION_SCENES, "one row per named painted scene")
+	assert_eq(balance.get_string("skin_water_floor_color"), "#164695", "shared P2 floor unchanged")
+	assert_eq(balance.get_float("skin_water_lum_max"), 0.85, "shared luminance limit unchanged")
+	assert_eq(balance.get_float("skin_water_hue_min"), 135.0, "shared hue range unchanged (min)")
+	assert_eq(balance.get_float("skin_water_hue_max"), 270.0, "shared hue range unchanged (max)")
+	assert_eq(balance.get_float("skin_water_creature_delta_e_min"), 8.4, "shared P3 unchanged")
+	assert_eq(_checker().painted_exception("t6_the_deep"), {}, "The Deep keeps its P2 floor exception only")
+	assert_eq(_checker().painted_exception("t8_abyss_gate"), {}, "Abyss Gate keeps its P2 floor exception only")
+	assert_eq(CheckSkin.Checker.painted_key("pt_classic (standard scene)"), "standard", "the standard scene's row key")
+	assert_eq(CheckSkin.Checker.painted_key("tier 5 (t5_kelp_reef)"), "t5_kelp_reef", "a tier's row key")
+	return true
+
+
+## A scene without a row still fails a shared limit; a scene with a row passes within its own values and fails past
+## them (luminance, and a named P3 pair).
+func test_painted_water_exceptions_hold_only_their_scene_and_their_values() -> bool:
+	var balance: Balance = Balance.load_default()
+	balance.values["skin_painted_water_exceptions"] = [{"scene": "t1_shallows", "lum_max": 0.9,
+		"creatures": [{"set": "cs_classic", "species": "shark", "delta_e_min": 6.0}]}]
+	var checker: Variant = CheckSkin.Checker.new(balance)
+	# A pale water between the shared 0.85 and the row's 0.9.
+	var pale: Color = Color("#DAF8FF")
+	var l: float = CheckSkin.Checker.lum(pale)
+	assert_true(l > 0.85 and l < 0.9, "test water luminance %.3f between the limits" % l)
+	_write_picture(_plain_picture(pale))
+	checker._svg_cache.clear()
+	var with_row: Dictionary = _by_check(checker.check_scene("tier 1 (t1_shallows)", SCENE_DIR, _standard_row(),
+		_classic_sets(), true))
+	assert_eq(with_row["S13"]["status"], "PASS", "the row's own limit holds (%s)" % with_row["S13"]["detail"])
+	assert_true((with_row["S13"]["detail"] as String).contains("painted-scene exception"), "and the exception is printed")
+	var without: Dictionary = _by_check(checker.check_scene("tier 4 (t4_open_water)", SCENE_DIR, _standard_row(),
+		_classic_sets(), true))
+	assert_eq(without["S13"]["status"], "FAIL", "a scene without a row fails (%s)" % without["S13"]["detail"])
+	assert_true((without["S13"]["detail"] as String).contains("above luminance 0.85"), "against the shared limit")
+	# Brighter than the row's own value: it fails too.
+	var brighter: Color = Color("#F2FEFF")
+	assert_true(CheckSkin.Checker.lum(brighter) > 0.9, "brighter water past 0.9")
+	_write_picture(_plain_picture(brighter))
+	checker._svg_cache.clear()
+	var past: Dictionary = _by_check(checker.check_scene("tier 1 (t1_shallows)", SCENE_DIR, _standard_row(),
+		_classic_sets(), true))
+	assert_eq(past["S13"]["status"], "FAIL", "past its own value it fails (%s)" % past["S13"]["detail"])
+	assert_true((past["S13"]["detail"] as String).contains("above luminance 0.90"), "against the row's value")
+	# P3: a named pair holds at its floor on its scene only, and fails under it.
+	var water: Color = Color("#3C50BE")
+	var near_col: Color = water
+	for t: int in range(1, 200):
+		var c: Color = Color(Color.from_hsv(water.h, water.s, clampf(water.v + float(t) / 400.0, 0.0, 1.0)).to_html(false))
+		var de: float = CheckSkin.Checker.delta_e(c, water)
+		if de > 7.0 and de < 8.0:
+			near_col = c
+			break
+	var de_used: float = CheckSkin.Checker.delta_e(near_col, water)
+	assert_true(de_used > 7.0 and de_used < 8.0, "a test colour %.2f from the water" % de_used)
+	var cols: Array[Color] = []
+	for sp: String in checker.species:
+		cols.append(near_col if sp == "shark" else Color(0, 0, 0, 0))
+	var sets: Dictionary = {"cs_classic": cols}
+	_write_picture(_plain_picture(water))
+	checker._svg_cache.clear()
+	var p3_problem: RegEx = RegEx.create_from_string("creature dE \\d")
+	var named: String = _by_check(checker.check_scene("tier 1 (t1_shallows)", SCENE_DIR, _standard_row(), sets, true))["S13"]["detail"]
+	assert_true(p3_problem.search(named) == null, "the named pair holds at %.2f (%s)" % [de_used, named])
+	var elsewhere: String = _by_check(checker.check_scene("tier 4 (t4_open_water)", SCENE_DIR, _standard_row(), sets, true))["S13"]["detail"]
+	assert_true(p3_problem.search(elsewhere) != null, "the same creature on a scene without a row fails (%s)" % elsewhere)
+	balance.values["skin_painted_water_exceptions"] = [{"scene": "t1_shallows",
+		"creatures": [{"set": "cs_classic", "species": "shark", "delta_e_min": 8.0}]}]
+	var strict: Variant = CheckSkin.Checker.new(balance)
+	var under: Dictionary = _by_check(strict.check_scene("tier 1 (t1_shallows)", SCENE_DIR, _standard_row(), sets, true))
+	assert_eq(under["S13"]["status"], "FAIL", "under the pair's own floor it fails (%s)" % under["S13"]["detail"])
+	assert_true((under["S13"]["detail"] as String).contains("under its exception floor"), "named as the pair's floor")
 	_remove_scene()
 	return true
 

@@ -286,6 +286,8 @@ class Checker:
 			thresholds[key] = balance.get_float(key)
 		# S13 of the AI sets: named creature-on-theme exceptions, each with its measured value as the floor.
 		thresholds["skin_ai_water_creature_exceptions"] = balance.values.get("skin_ai_water_creature_exceptions", [])
+		# S13 of the painted scenes (Board decision 2026-12-24, SOU-260): each named scene's own measured limits.
+		thresholds["skin_painted_water_exceptions"] = balance.values.get("skin_painted_water_exceptions", [])
 		thresholds["skin_water_floor_color"] = Color(balance.get_string("skin_water_floor_color"))
 		thresholds["skin_near_clear_x"] = balance.get_float_array("skin_near_clear_x")
 		var area: Dictionary = balance.values.get("skin_water_play_area", {})
@@ -427,6 +429,8 @@ class Checker:
 		lines.append(("  P2 water floor: file %s (luminance %.3f) for every scene, not calibrated (SOU-260); named Board"
 			+ " exceptions (darker painted scenes, readability reported): %s") % [hex(floor_file), lum(floor_file),
 			", ".join(P2_FLOOR_EXCEPTIONS)])
+		lines.append(("  Painted-scene exceptions (Board decision 2026-12-24, \"Giữ ảnh nền\"; skin_painted_water_exceptions; the"
+			+ " shared limits hold for every other scene): %s") % _painted_text())
 		return lines
 
 
@@ -1375,6 +1379,24 @@ class Checker:
 		var hue_min: float = thresholds["skin_water_hue_min"]
 		var hue_max: float = thresholds["skin_water_hue_max"]
 		var lum_max: float = thresholds["skin_water_lum_max"]
+		# Board decision 2026-12-24 ("Giữ ảnh nền", SOU-260): a painted scene with a row of skin_painted_water_exceptions
+		# is held to its own measured limits instead of the shared ones it breaks; every other scene keeps the shared
+		# limits. The row's values are the limits here; the shared ones are still printed.
+		var painted: Dictionary = painted_exception(painted_key(scene_id))
+		var used: PackedStringArray = []
+		if painted.has("lum_max"):
+			lum_max = float(painted["lum_max"])
+			used.append("luminance at most %.2f (shared %.2f)" % [lum_max, thresholds["skin_water_lum_max"]])
+		if painted.has("lum_min"):
+			floor_lum = float(painted["lum_min"])
+			used.append("P2 floor luminance %.2f (shared %s, %.3f)" % [floor_lum, hex(floor_colour), lum(floor_colour)])
+		if painted.has("hue_min"):
+			hue_min = float(painted["hue_min"])
+		if painted.has("hue_max"):
+			hue_max = float(painted["hue_max"])
+		if painted.has("hue_min") or painted.has("hue_max"):
+			used.append("hue %d..%d (shared %d..%d)" % [hue_min, hue_max, thresholds["skin_water_hue_min"],
+				thresholds["skin_water_hue_max"]])
 		var darkest: float = INF
 		var darkest_at: Vector2i = Vector2i.ZERO
 		var brightest: float = -INF
@@ -1408,7 +1430,7 @@ class Checker:
 		var floor_note: String = ""
 		if dark > 0:
 			var dark_text: String = "%d samples darker than %s, within x %d..%d y %d..%d" % [dark,
-				hex(floor_colour), dark_box.position.x, dark_box.end.x - 1, dark_box.position.y,
+				("luminance %.2f" % floor_lum) if painted.has("lum_min") else hex(floor_colour), dark_box.position.x, dark_box.end.x - 1, dark_box.position.y,
 				dark_box.end.y - 1]
 			if floor_exception:
 				floor_note = "; P2 floor: Board exception (SOU-260), %s" % dark_text
@@ -1425,6 +1447,7 @@ class Checker:
 		var info_min: float = INF
 		var info_where: String = ""
 		var excepted: PackedStringArray = []
+		var under: PackedStringArray = []
 		for set_id: String in sets:
 			var binding: bool = not tier_scene or set_id == CLASSIC_SET
 			var cols: Array[Color] = sets[set_id]
@@ -1433,6 +1456,9 @@ class Checker:
 					continue
 				# A named exception (an AI set's creature on this theme, Board decision 2026-12-24): its own floor.
 				var floor_de: float = water_exception(scene_id, set_id, species[i])
+				# A named P3 pair of the scene's painted row (Board 2026-12-24, SOU-260): its measured value as the floor.
+				if floor_de < 0.0:
+					floor_de = painted_creature_floor(painted, set_id, species[i])
 				var creature_min: float = INF
 				var creature_where: String = ""
 				for k: int in stops.size():
@@ -1446,22 +1472,31 @@ class Checker:
 						info_min = creature_min
 						info_where = creature_where
 				elif floor_de >= 0.0:
-					excepted.append("%s dE %.2f (exception, floor %.1f)" % [creature_where, creature_min, floor_de])
+					excepted.append("%s dE %.4f (exception, floor %.2f)" % [creature_where, creature_min, floor_de])
 					if creature_min < floor_de:
-						problems.append("creature dE %.2f under its exception floor %.1f (%s)" % [creature_min, floor_de,
+						problems.append("creature dE %.2f under its exception floor %.2f (%s)" % [creature_min, floor_de,
 							creature_where])
-				elif creature_min < de_min:
-					de_min = creature_min
-					de_where = creature_where
-		if de_min < water_min:
-			problems.append("creature dE %.1f (%s)" % [de_min, de_where])
+				else:
+					if creature_min < water_min:
+						under.append("creature dE %.2f (%s)" % [creature_min, creature_where])
+					if creature_min < de_min:
+						de_min = creature_min
+						de_where = creature_where
+		# Every creature under the minimum, not only the lowest (SOU-260: a named pair must not hide another).
+		problems.append_array(under)
 		var stop_hex: PackedStringArray = []
 		for stop: Color in stops:
 			stop_hex.append(hex(stop))
-		var detail: String = ("P2 %d samples: darkest lum %.3f at %s (floor %.3f), brightest %.3f (max %.2f), hue %.0f..%.0f; "
-			+ "P3 water %s, creature dE min %.1f (%s, >= %.1f)") % [samples, darkest, darkest_at, floor_lum + WATER_LUM_EPS,
-			brightest, lum_max, hue_seen.x, hue_seen.y, " ".join(stop_hex), de_min, de_where,
-			calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"])]
+		var detail: String = ("P2 %d samples: darkest lum %.4f at %s (floor %.3f), brightest %.4f (max %.2f), hue %.2f..%.2f; "
+			+ "P3 water %s, creature dE min %.2f (%s, >= %.1f)") % [samples, darkest, darkest_at,
+			floor_lum if painted.has("lum_min") else floor_lum + WATER_LUM_EPS, brightest, lum_max, hue_seen.x, hue_seen.y,
+			" ".join(stop_hex), de_min, de_where, calibrated.get("water_creature_min", thresholds["skin_water_creature_delta_e_min"])]
+		if not painted.is_empty():
+			for pair: Variant in painted.get("creatures", []):
+				if pair is Dictionary:
+					used.append("P3 %s %s dE at least %.2f (shared %.1f)" % [pair.get("set", ""), pair.get("species", ""),
+						float(pair.get("delta_e_min", 0.0)), thresholds["skin_water_creature_delta_e_min"]])
+			detail += "; painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: " + ", ".join(used)
 		if info_min < INF:
 			detail += "; for QA, the sets on this tier scene: dE min %.1f (%s)" % [info_min, info_where]
 		if not excepted.is_empty():
@@ -1511,6 +1546,47 @@ class Checker:
 					and str(entry.get("species", "")) == sp:
 				return float(entry.get("delta_e_min", -1.0))
 		return -1.0
+
+
+	## The row key of a report subject in skin_painted_water_exceptions: "standard" for Classic's standard scene
+	## ("pt_classic (standard scene)"), the scene id otherwise ("tier 5 (t5_kelp_reef)" -> "t5_kelp_reef").
+	static func painted_key(subject: String) -> String:
+		if subject.begins_with(PoolBackground.scene_data(PoolBackground.STANDARD)["id"]) or subject.begins_with("pt_classic"):
+			return "standard"
+		return scene_id_of(subject)
+
+
+	## The scene's row of skin_painted_water_exceptions (Board decision 2026-12-24, SOU-260), {} when it has none.
+	func painted_exception(key: String) -> Dictionary:
+		for entry: Variant in thresholds.get("skin_painted_water_exceptions", []):
+			if entry is Dictionary and str(entry.get("scene", "")) == key:
+				return entry
+		return {}
+
+
+	## The P3 floor of a named pair in a painted row, or -1 when the creature keeps the shared minimum.
+	static func painted_creature_floor(row: Dictionary, set_id: String, sp: String) -> float:
+		for pair: Variant in row.get("creatures", []):
+			if pair is Dictionary and str(pair.get("set", "")) == set_id and str(pair.get("species", "")) == sp:
+				return float(pair.get("delta_e_min", -1.0))
+		return -1.0
+
+
+	func _painted_text() -> String:
+		var parts: PackedStringArray = []
+		for entry: Variant in thresholds.get("skin_painted_water_exceptions", []):
+			if not entry is Dictionary:
+				continue
+			var row: Dictionary = entry
+			var limits: PackedStringArray = []
+			for key: String in ["lum_max", "lum_min", "hue_min", "hue_max"]:
+				if row.has(key):
+					limits.append("%s %s" % [key, str(row[key])])
+			for pair: Variant in row.get("creatures", []):
+				if pair is Dictionary:
+					limits.append("%s %s dE >= %.2f" % [pair.get("set", ""), pair.get("species", ""), float(pair.get("delta_e_min", 0.0))])
+			parts.append("%s (%s)" % [row.get("scene", ""), ", ".join(limits)])
+		return "none" if parts.is_empty() else "; ".join(parts)
 
 
 	func _exceptions_text() -> String:

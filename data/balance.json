@@ -372,6 +372,17 @@
     "skin_ai_adjacent_delta_e_min": 6.0,
     "skin_ai_translucent_edge_px": 3,
     "skin_ai_silhouette_64_max": 0.05,
-    "skin_ai_water_creature_exceptions": []
+    "skin_ai_water_creature_exceptions": [],
+    "skin_painted_water_exceptions": [
+      { "scene": "standard", "lum_max": 0.89, "creatures": [ { "set": "cs_classic", "species": "whale", "delta_e_min": 6.41 } ] },
+      { "scene": "t1_shallows", "lum_max": 0.94 },
+      { "scene": "t2_sandbar", "lum_max": 0.94, "hue_min": 133 },
+      { "scene": "t3_tide_pools", "lum_max": 0.87 },
+      { "scene": "t4_open_water", "lum_max": 0.91 },
+      { "scene": "t5_kelp_reef", "lum_max": 0.95, "hue_min": 58, "creatures": [ { "set": "cs_classic", "species": "turtle", "delta_e_min": 5.43 } ] },
+      { "scene": "t7_storm_shelf", "lum_min": 0.05 },
+      { "scene": "pt_twilight_reef", "hue_max": 327 },
+      { "scene": "pt_emerald_cove", "lum_max": 0.98, "hue_min": 54 }
+    ]
   }
 }
