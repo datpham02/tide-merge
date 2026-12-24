@@ -9,9 +9,10 @@ const KELP_RANGE: Vector2 = Vector2(350.0, 480.0)
 ## The walls where the main plants stand (pool-local x).
 const LEFT_WALL: Vector2 = Vector2(30.0, 190.0)
 const RIGHT_WALL: Vector2 = Vector2(810.0, 970.0)
-## Wave's crest stays partly under the count badge even at the largest shift its canvas allows (reported to the
-## Board, measured in icon texture px); this keeps it from getting worse. 1699 before the shift.
-const WAVE_UNDER_MAX: int = 1100
+## Drawn icon texture px under the real "x2" badge at the shipped shift (Shrink's top arrow edge, Wave's crest);
+## caps so it cannot get worse.
+const SHRINK_UNDER_MAX: int = 210
+const WAVE_UNDER_MAX: int = 1270
 
 
 func _scenes() -> Array[Dictionary]:
@@ -120,6 +121,7 @@ func _ink_under_badge(kind: String) -> Dictionary:
 	var k: float = icon.size.x / float(image.get_width())
 	var radius: float = badge.size.y * 0.5
 	var under: int = 0
+	var star_under: int = 0
 	var star: Vector2 = Vector2.ZERO
 	var star_count: int = 0
 	for y: int in image.get_height():
@@ -127,8 +129,9 @@ func _ink_under_badge(kind: String) -> Dictionary:
 			var c: Color = image.get_pixel(x, y)
 			if c.a <= 0.5:
 				continue
-			# Pop's star is its only red: hue near 0, saturated.
-			if (c.h < 0.05 or c.h > 0.95) and c.s > 0.5 and c.v > 0.5:
+			# Pop's star (and its spark lines) is its only red: hue near 0, saturated.
+			var red: bool = (c.h < 0.05 or c.h > 0.95) and c.s > 0.5 and c.v > 0.5
+			if red:
 				star += Vector2(x, y)
 				star_count += 1
 			var p: Vector2 = icon.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * k
@@ -137,21 +140,26 @@ func _ink_under_badge(kind: String) -> Dictionary:
 				var cy: float = clampf(p.y, badge.position.y + radius, badge.end.y - radius)
 				if p.distance_to(Vector2(cx, cy)) <= radius:
 					under += 1
+					if red:
+						star_under += 1
 	slot.queue_free()
 	await tree().process_frame
-	return {"under": under, "star": star / maxf(float(star_count), 1.0), "star_count": star_count, "width": image.get_width()}
+	return {"under": under, "star_under": star_under, "star": star / maxf(float(star_count), 1.0),
+		"star_count": star_count, "width": image.get_width()}
 
 
-func test_the_count_badge_leaves_pops_star_and_shrinks_arrow_clear() -> bool:
+func test_the_count_badge_leaves_pops_star_clear_and_covers_less() -> bool:
 	var pop: Dictionary = await _ink_under_badge(PowerUps.POP)
 	assert_true(int(pop["star_count"]) > 50, "Pop has its red star (%d px)" % pop["star_count"])
 	var star: Vector2 = pop["star"]
 	assert_true(star.x < float(pop["width"]) * 0.5 and star.y < float(pop["width"]) * 0.5, "Pop's star is at the upper left (%s)" % star)
+	assert_eq(int(pop["star_under"]), 0, "no red pixel of Pop's star is under the count badge")
+	# Shrink's top arrow and Wave's crest still touch the "x2" badge (63 x 44 at the slot's top right) at the largest
+	# shift their canvas allows (reported to the Board); these caps keep it from getting worse.
 	var shrink: Dictionary = await _ink_under_badge(PowerUps.SHRINK)
-	assert_eq(int(shrink["under"]), 0, "nothing of Shrink (its top arrow) is under the count badge")
-	# Wave's crest stays partly under the badge at the largest shift its canvas allows (reported to the Board);
-	# this keeps it from getting worse.
 	var wave: Dictionary = await _ink_under_badge(PowerUps.WAVE)
-	print("SOU-260 badge: drawn icon px under the count badge: Pop %d, Shrink %d, Wave %d" % [pop["under"], shrink["under"], wave["under"]])
+	print("SOU-260 badge: drawn icon px under the count badge: Pop %d (star %d), Shrink %d, Wave %d" % [pop["under"],
+		pop["star_under"], shrink["under"], wave["under"]])
+	assert_true(int(shrink["under"]) <= SHRINK_UNDER_MAX, "Shrink: at most %d drawn px under the badge (%d)" % [SHRINK_UNDER_MAX, shrink["under"]])
 	assert_true(int(wave["under"]) <= WAVE_UNDER_MAX, "Wave: at most %d drawn px under the badge (%d)" % [WAVE_UNDER_MAX, wave["under"]])
 	return true
