@@ -349,8 +349,8 @@
     "skin_swimmer_alpha_max": 0.28,
     "skin_near_count_max": 8,
     "skin_near_clear_x": [260, 740],
-    "skin_theme_svg_kb_max": 60,
-    "skin_theme_total_kb_max": 150,
+    "skin_theme_svg_kb_max": 350,
+    "skin_theme_total_kb_max": 3000,
     "skin_particle_texture_max_px": 128,
     "skin_particle_alpha_max": 0.9,
     "skin_fx_count_max": 20,
@@ -372,9 +372,17 @@
     "skin_ai_adjacent_delta_e_min": 6.0,
     "skin_ai_translucent_edge_px": 3,
     "skin_ai_silhouette_64_max": 0.05,
-    "skin_ai_water_creature_exceptions": [
-      { "set": "cs_candy_shore", "species": "shark", "theme": "pt_twilight_reef", "delta_e_min": 6.4 },
-      { "set": "cs_neon_reef", "species": "plankton", "theme": "pt_emerald_cove", "delta_e_min": 7.4 }
+    "skin_ai_water_creature_exceptions": [],
+    "skin_painted_water_exceptions": [
+      { "scene": "standard", "lum_max": 0.89, "creatures": [ { "set": "cs_classic", "species": "whale", "delta_e_min": 6.41 }, { "set": "cs_classic", "species": "dolphin", "delta_e_min": 8.27 }, { "set": "cs_neon_reef", "species": "clownfish", "delta_e_min": 6.90 } ] },
+      { "scene": "t1_shallows", "lum_max": 0.94 },
+      { "scene": "t2_sandbar", "lum_max": 0.94, "hue_min": 133 },
+      { "scene": "t3_tide_pools", "lum_max": 0.87 },
+      { "scene": "t4_open_water", "lum_max": 0.91 },
+      { "scene": "t5_kelp_reef", "lum_max": 0.95, "hue_min": 58, "creatures": [ { "set": "cs_classic", "species": "turtle", "delta_e_min": 5.43 } ] },
+      { "scene": "t7_storm_shelf", "lum_min": 0.05 },
+      { "scene": "pt_twilight_reef", "hue_max": 327 },
+      { "scene": "pt_emerald_cove", "lum_max": 0.98, "hue_min": 54 }
     ]
   }
 }

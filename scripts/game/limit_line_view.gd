@@ -21,6 +21,13 @@ const PULSE_MID: Color = Color("#FF8A8A")
 const LINE_WIDTH: float = 6.0
 const DASH: float = 24.0
 const DASH_GAP: float = 12.0
+## SOU-260: a thin dark edge around every dash (EDGE_WIDTH px on each side, the
+## same round caps), drawn under it, so the red reads on the light painted
+## scenes (Shallows, Sandbar, Kelp Reef) as well as on the dark ones. The
+## dash itself, its colour, rhythm and warning are unchanged. Dashes and edges
+## are tinted rects of one white atlas so they batch (see `dash_atlas`).
+const EDGE_WIDTH: float = 2.0
+const EDGE_COLOUR: Color = Color(0.29, 0.04, 0.08, 0.85)
 ## Part 7.1 and 7.2: the soft band's half height and its alpha at the line.
 const BAND_HALF: float = 8.0
 const BAND_ALPHA: float = 0.10
@@ -60,8 +67,87 @@ var _tide_rising: bool = false
 var _indicator_radius: float = 0.0
 ## Seconds since the last turn's accent began (< 0: none running).
 var _turn_time: float = -1.0
+## How many dash edges the last draw put under the dashes (tests, QA).
+var _edges_drawn: int = 0
+## The textured rects of the last draw's dashes and edges, and the draws of
+## the line that were not a rect of DASH_ATLAS (tests: the batched path).
+var _atlas_rects: int = 0
+var _unbatched_dash_draws: int = 0
+
+## SOU-260 (Board Operator, performance): the dashes and their edges are rects
+## of one small white atlas, tinted, all edges first and then all dashes, so
+## the renderer batches them into a few draw calls (an antialiased line and
+## two circles per dash, twice, cost 283 of the standard scene's 453 calls).
+## Each atlas row is a capsule of the exact size: a half disc, a 2 px straight
+## middle and a half disc, with a 1 px analytic antialiased rim. A dash is its
+## left cap, its middle stretched to the dash and its right cap.
+const ATLAS_PAD: int = 2
+const ATLAS_MIDDLE: int = 2
+static var _atlas: ImageTexture = null
 ## Emitted on every warning pulse so a low sound can play.
 signal pulsed
+
+
+## The dash edges of the last draw: one per dash (SOU-260).
+func edges_drawn() -> int:
+	return _edges_drawn
+
+
+## The atlas rects of the last draw's dashes and edges (tests).
+func atlas_rects_drawn() -> int:
+	return _atlas_rects
+
+
+## Line draws of the last draw that were not atlas rects (tests: 0).
+func unbatched_dash_draws() -> int:
+	return _unbatched_dash_draws
+
+
+## The radius of the edge capsule and of the dash capsule (px).
+static func edge_radius() -> float:
+	return LINE_WIDTH * 0.5 + EDGE_WIDTH
+
+
+static func dash_radius() -> float:
+	return LINE_WIDTH * 0.5
+
+
+## The shared white atlas: the edge capsule on the top row, the dash capsule
+## below it (made once, kept for the whole run).
+static func dash_atlas() -> ImageTexture:
+	if _atlas == null:
+		var re: int = ceili(edge_radius())
+		var rd: int = ceili(dash_radius())
+		var width: int = ATLAS_PAD * 2 + re * 2 + ATLAS_MIDDLE
+		var height: int = ATLAS_PAD * 3 + re * 2 + rd * 2
+		var img: Image = Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
+		img.fill(Color(1.0, 1.0, 1.0, 0.0))
+		_paint_capsule(img, atlas_row(true), edge_radius())
+		_paint_capsule(img, atlas_row(false), dash_radius())
+		_atlas = ImageTexture.create_from_image(img)
+	return _atlas
+
+
+## The atlas rect of a capsule row (edge or dash): x from ATLAS_PAD, the two
+## half discs and the middle.
+static func atlas_row(edge: bool) -> Rect2:
+	var re: int = ceili(edge_radius())
+	var r: int = re if edge else ceili(dash_radius())
+	var top: int = ATLAS_PAD if edge else ATLAS_PAD * 2 + re * 2
+	return Rect2(ATLAS_PAD, top, r * 2 + ATLAS_MIDDLE, r * 2)
+
+
+static func _paint_capsule(img: Image, row: Rect2, radius: float) -> void:
+	var r: float = row.size.y * 0.5
+	var a: Vector2 = row.position + Vector2(r, r)
+	var b: Vector2 = a + Vector2(ATLAS_MIDDLE, 0.0)
+	for y: int in range(int(row.position.y) - 1, int(row.end.y) + 1):
+		for x: int in range(int(row.position.x) - 1, int(row.end.x) + 1):
+			var p: Vector2 = Vector2(x + 0.5, y + 0.5)
+			var d: float = p.distance_to(Vector2(clampf(p.x, a.x, b.x), a.y))
+			var cover: float = clampf(radius - d + 0.5, 0.0, 1.0)
+			if cover > 0.0 and x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height():
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, cover))
 
 
 func setup(layout: PoolLayout, balance: Balance) -> void:
@@ -211,16 +297,44 @@ func _draw() -> void:
 	var colour: Color = line_colour()
 	_draw_band(y, band_half_height(), band_alpha())
 	var cap: float = LINE_WIDTH * 0.5
-	for span: Vector2 in dash_spans(_layout.left_x, _layout.right_x):
-		var a: float = span.x + cap
-		var b: float = span.y - cap
-		if b > a:
-			draw_line(Vector2(a, y), Vector2(b, y), colour, LINE_WIDTH, true)
-		else:
-			a = (span.x + span.y) * 0.5
-			b = a
-		draw_circle(Vector2(a, y), cap, colour, true, -1.0, true)
-		draw_circle(Vector2(b, y), cap, colour, true, -1.0, true)
+	var atlas: ImageTexture = dash_atlas()
+	_edges_drawn = 0
+	_atlas_rects = 0
+	_unbatched_dash_draws = 0
+	var spans: Array[Vector2] = dash_spans(_layout.left_x, _layout.right_x)
+	# All edges first, then all dashes: every rect is DASH_ATLAS, so they batch.
+	for pass_edge: bool in [true, false]:
+		var radius: float = edge_radius() if pass_edge else dash_radius()
+		var tone: Color = EDGE_COLOUR if pass_edge else colour
+		var row: Rect2 = atlas_row(pass_edge)
+		var rr: float = row.size.y * 0.5
+		# Each region takes 1 transparent atlas px around the capsule (the pad), so
+		# the antialiased rim is kept at a fractional line position.
+		var left_src: Rect2 = Rect2(row.position - Vector2.ONE, Vector2(rr + 1.0, row.size.y + 2.0))
+		var mid_src: Rect2 = Rect2(row.position + Vector2(rr + 0.5, -1.0), Vector2(ATLAS_MIDDLE - 1.0, row.size.y + 2.0))
+		var right_src: Rect2 = Rect2(row.position + Vector2(rr + ATLAS_MIDDLE, -1.0), Vector2(rr + 1.0, row.size.y + 2.0))
+		# The atlas row is whole px; a fractional radius keeps its size on screen.
+		var k: float = radius / rr
+		var h: float = (rr * 2.0 + 2.0) * k
+		var cap_w: float = (rr + 1.0) * k
+		for span: Vector2 in spans:
+			# The dash's straight part (as before: the caps are inside the span; a
+			# span shorter than a dash is a dot at its middle).
+			var a: float = span.x + cap
+			var b: float = span.y - cap
+			if b <= a:
+				a = (span.x + span.y) * 0.5
+				b = a
+			# The straight part starts at `a`; the left cap (with its 1 px margin) ends there.
+			draw_texture_rect_region(atlas, Rect2(a - cap_w, y - h * 0.5, cap_w, h), left_src, tone)
+			_atlas_rects += 1
+			if b > a:
+				draw_texture_rect_region(atlas, Rect2(a, y - h * 0.5, b - a, h), mid_src, tone)
+				_atlas_rects += 1
+			draw_texture_rect_region(atlas, Rect2(b, y - h * 0.5, cap_w, h), right_src, tone)
+			_atlas_rects += 1
+			if pass_edge:
+				_edges_drawn += 1
 	if _show_indicator:
 		_draw_indicator(y, colour)
 

@@ -1,0 +1,7 @@
+SOU-260 perf, standard scene, full pile (20 pieces), 1080 x 1920, motion on:
+  draw calls in frame: 452
+  objects in frame: 1427
+  texture memory: 110.3 MB
+  video memory: 125.6 MB
+  mean frame time over 120 frames: 9.66 ms (vsync may cap it)
+  scene switch standard -> Abyss Gate: 14.33 ms

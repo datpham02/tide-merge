@@ -11,7 +11,7 @@
     "price": "Coins. 1 or more for 'coins'; 0 for 'default' and 'earned'.",
     "earn": "For 'earned' only: { rule, ...parameter }. Known rules (5.3): 'book_complete' (all 11 Ocean Book entries unlocked), 'events_cleared' (count: that many of the 12 [events] c_E_nn flags are true). Wave 2 adds 'stars' (count) and 'tier' (tier).",
     "wave": "1 or 2 (m6-design.md 2.3). Only wave 1 is in this file.",
-    "art": "Where the art is. Creature set: a folder holding <creature_id>_base.png for all 11 creatures (assets/creatures/ for Classic, whose files are <creature_id>_base.png beside the bubble and eye layers). Pool theme: the scene folder holding exactly water.svg, far.svg and mid.svg (assets/pool_bg/standard/ for Classic); Godot .import sidecars are not counted. Merge effect: a folder of one or two PNG particle textures of at most skin_particle_texture_max_px each (empty for Classic, which keeps the existing splash). The folder name is the item id.",
+    "art": "Where the art is. Creature set: a folder holding <creature_id>_base.png for all 11 creatures (assets/creatures/ for Classic, whose files are <creature_id>_base.png beside the bubble and eye layers). Pool theme: the scene folder holding exactly scene.webp, the painted picture (assets/pool_bg/standard/ for Classic; SOU-260); Godot .import sidecars are not counted. Merge effect: a folder of one or two PNG particle textures of at most skin_particle_texture_max_px each (empty for Classic, which keeps the existing splash). The folder name is the item id.",
     "scene": "Pool theme only. null = the standard scene (Classic), drawn by the pool redo's own loader (style sheet section 25.6 'Standard' row). Otherwise: 'tint' = { near, sand, swimmers: [colour, alpha], rays: [colour, alpha], caustics: [colour, alpha] } (hex colours, alphas 0 to 1, white = no tint, the rows of style sheet 25.6), 'swimmers' = swimmer ids from fish_school, turtle, jellyfish, ray, whale (at least 1, at most skin_swimmers_on_screen_max on screen), 'near' = a list of { piece, x, scale, flip } over the 8 near plants of assets/pool_bg/near/ (x is the pivot x in the 1000-wide pool, none in the clear band skin_near_clear_x, at most skin_near_count_max entries). The glass frame is never themed (4.4).",
     "tints": "Merge effect only: up to 3 hex colours of the splash particles. Never the limit-line red #FF5C5C and never the bloom gold-green wash (4.5 E4).",
     "unlock_text": "Earned only: the one-line condition on the locked card, at most checks.unlock_text_max_chars characters (3.3, 5.3). The progress ('7 / 11') is derived from the saves and is not data.",
@@ -87,7 +87,7 @@
     "swimmer_ids": ["fish_school", "turtle", "jellyfish", "ray", "whale"],
     "near_ids": ["coral_branch", "coral_fan", "glow_anemone", "grass_tuft", "kelp_ribbon", "seaweed_short", "seaweed_tall", "tube_sponge"],
     "earn_rules": ["book_complete", "events_cleared"],
-    "theme_files": ["water.svg", "far.svg", "mid.svg"],
+    "theme_files": ["scene.webp"],
     "sold_for_values": ["default", "coins", "earned"],
     "sold_for_reserved": ["money"],
     "spec": [
@@ -95,7 +95,7 @@
       "AC-26: the sum of 'price' over all items with sold_for 'coins' and wave 1 equals checks.wave1_coin_total (1,600 + 800 + 300). Changing a price in this file changes the card and the charge with no code change.",
       "AC-27: no item has sold_for 'money'; every sold_for is in sold_for_values; ids are unique; each category has exactly checks.defaults_per_category item with sold_for 'default'; every 'earned' item has an 'earn' whose rule is in earn_rules (events_cleared needs count 1 to 12); unlock_text is present on every 'earned' item and has at most unlock_text_max_chars characters.",
       "Prices: every 'coins' item has a price of 1 or more; 'default' and 'earned' items have price 0; every item's category is the id of a row of 'categories' and its id starts with that row's prefix.",
-      "Themes: every folder in 'art' of a pool_theme holds exactly theme_files (sidecars aside), each at most skin_theme_svg_kb_max KB and the three at most skin_theme_total_kb_max KB (P9); every scene.tint colour is a valid hex colour and every alpha is 0 to 1; the swimmer alpha is within skin_swimmer_alpha_min to skin_swimmer_alpha_max (P5); no ray alpha above 1.0 and no caustic alpha above 0.45 (P5); every scene.swimmers id is in swimmer_ids and there is at least 1 and at most skin_swimmers_on_screen_max kinds on screen; every scene.near piece is in near_ids, there are at most skin_near_count_max entries and no x lies in skin_near_clear_x (260 to 740). For a null scene the standard scene is drawn and these checks do not apply.",
+      "Themes: every folder in 'art' of a pool_theme holds exactly theme_files (sidecars aside: one painted picture since SOU-260), at most skin_theme_svg_kb_max KB (P9; the 11 scene pictures together at most skin_theme_total_kb_max KB, checked by tools/check_skin.gd); every scene.tint colour is a valid hex colour and every alpha is 0 to 1; the swimmer alpha is within skin_swimmer_alpha_min to skin_swimmer_alpha_max (P5); no ray alpha above 1.0 and no caustic alpha above 0.45 (P5); every scene.swimmers id is in swimmer_ids and there is at least 1 and at most skin_swimmers_on_screen_max kinds on screen; every scene.near piece is in near_ids, there are at most skin_near_count_max entries and no x lies in skin_near_clear_x (260 to 740). For a null scene the standard scene is drawn and these checks do not apply.",
       "Effects: every tints entry is a valid hex colour, there are 1 to 3, none equals #FF5C5C (E4); every folder in 'art' of a merge_effect (not Classic) holds 1 or 2 PNG files of at most skin_particle_texture_max_px on each side (E2).",
       "Order of the Skins screen: within a chip the cards follow the order of 'items' below, the default first (3.3)."
     ]
@@ -150,19 +150,20 @@
       "art": "assets/pool_bg/themes/pt_twilight_reef/",
       "scene": {
         "tint": {
-          "near": "#FFFFFF",
-          "sand": "#F0E0E8",
-          "swimmers": ["#3A2A7A", 0.18],
-          "rays": ["#E6D8FF", 0.9],
-          "caustics": ["#E6D8FF", 0.35]
+          "near": "#D0C4F0",
+          "sand": "#FFFFFF",
+          "swimmers": ["#4A3A8A", 0.16],
+          "rays": ["#E6D8FF", 0.25],
+          "caustics": ["#E6D8FF", 0.18]
         },
         "swimmers": ["jellyfish", "ray"],
         "near": [
-          { "piece": "coral_fan",     "x": 90,  "scale": 0.8,  "flip": false },
-          { "piece": "coral_branch",  "x": 200, "scale": 0.7,  "flip": true },
-          { "piece": "seaweed_short", "x": 225, "scale": 0.6,  "flip": false },
-          { "piece": "coral_fan",     "x": 830, "scale": 0.65, "flip": true },
-          { "piece": "coral_branch",  "x": 940, "scale": 0.75, "flip": false }
+          { "piece": "seaweed_tall",  "x": 35,  "scale": 0.68, "flip": false, "y": 1495 },
+          { "piece": "grass_tuft",    "x": 120, "scale": 0.7,  "flip": true,  "y": 1497 },
+          { "piece": "seaweed_short", "x": 236, "scale": 0.62, "flip": true,  "y": 1497 },
+          { "piece": "seaweed_tall",  "x": 752, "scale": 0.72, "flip": false, "y": 1492 },
+          { "piece": "grass_tuft",    "x": 900, "scale": 0.65, "flip": false, "y": 1497 },
+          { "piece": "seaweed_short", "x": 978, "scale": 0.62, "flip": true,  "y": 1497 }
         ]
       }
     },
@@ -178,18 +179,18 @@
         "tint": {
           "near": "#FFFFFF",
           "sand": "#FFFFFF",
-          "swimmers": ["#0F5F5A", 0.16],
-          "rays": ["#FFF6E0", 0.9],
-          "caustics": ["#FFFFFF", 0.4]
+          "swimmers": ["#1F8A78", 0.16],
+          "rays": ["#FFF6E0", 0.25],
+          "caustics": ["#FFFFFF", 0.2]
         },
         "swimmers": ["fish_school", "turtle"],
         "near": [
-          { "piece": "grass_tuft",    "x": 70,  "scale": 0.8,  "flip": false },
-          { "piece": "seaweed_tall",  "x": 170, "scale": 0.6,  "flip": false },
-          { "piece": "seaweed_short", "x": 215, "scale": 0.6,  "flip": true },
-          { "piece": "grass_tuft",    "x": 820, "scale": 0.75, "flip": true },
-          { "piece": "seaweed_tall",  "x": 900, "scale": 0.65, "flip": true },
-          { "piece": "seaweed_short", "x": 960, "scale": 0.7,  "flip": false }
+          { "piece": "seaweed_tall",  "x": 60,  "scale": 0.8,  "flip": false, "y": 1494 },
+          { "piece": "seaweed_tall",  "x": 150, "scale": 0.66, "flip": true,  "y": 1490 },
+          { "piece": "grass_tuft",    "x": 215, "scale": 0.65, "flip": false, "y": 1497 },
+          { "piece": "kelp_ribbon",   "x": 925, "scale": 0.84, "flip": true,  "y": 1490 },
+          { "piece": "seaweed_tall",  "x": 840, "scale": 0.7,  "flip": false, "y": 1495 },
+          { "piece": "grass_tuft",    "x": 780, "scale": 0.6,  "flip": true,  "y": 1497 }
         ]
       }
     },

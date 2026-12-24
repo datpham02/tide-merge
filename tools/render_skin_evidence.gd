@@ -75,8 +75,8 @@ class Evidence:
 	## S10: the game-size ladder's rows (sizes), its margin and its gap between rows.
 	const LADDER_ROWS: Array[Array] = [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11]]
 	const LADDER_MARGIN: int = 40
-	## The Classic water behind the game-size ladder.
-	const CLASSIC_WATER: String = "res://assets/pool_bg/standard/water.svg"
+	## The Classic water behind the game-size ladder (the standard scene's painted picture since SOU-260).
+	const CLASSIC_WATER: String = "res://assets/pool_bg/standard/scene.webp"
 	## The mock frame of data/skins.json `preview_frame`: walls and floor.
 	const MOCK_LEFT: float = 70.0
 	const MOCK_RIGHT: float = 1010.0

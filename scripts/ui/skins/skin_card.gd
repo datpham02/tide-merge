@@ -32,8 +32,8 @@ const COIN_ICON: Texture2D = preload("res://assets/ui/icons/m2/coin_small.svg")
 ## The creature a creature-set card draws (the whale, size 10: big flat areas, so the
 ## sets differ at a glance).
 const SET_CARD_SIZE: int = SkinsTokens.SET_CARD_SIZE
-const WATER_CARD_FILE: String = "water.svg"
-const MID_CARD_FILE: String = "mid.svg"
+## SOU-260: a pool theme card shows its painted scene picture.
+const POOL_CARD_FILE: String = PoolBackground.PICTURE
 const CLASSIC_POOL_ART: String = "res://assets/pool_bg/standard/"
 const EFFECT_DOTS: int = SkinsTokens.EFFECT_DOTS
 const PRESSED_BRIGHTNESS: float = 0.92
@@ -500,8 +500,9 @@ func _sprite(node_name: String, texture: Texture2D, factor: float) -> Sprite2D:
 	return sprite
 
 
-## A rounded crop of the theme's water and mid layers (the Classic pool's for the
-## default), filling the box: the colour and the plants tell the themes apart.
+## A rounded crop of the bottom of the theme's painted picture (the Classic
+## pool's for the default), filling the box: the colour, the corals and the sand
+## tell the themes apart.
 func _picture_pool(catalog: SkinCatalog, id: String) -> void:
 	var folder: String = catalog.art_path(id)
 	if folder.is_empty():
@@ -509,7 +510,7 @@ func _picture_pool(catalog: SkinCatalog, id: String) -> void:
 	if not folder.ends_with("/"):
 		folder += "/"
 	var box: Vector2 = SkinsTokens.CARD_PICTURE.size
-	for file_name: String in [WATER_CARD_FILE, MID_CARD_FILE]:
+	for file_name: String in [POOL_CARD_FILE]:
 		var texture: Texture2D = CreatureTextures._load(folder + file_name)
 		if texture == null:
 			continue

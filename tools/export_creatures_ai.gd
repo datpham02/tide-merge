@@ -1555,30 +1555,30 @@ func _scene(id: String, dir: String, near: Array, swimmers: Array, near_tint: Co
 		swim_tint: Color, swim_alpha: float, ray_tint: Color, ray_alpha: float, caustic_tint: Color,
 		caustic_alpha: float) -> Dictionary:
 	return {
-		"id": id, "water": dir + "water.svg", "far": dir + "far.svg", "mid": dir + "mid.svg", "near": near,
+		"id": id, "picture": dir + "scene.webp", "near": near,
 		"swimmers": swimmers, "near_tint": near_tint, "sand_tint": sand_tint, "swim_tint": swim_tint,
 		"swim_alpha": swim_alpha, "ray_tint": ray_tint, "ray_alpha": ray_alpha, "caustic_tint": caustic_tint,
 		"caustic_alpha": caustic_alpha,
 	}
 
 
-## Classic = the standard scene (style sheet 25.6, as render_themes.gd).
+## Classic = the standard scene: its painted picture and placement of PoolBackground.scene_data (SOU-260).
 func _standard_scene() -> Dictionary:
-	return _scene("pt_classic", "standard/",
-		[["seaweed_tall", 36.0, 0.62, false], ["coral_fan", 100.0, 0.5, false], ["seaweed_short", 152.0, 0.7, false],
-		["grass_tuft", 250.0, 0.6, false], ["grass_tuft", 740.0, 0.5, true], ["seaweed_short", 836.0, 0.6, true],
-		["coral_branch", 900.0, 0.55, false], ["seaweed_tall", 964.0, 0.7, true]],
+	var row: Dictionary = PoolBackground.scene_data(PoolBackground.STANDARD)
+	return _scene("pt_classic", "standard/", row["near"],
 		[["fish_school", 720.0, 520.0, 0.8, false], ["ray", 230.0, 820.0, 0.7, true], ["whale", 560.0, 1010.0, 0.7, false]],
-		Color.WHITE, Color.WHITE, Color("#0B3D7E"), 0.16, Color.WHITE, 1.0, Color.WHITE, 0.35)
+		row["near_tint"], Color.WHITE, row["swim_tint"], float(row["swim_alpha"]), row["ray_tint"], float(row["ray_alpha"]),
+		row["caustic_tint"], float(row["caustic_alpha"]))
 
 
-## Layers 1-8 of style sheet 25.2 (water, far, swimmers, rays, mid, sand, caustics, near) in pool-local pixels.
+## The painted picture, swimmers, rays, caustics and near plants (SOU-260) in pool-local pixels.
 func _layers(scene: Dictionary) -> Image:
 	var key: String = "layers:" + str(scene["id"])
 	if _cache.has(key):
 		return (_cache[key] as Image).duplicate() as Image
-	var img: Image = _svg_file(str(scene["water"]), 1.0)
-	_put(img, _svg_file(str(scene["far"]), 1.0), Vector2i.ZERO)
+	var img: Image = Image.load_from_file(ProjectSettings.globalize_path(POOL + str(scene["picture"])))
+	img.convert(Image.FORMAT_RGBA8)
+	img.resize(POOL_W, POOL_H, Image.INTERPOLATE_LANCZOS)
 	for s: Array in scene["swimmers"]:
 		var sw: Image = _svg_file("swimmers/" + str(s[0]) + ".svg", float(s[3]))
 		if bool(s[4]):
@@ -1589,14 +1589,13 @@ func _layers(scene: Dictionary) -> Image:
 		var rays: Image = _svg_file("light/sun_rays.svg", 1.0).get_region(Rect2i(0, 0, POOL_W, POOL_H))
 		_tint(rays, scene["ray_tint"], float(scene["ray_alpha"]))
 		_put(img, rays, Vector2i.ZERO)
-	_put(img, _svg_file(str(scene["mid"]), 1.0), Vector2i.ZERO)
-	var sand: Image = _svg_file("shared/sand.svg", 1.0)
-	_tint(sand, scene["sand_tint"], 1.0)
-	_put(img, sand, Vector2i(0, POOL_H - sand.get_height()))
 	_put(img, _caustic_band(scene["caustic_tint"], float(scene["caustic_alpha"])), Vector2i(0, CAUSTIC_TOP))
 	for n: Array in scene["near"]:
 		var name: String = str(n[0])
-		var plant: Image = _svg_file("near/" + name + ".svg", float(n[2]))
+		var plant: Image = Image.load_from_file(ProjectSettings.globalize_path(POOL + PoolBackground.near_path(name)))
+		plant.convert(Image.FORMAT_RGBA8)
+		plant.resize(maxi(roundi(plant.get_width() * float(n[2])), 1), maxi(roundi(plant.get_height() * float(n[2])), 1),
+			Image.INTERPOLATE_LANCZOS)
 		if bool(n[3]):
 			plant.flip_x()
 		if name != "glow_anemone":

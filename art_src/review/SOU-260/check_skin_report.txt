@@ -1,0 +1,105 @@
+check_skin: m6-design.md 4.8 checks S1-S7, S9, S13, S15, S17-S19 (tools/check_skin.gd, M6-09)
+Calibration on Classic (m6-design 4.2 C5, 4.4 P3; 0.8 x Classic's minimum when it is below the file):
+  C5 adjacent dE: Classic min 29.9, file 13.0 -> threshold 13.0 (file value holds)
+  C5 all-pairs dE: Classic min 2.4, file 12.0 -> threshold 1.9 (CALIBRATED: data/balance.json skin_pair_delta_e_min should read 1.9)
+  C5 on the images (AI sets, SOU-258: mean Lab of each base's interior): adjacent at least 6.0 (skin_ai_adjacent_delta_e_min, Board 2026-12-24; Classic's own adjacent min 25.1); all pairs: Classic min 1.0 (dolphin-whale) -> 0.8 (the file's 12.0, or 0.8 x Classic's when Classic is below it)
+  AI sets (Board 2026-12-24, m6-design 4.8): S3 edge ring dark share >= Classic's - 0.50; S7 translucent px within 3 px of the edge ignored; S9 at most 0.05; S13 exceptions none
+  P3 creature-water dE: Classic min 5.4 (turtle on t5_kelp_reef), file 8.4 -> threshold 8.4 (not calibrated since SOU-260: the file's number holds for the painted scenes; a creature under it fails)
+  P2 water floor: file #164695 (luminance 0.067) for every scene, not calibrated (SOU-260); named Board exceptions (darker painted scenes, readability reported): t6_the_deep, t8_abyss_gate
+  Painted-scene exceptions (Board decision 2026-12-24, "Giữ ảnh nền"; skin_painted_water_exceptions; the shared limits hold for every other scene): standard (lum_max 0.89, cs_classic whale dE >= 6.41, cs_classic dolphin dE >= 8.27, cs_neon_reef clownfish dE >= 6.90); t1_shallows (lum_max 0.94); t2_sandbar (lum_max 0.94, hue_min 133.0); t3_tide_pools (lum_max 0.87); t4_open_water (lum_max 0.91); t5_kelp_reef (lum_max 0.95, hue_min 58.0, cs_classic turtle dE >= 5.43); t7_storm_shelf (lum_min 0.05); pt_twilight_reef (hue_max 327.0); pt_emerald_cove (lum_max 0.98, hue_min 54.0)
+
+== cs_classic
+  S1   PASS  silhouette XOR to Classic: 11 of 11 pass; worst plankton: xor 0.0000
+  S2   PASS  reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
+  S3   PASS  outline colour and width: 11 of 11 pass; worst plankton: navy xor 0.0000, edge ring navy 0.994 (Classic 0.994)
+  S4   PASS  hue, luminance, grey, contrast: 11 of 11 pass; worst plankton: base #C6EB5D (Classic #C6EB5D) hue +0.0 lum +0.000 S 0.60 contrast 9.9:1, recolour explains 1.00
+  S5   PASS  chain dE: adjacent min 29.9 (>= 13.0), all pairs min 2.4 (>= 1.9); steps 70.1 37.3 42.2 44.4 35.8 133.0 65.5 29.9 31.5 32.4
+  S6   PASS  pattern: 11 of 11 pass; worst plankton: 0 mark(s), 0 light-edge part(s), max mark dE 0.0, smallest free mark -, specks 0.000
+  S7   PASS  not a special: 11 of 11 pass; worst clownfish: red 0.01 white 0.15 near-white 0.13 translucent 0
+  S9   PASS  filled silhouette at 64 px: 11 of 11 pass; worst plankton: 64 px filled xor 0.0000 (at most 0.02)
+
+== cs_candy_shore
+  S1   PASS  silhouette XOR to Classic: 11 of 11 pass; worst blue_whale: xor 0.0441
+  S2   PASS  reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
+  S3   PASS  outline colour and width: 11 of 11 pass; worst puffer: edge ring dark (L* <= 30) 0.517 (Classic 0.971, gap 0.453, at least 0.471); for information: edge ring navy 0.383 (Classic 0.957), inner navy xor 0.7792 not compared
+  S4   SKIP  hue, luminance, grey, contrast: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  S5   PASS  image dE (mean Lab of the interior): adjacent min 11.3 (>= 6.0), all pairs min 11.3 (>= 0.8); steps 68.5 14.4 28.7 11.3 23.1 46.5 13.5 11.9 21.2 32.4; closest pairs clownfish-puffer dE 11.3 (dL 5.1), dolphin-shark dE 11.9 (dL 8.1), octopus-dolphin dE 13.5 (dL 4.2); watched dolphin-blue_whale dE 20.3 (dL 12.1)
+  S6   SKIP  pattern: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  S7   PASS  not a special: 11 of 11 pass; worst dolphin: red 0.00 white 0.14 near-white 0.09 translucent 0 (deeper than 3 px; 627 px within it ignored)
+  S9   PASS  filled silhouette at 64 px: 11 of 11 pass; worst blue_whale: 64 px filled xor 0.0447 (at most 0.05)
+
+== cs_neon_reef
+  S1   PASS  silhouette XOR to Classic: 11 of 11 pass; worst shrimp: xor 0.0454
+  S2   PASS  reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
+  S3   PASS  outline colour and width: 11 of 11 pass; worst puffer: edge ring dark (L* <= 30) 0.725 (Classic 0.971, gap 0.246, at least 0.471); for information: edge ring navy 0.140 (Classic 0.957), inner navy xor 0.9036 not compared
+  S4   SKIP  hue, luminance, grey, contrast: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  S5   PASS  image dE (mean Lab of the interior): adjacent min 6.4 (>= 6.0), all pairs min 6.4 (>= 0.8); steps 97.1 20.1 23.2 6.4 76.2 105.5 36.9 26.6 12.0 28.3; closest pairs clownfish-puffer dE 6.4 (dL 5.3), dolphin-blue_whale dE 7.8 (dL 0.8), shark-whale dE 12.0 (dL 0.7); watched dolphin-blue_whale dE 7.8 (dL 0.8)
+  S6   SKIP  pattern: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  S7   PASS  not a special: 11 of 11 pass; worst shrimp: red 0.00 white 0.01 near-white 0.01 translucent 0 (deeper than 3 px; 1303 px within it ignored)
+  S9   PASS  filled silhouette at 64 px: 11 of 11 pass; worst shrimp: 64 px filled xor 0.0450 (at most 0.05)
+
+== pt_classic (standard scene)
+  S13  PASS  P2 7076 samples: darkest lum 0.3356 at (800, 1120) (floor 0.067), brightest 0.8816 (max 0.89), hue 174.64..198.99; P3 water #5FFCFB #06C5F9 #02AAF2 #E8CDA6, creature dE min 15.54 (cs_neon_reef whale at 40 %, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.89 (shared 0.85), P3 cs_classic whale dE at least 6.41 (shared 8.4), P3 cs_classic dolphin dE at least 8.27 (shared 8.4), P3 cs_neon_reef clownfish dE at least 6.90 (shared 8.4); cs_classic dolphin at y 1150 dE 8.2721 (exception, floor 8.27), cs_classic whale at y 1150 dE 6.4192 (exception, floor 6.41), cs_neon_reef clownfish at top dE 6.9073 (exception, floor 6.90)
+  S15  PASS  P4 band y 200..500: largest warm shape 0 x 0 px; navy samples 0; swimmers 1 on screen at 0.16, rays 0.30, caustics 0.20; 6 near plants
+
+== tier 1 (t1_shallows)
+  S13  PASS  P2 7076 samples: darkest lum 0.6186 at (800, 910) (floor 0.067), brightest 0.9361 (max 0.94), hue 165.88..191.05; P3 water #9EF9FB #6DECFD #5FE4FD #EBD3AC, creature dE min 31.55 (cs_classic whale at y 1150, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.94 (shared 0.85); for QA, the sets on this tier scene: dE min 15.1 (cs_neon_reef clownfish at 40 %)
+
+== tier 2 (t2_sandbar)
+  S13  PASS  P2 7076 samples: darkest lum 0.6484 at (780, 1130) (floor 0.067), brightest 0.9335 (max 0.94), hue 133.55..161.63; P3 water #C0FBDC #93F0CD #89EAC7 #DCCFAD, creature dE min 38.89 (cs_classic shark at floor, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.94 (shared 0.85), hue 133..270 (shared 135..270); for QA, the sets on this tier scene: dE min 7.8 (cs_candy_shore turtle at 40 %)
+
+== tier 3 (t3_tide_pools)
+  S13  PASS  P2 7076 samples: darkest lum 0.3857 at (800, 1150) (floor 0.067), brightest 0.8696 (max 0.87), hue 162.00..182.95; P3 water #64FAE5 #17D4CF #0EC0C5 #E6D0AE, creature dE min 40.22 (cs_classic shark at floor, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.87 (shared 0.85); for QA, the sets on this tier scene: dE min 12.9 (cs_neon_reef whale at y 1150)
+
+== tier 4 (t4_open_water)
+  S13  PASS  P2 7076 samples: darkest lum 0.3014 at (780, 1140) (floor 0.067), brightest 0.9056 (max 0.91), hue 173.44..201.04; P3 water #6DFDFB #0ABFF7 #069FEF #E8CEAA, creature dE min 11.00 (cs_classic whale at y 1150, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.91 (shared 0.85); for QA, the sets on this tier scene: dE min 9.1 (cs_neon_reef clownfish at top)
+
+== tier 5 (t5_kelp_reef)
+  S13  PASS  P2 7076 samples: darkest lum 0.3653 at (200, 1130) (floor 0.067), brightest 0.9441 (max 0.95), hue 58.59..143.87; P3 water #D7F188 #7CCD84 #5DB880 #E2C985, creature dE min 17.73 (cs_classic plankton at top, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.95 (shared 0.85), hue 58..270 (shared 135..270), P3 cs_classic turtle dE at least 5.43 (shared 8.4); for QA, the sets on this tier scene: dE min 11.8 (cs_candy_shore plankton at 40 %); cs_classic turtle at top dE 5.4355 (exception, floor 5.43)
+
+== tier 6 (t6_the_deep)
+  S13  PASS  P2 7076 samples: darkest lum 0.0271 at (200, 0) (floor 0.067), brightest 0.2526 (max 0.85), hue 181.59..207.80; P3 water #025C76 #013960 #014364 #31545F, creature dE min 32.72 (cs_classic shark at top, >= 8.4); for QA, the sets on this tier scene: dE min 15.0 (cs_neon_reef turtle at top); P2 floor: Board exception (SOU-260), 5950 samples darker than #164695, within x 200..799 y 0..1149; readability, every creature's body against this water (min dE over the 4 rows): cs_classic: plankton 93.9, shrimp 84.9, crab 102.9, clownfish 102.3, puffer 105.5, turtle 81.4, octopus 72.4, dolphin 41.9, shark 32.7, whale 41.7, blue_whale 47.2; cs_candy_shore: plankton 74.5, shrimp 72.9, crab 81.5, clownfish 87.3, puffer 70.2, turtle 66.3, octopus 71.8, dolphin 61.8, shark 49.6, whale 66.5, blue_whale 68.3; cs_neon_reef: plankton 26.6, shrimp 62.3, crab 60.9, clownfish 61.9, puffer 68.9, turtle 15.0, octopus 78.1, dolphin 40.3, shark 65.0, whale 36.9, blue_whale 55.5
+
+== tier 7 (t7_storm_shelf)
+  S13  PASS  P2 7076 samples: darkest lum 0.0586 at (200, 1140) (floor 0.050), brightest 0.5183 (max 0.85), hue 192.00..206.25; P3 water #7299AB #315C76 #254C66 #738D9B, creature dE min 11.87 (cs_classic shark at floor, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: P2 floor luminance 0.05 (shared #164695, 0.067); for QA, the sets on this tier scene: dE min 18.3 (cs_neon_reef turtle at 40 %)
+
+== tier 8 (t8_abyss_gate)
+  S13  PASS  P2 7076 samples: darkest lum 0.0150 at (200, 290) (floor 0.067), brightest 0.1838 (max 0.85), hue 239.21..265.04; P3 water #4B3096 #211E6B #1E1A6A #3C2F7B, creature dE min 36.87 (cs_classic octopus at top, >= 8.4); for QA, the sets on this tier scene: dE min 9.2 (cs_neon_reef dolphin at y 1150); P2 floor: Board exception (SOU-260), 6813 samples darker than #164695, within x 200..799 y 0..1149; readability, every creature's body against this water (min dE over the 4 rows): cs_classic: plankton 135.8, shrimp 104.5, crab 107.7, clownfish 124.6, puffer 140.7, turtle 121.8, octopus 36.9, dolphin 58.2, shark 52.9, whale 58.7, blue_whale 37.3; cs_candy_shore: plankton 119.1, shrimp 63.9, crab 67.7, clownfish 121.2, puffer 62.4, turtle 105.9, octopus 56.8, dolphin 49.9, shark 24.5, whale 62.4, blue_whale 39.5; cs_neon_reef: plankton 71.4, shrimp 18.4, crab 17.6, clownfish 99.9, puffer 24.4, turtle 59.7, octopus 34.1, dolphin 9.2, shark 19.7, whale 73.8, blue_whale 16.6
+
+== pt_twilight_reef
+  S13  PASS  P2 7076 samples: darkest lum 0.0913 at (800, 920) (floor 0.067), brightest 0.6981 (max 0.85), hue 245.52..326.84; P3 water #CBA5DB #7E6ABE #5E52AA #6E5BA1, creature dE min 14.74 (cs_candy_shore shark at 40 %, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: hue 135..327 (shared 135..270)
+  S15  PASS  P4 band y 200..500: largest warm shape 0 x 0 px; navy samples 0; swimmers 1 on screen (2 kinds) at 0.16, rays 0.25, caustics 0.18; 6 near plants
+
+== pt_emerald_cove
+  S13  PASS  P2 7076 samples: darkest lum 0.3019 at (800, 1040) (floor 0.067), brightest 0.9769 (max 0.98), hue 54.42..175.61; P3 water #D5F3AE #0FC1A1 #09B09C #DECC9F, creature dE min 18.94 (cs_candy_shore turtle at top, >= 8.4); painted-scene exception (Board 2026-12-24, skin_painted_water_exceptions) used: luminance at most 0.98 (shared 0.85), hue 54..270 (shared 135..270)
+  S15  PASS  P4 band y 200..500: largest warm shape 0 x 0 px; navy samples 0; swimmers 1 on screen (2 kinds) at 0.16, rays 0.25, caustics 0.20; 6 near plants
+
+== all scenes (P9)
+  S15  PASS  P9 11 pictures, 826.7 KB in all (max 3000; each at most 350 KB): standard 87, t1_shallows 66, t2_sandbar 68, t3_tide_pools 92, t4_open_water 69, t5_kelp_reef 70, t6_the_deep 62, t7_storm_shelf 57, t8_abyss_gate 61, pt_twilight_reef 79, pt_emerald_cove 118
+
+== fx_classic
+  S17  PASS  merge_particles 12, lifetime 0.60 s, speed 18 from balance.json; Classic splash (effects.gd bubble 32 px, drawn area 208 px2, peak 2498 px2)
+  S18  PASS  Classic splash: white bubbles at alpha 0.64
+  S19  PASS  no field can change Reduce Motion (runtime: the effect wiring's test, M6-08)
+
+== fx_sparkle_burst
+  S17  PASS  burst_twinkle: 14 particles, 0.90 s, 36 to 48 px, speed 20.0, reach 252 px (max 300); textures 2, peak drawn area 9193 px2 (at most 14989 = 6.0 x Classic's 2498)
+  S18  PASS  tints ["#FFC933", "#FFFFFF", "#FFE9A8"], closest signal dE 36.3, texture alpha max 0.88
+  S19  PASS  no field can change Reduce Motion (runtime: the effect wiring's test, M6-08)
+
+== fx_confetti_pop
+  S17  PASS  pop_fall: 18 particles, 1.10 s, 28 to 36 px, speed 44.0, reach 264 px (max 300); textures 2, peak drawn area 4997 px2 (at most 14989 = 6.0 x Classic's 2498)
+  S18  PASS  tints ["#4FC3F7", "#B388FF", "#FFD166"], closest signal dE 31.3, texture alpha max 0.88
+  S19  PASS  no field can change Reduce Motion (runtime: the effect wiring's test, M6-08)
+
+== fx_pearl_shimmer
+  S17  PASS  rise_float: 10 particles, 1.20 s, 30 to 44 px, speed 10.0, reach 120 px (max 300); textures 2, peak drawn area 6513 px2 (at most 14989 = 6.0 x Classic's 2498)
+  S18  PASS  tints ["#F4F7FF", "#FFD6E8"], closest signal dE 64.7, texture alpha max 0.88
+  S19  PASS  no field can change Reduce Motion (runtime: the effect wiring's test, M6-08)
+
+== fx_tide_ribbons
+  S17  PASS  orbit_swirl: 6 particles, 1.00 s, 48 to 64 px, speed 14.0, reach 140 px (max 300); textures 2, peak drawn area 5914 px2 (at most 14989 = 6.0 x Classic's 2498)
+  S18  PASS  tints ["#4DA6E8", "#7FE3C8"], closest signal dE 58.0, texture alpha max 0.88
+  S19  PASS  no field can change Reduce Motion (runtime: the effect wiring's test, M6-08)
+
+check_skin: 50 PASS, 0 FAIL, 4 SKIP
