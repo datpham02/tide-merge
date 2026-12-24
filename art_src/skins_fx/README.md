@@ -10,18 +10,21 @@ This README is the art standard for these assets. The style sheet (`docs/art/sty
 
 | Item | Source (`art_src/skins_fx/`) | Export | Notes |
 |---|---|---|---|
-| Sparkle Burst (`fx_sparkle_burst`, 150 coins) | `fx_sparkle_burst/sparkle_star.svg`, `sparkle_twinkle.svg` | `assets/skins/fx/fx_sparkle_burst/*.png` | crisp four-point star; chubby five-point star |
-| Confetti Pop (`fx_confetti_pop`, 150 coins) | `fx_confetti_pop/confetti_square.svg`, `confetti_squiggle.svg` | `assets/skins/fx/fx_confetti_pop/*.png` | paper slip folded across the middle; crinkled zigzag streamer |
-| Pearl Shimmer (`fx_pearl_shimmer`, earned) | `fx_pearl_shimmer/pearl_bead.svg`, `pearl_pair.svg` | `assets/skins/fx/fx_pearl_shimmer/*.png` | glossy solid pearl; a big and a small pearl |
-| Tide Ribbons (`fx_tide_ribbons`, earned) | `fx_tide_ribbons/ribbon_curl.svg`, `ribbon_wave.svg` | `assets/skins/fx/fx_tide_ribbons/*.png` | compact spiral curl with foam; rising band breaking into a crest with foam |
+| Sparkle Burst (`fx_sparkle_burst`, 150 coins) | `ai/sparkle_star.webp`, `ai/sparkle_twinkle.webp` (SOU-264, section 9) | `assets/skins/fx/fx_sparkle_burst/*.png` | painted chubby five-point star; four-point twinkle with a round core |
+| Confetti Pop (`fx_confetti_pop`, 150 coins) | `ai/confetti_square.webp`, `ai/confetti_squiggle.webp` | `assets/skins/fx/fx_confetti_pop/*.png` | painted paper square with a curled corner; spiral streamer |
+| Pearl Shimmer (`fx_pearl_shimmer`, earned) | `ai/pearl_bead.webp`, `ai/pearl_pair.webp` | `assets/skins/fx/fx_pearl_shimmer/*.png` | painted glossy pearl; a big and a small pearl |
+| Tide Ribbons (`fx_tide_ribbons`, earned) | `ai/ribbon_curl.webp`, `ai/ribbon_wave.webp` | `assets/skins/fx/fx_tide_ribbons/*.png` | painted breaking wave with foam; S-shaped ribbon |
 | Creatures chip | `icons/chip_creatures.svg` | `assets/ui/art/m6/chip_creatures.svg` | a fish in its bubble |
 | Pools chip | `icons/chip_pools.svg` | `assets/ui/art/m6/chip_pools.svg` | open water: surface line, seabed, coral, weed; no frame |
 | Effects chip | `icons/chip_effects.svg` | `assets/ui/art/m6/chip_effects.svg` | splash crown: four drops over a puddle |
 | Skins menu icon | `icons/menu_skins.svg` | `assets/ui/art/m6/menu_skins.svg` | hanger with a small sparkle |
 | Equipped check | `icons/card_equipped_check.svg` | `assets/ui/art/m6/card_equipped_check.svg` | gold disc, navy check (colour glyph) |
 | Equipped ring | `icons/card_equipped_ring.svg` | `assets/ui/art/m6/card_equipped_ring.svg` | 232 × 280 navy-gold-navy ring, nine-patch margins 48 |
-| B candidates | `candidates/*.svg` (`fx2_*` for SOU-221) | none | rejected; see §5 |
-| Exporter and review renderer | `tools/export_fx.gd` | review folder `art_src/review/SOU-M6-fx2/` | task-local, deterministic (kind 3) |
+| Exporter | `tools/export_fx.gd` (SOU-264: the painted sources; section 9) | report `art_src/review/SOU-264/export.txt` | deterministic; repeats the Board's film exactly |
+
+**SOU-264 (2026-12-24):** the SVG effect sources (`fx_*/*.svg`) and the B candidates (`candidates/*.svg`) are deleted:
+the painted textures replace them and nothing reads them any more. Sections 2 and 5 to 8 below are the record of the SVG
+rounds (SOU-205 to SOU-243); the files they name are in the git history.
 
 SOU-221 renamed two textures:
 - `confetti_disc` became `confetti_squiggle`, because a round dot reads as a bubble at game size.
@@ -205,3 +208,38 @@ sources the same way, but its sheets are SOU-221's.
 
 **Provenance:** original, hand-authored SVG text by `game-artist` (SOU-243, 2026-12-21), redrawn from this role's
 SOU-221 sources. No image model, no input image, nothing traced.
+
+## 9. The painted textures (SOU-264, Phase 4 B5)
+
+**Board, 2026-12-24**, on the 8 images and the old-against-new film: "Duyet, dua vao game" (approved, put it in the
+game). The film drew the new textures with the tints and fades of `docs/design/m6-design.md` 4.5 (SOU-264), so those are
+approved with them.
+
+**Sources:** `ai/<texture>.webp`, one per texture (1254 x 1254): grey art on a flat magenta background, put in the
+repository by the Board Operator as PNG and stored here as **lossless** WebP (the exporter's `--convert` wrote them and
+checked them pixel for pixel against the PNGs; the PNGs are not committed). The folder name is the Board Operator's.
+
+**Export:** `tools/export_fx.gd` repeats the film's two steps exactly (the Board Operator's cut-out and tone curve, kept
+outside the repository as `art_src/review/SOU-264/ref/b5key.gd.txt` and `fx.gd.txt`):
+1. unmix the magenta (alpha from how far green falls under red and blue against the background; grey from green);
+2. centre the shape's box (alpha over 100/255, grown 2 px) in a square, Lanczos to 124 px, placed 2 px in from each
+   side of the 128 x 128 canvas;
+3. alpha x 0.9;
+4. the tone curve: grey under 0.62 times 0.45 (a deeper outline), 0.62 to 0.82 rising from 0.28 to 1.0 (cleaner light
+   areas), above 0.82 unchanged. Neutral grey only (r = g = b), so the tints colour them.
+
+```
+godot --headless --path . --script res://art_src/skins_fx/tools/export_fx.gd -- [--convert]
+godot --headless --path . --import
+```
+
+It writes the 8 PNGs to `assets/skins/fx/<id>/` (same names and folders as before), turns mipmaps on in their `.import`
+sidecars (the particles draw a 128 px texture at 28 to 64 px) and writes `art_src/review/SOU-264/export.txt`. It exits 1
+on a failed check: 128 x 128, alpha at most 0.9, the shape at least 85 % of the longer side, neutral grey.
+
+**Measured (export.txt):** all 8 are 128 x 128, alpha max 0.898, the shape 124 px on its longer side (97 %), neutral
+grey, and **identical** to the film's textures (`ref/thu_128/`, 0 pixels differ).
+
+**Note:** `art_src/fx/tools/export_fx4.gd` (SOU-243, outside this Task) still lists the deleted SVGs in its run 2 and
+would now stop with a read error there; it must not be run for the skin textures again (they come from this tool).
+The icon byte-copy check of the old exporter is gone with it; the icons themselves are unchanged.
