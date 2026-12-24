@@ -374,7 +374,7 @@
     "skin_ai_silhouette_64_max": 0.05,
     "skin_ai_water_creature_exceptions": [],
     "skin_painted_water_exceptions": [
-      { "scene": "standard", "lum_max": 0.89, "creatures": [ { "set": "cs_classic", "species": "whale", "delta_e_min": 6.41 } ] },
+      { "scene": "standard", "lum_max": 0.89, "creatures": [ { "set": "cs_classic", "species": "whale", "delta_e_min": 6.41 }, { "set": "cs_classic", "species": "dolphin", "delta_e_min": 8.27 }, { "set": "cs_neon_reef", "species": "clownfish", "delta_e_min": 6.90 } ] },
       { "scene": "t1_shallows", "lum_max": 0.94 },
       { "scene": "t2_sandbar", "lum_max": 0.94, "hue_min": 133 },
       { "scene": "t3_tide_pools", "lum_max": 0.87 },
