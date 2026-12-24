@@ -161,9 +161,8 @@ func test_theme_scene_data_is_the_data_row_over_the_shared_art() -> bool:
 		var row: Dictionary = catalog.item(theme_id)["scene"]
 		assert_eq(str(scene.get("id", "")), theme_id, "%s: its own scene" % theme_id)
 		assert_true(bool(scene.get("theme", false)), "%s: marked as a theme" % theme_id)
-		assert_eq(str(scene["dir"]), catalog.art_path(theme_id), "%s: its own water, far and mid folder" % theme_id)
-		for layer: String in PoolBackground.THEME_LAYERS:
-			assert_true(ResourceLoader.exists(str(scene["dir"]) + layer), "%s: %s in the build" % [theme_id, layer])
+		assert_eq(str(scene["dir"]), catalog.art_path(theme_id), "%s: its own scene folder" % theme_id)
+		assert_true(ResourceLoader.exists(PoolBackground.picture_path(scene)), "%s: its painted picture in the build" % theme_id)
 		var near: Array = scene["near"]
 		assert_eq(near.size(), (row["near"] as Array).size(), "%s: every near plant of the data" % theme_id)
 		for index: int in near.size():
@@ -183,7 +182,7 @@ func test_theme_scene_data_is_the_data_row_over_the_shared_art() -> bool:
 			assert_eq(entry, depth, "%s: %s at the standard depth and size" % [theme_id, entry[0]])
 		var tint: Dictionary = row["tint"]
 		assert_eq(scene["near_tint"], Color.html(str(tint["near"])), "%s: near tint" % theme_id)
-		assert_eq(scene["sand_tint"], Color.html(str(tint["sand"])), "%s: sand tint" % theme_id)
+		assert_true(not scene.has("sand_tint"), "%s: SOU-260: the sand is painted, its tint is not used" % theme_id)
 		for part: Array in [["swim_tint", "swim_alpha", "swimmers"], ["ray_tint", "ray_alpha", "rays"], ["caustic_tint", "caustic_alpha", "caustics"]]:
 			var pair: Array = tint[part[2]]
 			assert_eq(scene[part[0]], Color.html(str(pair[0])), "%s: %s colour" % [theme_id, part[2]])
@@ -281,11 +280,8 @@ func test_theme_tint_row_swimmers_and_near_placement_apply() -> bool:
 	game.begin_play()
 	bg.reduce_motion = false
 	var scene: Dictionary = PoolBackground.theme_scene_data(THEMES[0], SkinCatalog.load_default())
-	var sand: Sprite2D = bg.get_node("Layers/Sand") as Sprite2D
-	assert_eq(sand.modulate, scene["sand_tint"], "the shared sand takes the theme's tint")
-	assert_eq(sand.texture.resource_path, PoolBackground.ART + "shared/sand.svg", "the sand is the shared art")
-	var mid: Sprite2D = bg.get_node("Layers/Mid") as Sprite2D
-	assert_eq(mid.texture.resource_path, str(scene["dir"]) + "mid.svg", "the theme's own mid layer")
+	assert_eq(bg.picture().resource_path, PoolBackground.picture_path(scene), "the theme's own painted picture")
+	assert_true(not bg.has_node("Layers/Sand") and not bg.has_node("Layers/Mid"), "SOU-260: no sand or mid layer")
 	var rays: Node2D = bg.get_node("Layers/Rays") as Node2D
 	assert_eq(Color(rays.modulate, 1.0), Color(scene["ray_tint"], 1.0), "the rays take the theme's tint")
 	var caustics: Sprite2D = bg.get_node("Layers/Caustics") as Sprite2D
@@ -296,7 +292,7 @@ func test_theme_tint_row_swimmers_and_near_placement_apply() -> bool:
 	for index: int in near.size():
 		var entry: Array = (scene["near"] as Array)[index]
 		assert_true(is_equal_approx(near[index].position.x, float(entry[1])), "near %d at its x" % index)
-		assert_true(near[index].texture.resource_path.ends_with("near/" + str(entry[0]) + ".svg"), "near %d is the shared plant" % index)
+		assert_true(near[index].texture.resource_path.ends_with(PoolBackground.near_path(str(entry[0]))), "near %d is the shared plant" % index)
 		assert_eq(near[index].flip_h, bool(entry[3]), "near %d flip" % index)
 	bg.rng.seed = 208
 	var kinds: Dictionary = {}
