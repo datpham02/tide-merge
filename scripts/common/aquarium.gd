@@ -11,8 +11,10 @@ extends RefCounted
 ## balance, on a purchase.
 ##
 ## Positions are thousandths of the tank width (x) and height (y), as the
-## store keeps them. A floor item or trophy stands on the sand: its y is
-## `FLOOR_Y` whatever was asked. The UI turns these into pixels.
+## store keeps them. A floor item stands on the sand: its y is `FLOOR_Y`
+## whatever was asked. A trophy stands on the back row of the sand, smaller
+## (SOU-267, Board 2026-12-24): its y is `aquarium_trophy_y` and it is drawn at
+## `aquarium_trophy_scale` (`data/balance.json`). The UI turns these into pixels.
 
 ## What a tap on a card would do now (the states of 4.3).
 enum CardState {
@@ -29,10 +31,12 @@ enum Tap {
 const KIND_FLOOR: String = ProgressStore.KIND_FLOOR
 const KIND_WATER: String = ProgressStore.KIND_WATER
 const KIND_BACKDROP: String = ProgressStore.KIND_BACKDROP
-## Draw layers back to front (2.2): water decor, floor decor, trophies.
+## Draw layers back to front (2.2): water decor, trophies (the back row), floor
+## decor. SOU-267 (Board 2026-12-24): was water, floor, trophies; the player's
+## decor is now in front of the trophies.
 const LAYER_WATER: int = 0
-const LAYER_FLOOR: int = 1
-const LAYER_TROPHY: int = 2
+const LAYER_TROPHY: int = 1
+const LAYER_FLOOR: int = 2
 
 ## The sand band is the bottom 13 % of the tank (2.2, 4.1); a floor item's
 ## pivot sits inside it.
@@ -45,6 +49,9 @@ const WATER_HALF_HEIGHT_PER_WIDTH: float = 4.2
 const WATER_DEFAULT_Y: int = 380
 ## Trophies and decor are placed at the x with the most room (steps of 10).
 const FREE_X_STEP: int = 10
+## The decor PNGs are drawn on a 512 px canvas, the item centred on x 256
+## (`DecorArt`); a trophy's footprint is read from its opaque area.
+const CANVAS_CENTRE_X: float = DecorArt.CANVAS * 0.5
 ## Number of tabs of the card strip (the six groups of the data file).
 const TAB_TROPHIES: String = "trophies"
 const TAB_BACKDROPS: String = "backdrops"
@@ -76,6 +83,7 @@ func _init(economy_in: Economy, catalogue_path: String = ProgressStore.CATALOGUE
 			continue
 		_items[item_id] = item
 		_order.append(item_id)
+	settle_trophy_row()
 
 
 ## The parsed `data/aquarium.json`; an empty dictionary when it cannot be read.
@@ -351,7 +359,8 @@ func buy_backdrop(item_id: String) -> bool:
 
 # --- Placing, moving, putting away -----------------------------------------------
 
-## Places a copy that is in storage (free), at the spot with the most room.
+## Places a copy that is in storage (free), at the spot with the most room (a
+## trophy at its home x when no other trophy covers it).
 ## Returns the placement index, -1 when nothing could be placed.
 func place_from_storage(item_id: String) -> int:
 	var index: int = _place(item_id)
@@ -406,10 +415,10 @@ func placement_at(index: int) -> Dictionary:
 
 
 ## The placement indices in draw order, back to front (2.2): water decor, then
-## floor decor, then trophies; inside a layer the order they were placed.
+## trophies, then floor decor; inside a layer the order they were placed.
 func draw_order() -> Array[int]:
 	var indices: Array[int] = []
-	for layer: int in [LAYER_WATER, LAYER_FLOOR, LAYER_TROPHY]:
+	for layer: int in [LAYER_WATER, LAYER_TROPHY, LAYER_FLOOR]:
 		var list: Array[Dictionary] = store.placements()
 		for index: int in range(list.size()):
 			if layer_of(String(list[index]["id"])) == layer:
@@ -424,9 +433,13 @@ func layer_of(item_id: String) -> int:
 
 
 ## The legal spot nearest to (`x`, `y`) for an item (2.6): x keeps the item's
-## width inside the tank; a floor item or trophy stands on the sand (y is
-## `FLOOR_Y`); a water item stays inside the water.
+## width inside the tank; a floor item stands on the sand (y is `FLOOR_Y`), a
+## trophy on the back row (y is `trophy_y()`, its drawn width kept inside); a
+## water item stays inside the water.
 func clamp_position(item_id: String, x: int, y: int) -> Vector2i:
+	if is_trophy(item_id):
+		var half_trophy: int = trophy_half_width(item_id)
+		return Vector2i(clampi(x, half_trophy, ProgressStore.POSITION_MAX - half_trophy), trophy_y())
 	var half_x: int = roundi(width_percent(item_id) * 5.0)
 	var clamped_x: int = clampi(x, half_x, ProgressStore.POSITION_MAX - half_x)
 	if item_kind(item_id) != KIND_WATER:
@@ -435,13 +448,21 @@ func clamp_position(item_id: String, x: int, y: int) -> Vector2i:
 	return Vector2i(clamped_x, clampi(y, half_y, SAND_TOP - half_y))
 
 
-## The x (thousandths) with the most room among the floor items and trophies
-## already placed; leftmost on a tie. Deterministic.
+## The x (thousandths) with the most room for an item; leftmost on a tie.
+## Deterministic. A floor item counts the floor items placed, a water item every
+## placed item (as before), a trophy only the other trophies (`trophy_free_x`):
+## trophies and floor decor do not count against each other (SOU-267).
 func free_x(item_id: String) -> int:
+	if is_trophy(item_id):
+		return trophy_free_x(item_id, _trophy_spots(-1))
+	var water: bool = item_kind(item_id) == KIND_WATER
 	var half: int = roundi(width_percent(item_id) * 5.0)
 	var taken: Array[int] = []
 	for placement: Dictionary in store.placements():
-		if item_kind(String(placement["id"])) != KIND_WATER or item_kind(item_id) == KIND_WATER:
+		var other_id: String = String(placement["id"])
+		if is_trophy(other_id) and not water:
+			continue
+		if item_kind(other_id) != KIND_WATER or water:
 			taken.append(int(placement["x"]))
 	var best_x: int = clampi(500, half, ProgressStore.POSITION_MAX - half)
 	var best_gap: int = -1
@@ -460,7 +481,7 @@ func free_x(item_id: String) -> int:
 func _place(item_id: String) -> int:
 	if not store.can_place(item_id):
 		return -1
-	var x: int = free_x(item_id)
+	var x: int = trophy_place_x(item_id, _trophy_spots(-1)) if is_trophy(item_id) else free_x(item_id)
 	var spot: Vector2i = clamp_position(item_id, x, WATER_DEFAULT_Y)
 	return store.add_placement(item_id, spot.x, spot.y)
 
@@ -495,7 +516,8 @@ func has_unseen_trophy() -> bool:
 
 
 ## The first open after a trophy was earned (2.5): every earned trophy that was
-## never placed goes on the sand at a free x and its `trophy_seen` bit is set.
+## never placed goes on the back row at its home x (`trophy_place_x`) and its
+## `trophy_seen` bit is set.
 ## It never counts toward the limit and plays no cue (the audio spec 3.1).
 ## Saves when anything changed; returns the trophy ids it placed.
 func place_new_trophies() -> Array[String]:
@@ -512,6 +534,134 @@ func place_new_trophies() -> Array[String]:
 	if changed:
 		store.save()
 	return placed
+
+
+# --- The trophy back row (2.5, SOU-267) ------------------------------------------
+
+## A trophy's size in the tank as a share of the decor scale (`aquarium_trophy_scale`;
+## 1 when the balance file has none). The card pictures do not use it.
+func trophy_scale() -> float:
+	return balance.get_float("aquarium_trophy_scale") if balance.has("aquarium_trophy_scale") else 1.0
+
+
+## The scale an item is drawn at in the tank, on top of the decor scale: the trophy
+## scale for a trophy, 1 for decor.
+func draw_scale(item_id: String) -> float:
+	return trophy_scale() if is_trophy(item_id) else 1.0
+
+
+## The back row's y in thousandths of the tank height (`aquarium_trophy_y`; the
+## floor line when the balance file has none).
+func trophy_y() -> int:
+	return balance.get_int("aquarium_trophy_y") if balance.has("aquarium_trophy_y") else FLOOR_Y
+
+
+## A trophy's home x on the back row (`home_x` of the catalogue), -1 when it has none.
+func home_x(item_id: String) -> int:
+	return int(_field(item_id, "home_x", -1)) if is_trophy(item_id) else -1
+
+
+## Half the drawn width of a trophy, in thousandths of the tank width: its picture's
+## opaque area (the widest side from the canvas centre) at the decor scale times the
+## trophy scale; half the catalogue width times the trophy scale when it has no art.
+## It does not depend on the tank's size: x and the picture both scale with its width.
+func trophy_half_width(item_id: String) -> int:
+	var half: float = width_percent(item_id) * 5.0
+	var texture_now: Texture2D = texture(item_id)
+	if texture_now != null:
+		var used: Rect2i = DecorArt.used_rect(texture_now)
+		var extent: float = maxf(CANVAS_CENTRE_X - float(used.position.x), float(used.end.x) - CANVAS_CENTRE_X)
+		half = extent * UiTokens.AQUA_DECOR_SCALE / DecorArt.CANVAS * float(ProgressStore.POSITION_MAX)
+	return ceili(half * trophy_scale())
+
+
+## The x a trophy is placed at among the trophies of `spots` ({x, half width} each):
+## its home x, or the freest x of the back row when another trophy covers it.
+func trophy_place_x(item_id: String, spots: Array[Vector2i]) -> int:
+	var half: int = trophy_half_width(item_id)
+	var home: int = home_x(item_id)
+	if home >= 0:
+		home = clampi(home, half, ProgressStore.POSITION_MAX - half)
+		if _trophy_room(home, half, spots) >= 0:
+			return home
+	return trophy_free_x(item_id, spots)
+
+
+## The x of the back row where a trophy has the most room between the pictures of
+## the trophies of `spots` (floor decor does not count); leftmost on a tie.
+func trophy_free_x(item_id: String, spots: Array[Vector2i]) -> int:
+	var half: int = trophy_half_width(item_id)
+	var best_x: int = half
+	var best_room: int = -ProgressStore.POSITION_MAX - 1
+	var x: int = half
+	while x <= ProgressStore.POSITION_MAX - half:
+		var room: int = _trophy_room(x, half, spots)
+		if room > best_room:
+			best_room = room
+			best_x = x
+		x += FREE_X_STEP
+	return best_x
+
+
+## The smallest gap between a trophy picture at `x` and those of `spots` (negative:
+## they overlap); the tank width when there is none.
+func _trophy_room(x: int, half: int, spots: Array[Vector2i]) -> int:
+	var room: int = ProgressStore.POSITION_MAX
+	for spot: Vector2i in spots:
+		room = mini(room, absi(spot.x - x) - half - spot.y)
+	return room
+
+
+## The placed trophies as {x, half width}, without placement `skip`.
+func _trophy_spots(skip: int) -> Array[Vector2i]:
+	var spots: Array[Vector2i] = []
+	var list: Array[Dictionary] = store.placements()
+	for index: int in range(list.size()):
+		var item_id: String = String(list[index]["id"])
+		if index != skip and is_trophy(item_id):
+			spots.append(Vector2i(int(list[index]["x"]), trophy_half_width(item_id)))
+	return spots
+
+
+## Old saves (2.5, SOU-267): a trophy placed before the back row (its y is not the
+## row's) is put on the row now: y from the rule, x clamped. Each such trophy whose
+## picture then overlaps another trophy's moves to its home x (or the freest x of
+## the row when a trophy that stays covers it), in tier order. Trophies already on
+## the row are never moved, so this runs once: afterwards every trophy is on the
+## row, and a drag keeps it there. A trophy that was put away stays put away; no
+## placement is added or removed. Saves when anything changed; true then.
+func settle_trophy_row() -> bool:
+	var row_y: int = trophy_y()
+	var list: Array[Dictionary] = store.placements()
+	var old: Array[int] = []
+	for index: int in range(list.size()):
+		if is_trophy(String(list[index]["id"])) and int(list[index]["y"]) != row_y:
+			old.append(index)
+	if old.is_empty():
+		return false
+	for index: int in old:
+		var spot: Vector2i = clamp_position(String(list[index]["id"]), int(list[index]["x"]), row_y)
+		store.move_placement(index, spot.x, spot.y)
+	var moving: Array[int] = []
+	for index: int in old:
+		var item_id: String = String(list[index]["id"])
+		var x: int = int(store.placements()[index]["x"])
+		if _trophy_room(x, trophy_half_width(item_id), _trophy_spots(index)) < 0:
+			moving.append(index)
+	moving.sort_custom(func(a: int, b: int) -> bool:
+		return trophy_tier(String(list[a]["id"])) < trophy_tier(String(list[b]["id"])))
+	var staying: Array[Vector2i] = []
+	for index: int in range(list.size()):
+		var item_id: String = String(list[index]["id"])
+		if is_trophy(item_id) and not moving.has(index):
+			staying.append(Vector2i(int(store.placements()[index]["x"]), trophy_half_width(item_id)))
+	for index: int in moving:
+		var item_id: String = String(list[index]["id"])
+		var x: int = trophy_place_x(item_id, staying)
+		store.move_placement(index, x, row_y)
+		staying.append(Vector2i(x, trophy_half_width(item_id)))
+	store.save()
+	return true
 
 
 # --- Residents (2.3) --------------------------------------------------------------

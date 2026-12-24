@@ -275,6 +275,7 @@
   },
 
   "_comment_m4": "M4 block (docs/design/m4-design.md section 9; the catalogue, prices and trophies are in data/aquarium.json). All M4 keys are in this block, in the groups aquarium, ads, leaderboard and haptics_m4; the loader flattens groups, so the group name is for the reader only. Lengths in percent of the tank (aquarium) or of the water height (lane, bob); times in seconds. Starting values: expected to change after the phone test. The resident swim keys (scales, lanes, start_x, directions, swim_speeds, wall_margin) are the Phase 2 table of docs/design/phase2-revamp/phase2-design.md 3.2, index = size - 1 (SOU-229, Board 2026-12-17); they replaced aquarium_resident_scale, aquarium_swim_speed, aquarium_swim_big_factor, aquarium_lane_top and aquarium_lane_bottom. Lanes are the body centre as a share of the water height from its top; start_x the body centre in percent of the tank width; speeds in percent of the tank width per second.",
+  "_comment_trophy_row": "SOU-267 (Board 2026-12-24, m4-design.md 2.2 and 2.5): a trophy in the tank is drawn at aquarium_trophy_scale times the decor scale (picture, shadow, outline, hit area, clamp width and landing mark follow it; the card pictures do not change) and stands on the back row at aquarium_trophy_y, in thousandths of the tank height (floor decor stays at 950). Each trophy's home x is its home_x in data/aquarium.json.",
 
   "aquarium": {
     "aquarium_max_placed": 16,
@@ -285,7 +286,9 @@
     "aquarium_swim_speeds": [6, 5.5, 6, 5.5, 5, 5, 4.5, 4.5, 4, 4, 3],
     "aquarium_wall_margin": 1,
     "aquarium_bob_amplitude": 2,
-    "aquarium_bob_period_s": 4
+    "aquarium_bob_period_s": 4,
+    "aquarium_trophy_scale": 0.62,
+    "aquarium_trophy_y": 893
   },
 
   "ads": {

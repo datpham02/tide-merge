@@ -2,7 +2,7 @@ class_name AquariumTank
 extends Control
 ## The tank of My Aquarium (phase2-design.md 2.3, 3, 4.2; m4-design.md 2.6, 11.1):
 ## the backdrop, the light, the residents of the Ocean Book, the front plants, the
-## water decor, the floor decor and the trophies, one gold outline and the landing
+## water decor, the trophies (smaller, on the back row) and the floor decor, one gold outline and the landing
 ## mark on the selected item, and the one-finger touch rules: touch-down on a placed
 ## item selects it, a drag moves it (drawn 60 px above the finger at 1.08 times and in
 ## front of every other item while held), a tap on empty water slides the selected
@@ -236,6 +236,13 @@ func canvas_scale() -> float:
 	return size.x * UiTokens.AQUA_DECOR_SCALE / DecorArt.CANVAS
 
 
+## The canvas scale of one item in the tank: a trophy is drawn smaller
+## (`Aquarium.draw_scale`, SOU-267); its picture, shadow, outline, hit area and
+## landing mark all use this.
+func item_scale(item_id: String) -> float:
+	return canvas_scale() * aquarium.draw_scale(item_id)
+
+
 ## Where the sand starts, from the top of the tank, in pixels.
 func sand_top() -> float:
 	return _backdrop.sand_top()
@@ -408,7 +415,7 @@ func _build_items() -> void:
 func _build_item(placement: Dictionary) -> Control:
 	var item_id: String = String(placement["id"])
 	var texture: Texture2D = aquarium.texture(item_id)
-	var scale_now: float = canvas_scale()
+	var scale_now: float = item_scale(item_id)
 	var origin: Vector2 = -_pivot(item_id) * scale_now
 	var root: Control = Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -687,7 +694,7 @@ func mark_rect_for(index: int, x: float) -> Rect2:
 		return Rect2()
 	var item_id: String = String(placement["id"])
 	var used: Rect2i = DecorArt.used_rect(aquarium.texture(item_id))
-	var width: float = float(used.size.x) * canvas_scale() if used.size.x > 0 else aquarium.width_percent(item_id) * size.x / 100.0
+	var width: float = float(used.size.x) * item_scale(item_id) if used.size.x > 0 else aquarium.width_percent(item_id) * aquarium.draw_scale(item_id) * size.x / 100.0
 	var mark: Vector2 = Vector2(maxf(width * AquariumTokens.MARK_WIDTH_FACTOR, AquariumTokens.MARK_MIN.x), 0.0)
 	mark.y = maxf(mark.x * AquariumTokens.MARK_HEIGHT_FACTOR, AquariumTokens.MARK_MIN.y)
 	var y: float = sand_top() + AquariumTokens.MARK_SAND_OFFSET
@@ -847,17 +854,25 @@ func item_at(point: Vector2) -> int:
 
 
 func _item_rect(index: int) -> Rect2:
+	var rect: Rect2 = picture_rect(index)
+	if rect.size == Vector2.ZERO:
+		return Rect2()
+	var grow: Vector2 = Vector2(maxf(HIT_MIN_PX - rect.size.x, 0.0), maxf(HIT_MIN_PX - rect.size.y, 0.0)) * 0.5
+	return rect.grow_individual(grow.x, grow.y, grow.x, grow.y)
+
+
+## The opaque area of placement `index`'s picture as drawn now, in tank pixels
+## (at its item scale); empty when it is not drawn.
+func picture_rect(index: int) -> Rect2:
 	var node: Control = item_node(index)
 	var placement: Dictionary = aquarium.placement_at(index)
 	if node == null or placement.is_empty():
 		return Rect2()
 	var item_id: String = String(placement["id"])
 	var used: Rect2i = DecorArt.used_rect(aquarium.texture(item_id))
-	var scale_now: float = canvas_scale()
+	var scale_now: float = item_scale(item_id)
 	var top_left: Vector2 = node.position + (Vector2(used.position) - _pivot(item_id)) * scale_now
-	var rect: Rect2 = Rect2(top_left, Vector2(used.size) * scale_now)
-	var grow: Vector2 = Vector2(maxf(HIT_MIN_PX - rect.size.x, 0.0), maxf(HIT_MIN_PX - rect.size.y, 0.0)) * 0.5
-	return rect.grow_individual(grow.x, grow.y, grow.x, grow.y)
+	return Rect2(top_left, Vector2(used.size) * scale_now)
 
 
 ## The resident under `point`: its hit circle is centred on the body and as large as

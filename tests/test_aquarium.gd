@@ -218,7 +218,10 @@ func test_put_away_keeps_the_item_owned_refunds_nothing_and_it_can_be_placed_aga
 	return _finish()
 
 
-func test_layers_draw_water_then_floor_then_trophies_and_overlap_is_allowed() -> bool:
+## SOU-267 (Board 2026-12-24, m4-design.md 2.2): was "water, floor in placing order,
+## trophy last" (test_layers_draw_water_then_floor_then_trophies_...). The trophies
+## now stand on the back row, behind the player's floor decor.
+func test_layers_draw_water_then_trophies_then_floor_and_overlap_is_allowed() -> bool:
 	var aquarium: Aquarium = _new(2000)
 	aquarium.store.tiers_paid = 1
 	var trophy: Dictionary = aquarium.tap_card("trophy_1")
@@ -226,7 +229,7 @@ func test_layers_draw_water_then_floor_then_trophies_and_overlap_is_allowed() ->
 	var water: Dictionary = aquarium.tap_card("bubble_stream")
 	var floor_b: Dictionary = aquarium.tap_card("brain_coral")
 	var order: Array[int] = aquarium.draw_order()
-	assert_eq(order, [int(water["index"]), int(floor_a["index"]), int(floor_b["index"]), int(trophy["index"])], "water, floor in placing order, trophy last")
+	assert_eq(order, [int(water["index"]), int(trophy["index"]), int(floor_a["index"]), int(floor_b["index"])], "water, trophy, then floor in placing order")
 	aquarium.move(int(floor_a["index"]), 500, 0)
 	aquarium.move(int(floor_b["index"]), 500, 0)
 	assert_eq(aquarium.placement_count(), 4, "two items on the same spot are both kept")
@@ -282,9 +285,12 @@ func test_the_first_open_places_an_earned_trophy_once_and_it_can_be_put_away_and
 	assert_eq(aquarium.placed_decor_count(), 0, "a trophy never counts toward the 16")
 	var xs: Array[int] = []
 	for placement: Dictionary in aquarium.placements():
-		assert_eq(int(placement["y"]), Aquarium.FLOOR_Y, "on the sand")
+		# SOU-267: was `Aquarium.FLOOR_Y` ("on the sand"); trophies stand on the back row.
+		assert_eq(int(placement["y"]), aquarium.trophy_y(), "on the back row")
 		xs.append(int(placement["x"]))
 	assert_true(absi(xs[0] - xs[1]) >= 200, "at a free x, not on top of the other (%s)" % [xs])
+	# SOU-267: each at its home x.
+	assert_eq(xs, [70, 930], "at their home places")
 	assert_true(aquarium.place_new_trophies().is_empty(), "the second open places nothing")
 	# Put away, then place again free.
 	assert_eq(aquarium.tap_card("trophy_1")["tap"], Aquarium.Tap.TROPHY_PUT_AWAY, "a tap on a placed trophy takes it")
@@ -329,6 +335,231 @@ func test_a_trophy_that_is_no_longer_owned_is_dropped_silently_on_load() -> bool
 	aquarium.store.save()
 	var saved: ProgressStore = _reload(aquarium)
 	assert_eq(saved.placement_count(), 0, "the placement of a trophy that is not owned is dropped")
+	return _finish()
+
+
+# --- SOU-267: the trophy back row (Board 2026-12-24) -------------------------------------
+
+const HOMES: Dictionary = {"trophy_1": 70, "trophy_2": 930, "trophy_3": 178, "trophy_4": 822,
+	"trophy_5": 296, "trophy_6": 706, "trophy_7": 420, "trophy_8": 566}
+
+
+## The free x of the build before SOU-267: the x farthest from every floor item and
+## trophy placed, half the catalogue width kept inside, leftmost on a tie. Used to
+## write the trophy positions an old save holds.
+func _old_free_x(aquarium: Aquarium, item_id: String, taken: Array[int]) -> int:
+	var half: int = roundi(aquarium.width_percent(item_id) * 5.0)
+	var best_x: int = clampi(500, half, 1000 - half)
+	var best_gap: int = -1
+	var x: int = half
+	while x <= 1000 - half:
+		var gap: int = 1000
+		for other: int in taken:
+			gap = mini(gap, absi(other - x))
+		if gap > best_gap:
+			best_gap = gap
+			best_x = x
+		x += Aquarium.FREE_X_STEP
+	return best_x
+
+
+## Writes an old save: every tier cleared and seen, the trophies of `trophy_ids`
+## placed (in that order) where the old build put them, at the old y 950, after the
+## floor items of `floor_ids` at the old free x.
+func _write_old_save(trophy_ids: Array[String], floor_ids: Array[String] = []) -> Array[Dictionary]:
+	var probe: Aquarium = _new()
+	_remove(PROGRESS_PATH)
+	var placed: Array[Dictionary] = []
+	var taken: Array[int] = []
+	for item_id: String in floor_ids + trophy_ids:
+		var x: int = _old_free_x(probe, item_id, taken)
+		taken.append(x)
+		placed.append({"id": item_id, "x": x, "y": 950})
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("meta", "version", 5)
+	file.set_value("climb", "tiers_paid", 255)
+	file.set_value("aquarium", "trophy_seen", 255)
+	for item_id: String in floor_ids:
+		file.set_value("aquarium", "own_" + item_id, 1)
+	file.set_value("aquarium", "placed_count", placed.size())
+	for index: int in range(placed.size()):
+		file.set_value("aquarium", "p_%d" % (index + 1), "%s,%d,%d" % [placed[index]["id"], placed[index]["x"], placed[index]["y"]])
+	file.save(PROGRESS_PATH)
+	return placed
+
+
+func _load_saved() -> Aquarium:
+	var balance: Balance = Balance.load_default()
+	return Aquarium.new(Economy.new(ProgressStore.load_from(balance, PROGRESS_PATH), balance))
+
+
+## True when no two trophy pictures of `aquarium` overlap on the back row.
+func _assert_no_trophy_overlap(aquarium: Aquarium, label: String) -> void:
+	var list: Array[Dictionary] = aquarium.placements()
+	for a: int in range(list.size()):
+		for b: int in range(a + 1, list.size()):
+			var id_a: String = String(list[a]["id"])
+			var id_b: String = String(list[b]["id"])
+			if not aquarium.is_trophy(id_a) or not aquarium.is_trophy(id_b):
+				continue
+			var room: int = absi(int(list[a]["x"]) - int(list[b]["x"])) - aquarium.trophy_half_width(id_a) - aquarium.trophy_half_width(id_b)
+			assert_true(room >= 0, "%s: %s and %s do not overlap (room %d)" % [label, id_a, id_b, room])
+
+
+func test_the_trophy_row_numbers_are_data_and_the_eight_home_places_do_not_overlap() -> bool:
+	var aquarium: Aquarium = _new()
+	var balance: Balance = aquarium.balance
+	assert_true(balance.has("aquarium_trophy_scale") and balance.has("aquarium_trophy_y"), "the two row numbers are in balance.json")
+	assert_true(is_equal_approx(aquarium.trophy_scale(), 0.62), "trophies at 0.62 of the decor scale")
+	assert_eq(aquarium.trophy_y(), 893, "the back row at y 893")
+	assert_true(aquarium.trophy_y() > Aquarium.SAND_TOP and aquarium.trophy_y() < Aquarium.FLOOR_Y, "on the back edge of the sand, behind the floor line")
+	assert_true(is_equal_approx(aquarium.draw_scale("kelp"), 1.0), "decor keeps its scale")
+	var spots: Array[Vector2i] = []
+	for item_id: String in aquarium.trophy_ids():
+		assert_eq(aquarium.home_x(item_id), int(HOMES[item_id]), "%s has its home x in aquarium.json" % item_id)
+		var half: int = aquarium.trophy_half_width(item_id)
+		assert_true(half > 0 and half < roundi(aquarium.width_percent(item_id) * 5.0 * 1.5), "%s: half width %d follows the scale" % [item_id, half])
+		var home: int = aquarium.home_x(item_id)
+		assert_true(home - half >= 0 and home + half <= 1000, "%s: its home keeps it inside the tank" % item_id)
+		for spot: Vector2i in spots:
+			assert_true(absi(spot.x - home) >= half + spot.y, "%s: its home place does not overlap another" % item_id)
+		spots.append(Vector2i(home, half))
+	assert_eq(aquarium.home_x("kelp"), -1, "decor has no home x")
+	return _finish()
+
+
+func test_all_eight_trophies_auto_place_at_their_home_places_on_the_back_row() -> bool:
+	var aquarium: Aquarium = _new(5000)
+	# The player's decor first: it no longer pushes the trophies about.
+	for item_id: String in ["mossy_rock", "kelp", "giant_clam", "sea_arch", "anchor", "seagrass"]:
+		aquarium.tap_card(item_id)
+	aquarium.store.tiers_paid = 255
+	assert_eq(aquarium.place_new_trophies().size(), 8, "eight trophies placed")
+	for placement: Dictionary in aquarium.placements():
+		var item_id: String = String(placement["id"])
+		if not aquarium.is_trophy(item_id):
+			assert_eq(int(placement["y"]), Aquarium.FLOOR_Y, "%s stays at 950" % item_id)
+			continue
+		assert_eq(int(placement["x"]), int(HOMES[item_id]), "%s at its home x" % item_id)
+		assert_eq(int(placement["y"]), 893, "%s on the back row" % item_id)
+	_assert_no_trophy_overlap(aquarium, "auto-placed")
+	return _finish()
+
+
+func test_place_from_the_card_uses_the_home_x_or_the_freest_x_when_a_trophy_covers_it() -> bool:
+	var aquarium: Aquarium = _new()
+	aquarium.store.tiers_paid = 0b101
+	aquarium.store.trophy_seen = 0b101
+	# A big floor item on trophy_1's home: floor decor does not count.
+	aquarium.store.set_owned_count("mossy_rock", 1)
+	aquarium.place_from_storage("mossy_rock")
+	aquarium.move(0, 70, 0)
+	var first: Dictionary = aquarium.tap_card("trophy_1")
+	assert_eq(first["tap"], Aquarium.Tap.TROPHY_PLACED, "placed from the card")
+	assert_eq(int(aquarium.placement_at(int(first["index"]))["x"]), 70, "at its home x, the rock does not count")
+	# trophy_1 dragged onto trophy_3's home: trophy_3 goes to the freest x.
+	aquarium.move(int(first["index"]), 178, 0)
+	assert_eq(int(aquarium.placement_at(int(first["index"]))["y"]), 893, "a drag keeps the trophy on the row")
+	var third: Dictionary = aquarium.tap_card("trophy_3")
+	var x: int = int(aquarium.placement_at(int(third["index"]))["x"])
+	assert_true(x != 178, "its home is covered, so not there (%d)" % x)
+	var spots: Array[Vector2i] = [Vector2i(178, aquarium.trophy_half_width("trophy_1"))]
+	assert_eq(x, aquarium.trophy_free_x("trophy_3", spots), "at the freest x of the row")
+	assert_true(x > 600, "the far side of the row (%d)" % x)
+	_assert_no_trophy_overlap(aquarium, "card")
+	# A floor item's free x no longer counts the trophies.
+	var empty: Aquarium = _new()
+	var free_in_empty: int = empty.free_x("kelp")
+	var with_trophies: Aquarium = _new()
+	with_trophies.store.tiers_paid = 255
+	with_trophies.place_new_trophies()
+	assert_eq(with_trophies.free_x("kelp"), free_in_empty, "floor decor ignores the trophies")
+	return _finish()
+
+
+func test_an_old_save_with_eight_trophies_moves_them_into_the_row_once() -> bool:
+	var old: Array[Dictionary] = _write_old_save(["trophy_1", "trophy_2", "trophy_3", "trophy_4", "trophy_5", "trophy_6", "trophy_7", "trophy_8"],
+			["mossy_rock", "kelp", "anchor", "giant_clam", "pebbles", "seagrass"])
+	var aquarium: Aquarium = _load_saved()
+	var list: Array[Dictionary] = aquarium.placements()
+	assert_eq(list.size(), old.size(), "no placement lost or added")
+	var seen: Dictionary = {}
+	for index: int in range(list.size()):
+		var item_id: String = String(list[index]["id"])
+		assert_eq(item_id, String(old[index]["id"]), "the order is kept")
+		assert_true(not seen.has(item_id), "%s once" % item_id)
+		seen[item_id] = true
+		if aquarium.is_trophy(item_id):
+			assert_eq(int(list[index]["y"]), 893, "%s on the row" % item_id)
+		else:
+			assert_eq(list[index], old[index], "%s untouched" % item_id)
+	_assert_no_trophy_overlap(aquarium, "old save")
+	# The file holds the new row.
+	var saved: Array[Dictionary] = _reload(aquarium).placements()
+	assert_eq(saved, list, "saved at once")
+	# A second load changes nothing.
+	var again: Aquarium = _load_saved()
+	assert_true(not again.settle_trophy_row(), "nothing left to settle")
+	assert_eq(again.placements(), list, "the second load changes nothing")
+	return _finish()
+
+
+func test_an_old_save_keeps_a_trophy_that_does_not_overlap_where_it_stood() -> bool:
+	_remove(PROGRESS_PATH)
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("meta", "version", 5)
+	file.set_value("climb", "tiers_paid", 0b111)
+	file.set_value("aquarium", "trophy_seen", 0b111)
+	file.set_value("aquarium", "placed_count", 3)
+	file.set_value("aquarium", "p_1", "trophy_1,500,950")
+	file.set_value("aquarium", "p_2", "trophy_2,520,950")
+	file.set_value("aquarium", "p_3", "trophy_3,300,950")
+	file.save(PROGRESS_PATH)
+	var aquarium: Aquarium = _load_saved()
+	var list: Array[Dictionary] = aquarium.placements()
+	assert_eq(int(list[2]["x"]), 300, "trophy_3 overlapped nothing: it keeps its x")
+	assert_eq(int(list[0]["x"]), 70, "trophy_1 overlapped trophy_2: home")
+	assert_eq(int(list[1]["x"]), 930, "trophy_2 overlapped trophy_1: home")
+	for placement: Dictionary in list:
+		assert_eq(int(placement["y"]), 893, "all on the row")
+	return _finish()
+
+
+func test_an_old_save_with_one_trophy_put_away_keeps_it_put_away() -> bool:
+	var ids: Array[String] = ["trophy_1", "trophy_2", "trophy_3", "trophy_4", "trophy_6", "trophy_7", "trophy_8"]
+	_write_old_save(ids)
+	var aquarium: Aquarium = _load_saved()
+	assert_eq(aquarium.placement_count(), 7, "seven placed")
+	assert_eq(aquarium.placed_count("trophy_5"), 0, "trophy_5 stays put away")
+	assert_eq(aquarium.card_state("trophy_5"), Aquarium.CardState.TROPHY_STORAGE, "in storage")
+	assert_true(aquarium.place_new_trophies().is_empty(), "the open places nothing")
+	assert_true(not aquarium.has_unseen_trophy(), "no dot")
+	for placement: Dictionary in aquarium.placements():
+		assert_eq(int(placement["y"]), 893, "%s on the row" % placement["id"])
+	_assert_no_trophy_overlap(aquarium, "one put away")
+	assert_eq(_reload(aquarium).placed_count_of("trophy_5"), 0, "and in the file")
+	return _finish()
+
+
+func test_after_the_move_a_drag_keeps_y_and_the_move_never_runs_again() -> bool:
+	_write_old_save(["trophy_1", "trophy_2", "trophy_3", "trophy_4", "trophy_5", "trophy_6", "trophy_7", "trophy_8"])
+	var aquarium: Aquarium = _load_saved()
+	# The player drags trophy_1 right onto trophy_3 (overlap is allowed).
+	var first: int = -1
+	var third_x: int = 0
+	for index: int in range(aquarium.placement_count()):
+		var placement: Dictionary = aquarium.placement_at(index)
+		if placement["id"] == "trophy_1":
+			first = index
+		elif placement["id"] == "trophy_3":
+			third_x = int(placement["x"])
+	assert_true(aquarium.move(first, third_x, 100), "dragged")
+	var dragged: Dictionary = aquarium.placement_at(first)
+	assert_eq(int(dragged["y"]), 893, "a drag keeps y on the row")
+	assert_eq(int(dragged["x"]), third_x, "and x where the player put it")
+	var after: Array[Dictionary] = aquarium.placements()
+	var again: Aquarium = _load_saved()
+	assert_eq(again.placements(), after, "the next load does not move it back")
 	return _finish()
 
 

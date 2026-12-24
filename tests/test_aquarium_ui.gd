@@ -460,6 +460,121 @@ func test_overlapping_items_select_the_one_drawn_in_front() -> bool:
 	return _stop()
 
 
+# --- SOU-267: the trophy back row (Board 2026-12-24) -----------------------------------------------
+
+const TROPHY_SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1440, 1920)]
+
+
+## The placement index of every trophy in the tank, by id.
+func _trophy_indices(rules: Aquarium) -> Dictionary:
+	var found: Dictionary = {}
+	for index: int in range(rules.placement_count()):
+		var item_id: String = String(rules.placement_at(index)["id"])
+		if rules.is_trophy(item_id):
+			found[item_id] = index
+	return found
+
+
+func test_eight_auto_placed_trophies_are_drawn_smaller_in_one_row_with_no_picture_overlap() -> bool:
+	await _start(0)
+	_economy.store.tiers_paid = 255
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	var rules: Aquarium = screen.rules()
+	var trophies: Dictionary = _trophy_indices(rules)
+	assert_eq(trophies.size(), 8, "eight trophies auto-placed on the open")
+	for size: Vector2i in TROPHY_SIZES:
+		await _resize(size)
+		var rects: Dictionary = {}
+		for item_id: String in trophies.keys():
+			var index: int = int(trophies[item_id])
+			var rect: Rect2 = tank.picture_rect(index)
+			rects[item_id] = rect
+			var used: Rect2i = DecorArt.used_rect(rules.texture(item_id))
+			assert_true(absf(rect.size.x - float(used.size.x) * tank.canvas_scale() * 0.62) <= 0.5, "%s at %s: drawn at 0.62 of the decor scale (%.1f px)" % [item_id, size, rect.size.x])
+			var art: TextureRect = tank.item_node(index).get_node("Art") as TextureRect
+			assert_true(absf(art.size.x - DecorArt.CANVAS * tank.canvas_scale() * 0.62) <= 0.5, "%s: the picture node follows" % item_id)
+			var shadow: TextureRect = tank.item_node(index).get_node("Shadow") as TextureRect
+			assert_true(is_equal_approx(shadow.size.x, art.size.x), "%s: and its shadow" % item_id)
+			var outline: TextureRect = tank.item_node(index).get_node("Outline/O0") as TextureRect
+			assert_true(is_equal_approx(outline.size.x, art.size.x), "%s: and its gold outline" % item_id)
+			var base_y: float = tank.item_node(index).position.y
+			assert_true(absf(base_y - 0.893 * tank.size.y) <= 1.0, "%s stands at y 893 (%.1f of %.1f)" % [item_id, base_y, tank.size.y])
+			assert_true(rect.position.x >= -0.5 and rect.end.x <= tank.size.x + 0.5, "%s inside the tank at %s" % [item_id, size])
+		var ids: Array = rects.keys()
+		for a: int in range(ids.size()):
+			for b: int in range(a + 1, ids.size()):
+				var rect_a: Rect2 = rects[ids[a]] as Rect2
+				var rect_b: Rect2 = rects[ids[b]] as Rect2
+				assert_true(not rect_a.intersects(rect_b), "%s: %s %s and %s %s do not overlap" % [size, ids[a], rect_a, ids[b], rect_b])
+	# The hit area and the landing mark follow the smaller picture.
+	await _resize(TROPHY_SIZES[0])
+	var gate: int = int(trophies["trophy_8"])
+	var gate_rect: Rect2 = tank.picture_rect(gate)
+	var beside: Vector2 = Vector2(gate_rect.end.x + 12.0, gate_rect.get_center().y)
+	assert_true(maxf(gate_rect.size.x, 96.0) * 0.5 + 12.0 < DecorArt.used_rect(rules.texture("trophy_8")).size.x * tank.canvas_scale() * 0.5, "the probe point is inside the old full-size picture")
+	assert_eq(tank.item_at(beside), -1, "a tap just beside the smaller trophy hits nothing")
+	assert_eq(tank.item_at(gate_rect.get_center()), gate, "a tap on it selects it")
+	var mark: Rect2 = tank.mark_rect_for(gate, tank.item_node(gate).position.x)
+	assert_true(absf(mark.size.x - maxf(gate_rect.size.x * AquariumTokens.MARK_WIDTH_FACTOR, AquariumTokens.MARK_MIN.x)) <= 0.5, "the landing mark follows (%.1f)" % mark.size.x)
+	assert_true(absf(mark.get_center().y - 0.893 * tank.size.y) <= 1.0, "on the back row")
+	return _stop()
+
+
+func test_floor_decor_is_drawn_in_front_of_trophies_and_is_selected_and_dragged_where_they_cross() -> bool:
+	await _start(1000)
+	_economy.store.tiers_paid = 255
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	var rules: Aquarium = screen.rules()
+	_press(_card("mossy_rock", 2))
+	var rock: int = tank.selected_index()
+	var gate: int = int(_trophy_indices(rules)["trophy_8"])
+	rules.move(rock, 566, 0)
+	tank.refresh()
+	tank.deselect()
+	var layer: Control = tank.items_layer()
+	assert_true(tank.item_node(rock).get_index() > tank.item_node(gate).get_index(), "the rock is drawn in front of the trophy")
+	var overlap: Rect2 = tank.picture_rect(rock).intersection(tank.picture_rect(gate))
+	assert_true(overlap.has_area(), "they cross (%s)" % overlap)
+	var point: Vector2 = overlap.get_center()
+	assert_eq(tank.item_at(point), rock, "a tap where they cross picks the rock in front")
+	var gate_before: Dictionary = rules.placement_at(gate)
+	tank.touch_down(point)
+	assert_eq(tank.selected_index(), rock, "touch-down selects the rock")
+	tank.touch_move(point + Vector2(200.0, 0.0))
+	assert_true(tank.is_dragging(), "and drags it")
+	assert_eq(layer.get_child(layer.get_child_count() - 1), tank.item_node(rock), "held on top")
+	tank.touch_up(point + Vector2(200.0, 0.0))
+	var moved: Dictionary = rules.placement_at(rock)
+	assert_true(int(moved["x"]) > 600, "the rock moved right (%s)" % moved)
+	assert_eq(int(moved["y"]), Aquarium.FLOOR_Y, "floor decor stays at 950")
+	assert_eq(rules.placement_at(gate), gate_before, "the trophy did not move")
+	assert_true(tank.item_node(rock).get_index() > tank.item_node(gate).get_index(), "after the drop the rock is still in front")
+	return _stop()
+
+
+func test_a_dragged_trophy_keeps_its_y_on_the_back_row() -> bool:
+	await _start(0)
+	_economy.store.tiers_paid = 0b1
+	var screen: AquariumScreen = await _open()
+	var tank: AquariumTank = screen.tank()
+	var rules: Aquarium = screen.rules()
+	var index: int = int(_trophy_indices(rules)["trophy_1"])
+	var start: Vector2 = tank.picture_rect(index).get_center()
+	tank.touch_down(start)
+	tank.touch_move(Vector2(tank.size.x * 0.5, tank.size.y * 0.3))
+	assert_true(tank.is_dragging(), "dragged")
+	tank.touch_up(Vector2(tank.size.x * 0.5, tank.size.y * 0.3))
+	var placement: Dictionary = rules.placement_at(index)
+	assert_eq(int(placement["y"]), 893, "y stays on the back row")
+	assert_true(absf(float(placement["x"]) - 500.0) <= 60.0, "x follows the finger (%s)" % placement)
+	assert_true(absf(tank.item_node(index).position.y - 0.893 * tank.size.y) <= 1.0, "drawn back on the row")
+	var saved: Dictionary = _saved().placements()[0]
+	assert_eq(saved, placement, "saved")
+	return _stop()
+
+
 func test_put_away_shrinks_the_item_keeps_it_owned_and_plays_drop_swap_at_1_1() -> bool:
 	await _start(300)
 	var screen: AquariumScreen = await _open()
