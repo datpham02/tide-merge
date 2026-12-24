@@ -134,6 +134,10 @@ const STATE_CREATURE_BOX: float = 260.0
 const STATE_TEXT_GAP: float = 24.0
 const STATE_SUB_GAP: float = 12.0
 const STATE_TEXT_SIDE: float = 100.0
+## The message's size: Fredoka's body size (SOU-269). At the raised UiTokens.FONT_BODY the
+## longest message ("Sign in with Google Play Games to see the ranking.") took a third line
+## and pushed the second line onto the sand.
+const STATE_MESSAGE_FONT: int = 58
 const STATE_BOB_PX: float = 6.0
 const STATE_BOB_S: float = 3.0
 
