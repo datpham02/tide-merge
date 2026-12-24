@@ -705,6 +705,9 @@ func test_b19_in_game_draw_order_and_the_bitten_piece() -> bool:
 	var game: Node2D = setup[0]
 	var piece: Piece = setup[1]
 	var view: SharkView = game.shark_view
+	# The test drives the view's clock: a slow frame at the test speed can pass
+	# more than SNAP_AT of game time in one `_process` and free the picture.
+	view.set_process(false)
 	var world: Node2D = game._world
 	var swim: Node2D = view.swim_layer()
 	assert_eq(swim.get_parent(), world, "the swimming shark is in the world")
@@ -754,16 +757,25 @@ func test_b19_pause_freezes_the_bite() -> bool:
 	var game: Node2D = setup[0]
 	var piece: Piece = setup[1]
 	var view: SharkView = game.shark_view
+	# The test moves the bite to just after the snap itself, with no frame in
+	# between, so a slow frame cannot carry it past the effect.
+	view.set_process(false)
 	game._on_shark_bit(piece, piece.position)
-	await _wait_until(func() -> bool: return view.bite_time() >= SharkView.SNAP_AT + 0.02, 60)
+	view.advance(SharkView.SNAP_AT + 0.02)
+	assert_true(_near(view.bite_time(), SharkView.SNAP_AT + 0.02), "just after the snap")
 	game._set_paused(true)
+	view.set_process(true)
 	var held: float = view.bite_time()
 	var counts: Dictionary = view.fx_counts()
+	assert_true(int(counts["ring"]) > 0 and int(counts["burps"]) > 0, "the effect is live")
 	for _frame: int in 20:
 		await tree().process_frame
 	assert_eq(view.bite_time(), held, "the bite's clock is frozen")
 	assert_eq(view.fx_counts(), counts, "the effect is frozen")
 	game._set_paused(false)
+	# Unpaused, the same `_process` runs the clock again.
+	await _wait_until(func() -> bool: return view.bite_time() != held, 10)
+	assert_true(view.bite_time() != held, "the clock runs again after Pause")
 	await _shut_down(game)
 	return true
 
