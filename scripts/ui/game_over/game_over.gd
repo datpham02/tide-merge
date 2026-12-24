@@ -558,7 +558,7 @@ func _coin_step(index: int) -> void:
 		pitch = lerpf(COIN_PITCH_FROM, COIN_PITCH_TO, float(index) / float(_steps_total - 1))
 	_bounce_coin()
 	# Phase 4 10.2 (SOU-264): 2 gold sparkles leave the coin icon per step.
-	ResultKit.coin_sparkles(self, _panel, _coin_icon, index, reduce_motion)
+	ResultKit.coin_sparkles(self, _coin_icon, index, reduce_motion)
 	var audio: AudioDirector = get_node_or_null("/root/Audio") as AudioDirector
 	if audio != null and AudioDirector.CUES.has(COIN_CUE):
 		audio.play_cue(COIN_CUE, pitch)

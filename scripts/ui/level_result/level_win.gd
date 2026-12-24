@@ -660,7 +660,7 @@ func _on_coin_progress(progress: float) -> void:
 			pitch = lerpf(COIN_PITCH_FROM, COIN_PITCH_TO, float(_steps_done) / float(_steps_total - 1))
 		_bounce_coin()
 		# Phase 4 10.2 (SOU-264): 2 gold sparkles leave the coin icon per step.
-		ResultKit.coin_sparkles(self, _panel, _coin_icon, _steps_done, reduce_motion)
+		ResultKit.coin_sparkles(self, _coin_icon, _steps_done, reduce_motion)
 		_play_coin_cue(pitch)
 		coin_stepped.emit(_steps_done, _steps_total, pitch)
 		_steps_done += 1

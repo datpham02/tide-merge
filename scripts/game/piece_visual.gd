@@ -92,6 +92,9 @@ func _make_layer(layer_name: String, texture: Texture2D, sprite_scale: float, pa
 	sprite.name = layer_name
 	sprite.texture = texture
 	sprite.scale = Vector2(sprite_scale, sprite_scale)
+	# Drawn at a small part of the 512 px art: the import's mipmaps keep the outline
+	# smooth (Board 2026-12-24, SOU-264). The project's default filter is not changed.
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.visible = texture != null
 	if parent == null:
 		parent = _squash

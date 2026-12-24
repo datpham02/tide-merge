@@ -32,6 +32,7 @@ var _progress_path: String = TestCase.unique_user_path("test_phase4_effects_b5_p
 var _nodes: Array[Node] = []
 var _original_size: Vector2i = Vector2i.ZERO
 var _closest_gap: float = INF
+var _worst_overlap: float = 0.0
 
 
 # --- Helpers -----------------------------------------------------------------------------------
@@ -117,6 +118,48 @@ func _text_rect(label: Label) -> Rect2:
 	var text_size: Vector2 = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
 	var box: Rect2 = label.get_global_rect()
 	return Rect2(box.get_center() - text_size * 0.5, text_size)
+
+
+## The toast's rectangles no star may cross (global): the seal's, the coin icon's, and the text of "NEW", the
+## name and "+N" (each label's text placed by its own alignment).
+func _toast_keep_clear(toast: BookToast) -> Dictionary:
+	var out: Dictionary = {}
+	for node_name: String in ["Seal", "CoinIcon"]:
+		var node: Control = toast.find_child(node_name, true, false) as Control
+		if node != null:
+			out[node_name] = node.get_global_rect()
+	for node_name: String in ["NewLabel", "NameLabel", "CoinLabel"]:
+		var label: Label = toast.find_child(node_name, true, false) as Label
+		if label == null:
+			continue
+		var font: Font = label.get_theme_font("font")
+		var text_size: Vector2 = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size"))
+		var box: Rect2 = label.get_global_rect()
+		var x: float = box.position.x
+		if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+			x = box.get_center().x - text_size.x * 0.5
+		out[node_name] = Rect2(Vector2(x, box.get_center().y - text_size.y * 0.5), text_size)
+	return out
+
+
+## The number of whole screen pixels of `rect` on which the star drawn in `box` (the texture stretched to the box)
+## has an alpha above 0.05.
+func _star_pixels_in(star: Image, box: Rect2, rect: Rect2) -> int:
+	if not box.intersects(rect):
+		return 0
+	var shared: Rect2 = box.intersection(rect)
+	var count: int = 0
+	for y: int in range(int(floor(shared.position.y)), int(ceil(shared.end.y))):
+		for x: int in range(int(floor(shared.position.x)), int(ceil(shared.end.x))):
+			var at: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5)
+			if not shared.has_point(at):
+				continue
+			var uv: Vector2 = (at - box.position) / box.size
+			var px: int = clampi(int(uv.x * float(star.get_width())), 0, star.get_width() - 1)
+			var py: int = clampi(int(uv.y * float(star.get_height())), 0, star.get_height() - 1)
+			if star.get_pixel(px, py).a > 0.05:
+				count += 1
+	return count
 
 
 ## The visible labels with text under `root`.
@@ -326,6 +369,46 @@ func test_b4_the_effect_particles_sample_their_mipmaps() -> bool:
 	return true
 
 
+## Board 2026-12-24 (second review): the pieces' layers sample their mipmaps too. Every view of a piece (the pool,
+## the NEXT bubble, the piece in the hand, the specials) is a PieceVisual, so its layers carry the filter. The
+## default set's creature art and the specials import their mipmaps; the other sets are reported.
+func test_the_piece_layers_sample_their_mipmaps() -> bool:
+	var balance: Balance = Balance.load_default()
+	var textures: CreatureTextures = CreatureTextures.new()
+	var views: Array[PieceVisual] = []
+	for number: int in range(1, 12):
+		var view: PieceVisual = PieceVisual.new()
+		view.setup(number, balance, textures, 60.0)
+		views.append(view)
+	for code: int in [SpecialPieces.PEARL, SpecialPieces.BUOY, SpecialPieces.JELLYFISH]:
+		var special: PieceVisual = PieceVisual.new()
+		special.setup_special(code, balance, textures, 60.0)
+		views.append(special)
+	for view: PieceVisual in views:
+		var layers: Array[Node] = view.find_children("*", "Sprite2D", true, false)
+		assert_true(layers.size() >= 1, "%s: layers" % view.creature_id)
+		for layer: Node in layers:
+			var sprite: Sprite2D = layer as Sprite2D
+			assert_true(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "%s %s: linear with mipmaps" % [view.creature_id, sprite.name])
+			if sprite.texture != null:
+				assert_true(sprite.texture.get_image().has_mipmaps(), "%s %s: its texture has mipmaps" % [view.creature_id, sprite.name])
+		view.free()
+	assert_eq(int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", 1)), 1, "the project default stays linear")
+	# The other creature sets: reported, not asserted (their imports are not this Task's).
+	var catalog: SkinCatalog = SkinCatalog.load_default()
+	for set_id: String in catalog.ids_in(SkinCatalog.CATEGORY_CREATURE_SET):
+		var set_textures: CreatureTextures = CreatureTextures.for_set(set_id, catalog)
+		var without: Array[String] = []
+		for number: int in range(1, 12):
+			var creature: String = balance.creature_id(number)
+			for layer_name: String in [CreatureTextures.LAYER_BUBBLE_BACK, CreatureTextures.LAYER_BASE, CreatureTextures.LAYER_BUBBLE_FRONT, CreatureTextures.LAYER_EYES_OPEN, CreatureTextures.LAYER_EYES_CLOSED]:
+				var texture: Texture2D = set_textures.get_layer(creature, layer_name)
+				if texture != null and not texture.get_image().has_mipmaps():
+					without.append("%s_%s" % [creature, layer_name])
+		print("  creature set %s: %d layer textures without mipmaps %s" % [set_id, without.size(), without if without.size() <= 3 else ""])
+	return true
+
+
 # --- B25: the toast ------------------------------------------------------------------------------
 
 func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_reduce_motion() -> bool:
@@ -363,6 +446,21 @@ func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_redu
 	# The toast's fade-in is the plate's and the row's: the sparkles are not dimmed by it.
 	assert_true(toast.self_modulate.a < 0.01 and toast.row().modulate.a < 0.01, "the plate and the row start transparent")
 	assert_true(is_equal_approx(toast.modulate.a, 1.0), "the toast itself (and so the sparkles) is not faded in")
+	# Board 2026-12-24 (second review): six angles that leave the texts free.
+	var degrees: Array[float] = [-60.0, -100.0, -140.0, 140.0, 100.0, 60.0]
+	var angles: Array[float] = BookToast.sparkle_angles()
+	assert_eq(angles.size(), 6, "six angles")
+	for index: int in range(mini(angles.size(), 6)):
+		assert_true(is_equal_approx(angles[index], deg_to_rad(degrees[index])), "#%d at %.0f degrees" % [index, degrees[index]])
+	# What no star may cross: "NEW", the seal, the name and the coins (icon and "+N").
+	var keep_clear: Dictionary = _toast_keep_clear(toast)
+	assert_eq(keep_clear.size(), 5, "the seal, NEW, the name, the coin icon and +N are measured")
+	var closest: float = INF
+	var box_overlap: float = 0.0
+	var box_overlap_frames: Dictionary = {}
+	var star: Image = ResultKit.SPARKLE_STAR_ART.get_image()
+	if star.is_compressed():
+		star.decompress()
 	var seen_sides: Array[float] = []
 	var frames: int = int(round(0.6 / FRAME))
 	for frame: int in range(1, frames):
@@ -376,8 +474,19 @@ func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_redu
 			var side: float = sprite.size.x
 			seen_sides.append(side)
 			assert_true(side >= 28.0 - EPS and side <= 40.0 + EPS, "t %.2f: box 28 to 40 px (%.1f)" % [t, side])
-			var at: Vector2 = sprite.get_global_rect().get_center()
-			var expected: Vector2 = centre + ResultKit.spray_offset(TAU * float(index) / 6.0, 90.0, p, 38.0)
+			var box: Rect2 = sprite.get_global_rect()
+			for what: String in keep_clear:
+				var rect: Rect2 = keep_clear[what]
+				closest = minf(closest, _gap(box, rect))
+				if box.intersects(rect):
+					var corner: Rect2 = box.intersection(rect)
+					box_overlap = maxf(box_overlap, maxf(corner.size.x, corner.size.y))
+					box_overlap_frames[frame] = true
+				# Crossing: a visible pixel of the star (texture alpha above 0.05) inside the rectangle.
+				var crossing: int = _star_pixels_in(star, box, rect)
+				assert_eq(crossing, 0, "t %.2f #%d (%.0f degrees): %d star pixels cross %s %s" % [t, index, degrees[index], crossing, what, rect])
+			var at: Vector2 = box.get_center()
+			var expected: Vector2 = centre + ResultKit.spray_offset(angles[index], 90.0, p, 38.0)
 			assert_true(at.distance_to(expected) < 0.5, "t %.2f #%d: from the picture's edge (38 px), eased 90 px further (%s, %s)" % [t, index, at, expected])
 			var alpha: float = sprite.modulate.a
 			if p <= 0.6:
@@ -387,6 +496,7 @@ func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_redu
 		if frame == 6:
 			assert_eq(_spray_sprites(layer, BookToast.SPARKLE_TAG).size(), 6, "all 6 alive at 0.1 s")
 	assert_true(seen_sides.max() > 39.0 and seen_sides.min() < 29.0, "they twinkle between 28 and 40 px")
+	print("  toast: no star pixel crosses the seal, NEW, the name or the coins; their boxes touch those rectangles by up to %.1f px in %d frames (closest gap %.1f px)" % [box_overlap, box_overlap_frames.size(), closest])
 	_step_sprays(layer, BookToast.SPARKLE_TAG, known)
 	await tree().process_frame
 	assert_eq(_spray_sprites(layer, BookToast.SPARKLE_TAG).size(), 0, "gone after 0.6 s (freed)")
@@ -423,7 +533,10 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 	var known: Array[Tween] = []
 	var made: int = 0
 	var peak: int = 0
+	var peak_pairs: int = 0
+	var icon: Control = screen.get_node("%CoinIcon") as Control
 	_closest_gap = INF
+	_worst_overlap = 0.0
 	for frame: int in range(int(round(seconds / FRAME))):
 		if count.is_valid():
 			count.custom_step(FRAME)
@@ -434,20 +547,32 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 		made += fresh.size()
 		for spray: Control in fresh:
 			assert_eq(spray.get_child_count(), 2, "%s: 2 sparkles per step" % tag)
+			# Drawn behind the coin icon: before the branch that holds it, in the same parent.
+			var branch: Control = ResultKit.behind_layer(icon)
+			assert_true(spray.get_parent() == branch.get_parent() and spray.get_index() < branch.get_index(), "%s: drawn behind the coin icon" % tag)
 		_step_sprays(screen, ResultKit.COIN_SPARKLE_TAG, known)
 		# The containers lay the new "+N" out at the frame's end, as on screen (every tween here is paused).
 		await tree().process_frame
 		var live: int = UiMotion.live_sparkles(screen)
 		peak = maxi(peak, live)
 		assert_true(live <= UiTokens.SPARKLE_MAX_LIVE, "%s: at most 16 live (%d)" % [tag, live])
+		var boxes: Array[Rect2] = []
 		for sprite: TextureRect in _spray_sprites(screen, ResultKit.COIN_SPARKLE_TAG):
 			var box: Rect2 = sprite.get_global_rect()
-			assert_true(box.size.x >= 24.0 - EPS and box.size.x <= 34.0 + EPS, "%s: box 34 to 24 px (%.1f)" % [tag, box.size.x])
+			assert_true(box.size.x >= 20.0 - EPS and box.size.x <= 26.0 + EPS, "%s: box 26 to 20 px (%.1f)" % [tag, box.size.x])
 			for label: Label in _labels(screen):
 				var text: Rect2 = _text_rect(label)
 				_closest_gap = minf(_closest_gap, _gap(box, text))
 				assert_true(not box.intersects(text), "%s frame %d: a sparkle %s touches \"%s\" %s" % [tag, frame, box, label.text, text])
-	print("  %s: the closest coin sparkle box came %.1f px from a label's text box" % [tag, _closest_gap])
+			# No two live stars overlap by more than a quarter of the smaller one's box.
+			for other: Rect2 in boxes:
+				var shared: float = box.intersection(other).get_area() if box.intersects(other) else 0.0
+				var share: float = shared / minf(box.get_area(), other.get_area())
+				_worst_overlap = maxf(_worst_overlap, share)
+				assert_true(share <= 0.25, "%s frame %d: two stars overlap by %.0f %% of a box" % [tag, frame, share * 100.0])
+			boxes.append(box)
+			peak_pairs = maxi(peak_pairs, boxes.size())
+	print("  %s: the closest coin sparkle box came %.1f px from a label's text box; the largest overlap of two stars was %.0f %% of a box; at most %d stars live" % [tag, _closest_gap, _worst_overlap * 100.0, peak_pairs])
 	return [steps.size(), made, peak]
 
 
@@ -478,7 +603,7 @@ func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
 	var seconds: float = GameOverScreen.countup_seconds(64, Balance.load_default())
 	var icon: Control = over.get_node("%CoinIcon") as Control
 	var centre: Vector2 = icon.get_global_rect().get_center()
-	# The first step's sparkles: at its frame, both on the icon's centre, going to -45 and -135 degrees.
+	# The first step's sparkles: at its frame, both on the icon's edge (34 px), going to -65 and -155 degrees.
 	var first: Array[Control] = []
 	var known: Array[Tween] = []
 	count.pause()
@@ -491,15 +616,17 @@ func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
 		for sprite: Node in pair:
 			assert_eq((sprite as TextureRect).modulate, Color(UiTokens.GOLD, 1.0), "tinted GOLD #FFC531")
 			assert_eq((sprite as TextureRect).texture, ResultKit.SPARKLE_STAR_ART, "the painted star")
-			assert_true(is_equal_approx((sprite as Control).size.x, 34.0), "box 34 px at the start")
-			assert_true((sprite as Control).get_global_rect().get_center().distance_to(centre) < 1.0, "they leave the coin icon's centre")
-		var reach: float = ResultKit.COIN_SPARKLE_REACH
-		var frames: int = int(round(0.45 / FRAME))
+			assert_true(is_equal_approx((sprite as Control).size.x, 26.0), "box 26 px at the start")
+			var from_centre: float = (sprite as Control).get_global_rect().get_center().distance_to(centre)
+			assert_true(absf(from_centre - 34.0) < 1.0, "they leave the coin icon's edge, 34 px from its centre (%.1f)" % from_centre)
+		var reach: float = 34.0 + 30.0
+		assert_true(is_equal_approx(ResultKit.COIN_SPARKLE_START, 34.0) and is_equal_approx(ResultKit.COIN_SPARKLE_REACH, 30.0), "34 px out, then 30 px further")
+		var frames: int = int(round(0.32 / FRAME))
 		for frame: int in range(1, frames + 2):
 			_step_sprays(over, ResultKit.COIN_SPARKLE_TAG, known)
 			if frame >= frames:
 				continue
-			var p: float = float(frame) / float(frames)
+			var p: float = float(frame) * FRAME / 0.32
 			var alpha: float = (pair[0] as CanvasItem).modulate.a
 			if p <= 0.5:
 				assert_true(is_equal_approx(alpha, 1.0), "frame %d: full alpha for the first half (%.2f)" % [frame, alpha])
@@ -509,12 +636,12 @@ func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
 				centre = icon.get_global_rect().get_center()
 				var a: Vector2 = (pair[0] as Control).get_global_rect().get_center() - centre
 				var b: Vector2 = (pair[1] as Control).get_global_rect().get_center() - centre
-				assert_true(absf(rad_to_deg(a.angle()) + 45.0) < 1.0 and absf(rad_to_deg(b.angle()) + 135.0) < 1.0, "even steps: -45 and -135 degrees (%.1f, %.1f)" % [rad_to_deg(a.angle()), rad_to_deg(b.angle())])
-				assert_true(a.length() > reach - 1.0 and a.length() <= reach + 0.5, "about %.0f px out near 0.45 s (%.1f)" % [reach, a.length()])
-				assert_true((pair[0] as Control).size.x < 25.0, "the box ends near 24 px (%.1f)" % (pair[0] as Control).size.x)
+				assert_true(absf(rad_to_deg(a.angle()) + 65.0) < 1.0 and absf(rad_to_deg(b.angle()) + 155.0) < 1.0, "even steps: -65 and -155 degrees (%.1f, %.1f)" % [rad_to_deg(a.angle()), rad_to_deg(b.angle())])
+				assert_true(a.length() > reach - 1.0 and a.length() <= reach + 0.5, "about %.0f px out near 0.32 s (%.1f)" % [reach, a.length()])
+				assert_true((pair[0] as Control).size.x < 21.0, "the box ends near 20 px (%.1f)" % (pair[0] as Control).size.x)
 		await tree().process_frame
-		assert_true(not is_instance_valid(first[0]) or first[0].is_queued_for_deletion() or first[0].get_parent() == null, "freed after 0.45 s")
-	assert_eq(ResultKit.coin_sparkle_angles(1), [deg_to_rad(-60.0), deg_to_rad(-120.0)] as Array[float], "odd steps: -60 and -120 degrees")
+		assert_true(not is_instance_valid(first[0]) or first[0].is_queued_for_deletion() or first[0].get_parent() == null, "freed after 0.32 s")
+	assert_eq(ResultKit.coin_sparkle_angles(1), [deg_to_rad(-110.0), deg_to_rad(160.0)] as Array[float], "odd steps: -110 and 160 degrees")
 	# The rest of the count on this clock: one spray per step, at most 16 live, never over a text.
 	var result: Array[int] = await _drive_count(over, count, seconds + 0.5, steps, "Game Over")
 	var total: int = mini(64, Balance.load_default().get_int("coin_countup_steps"))
@@ -645,13 +772,16 @@ func test_b25_the_coin_sparkle_helper_respects_the_live_cap_and_reduce_motion() 
 	icon.size = Vector2(72.0, 72.0)
 	icon.position = Vector2(500.0, 600.0)
 	layer.add_child(icon)
-	assert_eq(ResultKit.coin_sparkles(layer, layer, icon, 0, true), null, "Reduce Motion: none")
+	assert_eq(ResultKit.coin_sparkles(layer, icon, 0, true), null, "Reduce Motion: none")
 	var made: int = 0
 	for index: int in range(12):
-		if ResultKit.coin_sparkles(layer, layer, icon, index, false) != null:
+		if ResultKit.coin_sparkles(layer, icon, index, false) != null:
 			made += 1
 	assert_eq(made, 8, "8 steps of 2 fill the 16; the next ones are skipped")
 	assert_eq(UiMotion.live_sparkles(layer), 16, "16 live at most")
+	# Each spray is drawn behind the icon (before it in their parent).
+	for spray: Control in ResultKit.sprays(layer, ResultKit.COIN_SPARKLE_TAG):
+		assert_true(spray.get_parent() == layer and spray.get_index() < icon.get_index(), "behind the icon")
 	ResultKit.free_sprays(layer, ResultKit.COIN_SPARKLE_TAG)
 	assert_eq(UiMotion.live_sparkles(layer), 0, "free_sprays clears them")
 	layer.queue_free()

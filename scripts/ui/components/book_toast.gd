@@ -19,7 +19,7 @@ const RISE_PX: float = 200.0
 
 ## Phase 4 10.1 (SOU-264, Board 2026-12-24): on appearance SPARKLES painted stars
 ## (`ResultKit.SPARKLE_STAR_ART`, alternating GOLD and white) leave the creature picture's
-## edge (SPARKLE_START px from its centre) at evenly spaced angles and travel SPARKLE_REACH
+## edge (SPARKLE_START px from its centre) at SPARKLE_ANGLES_DEG and travel SPARKLE_REACH
 ## px further in SPARKLE_S, twinkling (box SPARKLE_BOX_MIN to _MAX, SPARKLE_TWINKLES
 ## swings), at full alpha for the first SPARKLE_HOLD of the time, then fading. They are
 ## drawn in the toast over its plate and behind its row (the picture, "NEW", the name and
@@ -33,6 +33,10 @@ const SPARKLE_BOX_MIN: float = 28.0
 const SPARKLE_BOX_MAX: float = 40.0
 const SPARKLE_TWINKLES: float = 1.5
 const SPARKLE_TAG: StringName = &"toast_sparkles"
+## The six angles (degrees; Godot's: 0 is right, -90 up). None goes right along the row,
+## so none crosses "NEW", the seal, the name or the coins (Board 2026-12-24, second
+## review: the star at 0 degrees flew between "NEW" and the name).
+const SPARKLE_ANGLES_DEG: Array[float] = [-60.0, -100.0, -140.0, 140.0, 100.0, 60.0]
 
 var creature_size: int = 0
 
@@ -197,13 +201,19 @@ func picture_centre() -> Vector2:
 ## the picture and the texts. They follow the picture's centre (the row lays it out after
 ## this frame) and go with the toast.
 func _sparkle() -> void:
-	var angles: Array[float] = []
-	for index: int in range(SPARKLES):
-		angles.append(TAU * float(index) / float(SPARKLES))
+	var angles: Array[float] = sparkle_angles()
 	var tints: Array[Color] = [UiTokens.GOLD, Color.WHITE]
 	var spray: Control = ResultKit.sparkle_spray(self, picture_centre(), angles, SPARKLE_REACH, SPARKLE_S,
 			SPARKLE_BOX_MIN, SPARKLE_BOX_MAX, tints, SPARKLE_TWINKLES, SPARKLE_TAG, _picture, SPARKLE_HOLD, SPARKLE_START)
 	move_child(spray, 0)
+
+
+## The sparkles' angles (radians), from SPARKLE_ANGLES_DEG.
+static func sparkle_angles() -> Array[float]:
+	var out: Array[float] = []
+	for value: float in SPARKLE_ANGLES_DEG:
+		out.append(deg_to_rad(value))
+	return out
 
 
 ## The toast's shown alpha: the plate's fade-in times the whole toast's fade-out.

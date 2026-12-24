@@ -330,20 +330,22 @@ static func free_sprays(root: Node, tag: StringName) -> void:
 
 # --- Coin sparkles (phase4-effects.md 10.2, SOU-264) --------------------------------------
 
-## Each step of the coin count-up: 2 GOLD stars leave the coin icon's centre over
-## COIN_SPARKLE_REACH px in COIN_SPARKLE_S, their box COIN_SPARKLE_BOX_FROM to _TO px, at
-## full alpha for the first COIN_SPARKLE_HOLD of the time, then fading (Board 2026-12-24).
-## The reach is 52 px, not 60: with the larger box the -45 degree star's box met "+N"'s
-## text box by up to 2.6 px at 60 (measured), and the Board asked to shorten the path.
+## Each step of the coin count-up: 2 GOLD stars leave the coin icon's edge
+## (COIN_SPARKLE_START px from its centre) and travel COIN_SPARKLE_REACH px further in
+## COIN_SPARKLE_S, their box COIN_SPARKLE_BOX_FROM to _TO px, at full alpha for the first
+## COIN_SPARKLE_HOLD of the time, then fading. They are drawn behind the coin icon (and
+## its row), and open over its top and its left side, away from "+N" (Board 2026-12-24,
+## second review: at 0.45 s and 52 px up to 3 pairs lay over the coin in a clump).
 const COIN_SPARKLE_TAG: StringName = &"coin_sparkles"
-const COIN_SPARKLE_REACH: float = 52.0
-const COIN_SPARKLE_S: float = 0.45
+const COIN_SPARKLE_START: float = 34.0
+const COIN_SPARKLE_REACH: float = 30.0
+const COIN_SPARKLE_S: float = 0.32
 const COIN_SPARKLE_HOLD: float = 0.5
-const COIN_SPARKLE_BOX_FROM: float = 34.0
-const COIN_SPARKLE_BOX_TO: float = 24.0
+const COIN_SPARKLE_BOX_FROM: float = 26.0
+const COIN_SPARKLE_BOX_TO: float = 20.0
 ## The two angles (degrees) of the even steps, then of the odd steps.
-const COIN_SPARKLE_ANGLES_EVEN: Array[float] = [-45.0, -135.0]
-const COIN_SPARKLE_ANGLES_ODD: Array[float] = [-60.0, -120.0]
+const COIN_SPARKLE_ANGLES_EVEN: Array[float] = [-65.0, -155.0]
+const COIN_SPARKLE_ANGLES_ODD: Array[float] = [-110.0, 160.0]
 
 
 ## The two angles (radians) of step `index` (0 based).
@@ -355,18 +357,35 @@ static func coin_sparkle_angles(index: int) -> Array[float]:
 	return out
 
 
-## Step `index` of a count-up on `screen`: 2 GOLD stars from `icon`'s centre, drawn
-## in `layer` (the panel). None under `reduce_motion` or when they would take the screen's
+## Step `index` of a count-up on `screen`: 2 GOLD stars from `icon`'s edge, drawn behind
+## it (see `behind_layer`). None under `reduce_motion` or when they would take the screen's
 ## live sparkles past UiTokens.SPARKLE_MAX_LIVE. Returns the spray or null.
-static func coin_sparkles(screen: Control, layer: Control, icon: Control, index: int, reduce_motion: bool) -> Control:
-	if reduce_motion or layer == null or icon == null or not layer.is_inside_tree():
+static func coin_sparkles(screen: Control, icon: Control, index: int, reduce_motion: bool) -> Control:
+	if reduce_motion or icon == null or not icon.is_inside_tree():
 		return null
 	var angles: Array[float] = coin_sparkle_angles(index)
 	if UiMotion.live_sparkles(screen) + angles.size() > UiTokens.SPARKLE_MAX_LIVE:
 		return null
+	var branch: Control = behind_layer(icon)
+	var layer: Control = branch.get_parent() as Control
+	if layer == null:
+		return null
 	# They follow the icon: the row re-centres as "+N" widens, so a fixed point would drift toward the number.
-	return sparkle_spray(layer, centre_in(layer, icon), angles, COIN_SPARKLE_REACH, COIN_SPARKLE_S, COIN_SPARKLE_BOX_FROM,
-			COIN_SPARKLE_BOX_TO, [UiTokens.GOLD] as Array[Color], 0.0, COIN_SPARKLE_TAG, icon, COIN_SPARKLE_HOLD)
+	var spray: Control = sparkle_spray(layer, centre_in(layer, icon), angles, COIN_SPARKLE_REACH, COIN_SPARKLE_S,
+			COIN_SPARKLE_BOX_FROM, COIN_SPARKLE_BOX_TO, [UiTokens.GOLD] as Array[Color], 0.0, COIN_SPARKLE_TAG, icon,
+			COIN_SPARKLE_HOLD, COIN_SPARKLE_START)
+	layer.move_child(spray, branch.get_index())
+	return spray
+
+
+## The node a spray goes just before to draw behind `control`: `control`, or its nearest
+## ancestor whose parent is not a Container (a container would lay the spray out among its
+## children). The spray is added to that node's parent at that node's index.
+static func behind_layer(control: Control) -> Control:
+	var branch: Control = control
+	while branch.get_parent() is Container:
+		branch = branch.get_parent() as Control
+	return branch
 
 
 ## The divider (2.1 item 5, 3.1 item 2): a 4 px navy line at 18 %.
