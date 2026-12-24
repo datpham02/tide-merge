@@ -21,6 +21,12 @@ const PULSE_MID: Color = Color("#FF8A8A")
 const LINE_WIDTH: float = 6.0
 const DASH: float = 24.0
 const DASH_GAP: float = 12.0
+## SOU-260: a thin dark edge around every dash (EDGE_WIDTH px on each side, the
+## same round caps), drawn under it, so the red reads on the light painted
+## scenes (Shallows, Sandbar, Kelp Reef) as well as on the dark ones. The
+## dash itself, its colour, rhythm and warning are unchanged.
+const EDGE_WIDTH: float = 2.0
+const EDGE_COLOUR: Color = Color(0.29, 0.04, 0.08, 0.85)
 ## Part 7.1 and 7.2: the soft band's half height and its alpha at the line.
 const BAND_HALF: float = 8.0
 const BAND_ALPHA: float = 0.10
@@ -60,8 +66,15 @@ var _tide_rising: bool = false
 var _indicator_radius: float = 0.0
 ## Seconds since the last turn's accent began (< 0: none running).
 var _turn_time: float = -1.0
+## How many dash edges the last draw put under the dashes (tests, QA).
+var _edges_drawn: int = 0
 ## Emitted on every warning pulse so a low sound can play.
 signal pulsed
+
+
+## The dash edges of the last draw: one per dash (SOU-260).
+func edges_drawn() -> int:
+	return _edges_drawn
 
 
 func setup(layout: PoolLayout, balance: Balance) -> void:
@@ -211,16 +224,22 @@ func _draw() -> void:
 	var colour: Color = line_colour()
 	_draw_band(y, band_half_height(), band_alpha())
 	var cap: float = LINE_WIDTH * 0.5
-	for span: Vector2 in dash_spans(_layout.left_x, _layout.right_x):
-		var a: float = span.x + cap
-		var b: float = span.y - cap
-		if b > a:
-			draw_line(Vector2(a, y), Vector2(b, y), colour, LINE_WIDTH, true)
-		else:
-			a = (span.x + span.y) * 0.5
-			b = a
-		draw_circle(Vector2(a, y), cap, colour, true, -1.0, true)
-		draw_circle(Vector2(b, y), cap, colour, true, -1.0, true)
+	_edges_drawn = 0
+	for pass_edge: bool in [true, false]:
+		var radius: float = cap + (EDGE_WIDTH if pass_edge else 0.0)
+		var tone: Color = EDGE_COLOUR if pass_edge else colour
+		for span: Vector2 in dash_spans(_layout.left_x, _layout.right_x):
+			var a: float = span.x + cap
+			var b: float = span.y - cap
+			if b > a:
+				draw_line(Vector2(a, y), Vector2(b, y), tone, radius * 2.0, true)
+			else:
+				a = (span.x + span.y) * 0.5
+				b = a
+			draw_circle(Vector2(a, y), radius, tone, true, -1.0, true)
+			draw_circle(Vector2(b, y), radius, tone, true, -1.0, true)
+			if pass_edge:
+				_edges_drawn += 1
 	if _show_indicator:
 		_draw_indicator(y, colour)
 
