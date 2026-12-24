@@ -98,10 +98,11 @@ func test_the_factory_gives_the_debug_stub_only_in_a_debug_build() -> bool:
 	var debug_plain: AdService = AdService.create(true, false)
 	var debug_plugin: AdService = AdService.create(true, true)
 	assert_eq(release_plain.kind(), AdService.KIND_NONE, "release without the plugin: AdServiceNone")
-	assert_eq(release_plugin.kind(), AdService.KIND_NONE, "release with the plugin: no adapter before M4-B2, never the stub")
+	assert_eq(release_plugin.kind(), AdService.KIND_NONE, "release with the plugin but no real unit ids (SOU-265): none, never the stub")
 	assert_true(not (release_plain is AdServiceDebugStub) and not (release_plugin is AdServiceDebugStub), "a release build never has the debug stub")
 	assert_eq(debug_plain.kind(), AdService.KIND_DEBUG_STUB, "debug without the plugin: the debug stub")
-	assert_eq(debug_plugin.kind(), AdService.KIND_DEBUG_STUB, "debug with the plugin: the stub until M4-B2 adds the adapter")
+	# SOU-265: debug with the plugin is AdMob with Google's test ids (test_ads_admob.gd has every case).
+	assert_eq(debug_plugin.kind(), AdService.KIND_ADMOB, "debug with the plugin: Google test ads")
 	for service: AdService in [release_plain, release_plugin]:
 		assert_true(not service.is_ad_available() and not service.is_ad_available(AdService.PLACEMENT_REVIVE), "the none service never has an ad")
 		assert_true(not service.privacy_options_required(), "no privacy options without a consent SDK")

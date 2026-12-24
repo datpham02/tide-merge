@@ -1,0 +1,19 @@
+{
+  "max_ad_content_rating": "G",
+  "tag_for_child_directed_treatment": false,
+  "tag_for_under_age_of_consent": false,
+  "placements": {
+    "revive": {
+      "test_unit_id": "ca-app-pub-3940256099942544/5224354917",
+      "unit_id": ""
+    },
+    "extra_drops": {
+      "test_unit_id": "ca-app-pub-3940256099942544/5224354917",
+      "unit_id": ""
+    },
+    "chest": {
+      "test_unit_id": "ca-app-pub-3940256099942544/5224354917",
+      "unit_id": ""
+    }
+  }
+}
