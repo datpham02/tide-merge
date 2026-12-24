@@ -1,7 +1,9 @@
 class_name AdServiceDebugStub
 extends AdService
 ## The debug ad service (m4-design.md 6.8): debug builds only, never in a
-## release build (`AdService.create`). It needs no SDK and no network. The
+## release build (`AdService.create`). It needs no SDK and no network. On
+## desktop it is the debug service; on an Android debug build with the AdMob
+## plugin it is "Simulated" in the developer switch of Settings (SOU-265). The
 ## developer section of Settings sets its mode:
 ## - *Available*: `show_rewarded` opens the full-screen "Test ad" panel with a
 ##   COUNTDOWN_S countdown and a Close button; the reward is granted at the end
@@ -62,6 +64,10 @@ func set_mode_id(id: String) -> void:
 
 func mode_id() -> String:
 	return MODE_IDS[mode]
+
+
+func describe() -> String:
+	return "Simulated: %s" % MODE_LABELS[mode]
 
 
 func is_ad_available(_placement: String = "") -> bool:

@@ -51,6 +51,12 @@ extends UiScreen
 ## controls, debug builds with the debug ad stub only: the test "Ad mode" and
 ## "Reset ad counters" (`[ads]`, saved at once).
 ##
+## M4-B2 (SOU-265), debug builds only: one line "Ad service: ..." with the
+## service in use and, for AdMob, each placement's state (loading, ready,
+## failed with its code), kept current from `availability_changed`; and on an
+## Android debug build with the AdMob plugin the switch "Google test ads"
+## (the default) / "Simulated" (`AdService.use_simulated`).
+##
 ## M4 leaderboard (m4-design.md 5.3, 8.1, 13.2 item 11; SOU-181): a
 ## **Leaderboard** switch under Haptics (default on, saved as
 ## `leaderboard_enabled` in `settings.cfg`), drawn only when this build has a
@@ -76,6 +82,9 @@ signal levels_changed
 ## A developer button changed the `[skins]` section (owned, earned, equipped, seen).
 signal skins_changed
 
+## The developer ad switch (SOU-265): the ids of its two chips.
+const AD_SOURCE_ADMOB: String = "admob"
+const AD_SOURCE_SIMULATED: String = "simulated"
 ## Coins the developer "Grant" button adds (10.3).
 const DEV_GRANT_COINS: int = 500
 
@@ -119,6 +128,9 @@ var _loading: bool = false
 var _economy: Economy = null
 ## Null: `AdService.shared()` (tests give their own).
 var ad_service_override: AdService = null
+## True on an Android debug build with the AdMob plugin: the developer switch
+## "Google test ads" / "Simulated" is drawn. Read once; tests set it.
+var admob_switch: bool = AdService.switch_available()
 ## The privacy policy page; tests set it before `open()` ("" hides the button).
 var privacy_url: String = AdService.privacy_policy_url()
 ## Null: `LeaderboardService.shared()` (tests give their own).
@@ -169,6 +181,10 @@ var _skin_box: Control
 var _own_all_skins_button: Button
 var _unlock_earned_skins_button: Button
 var _reset_skins_button: Button
+var _ad_status: Label
+var _ad_source: SegmentedControl
+## The service whose `availability_changed` keeps `_ad_status` current.
+var _ad_status_service: AdService = null
 var _ad_mode_heading: Control
 var _ad_mode: SegmentedControl
 var _reset_ads_button: Button
@@ -203,6 +219,7 @@ func _ready() -> void:
 	_privacy_policy.pressed.connect(_on_privacy_policy_pressed)
 	_privacy_options.pressed.connect(_on_privacy_options_pressed)
 	_ad_mode.selection_changed.connect(_on_ad_mode_changed)
+	_ad_source.selection_changed.connect(_on_ad_source_changed)
 	_reset_ads_button.pressed.connect(_on_reset_ads_pressed)
 	_variant_control.selection_changed.connect(func(id: String) -> void: _change(func() -> void: _store.set_variant(id)))
 	# The variant selector is a developer control (6.3): a release build hides it.
@@ -407,7 +424,11 @@ func _build_developer() -> void:
 	_add_two_up(skin_row, _own_all_skins_button, _reset_skins_button)
 	_unlock_earned_skins_button = _action("UnlockEarnedSkinsButton", "Unlock all earned skins", null, ROW_FULL)
 	skin_box.add_child(_unlock_earned_skins_button)
-	_ad_mode_heading = _caption("AdModeHeading", "Test ad mode: On = available, Off = unavailable, Early = closed early, Error.")
+	_ad_status = _caption("AdServiceStatus", "")
+	dev.add_child(_ad_status)
+	_ad_source = _segmented("AdSourceControl", PackedStringArray([AD_SOURCE_ADMOB, AD_SOURCE_SIMULATED]), PackedStringArray(["Google test ads", "Simulated"]))
+	dev.add_child(_ad_source)
+	_ad_mode_heading = _caption("AdModeHeading","Test ad mode: On = available, Off = unavailable, Early = closed early, Error.")
 	dev.add_child(_ad_mode_heading)
 	_ad_mode = _segmented("AdModeControl", PackedStringArray(["available", "unavailable", "closed_early", "error"]), PackedStringArray(["On", "Off", "Early", "Error"]))
 	dev.add_child(_ad_mode)
@@ -1019,12 +1040,60 @@ func _refresh_ad_rows() -> void:
 	_ad_mode_heading.visible = stub != null
 	_ad_mode.visible = stub != null
 	_reset_ads_button.visible = debug_build
+	_ad_status.visible = debug_build
+	_ad_source.visible = debug_build and admob_switch
+	var was_loading: bool = _loading
+	_loading = true
 	if stub != null:
-		var was_loading: bool = _loading
-		_loading = true
 		_ad_mode.select(stub.mode_id())
-		_loading = was_loading
+	if _ad_source.visible:
+		_ad_source.select(AD_SOURCE_ADMOB if ad_service().kind() == AdService.KIND_ADMOB else AD_SOURCE_SIMULATED)
+	_loading = was_loading
+	_refresh_ad_status()
 	_refresh_leaderboard_rows()
+
+
+## The developer line "Ad service: ..." (debug builds), followed from the
+## service in use.
+func _refresh_ad_status() -> void:
+	if not debug_build:
+		_follow_ad_status(null)
+		return
+	var service: AdService = ad_service()
+	_follow_ad_status(service)
+	_ad_status.text = "Ad service: %s" % service.describe()
+
+
+func _follow_ad_status(service: AdService) -> void:
+	if service == _ad_status_service:
+		return
+	if _ad_status_service != null and _ad_status_service.availability_changed.is_connected(_on_ad_availability_changed):
+		_ad_status_service.availability_changed.disconnect(_on_ad_availability_changed)
+	_ad_status_service = service
+	if service != null:
+		service.availability_changed.connect(_on_ad_availability_changed)
+
+
+func _on_ad_availability_changed(_placement: String) -> void:
+	if _ad_status_service != null:
+		_ad_status.text = "Ad service: %s" % _ad_status_service.describe()
+
+
+func ad_status_label() -> Label:
+	return _ad_status
+
+
+func ad_source_control() -> SegmentedControl:
+	return _ad_source
+
+
+## "Google test ads" / "Simulated" (Android debug builds with the plugin).
+func _on_ad_source_changed(id: String) -> void:
+	if _loading or not debug_build or not admob_switch:
+		return
+	AdService.use_simulated(id == AD_SOURCE_SIMULATED, debug_build, admob_switch)
+	_refresh_ad_rows()
+	_set_status("Ads: %s." % ("Simulated" if id == AD_SOURCE_SIMULATED else "Google test ads"))
 
 
 func privacy_policy_button() -> Button:
