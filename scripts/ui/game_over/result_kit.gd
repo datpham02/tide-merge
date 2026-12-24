@@ -336,9 +336,23 @@ static func free_sprays(root: Node, tag: StringName) -> void:
 ## COIN_SPARKLE_HOLD of the time, then fading. They are drawn behind the coin icon (and
 ## its row), and open over its top and its left side, away from "+N" (Board 2026-12-24,
 ## second review: at 0.45 s and 52 px up to 3 pairs lay over the coin in a clump).
+## The reach is 18 px (Board, third review: at 30 px the top stars crossed the divider
+## above the level results' coin row). A step sends its stars only when the newest live
+## coin spray left at least COIN_SPARKLE_GAP_S of count time before (short counts step
+## faster than that and the stars of close steps overlapped), and only when no live spray
+## uses the same angles: with an 18 px path a new star overlaps a finished one on its own
+## angle by about a quarter of a box. A spray takes the angle set the newest live spray did
+## not use (even, odd, even ...). A row with a word left of the coin (the daily results'
+## "Daily") sends COIN_SPARKLE_SINGLE: one star straight up, the left is not free.
 const COIN_SPARKLE_TAG: StringName = &"coin_sparkles"
 const COIN_SPARKLE_START: float = 34.0
-const COIN_SPARKLE_REACH: float = 30.0
+const COIN_SPARKLE_REACH: float = 18.0
+const COIN_SPARKLE_GAP_S: float = 0.15
+const COIN_SPARKLE_SINGLE: Array[float] = [-90.0]
+## The angle sets (meta "coin_set" of a spray).
+const COIN_SET_EVEN: int = 0
+const COIN_SET_ODD: int = 1
+const COIN_SET_SINGLE: int = 2
 const COIN_SPARKLE_S: float = 0.32
 const COIN_SPARKLE_HOLD: float = 0.5
 const COIN_SPARKLE_BOX_FROM: float = 26.0
@@ -348,22 +362,67 @@ const COIN_SPARKLE_ANGLES_EVEN: Array[float] = [-65.0, -155.0]
 const COIN_SPARKLE_ANGLES_ODD: Array[float] = [-110.0, 160.0]
 
 
-## The two angles (radians) of step `index` (0 based).
-static func coin_sparkle_angles(index: int) -> Array[float]:
-	var degrees: Array[float] = COIN_SPARKLE_ANGLES_EVEN if index % 2 == 0 else COIN_SPARKLE_ANGLES_ODD
+## The angles (radians) of angle set `set_id` (COIN_SET_*).
+static func coin_set_angles(set_id: int) -> Array[float]:
+	var degrees: Array[float] = COIN_SPARKLE_ANGLES_EVEN
+	if set_id == COIN_SET_ODD:
+		degrees = COIN_SPARKLE_ANGLES_ODD
+	elif set_id == COIN_SET_SINGLE:
+		degrees = COIN_SPARKLE_SINGLE
 	var out: Array[float] = []
 	for value: float in degrees:
 		out.append(deg_to_rad(value))
 	return out
 
 
-## Step `index` of a count-up on `screen`: 2 GOLD stars from `icon`'s edge, drawn behind
-## it (see `behind_layer`). None under `reduce_motion` or when they would take the screen's
-## live sparkles past UiTokens.SPARKLE_MAX_LIVE. Returns the spray or null.
-static func coin_sparkles(screen: Control, icon: Control, index: int, reduce_motion: bool) -> Control:
+## The angles (radians) of the first spray of a count (even), or of the daily row's (single).
+static func coin_sparkle_angles(index: int, single: bool = false) -> Array[float]:
+	if single:
+		return coin_set_angles(COIN_SET_SINGLE)
+	return coin_set_angles(COIN_SET_EVEN if index % 2 == 0 else COIN_SET_ODD)
+
+
+## The newest live coin spray under `screen` (the highest "coin_step"), or null.
+static func newest_coin_spray(screen: Node) -> Control:
+	var newest: Control = null
+	for spray: Control in sprays(screen, COIN_SPARKLE_TAG):
+		if newest == null or int(spray.get_meta("coin_step", -1)) > int(newest.get_meta("coin_step", -1)):
+			newest = spray
+	return newest
+
+
+## The angle set step `index` would use on `screen`, or -1 when it sends nothing: the newest
+## live spray left less than COIN_SPARKLE_GAP_S of count time before (`step_s` a step), or a
+## live spray already uses that set.
+static func coin_sparkle_set(screen: Node, index: int, step_s: float, single: bool) -> int:
+	var newest: Control = newest_coin_spray(screen)
+	# (A newest spray with a higher step is a leftover of an earlier count: no gap to keep.)
+	var newest_step: int = int(newest.get_meta("coin_step", -1000)) if newest != null else -1000
+	if newest_step <= index and float(index - newest_step) * step_s < COIN_SPARKLE_GAP_S - 0.0001:
+		return -1
+	var set_id: int = COIN_SET_SINGLE
+	if not single:
+		set_id = COIN_SET_EVEN
+		if newest != null and int(newest.get_meta("coin_set", COIN_SET_ODD)) == COIN_SET_EVEN:
+			set_id = COIN_SET_ODD
+	for spray: Control in sprays(screen, COIN_SPARKLE_TAG):
+		if int(spray.get_meta("coin_set", -1)) == set_id:
+			return -1
+	return set_id
+
+
+## Step `index` of a count-up on `screen` (a step every `step_s` of count time): 2 GOLD stars
+## from `icon`'s edge (1 straight up with `single`), drawn behind it (see `behind_layer`).
+## None under `reduce_motion`, when `coin_sparkle_set` finds no free set, or when they would
+## take the screen's live sparkles past UiTokens.SPARKLE_MAX_LIVE. Returns the spray or null.
+static func coin_sparkles(screen: Control, icon: Control, index: int, reduce_motion: bool, step_s: float = COIN_SPARKLE_GAP_S,
+		single: bool = false) -> Control:
 	if reduce_motion or icon == null or not icon.is_inside_tree():
 		return null
-	var angles: Array[float] = coin_sparkle_angles(index)
+	var set_id: int = coin_sparkle_set(screen, index, step_s, single)
+	if set_id < 0:
+		return null
+	var angles: Array[float] = coin_set_angles(set_id)
 	if UiMotion.live_sparkles(screen) + angles.size() > UiTokens.SPARKLE_MAX_LIVE:
 		return null
 	var branch: Control = behind_layer(icon)
@@ -374,6 +433,8 @@ static func coin_sparkles(screen: Control, icon: Control, index: int, reduce_mot
 	var spray: Control = sparkle_spray(layer, centre_in(layer, icon), angles, COIN_SPARKLE_REACH, COIN_SPARKLE_S,
 			COIN_SPARKLE_BOX_FROM, COIN_SPARKLE_BOX_TO, [UiTokens.GOLD] as Array[Color], 0.0, COIN_SPARKLE_TAG, icon,
 			COIN_SPARKLE_HOLD, COIN_SPARKLE_START)
+	spray.set_meta("coin_step", index)
+	spray.set_meta("coin_set", set_id)
 	layer.move_child(spray, branch.get_index())
 	return spray
 

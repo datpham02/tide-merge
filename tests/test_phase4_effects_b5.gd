@@ -394,18 +394,28 @@ func test_the_piece_layers_sample_their_mipmaps() -> bool:
 				assert_true(sprite.texture.get_image().has_mipmaps(), "%s %s: its texture has mipmaps" % [view.creature_id, sprite.name])
 		view.free()
 	assert_eq(int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", 1)), 1, "the project default stays linear")
-	# The other creature sets: reported, not asserted (their imports are not this Task's).
+	# Every creature texture of every set has mipmaps (Board 2026-12-24: cs_candy_shore and cs_neon_reef
+	# imported their 33 PNGs each without them until SOU-264).
 	var catalog: SkinCatalog = SkinCatalog.load_default()
+	var sets: int = 0
 	for set_id: String in catalog.ids_in(SkinCatalog.CATEGORY_CREATURE_SET):
 		var set_textures: CreatureTextures = CreatureTextures.for_set(set_id, catalog)
+		var counted: int = 0
 		var without: Array[String] = []
 		for number: int in range(1, 12):
 			var creature: String = balance.creature_id(number)
 			for layer_name: String in [CreatureTextures.LAYER_BUBBLE_BACK, CreatureTextures.LAYER_BASE, CreatureTextures.LAYER_BUBBLE_FRONT, CreatureTextures.LAYER_EYES_OPEN, CreatureTextures.LAYER_EYES_CLOSED]:
 				var texture: Texture2D = set_textures.get_layer(creature, layer_name)
-				if texture != null and not texture.get_image().has_mipmaps():
+				if texture == null:
+					continue
+				counted += 1
+				if not texture.get_image().has_mipmaps():
 					without.append("%s_%s" % [creature, layer_name])
-		print("  creature set %s: %d layer textures without mipmaps %s" % [set_id, without.size(), without if without.size() <= 3 else ""])
+		assert_true(counted > 0, "%s: its textures load" % set_id)
+		assert_eq(without.size(), 0, "%s: every creature texture has mipmaps (without: %s)" % [set_id, without])
+		print("  creature set %s: %d layer textures, all with mipmaps" % [set_id, counted])
+		sets += 1
+	assert_true(sets >= 3, "the default set and the two painted sets are checked (%d)" % sets)
 	return true
 
 
@@ -527,14 +537,21 @@ func test_b25_the_toast_spawns_six_sparkles_from_the_picture_and_none_under_redu
 # --- B25: the coin count-up ---------------------------------------------------------------------
 
 ## Drives `screen`'s count-up (tween `count`) and its coin sprays frame by frame for `seconds`, checking each
-## frame: at most 16 live, the sprites clear of every label's text. Returns [steps seen, sprays made, peak live].
-func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[int], tag: String) -> Array[int]:
+## frame: at most 16 live, the sprites clear of every label's text and of every divider, no two overlapping by more
+## than a quarter of a box, a new spray only 0.15 s or more after the last, `per_step` stars each.
+## Returns [steps seen, sprays made, peak live].
+func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[int], tag: String, per_step: int = 2) -> Array[int]:
 	count.pause()
 	var known: Array[Tween] = []
 	var made: int = 0
 	var peak: int = 0
 	var peak_pairs: int = 0
+	var last_spray_frame: int = -1000
+	var closest_divider: float = INF
 	var icon: Control = screen.get_node("%CoinIcon") as Control
+	var dividers: Array[Control] = []
+	for node: Node in screen.find_children("*Divider*", "ColorRect", true, false):
+		dividers.append(node as Control)
 	_closest_gap = INF
 	_worst_overlap = 0.0
 	for frame: int in range(int(round(seconds / FRAME))):
@@ -545,8 +562,18 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 			if not known.has(spray.get_meta("tween") as Tween):
 				fresh.append(spray)
 		made += fresh.size()
+		assert_true(fresh.size() <= 1, "%s frame %d: one spray at a time" % [tag, frame])
+		if not fresh.is_empty():
+			# 0.15 s of count time; a step lands on the frame after its time, so one frame of slack.
+			var since: float = float(frame - last_spray_frame) * FRAME
+			assert_true(since >= 0.15 - FRAME - 0.001, "%s frame %d: a spray %.3f s after the last (0.15 s of count time)" % [tag, frame, since])
+			last_spray_frame = frame
+			# No live spray shares the new one's angles.
+			for spray: Control in ResultKit.sprays(screen, ResultKit.COIN_SPARKLE_TAG):
+				if spray != fresh[0]:
+					assert_true(int(spray.get_meta("coin_set", -1)) != int(fresh[0].get_meta("coin_set", -2)), "%s frame %d: a live spray already uses these angles" % [tag, frame])
 		for spray: Control in fresh:
-			assert_eq(spray.get_child_count(), 2, "%s: 2 sparkles per step" % tag)
+			assert_eq(spray.get_child_count(), per_step, "%s: %d sparkles per step" % [tag, per_step])
 			# Drawn behind the coin icon: before the branch that holds it, in the same parent.
 			var branch: Control = ResultKit.behind_layer(icon)
 			assert_true(spray.get_parent() == branch.get_parent() and spray.get_index() < branch.get_index(), "%s: drawn behind the coin icon" % tag)
@@ -564,6 +591,12 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 				var text: Rect2 = _text_rect(label)
 				_closest_gap = minf(_closest_gap, _gap(box, text))
 				assert_true(not box.intersects(text), "%s frame %d: a sparkle %s touches \"%s\" %s" % [tag, frame, box, label.text, text])
+			for divider: Control in dividers:
+				if not divider.is_visible_in_tree():
+					continue
+				var line: Rect2 = divider.get_global_rect()
+				closest_divider = minf(closest_divider, _gap(box, line))
+				assert_true(not box.intersects(line), "%s frame %d: a sparkle %s meets the divider %s" % [tag, frame, box, line])
 			# No two live stars overlap by more than a quarter of the smaller one's box.
 			for other: Rect2 in boxes:
 				var shared: float = box.intersection(other).get_area() if box.intersects(other) else 0.0
@@ -572,7 +605,7 @@ func _drive_count(screen: Control, count: Tween, seconds: float, steps: Array[in
 				assert_true(share <= 0.25, "%s frame %d: two stars overlap by %.0f %% of a box" % [tag, frame, share * 100.0])
 			boxes.append(box)
 			peak_pairs = maxi(peak_pairs, boxes.size())
-	print("  %s: the closest coin sparkle box came %.1f px from a label's text box; the largest overlap of two stars was %.0f %% of a box; at most %d stars live" % [tag, _closest_gap, _worst_overlap * 100.0, peak_pairs])
+	print("  %s: %d sprays; the closest coin sparkle box came %.1f px from a label's text box and %.1f px from a divider (%d dividers); the largest overlap of two stars was %.0f %% of a box; at most %d stars live" % [tag, made, _closest_gap, closest_divider, dividers.size(), _worst_overlap * 100.0, peak_pairs])
 	return [steps.size(), made, peak]
 
 
@@ -619,8 +652,8 @@ func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
 			assert_true(is_equal_approx((sprite as Control).size.x, 26.0), "box 26 px at the start")
 			var from_centre: float = (sprite as Control).get_global_rect().get_center().distance_to(centre)
 			assert_true(absf(from_centre - 34.0) < 1.0, "they leave the coin icon's edge, 34 px from its centre (%.1f)" % from_centre)
-		var reach: float = 34.0 + 30.0
-		assert_true(is_equal_approx(ResultKit.COIN_SPARKLE_START, 34.0) and is_equal_approx(ResultKit.COIN_SPARKLE_REACH, 30.0), "34 px out, then 30 px further")
+		var reach: float = 34.0 + 18.0
+		assert_true(is_equal_approx(ResultKit.COIN_SPARKLE_START, 34.0) and is_equal_approx(ResultKit.COIN_SPARKLE_REACH, 18.0), "34 px out, then 18 px further")
 		var frames: int = int(round(0.32 / FRAME))
 		for frame: int in range(1, frames + 2):
 			_step_sprays(over, ResultKit.COIN_SPARKLE_TAG, known)
@@ -642,11 +675,12 @@ func test_b25_game_over_count_up_sends_two_gold_sparkles_per_step() -> bool:
 		await tree().process_frame
 		assert_true(not is_instance_valid(first[0]) or first[0].is_queued_for_deletion() or first[0].get_parent() == null, "freed after 0.32 s")
 	assert_eq(ResultKit.coin_sparkle_angles(1), [deg_to_rad(-110.0), deg_to_rad(160.0)] as Array[float], "odd steps: -110 and 160 degrees")
-	# The rest of the count on this clock: one spray per step, at most 16 live, never over a text.
+	# The rest of the count on this clock: at most 16 live, never over a text or the divider, 0.15 s apart,
+	# never two live sprays on the same angles: 6 sprays in the 8 steps of 0.15 s.
 	var result: Array[int] = await _drive_count(over, count, seconds + 0.5, steps, "Game Over")
 	var total: int = mini(64, Balance.load_default().get_int("coin_countup_steps"))
 	assert_eq(steps.size(), total, "every step ran")
-	assert_eq(result[1] + 1, total, "one spray per step (%d)" % (result[1] + 1))
+	assert_eq(result[1] + 1, 6, "6 sprays in 8 steps (%d)" % (result[1] + 1))
 	await tree().process_frame
 	assert_eq(_spray_sprites(over, ResultKit.COIN_SPARKLE_TAG).size(), 0, "nothing left after the count")
 	# Skipped: the count jumps to its end and no coin sparkle stays.
@@ -691,15 +725,17 @@ func test_b25_level_results_count_up_sends_two_gold_sparkles_per_step_clear_of_t
 	tree().root.size = Vector2i(1080, 1920)
 	for frame: int in range(4):
 		await tree().process_frame
-	for kind: String in ["level", "daily"]:
+	# A full count of 85, a short one of 20 (a step every 0.05 s) and the daily row's 40 (one star per step).
+	var coins_of: Dictionary = {"level": 85, "short": 20, "daily": 40}
+	for kind: String in ["level", "short", "daily"]:
 		var steps: Array[int] = []
 		var on_step: Callable = func(index: int, _steps: int, _pitch: float) -> void: steps.append(index)
 		win.coin_stepped.connect(on_step)
 		# No new star: the count-up starts at once (the stars' sequence is not this test's).
-		if kind == "level":
-			win.show_win("3-5", 7, 0, 85, 0, 7, 500)
-		else:
+		if kind == "daily":
 			win.show_daily_win("2-1", 40, 140)
+		else:
+			win.show_win("3-5", 7, 0, int(coins_of[kind]), 0, 7, 500)
 		# The pause before the count runs on this test's clock too; the count-up tween is made inside it.
 		var sequence: Tween = win.get("_sequence") as Tween
 		if sequence != null and sequence.is_valid():
@@ -714,9 +750,18 @@ func test_b25_level_results_count_up_sends_two_gold_sparkles_per_step_clear_of_t
 			win.coin_stepped.disconnect(on_step)
 			win.close()
 			continue
-		var coins: int = 85 if kind == "level" else 40
-		var result: Array[int] = await _drive_count(win, count, GameOverScreen.countup_seconds(coins, Balance.load_default()) + 0.5, steps, kind)
-		assert_true(result[1] >= 1 and result[1] <= steps.size(), "%s: one spray per step it saw (%d of %d)" % [kind, result[1], steps.size()])
+		var coins: int = int(coins_of[kind])
+		if kind == "daily":
+			assert_true(win.daily_row_visible(), "daily: the row shows \"Daily\" left of the coin")
+		var result: Array[int] = await _drive_count(win, count, GameOverScreen.countup_seconds(coins, Balance.load_default()) + 0.5, steps, kind, 1 if kind == "daily" else 2)
+		assert_true(result[1] >= 1 and result[1] <= steps.size(), "%s: at most one spray per step it saw (%d of %d)" % [kind, result[1], steps.size()])
+		if kind == "level":
+			# A step every 0.15 s: the even and odd pairs alternate, and a step whose set is still alive (0.30 s
+			# after it, of 0.32 s) sends nothing: steps 0, 1, 3, 4, 6, 7.
+			assert_eq(result[1], 6, "level 85: 6 sprays in 8 steps")
+		else:
+			# Faster steps: a pair only when the last is 0.15 s old, so fewer sprays than steps.
+			assert_true(result[1] < steps.size(), "%s: fewer sprays than steps (%d of %d)" % [kind, result[1], steps.size()])
 		assert_true(result[2] <= 16, "%s: at most 16 live" % kind)
 		await tree().process_frame
 		assert_eq(_spray_sprites(win, ResultKit.COIN_SPARKLE_TAG).size(), 0, "%s: nothing left after the count" % kind)
@@ -773,17 +818,46 @@ func test_b25_the_coin_sparkle_helper_respects_the_live_cap_and_reduce_motion() 
 	icon.position = Vector2(500.0, 600.0)
 	layer.add_child(icon)
 	assert_eq(ResultKit.coin_sparkles(layer, icon, 0, true), null, "Reduce Motion: none")
-	var made: int = 0
-	for index: int in range(12):
-		if ResultKit.coin_sparkles(layer, icon, index, false) != null:
-			made += 1
-	assert_eq(made, 8, "8 steps of 2 fill the 16; the next ones are skipped")
-	assert_eq(UiMotion.live_sparkles(layer), 16, "16 live at most")
+	# A pair only when the newest left 0.15 s of count time before (Board 2026-12-24, option 1a): with a step
+	# every 0.05 s, steps 1 and 2 send nothing, step 3 does.
+	var first: Control = ResultKit.coin_sparkles(layer, icon, 0, false, 0.05)
+	assert_true(first != null and first.get_child_count() == 2, "a pair")
+	assert_eq(int(first.get_meta("coin_set")), ResultKit.COIN_SET_EVEN, "the first pair at -65 and -155 degrees")
+	assert_eq(ResultKit.coin_sparkles(layer, icon, 1, false, 0.05), null, "none 0.05 s later")
+	assert_eq(ResultKit.coin_sparkles(layer, icon, 2, false, 0.05), null, "none 0.10 s later")
+	var second: Control = ResultKit.coin_sparkles(layer, icon, 3, false, 0.05)
+	assert_true(second != null, "a pair 0.15 s later")
+	assert_eq(int(second.get_meta("coin_set")) if second != null else -1, ResultKit.COIN_SET_ODD, "the next pair at -110 and 160 degrees")
+	# A set is not used again while a spray of it lives (an 18 px path: a new star would sit on the old one).
+	assert_eq(ResultKit.coin_sparkles(layer, icon, 6, false, 0.05), null, "the even set is still alive: none")
+	var tween: Tween = first.get_meta("tween") as Tween
+	tween.pause()
+	for frame: int in range(20):
+		tween.custom_step(FRAME)
+	assert_true(ResultKit.sprays(layer, ResultKit.COIN_SPARKLE_TAG).size() == 1, "the first pair ended (0.32 s)")
+	var third: Control = ResultKit.coin_sparkles(layer, icon, 9, false, 0.05)
+	assert_true(third != null and int(third.get_meta("coin_set")) == ResultKit.COIN_SET_EVEN, "the even set again once its last pair ended")
 	# Each spray is drawn behind the icon (before it in their parent).
 	for spray: Control in ResultKit.sprays(layer, ResultKit.COIN_SPARKLE_TAG):
 		assert_true(spray.get_parent() == layer and spray.get_index() < icon.get_index(), "behind the icon")
 	ResultKit.free_sprays(layer, ResultKit.COIN_SPARKLE_TAG)
 	assert_eq(UiMotion.live_sparkles(layer), 0, "free_sprays clears them")
+	# The daily row (option 2a): one star straight up.
+	var single: Control = ResultKit.coin_sparkles(layer, icon, 3, false, 0.15, true)
+	assert_true(single != null and single.get_child_count() == 1, "one star")
+	assert_eq(ResultKit.coin_sparkle_angles(3, true), [deg_to_rad(-90.0)] as Array[float], "at -90 degrees")
+	ResultKit.free_sprays(layer, ResultKit.COIN_SPARKLE_TAG)
+	# The 16 cap: other sparkles already on the screen leave no room for a pair.
+	var others: Control = Control.new()
+	others.set_meta("sparkle_burst", true)
+	layer.add_child(others)
+	for index: int in range(15):
+		others.add_child(Control.new())
+	assert_eq(ResultKit.coin_sparkles(layer, icon, 0, false), null, "15 live: no room for a pair")
+	assert_true(ResultKit.coin_sparkles(layer, icon, 0, false, 0.15, true) != null, "room for one star")
+	assert_eq(UiMotion.live_sparkles(layer), 16, "16 live at most")
+	ResultKit.free_sprays(layer, ResultKit.COIN_SPARKLE_TAG)
+	others.free()
 	layer.queue_free()
 	await tree().process_frame
 	return true

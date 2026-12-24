@@ -660,7 +660,9 @@ func _on_coin_progress(progress: float) -> void:
 			pitch = lerpf(COIN_PITCH_FROM, COIN_PITCH_TO, float(_steps_done) / float(_steps_total - 1))
 		_bounce_coin()
 		# Phase 4 10.2 (SOU-264): 2 gold sparkles leave the coin icon per step.
-		ResultKit.coin_sparkles(self, _coin_icon, _steps_done, reduce_motion)
+		# The daily row has "Daily" left of the coin: one star straight up (Board 2026-12-24).
+		var step_s: float = GameOverScreen.countup_seconds(_coin_target, _balance) / float(maxi(_steps_total, 1))
+		ResultKit.coin_sparkles(self, _coin_icon, _steps_done, reduce_motion, step_s, _daily_label.visible)
 		_play_coin_cue(pitch)
 		coin_stepped.emit(_steps_done, _steps_total, pitch)
 		_steps_done += 1
