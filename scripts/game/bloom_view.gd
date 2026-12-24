@@ -12,7 +12,15 @@ extends Node2D
 ## holds for the effect and fades over its last 1.0 s. Read every frame in
 ## `_process`, so it freezes with the level clock and is gone after a reset.
 ##
+## Phase 4 (phase4-effects.md 8.2, SOU-262): the wash is one polygon with
+## vertex colours (no steps), and each mote is one `fx_mote.png` texture rect
+## tinted MOTE_COLOUR (all of one texture in one canvas item, so they batch).
+##
 ## Reduce Motion: a still wash with a plain fade; no pulse and no motes.
+
+const MOTE_TEXTURE: Texture2D = preload("res://assets/fx/fx_mote.png")
+## A mote's drawn box is its radius times this (the old halo's span).
+const MOTE_BOX_PER_RADIUS: float = 4.0
 
 ## Gold-green, the glow's colour (8.1). The alpha comes from below.
 const GLOW_COLOUR: Color = Color("#D8F06A")
@@ -30,8 +38,6 @@ const MOTE_MIN_SPEED: float = 4.0
 const MOTE_MAX_SPEED: float = 9.0
 const MOTE_ALPHA: float = 0.85
 const MOTE_COLOUR: Color = Color("#FFF6B0")
-## Bands of the wash (vertical steps of the gradient).
-const BANDS: int = 12
 
 ## Returns 0 to 1; unbound: hidden.
 var presence_source: Callable = Callable()
@@ -43,6 +49,8 @@ var _time: float = 0.0
 var _presence: float = 0.0
 ## Each mote: x fraction, speed (units/s), radius (units), start offset 0..1.
 var _motes: Array[Vector4] = []
+## The motes' alphas of the last `mote_rects` call, in its order.
+var _mote_alpha: Array[float] = []
 
 
 func setup(layout: PoolLayout, balance: Balance) -> void:
@@ -105,32 +113,45 @@ func _draw() -> void:
 	var right: float = _layout.right_x
 	var top: float = _layout.wall_top_y
 	var bottom: float = _layout.floor_y
-	var span: float = bottom - top
-	var bottom_alpha: float = floor_alpha()
-	var top_alpha: float = bottom_alpha * SURFACE_ALPHA / MAX_ALPHA
-	for band: int in BANDS:
-		var y0: float = top + span * float(band) / float(BANDS)
-		var y1: float = top + span * float(band + 1) / float(BANDS)
-		var t0: float = float(band) / float(BANDS)
-		var t1: float = float(band + 1) / float(BANDS)
-		var points: PackedVector2Array = PackedVector2Array([
-			Vector2(left, y0), Vector2(right, y0), Vector2(right, y1), Vector2(left, y1),
-		])
-		var a0: Color = Color(GLOW_COLOUR, lerpf(top_alpha, bottom_alpha, t0))
-		var a1: Color = Color(GLOW_COLOUR, lerpf(top_alpha, bottom_alpha, t1))
-		draw_polygon(points, PackedColorArray([a0, a0, a1, a1]))
+	var wash: PackedColorArray = wash_colours()
+	draw_polygon(PackedVector2Array([
+		Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom),
+	]), wash)
 	if mote_count() == 0:
 		return
-	var travel: float = maxf(span, 1.0)
-	var width: float = right - left
+	var rects: Array[Rect2] = mote_rects()
+	for index: int in rects.size():
+		draw_texture_rect(MOTE_TEXTURE, rects[index], false, Color(MOTE_COLOUR, _mote_alpha[index]))
+
+
+## The wash's four vertex colours now (surface left, surface right, floor
+## right, floor left): SURFACE_ALPHA to MAX_ALPHA at full presence, breathing.
+func wash_colours() -> PackedColorArray:
+	var bottom_alpha: float = floor_alpha()
+	var top_alpha: float = bottom_alpha * SURFACE_ALPHA / MAX_ALPHA
+	var top: Color = Color(GLOW_COLOUR, top_alpha)
+	var bottom: Color = Color(GLOW_COLOUR, bottom_alpha)
+	return PackedColorArray([top, top, bottom, bottom])
+
+
+## The motes' boxes now (and their alphas, kept for `_draw` in the same
+## order): each rises, sways, fades in off the floor and out near the surface.
+func mote_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	_mote_alpha.clear()
+	if _layout == null or mote_count() == 0:
+		return rects
+	var left: float = _layout.left_x
+	var bottom: float = _layout.floor_y
+	var travel: float = maxf(bottom - _layout.wall_top_y, 1.0)
+	var width: float = _layout.right_x - left
 	for mote: Vector4 in _motes:
 		var rise: float = fposmod(mote.w * travel + _time * _layout.px(mote.y), travel)
 		var y: float = bottom - rise
 		var life: float = rise / travel
-		# Fade in off the floor, fade out near the surface.
 		var fade: float = clampf(life / 0.15, 0.0, 1.0) * clampf((1.0 - life) / 0.25, 0.0, 1.0)
 		var x: float = left + width * mote.x + sin(rise * 0.02 + mote.w * 6.0) * _layout.px(0.6)
-		var radius: float = _layout.px(mote.z)
-		var alpha: float = MOTE_ALPHA * fade * _presence
-		draw_circle(Vector2(x, y), radius * 2.0, Color(GLOW_COLOUR, alpha * 0.25))
-		draw_circle(Vector2(x, y), radius, Color(MOTE_COLOUR, alpha))
+		var side: float = _layout.px(mote.z) * MOTE_BOX_PER_RADIUS
+		rects.append(Rect2(Vector2(x, y) - Vector2(side, side) * 0.5, Vector2(side, side)))
+		_mote_alpha.append(MOTE_ALPHA * fade * _presence)
+	return rects

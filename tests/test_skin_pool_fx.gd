@@ -392,6 +392,10 @@ func test_never_skinned_effects_stay_classic() -> bool:
 	assert_eq(_skinned_count(effects), 0, "the jellyfish / whale clear / wave / Pop / revive ring, swap burst, sink bubble and golden pop are Classic (E4)")
 	# SOU-250 (phase4-effects.md part 2): every non-skinned burst is on fx_bubble.png.
 	for sprite: Sprite2D in _particles(effects, 0):
+		# SOU-262 (phase4-effects.md 8.2): the golden pop is Classic's ring of `sparkle.png`, never a skin's.
+		if sprite.has_meta(Effects.META_GOLDEN_POP):
+			assert_eq(sprite.texture.resource_path, Effects.SPARKLE_TEXTURE_PATH, "%s: the golden pop's sparkle" % sprite.name)
+			continue
 		assert_eq(sprite.texture, effects.bubble_texture(), "%s: the Classic bubble" % sprite.name)
 	var label: Label = effects.score_pop(at, 40, true)
 	assert_eq(label.text, "+40 " + Effects.BLOOM_MARK, "the score pop is not skinned")

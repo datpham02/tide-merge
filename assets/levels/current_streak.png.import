@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1hwa6xd1wudh"
-path="res://.godot/imported/current_streak.svg-9bfe84925ee3501dc444ef0df5c0c05d.ctex"
+uid="uid://cfp7tta75qc2n"
+path="res://.godot/imported/current_streak.png-e9685af94e31b33060f2074ce2026be9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/levels/current_streak.svg"
-dest_files=["res://.godot/imported/current_streak.svg-9bfe84925ee3501dc444ef0df5c0c05d.ctex"]
+source_file="res://assets/levels/current_streak.png"
+dest_files=["res://.godot/imported/current_streak.png-e9685af94e31b33060f2074ce2026be9.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
