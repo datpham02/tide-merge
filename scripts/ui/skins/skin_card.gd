@@ -554,7 +554,8 @@ func _picture_effect(catalog: SkinCatalog, id: String, silhouette: bool) -> void
 		if Color.html_is_valid(hex):
 			tints.append(UiTokens.NAVY if silhouette else Color.html(hex))
 	if tints.is_empty():
-		tints.append(UiTokens.NAVY if silhouette else Effects.BUBBLE_COLOUR)
+		# Classic: fx_bubble.png at white 1.0, as the game draws it (SOU-264).
+		tints.append(UiTokens.NAVY if silhouette else Color.WHITE)
 	var texture: Texture2D = _effect_texture(catalog, id)
 	var centre: Vector2 = box * 0.5
 	for index: int in range(EFFECT_DOTS):
@@ -588,9 +589,12 @@ func _effect_dot(texture: Texture2D, tint: Color) -> Control:
 	return dot
 
 
-## The first particle PNG of an effect's folder (file-name order), null for Classic or
-## when the art is not in the build (a dot is drawn instead).
+## The first particle PNG of an effect's folder (file-name order); for Classic the bubble
+## the game draws, `fx_bubble.png` (SOU-264; was a drawn dot); null when an effect's art
+## is not in the build (a dot is drawn instead).
 static func _effect_texture(catalog: SkinCatalog, id: String) -> Texture2D:
+	if catalog.is_default(id):
+		return Effects.classic_bubble_texture()
 	var folder: String = catalog.art_path(id)
 	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
 		return null

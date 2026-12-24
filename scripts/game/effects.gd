@@ -36,9 +36,10 @@ extends Node2D
 ## (`landing_bubbles`) and the level clear's white rising sparkles (FX_WHITE),
 ## pooled, capped and moved as pure functions of their time.
 
-## The procedural bubble's colour (the fallback texture, the Skins screen's
-## Classic card and `tools/check_skin.gd` read it); `fx_bubble.png` is drawn
-## with white 1.0 (part 2: the texture carries its own alpha).
+## The procedural bubble's colour (the fallback texture only; since SOU-264
+## the Skins screen's Classic card and `tools/check_skin.gd` take
+## `fx_bubble.png` at white 1.0, `classic_bubble_texture`); `fx_bubble.png` is
+## drawn with white 1.0 (part 2: the texture carries its own alpha).
 const BUBBLE_COLOUR: Color = Color(1, 1, 1, 0.8)
 const SCORE_COLOUR: Color = Color("#FFF8EA")
 const SCORE_OUTLINE: Color = Color("#2B2D42")
@@ -570,9 +571,7 @@ func setup(balance: Balance, layout: PoolLayout) -> void:
 	if _bubble_texture == null:
 		# Part 13: the procedural bubble is only the fallback, so a broken
 		# import never breaks a merge.
-		_bubble_texture = _load_texture(BUBBLE_TEXTURE_PATH)
-		if _bubble_texture == null:
-			_bubble_texture = _make_bubble_texture()
+		_bubble_texture = classic_bubble_texture()
 		_burst_ring_texture = _load_texture(BURST_RING_TEXTURE_PATH)
 		_sparkle_texture = _load_texture(SPARKLE_TEXTURE_PATH)
 	_px_per_unit = layout.pixels_per_unit
@@ -589,6 +588,14 @@ static func _load_texture(path: String) -> Texture2D:
 ## The Classic bubble's texture (fx_bubble.png, or the procedural fallback).
 func bubble_texture() -> Texture2D:
 	return _bubble_texture
+
+
+## The Classic bubble the game draws: fx_bubble.png, or the procedural texture
+## only when the PNG is not in the build. The Skins screen's Classic card and
+## tools/check_skin.gd (Classic's peak area, S17) read it too (SOU-264).
+static func classic_bubble_texture() -> Texture2D:
+	var loaded: Texture2D = _load_texture(BUBBLE_TEXTURE_PATH)
+	return loaded if loaded != null else _make_bubble_texture()
 
 
 ## Screen px per 1080 px of width (`size_px` values are given at 1080).
@@ -2194,7 +2201,7 @@ func shrink_ghost(visual: PieceVisual, at: Vector2, seconds: float) -> void:
 
 ## The procedural bubble: the fallback when `fx_bubble.png` is missing (part
 ## 13), and the texture `tools/check_skin.gd` measures Classic with.
-func _make_bubble_texture() -> Texture2D:
+static func _make_bubble_texture() -> Texture2D:
 	var image: Image = Image.create(BUBBLE_TEXTURE_SIZE, BUBBLE_TEXTURE_SIZE, false, Image.FORMAT_RGBA8)
 	var centre: Vector2 = Vector2(BUBBLE_TEXTURE_SIZE, BUBBLE_TEXTURE_SIZE) * 0.5
 	var radius: float = BUBBLE_TEXTURE_SIZE * 0.5 - 1.0

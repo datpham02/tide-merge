@@ -81,7 +81,8 @@ extends SceneTree
 ##       size_px within skin_fx_size_min_px..skin_fx_size_max_px, speed above 0, a known motion, reach along the
 ##       motion path at most skin_fx_reach_max_px). The peak drawn area (each particle's texture alpha summed at its
 ##       displayed size and the largest scale of its motion, over all `count` particles) is at most
-##       skin_fx_peak_area_x times Classic's peak (merge_particles x Classic's bubble area). It is distinct (E7): no
+##       skin_fx_peak_area_x times Classic's peak (merge_particles x the drawn area of fx_bubble.png, the bubble the
+##       game draws, in Classic's 32 px box at white 1.0; SOU-264, was the procedural bubble). It is distinct (E7): no
 ##       other effect has its motion, none (Classic's merge_particles / merge_particle_lifetime included) has both
 ##       its count and its lifetime. First frame (E5): every particle starts on Classic's ring at an alpha of at
 ##       least E5_ALPHA_MIN of its texture's. Classic has no `fx` block and keeps the balance.json numbers.
@@ -1866,7 +1867,7 @@ class Checker:
 			if not first.is_empty():
 				s17.append(first)
 		if art_state == "classic":
-			area_note = "Classic splash (effects.gd bubble %d px, drawn area %.0f px2, peak %.0f px2)" % [
+			area_note = "Classic splash (fx_bubble.png in its %d px box, drawn area %.0f px2, peak %.0f px2)" % [
 				reference["size"], reference["area"], classic_peak]
 		elif art_state == "missing":
 			pass
@@ -1912,7 +1913,7 @@ class Checker:
 		if not images.is_empty():
 			d18 += ", texture alpha max %.2f" % alpha_max
 		if art_state == "classic":
-			d18 = "Classic splash: white bubbles at alpha %.2f" % reference["alpha"]
+			d18 = "Classic splash: fx_bubble.png at white 1.0, texture alpha max %.2f" % reference["alpha"]
 		if art_state == "missing" and s18.is_empty():
 			results.append(_result("S18", id, SKIP, d18 + "; textures not in the build yet"))
 		else:
@@ -1924,20 +1925,19 @@ class Checker:
 		return results
 
 
-	## Classic's merge particle: the effects.gd bubble texture, its side, its drawn area (sum of alpha x the
-	## bubble modulate) and its peak alpha.
+	## Classic's merge particle as the game draws it (SOU-264): `fx_bubble.png` (Effects.classic_bubble_texture,
+	## the procedural bubble only when the PNG is missing) in Classic's drawn box at merge-size factor 1.0
+	## (Effects.CLASSIC_DRAWN_PX, 32 px) with the game's white 1.0 modulate: its box, its drawn area (sum of alpha)
+	## and its peak alpha. Was the procedural 32 px bubble at BUBBLE_COLOUR 0.8 (208 px2).
 	static func classic_particle() -> Dictionary:
-		var fx: Effects = Effects.new()
-		var tex: Texture2D = fx._make_bubble_texture()
-		fx.free()
+		var tex: Texture2D = Effects.classic_bubble_texture()
 		var img: Image = tex.get_image() if tex != null else null
-		var size: int = Effects.BUBBLE_TEXTURE_SIZE
-		if img == null:
-			return {"size": size, "area": 0.0, "alpha": Effects.BUBBLE_COLOUR.a}
-		return {
-			"size": size, "area": particle_area(img, size) * Effects.BUBBLE_COLOUR.a,
-			"alpha": _max_alpha(_rgba(img)) * Effects.BUBBLE_COLOUR.a,
-		}
+		var size: int = int(Effects.CLASSIC_DRAWN_PX)
+		if img == null or img.is_empty():
+			return {"size": size, "area": 0.0, "alpha": 1.0}
+		img = img.duplicate() as Image
+		img.clear_mipmaps()
+		return {"size": size, "area": particle_area(img, size), "alpha": _max_alpha(_rgba(img))}
 
 
 	## Drawn area (sum of alpha, px2) of a particle texture fitted into Classic's `box` px bubble box.
