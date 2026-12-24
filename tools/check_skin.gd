@@ -10,7 +10,9 @@ extends SceneTree
 ## file's number, uses 0.8 x Classic's minimum. For the P2 water floor (4.4: "Classic's own scene and all 8 tier
 ## scenes must pass; if one does not, the number is wrong and M6-09 corrects it") it uses the darkest play-area
 ## colour the redo's own scenes draw when that is darker than the file. Every calibration is printed with the value
-## the file should read; the file is updated by its owner, `game-designer`. The other constants below are
+## the file should read; the file is updated by its owner, `game-designer`. SOU-260: the P2 floor is no longer
+## calibrated (the painted Deep and Abyss Gate would lower it for every scene); those two are named exceptions
+## instead (P2_FLOOR_EXCEPTIONS, Board 2026-12-24). The other constants below are
 ## measurement settings of this tool (how a pixel is classed), not design tunables; each says why it has its value.
 ##
 ## What each check measures (512 x 512 creature canvas: 1 px = 1 canvas unit; pool scenes: 1000 x 1500
@@ -53,20 +55,26 @@ extends SceneTree
 ##   S7  not a special (C7): no red-and-white banding (Buoy), no near-white body (Pearl), no translucent body
 ##       (Jellyfish: no pixel inside the silhouette edge less opaque than Classic's).
 ##   S9  silhouette test: the 11 filled black at 64 px equal Classic's (holes filled, SILHOUETTE_64_MAX).
-##   S13 water (P2, P3): the scene's water + far + mid layers as drawn, sampled every WATER_STEP px over
-##       skin_water_play_area: never darker than the floor (skin_water_floor_color, calibrated on the redo's own
-##       scenes), hue within skin_water_hue_min..max where the saturation is at least WATER_SAT_FOR_HUE,
-##       luminance at most skin_water_lum_max; and every creature base colour of every set differs by
-##       skin_water_creature_delta_e_min (calibrated) from the water at the top, the 40 % stop, y 1150 and the
-##       floor (the water layer's row average over the play area). The 8 tier scenes are the redo's own: S13 runs
+## SOU-260 (Board 2026-12-24): every scene (standard, the 8 tiers, the 2 themes) is one painted picture,
+## `scene.webp` of its folder, drawn over the whole 1000 x 1500 water; S13 and S15 measure that picture (resized to
+## 1000 x 1500 as the game draws it) where they measured the water, far, mid and sand SVGs.
+##   S13 water (P2, P3): the scene's picture, sampled every WATER_STEP px over skin_water_play_area: never darker
+##       than the floor (skin_water_floor_color, the file's number: no calibration since SOU-260; the Deep and Abyss
+##       Gate are darker and are named Board exceptions, P2_FLOOR_EXCEPTIONS, reported with every creature's body
+##       against their water instead), hue within skin_water_hue_min..max where the saturation is at least
+##       WATER_SAT_FOR_HUE, luminance at most skin_water_lum_max; and every creature base colour of every set
+##       differs by skin_water_creature_delta_e_min (calibrated) from the water at the top, the 40 % row, y 1150 and
+##       the floor (the picture's row average over the play area). The 8 tier scenes are the redo's own: S13 runs
 ##       on them with P3 binding Classic (the sets' minimum on them is printed for QA).
-##   S15 quiet background (P4, P5, themes and the standard scene): no red, orange or pink shape wider or taller
-##       than skin_limit_band_warm_px_max in the limit-line band (the theme as composed: water, far, mid, the
-##       tinted sand and near plants as placed); no navy #2B2D42 in the three SVGs; every far.svg tint opacity
-##       within skin_far_opacity_min..max; swimmers: one on screen at a time (PoolBackground) and for a theme at
-##       most skin_swimmers_on_screen_max kinds, alpha skin_swimmer_alpha_min..max; ray and caustic alpha no
-##       higher than the redo's own rows; at most skin_near_count_max near plants, none with x inside
-##       skin_near_clear_x.
+##   S15 quiet background (P4, P5, P9; themes and the standard scene): no red, orange or pink shape wider or taller
+##       than skin_limit_band_warm_px_max in the limit-line band (the scene as composed: the picture and the tinted
+##       near plants as placed); no navy #2B2D42 in the picture's play area; swimmers: one on screen at a time
+##       (PoolBackground) and for a theme at most skin_swimmers_on_screen_max kinds, alpha
+##       skin_swimmer_alpha_min..max; ray and caustic alpha no higher than the redo's own rows; at most
+##       skin_near_count_max near plants, each a plant whose art is in the build, none with x inside
+##       skin_near_clear_x. P9: the picture is opaque, 2:3, at most skin_theme_svg_kb_max KB, and the 11 pictures
+##       together at most skin_theme_total_kb_max KB (one more S15 row, "all scenes"). The far-layer rule of P5
+##       (tint opacities) no longer applies: there is no far layer.
 ##   S17 effect motion profile (E1, E2, E5, E7; SOU-222 rule): an effect item carries only the schema's fields, its
 ##       folder holds 1 or 2 PNGs of at most skin_particle_texture_max_px a side, and its `fx` block passes
 ##       SkinCatalog.fx_profile_errors (count 1 to skin_fx_count_max, lifetime at most skin_fx_lifetime_max_s,
@@ -126,12 +134,14 @@ class Checker:
 	const BASE_SUFFIX: String = "_base.png"
 	## C8 is measured to the eye ring: the open-eye layer (the closed lid is drawn inside it).
 	const EYE_LAYERS: Array[String] = ["eyes_open"]
-	const THEME_FILES: Array[String] = ["water.svg", "far.svg", "mid.svg"]
+	## SOU-260: the one file of a scene folder, the painted picture.
+	const PICTURE: String = PoolBackground.PICTURE
 	const POOL_W: int = 1000
 	const POOL_H: int = 1500
-	## Pool-local px per pool unit (the 1000 px water spans pool_width units).
-	const NEAR_BASE_Y: float = 1468.0
-	const SAND_HEIGHT: int = 72
+	## P2 (Board 2026-12-24, SOU-260): the painted Deep and Abyss Gate are darker than skin_water_floor_color and
+	## were seen and approved as they are. Their P2 floor is reported, not failed; readability is shown instead
+	## (every creature's body against their water, and the pile picture of art_src/review/SOU-260/).
+	const P2_FLOOR_EXCEPTIONS: Array[String] = ["t6_the_deep", "t8_abyss_gate"]
 
 	## Measurement settings (not design tunables).
 	## Alpha above this is "in the silhouette" (as tools/export_skins.gd).
@@ -227,10 +237,6 @@ class Checker:
 	const WARM_HUE_TO: float = 45.0
 	const WARM_SAT: float = 0.35
 	const WARM_VALUE: float = 0.45
-	## P5: a far.svg tint opacity is read from these attributes. A gradient's stop-opacity is a haze, not a tint
-	## (the standard scene's white haze runs 0 to 6 %), and two tints overlapping are drawn darker than either,
-	## as the redo's own scenes do: the rule is on each tint.
-	const FAR_OPACITY_ATTRS: Array[String] = ["opacity", "fill-opacity", "stroke-opacity"]
 	## A particle texture's alpha may exceed the max by one 8-bit step (0.9 x 255 is not a whole number).
 	const ALPHA_EPS: float = 1.5 / 255.0
 	## S18: a tint this close (dE) to a signal colour reads as that signal.
@@ -269,7 +275,7 @@ class Checker:
 			"skin_grey_sat_max", "skin_outline_contrast_min", "skin_adjacent_delta_e_min", "skin_pair_delta_e_min",
 			"skin_pattern_delta_e_max", "skin_pattern_mark_min_units", "skin_eye_clearance_units",
 			"skin_water_hue_min", "skin_water_hue_max", "skin_water_lum_max", "skin_water_creature_delta_e_min",
-			"skin_limit_band_warm_px_max", "skin_far_opacity_min", "skin_far_opacity_max",
+			"skin_limit_band_warm_px_max",
 			"skin_swimmers_on_screen_max", "skin_swimmer_alpha_min", "skin_swimmer_alpha_max", "skin_near_count_max",
 			"skin_particle_texture_max_px", "skin_particle_alpha_max", "merge_particles", "merge_particle_lifetime",
 			"merge_particle_speed", "skin_fx_peak_area_x",
@@ -317,6 +323,7 @@ class Checker:
 				continue
 			results.append_array(check_scene(str(item["id"]), _res(str(item["art"])),
 				scene_row_from_theme(item["scene"] as Dictionary), sets))
+		results.append(check_picture_total(scene_folders()))
 		var effects: Array = _items_of("merge_effect")
 		for item: Dictionary in effects:
 			results.append_array(check_effect(item, null, effects))
@@ -373,20 +380,11 @@ class Checker:
 		calibrated["image_pair_min"] = _calibrate(thresholds["skin_pair_delta_e_min"], img_pair)
 		var water_min: float = INF
 		var water_where: String = ""
-		var floor_col: Color = thresholds["skin_water_floor_color"]
-		var darkest: Color = floor_col
-		var darkest_where: String = "the file"
 		for tier: int in range(0, PoolBackground.TIER_COUNT + 1):
 			var row: Dictionary = PoolBackground.scene_data(tier)
-			var water: Image = render_svg(POOL_ART + str(row["dir"]) + "water.svg")
+			var water: Image = scene_picture(POOL_ART + str(row["dir"]))
 			if water == null:
 				continue
-			var composite: Image = scene_composite(POOL_ART + str(row["dir"]))
-			if composite != null:
-				var dark: Color = play_area_darkest(composite)
-				if lum(dark) < lum(darkest):
-					darkest = dark
-					darkest_where = str(row["id"])
 			for stop: Color in water_stops(water):
 				for i: int in cols.size():
 					var de: float = delta_e(cols[i], stop)
@@ -395,11 +393,13 @@ class Checker:
 						water_where = "%s on %s" % [species[i], row["id"]]
 		calibrated["classic_water"] = water_min
 		calibrated["classic_water_where"] = water_where
-		calibrated["water_creature_min"] = _calibrate(thresholds["skin_water_creature_delta_e_min"], water_min)
-		# P2: "Classic's own scene and all 8 tier scenes must pass; if one does not, the number is wrong and M6-09
-		# corrects it" (4.4). The floor becomes the darkest play-area colour the redo's own scenes draw.
-		calibrated["floor_color"] = darkest
-		calibrated["floor_where"] = darkest_where
+		# SOU-260: P3 is kept at the file's number. Calibrating it on the painted scenes would lower it for every
+		# scene (a loosening the Task forbids); Classic's own minimum is printed and a creature under it fails.
+		calibrated["water_creature_min"] = thresholds["skin_water_creature_delta_e_min"]
+		# P2 (SOU-260): the floor is the file's number for every scene; the painted Deep and Abyss Gate, darker and
+		# approved by the Board, are named exceptions (P2_FLOOR_EXCEPTIONS), never a lower number for the others.
+		calibrated["floor_color"] = thresholds["skin_water_floor_color"]
+		calibrated["floor_where"] = "the file"
 
 
 	func calibration_lines() -> PackedStringArray:
@@ -420,19 +420,13 @@ class Checker:
 			+ " px within %d px of the edge ignored; S9 at most %.2f; S13 exceptions %s") % [
 			thresholds["skin_ai_ring_dark_tolerance"], int(thresholds["skin_ai_translucent_edge_px"]),
 			thresholds["skin_ai_silhouette_64_max"], _exceptions_text()])
-		lines.append("  P3 creature-water dE: Classic min %.1f (%s), file %.1f -> threshold %.1f%s" % [calibrated["classic_water"],
-			calibrated["classic_water_where"], thresholds["skin_water_creature_delta_e_min"], calibrated["water_creature_min"],
-			_calibration_note("skin_water_creature_delta_e_min", "water_creature_min")])
+		lines.append(("  P3 creature-water dE: Classic min %.1f (%s), file %.1f -> threshold %.1f (not calibrated since SOU-260:"
+			+ " the file's number holds for the painted scenes; a creature under it fails)") % [calibrated["classic_water"],
+			calibrated["classic_water_where"], thresholds["skin_water_creature_delta_e_min"], calibrated["water_creature_min"]])
 		var floor_file: Color = thresholds["skin_water_floor_color"]
-		var floor_cal: Color = calibrated["floor_color"]
-		if floor_cal == floor_file:
-			lines.append("  P2 water floor: file %s (luminance %.3f) holds on the standard and the 8 tier scenes" % [
-				hex(floor_file), lum(floor_file)])
-		else:
-			lines.append(("  P2 water floor: file %s (luminance %.3f); the darkest play-area colour of the redo's own scenes is"
-				+ " %s (luminance %.3f, %s) -> floor %s (CALIBRATED: data/balance.json skin_water_floor_color should read %s)") % [
-				hex(floor_file), lum(floor_file), hex(floor_cal), lum(floor_cal), calibrated["floor_where"], hex(floor_cal),
-				hex(floor_cal)])
+		lines.append(("  P2 water floor: file %s (luminance %.3f) for every scene, not calibrated (SOU-260); named Board"
+			+ " exceptions (darker painted scenes, readability reported): %s") % [hex(floor_file), lum(floor_file),
+			", ".join(P2_FLOOR_EXCEPTIONS)])
 		return lines
 
 
@@ -1251,7 +1245,7 @@ class Checker:
 	## A redo scene row (PoolBackground.scene_data) in the tool's form.
 	static func scene_row_from_redo(row: Dictionary) -> Dictionary:
 		return {
-			"near": row["near"], "swimmer_kinds": -1, "near_tint": row["near_tint"], "sand_tint": row["sand_tint"],
+			"near": row["near"], "swimmer_kinds": -1, "near_tint": row["near_tint"],
 			"swim_alpha": float(row["swim_alpha"]), "ray_alpha": float(row["ray_alpha"]),
 			"caustic_alpha": float(row["caustic_alpha"]), "valid": true,
 		}
@@ -1263,7 +1257,10 @@ class Checker:
 		var near: Array = []
 		for entry: Variant in scene.get("near", []):
 			var e: Dictionary = entry if entry is Dictionary else {}
-			near.append([str(e.get("piece", "")), float(e.get("x", -1.0)), float(e.get("scale", 1.0)), bool(e.get("flip", false))])
+			var placed: Array = [str(e.get("piece", "")), float(e.get("x", -1.0)), float(e.get("scale", 1.0)), bool(e.get("flip", false))]
+			if e.has("y"):
+				placed.append(float(e["y"]))
+			near.append(placed)
 		var valid: bool = true
 		for key: String in ["near", "sand"]:
 			valid = valid and Color.html_is_valid(str(tint.get(key, "")))
@@ -1274,65 +1271,101 @@ class Checker:
 			return {"valid": false, "near": near, "swimmer_kinds": (scene.get("swimmers", []) as Array).size()}
 		return {
 			"near": near, "swimmer_kinds": (scene.get("swimmers", []) as Array).size(),
-			"near_tint": Color(str(tint["near"])), "sand_tint": Color(str(tint["sand"])),
+			"near_tint": Color(str(tint["near"])),
 			"swim_alpha": float(tint["swimmers"][1]), "ray_alpha": float(tint["rays"][1]),
 			"caustic_alpha": float(tint["caustics"][1]), "valid": true,
 		}
 
 
-	## S13 and S15 for one scene folder (`water.svg`, `far.svg`, `mid.svg`). `sets`: set id -> base colours.
+	## S13 and S15 for one scene folder (its painted `scene.webp`). `sets`: set id -> base colours.
 	## `tier_scene`: a redo tier scene (not a theme): only S13 runs, and its P3 binds Classic (the other sets'
 	## minimum is reported for QA; the tier looks are wave 2).
 	func check_scene(scene_id: String, folder: String, row: Dictionary, sets: Dictionary,
 			tier_scene: bool = false) -> Array[Dictionary]:
 		var dir: String = folder if folder.ends_with("/") else folder + "/"
-		var layers: Dictionary = {}
-		var missing: PackedStringArray = []
-		for file: String in THEME_FILES:
-			var img: Image = render_svg(dir + file)
-			if img == null:
-				missing.append(file)
-			else:
-				layers[file] = img
-		if not missing.is_empty():
-			var why: String = "cannot render %s in %s" % [", ".join(missing), dir]
+		var picture: Image = scene_picture(dir)
+		if picture == null:
+			var why: String = "cannot read %s%s" % [dir, PICTURE]
 			if tier_scene:
 				return [_result("S13", scene_id, FAIL, why)]
 			return [_result("S13", scene_id, FAIL, why), _result("S15", scene_id, FAIL, why)]
-		var composite: Image = scene_composite(dir)
-		var s13: Dictionary = _s13(scene_id, layers["water.svg"], composite, sets, tier_scene)
+		var s13: Dictionary = _s13(scene_id, picture, picture, sets, tier_scene)
 		if tier_scene:
 			return [s13]
-		return [s13, _s15(scene_id, dir, composite, row)]
+		return [s13, _s15(scene_id, dir, picture, row)]
 
 
-	## The water as drawn: water.svg, then far.svg, then mid.svg of a scene folder (cached); null if one is missing.
-	func scene_composite(dir: String) -> Image:
-		var key: String = "composite:" + dir
+	## The scene's painted picture as the game draws it: `scene.webp` of the folder resized to 1000 x 1500 (cached;
+	## null when it is not there).
+	func scene_picture(dir: String) -> Image:
+		var key: String = "picture:" + dir
 		if _svg_cache.has(key):
 			return _svg_cache[key]
 		var result: Image = null
-		var water: Image = render_svg(dir + "water.svg")
-		var far: Image = render_svg(dir + "far.svg")
-		var mid: Image = render_svg(dir + "mid.svg")
-		if water != null and far != null and mid != null:
-			result = water.duplicate() as Image
-			result.blend_rect(far, Rect2i(0, 0, POOL_W, POOL_H), Vector2i.ZERO)
-			result.blend_rect(mid, Rect2i(0, 0, POOL_W, POOL_H), Vector2i.ZERO)
+		var path: String = dir + PICTURE
+		if FileAccess.file_exists(path):
+			result = Image.load_from_file(ProjectSettings.globalize_path(path))
+			if result != null:
+				result.convert(Image.FORMAT_RGBA8)
+				result.resize(POOL_W, POOL_H, Image.INTERPOLATE_LANCZOS)
 		_svg_cache[key] = result
 		return result
 
 
-	## The darkest sample (lowest luminance) of the P2 grid over the play area.
-	func play_area_darkest(composite: Image) -> Color:
-		var area: Rect2i = thresholds["skin_water_play_area"]
-		var darkest: Color = Color.WHITE
-		for y: int in range(area.position.y, mini(area.end.y, POOL_H - 1) + 1, WATER_STEP):
-			for x: int in range(area.position.x, mini(area.end.x, POOL_W - 1) + 1, WATER_STEP):
-				var col: Color = composite.get_pixel(x, y)
-				if lum(col) < lum(darkest):
-					darkest = col
-		return Color(darkest.r, darkest.g, darkest.b)
+	## The 11 scene folders (standard, the 8 tiers, the themes with a scene) by scene id.
+	func scene_folders() -> Dictionary:
+		var result: Dictionary = {}
+		for tier: int in range(0, PoolBackground.TIER_COUNT + 1):
+			var row: Dictionary = PoolBackground.scene_data(tier)
+			result[str(row["id"])] = POOL_ART + str(row["dir"])
+		for item: Dictionary in _items_of("pool_theme"):
+			if item.get("scene") != null:
+				var dir: String = _res(str(item["art"]))
+				result[str(item["id"])] = dir if dir.ends_with("/") else dir + "/"
+		return result
+
+
+	## P9 for one picture (opaque, 2:3, at most skin_theme_svg_kb_max KB); "" when it holds.
+	func picture_errors(dir: String) -> String:
+		var path: String = dir + PICTURE
+		if not FileAccess.file_exists(path):
+			return "no %s" % path
+		var problems: PackedStringArray = []
+		var kb: float = float(FileAccess.get_file_as_bytes(path).size()) / 1024.0
+		var kb_max: float = balance.get_float("skin_theme_svg_kb_max")
+		if kb > kb_max:
+			problems.append("%s is %.1f KB (max %d)" % [path, kb, kb_max])
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img == null:
+			return "cannot read %s" % path
+		if img.detect_alpha() != Image.ALPHA_NONE:
+			problems.append("%s is not opaque" % path)
+		if img.get_width() * 3 != img.get_height() * 2:
+			problems.append("%s is %d x %d, not 2:3" % [path, img.get_width(), img.get_height()])
+		return ", ".join(problems)
+
+
+	## P9 over all the scene pictures: each holds picture_errors, and together at most skin_theme_total_kb_max KB.
+	func check_picture_total(folders: Dictionary) -> Dictionary:
+		var total: float = 0.0
+		var problems: PackedStringArray = []
+		var sizes: PackedStringArray = []
+		for id: String in folders:
+			var path: String = str(folders[id]) + PICTURE
+			var kb: float = float(FileAccess.get_file_as_bytes(path).size()) / 1024.0 if FileAccess.file_exists(path) else 0.0
+			total += kb
+			sizes.append("%s %.0f" % [id, kb])
+			var err: String = picture_errors(str(folders[id]))
+			if not err.is_empty():
+				problems.append(err)
+		var total_max: float = balance.get_float("skin_theme_total_kb_max")
+		if total > total_max:
+			problems.append("the %d pictures are %.1f KB (max %d)" % [folders.size(), total, total_max])
+		var detail: String = "P9 %d pictures, %.1f KB in all (max %d; each at most %d KB): %s" % [folders.size(), total,
+			total_max, balance.get_float("skin_theme_svg_kb_max"), ", ".join(sizes)]
+		return _result("S15", "all scenes (P9)", PASS if problems.is_empty() else FAIL,
+			detail if problems.is_empty() else detail + ": " + ", ".join(problems))
+
 
 
 	func _s13(scene_id: String, water: Image, composite: Image, sets: Dictionary, tier_scene: bool = false) -> Dictionary:
@@ -1371,10 +1404,16 @@ class Checker:
 					if h < hue_min or h > hue_max:
 						hue_out += 1
 		var problems: PackedStringArray = []
+		var floor_exception: bool = P2_FLOOR_EXCEPTIONS.has(scene_id_of(scene_id))
+		var floor_note: String = ""
 		if dark > 0:
-			problems.append("%d samples darker than %s, within x %d..%d y %d..%d" % [dark,
+			var dark_text: String = "%d samples darker than %s, within x %d..%d y %d..%d" % [dark,
 				hex(floor_colour), dark_box.position.x, dark_box.end.x - 1, dark_box.position.y,
-				dark_box.end.y - 1])
+				dark_box.end.y - 1]
+			if floor_exception:
+				floor_note = "; P2 floor: Board exception (SOU-260), %s" % dark_text
+			else:
+				problems.append(dark_text)
 		if bright > 0:
 			problems.append("%d samples above luminance %.2f" % [bright, lum_max])
 		if hue_out > 0:
@@ -1427,8 +1466,38 @@ class Checker:
 			detail += "; for QA, the sets on this tier scene: dE min %.1f (%s)" % [info_min, info_where]
 		if not excepted.is_empty():
 			detail += "; " + ", ".join(excepted)
+		detail += floor_note
+		if floor_exception:
+			detail += "; readability, every creature's body against this water (min dE over the 4 rows): " \
+				+ readability_text(stops, sets)
 		return _result("S13", scene_id, PASS if problems.is_empty() else FAIL,
 			detail if problems.is_empty() else detail + ": " + ", ".join(problems))
+
+
+	## The scene id of a report subject ("tier 6 (t6_the_deep)" -> "t6_the_deep"; a theme id stays as it is).
+	static func scene_id_of(subject: String) -> String:
+		var open: int = subject.find("(")
+		var close: int = subject.find(")", open)
+		if subject.begins_with("tier ") and open >= 0 and close > open:
+			return subject.substr(open + 1, close - open - 1)
+		return subject
+
+
+	## Every creature of every set against the water rows `stops`: "set: species dE, ..." (lowest dE per creature).
+	func readability_text(stops: Array[Color], sets: Dictionary) -> String:
+		var parts: PackedStringArray = []
+		for set_id: String in sets:
+			var cols: Array[Color] = sets[set_id]
+			var line: PackedStringArray = []
+			for i: int in cols.size():
+				if cols[i].a == 0.0:
+					continue
+				var low: float = INF
+				for stop: Color in stops:
+					low = minf(low, delta_e(cols[i], stop))
+				line.append("%s %.1f" % [species[i], low])
+			parts.append("%s: %s" % [set_id, ", ".join(line)])
+		return "; ".join(parts)
 
 
 	## S13 (Board decision 2026-12-24, SOU-258): the floor of a named exception of skin_ai_water_creature_exceptions
@@ -1482,21 +1551,16 @@ class Checker:
 		notes.append("P4 band y %d..%d: largest warm shape %d x %d px" % [band.x, band.y, warm.x, warm.y])
 		if float(maxi(warm.x, warm.y)) > warm_max:
 			problems.append("warm shape %d x %d px in the limit-line band (max %d)" % [warm.x, warm.y, warm_max])
-		# P5: no navy in the three SVGs.
-		for file: String in THEME_FILES:
-			if FileAccess.get_file_as_string(dir + file).to_upper().contains("#2B2D42"):
-				problems.append("navy #2B2D42 in %s" % file)
-		# P5: far tints.
-		var far_text: String = FileAccess.get_file_as_string(dir + "far.svg")
-		var far_lo: float = thresholds["skin_far_opacity_min"]
-		var far_hi: float = thresholds["skin_far_opacity_max"]
-		var opacities: PackedFloat64Array = svg_opacities(far_text)
-		for o: float in opacities:
-			if o < far_lo - 0.001 or o > far_hi + 0.001:
-				problems.append("far.svg opacity %.2f outside %.2f..%.2f" % [o, far_lo, far_hi])
-		notes.append("far tints %s" % _join_floats(opacities))
-		if opacities.is_empty():
-			problems.append("far.svg has no tint opacity (flat tints at %.2f..%.2f expected)" % [far_lo, far_hi])
+		# P5: no navy (the creatures' outline ink) in the picture's play area. (SOU-260: the far-layer tint rule
+		# no longer applies; there is no far layer.)
+		var navy: int = navy_samples(composite)
+		notes.append("navy samples %d" % navy)
+		if navy > 0:
+			problems.append("%d navy #2B2D42 samples in the play area" % navy)
+		# P9: the picture itself.
+		var p9: String = picture_errors(dir)
+		if not p9.is_empty():
+			problems.append(p9)
 		# P5: swimmers (PoolBackground draws one at a time; a theme lists at most the max kinds).
 		var swim_max: int = int(thresholds["skin_swimmers_on_screen_max"])
 		var kinds: int = int(row.get("swimmer_kinds", -1))
@@ -1521,6 +1585,8 @@ class Checker:
 			var x: float = float(entry[1])
 			if clear.size() == 2 and x > clear[0] and x < clear[1]:
 				problems.append("near %s at x %.0f in the clear band" % [entry[0], x])
+			if not FileAccess.file_exists(POOL_ART + PoolBackground.near_path(str(entry[0]))):
+				problems.append("near %s has no art in the build" % entry[0])
 		notes.append("%d near plants" % near.size())
 		var detail: String = "; ".join(notes)
 		return _result("S15", scene_id, PASS if problems.is_empty() else FAIL,
@@ -1557,21 +1623,34 @@ class Checker:
 		return result
 
 
-	## Draws the tinted sand and near plants as placed (PoolBackground's geometry) onto `img`.
+	## The P2 grid samples of the play area within NAVY_DE of the outline navy #2B2D42.
+	func navy_samples(img: Image) -> int:
+		var area: Rect2i = thresholds["skin_water_play_area"]
+		var navy: Color = Color("#2B2D42")
+		var count: int = 0
+		for y: int in range(area.position.y, mini(area.end.y, POOL_H - 1) + 1, WATER_STEP):
+			for x: int in range(area.position.x, mini(area.end.x, POOL_W - 1) + 1, WATER_STEP):
+				if delta_e(img.get_pixel(x, y), navy) <= NAVY_DE:
+					count += 1
+		return count
+
+
+	## Draws the tinted near plants as placed (PoolBackground's geometry) onto `img` (the picture: SOU-260).
 	func _compose_floor(img: Image, row: Dictionary) -> void:
-		var sand: Image = render_svg(POOL_ART + "shared/sand.svg")
-		if sand != null:
-			img.blend_rect(_tinted(sand, row["sand_tint"]), Rect2i(Vector2i.ZERO, sand.get_size()),
-				Vector2i(0, POOL_H - SAND_HEIGHT))
 		for entry: Array in row["near"]:
 			var piece: String = str(entry[0])
-			var sprite: Image = render_svg(POOL_ART + "near/" + piece + ".svg", float(entry[2]))
-			if sprite == null:
+			var path: String = POOL_ART + PoolBackground.near_path(piece)
+			if not FileAccess.file_exists(path):
 				continue
+			var sprite: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+			sprite.convert(Image.FORMAT_RGBA8)
+			var k: float = float(entry[2])
+			sprite.resize(maxi(roundi(sprite.get_width() * k), 1), maxi(roundi(sprite.get_height() * k), 1), Image.INTERPOLATE_BILINEAR)
 			if bool(entry[3]):
 				sprite.flip_x()
 			var tint: Color = Color.WHITE if piece == PoolBackground.GLOW_PIECE else row["near_tint"]
-			var at: Vector2i = Vector2i(roundi(float(entry[1]) - sprite.get_width() * 0.5), roundi(NEAR_BASE_Y - sprite.get_height()))
+			var base: float = PoolBackground.near_base_y(entry)
+			var at: Vector2i = Vector2i(roundi(float(entry[1]) - sprite.get_width() * 0.5), roundi(base - sprite.get_height()))
 			img.blend_rect(_tinted(sprite, tint), Rect2i(Vector2i.ZERO, sprite.get_size()), at)
 
 
@@ -1637,35 +1716,12 @@ class Checker:
 		return best
 
 
-	## Every element opacity of an SVG (opacity, fill-opacity, stroke-opacity attributes and style properties),
-	## gradient stops excepted.
-	static func svg_opacities(text: String) -> PackedFloat64Array:
-		var result: PackedFloat64Array = []
-		var tags: RegEx = RegEx.create_from_string("<(?!stop\\b)[a-zA-Z][^>]*>")
-		for tag: RegExMatch in tags.search_all(text):
-			for attr: String in FAR_OPACITY_ATTRS:
-				var re: RegEx = RegEx.create_from_string("(?:^|[\\s;\"])" + attr + "\\s*[=:]\\s*\"?([0-9.]+)")
-				for m: RegExMatch in re.search_all(tag.get_string()):
-					var v: float = m.get_string(1).to_float()
-					if not result.has(v):
-						result.append(v)
-		result.sort()
-		return result
-
-
 	static func _max_alpha(img: Image) -> float:
 		var data: PackedByteArray = img.get_data()
 		var top: int = 0
 		for i: int in range(3, data.size(), 4):
 			top = maxi(top, data[i])
 		return float(top) / 255.0
-
-
-	static func _join_floats(values: PackedFloat64Array) -> String:
-		var parts: PackedStringArray = []
-		for v: float in values:
-			parts.append("%.2f" % v)
-		return "[" + " ".join(parts) + "]"
 
 
 	# ----------------------------------------------------------------------------------------- merge effects
