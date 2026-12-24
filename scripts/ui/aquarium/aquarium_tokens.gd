@@ -91,6 +91,9 @@ const CARD_NAME_Y: float = 170.0
 const CARD_NAME_HEIGHT: float = 40.0
 const CARD_NAME_FONT: int = 36
 const CARD_NAME_FONT_MIN: int = 24
+## SOU-269 (Board on PR #159): the name keeps 10 px to each side of the cream area, so
+## it shrinks to fit 202 - 2 x 10 = 182.
+const CARD_NAME_ROOM: float = 182.0
 ## The state line is 48 tall, centred at y 232: midway between the name row's bottom
 ## (210) and the cream area's bottom (255). The spec's y 218 put the line's bottom at
 ## 266, past the plate's cream area (README: y 15..255); the Board wants the group

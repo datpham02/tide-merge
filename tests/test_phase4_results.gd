@@ -526,6 +526,9 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 				win.show_win(last_id, 1, 1, 20)
 		await _settle()
 		assert_eq(win.ribbon_text(), str(case[1]), "%s: the banner reads %s" % [case[0], case[1]])
+		# SOU-269: 78 when it fits (72 in Fredoka); "Climb complete" shrinks to 68 to keep
+		# 12 px inside the gold ribbon's outline (test_font_free_area).
+		assert_eq(win.banner().font_size(), 68 if str(case[0]) == "climb" else 78, "%s: the banner text size" % case[0])
 		assert_true(not win.next_button().visible, "%s: no Next level" % case[0])
 		for index: int in rects.size():
 			var button: Button = [win.try_again_button(), win.levels_button(), win.home_button()][index]
@@ -533,7 +536,6 @@ func test_c10_level_clear_rectangles_kinds_and_rows() -> bool:
 		if str(case[0]) != "climb":
 			assert_true(not win.stars_row_visible() and not (win.get_node("%Divider") as Control).visible, "%s: no stars, no divider" % case[0])
 		win.close()
-	assert_eq(win.banner().font_size(), 78, "the banner text at 78 when it fits (SOU-269; 72 in Fredoka)")
 	return _end()
 
 

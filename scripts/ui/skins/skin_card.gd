@@ -430,11 +430,11 @@ static func condition_lines(font: Font, text: String, font_size: int) -> PackedS
 	return best
 
 
-## The name stays on one line of the inner width: the font shrinks for a long one. The
-## label is placed again after its font size changed.
+## The name stays on one line with 10 px to each side of the cream area: the font
+## shrinks for a long one. The label is placed again after its font size changed.
 func _fit_name() -> void:
 	var font: Font = _name.get_theme_font("font")
-	var room: float = SkinsTokens.CARD_INNER_WIDTH
+	var room: float = SkinsTokens.CARD_NAME_ROOM
 	var fitted: int = SkinsTokens.CARD_NAME_FONT
 	while fitted > SkinsTokens.CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
 		fitted -= 2

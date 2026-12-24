@@ -3,8 +3,9 @@ extends Control
 ## The banner over a modal panel's top edge (phase4-screens.md 1.1; SOU-245): a
 ## 720 x 160 picture (`banner_blue` for Game Over and the level start card,
 ## `banner_gold` for the level clears, `banner_wood` for Not this time and Paused)
-## with the title set by code over it: 72 white with a 6 px navy outline, shrinking in
-## steps of 2 to 52 to fit the middle 560 x 96 on one line. The ribbon's tails cannot
+## with the title set by code over it: 78 white with a 6 px navy outline, centred in the
+## middle 560 x 96 and shrinking in steps of 2 to 52 until it keeps 12 px to the art's
+## free area on one line (`text_room`, SOU-269). The ribbon's tails cannot
 ## survive a nine-patch stretch, so the art is fitted whole (aspect kept, centred).
 ## Game Over's three gold stars and the gold burst are part of the art: nothing here
 ## animates, so nothing runs while it is hidden (the drawn plank, ribbon, twinkle and
@@ -83,15 +84,24 @@ func _apply() -> void:
 	_label.text = title
 	var font: Font = _label.get_theme_font("font")
 	var fitted: int = UiTokens.BANNER_FONT
-	while fitted > UiTokens.BANNER_FONT_MIN and _text_width(font, fitted) > UiTokens.BANNER_TEXT_BOX.x:
+	while fitted > UiTokens.BANNER_FONT_MIN and _text_width(font, fitted) > text_room():
 		fitted -= UiTokens.BANNER_FONT_STEP
 	_label.add_theme_font_size_override("font_size", fitted)
 	# The label is placed again after its font size changed.
 	_place_label()
 
 
+## The width the words may take, outline included: the free area of this banner's art
+## (between the wood board's nail bars, inside the ribbons' outline) less the gap each
+## side (SOU-269).
+func text_room() -> float:
+	var free: float = UiTokens.BANNER_FREE_WOOD if kind == Kind.WOOD else UiTokens.BANNER_FREE_RIBBON
+	return minf(free - 2.0 * UiTokens.BANNER_FREE_GAP, UiTokens.BANNER_TEXT_BOX.x)
+
+
+## The words' width with the outline on both sides.
 func _text_width(font: Font, font_size_px: int) -> float:
-	return font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size_px).x + float(UiTokens.BANNER_OUTLINE)
+	return font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size_px).x + 2.0 * float(UiTokens.BANNER_OUTLINE)
 
 
 ## The label fills the text box; a line taller than the box stays centred on it.

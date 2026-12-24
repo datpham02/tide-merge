@@ -563,13 +563,20 @@ const PAUSE_PANEL_HEIGHT: float = 792.0
 const PAUSE_PANEL_HEIGHT_TILT: float = 944.0
 const START_CARD_PANEL_HEIGHT: float = 1212.0
 const PAUSE_LIFT: float = 96.0
-## Banner text (1.1): 72 white with a 6 px navy outline, shrinking by 2 to 52 to fit the
-## middle 560 x 96 of the banner.
+## Banner text (1.1): 78 white with a 6 px navy outline (72 in Fredoka), centred in the
+## middle 560 x 96 of the banner and shrinking by 2 to 52 until the words, outline
+## included, keep BANNER_FREE_GAP to the free area of the art (SOU-269, Board on PR #159):
+## measured on the 720 x 160 files, `banner_wood` is free between its two nail bars
+## (x 142..577, 436 wide) and `banner_blue` / `banner_gold` inside the ribbon's outline
+## (x 99..620, 522 wide).
 const BANNER_FONT: int = 78
 const BANNER_FONT_MIN: int = 52
 const BANNER_FONT_STEP: int = 2
 const BANNER_OUTLINE: int = 6
 const BANNER_TEXT_BOX: Vector2 = Vector2(560.0, 96.0)
+const BANNER_FREE_WOOD: float = 436.0
+const BANNER_FREE_RIBBON: float = 522.0
+const BANNER_FREE_GAP: float = 12.0
 ## Modal buttons (1.2): the gold primary 856 x 184 (label 84, icon 72), the cream
 ## secondary 856 x 136 (label 64, icon 56). The plates keep the Home / Phase 2 margins.
 const MODAL_PRIMARY_FONT: int = 90

@@ -326,10 +326,11 @@ func _silhouette() -> ShaderMaterial:
 	return material
 
 
-## The name stays on one line inside the cream area: the font shrinks for a long one.
+## The name stays on one line with 10 px to each side of the cream area: the font
+## shrinks for a long one.
 func _fit_name() -> void:
 	var font: Font = _name.get_theme_font("font")
-	var room: float = AquariumTokens.CARD_CREAM.size.x - 8.0
+	var room: float = AquariumTokens.CARD_NAME_ROOM
 	var fitted: int = AquariumTokens.CARD_NAME_FONT
 	while fitted > AquariumTokens.CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
 		fitted -= 2

@@ -100,6 +100,9 @@ const CARD_NAME_Y: float = 170.0
 const CARD_NAME_HEIGHT: float = 40.0
 const CARD_NAME_FONT: int = 36
 const CARD_NAME_FONT_MIN: int = 24
+## SOU-269 (Board on PR #159): the name keeps 10 px to each side of the plate's cream
+## area (x 15..217), so it shrinks to fit 182, not the 208 inner width.
+const CARD_NAME_ROOM: float = AquariumTokens.CARD_NAME_ROOM
 const CARD_STATE_Y: float = 218.0
 const CARD_STATE_HEIGHT: float = 48.0
 const CARD_STATE_ICON: float = 44.0
