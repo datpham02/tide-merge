@@ -83,6 +83,7 @@ var _drag: DragScroll = null
 var _reduce_motion: bool = false
 var _sparkles: Array[TextureRect] = []
 var _sparkle_tween: Tween = null
+var _sparkles_from_frame: int = 0
 
 
 func _ready() -> void:
@@ -478,6 +479,21 @@ func _spawn_sparkles(card: SkinCard) -> void:
 		_sparkle_tween.tween_property(sparkle, "scale", Vector2.ONE, SkinsTokens.SPARKLE_S)
 		_sparkle_tween.tween_property(sparkle, "modulate:a", 0.0, SkinsTokens.SPARKLE_S).set_ease(Tween.EASE_IN)
 	_sparkle_tween.chain().tween_callback(_clear_sparkles)
+	# Held like the card's bounce and seal (SkinCard._held): a purchase may load pictures in this frame.
+	_sparkle_tween.pause()
+	_sparkles_from_frame = Engine.get_process_frames() + 2
+	set_process(true)
+
+
+## Steps the held sparkle tween: not in the frame of the purchase nor the next one, then
+## by each frame's delta, at most SkinCard.HELD_MAX_STEP_S.
+func _process(delta: float) -> void:
+	if _sparkle_tween == null or not _sparkle_tween.is_valid():
+		set_process(false)
+		return
+	if Engine.get_process_frames() < _sparkles_from_frame:
+		return
+	_sparkle_tween.custom_step(minf(delta, SkinCard.HELD_MAX_STEP_S))
 
 
 func _clear_sparkles() -> void:
