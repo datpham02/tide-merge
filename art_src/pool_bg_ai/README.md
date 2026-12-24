@@ -1,0 +1,1 @@
+Sources made with ChatGPT image generation (Codex image_gen, ChatGPT account) by the Game Artist, SOU-257 and SOU-259, approved by the Board on 2026-12-24 ("Dùng tất cả"; "Duyệt, đưa vào game"). Lossless WebP of the unmodified PNGs. No other game's art was used as a reference.
