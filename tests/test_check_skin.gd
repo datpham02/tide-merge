@@ -604,6 +604,102 @@ func test_s9_of_an_ai_set_allows_its_own_value_and_fails_a_wrong_silhouette() ->
 	return true
 
 
+## Board decision 2026-12-25 (SOU-270): S7 excepts exactly the one outline pixel of the Neon Reef crab (150, 281)
+## and of the octopus (150, 352): no other pixel, creature, set, Classic or recolour.
+func test_s7_pixel_exceptions_cover_only_their_own_pixel_creature_and_set() -> bool:
+	var checker: Variant = _checker()
+	var crab: Array = checker.translucent_px_exceptions("cs_neon_reef", "crab")
+	assert_true(crab.size() == 1 and int(crab[0]) == 281 * 512 + 150, "Neon crab: only (150, 281) (%s)" % [crab])
+	var octopus: Array = checker.translucent_px_exceptions("cs_neon_reef", "octopus")
+	assert_true(octopus.size() == 1 and int(octopus[0]) == 352 * 512 + 150, "Neon octopus: only (150, 352) (%s)" % [octopus])
+	for pair: Array in [["cs_neon_reef", "shrimp"], ["cs_candy_shore", "crab"], ["cs_candy_shore", "octopus"], ["cs_classic", "crab"], ["", "crab"]]:
+		assert_eq((checker.translucent_px_exceptions(pair[0], pair[1]) as Array).size(), 0, "no S7 exception for %s %s" % pair)
+	# Behaviour on a made-up image: one translucent pixel deep inside the Classic crab.
+	var edge_px: float = float(checker.thresholds["skin_ai_translucent_edge_px"])
+	var depth: PackedFloat32Array = checker.classic["analysis"][SP]["depth"]
+	var img: Image = _classic_image()
+	var at: Vector2i = Vector2i(-1, -1)
+	var other: Vector2i = Vector2i(-1, -1)
+	for i: int in depth.size():
+		if depth[i] > edge_px + 1.0 and depth[i] < edge_px + 3.0 and img.get_pixel(i % 512, i / 512).a8 == 255:
+			if at.x < 0:
+				at = Vector2i(i % 512, i / 512)
+			elif absi(i % 512 - at.x) + absi(i / 512 - at.y) > 20:
+				other = Vector2i(i % 512, i / 512)
+				break
+	assert_true(at.x >= 0 and other.x >= 0, "two deep pixels found")
+	img.set_pixel(at.x, at.y, Color(img.get_pixel(at.x, at.y), 245.0 / 255.0))
+	var saved: Variant = checker.thresholds["skin_ai_translucent_px_exceptions"]
+	checker.thresholds["skin_ai_translucent_px_exceptions"] = [{"set": "cs_candy_shore", "species": SP, "px": [at.x, at.y]}]
+	var named: Dictionary = checker.check_creature(SP, img, _classic_base(), "cs_candy_shore")
+	var other_set: Dictionary = checker.check_creature(SP, img, _classic_base(), "cs_neon_reef")
+	var two: Image = img.duplicate() as Image
+	two.set_pixel(other.x, other.y, Color(two.get_pixel(other.x, other.y), 245.0 / 255.0))
+	var second: Dictionary = checker.check_creature(SP, two, _classic_base(), "cs_candy_shore")
+	checker.thresholds["skin_ai_translucent_px_exceptions"] = saved
+	assert_true(_status(named, "S7"), "the named pixel passes (%s)" % named["S7"]["detail"])
+	assert_true(str(named["S7"]["detail"]).contains("Board exception 2026-12-25"), "and is reported")
+	assert_true(not _status(other_set, "S7"), "the same pixel on another set fails (%s)" % other_set["S7"]["detail"])
+	assert_true(not _status(second, "S7"), "a second, unnamed pixel still fails (%s)" % second["S7"]["detail"])
+	return true
+
+
+## Board decision 2026-12-25 (SOU-270): S9 gives the Neon Reef shrimp its measured 0.0571; every other creature and
+## set keeps the shared 0.05.
+func test_s9_exception_covers_only_the_neon_shrimp() -> bool:
+	var checker: Variant = _checker()
+	assert_eq(checker.silhouette_64_exception("cs_neon_reef", "shrimp"), 0.0571, "Neon shrimp 0.0571")
+	for pair: Array in [["cs_neon_reef", "crab"], ["cs_candy_shore", "shrimp"], ["cs_classic", "shrimp"], ["", "shrimp"]]:
+		assert_eq(checker.silhouette_64_exception(pair[0], pair[1]), -1.0, "no S9 exception for %s %s" % pair)
+	assert_eq(float(checker.thresholds["skin_ai_silhouette_64_max"]), 0.05, "the shared limit is unchanged")
+	# Behaviour: a Classic crab with an arc outside it, its 64 px share between 0.05 and 0.10.
+	var img: Image = null
+	var share: float = 0.0
+	for step: int in range(176, 240):
+		var outer: float = float(step)
+		var test_img: Image = _classic_image()
+		for y: int in 512:
+			for x: int in range(400, 512):
+				var r: float = Vector2(x - 256, y - 256).length()
+				if r >= 170.0 and r < outer and test_img.get_pixel(x, y).a8 == 0:
+					test_img.set_pixel(x, y, NAVY)
+		var probe: Dictionary = checker.check_creature(SP, test_img, _classic_base(), "cs_candy_shore")
+		share = probe["S9"]["value"]
+		if share > 0.05 and share < 0.10:
+			img = test_img
+			break
+	assert_true(img != null, "an arc between 0.05 and 0.10 was made (%.4f)" % share)
+	if img == null:
+		return true
+	var saved: Variant = checker.thresholds["skin_ai_silhouette_64_exceptions"]
+	checker.thresholds["skin_ai_silhouette_64_exceptions"] = [{"set": "cs_candy_shore", "species": SP, "max": share}]
+	var named: Dictionary = checker.check_creature(SP, img, _classic_base(), "cs_candy_shore")
+	var other_set: Dictionary = checker.check_creature(SP, img, _classic_base(), "cs_neon_reef")
+	checker.thresholds["skin_ai_silhouette_64_exceptions"] = [{"set": "cs_candy_shore", "species": SP, "max": share - 0.001}]
+	var under: Dictionary = checker.check_creature(SP, img, _classic_base(), "cs_candy_shore")
+	checker.thresholds["skin_ai_silhouette_64_exceptions"] = saved
+	assert_true(_status(named, "S9"), "the named creature passes at its own value (%s)" % named["S9"]["detail"])
+	assert_true(not _status(other_set, "S9"), "the same image on another set fails (%s)" % other_set["S9"]["detail"])
+	assert_true(not _status(under, "S9"), "past its own value it fails (%s)" % under["S9"]["detail"])
+	return true
+
+
+## Board decision 2026-12-25 (SOU-270): only the two theme rows were widened, to the measured hue of the new
+## waters; the shared hue limits and every other row are unchanged.
+func test_the_new_waters_hue_rows_are_widened_only_to_their_measured_values() -> bool:
+	var checker: Variant = _checker()
+	assert_eq(int(checker.painted_exception("pt_twilight_reef").get("hue_max", -1)), 337, "Twilight Reef hue up to 337 (measured 336.00x, rounded outward)")
+	assert_true(not checker.painted_exception("pt_twilight_reef").has("hue_min"), "Twilight Reef: only hue_max")
+	assert_eq(int(checker.painted_exception("pt_emerald_cove").get("hue_min", -1)), 53, "Emerald Cove hue from 53")
+	assert_true(not checker.painted_exception("pt_emerald_cove").has("hue_max"), "Emerald Cove: only hue_min")
+	assert_eq(int(checker.thresholds["skin_water_hue_min"]), 135, "shared hue min unchanged")
+	assert_eq(int(checker.thresholds["skin_water_hue_max"]), 270, "shared hue max unchanged")
+	for scene: String in ["standard", "t1_shallows", "t3_tide_pools", "t4_open_water", "t6_the_deep", "t7_storm_shelf", "t8_abyss_gate"]:
+		var row: Dictionary = checker.painted_exception(scene)
+		assert_true(not row.has("hue_max"), "%s has no hue_max" % scene)
+	return true
+
+
 func test_s7_fails_a_near_white_body() -> bool:
 	var img: Image = _classic_image("puffer")
 	for y: int in 512:
