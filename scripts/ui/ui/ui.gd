@@ -2,9 +2,9 @@ class_name UiRoot
 extends CanvasLayer
 ## Root of the M1 screens (Main menu, HUD, Pause, Game Over, Settings). It
 ## listens to `GameEvents` and opens and closes the screens; it never reaches
-## into the game scene except for the two things the core exposes no request
-## for: "Reset best score" (`game.score.reset_best()`) and "Export playtest
-## log" (`game.export_log()`). Keeps processing while the tree is paused.
+## into the game scene except for the one thing the core exposes no request
+## for: "Export playtest log" (`game.export_log()`). Keeps processing while the
+## tree is paused.
 ##
 ## The menu flow (m1-design.md section 10, revision 4) is owned by `main.gd`:
 ## it calls `show_menu()` and `hide_menu_for_play()` and reacts to the three
@@ -187,7 +187,6 @@ func _ready() -> void:
 	GameEvents.game_over.connect(_on_game_over)
 	pause_screen.settings_pressed.connect(open_settings)
 	settings_screen.back_pressed.connect(close_settings)
-	settings_screen.reset_best_requested.connect(_on_reset_best_requested)
 	settings_screen.export_log_requested.connect(_on_export_log_requested)
 	settings_screen.progress_changed.connect(_refresh_book_dot)
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -816,8 +815,7 @@ func _close_overlays() -> void:
 
 # --- Game events -------------------------------------------------------------
 
-## The menu's best score follows the saved best: it shows the new value at
-## once when "Reset best score" is confirmed from the menu.
+## The menu's best score follows the saved best.
 func _on_score_changed(_score: int, best: int) -> void:
 	menu_screen.set_best_score(best)
 
@@ -847,13 +845,6 @@ func _on_game_over(score: int, best: int, largest_size: int, is_new_best: bool) 
 	settings_screen.close()
 	_sync_hud()
 	game_over_screen.show_result(score, best, largest_size, is_new_best)
-
-
-func _on_reset_best_requested() -> void:
-	if _game != null and _game.get("score") != null:
-		var keeper: Variant = _game.get("score")
-		if keeper is ScoreKeeper:
-			(keeper as ScoreKeeper).reset_best()
 
 
 func _on_export_log_requested() -> void:

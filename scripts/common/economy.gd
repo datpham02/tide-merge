@@ -173,7 +173,6 @@ func piece_entered_pool(size: int, date: String = "") -> int:
 
 ## Developer "Reset progress" (10.3): deletes `progress.cfg` and its backup
 ## and returns to the state of a first launch, start inventory included.
-## "Reset best score" never calls this: it does not touch progress.
 func reset_progress() -> void:
 	store.delete_files()
 	grant_start_inventory()

@@ -30,7 +30,7 @@ extends Node
 ##   best) and the score of the game that just ended (`score_changed`). Total
 ##   stars: `ProgressStore.total_stars()`, at a level win that earned new stars.
 ##   A level's score, the daily challenge and the aquarium submit nothing;
-##   "Reset best score" never lowers the all-time board.
+##   nothing lowers the all-time board.
 
 ## Show the one-line message toast with `text` (the Ranking screen does).
 signal message_requested(text: String)

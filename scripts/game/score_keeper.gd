@@ -63,13 +63,6 @@ func is_new_best() -> bool:
 	return score > _best_at_start
 
 
-func reset_best() -> void:
-	best = 0
-	_best_at_start = 0
-	save_best()
-	score_changed.emit(score, best)
-
-
 func save_best() -> Error:
 	var file_path: String = resolved_path()
 	if file_path != path:
