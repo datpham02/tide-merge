@@ -102,7 +102,7 @@ const CARD_NAME_ROOM: float = 182.0
 ## tall that ends where the state line starts, and its picture box is CARD_PICTURE_SHORT.
 const CARD_NAME_ONE_LINE_MIN: int = 28
 const CARD_NAME_TWO_LINE_FONT: int = 28
-const CARD_NAME_TWO_LINE_SPACING: int = -8
+const CARD_NAME_TWO_LINE_SPACING: int = 4
 const CARD_NAME_TWO_LINE_HEIGHT: float = 72.0
 const CARD_NAME_TWO_LINE_Y: float = 136.0
 const CARD_PICTURE_SHORT: Rect2 = Rect2(28.0, 14.0, 176.0, 118.0)

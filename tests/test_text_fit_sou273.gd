@@ -226,9 +226,12 @@ func test_every_aquarium_name_fits_its_card_uncut_and_each_tab_draws_its_names_a
 			else:
 				# Two lines: the whole text box (both lines with their leading) lies between
 				# the picture and the state line's icon.
-				var text_height: float = label.get_minimum_size().y
-				var top: float = name_rect.get_center().y - text_height * 0.5
-				var bottom: float = name_rect.get_center().y + text_height * 0.5
+				# The glyphs' own ink, line by line (an autowrapped label's minimum size is 1 px,
+				# and this font draws taller than its line height).
+				var ink: Vector2 = _ink_rows(label, text_lines)
+				assert_true(ink.y - ink.x > float(font_size) * 0.5, "%s: the ink was measured (%.0f to %.0f)" % [tag, ink.x, ink.y])
+				var top: float = ink.x
+				var bottom: float = ink.y
 				var icon_top: float = card.state_icon().get_global_rect().position.y if card.state_icon().visible else card.state_line().get_global_rect().position.y
 				assert_true(top >= picture_end - 0.5 and bottom <= icon_top + 0.5, "%s: both lines sit between the picture (%.0f) and the state line (%.0f): %.0f to %.0f" % [tag, picture_end, icon_top, top, bottom])
 		if not screen.cards().is_empty():
@@ -239,6 +242,52 @@ func test_every_aquarium_name_fits_its_card_uncut_and_each_tab_draws_its_names_a
 		assert_true(seen.has(id), "%s ('%s') has a card that was checked" % [id, wanted[id]])
 	assert_true(seen.has("trophy_2"), "Sandbar lighthouse was checked")
 	return _end()
+
+
+## The global y span (top, bottom) of the glyphs' ink of `lines` drawn by `label`, placed as a
+## vertically centred Label places them (each line's ascent and descent from its shaped
+## text, `line_spacing` between lines). Also checks two lines never touch each other.
+func _ink_rows(label: Label, lines: PackedStringArray) -> Vector2:
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	var spacing: float = float(label.get_theme_constant("line_spacing"))
+	var ts: TextServer = TextServerManager.get_primary_interface()
+	var shaped: Array[TextLine] = []
+	var total: float = 0.0
+	for text: String in lines:
+		var line: TextLine = TextLine.new()
+		line.add_string(text, font, font_size)
+		shaped.append(line)
+		total += line.get_line_ascent() + line.get_line_descent()
+	total += spacing * float(maxi(lines.size() - 1, 0))
+	var rect: Rect2 = label.get_global_rect()
+	var y: float = rect.position.y + (rect.size.y - total) * 0.5
+	var top: float = INF
+	var bottom: float = -INF
+	var last_bottom: float = -INF
+	for line: TextLine in shaped:
+		var baseline: float = y + line.get_line_ascent()
+		var line_top: float = INF
+		var line_bottom: float = -INF
+		for glyph: Dictionary in ts.shaped_text_get_glyphs(line.get_rid()):
+			var rid: RID = glyph.get("font_rid", RID())
+			if not rid.is_valid():
+				continue
+			var key: Vector2i = Vector2i(int(glyph.get("font_size", font_size)), 0)
+			var index: int = int(glyph.get("index", 0))
+			var offset: Vector2 = ts.font_get_glyph_offset(rid, key, index)
+			var size: Vector2 = ts.font_get_glyph_size(rid, key, index)
+			if size.y <= 0.0:
+				continue
+			var glyph_top: float = baseline + (glyph.get("offset", Vector2.ZERO) as Vector2).y + offset.y
+			line_top = minf(line_top, glyph_top)
+			line_bottom = maxf(line_bottom, glyph_top + size.y)
+		assert_true(line_top >= last_bottom + 2.0, "'%s': two lines of a name never touch (%.1f after %.1f)" % [label.text, line_top, last_bottom])
+		last_bottom = line_bottom
+		top = minf(top, line_top)
+		bottom = maxf(bottom, line_bottom)
+		y += line.get_line_ascent() + line.get_line_descent() + spacing
+	return Vector2(top, bottom)
 
 
 ## `text` wrapped at spaces into `room` px, as the name label's smart word wrap does.
