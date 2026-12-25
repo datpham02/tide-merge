@@ -91,19 +91,26 @@ const LENS_OUTLINE: int = 6
 # --- 4 Cards (232 x 280) ---------------------------------------------------------------------
 ## card_plate*: nine-patch 40 / 40 / 40 / 48 (Phase 2 art README).
 const CARD_MARGINS: Vector4 = AquariumTokens.CARD_MARGINS
-const CARD_PICTURE: Rect2 = Rect2(28.0, 14.0, 176.0, 148.0)
+## SOU-275 (Board 2026-12-25: no text on the rim): the picture box is 132 tall (was 148)
+## and the rows under it moved up, so the state line and the locked condition end 8 px
+## or more above the plate's inner face's bottom edge (CARD_FACE, y 253).
+const CARD_PICTURE: Rect2 = Rect2(28.0, 14.0, 176.0, 132.0)
 const CARD_PICTURE_RADIUS: int = 12
 ## The inner width of 4: 232 - 2 x 12.
 const CARD_INSET: float = 12.0
 const CARD_INNER_WIDTH: float = 208.0
-const CARD_NAME_Y: float = 170.0
+## The name row: y 150 to 190 (centre 170), clear of the picture's 146.
+const CARD_NAME_Y: float = 150.0
 const CARD_NAME_HEIGHT: float = 40.0
 const CARD_NAME_FONT: int = 36
 const CARD_NAME_FONT_MIN: int = 24
 ## SOU-269 (Board on PR #159): the name keeps 10 px to each side of the plate's cream
 ## area (x 15..217), so it shrinks to fit 182, not the 208 inner width.
 const CARD_NAME_ROOM: float = AquariumTokens.CARD_NAME_ROOM
-const CARD_STATE_Y: float = 218.0
+## SOU-275: the state line's row is y 196 to 244 (centre 220; was 218 to 266, over the
+## rim): the 44 px icon is drawn at y 198 to 242. Every card of a tab draws its state
+## text at one size (`SkinCard.tab_state_font_size`).
+const CARD_STATE_Y: float = 196.0
 const CARD_STATE_HEIGHT: float = 48.0
 const CARD_STATE_ICON: float = 44.0
 const CARD_STATE_GAP: int = 8
@@ -116,8 +123,17 @@ const CARD_CREAM_RIGHT: float = 217.0
 const CARD_TEXT_CLEAR: float = 12.0
 const CARD_TEXT_LEFT: float = CARD_CREAM_LEFT + CARD_TEXT_CLEAR
 const CARD_TEXT_ROOM: float = CARD_CREAM_RIGHT - CARD_CREAM_LEFT - 2.0 * CARD_TEXT_CLEAR
-const CARD_CONDITION_Y: float = 212.0
-const CARD_CONDITION_HEIGHT: float = 60.0
+## SOU-275: the plate's inner face as drawn (measured on all three card plates): inside
+## the edge line, x 15 to 217 and y 15 to 253, its corners rounded by 24. Under it lie the
+## edge line and the dark rim (y 254 to 274). Every text and icon of a card keeps
+## CARD_RIM_GAP inside it (Board 2026-12-25).
+const CARD_FACE: Rect2 = Rect2(15.0, 15.0, 202.0, 238.0)
+const CARD_FACE_RADIUS: float = 24.0
+const CARD_RIM_GAP: float = 8.0
+## SOU-275: the locked condition's row is y 189 to 245 (centre 217; was 212 to 272, its
+## second line on the rim). Its two lines draw about 192 to 244 at 26 px.
+const CARD_CONDITION_Y: float = 189.0
+const CARD_CONDITION_HEIGHT: float = 56.0
 const CARD_CONDITION_FONT: int = 26
 ## The condition shrinks in steps of 2 to this until its two lines fit the 60 px row
 ## (Board on SOU-235).
@@ -133,15 +149,17 @@ const CHIP_MARGINS: Vector4 = AquariumTokens.CHIP_MARGINS
 const CHIP_FONT: int = 24
 const LOCK_PLATE: float = 68.0
 const LOCK_ICON: float = 44.0
-## The lock plate's left edge from the card's right edge, and its top.
+## The lock plate's left edge from the card's right edge, and its top (SOU-275: 80, so
+## the plate ends at 148, at the shorter picture's lower right and above the name; was 98).
 const LOCK_FROM_RIGHT: float = 86.0
-const LOCK_Y: float = 98.0
+const LOCK_Y: float = 80.0
 const CANT_AFFORD_PICTURE: float = AquariumTokens.CANT_AFFORD_PICTURE
 ## The selection outline on a `card_plate_locked` card.
 const SELECT_OUTLINE: int = 6
 ## The whale on a creature-set card.
 const SET_CARD_SIZE: int = 10
-const EFFECT_DISC_RADIUS: float = 66.0
+## SOU-275: 60 (was 66), so the disc keeps 6 px of the 132 px picture box above and below.
+const EFFECT_DISC_RADIUS: float = 60.0
 const EFFECT_DOTS: int = 7
 const EFFECT_DOT: float = 40.0
 ## The ring's radius in parts of the disc's radius (the dots stay on the disc).

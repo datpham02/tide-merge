@@ -170,8 +170,9 @@ func test_r1_r2_every_rectangle_of_2_2_holds_at_the_eight_sizes_and_nothing_over
 	return _stop()
 
 
-## R2, R11: inside every card the picture (14 to 162), the name (170 to 210) and the state
-## line (218 to 266) or the locked condition (212 to 272) do not overlap; the labels are
+## R2, R11: inside every card the picture (14 to 146), the name (150 to 190) and the state
+## line (196 to 244) or the locked condition (189 to 245) do not overlap (SOU-275: moved
+## up off the rim; tests/test_skin_card_text_clear.gd measures the ink); the labels are
 ## measured as placed after the screen opened (after their font size changed), at the
 ## eight sizes; the title words sit between the ribbon's stars and the action's group
 ## inside its plate.
@@ -191,10 +192,12 @@ func test_r2_r11_the_parts_of_every_card_and_every_label_sit_in_their_boxes() ->
 					var what: String = "%s %s" % [tag, card.skin_id]
 					var picture: Rect2 = _local(card, card.picture_box())
 					var name_box: Rect2 = _local(card, card.name_label())
-					assert_true(_near(picture.position.y, 14.0, 0.5) and _near(picture.end.y, 162.0, 0.5) and _near(picture.size.x, 176.0, 0.5), "%s: the picture is 176 x 148 at y 14 (%s)" % [what, picture])
-					# The name row is y 170 to 210; the label's real box is its font's line,
-					# centred on the row (y 190) and clear of the picture.
-					assert_true(_near(name_box.get_center().y, 190.0, 0.5) and name_box.position.y >= picture.end.y and name_box.size.y <= 48.0 and name_box.position.x >= 11.5 and name_box.end.x <= 220.5, "%s: the name is centred on y 190 inside the inner width (%s)" % [what, name_box])
+					assert_true(_near(picture.position.y, 14.0, 0.5) and _near(picture.end.y, 146.0, 0.5) and _near(picture.size.x, 176.0, 0.5), "%s: the picture is 176 x 132 at y 14 (%s)" % [what, picture])
+					# The name row is y 150 to 190; the label's real box is its font's line,
+					# centred on the row (y 170). Its box may reach into the picture's last
+					# px (a 36 px line is 43 tall); its ink is clear of it
+					# (tests/test_skin_card_text_clear.gd).
+					assert_true(_near(name_box.get_center().y, 170.0, 0.5) and name_box.position.y >= picture.end.y - 2.0 and name_box.size.y <= 48.0 and name_box.position.x >= 11.5 and name_box.end.x <= 220.5, "%s: the name is centred on y 170 inside the inner width (%s)" % [what, name_box])
 					var font: Font = card.name_label().get_theme_font("font")
 					var name_size: int = card.name_label().get_theme_font_size("font_size")
 					assert_true(font.get_string_size(card.name_text(), HORIZONTAL_ALIGNMENT_LEFT, -1.0, name_size).x <= 208.5 and name_size >= 24, "%s: the name fits one line at %d" % [what, name_size])
@@ -202,7 +205,7 @@ func test_r2_r11_the_parts_of_every_card_and_every_label_sit_in_their_boxes() ->
 						# The Board on SOU-235: the icon and the word keep at least 12 px to
 						# each side of the cream area (x 15 to 217), so x 27 to 205.
 						var line: Rect2 = _local(card, card.state_line())
-						assert_true(line.position.y >= 218.0 - 0.5 and line.end.y <= 266.0 + 0.5 and line.position.x >= 26.5 and line.end.x <= 205.5, "%s: the state line is in y 218 to 266 and x 27 to 205 (%s)" % [what, line])
+						assert_true(line.position.y >= 196.0 - 0.5 and line.end.y <= 244.0 + 0.5 and line.position.x >= 26.5 and line.end.x <= 205.5, "%s: the state line is in y 196 to 244 and x 27 to 205 (%s)" % [what, line])
 						assert_true(not line.intersects(name_box) and not line.intersects(picture), "%s: the state line overlaps nothing" % what)
 						if card.state_icon_texture() != null:
 							var icon: Rect2 = _local(card, card.state_icon())
@@ -234,14 +237,15 @@ func test_r2_r11_the_parts_of_every_card_and_every_label_sit_in_their_boxes() ->
 	return _stop()
 
 
-## The locked condition of `card` (the Board on SOU-235): its real label box is the 60 px
-## row at y 212, 12 px inside each side of the cream area and inside the card; it is one
-## or two lines, 22 to 26 px, every line as wide as the box at most and the lines' real
-## height (with the theme's spacing) inside the 60 px; it reads the unchanged text.
+## The locked condition of `card` (the Board on SOU-235): its real label box is the 56 px
+## row at y 189 (SOU-275; was 60 at y 212, over the rim), 12 px inside each side of the
+## cream area and inside the card; it is one or two lines, 22 to 26 px, every line as
+## wide as the box at most and the lines' real height (with the theme's spacing) inside
+## the 56 px; it reads the unchanged text.
 func _check_condition(card: SkinCard, what: String) -> void:
 	var label: Label = card.condition_label()
 	var box: Rect2 = _local(card, label)
-	assert_true(_near(box.position.y, 212.0, 0.5) and _near(box.end.y, 272.0, 0.5) and box.position.x >= 26.5 and box.end.x <= 205.5, "%s: the condition's box is y 212 to 272, x 27 to 205 (%s)" % [what, box])
+	assert_true(_near(box.position.y, 189.0, 0.5) and _near(box.end.y, 245.0, 0.5) and box.position.x >= 26.5 and box.end.x <= 205.5, "%s: the condition's box is y 189 to 245, x 27 to 205 (%s)" % [what, box])
 	assert_true(Rect2(Vector2.ZERO, SkinsTokens.CARD).encloses(box), "%s: the condition is inside the card (%s)" % [what, box])
 	var lines: PackedStringArray = card.condition_lines_shown()
 	var font_size: int = label.get_theme_font_size("font_size")
@@ -593,7 +597,7 @@ func test_r8_a_locked_earned_card_shows_the_silhouette_lock_chip_and_condition()
 	var chip: Rect2 = _local(card, card.progress_chip())
 	assert_true(_near(chip.position.x, 12.0, 0.5) and _near(chip.position.y, 12.0, 0.5) and _near(chip.size.x, 112.0, 0.5) and _near(chip.size.y, 36.0, 0.5), "the chip is 112 x 36 at (12, 12) (%s)" % chip)
 	var lock: Rect2 = _local(card, card.lock_plate())
-	assert_true(_near(lock.position.x, 146.0, 0.5) and _near(lock.position.y, 98.0, 0.5) and _near(lock.size.x, 68.0, 0.5), "the lock plate is 68 at (146, 98) (%s)" % lock)
+	assert_true(_near(lock.position.x, 146.0, 0.5) and _near(lock.position.y, 80.0, 0.5) and _near(lock.size.x, 68.0, 0.5), "the lock plate is 68 at (146, 80) (%s)" % lock)
 	assert_eq(card.condition_text(), "Finish the Ocean Book", "the condition")
 	assert_true(not card.seal_visible() and not card.new_mark_visible(), "no seal and no ribbon with the lock")
 	card.pressed.emit()
