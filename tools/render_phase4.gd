@@ -67,7 +67,7 @@ extends SceneTree
 ## - `levels_events`: the Events tab, E-01 to E-03 cleared, the list on E-04;
 ## - `levels_events_dot`: Climb with the "new" badge on the Events tab (never opened);
 ## - `levels_events_locked`: unlocked 15 after a tap on the locked Events tab (the lock and
-##   "Clear 3-5 to open");
+##   "Clear 3-5 to open", the message toast held fully shown, SOU-274);
 ## - `card_1_1`: the start card of 1-1 (a Make goal, No rules, three earned stars);
 ## - `card_5_4`: 5-4 (C28 names it; its three chips fit one line) with its first-time line;
 ## - `card_8_5`: 8-5, the two-line chips case (five hazards, Bloom and Slack: seven chips),
@@ -547,6 +547,9 @@ class Renderer:
 		map.set_reduce_motion(true)
 		if case_name == "levels_events_locked":
 			map.events_tab_button().pressed.emit()
+			# The message (SOU-274) held fully shown where it starts, so every run draws it alike.
+			map.lock_toast_tween().pause()
+			map.lock_toast().modulate.a = 1.0
 		if card != null:
 			card.set_insets(insets.x, insets.y)
 			card.setup(store, book, balance)
@@ -643,10 +646,7 @@ class Renderer:
 		}
 		var list: Control = map.events_panel() if case_name == "levels_events" else map.scroll()
 		expected["list"] = Rect2(cx - 476.0, list_top if case_name != "levels_events" else s_top + 144.0, 952.0, s_bot - 320.0 - (list_top if case_name != "levels_events" else s_top + 144.0))
-		if case_name == "levels_events_locked":
-			# SOU-273: the reason's plate (96) sits 16 above the tabs and the list ends 16 above it.
-			var locked_end: float = s_bot - 296.0 - 16.0 - 96.0 - 16.0
-			expected["list"] = Rect2(cx - 476.0, list_top, 952.0, locked_end - list_top)
+		# SOU-274: the locked reason floats over the list as a message; the list keeps its size.
 		actual["list"] = list.get_global_rect()
 		for key: String in expected:
 			if not _near(actual[key], expected[key]):
