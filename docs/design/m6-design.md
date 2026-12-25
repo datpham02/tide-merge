@@ -322,6 +322,8 @@ A skin is **not merged** until its Task shows this table filled, with the screen
 - **S9** (`skin_ai_silhouette_64_max`, 0.05): the filled 64 px silhouette may differ from Classic's by at most 0.05 (measured maximum 0.045).
 - **S13** (`skin_ai_water_creature_exceptions`): the creature–water minimum stays 8.4. Two named exceptions, each with its measured value as the floor: Candy Shore shark on `pt_twilight_reef` (6.4) and Neon Reef plankton on `pt_emerald_cove` (7.4). Both themes get new pictures in SOU-260, which measures them again and removes the exceptions if it can.
 
+**Brighter Neon Reef and lighter theme waters (SOU-270, 2026-12-25).** The 11 Neon Reef creatures and the `pt_twilight_reef` and `pt_emerald_cove` waters are the brighter SOU-268 art. Neon Reef is no longer a dark set: the closed-eye lash is navy `#2B2D42` like Classic on 10 creatures (3.6:1 to 12.4:1); only the blue whale keeps the light `#EAF6FF` (6.3:1; navy 1.97:1 on its deep blue). Its eye fill now ignores skin darker than value 0.45, as Classic and Candy Shore (0.12 was for the dark bodies). No rule value changed. Open for a Board decision (values in the SOU-270 PR, pictures in `art_src/review/SKIN-BRIGHT/`): S7 crab and octopus (one outline pixel each, alpha 245 and 247), S9 shrimp (0.0561), S13 hue on both new waters and creature–water ΔE of the Neon dolphin (1.67) and whale (5.78) on the standard scene.
+
 ---
 
 ## 5. How a player gets skins
