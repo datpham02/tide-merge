@@ -308,7 +308,8 @@ func test_only_a_value_above_the_accepted_one_and_at_least_one_is_sent() -> bool
 	GameEvents.best_saved.emit(500)
 	GameEvents.best_saved.emit(400)
 	assert_eq(stub.submissions.size(), 1, "the same or a lower value sends nothing")
-	# AC-52: Reset best score lowers the local best, never the board.
+	# AC-52: a local best below the board's (a deleted save; SOU-272 removed Reset best
+	# score) never lowers the board.
 	sync.on_menu_opened(0)
 	GameEvents.best_saved.emit(300)
 	assert_eq(stub.submissions.size(), 1, "after a reset a best below submitted_best sends nothing")

@@ -1,13 +1,12 @@
 extends TestCase
 ## The Settings screen (SOU-111): every control round-trips through the
-## `SettingsStore` and its file, Reset best score has a confirm step, and the
-## developer section requests the log export.
+## `SettingsStore` and its file, and the developer section requests the log
+## export. (Reset best score and its confirm are gone: Board 2026-12-25, SOU-272.)
 
 const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings.tscn"
 ## Per-run test file (SOU-168): every checkout shares one `user://` folder.
 var PATH: String = unique_user_path("test_ui_settings_screen.cfg")
 
-var _resets: int = 0
 var _exports: int = 0
 
 
@@ -84,27 +83,6 @@ func test_showing_the_values_does_not_change_the_store() -> bool:
 	screen.close()
 	assert_eq(changes.size(), 0, "opening and closing writes nothing")
 	assert_true(not FileAccess.file_exists(PATH), "no file is written by opening")
-	_drop(screen)
-	return true
-
-
-func test_reset_best_score_needs_a_confirm() -> bool:
-	_remove_file()
-	_resets = 0
-	var screen: SettingsScreen = _make_screen(SettingsStore.load_from(PATH))
-	screen.reset_best_requested.connect(func() -> void: _resets += 1)
-	var reset_button: Button = screen.get_node("%ResetBestButton")
-	reset_button.pressed.emit()
-	assert_true(screen.confirm_visible(), "the confirm step shows")
-	assert_true(not reset_button.visible, "the reset button is replaced by the confirm")
-	assert_eq(_resets, 0, "nothing is reset before the confirm")
-	(screen.get_node("%ConfirmCancelButton") as Button).pressed.emit()
-	assert_true(not screen.confirm_visible() and reset_button.visible, "cancel goes back")
-	assert_eq(_resets, 0, "cancel resets nothing")
-	reset_button.pressed.emit()
-	(screen.get_node("%ConfirmResetButton") as Button).pressed.emit()
-	assert_eq(_resets, 1, "confirm resets once")
-	assert_true(not screen.confirm_visible(), "the confirm closes")
 	_drop(screen)
 	return true
 

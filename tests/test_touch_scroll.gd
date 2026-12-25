@@ -446,16 +446,20 @@ func test_settings_scrolls_under_a_finger_that_starts_on_a_button_and_a_tap_stil
 	var drag: DragScroll = screen.scroll_drag()
 	_check_list_passes("Settings", scroll, drag)
 	assert_eq(scroll.scroll_deadzone, DragScroll.TAP_DEADZONE, "Settings: a tap's jitter does not start a scroll")
-	var reset: Button = screen.reset_best_button()
+	# SOU-272: "Export log" (a debug build's action row, in view at the top) stands for the
+	# action row "Reset best score" was. With no game behind this UiRoot its request does
+	# nothing; the status line tells whether it was pressed.
+	var action: Button = screen.export_log_button()
+	assert_true(action.is_visible_in_tree() and scroll.get_global_rect().encloses(action.get_global_rect()), "Settings: Export log is in view")
 	var up: Vector2 = Vector2(0.0, -STEP)
-	await _check_swipe("Settings from Reset best score", scroll, drag, reset, up)
-	assert_true(not screen.confirm_visible(), "Settings: the swipe did not ask to reset the best score")
+	await _check_swipe("Settings from Export log", scroll, drag, action, up)
+	assert_eq(screen.status_text(), "", "Settings: the swipe did not press Export log")
 	var sound: BaseButton = screen.get_node("%SoundToggle") as BaseButton
 	await _check_swipe("Settings from the Sound switch", scroll, drag, sound, up)
-	await _check_glide("Settings", scroll, drag, reset, up)
+	await _check_glide("Settings", scroll, drag, action, up)
 	await _set_scroll(scroll, 0.0)
-	await _check_tap("Settings Reset best score", reset)
-	assert_true(screen.confirm_visible(), "Settings: the tap asks to reset the best score")
+	await _check_tap("Settings Export log", action)
+	assert_eq(screen.status_text(), "Playtest log export requested.", "Settings: the tap presses Export log")
 	return await _stop()
 
 

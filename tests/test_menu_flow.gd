@@ -564,7 +564,7 @@ func test_back_does_one_step_on_every_screen() -> bool:
 
 # --- Best score --------------------------------------------------------------
 
-func test_menu_best_score_is_current_after_every_game_and_after_reset() -> bool:
+func test_menu_best_score_is_current_after_every_game_and_kept_by_settings() -> bool:
 	# Acceptance 37, 42 and 43.
 	var main: Node = await _boot()
 	var ui: UiRoot = _ui(main)
@@ -580,14 +580,13 @@ func test_menu_best_score_is_current_after_every_game_and_after_reset() -> bool:
 	await _wait_menu_ready(main)
 	assert_eq(ui.menu_screen.best_text(), UiFormat.score(250), "the menu shows the best after a game")
 	assert_eq(_saved_best(), 250, "and it is saved")
-	# Reset best score from Settings opened from the menu: 0 on return.
+	# Settings opened from the menu (SOU-272: no Reset best score): the best is kept.
 	ui.menu_screen.settings_button().pressed.emit()
 	assert_true(ui.settings_opened_from_menu(), "Settings from the menu")
-	ui.settings_screen.reset_best_requested.emit()
-	assert_eq(_saved_best(), 0, "the best is reset in storage")
 	ui.settings_screen.back_pressed.emit()
 	assert_true(ui.menu_open() and not ui.settings_screen.is_open(), "Back returns to the menu")
-	assert_eq(ui.menu_screen.best_text(), UiFormat.score(0), "the menu shows 0 on return")
+	assert_eq(_saved_best(), 250, "the best is unchanged in storage")
+	assert_eq(ui.menu_screen.best_text(), UiFormat.score(250), "the menu still shows the best on return")
 	assert_true(game.on_menu(), "no game started")
 	await _shut_down(main)
 	return true

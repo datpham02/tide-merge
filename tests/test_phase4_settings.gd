@@ -292,7 +292,9 @@ func test_c20_every_row_shows_its_plate_and_the_switches_tell_their_state() -> b
 		assert_true(_near(track.size.x, 144.0, 0.5) and _near(track.size.y, 80.0, 0.5), "%s: the switch is 144 x 80" % toggle.text)
 		assert_true(_near(row.end.x - track.end.x, 24.0, 0.5), "%s: the switch is 24 in from the right" % toggle.text)
 		_check_switch(toggle)
-	for button: Button in [screen.reset_best_button(), screen.export_log_button(), screen.reset_progress_button(), screen.privacy_options_button()]:
+	# SOU-272: "Unlock all earned skins" stands for the full-width row that "Reset best
+	# score" was; Privacy options keeps an icon row in the list.
+	for button: Button in [screen.unlock_earned_skins_button(), screen.export_log_button(), screen.reset_progress_button(), screen.privacy_options_button()]:
 		assert_eq(_plate(button), BACK_ART, "%s on button_back" % button.text)
 		assert_true(_near(button.size.y, 136.0, 0.5), "%s is 136 tall" % button.text)
 		var font_size: int = button.get_theme_font_size("font_size")
@@ -435,11 +437,9 @@ func test_c22_a_release_build_has_no_developer_node_and_a_debug_build_has_all() 
 	for gone: String in ["Export log", "Physics debug", "Reset progress", "Grant 500 coins", "Unlock all levels", "Clear level progress", "Own all skins", "Reset skins", "Unlock all earned skins", "Reset ad counters", "Developer (M1 playtest)", "None", "In"]:
 		assert_true(not texts.has(gone), "release: no \"%s\"" % gone)
 	assert_eq(release.sections().size(), 3, "release: Audio, Controls, Privacy")
-	release.reset_best_button().pressed.emit()
-	release.confirm_reset_button().pressed.emit()
-	assert_eq(release.status_text(), "Best score reset.", "release: the status line")
-	assert_true(release.controls_status_label().visible and release.controls_status_label().text == "Best score reset.", "release: under Reset best score")
-	assert_true(release.sections()[1].is_ancestor_of(release.controls_status_label()), "release: in the Controls section")
+	# SOU-272: a release screen has no status line (its only one was "Best score reset.").
+	assert_eq(release.status_text(), "", "release: no status")
+	assert_true(not release.dev_status_label().is_inside_tree(), "release: the status line left with the Developer section")
 	var debug: SettingsScreen = _settings(true)
 	await _frames(2)
 	debug.open()
@@ -454,47 +454,81 @@ func test_c22_a_release_build_has_no_developer_node_and_a_debug_build_has_all() 
 		last_y = control.get_global_rect().position.y
 	debug.unlock_levels_button().pressed.emit()
 	assert_eq(debug.status_text(), "All levels unlocked.", "debug: a developer message")
-	assert_true(debug.dev_status_label().visible and not debug.controls_status_label().visible, "debug: at the end of the Developer section")
-	debug.reset_best_button().pressed.emit()
-	debug.confirm_reset_button().pressed.emit()
-	assert_true(debug.controls_status_label().visible and not debug.dev_status_label().visible, "debug: Best score reset. stays in Controls")
+	assert_true(debug.dev_status_label().visible and debug.dev_section().is_ancestor_of(debug.dev_status_label()), "debug: at the end of the Developer section")
 	return _end()
 
 
 # --- C23: the confirm swap -------------------------------------------------------------------------------
 
+## SOU-272: the confirm swap is now only the developer ones (Reset progress, Clear level
+## progress), in a debug build. Their look is checked here as "Reset best score"'s was.
 func test_c23_the_confirm_swap_shows_cancel_and_the_gold_action() -> bool:
+	_begin()
+	tree().root.size = Vector2i(1080, 1920)
+	var screen: SettingsScreen = _settings(true)
+	await _frames(2)
+	screen.open()
+	await _settle()
+	var confirms: Array[Array] = [
+		[screen.reset_progress_button(), "%ProgressCancelButton", "%ProgressConfirmButton", "Reset"],
+		[screen.clear_levels_button(), "%LevelCancelButton", "%LevelConfirmButton", "Clear"],
+	]
+	for entry: Array in confirms:
+		var opener: Button = entry[0]
+		var cancel_button: Button = screen.get_node(str(entry[1])) as Button
+		var action_button: Button = screen.get_node(str(entry[2])) as Button
+		opener.pressed.emit()
+		await _frames(2)
+		screen.scroll().ensure_control_visible(action_button)
+		await _frames(2)
+		assert_true(not opener.is_visible_in_tree() and action_button.is_visible_in_tree(), "%s: the row swaps to the confirm" % opener.text)
+		# Board, SOU-248 render review: Cancel and the action at the row label size (44 to
+		# 30), the same size as a full-width row ("Export log"), not 64.
+		for button: Button in [cancel_button, action_button]:
+			var font_size: int = button.get_theme_font_size("font_size")
+			assert_true(font_size >= UiTokens.SETTINGS_ROW_FONT_MIN and font_size <= UiTokens.SETTINGS_ROW_FONT, "%s: %s is at the row label size (%d)" % [opener.text, button.text, font_size])
+			assert_eq(font_size, screen.export_log_button().get_theme_font_size("font_size"), "%s: %s reads as a full-width row" % [opener.text, button.text])
+		var cancel: Rect2 = cancel_button.get_global_rect()
+		var action: Rect2 = action_button.get_global_rect()
+		assert_true(_near(cancel.size.x, 396.0, 0.5) and _near(cancel.size.y, 136.0, 0.5), "%s: Cancel is 396 x 136 (%s)" % [opener.text, cancel.size])
+		assert_true(_near(action.size.x, 396.0, 0.5) and _near(action.size.y, 136.0, 0.5), "%s: the action is 396 x 136 (%s)" % [opener.text, action.size])
+		assert_eq(_plate(cancel_button), BACK_ART, "%s: Cancel on button_back" % opener.text)
+		assert_eq(str(action_button.get_meta("plate", "")), "home_play", "%s: the action on home_play" % opener.text)
+		assert_eq(action_button.text, str(entry[3]), "%s: today's text" % opener.text)
+		cancel_button.pressed.emit()
+		await _frames(1)
+		assert_true(opener.is_visible_in_tree() and not action_button.is_visible_in_tree(), "%s: Cancel goes back" % opener.text)
+	return _end()
+
+
+## The release panel follows its content (Board, SOU-248 render review). Its confirm used
+## to show this; with no confirm in a release build (SOU-272), the Privacy section leaving
+## does: the panel shrinks, Back stays 24 under it and the group stays centred.
+func test_c23_the_release_panel_refits_when_its_content_changes() -> bool:
 	_begin()
 	tree().root.size = Vector2i(1080, 1920)
 	var screen: SettingsScreen = _settings(false)
 	await _frames(2)
 	screen.open()
 	await _settle()
-	var closed_panel: Rect2 = screen.panel().get_global_rect()
-	screen.reset_best_button().pressed.emit()
-	await _frames(2)
-	assert_true(screen.confirm_visible() and not screen.reset_best_button().visible, "the row swaps to the confirm")
-	# The release panel follows its content: taller with the confirm, Back still 24 under it.
-	var open_panel: Rect2 = screen.panel().get_global_rect()
-	assert_true(open_panel.size.y > closed_panel.size.y + 0.5, "the panel grows with the confirm (%.0f -> %.0f)" % [closed_panel.size.y, open_panel.size.y])
-	assert_true(_near(open_panel.size.y, ceilf(screen.fit_height() + 96.0)), "it fits the content with the confirm")
-	assert_true(_near(screen.back_button().get_global_rect().position.y, open_panel.end.y + 24.0), "Back stays 24 under the panel")
-	# Board, SOU-248 render review: Cancel and the action at the row label size (44 to 30),
-	# the same size as "Reset best score" and the Privacy rows, not 64.
-	for button: Button in [screen.confirm_cancel_button(), screen.confirm_reset_button()]:
-		var font_size: int = button.get_theme_font_size("font_size")
-		assert_true(font_size >= UiTokens.SETTINGS_ROW_FONT_MIN and font_size <= UiTokens.SETTINGS_ROW_FONT, "%s is at the row label size (%d)" % [button.text, font_size])
-	assert_eq(screen.confirm_cancel_button().get_theme_font_size("font_size"), screen.reset_best_button().get_theme_font_size("font_size"), "Cancel reads as Reset best score")
-	assert_eq(screen.confirm_reset_button().get_theme_font_size("font_size"), screen.reset_best_button().get_theme_font_size("font_size"), "Reset reads as Reset best score")
-	var cancel: Rect2 = screen.confirm_cancel_button().get_global_rect()
-	var action: Rect2 = screen.confirm_reset_button().get_global_rect()
-	assert_true(_near(cancel.size.x, 396.0, 0.5) and _near(cancel.size.y, 136.0, 0.5), "Cancel is 396 x 136 (%s)" % cancel.size)
-	assert_true(_near(action.size.x, 396.0, 0.5) and _near(action.size.y, 136.0, 0.5), "the action is 396 x 136 (%s)" % action.size)
-	assert_eq(_plate(screen.confirm_cancel_button()), BACK_ART, "Cancel on button_back")
-	assert_eq(str(screen.confirm_reset_button().get_meta("plate", "")), "home_play", "the action on home_play")
-	assert_eq(screen.confirm_reset_button().text, "Reset", "today's text")
+	var before: Rect2 = screen.panel().get_global_rect()
+	assert_true(screen.privacy_card_visible(), "the Privacy section shows at first")
+	(screen.ad_service_override as AdServiceDebugStub).privacy_required = false
+	screen.privacy_url = ""
+	screen.refresh()
+	await _frames(3)
+	assert_true(not screen.privacy_card_visible(), "no Privacy section now")
+	var after: Rect2 = screen.panel().get_global_rect()
+	assert_true(after.size.y < before.size.y - 100.0, "the panel shrinks with its content (%.0f -> %.0f)" % [before.size.y, after.size.y])
+	assert_true(_near(after.size.y, ceilf(screen.fit_height() + 96.0)), "it fits the content")
+	assert_true(_near(screen.back_button().get_global_rect().position.y, after.end.y + 24.0), "Back stays 24 under the panel")
+	var s_top: float = 24.0
+	var s_bot: float = 1920.0 - 56.0
+	var top: float = screen.title_ribbon().get_global_rect().position.y
+	assert_true(_near(after.position.y - 144.0 - s_top, s_bot - screen.back_button().get_global_rect().end.y), "the group stays centred")
 	var bar: ScrollBar = screen.scroll().get_v_scroll_bar()
-	assert_true(bar.max_value - bar.page <= 0.5, "the release content with the confirm open still fits")
+	assert_true(bar.max_value - bar.page <= 0.5, "the release content still fits")
+	assert_true(top >= s_top - 0.5, "the title stays below S_top")
 	return _end()
 
 
