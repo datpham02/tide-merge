@@ -643,6 +643,10 @@ class Renderer:
 		}
 		var list: Control = map.events_panel() if case_name == "levels_events" else map.scroll()
 		expected["list"] = Rect2(cx - 476.0, list_top if case_name != "levels_events" else s_top + 144.0, 952.0, s_bot - 320.0 - (list_top if case_name != "levels_events" else s_top + 144.0))
+		if case_name == "levels_events_locked":
+			# SOU-273: the reason's plate (96) sits 16 above the tabs and the list ends 16 above it.
+			var locked_end: float = s_bot - 296.0 - 16.0 - 96.0 - 16.0
+			expected["list"] = Rect2(cx - 476.0, list_top, 952.0, locked_end - list_top)
 		actual["list"] = list.get_global_rect()
 		for key: String in expected:
 			if not _near(actual[key], expected[key]):
