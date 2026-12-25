@@ -301,6 +301,7 @@ func _source_of(variant: String, sp: String) -> Dictionary:
 	if variant == CLASSIC:
 		return {
 			"path": SRC_DIR + sp + ".webp", "size": SOURCE_SIZE, "ring_dark": RING_DARK_VALUE, "lash": NAVY,
+			"white_sat": -1.0,
 			"spec": (_eyes_data.get("creatures", {}) as Dictionary).get(sp, {}),
 		}
 	var set_row: Dictionary = (_skin_eyes.get("sets", {}) as Dictionary).get(variant, {})
@@ -308,7 +309,7 @@ func _source_of(variant: String, sp: String) -> Dictionary:
 	return {
 		"path": "%s%s/%s.webp" % [SKIN_SRC_DIR, variant, sp], "size": SET_SOURCE_SIZE,
 		"ring_dark": float(set_row.get("ring_dark_value", RING_DARK_VALUE)), "lash": Color(str(spec.get("lash", NAVY_HEX))),
-		"spec": spec,
+		"white_sat": float(spec.get("white_sat", -1.0)), "spec": spec,
 	}
 
 
@@ -319,6 +320,10 @@ func _export_creature(variant: String, sp: String) -> void:
 		return
 	var label: String = sp if variant == CLASSIC else variant + "/" + sp
 	var ring_dark: float = source["ring_dark"]
+	var white_sat: float = source["white_sat"]
+	if white_sat >= 0.0:
+		_info("%s: near-white means saturation under %.2f (eyes.json white_sat; shared %.2f in the ring, %.2f under the closed eye)" % [
+			label, white_sat, RING_WHITE_SAT, EYE_LEFT_WHITE_SAT])
 	var lash_colour: Color = source["lash"]
 	var spec: Dictionary = source["spec"]
 	var eyes: Array = spec.get("eyes", [])
@@ -357,7 +362,7 @@ func _export_creature(variant: String, sp: String) -> void:
 			_check("%s: eye %d: the whole eye lies inside its filled ellipse (dark blob of %d px, %d outside it)" % [
 				label, i + 1, blob["count"], blob_outside(blob, grown)], int(blob["count"]) > 0 and blob_outside(blob, grown) == 0)
 		_cut_eye(original, eyes_src, ell)
-		var fill: Dictionary = _fill_eye(src, original, ell, src_eyes, src_cheeks, fit, ring_dark)
+		var fill: Dictionary = _fill_eye(src, original, ell, src_eyes, src_cheeks, fit, ring_dark, white_sat)
 		cheek_cols = fill.get("cheek_colours", cheek_cols)
 		skin_under.append(fill["centre"])
 		_check("%s: eye %d fill kept %d of %d ring samples (at least %d)" % [label, i + 1, fill["kept"], fill["found"], RING_MIN_SAMPLES],
@@ -390,7 +395,7 @@ func _export_creature(variant: String, sp: String) -> void:
 			_info(lash_line)
 		else:
 			_check(lash_line, c_lash >= LASH_CONTRAST_MIN)
-			var left: Vector2i = eye_left_in_base(base, ce)
+			var left: Vector2i = eye_left_in_base(base, ce, white_sat)
 			_check("%s: eye %d: nothing of the open eye is left under the closed eye (%d eye-ink px, %d highlight px in the filled ellipse)" % [
 				label, i + 1, left.x, left.y], left == Vector2i.ZERO)
 	_art[variant][sp] = {
@@ -478,8 +483,10 @@ static func blob_outside(blob: Dictionary, ell: Dictionary) -> int:
 
 
 ## What of the open eye is left in a 512 base inside the canvas eye `ce` grown by EYE_GROW_PX + EYE_LEFT_BAND_PX:
-## Vector2i(eye-ink px, highlight px) among the opaque pixels.
-static func eye_left_in_base(base: Image, ce: Dictionary) -> Vector2i:
+## Vector2i(eye-ink px, highlight px) among the opaque pixels. `white_sat` (>= 0, a creature's eyes.json `white_sat`)
+## replaces EYE_LEFT_WHITE_SAT for a body whose own skin is near-white (SOU-270: the Neon Reef dolphin).
+static func eye_left_in_base(base: Image, ce: Dictionary, white_sat: float = -1.0) -> Vector2i:
+	var sat_max: float = white_sat if white_sat >= 0.0 else EYE_LEFT_WHITE_SAT
 	var grown: Dictionary = _grow(ce, EYE_GROW_PX + EYE_LEFT_BAND_PX)
 	var box: Rect2i = ellipse_box(grown, 1.0, CANVAS)
 	var ink: int = 0
@@ -493,7 +500,7 @@ static func eye_left_in_base(base: Image, ce: Dictionary) -> Vector2i:
 				continue
 			if c.v < EYE_LEFT_DARK:
 				ink += 1
-			elif c.s < EYE_LEFT_WHITE_SAT and c.v > EYE_LEFT_WHITE_VALUE:
+			elif c.s < sat_max and c.v > EYE_LEFT_WHITE_VALUE:
 				white += 1
 	return Vector2i(ink, white)
 
@@ -704,8 +711,9 @@ func _cut_eye(src: Image, dst: Image, ell: Dictionary) -> void:
 ## Alpha is unchanged. Returns {found, kept, residual (median, kept), top, centre, bottom (the plane's colours)}.
 ## `ring_dark`: skin darker than this HSV value is not sampled (RING_DARK_VALUE for Classic; a set's own
 ## `ring_dark_value` of art_src/skins_ai/eyes.json, 0.45 for every set since the brighter Neon Reef of SOU-270).
+## `white_sat` (>= 0): the creature's own near-white saturation for the ring samples (see _ring_samples).
 func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, cheeks: Array, fit: Dictionary,
-		ring_dark: float = RING_DARK_VALUE) -> Dictionary:
+		ring_dark: float = RING_DARK_VALUE, white_sat: float = -1.0) -> Dictionary:
 	var s: float = fit["scale"]
 	var grown: Dictionary = _grow(ell, EYE_GROW_PX / s)
 	var avoid: Array = []
@@ -719,14 +727,14 @@ func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, ch
 	var offsets: Array[float] = []
 	for o: float in RING_OFFSETS_PX:
 		offsets.append(o / s)
-	_ring_samples(original, grown, offsets, avoid, samples, colours, ring_dark)
+	_ring_samples(original, grown, offsets, avoid, samples, colours, ring_dark, white_sat)
 	if samples.size() < 2 * RING_MIN_SAMPLES:
 		samples.clear()
 		colours.clear()
 		offsets.clear()
 		for o: float in RING_OFFSETS_WIDE_PX:
 			offsets.append(o / s)
-		_ring_samples(original, grown, offsets, avoid, samples, colours, ring_dark)
+		_ring_samples(original, grown, offsets, avoid, samples, colours, ring_dark, white_sat)
 	var found: int = samples.size()
 	var centre: Vector2 = ell["centre"]
 	var unit: float = maxf((grown["radii"] as Vector2).x, (grown["radii"] as Vector2).y)
@@ -913,9 +921,12 @@ static func plane_at(plane: Array, p: Vector2, centre: Vector2, unit: float) -> 
 
 ## Appends the skin samples on rings `offsets` px outside `ell`: opaque; not inside an `avoid` ellipse (the other
 ## eye, the cheeks grown by their blush); not near-white (a highlight or the eye's white); not dark (the navy rim,
-## outline ink, deep shading).
+## outline ink, deep shading). Near-white is saturation under RING_WHITE_SAT, or under `white_sat` when that is
+## given (>= 0): a creature whose skin is itself near-white (SOU-270, the Neon Reef dolphin: skin by the eye at
+## saturation 0.043 and up, its eye highlights 0.000 to 0.004) sets it in eyes.json so its skin is sampled.
 func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], avoid: Array, samples: Array[Vector2],
-		colours: Array[Color], ring_dark: float = RING_DARK_VALUE) -> void:
+		colours: Array[Color], ring_dark: float = RING_DARK_VALUE, white_sat: float = -1.0) -> void:
+	var sat_max: float = white_sat if white_sat >= 0.0 else RING_WHITE_SAT
 	var c: Vector2 = ell["centre"]
 	var r: Vector2 = ell["radii"]
 	var rot: float = deg_to_rad(float(ell["rotation"]))
@@ -938,7 +949,7 @@ func _ring_samples(original: Image, ell: Dictionary, offsets: Array[float], avoi
 			var col: Color = original.get_pixel(x, y)
 			if col.a < 0.9 or col.v < ring_dark or is_ink(col):
 				continue
-			if col.s < RING_WHITE_SAT and col.v > RING_WHITE_VALUE:
+			if col.s < sat_max and col.v > RING_WHITE_VALUE:
 				continue
 			samples.append(at)
 			colours.append(Color(col.r, col.g, col.b, 1.0))

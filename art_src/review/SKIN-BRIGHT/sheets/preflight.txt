@@ -660,19 +660,19 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
 
 == cs_neon_reef shrimp
   ok   cs_neon_reef/shrimp: eyes.json lists at least one eye (1)
-  info cs_neon_reef/shrimp: alpha bbox x 230..1095 y 199..1064, centre (663.0, 632.0), farthest opaque pixel 496.3 src px, scale 0.3748, crop origin (-20, -51) side 1366
-  ok   cs_neon_reef/shrimp: eyes.json fit (origin [-20.0, -51.0], side 1366.0) is the computed fit (origin (-20, -51), side 1366)
-  ok   cs_neon_reef/shrimp: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6584 px, 0 outside it)
-  ok   cs_neon_reef/shrimp: eye 1 fill kept 213 of 229 ring samples (at least 12)
-  info cs_neon_reef/shrimp: eye 1 fill plane: top #FC4182, centre #FC3275, bottom #FC2468, ring residual median 0.009
-  ok   cs_neon_reef/shrimp: cheek 1 keeps the source: 0 of 526 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
-  ok   cs_neon_reef/shrimp: cheek 1 is round under the eye: 0 of 8 hidden px not the cheek colour #FC88B7 (dE at most 8)
-  info cs_neon_reef/shrimp: outline weight at 512 about 4.3 px, lash stroke 4.3 px, lash colour #2B2D42
-  info cs_neon_reef/shrimp: eye 1 on the canvas: centre (253.0, 229.8), radii (24.4, 25.9), rotation 0.0
-  ok   cs_neon_reef/shrimp: eye 1: the lash #2B2D42 has contrast 3.76:1 to the skin under it #FC3275 (navy 3.76:1; at least 3.0)
+  info cs_neon_reef/shrimp: alpha bbox x 228..1096 y 198..1065, centre (662.5, 632.0), farthest opaque pixel 497.4 src px, scale 0.3740, crop origin (-22, -53) side 1369
+  ok   cs_neon_reef/shrimp: eyes.json fit (origin [-22.0, -53.0], side 1369.0) is the computed fit (origin (-22, -53), side 1369)
+  ok   cs_neon_reef/shrimp: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6524 px, 0 outside it)
+  ok   cs_neon_reef/shrimp: eye 1 fill kept 227 of 228 ring samples (at least 12)
+  info cs_neon_reef/shrimp: eye 1 fill plane: top #E404F9, centre #DF03F7, bottom #DA02F4, ring residual median 0.009
+  ok   cs_neon_reef/shrimp: cheek 1 keeps the source: 0 of 529 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/shrimp: cheek 1 is round under the eye: 0 of 10 hidden px not the cheek colour #FC9ACB (dE at most 8)
+  info cs_neon_reef/shrimp: outline weight at 512 about 4.9 px, lash stroke 4.9 px, lash colour #2B2D42
+  info cs_neon_reef/shrimp: eye 1 on the canvas: centre (253.2, 230.4), radii (24.3, 25.8), rotation 0.0
+  ok   cs_neon_reef/shrimp: eye 1: the lash #2B2D42 has contrast 3.53:1 to the skin under it #DF03F7 (navy 3.53:1; at least 3.0)
   ok   cs_neon_reef/shrimp: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
-  ok   cs_neon_reef/shrimp: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
-  ok   cs_neon_reef/shrimp: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_neon_reef/shrimp: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_neon_reef/shrimp: base farthest pixel within 1.5 px of r 186 (185.8)
   ok   cs_neon_reef/shrimp: every eyes_open pixel lies inside the base's alpha (0 outside)
   ok   cs_neon_reef/shrimp: eyes_open is not empty
   ok   cs_neon_reef/shrimp: every eyes_closed pixel lies inside the base's alpha (0 outside)
@@ -680,7 +680,7 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
   ok   cs_neon_reef/shrimp: base has no alpha between 0 and 0.06 (0 px)
   ok   cs_neon_reef/shrimp: eyes_open has no alpha between 0 and 0.06 (0 px)
   ok   cs_neon_reef/shrimp: eyes_closed has no alpha between 0 and 0.06 (0 px)
-  info cs_neon_reef/shrimp: eye 1 fill: 2304 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.859 of it
+  info cs_neon_reef/shrimp: eye 1 fill: 2293 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.857 of it
 
 == cs_neon_reef crab
   ok   cs_neon_reef/crab: eyes.json lists at least one eye (2)
@@ -830,17 +830,18 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
   info cs_neon_reef/octopus: eye 2 fill: 1404 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.817 of it
 
 == cs_neon_reef dolphin
+  info cs_neon_reef/dolphin: near-white means saturation under 0.03 (eyes.json white_sat; shared 0.16 in the ring, 0.10 under the closed eye)
   ok   cs_neon_reef/dolphin: eyes.json lists at least one eye (1)
-  info cs_neon_reef/dolphin: alpha bbox x 111..1175 y 370..959, centre (643.5, 665.0), farthest opaque pixel 536.8 src px, scale 0.3464, crop origin (-95, -74) side 1478
-  ok   cs_neon_reef/dolphin: eyes.json fit (origin [-95.0, -74.0], side 1478.0) is the computed fit (origin (-95, -74), side 1478)
-  ok   cs_neon_reef/dolphin: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5729 px, 0 outside it)
-  ok   cs_neon_reef/dolphin: eye 1 fill kept 193 of 217 ring samples (at least 12)
-  info cs_neon_reef/dolphin: eye 1 fill plane: top #2FCDFC, centre #1FC9FC, bottom #0FC4FC, ring residual median 0.010
-  ok   cs_neon_reef/dolphin: cheek 1 keeps the source: 0 of 338 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
-  ok   cs_neon_reef/dolphin: cheek 1 is round under the eye: 0 of 2 hidden px not the cheek colour #FCB2CF (dE at most 8)
-  info cs_neon_reef/dolphin: outline weight at 512 about 2.9 px, lash stroke 4.0 px, lash colour #2B2D42
-  info cs_neon_reef/dolphin: eye 1 on the canvas: centre (352.0, 230.7), radii (18.4, 19.4), rotation 0.0
-  ok   cs_neon_reef/dolphin: eye 1: the lash #2B2D42 has contrast 6.93:1 to the skin under it #1FC9FC (navy 6.93:1; at least 3.0)
+  info cs_neon_reef/dolphin: alpha bbox x 110..1175 y 369..958, centre (643.0, 664.0), farthest opaque pixel 537.2 src px, scale 0.3462, crop origin (-96, -75) side 1479
+  ok   cs_neon_reef/dolphin: eyes.json fit (origin [-96.0, -75.0], side 1479.0) is the computed fit (origin (-96, -75), side 1479)
+  ok   cs_neon_reef/dolphin: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5796 px, 0 outside it)
+  ok   cs_neon_reef/dolphin: eye 1 fill kept 199 of 216 ring samples (at least 12)
+  info cs_neon_reef/dolphin: eye 1 fill plane: top #FDEFF0, centre #FDE2E8, bottom #FDD6E1, ring residual median 0.005
+  ok   cs_neon_reef/dolphin: cheek 1 keeps the source: 0 of 333 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/dolphin: cheek 1 is round under the eye: 0 of 7 hidden px not the cheek colour #FD9FB8 (dE at most 8)
+  info cs_neon_reef/dolphin: outline weight at 512 about 4.2 px, lash stroke 4.2 px, lash colour #2B2D42
+  info cs_neon_reef/dolphin: eye 1 on the canvas: centre (352.1, 230.9), radii (18.3, 19.7), rotation 0.0
+  ok   cs_neon_reef/dolphin: eye 1: the lash #2B2D42 has contrast 11.09:1 to the skin under it #FDE2E8 (navy 11.09:1; at least 3.0)
   ok   cs_neon_reef/dolphin: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
   ok   cs_neon_reef/dolphin: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
   ok   cs_neon_reef/dolphin: base farthest pixel within 1.5 px of r 186 (186.0)
@@ -851,7 +852,7 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
   ok   cs_neon_reef/dolphin: base has no alpha between 0 and 0.06 (0 px)
   ok   cs_neon_reef/dolphin: eyes_open has no alpha between 0 and 0.06 (0 px)
   ok   cs_neon_reef/dolphin: eyes_closed has no alpha between 0 and 0.06 (0 px)
-  info cs_neon_reef/dolphin: eye 1 fill: 1371 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.813 of it
+  info cs_neon_reef/dolphin: eye 1 fill: 1386 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.819 of it
 
 == cs_neon_reef shark
   ok   cs_neon_reef/shark: eyes.json lists at least one eye (1)
@@ -879,16 +880,16 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
 
 == cs_neon_reef whale
   ok   cs_neon_reef/whale: eyes.json lists at least one eye (1)
-  info cs_neon_reef/whale: alpha bbox x 133..1107 y 275..1024, centre (620.5, 650.0), farthest opaque pixel 499.4 src px, scale 0.3724, crop origin (-67, -37) side 1375
-  ok   cs_neon_reef/whale: eyes.json fit (origin [-67.0, -37.0], side 1375.0) is the computed fit (origin (-67, -37), side 1375)
-  ok   cs_neon_reef/whale: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6794 px, 0 outside it)
-  ok   cs_neon_reef/whale: eye 1 fill kept 187 of 221 ring samples (at least 12)
-  info cs_neon_reef/whale: eye 1 fill plane: top #21F6F5, centre #2CF9FA, bottom #37FBFE, ring residual median 0.008
-  ok   cs_neon_reef/whale: cheek 1 keeps the source: 0 of 501 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
-  ok   cs_neon_reef/whale: cheek 1 is round under the eye: 0 of 8 hidden px not the cheek colour #FC81CB (dE at most 8)
-  info cs_neon_reef/whale: outline weight at 512 about 4.5 px, lash stroke 4.5 px, lash colour #2B2D42
-  info cs_neon_reef/whale: eye 1 on the canvas: centre (324.3, 284.5), radii (22.0, 22.3), rotation 0.0
-  ok   cs_neon_reef/whale: eye 1: the lash #2B2D42 has contrast 10.29:1 to the skin under it #2CF9FA (navy 10.29:1; at least 3.0)
+  info cs_neon_reef/whale: alpha bbox x 132..1108 y 274..1024, centre (620.5, 649.5), farthest opaque pixel 500.9 src px, scale 0.3713, crop origin (-69, -40) side 1379
+  ok   cs_neon_reef/whale: eyes.json fit (origin [-69.0, -40.0], side 1379.0) is the computed fit (origin (-69, -40), side 1379)
+  ok   cs_neon_reef/whale: eye 1: the whole eye lies inside its filled ellipse (dark blob of 7096 px, 0 outside it)
+  ok   cs_neon_reef/whale: eye 1 fill kept 201 of 221 ring samples (at least 12)
+  info cs_neon_reef/whale: eye 1 fill plane: top #FDCD78, centre #FDCF7B, bottom #FDD17E, ring residual median 0.008
+  ok   cs_neon_reef/whale: cheek 1 keeps the source: 0 of 485 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/whale: cheek 1 is round under the eye: 0 of 11 hidden px not the cheek colour #FD76AA (dE at most 8)
+  info cs_neon_reef/whale: outline weight at 512 about 5.7 px, lash stroke 5.7 px, lash colour #2B2D42
+  info cs_neon_reef/whale: eye 1 on the canvas: centre (324.1, 284.8), radii (21.9, 22.3), rotation 0.0
+  ok   cs_neon_reef/whale: eye 1: the lash #2B2D42 has contrast 9.24:1 to the skin under it #FDCF7B (navy 9.24:1; at least 3.0)
   ok   cs_neon_reef/whale: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
   ok   cs_neon_reef/whale: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
   ok   cs_neon_reef/whale: base farthest pixel within 1.5 px of r 186 (185.7)
@@ -899,7 +900,7 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
   ok   cs_neon_reef/whale: base has no alpha between 0 and 0.06 (0 px)
   ok   cs_neon_reef/whale: eyes_open has no alpha between 0 and 0.06 (0 px)
   ok   cs_neon_reef/whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
-  info cs_neon_reef/whale: eye 1 fill: 1837 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.840 of it
+  info cs_neon_reef/whale: eye 1 fill: 1822 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
 
 == cs_neon_reef blue_whale
   ok   cs_neon_reef/blue_whale: eyes.json lists at least one eye (1)
@@ -952,18 +953,18 @@ SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai an
   ok   check_skin cs_candy_shore S6 SKIP: pattern: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
   ok   check_skin cs_candy_shore S7 PASS: not a special: 11 of 11 pass; worst dolphin: red 0.00 white 0.14 near-white 0.09 translucent 0 (deeper than 3 px; 627 px within it ignored)
   ok   check_skin cs_candy_shore S9 PASS: filled silhouette at 64 px: 11 of 11 pass; worst blue_whale: 64 px filled xor 0.0447 (at most 0.05)
-  info check_skin cs_neon_reef base colours: plankton #B2F851, shrimp #FC4F8C, crab #FA1A03, clownfish #FD7201, puffer #FDF527, turtle #56F8B4, octopus #DE73FB, dolphin #24C9FC, shark #98ACF8, whale #24F6F7, blue_whale #0139F9
-  ok   check_skin cs_neon_reef S1 PASS: silhouette XOR to Classic: 11 of 11 pass; worst shrimp: xor 0.0618
+  info check_skin cs_neon_reef base colours: plankton #B2F851, shrimp #E80EFA, crab #FA1A03, clownfish #FD7201, puffer #FDF527, turtle #56F8B4, octopus #DE73FB, dolphin #FCC2D4, shark #98ACF8, whale #FDCD79, blue_whale #0139F9
+  ok   check_skin cs_neon_reef S1 PASS: silhouette XOR to Classic: 11 of 11 pass; worst shrimp: xor 0.0614
   ok   check_skin cs_neon_reef S2 PASS: reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
-  ok   check_skin cs_neon_reef S3 PASS: outline colour and width: 11 of 11 pass; worst shrimp: edge ring dark (L* <= 30) 0.638 (Classic 0.935, gap 0.297, at least 0.435); for information: edge ring navy 0.007 (Classic 0.883), inner navy xor 1.0099 not compared
+  ok   check_skin cs_neon_reef S3 PASS: outline colour and width: 11 of 11 pass; worst shrimp: edge ring dark (L* <= 30) 0.684 (Classic 0.935, gap 0.251, at least 0.435); for information: edge ring navy 0.115 (Classic 0.883), inner navy xor 0.9822 not compared
   ok   check_skin cs_neon_reef S4 SKIP: hue, luminance, grey, contrast: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
-  ok   check_skin cs_neon_reef S5 PASS: image dE (mean Lab of the interior): adjacent min 27.4 (>= 6.0), all pairs min 27.4 (>= 0.8); steps 117.1 53.9 34.6 56.0 52.8 125.3 72.8 27.4 52.0 108.5; closest pairs dolphin-shark dE 27.4 (dL 4.2), dolphin-whale dE 28.3 (dL 9.5), plankton-puffer dE 29.7 (dL 0.3); watched dolphin-blue_whale dE 80.4 (dL 30.9)
+  ok   check_skin cs_neon_reef S5 PASS: image dE (mean Lab of the interior): adjacent min 34.6 (>= 6.0), all pairs min 21.6 (>= 0.8); steps 164.9 109.7 34.6 56.0 52.8 125.3 64.9 36.4 72.5 127.2; closest pairs shrimp-octopus dE 21.6 (dL 7.8), plankton-puffer dE 29.7 (dL 0.3), clownfish-whale dE 30.2 (dL 17.4); watched dolphin-blue_whale dE 93.4 (dL 43.8)
   ok   check_skin cs_neon_reef S6 SKIP: pattern: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
-  FAIL check_skin cs_neon_reef S7 FAIL: not a special: 9 of 11 pass; worst whale: red 0.00 white 0.04 near-white 0.04 translucent 0 (deeper than 3 px; 780 px within it ignored)
+  FAIL check_skin cs_neon_reef S7 FAIL: not a special: 9 of 11 pass; worst dolphin: red 0.00 white 0.42 near-white 0.23 translucent 0 (deeper than 3 px; 634 px within it ignored)
         FAIL crab red 0.49 white 0.01 near-white 0.01 translucent 1 (deeper than 3 px; 1057 px within it ignored): 1 translucent px (Jellyfish)
         FAIL octopus red 0.00 white 0.04 near-white 0.04 translucent 1 (deeper than 3 px; 1082 px within it ignored): 1 translucent px (Jellyfish)
-  FAIL check_skin cs_neon_reef S9 FAIL: filled silhouette at 64 px: 10 of 11 pass; worst shrimp: 64 px filled xor 0.0561 (at most 0.05)
-        FAIL shrimp 64 px filled xor 0.0561 (at most 0.05)
+  FAIL check_skin cs_neon_reef S9 FAIL: filled silhouette at 64 px: 10 of 11 pass; worst shrimp: 64 px filled xor 0.0571 (at most 0.05)
+        FAIL shrimp 64 px filled xor 0.0571 (at most 0.05)
 
 == files
   ok   plankton: assets/creatures/plankton_bubble_back.png exists

@@ -1,7 +1,8 @@
 {
-  "_about": "SOU-258. Eye and cheek ellipses of art_src/skins_ai/<set>/<id>.webp in SOURCE pixels (1254 x 1254), the same format as art_src/creatures_ai/eyes.json. Measured on each set's own source: each Classic ellipse was moved onto the set source by the alpha bounding boxes, then the eye is the dark connected blob (value under 0.22) from the darkest pixel inside it, and the ellipse is that blob's box plus 4 Classic px (4.9 source px) of margin. On the 11 Classic sources the same measurement lands within 4 px of the hand-measured Classic ellipses. Cheeks are the Classic cheeks moved the same way. `rotation` is in degrees, clockwise on screen. tools/export_creatures_ai.gd grows each eye by 2 output px for the base fill, cuts the set's eyes_open with the ellipse as given and draws its eyes_closed centred on it. SOU-270 (2026-12-25): cs_neon_reef remeasured the same way on the brighter SOU-268 sources.",
+  "_about": "SOU-258. Eye and cheek ellipses of art_src/skins_ai/<set>/<id>.webp in SOURCE pixels (1254 x 1254), the same format as art_src/creatures_ai/eyes.json. Measured on each set's own source: each Classic ellipse was moved onto the set source by the alpha bounding boxes, then the eye is the dark connected blob (value under 0.22) from the darkest pixel inside it, and the ellipse is that blob's box plus 4 Classic px (4.9 source px) of margin. On the 11 Classic sources the same measurement lands within 4 px of the hand-measured Classic ellipses. Cheeks are the Classic cheeks moved the same way. `rotation` is in degrees, clockwise on screen. tools/export_creatures_ai.gd grows each eye by 2 output px for the base fill, cuts the set's eyes_open with the ellipse as given and draws its eyes_closed centred on it. SOU-270 (2026-12-25): cs_neon_reef remeasured the same way on the brighter SOU-268 sources; shrimp, dolphin and whale again on the SOU-271 sources (2026-12-25).",
   "fit_note": "fit = the crop square the export tool computes from the source's alpha (origin and side in source px; canvas px = (source px - origin) x 512 / side). The tool fails a check when it differs from what it computes.",
   "lash_note": "lash = the colour of the closed-eye arc. Navy #2B2D42 as Classic where it reads on the skin under the eye (WCAG contrast at least 3:1, checked by the tool); the light #EAF6FF only where the body is too dark for navy. SOU-270: the brighter Neon Reef bodies are light, so navy is used on 10 of the 11; the blue whale keeps #EAF6FF (navy 1.97:1 on its deep blue #013EF9).",
+  "white_sat_note": "white_sat (optional, per creature) = the saturation under which a light pixel counts as near-white (a highlight) for the eye fill's skin samples and the closed-eye check, instead of the tool's 0.16 / 0.10. SOU-270: the Neon Reef dolphin's skin is itself near-white (saturation 0.043 and up next to the eye; its eye highlights 0.000 to 0.004), so it uses 0.03.",
   "ring_dark_note": "ring_dark_value = the darkest skin (HSV value) the eye fill samples around the eye. Classic and Candy Shore use the Classic tool's 0.45.",
   "sets": {
     "cs_candy_shore": {
@@ -143,13 +144,13 @@
           ]
         },
         "shrimp": {
-          "fit": { "origin": [-20, -51], "side": 1366 },
+          "fit": { "origin": [-22, -53], "side": 1369 },
           "lash": "#2B2D42",
           "eyes": [
-            { "centre": [655, 562], "radii": [65, 69], "rotation": 0 }
+            { "centre": [655, 563], "radii": [65, 69], "rotation": 0 }
           ],
           "cheeks": [
-            { "centre": [608, 644], "radii": [41, 37], "rotation": 0 }
+            { "centre": [607, 644], "radii": [42, 37], "rotation": 0 }
           ]
         },
         "crab": {
@@ -209,13 +210,14 @@
           ]
         },
         "dolphin": {
-          "fit": { "origin": [-95, -74], "side": 1478 },
+          "fit": { "origin": [-96, -75], "side": 1479 },
+          "white_sat": 0.03,
           "lash": "#2B2D42",
           "eyes": [
-            { "centre": [921, 592], "radii": [53, 56], "rotation": 0 }
+            { "centre": [921, 592], "radii": [53, 57], "rotation": 0 }
           ],
           "cheeks": [
-            { "centre": [880, 658], "radii": [39, 31], "rotation": 0 }
+            { "centre": [880, 657], "radii": [40, 31], "rotation": 0 }
           ]
         },
         "shark": {
@@ -229,13 +231,13 @@
           ]
         },
         "whale": {
-          "fit": { "origin": [-67, -37], "side": 1375 },
+          "fit": { "origin": [-69, -40], "side": 1379 },
           "lash": "#2B2D42",
           "eyes": [
             { "centre": [804, 727], "radii": [59, 60], "rotation": 0 }
           ],
           "cheeks": [
-            { "centre": [761, 800], "radii": [42, 35], "rotation": 0 }
+            { "centre": [761, 799], "radii": [42, 35], "rotation": 0 }
           ]
         },
         "blue_whale": {
