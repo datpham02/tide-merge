@@ -6,7 +6,8 @@ extends SceneTree
 ## Artwork production script: deterministic (no random numbers, no network, no clock in the output). It reads only
 ## the sources, `art_src/creatures_ai/eyes.json`, `art_src/skins_ai/eyes.json`, today's layers in
 ## `assets/creatures/`, the pool art of `assets/pool_bg/`, the Home and Phase 2 UI art of `assets/ui/art/` and
-## `data/balance.json`; it writes only into `assets/skins/cs_*/` and `art_src/review/SOU-258/`.
+## `data/balance.json`; it writes only into `assets/skins/cs_*/` and REVIEW_DIR (`art_src/review/SOU-258/` until
+## SOU-270; since then `art_src/review/SKIN-BRIGHT/sheets/`, so a re-export leaves older evidence as it was).
 ## **No Classic file is ever written** (SOU-258): Classic is rebuilt in memory, compared with the committed files,
 ## and the git blob id of every file of `assets/creatures/` is checked to be the same after the run as before it.
 ##
@@ -31,12 +32,13 @@ extends SceneTree
 ##                                          same crop and scale, alpha clamped to the base's
 ##   assets/creatures/<id>_eyes_closed.png  one upward arc per eye, round caps, 90 % of the eye's width, as wide as
 ##                                          the creature's measured outline at 512; navy #2B2D42 for Classic, the
-##                                          creature's `lash` of art_src/skins_ai/eyes.json for a set (a light lash
-##                                          where navy does not read on a dark Neon Reef body)
+##                                          creature's `lash` of art_src/skins_ai/eyes.json for a set (the light
+##                                          #EAF6FF only where navy does not read on the body; since SOU-270 the
+##                                          Neon Reef blue whale)
 ##   assets/skins/<set>/<id>_base.png, <id>_eyes_open.png, <id>_eyes_closed.png
 ##                                          the same three layers made from the set's own source
 ## This run also calls tools/check_skin.gd on the files (S1 to S7, S9 of the three sets).
-## Review sheets in art_src/review/SOU-258/: lineup_<set>.png, blink_<set>.png, eyefill_<set>.png, sets.png,
+## Review sheets in REVIEW_DIR: lineup_<set>.png, blink_<set>.png, eyefill_<set>.png, sets.png,
 ## pool_<variant>.png, home_<variant>.png, book_<variant>.png, aquarium_<variant>.png, preflight.txt (one line per
 ## check).
 ##
@@ -53,7 +55,7 @@ const SKIN_SRC_DIR: String = "res://art_src/skins_ai/"
 const SKIN_EYES_PATH: String = SKIN_SRC_DIR + "eyes.json"
 const OUT_DIR: String = "res://assets/creatures/"
 const SKIN_DIR: String = "res://assets/skins/"
-const REVIEW_DIR: String = "res://art_src/review/SOU-258/"
+const REVIEW_DIR: String = "res://art_src/review/SKIN-BRIGHT/sheets/"
 const CLASSIC: String = "classic"
 const POOL: String = "res://assets/pool_bg/"
 const HOME: String = "res://assets/ui/art/home/"
@@ -242,7 +244,7 @@ func _initialize() -> void:
 
 ## The whole export; returns the exit code (0 when every check passed and every file was written).
 func run() -> int:
-	_lines.append("SOU-258 export_creatures_ai preflight (sources art_src/creatures_ai and art_src/skins_ai, outputs assets/skins; Classic in memory only)")
+	_lines.append("SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai and art_src/skins_ai, outputs assets/skins; Classic in memory only)")
 	_lines.append("")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(REVIEW_DIR))
 	_eyes_data = _json(EYES_PATH)
@@ -700,8 +702,8 @@ func _cut_eye(src: Image, dst: Image, ell: Dictionary) -> void:
 ## channel through them (the body's light-to-dark gradient across the eye, top to bottom and side to side) with
 ## outliers dropped, plus the ring's own residual near the edge, fading inward so the edge meets its surroundings.
 ## Alpha is unchanged. Returns {found, kept, residual (median, kept), top, centre, bottom (the plane's colours)}.
-## `ring_dark`: skin darker than this HSV value is not sampled (RING_DARK_VALUE for Classic; a set's own value, as
-## Neon Reef's bodies are darker than Classic's eye rim threshold).
+## `ring_dark`: skin darker than this HSV value is not sampled (RING_DARK_VALUE for Classic; a set's own
+## `ring_dark_value` of art_src/skins_ai/eyes.json, 0.45 for every set since the brighter Neon Reef of SOU-270).
 func _fill_eye(img: Image, original: Image, ell: Dictionary, all_eyes: Array, cheeks: Array, fit: Dictionary,
 		ring_dark: float = RING_DARK_VALUE) -> Dictionary:
 	var s: float = fit["scale"]
