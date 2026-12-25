@@ -228,6 +228,28 @@ func test_every_skins_card_name_keeps_10_px_inside_the_inner_border() -> bool:
 	return true
 
 
+## The lines a card's name is drawn on: the whole name on a one-line tab, else the name
+## wrapped at spaces into the label's width (as its word wrap does).
+func _name_lines(card: DecorCard, label: Label) -> PackedStringArray:
+	if card.name_lines == 1:
+		return [label.text]
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	var result: PackedStringArray = []
+	var current: String = ""
+	for word: String in label.text.split(" ", false):
+		if current.is_empty():
+			current = word
+		elif font.get_string_size(current + " " + word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= label.size.x:
+			current += " " + word
+		else:
+			result.append(current)
+			current = word
+	if not current.is_empty():
+		result.append(current)
+	return result
+
+
 func test_every_aquarium_card_name_keeps_10_px_inside_the_inner_border() -> bool:
 	await _start()
 	_ui.open_aquarium()
@@ -240,7 +262,12 @@ func test_every_aquarium_card_name_keeps_10_px_inside_the_inner_border() -> bool
 		for card: DecorCard in screen.cards():
 			card.scale = Vector2.ONE
 			var label: Label = _name_label(card)
-			_gaps("aquarium card '%s' size %d" % [label.text, label.get_theme_font_size("font_size")], ink_x(label), _card_inner(card), CARD_GAP)
+			# SOU-273: a tab of long names draws them on up to two lines; each line is checked.
+			var whole: String = label.text
+			for line_text: String in _name_lines(card, label):
+				label.text = line_text
+				_gaps("aquarium card '%s' size %d" % [line_text, label.get_theme_font_size("font_size")], ink_x(label), _card_inner(card), CARD_GAP)
+			label.text = whole
 			seen += 1
 	assert_true(seen >= 6, "Aquarium cards checked: %d" % seen)
 	_ui.close_aquarium()

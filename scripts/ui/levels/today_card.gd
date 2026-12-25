@@ -10,8 +10,9 @@ extends PanelContainer
 ## 48 / 48 / 48 / 56, cream with a gold edge); line 1 "Today" 44 `GOLD_DARK` and the status
 ## 36 navy (the reward `coin_small` + "+40" 36 `GOLD_DARK`, 16 apart), line 2 the goal and
 ## drops (icon 48 + number 36, 16 apart) and one `rule_plate` disc 48 per rule (the Timer's
-## seconds beside its disc); Play on `home_play` (`icon_play` + "Play") or Replay on
-## `button_back`, 248 x 120 at the right, both plates drawn whole and scaled to 120.
+## seconds beside its disc; the discs one group, `TODAY_RULE_GAP` apart, SOU-273); Play on
+## `home_play` (`icon_play` + "Play") or Replay on `button_back`, 248 x 120 at the right,
+## both plates drawn whole and scaled to 120.
 ##
 ## The map owns the data: `show_daily` only draws what it is given. Play emits
 ## `play_pressed(level_id)` with the `ui_tap` cue.
@@ -59,6 +60,7 @@ var _status: Label = null
 var _reward_box: HBoxContainer = null
 var _reward_label: Label = null
 var _info_row: HBoxContainer = null
+var _rules: HBoxContainer = null
 var _play: ScaledPlateButton = null
 var _replay: ScaledPlateButton = null
 var _balance: Balance = null
@@ -149,12 +151,13 @@ func _place() -> void:
 	var button_rect: Rect2 = Rect2(width - UiTokens.TODAY_BUTTON_RIGHT - UiTokens.TODAY_BUTTON.x, (UiTokens.TODAY_FACE - UiTokens.TODAY_BUTTON.y) * 0.5, UiTokens.TODAY_BUTTON.x, UiTokens.TODAY_BUTTON.y)
 	for button: Button in [_play, _replay]:
 		ResultKit.place(button, button_rect)
-	var room: float = button_rect.position.x - UiTokens.SPACE_2 - UiTokens.TODAY_PAD
 	for pair: Array in [[_top, UiTokens.TODAY_LINE_1_Y], [_info_row, UiTokens.TODAY_LINE_2_Y]]:
 		var row: HBoxContainer = pair[0]
 		var line: float = pair[1]
 		var row_size: Vector2 = row.get_combined_minimum_size()
-		row.size = Vector2(minf(row_size.x, room), row_size.y)
+		# Its true width (SOU-273: a row clamped to the room drew its last chip under Play);
+		# test_text_fit_sou273 checks every daily level ends 16 before the button.
+		row.size = row_size
 		row.position = Vector2(UiTokens.TODAY_PAD, line - row_size.y * 0.5)
 		row.queue_sort()
 
@@ -197,17 +200,23 @@ func _fill_info(row: Dictionary) -> void:
 	elif GOAL_ICONS.has(kind):
 		_info_row.add_child(_pair(GOAL_ICONS[kind], "GoalValue", str(value)))
 	_info_row.add_child(_pair(DROPS_ICON, "DropsValue", str(int(row.get("drops_max", 0)))))
-	var chips: int = 0
+	# The rules are one group, their discs TODAY_RULE_GAP apart (SOU-273: six chips 24 apart
+	# ran under Play on 5-5, 6-4 and 6-5).
+	_rules = HBoxContainer.new()
+	_rules.name = "Rules"
+	_rules.add_theme_constant_override("separation", UiTokens.TODAY_RULE_GAP)
+	_rules.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rules.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_info_row.add_child(_rules)
 	for rule: String in LevelBook.rules(row):
 		if not RULE_ICONS.has(rule):
 			continue
 		var words: String = ""
 		if rule == ProgressStore.RULE_TIMER:
 			words = "%s s" % LevelStartCard.seconds_text(LevelBook.timer_s(row))
-		_info_row.add_child(_chip(rule, words, RULE_ICONS[rule]))
-		chips += 1
-	if chips == 0:
-		_info_row.add_child(_chip("none", NO_RULES_WORDS, null))
+		_rules.add_child(_chip(rule, words, RULE_ICONS[rule]))
+	if _rules.get_child_count() == 0:
+		_rules.add_child(_chip("none", NO_RULES_WORDS, null))
 
 
 ## An icon 48 and its number 36, 16 apart (Board: a number keeps 16 px from its icon).
@@ -272,7 +281,9 @@ func reward_text() -> String:
 ## The rule ids of the chips, in order ("none" for the "No rules" words).
 func chip_rules() -> Array[String]:
 	var rules: Array[String] = []
-	for child: Node in _info_row.get_children():
+	if _rules == null:
+		return rules
+	for child: Node in _rules.get_children():
 		if child.has_meta("rule"):
 			rules.append(str(child.get_meta("rule")))
 	return rules

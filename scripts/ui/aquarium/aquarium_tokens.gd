@@ -94,6 +94,18 @@ const CARD_NAME_FONT_MIN: int = 24
 ## SOU-269 (Board on PR #159): the name keeps 10 px to each side of the cream area, so
 ## it shrinks to fit 202 - 2 x 10 = 182.
 const CARD_NAME_ROOM: float = 182.0
+## SOU-273 (Board self-test: "Sandbar lighthouse" was cut at both ends, even at 24): every
+## card of a tab draws its name the same way. A tab whose names all fit one line at
+## CARD_NAME_ONE_LINE_MIN or more uses the largest such size (steps of 2 from
+## CARD_NAME_FONT); otherwise its names take up to two lines at CARD_NAME_TWO_LINE_FONT
+## (down to CARD_NAME_FONT_MIN if a word needs it), in a block CARD_NAME_TWO_LINE_HEIGHT
+## tall that ends where the state line starts, and its picture box is CARD_PICTURE_SHORT.
+const CARD_NAME_ONE_LINE_MIN: int = 28
+const CARD_NAME_TWO_LINE_FONT: int = 28
+const CARD_NAME_TWO_LINE_SPACING: int = 4
+const CARD_NAME_TWO_LINE_HEIGHT: float = 72.0
+const CARD_NAME_TWO_LINE_Y: float = 136.0
+const CARD_PICTURE_SHORT: Rect2 = Rect2(28.0, 14.0, 176.0, 118.0)
 ## The state line is 48 tall, centred at y 232: midway between the name row's bottom
 ## (210) and the cream area's bottom (255). The spec's y 218 put the line's bottom at
 ## 266, past the plate's cream area (README: y 15..255); the Board wants the group
