@@ -29,9 +29,14 @@ extends UiScreen
 ## `tab_plate_on`, the other the blue `tab_plate`, both words 52 navy (Board: never white
 ## on light blue); the locked Events tab shows `state_lock` before its word and shakes its
 ## face (its rectangle never moves); the "new" mark is Home's `badge_alert` 48 inside the
-## Events tab. "Clear 3-5 to open" (38 navy on a `hud_pill` plate, SOU-273) shows 16 above
-## the tabs, and the list ends 16 above it while it shows. A tab change swaps the plates
-## at once and cross-fades the list in 0.15 s (a cut under Reduce Motion). While hidden nothing runs: the rays stop, the fade and the shake end.
+## Events tab. "Clear 3-5 to open" is the game's `MessageToast` (SOU-274; Board 2026-12-25:
+## a message that floats and fades, not a plate that takes room): it plays over the list,
+## in the list's band (16 from each edge, so clear of the Today card, the tabs and Back),
+## fades in, rises and fades out by itself (a plain fade under Reduce Motion), and ignores
+## touches. The list never changes size or scroll for it; a new tap replaces it (never
+## two), and a tab change, opening or closing the screen removes it. A tab change swaps
+## the plates at once and cross-fades the list in 0.15 s (a cut under Reduce Motion).
+## While hidden nothing runs: the rays stop, the fade, the shake and the message end.
 
 signal level_chosen(level_id: String)
 signal back_pressed
@@ -83,8 +88,9 @@ var _tab_strip: HBoxContainer = null
 var _climb_tab: LevelsTab = null
 var _events_tab: LevelsTab = null
 var _events_dot: TextureRect = null
-var _lock_line: Label = null
-var _lock_plate: NinePatchRect = null
+var _toast_layer: Control = null
+var _lock_toast: MessageToast = null
+var _lock_tween: Tween = null
 var _fade: Tween = null
 var _reduce_motion: bool = false
 
@@ -123,16 +129,18 @@ func open_on(tab: Tab) -> void:
 		_end_fade()
 	if tab == Tab.EVENTS and _tab != Tab.EVENTS:
 		_tab = Tab.CLIMB
-	_show_lock_reason(false)
+	clear_lock_message()
 	super.open()
 	_backdrop.set_reduce_motion(_reduce_motion)
 	_queue_scroll()
 
 
-## Every tween ends (the rays stop with the screen, the fade and the tab shake end).
+## Every tween ends (the rays stop with the screen, the fade, the tab shake and the
+## locked message end).
 func close() -> void:
 	_end_fade()
 	_events_tab.stop_shake()
+	clear_lock_message()
 	super.close()
 
 
@@ -216,26 +224,18 @@ func _build() -> void:
 	_back.set_meta("plate", "button_back")
 	_back.pressed.connect(func() -> void: back_pressed.emit())
 	_layout.add_child(_back)
+	# Last child: the locked message draws over the list and the tabs; it takes no touch.
+	_toast_layer = Control.new()
+	_toast_layer.name = "ToastLayer"
+	_toast_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layout.add_child(_toast_layer)
 	_layout.resized.connect(_apply_layout)
 	_apply_layout()
 
 
-## "Clear 3-5 to open" on the water above the strip, then the Climb | Events strip (two
-## 468 x 136 tabs, directly above Back so it is in thumb reach, m5 6.3).
+## The Climb | Events strip (two 468 x 136 tabs, directly above Back so it is in thumb
+## reach, m5 6.3).
 func _build_tab_strip() -> void:
-	_lock_plate = NinePatchRect.new()
-	_lock_plate.name = "EventsLockPlate"
-	_lock_plate.texture = PILL_ART
-	_lock_plate.patch_margin_left = int(UiTokens.HUD_PILL_MARGINS.x)
-	_lock_plate.patch_margin_top = int(UiTokens.HUD_PILL_MARGINS.y)
-	_lock_plate.patch_margin_right = int(UiTokens.HUD_PILL_MARGINS.z)
-	_lock_plate.patch_margin_bottom = int(UiTokens.HUD_PILL_MARGINS.w)
-	_lock_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lock_plate.visible = false
-	_layout.add_child(_lock_plate)
-	_lock_line = ResultKit.make_label("EventsLockLine", "", UiTokens.LEVELS_LOCK_LINE_FONT, UiTokens.NAVY)
-	_lock_line.visible = false
-	_lock_plate.add_child(_lock_line)
 	_tab_strip = HBoxContainer.new()
 	_tab_strip.name = "TabStrip"
 	_tab_strip.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -285,7 +285,7 @@ func show_tab(tab: Tab) -> bool:
 		return false
 	var changed: bool = tab != _tab
 	_tab = tab
-	_show_lock_reason(false)
+	clear_lock_message()
 	var on_events: bool = tab == Tab.EVENTS
 	_scroll.visible = not on_events
 	_events.visible = on_events
@@ -316,19 +316,37 @@ func _on_events_tab_pressed() -> void:
 	show_tab(Tab.EVENTS)
 
 
-## A locked tab shakes its face for `LEVEL_SHAKE_S` and the line "Clear 3-5 to open" shows.
+## A locked tab shakes its face for `LEVEL_SHAKE_S` and "Clear 3-5 to open" floats up over
+## the list as the game's message toast (SOU-274); it replaces one still on screen.
 func _show_locked_reason() -> void:
 	var level_name: String = Balance.load_default().get_string("event_unlock_level")
-	_lock_line.text = "Clear %s to open" % level_name
-	_show_lock_reason(true)
+	clear_lock_message()
+	_lock_toast = MessageToast.new()
+	_lock_toast.name = "EventsLockToast"
+	_lock_toast.setup("Clear %s to open" % level_name)
+	_lock_tween = _lock_toast.play(_toast_layer, _reduce_motion, lock_message_band())
 	_events_tab.shake()
 
 
-## Shows or hides the locked reason's plate; the list makes room for it (SOU-273).
-func _show_lock_reason(shown: bool) -> void:
-	_lock_plate.visible = shown
-	_lock_line.visible = shown
-	_apply_layout()
+## The band the locked message plays in: the list's rectangle (under the Today card when it
+## shows, above the tabs), in the toast layer's coordinates (the layout's).
+func lock_message_band() -> Rect2:
+	if _layout == null or _layout.size.x < 1.0:
+		return Rect2()
+	var with_today: bool = _today != null and _tab == Tab.CLIMB
+	return layout_rects(_layout.size.x, _layout.size.y, with_today)["list"] as Rect2
+
+
+## Removes the locked message at once (a tab change, opening or closing the screen).
+func clear_lock_message() -> void:
+	if _lock_tween != null and _lock_tween.is_valid():
+		_lock_tween.kill()
+	_lock_tween = null
+	if is_instance_valid(_lock_toast):
+		if _lock_toast.get_parent() != null:
+			_lock_toast.get_parent().remove_child(_lock_toast)
+		_lock_toast.queue_free()
+	_lock_toast = null
 
 
 ## The list that comes in fades from 0 to 1 in 0.15 s (part 8); a cut under Reduce Motion.
@@ -369,7 +387,7 @@ func _refresh_count() -> void:
 
 ## The rectangles of 7.1 in the layout's coordinates (y 0 is S_top, the layout's height is
 ## S_bot - S_top) for a layout of `width` x `height`, with or without the Today card. By
-## name: header, title, pill, today, list, lock_line, tabs, back.
+## name: header, title, pill, today, list, tabs, back.
 static func layout_rects(width: float, height: float, with_today: bool) -> Dictionary:
 	var cx: float = width * 0.5
 	var left: float = cx - UiTokens.SETTINGS_PANEL_WIDTH * 0.5
@@ -385,7 +403,6 @@ static func layout_rects(width: float, height: float, with_today: bool) -> Dicti
 		"pill": Rect2(cx + UiTokens.SETTINGS_TITLE_LEFT_FROM_CX - pill.x, (bar - pill.y) * 0.5, pill.x, pill.y),
 		"today": Rect2(left, UiTokens.LEVELS_LIST_TOP, UiTokens.SETTINGS_PANEL_WIDTH, UiTokens.LEVELS_TODAY_HEIGHT),
 		"list": Rect2(left, list_top, UiTokens.SETTINGS_PANEL_WIDTH, height - UiTokens.LEVELS_LIST_BOTTOM - list_top),
-		"lock_line": Rect2(left, tabs_top - UiTokens.LEVELS_LOCK_LINE_GAP - UiTokens.LEVELS_PILL.y, UiTokens.SETTINGS_PANEL_WIDTH, UiTokens.LEVELS_PILL.y),
 		"tabs": Rect2(left, tabs_top, UiTokens.SETTINGS_PANEL_WIDTH, UiTokens.LEVELS_TAB.y),
 		"back": Rect2(left, height - UiTokens.SETTINGS_BACK.y, UiTokens.SETTINGS_BACK.x, UiTokens.SETTINGS_BACK.y),
 	}
@@ -405,27 +422,11 @@ func _apply_layout() -> void:
 	_place_pill()
 	if _today != null:
 		ResultKit.place(_today, rects["today"] as Rect2)
-	var list: Rect2 = rects["list"] as Rect2
-	var lock: Rect2 = rects["lock_line"] as Rect2
-	if _lock_plate.visible:
-		# The list ends 16 above the reason's plate: no node under it at any scroll.
-		list.size.y = minf(list.size.y, lock.position.y - UiTokens.LEVELS_LOCK_LINE_GAP - list.position.y)
-	ResultKit.place(_scroll, list)
+	ResultKit.place(_scroll, rects["list"] as Rect2)
 	ResultKit.place(_events, layout_rects(_layout.size.x, _layout.size.y, false)["list"] as Rect2)
-	_place_lock_plate(lock)
 	ResultKit.place(_tab_strip, rects["tabs"] as Rect2)
 	ResultKit.place(_back, rects["back"] as Rect2)
-
-
-## The reason's plate: as wide as its words plus LEVELS_LOCK_LINE_PAD at each end (never
-## wider than the band), centred in `band`; the words centred on the pill's face.
-func _place_lock_plate(band: Rect2) -> void:
-	var font: Font = _lock_line.get_theme_font("font")
-	var words: float = font.get_string_size(_lock_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, UiTokens.LEVELS_LOCK_LINE_FONT).x
-	var width: float = minf(ceilf(words) + UiTokens.LEVELS_LOCK_LINE_PAD * 2.0, band.size.x)
-	ResultKit.place(_lock_plate, Rect2(band.get_center().x - width * 0.5, band.position.y, width, band.size.y))
-	var face: float = UiTokens.LEVELS_PILL_TEXT_Y
-	ResultKit.place_label(_lock_line, Rect2(0.0, face - band.size.y * 0.5, width, band.size.y))
+	ResultKit.place(_toast_layer, Rect2(Vector2.ZERO, _layout.size))
 
 
 ## The pill's group (icon 48 + the count 44, 16 apart) centred on the pill's face.
@@ -579,17 +580,23 @@ func events_dot() -> Control:
 	return _events_dot
 
 
+## The locked message's words while it is on screen, else "".
 func lock_line_text() -> String:
-	return _lock_line.text if _lock_line.visible else ""
+	var toast: MessageToast = lock_toast()
+	return toast.message() if toast != null else ""
 
 
-func lock_line() -> Label:
-	return _lock_line
+## The locked message on screen (null when none) and its tween (SOU-274).
+func lock_toast() -> MessageToast:
+	return _lock_toast if is_instance_valid(_lock_toast) and not _lock_toast.is_queued_for_deletion() else null
 
 
-## The plate the reason is drawn on (SOU-273).
-func lock_plate() -> Control:
-	return _lock_plate
+func lock_toast_tween() -> Tween:
+	return _lock_tween
+
+
+func toast_layer() -> Control:
+	return _toast_layer
 
 
 func _on_node_pressed(node: LevelNode) -> void:
