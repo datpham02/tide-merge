@@ -175,6 +175,13 @@ func test_the_watch_button_arms_after_the_delay_and_a_tap_before_starts_nothing(
 	button._process(0.02)
 	assert_true(button.is_tappable(), "closed early: the button is there again, no second arm delay")
 	assert_eq(_saved().ads_total_on(DAY), 0, "nothing used")
+	# SOU-275: the arm started the BRIGHTEN_S tween, and while it runs `_check` leaves the
+	# alpha to it. How many frames have passed since depends on the files run before this
+	# one, so the brighten is let end (game time, like the tween) before the dim is read.
+	await tree().create_timer(WatchButton.BRIGHTEN_S * 2.0).timeout
+	await _frames(2)
+	button._process(0.02)
+	assert_true(is_equal_approx(button.modulate.a, 1.0), "the brighten ended: full alpha (%.2f)" % button.modulate.a)
 	# Expiry: a drawn button whose ad goes away is dimmed and disabled, never removed.
 	stub.set_mode(AdServiceDebugStub.Mode.UNAVAILABLE)
 	button._process(0.02)
