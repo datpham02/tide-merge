@@ -31,6 +31,11 @@ extends SceneTree
 ##       pieces of the mock pile plus Buoy, Pearl and Jellyfish (the pool
 ##       tableau of data/skins.json) at rest, with the full HUD. The cs_classic
 ##       files are the plain pile screenshots of D2.
+## SOU-270 adds:
+##   blink_<set>.png                       every creature large in its bubble,
+##       eyes open then closed (the game's PieceVisual), on Classic water.
+##   skins_1080x1920_cs_neon_reef.png      the Skins screen, creature sets, Neon
+##       Reef selected; home_1080x1920_cs_neon_reef.png  Home with it equipped.
 ##
 ## The pile is dropped once into an empty pool (sizes from the data file, x
 ## from the mock, largest first, no merges: the game is prepared but never in
@@ -96,6 +101,21 @@ class Evidence:
 	const WAITING_SIZE: int = 3
 	const TIMER_LEFT: float = 0.6
 	const METER_FILL: float = 0.6
+	## SOU-270: the blink sheet (each creature with its eyes open, then closed,
+	## large, on Classic water) and the Skins and Home shots of UI_SET.
+	const SKIN_UI_SCENE: String = "res://scenes/ui/ui/ui.tscn"
+	const UI_SET: String = "cs_neon_reef"
+	const LEADERBOARD_SERVICE: String = "res://scripts/common/leaderboard_service.gd"
+	const LEADERBOARD_STUB: String = "res://scripts/common/leaderboard_service_stub.gd"
+	## LeaderboardServiceStub.Mode.SIGNED_OUT
+	const LEADERBOARD_SIGNED_OUT: int = 1
+	const BLINK_RADIUS: float = 120.0
+	const BLINK_COLUMNS: int = 3
+	const BLINK_GAP: int = 32
+	const BLINK_LABEL_H: int = 56
+	const BLINK_LABEL_COLOUR: Color = Color("#2B2D42")
+	## Frames for a screen's pop and the menu's entry to finish (about 2.5 s).
+	const UI_FRAMES: int = 150
 
 	var tree: SceneTree
 	var out_dir: String
@@ -141,6 +161,7 @@ class Evidence:
 		await _settle_pile()
 		await _small_ladders()
 		await _game_size_ladders()
+		await _blink_sheets()
 		for height: int in heights:
 			await _resize(height)
 			for set_id: String in sets:
@@ -149,6 +170,7 @@ class Evidence:
 			for theme_id: String in themes:
 				for high: bool in [false, true]:
 					await _overlay_shot(height, theme_id, high)
+		await _ui_shots()
 		_tear_down()
 		# A shot that stops on a script error never reaches `_save`, so the
 		# count is checked too: any skipped shot fails the run.
@@ -160,11 +182,12 @@ class Evidence:
 		return 1 if errors > 0 else 0
 
 	## The PNG files a full run writes: the small ladders, the game-size ladders
-	## and their grey copies, then per height the piles and the overlay shots.
+	## and their grey copies, the blink sheets, then per height the piles and the
+	## overlay shots, and last the Skins and Home shots at the first height.
 	func expected_count() -> int:
-		var ladders: int = sets.size() * themes.size() + sets.size() * 2
+		var ladders: int = sets.size() * themes.size() + sets.size() * 3
 		var per_height: int = sets.size() * themes.size() + themes.size() * 2
-		return ladders + heights.size() * per_height
+		return ladders + heights.size() * per_height + 2
 
 	# --- Stand-ins: nothing the game reads or writes is the player's ----------
 
@@ -489,6 +512,101 @@ class Evidence:
 			_save(_greyscale(image), "ladder_game_%s_grey.png" % set_id)
 			tree.root.remove_child(view)
 			view.free()
+
+	## SOU-270: blink_<set>.png, every creature large in its bubble (the game's
+	## PieceVisual), eyes open on the left and closed on the right, on Classic water.
+	func _blink_sheets() -> void:
+		var count: int = _balance.max_size()
+		var cell: Vector2i = Vector2i(int(4.0 * BLINK_RADIUS) + BLINK_GAP, int(2.0 * BLINK_RADIUS) + BLINK_LABEL_H + BLINK_GAP)
+		var rows: int = ceili(float(count) / float(BLINK_COLUMNS))
+		var size_px: Vector2i = Vector2i(cell.x * BLINK_COLUMNS + BLINK_GAP, cell.y * rows + BLINK_GAP)
+		for set_id: String in sets:
+			_prepare(set_id, "pt_classic")
+			var textures: CreatureTextures = _game.textures
+			var view: SubViewport = SubViewport.new()
+			view.size = size_px
+			view.transparent_bg = false
+			view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			tree.root.add_child(view)
+			var water: TextureRect = TextureRect.new()
+			water.texture = load(CLASSIC_WATER) as Texture2D
+			water.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			water.stretch_mode = TextureRect.STRETCH_SCALE
+			water.size = Vector2(size_px)
+			view.add_child(water)
+			for size: int in range(1, count + 1):
+				var origin: Vector2 = Vector2(BLINK_GAP + ((size - 1) % BLINK_COLUMNS) * cell.x, BLINK_GAP + ((size - 1) / BLINK_COLUMNS) * cell.y)
+				for closed: bool in [false, true]:
+					var visual: PieceVisual = PieceVisual.new()
+					visual.blink_enabled = false
+					view.add_child(visual)
+					visual.setup(size, _balance, textures, BLINK_RADIUS)
+					visual.position = origin + Vector2(BLINK_RADIUS * (3.0 if closed else 1.0), BLINK_RADIUS)
+					visual.set_eyes_closed(closed)
+				var label: Label = Label.new()
+				label.text = "%d %s: open | closed" % [size, _balance.creature_id(size)]
+				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				label.add_theme_font_size_override("font_size", 30)
+				label.add_theme_color_override("font_color", BLINK_LABEL_COLOUR)
+				label.position = origin + Vector2(0.0, 2.0 * BLINK_RADIUS + 4.0)
+				label.size = Vector2(4.0 * BLINK_RADIUS, float(BLINK_LABEL_H) - 8.0)
+				view.add_child(label)
+			await _frames(SETTLE_FRAMES)
+			_save(await _grab(view), "blink_%s.png" % set_id)
+			tree.root.remove_child(view)
+			view.free()
+
+	## SOU-270: the real UI at 1080 x the first height, on the in-memory store:
+	## skins_<w>x<h>_<UI_SET>.png (Skins, creature sets, UI_SET selected while
+	## Classic is equipped) and home_<w>x<h>_<UI_SET>.png (Home with UI_SET equipped).
+	func _ui_shots() -> void:
+		var height: int = heights[0]
+		for category: String in _store.skin_catalog().category_ids():
+			_store.equip_skin(_store.skin_catalog().default_of(category))
+		# Opening Skins saves the store when an earned skin is unseen; with every
+		# one seen it writes nothing (the store has no file).
+		for skin_id: String in _store.skin_catalog().earned_ids():
+			_store.mark_skin_seen(skin_id)
+		# The UI and the leaderboard scripts use the GameEvents autoload, which a
+		# --script tool does not know when it is compiled: they are loaded and
+		# called at run time, untyped. The leaderboard is an offline stand-in.
+		var service: GDScript = load(LEADERBOARD_SERVICE) as GDScript
+		var stub: Object = (load(LEADERBOARD_STUB) as GDScript).new()
+		stub.call("set_mode", LEADERBOARD_SIGNED_OUT)
+		service.call("set_shared", stub)
+		var view: SubViewport = SubViewport.new()
+		view.size = Vector2i(WIDTH, height)
+		view.transparent_bg = false
+		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		tree.root.add_child(view)
+		var ui_scene: PackedScene = load(SKIN_UI_SCENE) as PackedScene
+		var ui: Node = ui_scene.instantiate() if ui_scene != null else null
+		if ui == null:
+			push_error("render_skin_evidence: %s did not load" % SKIN_UI_SCENE)
+			errors += 1
+		else:
+			ui.call("setup", SettingsStore._shared, null, Economy.new(_store, _balance))
+			view.add_child(ui)
+			await _frames(SETTLE_FRAMES)
+			ui.call("show_menu", 0, false)
+			await _frames(UI_FRAMES)
+			ui.call("open_skins")
+			var skins: Node = ui.get("skins_screen")
+			skins.call("select_category", SkinCatalog.CATEGORY_CREATURE_SET)
+			skins.call("select_skin", UI_SET)
+			await _frames(UI_FRAMES)
+			_save(await _grab(view), "skins_%dx%d_%s.png" % [WIDTH, height, UI_SET])
+			ui.call("close_skins")
+			_store.equip_skin(UI_SET)
+			ui.call("show_menu", 0, false)
+			# Home reads the equipped set from the saved progress file; the tool's
+			# store is in memory, so Home gets that store's textures.
+			(ui.get("menu_screen") as Node).call("refresh_skin", Skins.new(_store).creature_textures())
+			await _frames(UI_FRAMES)
+			_save(await _grab(view), "home_%dx%d_%s.png" % [WIDTH, height, UI_SET])
+		tree.root.remove_child(view)
+		view.free()
+		service.call("set_shared", null)
 
 	static func _greyscale(image: Image) -> Image:
 		if image == null:
