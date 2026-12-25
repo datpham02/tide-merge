@@ -289,6 +289,9 @@ class Checker:
 		thresholds["skin_ai_water_creature_exceptions"] = balance.values.get("skin_ai_water_creature_exceptions", [])
 		# S13 of the painted scenes (Board decision 2026-12-24, SOU-260): each named scene's own measured limits.
 		thresholds["skin_painted_water_exceptions"] = balance.values.get("skin_painted_water_exceptions", [])
+		# S7 and S9 of the AI sets (Board decision 2026-12-25, SOU-270): named pixels and named creatures only.
+		thresholds["skin_ai_translucent_px_exceptions"] = balance.values.get("skin_ai_translucent_px_exceptions", [])
+		thresholds["skin_ai_silhouette_64_exceptions"] = balance.values.get("skin_ai_silhouette_64_exceptions", [])
 		thresholds["skin_water_floor_color"] = Color(balance.get_string("skin_water_floor_color"))
 		thresholds["skin_near_clear_x"] = balance.get_float_array("skin_near_clear_x")
 		var area: Dictionary = balance.values.get("skin_water_play_area", {})
@@ -542,7 +545,7 @@ class Checker:
 			var none: String = "not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)"
 			return {
 				"S1": _s1(sp, c, s), "S2": _s2(sp, s, {"parts": [], "mask": PackedByteArray()}), "S3": _s3(sp, c, s, true),
-				"S4": _skip_sub(sp, none), "S6": _skip_sub(sp, none), "S7": _s7(sp, c, s, true), "S9": _s9(sp, c, s, true),
+				"S4": _skip_sub(sp, none), "S6": _skip_sub(sp, none), "S7": _s7(sp, c, s, true, set_id), "S9": _s9(sp, c, s, true, set_id),
 				"base": base, "lab": interior_lab(s),
 			}
 		var overlay: Dictionary = overlay_parts(c, s, expected_for(sp, base, set_id))
@@ -1132,7 +1135,9 @@ class Checker:
 	## (Classic's own thin interior gaps are its silhouette, not translucency). `ai` (an AI set, Board decision
 	## 2026-12-24): its silhouette is its own, so any pixel deeper than skin_ai_translucent_edge_px that is not fully
 	## opaque fails; the ones within that distance of the edge are the resize's antialiasing and are ignored.
-	func _s7(sp: String, c: Dictionary, s: Dictionary, ai: bool = false) -> Dictionary:
+	## Board decision 2026-12-25 (SOU-270): a pixel named in skin_ai_translucent_px_exceptions for `set_id` and `sp`
+	## is excepted (only that pixel of that creature of that set; reported).
+	func _s7(sp: String, c: Dictionary, s: Dictionary, ai: bool = false, set_id: String = "") -> Dictionary:
 		var data: PackedByteArray = s["data"]
 		var cdata: PackedByteArray = c["data"]
 		var depth: PackedFloat32Array = s["depth"]
@@ -1144,6 +1149,8 @@ class Checker:
 		var white: int = 0
 		var pearl: int = 0
 		var translucent: int = 0
+		var excepted: PackedStringArray = []
+		var allowed: Array[int] = translucent_px_exceptions(set_id, sp) if ai else ([] as Array[int])
 		var cache: Dictionary = {}
 		for i: int in mask.size():
 			if mask[i] == 0:
@@ -1153,7 +1160,10 @@ class Checker:
 			if ai:
 				if a < 255:
 					if depth[i] > edge:
-						translucent += 1
+						if allowed.has(i):
+							excepted.append("(%d, %d) alpha %d" % [i % CANVAS, i / CANVAS, a])
+						else:
+							translucent += 1
 					else:
 						edge_ignored += 1
 			elif depth[i] > edge and a < cdata[i * 4 + 3]:
@@ -1186,13 +1196,16 @@ class Checker:
 			float(red) / b, float(white) / b, float(pearl) / b, translucent]
 		if ai:
 			detail += " (deeper than %d px; %d px within it ignored)" % [int(edge), edge_ignored]
+			if not excepted.is_empty():
+				detail += "; Board exception 2026-12-25 (skin_ai_translucent_px_exceptions): " + ", ".join(excepted)
 		return _sub(sp, problems.is_empty(), detail if problems.is_empty() else detail + ": " + ", ".join(problems),
 			float(pearl) / b)
 
 
 	## `ai` (an AI set): at most skin_ai_silhouette_64_max (Board decision 2026-12-24); Classic and recolours keep
-	## SILHOUETTE_64_MAX.
-	func _s9(sp: String, c: Dictionary, s: Dictionary, ai: bool = false) -> Dictionary:
+	## SILHOUETTE_64_MAX. Board decision 2026-12-25 (SOU-270): a creature named in skin_ai_silhouette_64_exceptions for
+	## `set_id` has its own maximum (its measured value) instead.
+	func _s9(sp: String, c: Dictionary, s: Dictionary, ai: bool = false, set_id: String = "") -> Dictionary:
 		var a: PackedByteArray = _small_silhouette(c["mask"])
 		var b: PackedByteArray = _small_silhouette(s["mask"])
 		var area: int = 0
@@ -1200,6 +1213,10 @@ class Checker:
 			area += v
 		var share: float = float(_xor_count(a, b)) / float(maxi(area, 1))
 		var limit: float = float(thresholds["skin_ai_silhouette_64_max"]) if ai else SILHOUETTE_64_MAX
+		var own: float = silhouette_64_exception(set_id, sp) if ai else -1.0
+		if own >= 0.0:
+			return _sub(sp, share <= own, "64 px filled xor %.4f (at most %.4f, Board exception 2026-12-25; shared %.2f)" % [
+				share, own, limit], share)
 		return _sub(sp, share <= limit, "64 px filled xor %.4f (at most %.2f)" % [share, limit], share)
 
 
@@ -1549,6 +1566,31 @@ class Checker:
 		return -1.0
 
 
+	## S7 (Board decision 2026-12-25, SOU-270): the canvas pixel indices (y * CANVAS + x) of `set_id`'s `sp` named in
+	## skin_ai_translucent_px_exceptions; empty for every other creature, set, Classic and the recolours.
+	func translucent_px_exceptions(set_id: String, sp: String) -> Array[int]:
+		var result: Array[int] = []
+		if not is_ai_set(set_id):
+			return result
+		for entry: Variant in thresholds.get("skin_ai_translucent_px_exceptions", []):
+			if entry is Dictionary and str(entry.get("set", "")) == set_id and str(entry.get("species", "")) == sp:
+				var px: Array = entry.get("px", [])
+				if px.size() == 2:
+					result.append(int(px[1]) * CANVAS + int(px[0]))
+		return result
+
+
+	## S9 (Board decision 2026-12-25, SOU-270): the own maximum of `set_id`'s `sp` in skin_ai_silhouette_64_exceptions,
+	## or -1 when it keeps the shared skin_ai_silhouette_64_max.
+	func silhouette_64_exception(set_id: String, sp: String) -> float:
+		if not is_ai_set(set_id):
+			return -1.0
+		for entry: Variant in thresholds.get("skin_ai_silhouette_64_exceptions", []):
+			if entry is Dictionary and str(entry.get("set", "")) == set_id and str(entry.get("species", "")) == sp:
+				return float(entry.get("max", -1.0))
+		return -1.0
+
+
 	## The row key of a report subject in skin_painted_water_exceptions: "standard" for Classic's standard scene
 	## ("pt_classic (standard scene)"), the scene id otherwise ("tier 5 (t5_kelp_reef)" -> "t5_kelp_reef").
 	static func painted_key(subject: String) -> String:
@@ -1596,7 +1638,17 @@ class Checker:
 			if entry is Dictionary:
 				parts.append("%s %s on %s >= %.1f" % [entry.get("set", ""), entry.get("species", ""), entry.get("theme", ""),
 					float(entry.get("delta_e_min", 0.0))])
-		return "none" if parts.is_empty() else ", ".join(parts)
+		var text: String = "none" if parts.is_empty() else ", ".join(parts)
+		var more: PackedStringArray = []
+		for entry: Variant in thresholds.get("skin_ai_translucent_px_exceptions", []):
+			if entry is Dictionary:
+				more.append("S7 %s %s px %s" % [entry.get("set", ""), entry.get("species", ""), str(entry.get("px", []))])
+		for entry: Variant in thresholds.get("skin_ai_silhouette_64_exceptions", []):
+			if entry is Dictionary:
+				more.append("S9 %s %s at most %.4f" % [entry.get("set", ""), entry.get("species", ""), float(entry.get("max", 0.0))])
+		if not more.is_empty():
+			text += "; Board exceptions 2026-12-25: " + ", ".join(more)
+		return text
 
 
 	## The water layer's colour at the top, the 40 % stop, y 1150 and the floor (row average over the play area).

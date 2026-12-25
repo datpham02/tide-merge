@@ -1,0 +1,1097 @@
+SOU-258 / SOU-270 export_creatures_ai preflight (sources art_src/creatures_ai and art_src/skins_ai, outputs assets/skins; Classic in memory only)
+
+== classic plankton
+  ok   plankton: eyes.json lists at least one eye (2)
+  info plankton: alpha bbox x 168..874 y 177..861, centre (521.5, 519.5), farthest opaque pixel 405.3 src px, scale 0.4588, crop origin (-36, -38) side 1116
+  ok   plankton: eyes.json fit (origin [-36.0, -38.0], side 1116.0) is the computed fit (origin (-36, -38), side 1116)
+  ok   plankton: eye 1 fill kept 224 of 224 ring samples (at least 12)
+  info plankton: eye 1 fill plane: top #D1EF62, centre #C6EB5C, bottom #BBE857, ring residual median 0.007
+  ok   plankton: eye 2 fill kept 145 of 203 ring samples (at least 12)
+  info plankton: eye 2 fill plane: top #D2F05D, centre #C7EC5A, bottom #BCE957, ring residual median 0.007
+  ok   plankton: cheek 1 keeps the source: 0 of 661 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   plankton: cheek 1 is round under the eye: 0 of 11 hidden px not the cheek colour #FE858E (dE at most 8)
+  ok   plankton: cheek 2 keeps the source: 0 of 380 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   plankton: cheek 2 is round under the eye: 0 of 0 hidden px not the cheek colour #FE848E (dE at most 8)
+  info plankton: outline weight at 512 about 7.0 px, lash stroke 7.0 px, lash colour #2B2D42
+  info plankton: eye 1 on the canvas: centre (291.3, 291.3), radii (23.9, 27.1), rotation 0.0
+  info plankton: eye 1: the lash #2B2D42 has contrast 9.93:1 to the skin under it #C6EB5C (navy 9.93:1; at least 3.0)
+  info plankton: eye 2 on the canvas: centre (380.8, 281.2), radii (19.3, 24.8), rotation 0.0
+  info plankton: eye 2: the lash #2B2D42 has contrast 10.03:1 to the skin under it #C7EC5A (navy 10.03:1; at least 3.0)
+  ok   plankton: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   plankton: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   plankton: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   plankton: eyes_open is not empty
+  ok   plankton: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   plankton: eyes_closed is not empty
+  ok   plankton: base has no alpha between 0 and 0.06 (0 px)
+  info plankton: base rebuilt in memory equals the committed file (not written)
+  ok   plankton: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info plankton: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   plankton: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info plankton: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   plankton: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   plankton: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info plankton: eye 1 fill: 2361 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.859 of it
+  info plankton: eye 2 fill: 1786 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.838 of it
+
+== classic shrimp
+  ok   shrimp: eyes.json lists at least one eye (1)
+  info shrimp: alpha bbox x 192..902 y 164..862, centre (547.5, 513.5), farthest opaque pixel 408.0 src px, scale 0.4559, crop origin (-14, -48) side 1123
+  ok   shrimp: eyes.json fit (origin [-14.0, -48.0], side 1123.0) is the computed fit (origin (-14, -48), side 1123)
+  ok   shrimp: eye 1 fill kept 225 of 229 ring samples (at least 12)
+  info shrimp: eye 1 fill plane: top #FDA85F, centre #FD9B55, bottom #FD8E4B, ring residual median 0.010
+  ok   shrimp: cheek 1 keeps the source: 0 of 462 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   shrimp: cheek 1 is round under the eye: 0 of 43 hidden px not the cheek colour #FD778F (dE at most 8)
+  info shrimp: outline weight at 512 about 6.3 px, lash stroke 6.3 px, lash colour #2B2D42
+  info shrimp: eye 1 on the canvas: centre (249.8, 231.2), radii (25.1, 25.5), rotation 0.0
+  info shrimp: eye 1: the lash #2B2D42 has contrast 6.43:1 to the skin under it #FD9B55 (navy 6.43:1; at least 3.0)
+  ok   shrimp: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   shrimp: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   shrimp: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   shrimp: eyes_open is not empty
+  ok   shrimp: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   shrimp: eyes_closed is not empty
+  ok   shrimp: base has no alpha between 0 and 0.06 (0 px)
+  info shrimp: base rebuilt in memory equals the committed file (not written)
+  ok   shrimp: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info shrimp: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   shrimp: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info shrimp: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   shrimp: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   shrimp: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info shrimp: eye 1 fill: 2345 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.857 of it
+
+== classic crab
+  ok   crab: eyes.json lists at least one eye (2)
+  info crab: alpha bbox x 35..991 y 211..821, centre (513.5, 516.5), farthest opaque pixel 511.0 src px, scale 0.3639, crop origin (-190, -187) side 1407
+  ok   crab: eyes.json fit (origin [-190.0, -187.0], side 1407.0) is the computed fit (origin (-190, -187), side 1407)
+  ok   crab: eye 1 fill kept 174 of 187 ring samples (at least 12)
+  info crab: eye 1 fill plane: top #FB543A, centre #FA4F37, bottom #F84B35, ring residual median 0.092
+  ok   crab: eye 2 fill kept 164 of 173 ring samples (at least 12)
+  info crab: eye 2 fill plane: top #FC553B, centre #F74833, bottom #F23C2B, ring residual median 0.079
+  ok   crab: cheek 1 keeps the source: 0 of 431 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   crab: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FDAAB7 (dE at most 8)
+  ok   crab: cheek 2 keeps the source: 0 of 410 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   crab: cheek 2 is round under the eye: 0 of 0 hidden px not the cheek colour #FDAAB8 (dE at most 8)
+  info crab: outline weight at 512 about 5.1 px, lash stroke 5.1 px, lash colour #2B2D42
+  info crab: eye 1 on the canvas: centre (213.6, 212.9), radii (16.0, 15.3), rotation 0.0
+  info crab: eye 1: the lash #2B2D42 has contrast 4.00:1 to the skin under it #FA4F37 (navy 4.00:1; at least 3.0)
+  info crab: eye 2 on the canvas: centre (293.7, 213.6), radii (16.0, 16.0), rotation 0.0
+  info crab: eye 2: the lash #2B2D42 has contrast 3.82:1 to the skin under it #F74833 (navy 3.82:1; at least 3.0)
+  ok   crab: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   crab: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   crab: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   crab: eyes_open is not empty
+  ok   crab: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   crab: eyes_closed is not empty
+  ok   crab: base has no alpha between 0 and 0.06 (0 px)
+  info crab: base rebuilt in memory equals the committed file (not written)
+  ok   crab: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info crab: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   crab: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info crab: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   crab: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   crab: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info crab: eye 1 fill: 977 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.783 of it
+  info crab: eye 2 fill: 1019 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.790 of it
+
+== classic clownfish
+  ok   clownfish: eyes.json lists at least one eye (1)
+  info clownfish: alpha bbox x 91..938 y 209..797, centre (515.0, 503.5), farthest opaque pixel 429.2 src px, scale 0.4335, crop origin (-76, -87) side 1181
+  ok   clownfish: eyes.json fit (origin [-76.0, -87.0], side 1181.0) is the computed fit (origin (-76, -87), side 1181)
+  ok   clownfish: eye 1 fill kept 222 of 222 ring samples (at least 12)
+  info clownfish: eye 1 fill plane: top #FEB61E, centre #FEAB13, bottom #FEA108, ring residual median 0.008
+  ok   clownfish: cheek 1 keeps the source: 0 of 438 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   clownfish: cheek 1 is round under the eye: 0 of 32 hidden px not the cheek colour #FD8291 (dE at most 8)
+  info clownfish: outline weight at 512 about 8.2 px, lash stroke 8.2 px, lash colour #2B2D42
+  info clownfish: eye 1 on the canvas: centre (369.4, 261.4), radii (20.8, 23.8), rotation 0.0
+  info clownfish: eye 1: the lash #2B2D42 has contrast 7.12:1 to the skin under it #FEAB13 (navy 7.12:1; at least 3.0)
+  ok   clownfish: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   clownfish: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   clownfish: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   clownfish: eyes_open is not empty
+  ok   clownfish: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   clownfish: eyes_closed is not empty
+  ok   clownfish: base has no alpha between 0 and 0.06 (0 px)
+  info clownfish: base rebuilt in memory equals the committed file (not written)
+  ok   clownfish: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info clownfish: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   clownfish: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info clownfish: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   clownfish: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   clownfish: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info clownfish: eye 1 fill: 1848 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
+
+== classic puffer
+  ok   puffer: eyes.json lists at least one eye (2)
+  info puffer: alpha bbox x 96..942 y 169..868, centre (519.5, 519.0), farthest opaque pixel 426.9 src px, scale 0.4357, crop origin (-68, -69) side 1175
+  ok   puffer: eyes.json fit (origin [-68.0, -69.0], side 1175.0) is the computed fit (origin (-68, -69), side 1175)
+  ok   puffer: eye 1 fill kept 218 of 225 ring samples (at least 12)
+  info puffer: eye 1 fill plane: top #FEE540, centre #FEE139, bottom #FDDD33, ring residual median 0.009
+  ok   puffer: eye 2 fill kept 187 of 216 ring samples (at least 12)
+  info puffer: eye 2 fill plane: top #FEE138, centre #FEDF34, bottom #FEDC31, ring residual median 0.008
+  ok   puffer: cheek 1 keeps the source: 0 of 759 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   puffer: cheek 1 is round under the eye: 0 of 2 hidden px not the cheek colour #FD8193 (dE at most 8)
+  ok   puffer: cheek 2 keeps the source: 0 of 439 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   puffer: cheek 2 is round under the eye: 0 of 21 hidden px not the cheek colour #FD7D90 (dE at most 8)
+  info puffer: outline weight at 512 about 6.4 px, lash stroke 6.4 px, lash colour #2B2D42
+  info puffer: eye 1 on the canvas: centre (295.0, 251.0), radii (24.4, 26.6), rotation 0.0
+  info puffer: eye 1: the lash #2B2D42 has contrast 10.30:1 to the skin under it #FEE139 (navy 10.30:1; at least 3.0)
+  info puffer: eye 2 on the canvas: centre (390.9, 244.9), radii (19.6, 24.8), rotation 0.0
+  info puffer: eye 2: the lash #2B2D42 has contrast 10.14:1 to the skin under it #FEDF34 (navy 10.14:1; at least 3.0)
+  ok   puffer: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   puffer: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   puffer: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   puffer: eyes_open is not empty
+  ok   puffer: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   puffer: eyes_closed is not empty
+  ok   puffer: base has no alpha between 0 and 0.06 (0 px)
+  info puffer: base rebuilt in memory equals the committed file (not written)
+  ok   puffer: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info puffer: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   puffer: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info puffer: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   puffer: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   puffer: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info puffer: eye 1 fill: 2364 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.860 of it
+  info puffer: eye 2 fill: 1823 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.840 of it
+
+== classic turtle
+  ok   turtle: eyes.json lists at least one eye (1)
+  info turtle: alpha bbox x 65..967 y 258..834, centre (516.5, 546.5), farthest opaque pixel 474.0 src px, scale 0.3923, crop origin (-136, -106) side 1305
+  ok   turtle: eyes.json fit (origin [-136.0, -106.0], side 1305.0) is the computed fit (origin (-136, -106), side 1305)
+  ok   turtle: eye 1 fill kept 220 of 220 ring samples (at least 12)
+  info turtle: eye 1 fill plane: top #DFF288, centre #D9ED82, bottom #D2E97C, ring residual median 0.007
+  ok   turtle: cheek 1 keeps the source: 0 of 378 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   turtle: cheek 1 is round under the eye: 0 of 5 hidden px not the cheek colour #FE9293 (dE at most 8)
+  info turtle: outline weight at 512 about 6.1 px, lash stroke 6.1 px, lash colour #2B2D42
+  info turtle: eye 1 on the canvas: centre (355.8, 208.7), radii (18.8, 21.6), rotation 0.0
+  info turtle: eye 1: the lash #2B2D42 has contrast 10.55:1 to the skin under it #D9ED82 (navy 10.55:1; at least 3.0)
+  ok   turtle: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   turtle: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   turtle: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   turtle: eyes_open is not empty
+  ok   turtle: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   turtle: eyes_closed is not empty
+  ok   turtle: base has no alpha between 0 and 0.06 (0 px)
+  info turtle: base rebuilt in memory equals the committed file (not written)
+  ok   turtle: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info turtle: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   turtle: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info turtle: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   turtle: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   turtle: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info turtle: eye 1 fill: 1543 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.830 of it
+
+== classic octopus
+  ok   octopus: eyes.json lists at least one eye (2)
+  info octopus: alpha bbox x 84..946 y 140..906, centre (515.5, 523.5), farthest opaque pixel 494.4 src px, scale 0.3762, crop origin (-165, -157) side 1361
+  ok   octopus: eyes.json fit (origin [-165.0, -157.0], side 1361.0) is the computed fit (origin (-165, -157), side 1361)
+  ok   octopus: eye 1 fill kept 218 of 220 ring samples (at least 12)
+  info octopus: eye 1 fill plane: top #D179F6, centre #CA72F4, bottom #C36BF1, ring residual median 0.010
+  ok   octopus: eye 2 fill kept 219 of 223 ring samples (at least 12)
+  info octopus: eye 2 fill plane: top #C66DF2, centre #C168EE, bottom #BB64EB, ring residual median 0.009
+  ok   octopus: cheek 1 keeps the source: 0 of 295 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   octopus: cheek 1 is round under the eye: 0 of 6 hidden px not the cheek colour #FE8984 (dE at most 8)
+  ok   octopus: cheek 2 keeps the source: 0 of 282 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   octopus: cheek 2 is round under the eye: 0 of 1 hidden px not the cheek colour #FE8984 (dE at most 8)
+  info octopus: outline weight at 512 about 5.3 px, lash stroke 5.3 px, lash colour #2B2D42
+  info octopus: eye 1 on the canvas: centre (222.7, 214.1), radii (18.1, 20.3), rotation 0.0
+  info octopus: eye 1: the lash #2B2D42 has contrast 4.63:1 to the skin under it #CA72F4 (navy 4.63:1; at least 3.0)
+  info octopus: eye 2 on the canvas: centre (309.6, 213.3), radii (17.7, 20.3), rotation 0.0
+  info octopus: eye 2: the lash #2B2D42 has contrast 4.18:1 to the skin under it #C168EE (navy 4.18:1; at least 3.0)
+  ok   octopus: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   octopus: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   octopus: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   octopus: eyes_open is not empty
+  ok   octopus: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   octopus: eyes_closed is not empty
+  ok   octopus: base has no alpha between 0 and 0.06 (0 px)
+  info octopus: base rebuilt in memory equals the committed file (not written)
+  ok   octopus: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info octopus: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   octopus: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info octopus: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   octopus: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   octopus: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info octopus: eye 1 fill: 1403 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.820 of it
+  info octopus: eye 2 fill: 1383 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.814 of it
+
+== classic dolphin
+  ok   dolphin: eyes.json lists at least one eye (1)
+  info dolphin: alpha bbox x 97..959 y 305..779, centre (528.5, 542.5), farthest opaque pixel 435.3 src px, scale 0.4274, crop origin (-71, -57) side 1198
+  ok   dolphin: eyes.json fit (origin [-71.0, -57.0], side 1198.0) is the computed fit (origin (-71, -57), side 1198)
+  ok   dolphin: eye 1 fill kept 192 of 212 ring samples (at least 12)
+  info dolphin: eye 1 fill plane: top #7DCCFD, centre #68C1FD, bottom #54B5FC, ring residual median 0.010
+  ok   dolphin: cheek 1 keeps the source: 0 of 346 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   dolphin: cheek 1 is round under the eye: 0 of 2 hidden px not the cheek colour #FE8F92 (dE at most 8)
+  info dolphin: outline weight at 512 about 5.1 px, lash stroke 5.1 px, lash colour #2B2D42
+  info dolphin: eye 1 on the canvas: centre (353.0, 231.2), radii (17.9, 19.7), rotation 0.0
+  info dolphin: eye 1: the lash #2B2D42 has contrast 6.80:1 to the skin under it #68C1FD (navy 6.80:1; at least 3.0)
+  ok   dolphin: base reach: 0 px beyond r 190 (farthest 185.9, target 186)
+  ok   dolphin: base farthest pixel within 1.5 px of r 186 (185.9)
+  ok   dolphin: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   dolphin: eyes_open is not empty
+  ok   dolphin: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   dolphin: eyes_closed is not empty
+  ok   dolphin: base has no alpha between 0 and 0.06 (0 px)
+  info dolphin: base rebuilt in memory equals the committed file (not written)
+  ok   dolphin: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info dolphin: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   dolphin: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info dolphin: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   dolphin: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   dolphin: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info dolphin: eye 1 fill: 1358 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.816 of it
+
+== classic shark
+  ok   shark: eyes.json lists at least one eye (1)
+  info shark: alpha bbox x 70..972 y 281..768, centre (521.5, 525.0), farthest opaque pixel 470.7 src px, scale 0.3951, crop origin (-126, -123) side 1296
+  ok   shark: eyes.json fit (origin [-126.0, -123.0], side 1296.0) is the computed fit (origin (-126, -123), side 1296)
+  ok   shark: eye 1 fill kept 204 of 210 ring samples (at least 12)
+  info shark: eye 1 fill plane: top #A4ABC3, centre #99A1BB, bottom #8E96B2, ring residual median 0.006
+  ok   shark: cheek 1 keeps the source: 0 of 236 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   shark: cheek 1 is round under the eye: 0 of 4 hidden px not the cheek colour #FE9999 (dE at most 8)
+  info shark: outline weight at 512 about 5.2 px, lash stroke 5.2 px, lash colour #2B2D42
+  info shark: eye 1 on the canvas: centre (331.9, 256.0), radii (18.2, 20.1), rotation 0.0
+  info shark: eye 1: the lash #2B2D42 has contrast 5.24:1 to the skin under it #99A1BB (navy 5.24:1; at least 3.0)
+  ok   shark: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   shark: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   shark: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   shark: eyes_open is not empty
+  ok   shark: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   shark: eyes_closed is not empty
+  ok   shark: base has no alpha between 0 and 0.06 (0 px)
+  info shark: base rebuilt in memory equals the committed file (not written)
+  ok   shark: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info shark: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   shark: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info shark: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   shark: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   shark: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info shark: eye 1 fill: 1402 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.819 of it
+
+== classic whale
+  ok   whale: eyes.json lists at least one eye (1)
+  info whale: alpha bbox x 112..898 y 228..833, centre (505.5, 531.0), farthest opaque pixel 404.0 src px, scale 0.4604, crop origin (-51, -25) side 1112
+  ok   whale: eyes.json fit (origin [-51.0, -25.0], side 1112.0) is the computed fit (origin (-51, -25), side 1112)
+  ok   whale: eye 1 fill kept 221 of 225 ring samples (at least 12)
+  info whale: eye 1 fill plane: top #58C0FD, centre #49B8FD, bottom #3AB1FD, ring residual median 0.009
+  ok   whale: cheek 1 keeps the source: 0 of 530 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   whale: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FD94A8 (dE at most 8)
+  info whale: outline weight at 512 about 5.2 px, lash stroke 5.2 px, lash colour #2B2D42
+  info whale: eye 1 on the canvas: centre (325.5, 283.2), radii (22.1, 22.6), rotation 0.0
+  info whale: eye 1: the lash #2B2D42 has contrast 6.16:1 to the skin under it #49B8FD (navy 6.16:1; at least 3.0)
+  ok   whale: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   whale: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   whale: eyes_open is not empty
+  ok   whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   whale: eyes_closed is not empty
+  ok   whale: base has no alpha between 0 and 0.06 (0 px)
+  info whale: base rebuilt in memory equals the committed file (not written)
+  ok   whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info whale: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info whale: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   whale: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   whale: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info whale: eye 1 fill: 1861 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
+
+== classic blue_whale
+  ok   blue_whale: eyes.json lists at least one eye (1)
+  info blue_whale: alpha bbox x 52..996 y 320..775, centre (524.5, 548.0), farthest opaque pixel 508.1 src px, scale 0.3660, crop origin (-175, -151) side 1399
+  ok   blue_whale: eyes.json fit (origin [-175.0, -151.0], side 1399.0) is the computed fit (origin (-175, -151), side 1399)
+  ok   blue_whale: eye 1 fill kept 194 of 205 ring samples (at least 12)
+  info blue_whale: eye 1 fill plane: top #44A2F8, centre #3495F4, bottom #2487F0, ring residual median 0.009
+  ok   blue_whale: cheek 1 keeps the source: 0 of 233 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   blue_whale: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FE9093 (dE at most 8)
+  info blue_whale: outline weight at 512 about 4.1 px, lash stroke 4.1 px, lash colour #2B2D42
+  info blue_whale: eye 1 on the canvas: centre (341.8, 239.3), radii (15.4, 17.2), rotation 0.0
+  info blue_whale: eye 1: the lash #2B2D42 has contrast 4.33:1 to the skin under it #3495F4 (navy 4.33:1; at least 3.0)
+  ok   blue_whale: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   blue_whale: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   blue_whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   blue_whale: eyes_open is not empty
+  ok   blue_whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   blue_whale: eyes_closed is not empty
+  ok   blue_whale: base has no alpha between 0 and 0.06 (0 px)
+  info blue_whale: base rebuilt in memory equals the committed file (not written)
+  ok   blue_whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  info blue_whale: eyes_open rebuilt in memory equals the committed file (not written)
+  ok   blue_whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info blue_whale: eyes_closed rebuilt in memory equals the committed file (not written)
+  ok   blue_whale: bubble_back is byte-identical to main's (4f0e262aff2244fbbdad39f022c56b3ff09cccda)
+  ok   blue_whale: bubble_front is byte-identical to main's (ae35e9d038720d0a59d766015d2cdd14de0a59e6)
+  info blue_whale: eye 1 fill: 1049 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.791 of it
+
+== cs_candy_shore plankton
+  ok   cs_candy_shore/plankton: eyes.json lists at least one eye (2)
+  info cs_candy_shore/plankton: alpha bbox x 194..1070 y 215..1059, centre (632.5, 637.5), farthest opaque pixel 500.1 src px, scale 0.3718, crop origin (-56, -51) side 1377
+  ok   cs_candy_shore/plankton: eyes.json fit (origin [-56.0, -51.0], side 1377.0) is the computed fit (origin (-56, -51), side 1377)
+  ok   cs_candy_shore/plankton: eye 1: the whole eye lies inside its filled ellipse (dark blob of 9336 px, 0 outside it)
+  ok   cs_candy_shore/plankton: eye 1 fill kept 159 of 218 ring samples (at least 12)
+  info cs_candy_shore/plankton: eye 1 fill plane: top #7AEC97, centre #78EA99, bottom #75E89B, ring residual median 0.046
+  ok   cs_candy_shore/plankton: eye 2: the whole eye lies inside its filled ellipse (dark blob of 6027 px, 0 outside it)
+  ok   cs_candy_shore/plankton: eye 2 fill kept 132 of 165 ring samples (at least 12)
+  info cs_candy_shore/plankton: eye 2 fill plane: top #A6F3B3, centre #A1F2B2, bottom #9CF0B2, ring residual median 0.060
+  ok   cs_candy_shore/plankton: cheek 1 keeps the source: 0 of 693 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/plankton: cheek 1 is round under the eye: 0 of 5 hidden px not the cheek colour #FB6FA4 (dE at most 8)
+  ok   cs_candy_shore/plankton: cheek 2 keeps the source: 0 of 374 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/plankton: cheek 2 is round under the eye: 0 of 2 hidden px not the cheek colour #FB76A8 (dE at most 8)
+  info cs_candy_shore/plankton: outline weight at 512 about 5.9 px, lash stroke 5.9 px, lash colour #2B2D42
+  info cs_candy_shore/plankton: eye 1 on the canvas: centre (294.9, 291.5), radii (25.3, 27.5), rotation 0.0
+  ok   cs_candy_shore/plankton: eye 1: the lash #2B2D42 has contrast 9.01:1 to the skin under it #78EA99 (navy 9.01:1; at least 3.0)
+  ok   cs_candy_shore/plankton: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_candy_shore/plankton: eye 2 on the canvas: centre (382.2, 281.5), radii (19.0, 24.9), rotation 0.0
+  ok   cs_candy_shore/plankton: eye 2: the lash #2B2D42 has contrast 10.16:1 to the skin under it #A1F2B2 (navy 10.16:1; at least 3.0)
+  ok   cs_candy_shore/plankton: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/plankton: base reach: 0 px beyond r 190 (farthest 185.9, target 186)
+  ok   cs_candy_shore/plankton: base farthest pixel within 1.5 px of r 186 (185.9)
+  ok   cs_candy_shore/plankton: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/plankton: eyes_open is not empty
+  ok   cs_candy_shore/plankton: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/plankton: eyes_closed is not empty
+  ok   cs_candy_shore/plankton: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/plankton: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/plankton: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/plankton: eye 1 fill: 2527 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.863 of it
+  info cs_candy_shore/plankton: eye 2 fill: 1772 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.834 of it
+
+== cs_candy_shore shrimp
+  ok   cs_candy_shore/shrimp: eyes.json lists at least one eye (1)
+  info cs_candy_shore/shrimp: alpha bbox x 233..1101 y 202..1062, centre (667.5, 632.5), farthest opaque pixel 501.2 src px, scale 0.3710, crop origin (-22, -57) side 1380
+  ok   cs_candy_shore/shrimp: eyes.json fit (origin [-22.0, -57.0], side 1380.0) is the computed fit (origin (-22, -57), side 1380)
+  ok   cs_candy_shore/shrimp: eye 1: the whole eye lies inside its filled ellipse (dark blob of 8518 px, 0 outside it)
+  ok   cs_candy_shore/shrimp: eye 1 fill kept 189 of 229 ring samples (at least 12)
+  info cs_candy_shore/shrimp: eye 1 fill plane: top #FA98BC, centre #FA86AD, bottom #FA759F, ring residual median 0.028
+  ok   cs_candy_shore/shrimp: cheek 1 keeps the source: 0 of 510 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/shrimp: cheek 1 is round under the eye: 0 of 18 hidden px not the cheek colour #FB7EB1 (dE at most 8)
+  info cs_candy_shore/shrimp: outline weight at 512 about 4.4 px, lash stroke 4.4 px, lash colour #2B2D42
+  info cs_candy_shore/shrimp: eye 1 on the canvas: centre (250.8, 229.3), radii (24.5, 26.0), rotation 0.0
+  ok   cs_candy_shore/shrimp: eye 1: the lash #2B2D42 has contrast 5.85:1 to the skin under it #FA86AD (navy 5.85:1; at least 3.0)
+  ok   cs_candy_shore/shrimp: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/shrimp: base reach: 0 px beyond r 190 (farthest 186.1, target 186)
+  ok   cs_candy_shore/shrimp: base farthest pixel within 1.5 px of r 186 (186.1)
+  ok   cs_candy_shore/shrimp: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/shrimp: eyes_open is not empty
+  ok   cs_candy_shore/shrimp: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/shrimp: eyes_closed is not empty
+  ok   cs_candy_shore/shrimp: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/shrimp: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/shrimp: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/shrimp: eye 1 fill: 2327 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.859 of it
+
+== cs_candy_shore crab
+  ok   cs_candy_shore/crab: eyes.json lists at least one eye (2)
+  info cs_candy_shore/crab: alpha bbox x 39..1214 y 258..1010, centre (627.0, 634.5), farthest opaque pixel 624.5 src px, scale 0.2978, crop origin (-233, -225) side 1719
+  ok   cs_candy_shore/crab: eyes.json fit (origin [-233.0, -225.0], side 1719.0) is the computed fit (origin (-233, -225), side 1719)
+  ok   cs_candy_shore/crab: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6106 px, 0 outside it)
+  ok   cs_candy_shore/crab: eye 1 fill kept 177 of 202 ring samples (at least 12)
+  info cs_candy_shore/crab: eye 1 fill plane: top #FC64AD, centre #F74D93, bottom #F23778, ring residual median 0.117
+  ok   cs_candy_shore/crab: eye 2: the whole eye lies inside its filled ellipse (dark blob of 6104 px, 0 outside it)
+  ok   cs_candy_shore/crab: eye 2 fill kept 124 of 178 ring samples (at least 12)
+  info cs_candy_shore/crab: eye 2 fill plane: top #FF5DA7, centre #F54186, bottom #EB2564, ring residual median 0.052
+  ok   cs_candy_shore/crab: cheek 1 keeps the source: 0 of 436 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/crab: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FCB1D4 (dE at most 8)
+  ok   cs_candy_shore/crab: cheek 2 keeps the source: 0 of 409 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/crab: cheek 2 is round under the eye: 0 of 0 hidden px not the cheek colour #FCB0D2 (dE at most 8)
+  info cs_candy_shore/crab: outline weight at 512 about 4.4 px, lash stroke 4.4 px, lash colour #2B2D42
+  info cs_candy_shore/crab: eye 1 on the canvas: centre (212.7, 213.3), radii (16.1, 17.0), rotation 0.0
+  ok   cs_candy_shore/crab: eye 1: the lash #2B2D42 has contrast 4.14:1 to the skin under it #F74D93 (navy 4.14:1; at least 3.0)
+  ok   cs_candy_shore/crab: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_candy_shore/crab: eye 2 on the canvas: centre (294.3, 213.3), radii (16.1, 17.0), rotation 0.0
+  ok   cs_candy_shore/crab: eye 2: the lash #2B2D42 has contrast 3.84:1 to the skin under it #F54186 (navy 3.84:1; at least 3.0)
+  ok   cs_candy_shore/crab: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/crab: base reach: 0 px beyond r 190 (farthest 186.1, target 186)
+  ok   cs_candy_shore/crab: base farthest pixel within 1.5 px of r 186 (186.1)
+  ok   cs_candy_shore/crab: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/crab: eyes_open is not empty
+  ok   cs_candy_shore/crab: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/crab: eyes_closed is not empty
+  ok   cs_candy_shore/crab: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/crab: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/crab: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/crab: eye 1 fill: 1078 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.792 of it
+  info cs_candy_shore/crab: eye 2 fill: 1080 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.793 of it
+
+== cs_candy_shore clownfish
+  ok   cs_candy_shore/clownfish: eyes.json lists at least one eye (1)
+  info cs_candy_shore/clownfish: alpha bbox x 107..1149 y 255..978, centre (628.5, 617.0), farthest opaque pixel 528.2 src px, scale 0.3521, crop origin (-98, -110) side 1454
+  ok   cs_candy_shore/clownfish: eyes.json fit (origin [-98.0, -110.0], side 1454.0) is the computed fit (origin (-98, -110), side 1454)
+  ok   cs_candy_shore/clownfish: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6087 px, 0 outside it)
+  ok   cs_candy_shore/clownfish: eye 1 fill kept 221 of 222 ring samples (at least 12)
+  info cs_candy_shore/clownfish: eye 1 fill plane: top #FDE474, centre #FDE16E, bottom #FDDF68, ring residual median 0.007
+  ok   cs_candy_shore/clownfish: cheek 1 keeps the source: 0 of 414 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/clownfish: cheek 1 is round under the eye: 0 of 42 hidden px not the cheek colour #FC88AA (dE at most 8)
+  info cs_candy_shore/clownfish: outline weight at 512 about 6.5 px, lash stroke 6.5 px, lash colour #2B2D42
+  info cs_candy_shore/clownfish: eye 1 on the canvas: centre (368.7, 262.0), radii (20.8, 24.3), rotation 0.0
+  ok   cs_candy_shore/clownfish: eye 1: the lash #2B2D42 has contrast 10.42:1 to the skin under it #FDE16E (navy 10.42:1; at least 3.0)
+  ok   cs_candy_shore/clownfish: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/clownfish: base reach: 0 px beyond r 190 (farthest 186.1, target 186)
+  ok   cs_candy_shore/clownfish: base farthest pixel within 1.5 px of r 186 (186.1)
+  ok   cs_candy_shore/clownfish: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/clownfish: eyes_open is not empty
+  ok   cs_candy_shore/clownfish: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/clownfish: eyes_closed is not empty
+  ok   cs_candy_shore/clownfish: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/clownfish: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/clownfish: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/clownfish: eye 1 fill: 1881 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
+
+== cs_candy_shore puffer
+  ok   cs_candy_shore/puffer: eyes.json lists at least one eye (2)
+  info cs_candy_shore/puffer: alpha bbox x 108..1160 y 200..1065, centre (634.5, 633.0), farthest opaque pixel 530.3 src px, scale 0.3507, crop origin (-95, -97) side 1460
+  ok   cs_candy_shore/puffer: eyes.json fit (origin [-95.0, -97.0], side 1460.0) is the computed fit (origin (-95, -97), side 1460)
+  ok   cs_candy_shore/puffer: eye 1: the whole eye lies inside its filled ellipse (dark blob of 10709 px, 0 outside it)
+  ok   cs_candy_shore/puffer: eye 1 fill kept 222 of 224 ring samples (at least 12)
+  info cs_candy_shore/puffer: eye 1 fill plane: top #FA8FB6, centre #FCC77F, bottom #FDFF48, ring residual median 0.116
+  ok   cs_candy_shore/puffer: eye 2: the whole eye lies inside its filled ellipse (dark blob of 6294 px, 0 outside it)
+  ok   cs_candy_shore/puffer: eye 2 fill kept 213 of 219 ring samples (at least 12)
+  info cs_candy_shore/puffer: eye 2 fill plane: top #FCC577, centre #FBA19C, bottom #FA7DC1, ring residual median 0.116
+  ok   cs_candy_shore/puffer: cheek 1 keeps the source: 0 of 662 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/puffer: cheek 1 is round under the eye: 0 of 36 hidden px not the cheek colour #FB7C94 (dE at most 8)
+  ok   cs_candy_shore/puffer: cheek 2 keeps the source: 0 of 423 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/puffer: cheek 2 is round under the eye: 0 of 20 hidden px not the cheek colour #FB7C91 (dE at most 8)
+  info cs_candy_shore/puffer: outline weight at 512 about 3.9 px, lash stroke 4.0 px, lash colour #2B2D42
+  info cs_candy_shore/puffer: eye 1 on the canvas: centre (294.6, 252.8), radii (25.2, 27.4), rotation 0.0
+  ok   cs_candy_shore/puffer: eye 1: the lash #2B2D42 has contrast 8.72:1 to the skin under it #FCC77F (navy 8.72:1; at least 3.0)
+  ok   cs_candy_shore/puffer: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_candy_shore/puffer: eye 2 on the canvas: centre (388.6, 246.2), radii (18.2, 24.9), rotation 0.0
+  ok   cs_candy_shore/puffer: eye 2: the lash #2B2D42 has contrast 6.85:1 to the skin under it #FBA19C (navy 6.85:1; at least 3.0)
+  ok   cs_candy_shore/puffer: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/puffer: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   cs_candy_shore/puffer: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   cs_candy_shore/puffer: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/puffer: eyes_open is not empty
+  ok   cs_candy_shore/puffer: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/puffer: eyes_closed is not empty
+  ok   cs_candy_shore/puffer: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/puffer: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/puffer: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/puffer: eye 1 fill: 2514 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.861 of it
+  info cs_candy_shore/puffer: eye 2 fill: 1714 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.835 of it
+
+== cs_candy_shore turtle
+  ok   cs_candy_shore/turtle: eyes.json lists at least one eye (1)
+  info cs_candy_shore/turtle: alpha bbox x 78..1186 y 315..1023, centre (632.5, 669.5), farthest opaque pixel 579.2 src px, scale 0.3212, crop origin (-165, -128) side 1594
+  ok   cs_candy_shore/turtle: eyes.json fit (origin [-165.0, -128.0], side 1594.0) is the computed fit (origin (-165, -128), side 1594)
+  ok   cs_candy_shore/turtle: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6772 px, 0 outside it)
+  ok   cs_candy_shore/turtle: eye 1 fill kept 217 of 220 ring samples (at least 12)
+  info cs_candy_shore/turtle: eye 1 fill plane: top #ADF6C6, centre #ACF6C6, bottom #ABF6C5, ring residual median 0.007
+  ok   cs_candy_shore/turtle: cheek 1 keeps the source: 0 of 357 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/turtle: cheek 1 is round under the eye: 0 of 17 hidden px not the cheek colour #FC9AAD (dE at most 8)
+  info cs_candy_shore/turtle: outline weight at 512 about 5.3 px, lash stroke 5.3 px, lash colour #2B2D42
+  info cs_candy_shore/turtle: eye 1 on the canvas: centre (356.2, 209.1), radii (19.6, 22.2), rotation 0.0
+  ok   cs_candy_shore/turtle: eye 1: the lash #2B2D42 has contrast 10.75:1 to the skin under it #ACF6C6 (navy 10.75:1; at least 3.0)
+  ok   cs_candy_shore/turtle: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/turtle: base reach: 0 px beyond r 190 (farthest 186.2, target 186)
+  ok   cs_candy_shore/turtle: base farthest pixel within 1.5 px of r 186 (186.2)
+  ok   cs_candy_shore/turtle: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/turtle: eyes_open is not empty
+  ok   cs_candy_shore/turtle: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/turtle: eyes_closed is not empty
+  ok   cs_candy_shore/turtle: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/turtle: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/turtle: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/turtle: eye 1 fill: 1638 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.832 of it
+
+== cs_candy_shore octopus
+  ok   cs_candy_shore/octopus: eyes.json lists at least one eye (2)
+  info cs_candy_shore/octopus: alpha bbox x 100..1156 y 168..1116, centre (628.5, 642.5), farthest opaque pixel 602.3 src px, scale 0.3088, crop origin (-200, -186) side 1658
+  ok   cs_candy_shore/octopus: eyes.json fit (origin [-200.0, -186.0], side 1658.0) is the computed fit (origin (-200, -186), side 1658)
+  ok   cs_candy_shore/octopus: eye 1: the whole eye lies inside its filled ellipse (dark blob of 7833 px, 0 outside it)
+  ok   cs_candy_shore/octopus: eye 1 fill kept 195 of 222 ring samples (at least 12)
+  info cs_candy_shore/octopus: eye 1 fill plane: top #EA8EEF, centre #F085E0, bottom #F67BD2, ring residual median 0.014
+  ok   cs_candy_shore/octopus: eye 2: the whole eye lies inside its filled ellipse (dark blob of 7681 px, 0 outside it)
+  ok   cs_candy_shore/octopus: eye 2 fill kept 182 of 224 ring samples (at least 12)
+  info cs_candy_shore/octopus: eye 2 fill plane: top #E47EE5, centre #EE78D5, bottom #F773C6, ring residual median 0.019
+  ok   cs_candy_shore/octopus: cheek 1 keeps the source: 0 of 309 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/octopus: cheek 1 is round under the eye: 0 of 2 hidden px not the cheek colour #FC9C9F (dE at most 8)
+  ok   cs_candy_shore/octopus: cheek 2 keeps the source: 0 of 279 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/octopus: cheek 2 is round under the eye: 0 of 4 hidden px not the cheek colour #FC9C9E (dE at most 8)
+  info cs_candy_shore/octopus: outline weight at 512 about 4.5 px, lash stroke 4.5 px, lash colour #2B2D42
+  info cs_candy_shore/octopus: eye 1 on the canvas: centre (223.0, 213.1), radii (18.8, 20.4), rotation 0.0
+  ok   cs_candy_shore/octopus: eye 1: the lash #2B2D42 has contrast 5.85:1 to the skin under it #F085E0 (navy 5.85:1; at least 3.0)
+  ok   cs_candy_shore/octopus: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_candy_shore/octopus: eye 2 on the canvas: centre (309.7, 213.1), radii (18.5, 20.4), rotation 0.0
+  ok   cs_candy_shore/octopus: eye 2: the lash #2B2D42 has contrast 5.32:1 to the skin under it #EE78D5 (navy 5.32:1; at least 3.0)
+  ok   cs_candy_shore/octopus: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/octopus: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   cs_candy_shore/octopus: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_candy_shore/octopus: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/octopus: eyes_open is not empty
+  ok   cs_candy_shore/octopus: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/octopus: eyes_closed is not empty
+  ok   cs_candy_shore/octopus: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/octopus: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/octopus: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/octopus: eye 1 fill: 1464 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.823 of it
+  info cs_candy_shore/octopus: eye 2 fill: 1440 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.824 of it
+
+== cs_candy_shore dolphin
+  ok   cs_candy_shore/dolphin: eyes.json lists at least one eye (1)
+  info cs_candy_shore/dolphin: alpha bbox x 116..1175 y 372..955, centre (646.0, 664.0), farthest opaque pixel 534.7 src px, scale 0.3478, crop origin (-90, -72) side 1472
+  ok   cs_candy_shore/dolphin: eyes.json fit (origin [-90.0, -72.0], side 1472.0) is the computed fit (origin (-90, -72), side 1472)
+  ok   cs_candy_shore/dolphin: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5140 px, 0 outside it)
+  ok   cs_candy_shore/dolphin: eye 1 fill kept 185 of 208 ring samples (at least 12)
+  info cs_candy_shore/dolphin: eye 1 fill plane: top #D3A6FC, centre #B5B3FC, bottom #98BFFB, ring residual median 0.030
+  ok   cs_candy_shore/dolphin: cheek 1 keeps the source: 0 of 332 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/dolphin: cheek 1 is round under the eye: 0 of 5 hidden px not the cheek colour #FC909F (dE at most 8)
+  info cs_candy_shore/dolphin: outline weight at 512 about 3.9 px, lash stroke 4.0 px, lash colour #2B2D42
+  info cs_candy_shore/dolphin: eye 1 on the canvas: centre (352.0, 231.3), radii (17.7, 19.5), rotation 0.0
+  ok   cs_candy_shore/dolphin: eye 1: the lash #2B2D42 has contrast 6.93:1 to the skin under it #B5B3FC (navy 6.93:1; at least 3.0)
+  ok   cs_candy_shore/dolphin: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/dolphin: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   cs_candy_shore/dolphin: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_candy_shore/dolphin: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/dolphin: eyes_open is not empty
+  ok   cs_candy_shore/dolphin: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/dolphin: eyes_closed is not empty
+  ok   cs_candy_shore/dolphin: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/dolphin: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/dolphin: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/dolphin: eye 1 fill: 1336 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.814 of it
+
+== cs_candy_shore shark
+  ok   cs_candy_shore/shark: eyes.json lists at least one eye (1)
+  info cs_candy_shore/shark: alpha bbox x 79..1189 y 341..944, centre (634.5, 643.0), farthest opaque pixel 577.7 src px, scale 0.3220, crop origin (-161, -152) side 1590
+  ok   cs_candy_shore/shark: eyes.json fit (origin [-161.0, -152.0], side 1590.0) is the computed fit (origin (-161, -152), side 1590)
+  ok   cs_candy_shore/shark: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5231 px, 0 outside it)
+  ok   cs_candy_shore/shark: eye 1 fill kept 198 of 205 ring samples (at least 12)
+  info cs_candy_shore/shark: eye 1 fill plane: top #82ACD9, centre #6F80D5, bottom #5C55D1, ring residual median 0.130
+  ok   cs_candy_shore/shark: cheek 1 keeps the source: 0 of 263 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/shark: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FD9393 (dE at most 8)
+  info cs_candy_shore/shark: outline weight at 512 about 3.9 px, lash stroke 4.0 px, lash colour #2B2D42
+  info cs_candy_shore/shark: eye 1 on the canvas: centre (334.2, 257.0), radii (17.4, 19.0), rotation 0.0
+  ok   cs_candy_shore/shark: eye 1: the lash #2B2D42 has contrast 3.69:1 to the skin under it #6F80D5 (navy 3.69:1; at least 3.0)
+  ok   cs_candy_shore/shark: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/shark: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   cs_candy_shore/shark: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   cs_candy_shore/shark: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/shark: eyes_open is not empty
+  ok   cs_candy_shore/shark: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/shark: eyes_closed is not empty
+  ok   cs_candy_shore/shark: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/shark: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/shark: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/shark: eye 1 fill: 1280 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.002, eyes_open covers 0.812 of it
+
+== cs_candy_shore whale
+  ok   cs_candy_shore/whale: eyes.json lists at least one eye (1)
+  info cs_candy_shore/whale: alpha bbox x 133..1101 y 275..1025, centre (617.5, 650.5), farthest opaque pixel 497.0 src px, scale 0.3743, crop origin (-67, -34) side 1368
+  ok   cs_candy_shore/whale: eyes.json fit (origin [-67.0, -34.0], side 1368.0) is the computed fit (origin (-67, -34), side 1368)
+  ok   cs_candy_shore/whale: eye 1: the whole eye lies inside its filled ellipse (dark blob of 7479 px, 0 outside it)
+  ok   cs_candy_shore/whale: eye 1 fill kept 217 of 221 ring samples (at least 12)
+  info cs_candy_shore/whale: eye 1 fill plane: top #FC99C4, centre #FC96C2, bottom #FC93C0, ring residual median 0.006
+  ok   cs_candy_shore/whale: cheek 1 keeps the source: 0 of 497 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/whale: cheek 1 is round under the eye: 0 of 12 hidden px not the cheek colour #FC729C (dE at most 8)
+  info cs_candy_shore/whale: outline weight at 512 about 5.0 px, lash stroke 5.0 px, lash colour #2B2D42
+  info cs_candy_shore/whale: eye 1 on the canvas: centre (326.0, 285.2), radii (22.5, 23.2), rotation 0.0
+  ok   cs_candy_shore/whale: eye 1: the lash #2B2D42 has contrast 6.61:1 to the skin under it #FC96C2 (navy 6.61:1; at least 3.0)
+  ok   cs_candy_shore/whale: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/whale: base reach: 0 px beyond r 190 (farthest 186.2, target 186)
+  ok   cs_candy_shore/whale: base farthest pixel within 1.5 px of r 186 (186.2)
+  ok   cs_candy_shore/whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/whale: eyes_open is not empty
+  ok   cs_candy_shore/whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/whale: eyes_closed is not empty
+  ok   cs_candy_shore/whale: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/whale: eye 1 fill: 1926 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.847 of it
+
+== cs_candy_shore blue_whale
+  ok   cs_candy_shore/blue_whale: eyes.json lists at least one eye (1)
+  info cs_candy_shore/blue_whale: alpha bbox x 53..1219 y 388..956, centre (636.5, 672.5), farthest opaque pixel 623.6 src px, scale 0.2984, crop origin (-222, -186) side 1716
+  ok   cs_candy_shore/blue_whale: eyes.json fit (origin [-222.0, -186.0], side 1716.0) is the computed fit (origin (-222, -186), side 1716)
+  ok   cs_candy_shore/blue_whale: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5163 px, 0 outside it)
+  ok   cs_candy_shore/blue_whale: eye 1 fill kept 182 of 214 ring samples (at least 12)
+  info cs_candy_shore/blue_whale: eye 1 fill plane: top #B083FB, centre #6D8AFB, bottom #2A90FC, ring residual median 0.046
+  ok   cs_candy_shore/blue_whale: cheek 1 keeps the source: 0 of 266 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_candy_shore/blue_whale: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FC9CAC (dE at most 8)
+  info cs_candy_shore/blue_whale: outline weight at 512 about 3.5 px, lash stroke 4.0 px, lash colour #2B2D42
+  info cs_candy_shore/blue_whale: eye 1 on the canvas: centre (343.1, 239.3), radii (14.9, 17.0), rotation 0.0
+  ok   cs_candy_shore/blue_whale: eye 1: the lash #2B2D42 has contrast 4.29:1 to the skin under it #6D8AFB (navy 4.29:1; at least 3.0)
+  ok   cs_candy_shore/blue_whale: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_candy_shore/blue_whale: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_candy_shore/blue_whale: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   cs_candy_shore/blue_whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/blue_whale: eyes_open is not empty
+  ok   cs_candy_shore/blue_whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_candy_shore/blue_whale: eyes_closed is not empty
+  ok   cs_candy_shore/blue_whale: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/blue_whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_candy_shore/blue_whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_candy_shore/blue_whale: eye 1 fill: 1013 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.789 of it
+
+== cs_neon_reef plankton
+  ok   cs_neon_reef/plankton: eyes.json lists at least one eye (2)
+  info cs_neon_reef/plankton: alpha bbox x 201..1072 y 217..1056, centre (637.0, 637.0), farthest opaque pixel 494.3 src px, scale 0.3762, crop origin (-43, -43) side 1361
+  ok   cs_neon_reef/plankton: eyes.json fit (origin [-43.0, -43.0], side 1361.0) is the computed fit (origin (-43, -43), side 1361)
+  ok   cs_neon_reef/plankton: eye 1: the whole eye lies inside its filled ellipse (dark blob of 8645 px, 0 outside it)
+  ok   cs_neon_reef/plankton: eye 1 fill kept 224 of 225 ring samples (at least 12)
+  info cs_neon_reef/plankton: eye 1 fill plane: top #A6F652, centre #B1F857, bottom #BCF95D, ring residual median 0.020
+  ok   cs_neon_reef/plankton: eye 2: the whole eye lies inside its filled ellipse (dark blob of 5515 px, 0 outside it)
+  ok   cs_neon_reef/plankton: eye 2 fill kept 141 of 200 ring samples (at least 12)
+  info cs_neon_reef/plankton: eye 2 fill plane: top #B0F84E, centre #B2F858, bottom #B5F861, ring residual median 0.023
+  ok   cs_neon_reef/plankton: cheek 1 keeps the source: 0 of 664 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/plankton: cheek 1 is round under the eye: 0 of 19 hidden px not the cheek colour #FC75AA (dE at most 8)
+  ok   cs_neon_reef/plankton: cheek 2 keeps the source: 0 of 372 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/plankton: cheek 2 is round under the eye: 0 of 2 hidden px not the cheek colour #FD75AC (dE at most 8)
+  info cs_neon_reef/plankton: outline weight at 512 about 6.1 px, lash stroke 6.1 px, lash colour #2B2D42
+  info cs_neon_reef/plankton: eye 1 on the canvas: centre (293.4, 291.9), radii (25.6, 27.8), rotation 0.0
+  ok   cs_neon_reef/plankton: eye 1: the lash #2B2D42 has contrast 10.52:1 to the skin under it #B1F857 (navy 10.52:1; at least 3.0)
+  ok   cs_neon_reef/plankton: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_neon_reef/plankton: eye 2 on the canvas: centre (382.2, 281.8), radii (19.2, 25.2), rotation 0.0
+  ok   cs_neon_reef/plankton: eye 2: the lash #2B2D42 has contrast 10.57:1 to the skin under it #B2F858 (navy 10.57:1; at least 3.0)
+  ok   cs_neon_reef/plankton: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/plankton: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_neon_reef/plankton: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   cs_neon_reef/plankton: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/plankton: eyes_open is not empty
+  ok   cs_neon_reef/plankton: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/plankton: eyes_closed is not empty
+  ok   cs_neon_reef/plankton: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/plankton: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/plankton: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/plankton: eye 1 fill: 2590 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.866 of it
+  info cs_neon_reef/plankton: eye 2 fill: 1809 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.838 of it
+
+== cs_neon_reef shrimp
+  ok   cs_neon_reef/shrimp: eyes.json lists at least one eye (1)
+  info cs_neon_reef/shrimp: alpha bbox x 228..1096 y 198..1065, centre (662.5, 632.0), farthest opaque pixel 497.4 src px, scale 0.3740, crop origin (-22, -53) side 1369
+  ok   cs_neon_reef/shrimp: eyes.json fit (origin [-22.0, -53.0], side 1369.0) is the computed fit (origin (-22, -53), side 1369)
+  ok   cs_neon_reef/shrimp: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6524 px, 0 outside it)
+  ok   cs_neon_reef/shrimp: eye 1 fill kept 227 of 228 ring samples (at least 12)
+  info cs_neon_reef/shrimp: eye 1 fill plane: top #E404F9, centre #DF03F7, bottom #DA02F4, ring residual median 0.009
+  ok   cs_neon_reef/shrimp: cheek 1 keeps the source: 0 of 529 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/shrimp: cheek 1 is round under the eye: 0 of 10 hidden px not the cheek colour #FC9ACB (dE at most 8)
+  info cs_neon_reef/shrimp: outline weight at 512 about 4.9 px, lash stroke 4.9 px, lash colour #2B2D42
+  info cs_neon_reef/shrimp: eye 1 on the canvas: centre (253.2, 230.4), radii (24.3, 25.8), rotation 0.0
+  ok   cs_neon_reef/shrimp: eye 1: the lash #2B2D42 has contrast 3.53:1 to the skin under it #DF03F7 (navy 3.53:1; at least 3.0)
+  ok   cs_neon_reef/shrimp: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/shrimp: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_neon_reef/shrimp: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   cs_neon_reef/shrimp: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/shrimp: eyes_open is not empty
+  ok   cs_neon_reef/shrimp: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/shrimp: eyes_closed is not empty
+  ok   cs_neon_reef/shrimp: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/shrimp: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/shrimp: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/shrimp: eye 1 fill: 2293 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.857 of it
+
+== cs_neon_reef crab
+  ok   cs_neon_reef/crab: eyes.json lists at least one eye (2)
+  info cs_neon_reef/crab: alpha bbox x 38..1215 y 258..1012, centre (627.0, 635.5), farthest opaque pixel 627.0 src px, scale 0.2966, crop origin (-236, -228) side 1726
+  ok   cs_neon_reef/crab: eyes.json fit (origin [-236.0, -228.0], side 1726.0) is the computed fit (origin (-236, -228), side 1726)
+  ok   cs_neon_reef/crab: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6118 px, 0 outside it)
+  ok   cs_neon_reef/crab: eye 1 fill kept 137 of 188 ring samples (at least 12)
+  info cs_neon_reef/crab: eye 1 fill plane: top #F72F1C, centre #F93C10, bottom #FA4904, ring residual median 0.097
+  ok   cs_neon_reef/crab: eye 2: the whole eye lies inside its filled ellipse (dark blob of 6106 px, 0 outside it)
+  ok   cs_neon_reef/crab: eye 2 fill kept 128 of 175 ring samples (at least 12)
+  info cs_neon_reef/crab: eye 2 fill plane: top #FA341B, centre #FA3C0E, bottom #FB4402, ring residual median 0.113
+  ok   cs_neon_reef/crab: cheek 1 keeps the source: 0 of 448 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/crab: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FC82B8 (dE at most 8)
+  ok   cs_neon_reef/crab: cheek 2 keeps the source: 0 of 417 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/crab: cheek 2 is round under the eye: 0 of 0 hidden px not the cheek colour #FC7DB9 (dE at most 8)
+  info cs_neon_reef/crab: outline weight at 512 about 4.2 px, lash stroke 4.2 px, lash colour #2B2D42
+  info cs_neon_reef/crab: eye 1 on the canvas: centre (212.4, 213.3), radii (16.0, 16.9), rotation 0.0
+  ok   cs_neon_reef/crab: eye 1: the lash #2B2D42 has contrast 3.64:1 to the skin under it #F93C10 (navy 3.64:1; at least 3.0)
+  ok   cs_neon_reef/crab: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_neon_reef/crab: eye 2 on the canvas: centre (294.3, 213.3), radii (16.0, 16.9), rotation 0.0
+  ok   cs_neon_reef/crab: eye 2: the lash #2B2D42 has contrast 3.67:1 to the skin under it #FA3C0E (navy 3.67:1; at least 3.0)
+  ok   cs_neon_reef/crab: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/crab: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   cs_neon_reef/crab: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_neon_reef/crab: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/crab: eyes_open is not empty
+  ok   cs_neon_reef/crab: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/crab: eyes_closed is not empty
+  ok   cs_neon_reef/crab: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/crab: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/crab: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/crab: eye 1 fill: 1070 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.793 of it
+  info cs_neon_reef/crab: eye 2 fill: 1072 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.793 of it
+
+== cs_neon_reef clownfish
+  ok   cs_neon_reef/clownfish: eyes.json lists at least one eye (1)
+  info cs_neon_reef/clownfish: alpha bbox x 104..1151 y 255..982, centre (628.0, 619.0), farthest opaque pixel 530.3 src px, scale 0.3507, crop origin (-102, -111) side 1460
+  ok   cs_neon_reef/clownfish: eyes.json fit (origin [-102.0, -111.0], side 1460.0) is the computed fit (origin (-102, -111), side 1460)
+  ok   cs_neon_reef/clownfish: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6306 px, 0 outside it)
+  ok   cs_neon_reef/clownfish: eye 1 fill kept 215 of 222 ring samples (at least 12)
+  info cs_neon_reef/clownfish: eye 1 fill plane: top #FD8201, centre #FD7B01, bottom #FD7401, ring residual median 0.010
+  ok   cs_neon_reef/clownfish: cheek 1 keeps the source: 0 of 395 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/clownfish: cheek 1 is round under the eye: 0 of 51 hidden px not the cheek colour #FC7DC5 (dE at most 8)
+  info cs_neon_reef/clownfish: outline weight at 512 about 6.9 px, lash stroke 6.9 px, lash colour #2B2D42
+  info cs_neon_reef/clownfish: eye 1 on the canvas: centre (368.6, 262.0), radii (20.7, 24.5), rotation 0.0
+  ok   cs_neon_reef/clownfish: eye 1: the lash #2B2D42 has contrast 5.15:1 to the skin under it #FD7B01 (navy 5.15:1; at least 3.0)
+  ok   cs_neon_reef/clownfish: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/clownfish: base reach: 0 px beyond r 190 (farthest 185.9, target 186)
+  ok   cs_neon_reef/clownfish: base farthest pixel within 1.5 px of r 186 (185.9)
+  ok   cs_neon_reef/clownfish: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/clownfish: eyes_open is not empty
+  ok   cs_neon_reef/clownfish: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/clownfish: eyes_closed is not empty
+  ok   cs_neon_reef/clownfish: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/clownfish: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/clownfish: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/clownfish: eye 1 fill: 1892 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.842 of it
+
+== cs_neon_reef puffer
+  ok   cs_neon_reef/puffer: eyes.json lists at least one eye (2)
+  info cs_neon_reef/puffer: alpha bbox x 113..1156 y 202..1067, centre (635.0, 635.0), farthest opaque pixel 526.1 src px, scale 0.3536, crop origin (-89, -89) side 1448
+  ok   cs_neon_reef/puffer: eyes.json fit (origin [-89.0, -89.0], side 1448.0) is the computed fit (origin (-89, -89), side 1448)
+  ok   cs_neon_reef/puffer: eye 1: the whole eye lies inside its filled ellipse (dark blob of 8841 px, 0 outside it)
+  ok   cs_neon_reef/puffer: eye 1 fill kept 177 of 225 ring samples (at least 12)
+  info cs_neon_reef/puffer: eye 1 fill plane: top #FCFB61, centre #FDFB6D, bottom #FDFB79, ring residual median 0.012
+  ok   cs_neon_reef/puffer: eye 2: the whole eye lies inside its filled ellipse (dark blob of 5959 px, 0 outside it)
+  ok   cs_neon_reef/puffer: eye 2 fill kept 177 of 219 ring samples (at least 12)
+  info cs_neon_reef/puffer: eye 2 fill plane: top #FDFA2F, centre #FDFB46, bottom #FDFC5E, ring residual median 0.033
+  ok   cs_neon_reef/puffer: cheek 1 keeps the source: 0 of 690 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/puffer: cheek 1 is round under the eye: 0 of 33 hidden px not the cheek colour #FC51AC (dE at most 8)
+  ok   cs_neon_reef/puffer: cheek 2 keeps the source: 0 of 426 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/puffer: cheek 2 is round under the eye: 0 of 25 hidden px not the cheek colour #FC4EAC (dE at most 8)
+  info cs_neon_reef/puffer: outline weight at 512 about 5.4 px, lash stroke 5.4 px, lash colour #2B2D42
+  info cs_neon_reef/puffer: eye 1 on the canvas: centre (294.9, 252.1), radii (25.5, 27.9), rotation 0.0
+  ok   cs_neon_reef/puffer: eye 1: the lash #2B2D42 has contrast 12.35:1 to the skin under it #FDFB6D (navy 12.35:1; at least 3.0)
+  ok   cs_neon_reef/puffer: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_neon_reef/puffer: eye 2 on the canvas: centre (390.0, 245.4), radii (19.1, 25.1), rotation 0.0
+  ok   cs_neon_reef/puffer: eye 2: the lash #2B2D42 has contrast 12.22:1 to the skin under it #FDFB46 (navy 12.22:1; at least 3.0)
+  ok   cs_neon_reef/puffer: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/puffer: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   cs_neon_reef/puffer: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_neon_reef/puffer: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/puffer: eyes_open is not empty
+  ok   cs_neon_reef/puffer: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/puffer: eyes_closed is not empty
+  ok   cs_neon_reef/puffer: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/puffer: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/puffer: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/puffer: eye 1 fill: 2582 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.864 of it
+  info cs_neon_reef/puffer: eye 2 fill: 1795 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.837 of it
+
+== cs_neon_reef turtle
+  ok   cs_neon_reef/turtle: eyes.json lists at least one eye (1)
+  info cs_neon_reef/turtle: alpha bbox x 78..1187 y 314..1024, centre (633.0, 669.5), farthest opaque pixel 579.8 src px, scale 0.3208, crop origin (-165, -129) side 1596
+  ok   cs_neon_reef/turtle: eyes.json fit (origin [-165.0, -129.0], side 1596.0) is the computed fit (origin (-165, -129), side 1596)
+  ok   cs_neon_reef/turtle: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6696 px, 0 outside it)
+  ok   cs_neon_reef/turtle: eye 1 fill kept 188 of 220 ring samples (at least 12)
+  info cs_neon_reef/turtle: eye 1 fill plane: top #62F9BA, centre #63F9BB, bottom #65F9BB, ring residual median 0.015
+  ok   cs_neon_reef/turtle: cheek 1 keeps the source: 0 of 340 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/turtle: cheek 1 is round under the eye: 0 of 23 hidden px not the cheek colour #FC7BA4 (dE at most 8)
+  info cs_neon_reef/turtle: outline weight at 512 about 4.7 px, lash stroke 4.7 px, lash colour #2B2D42
+  info cs_neon_reef/turtle: eye 1 on the canvas: centre (355.8, 209.2), radii (19.2, 22.5), rotation 0.0
+  ok   cs_neon_reef/turtle: eye 1: the lash #2B2D42 has contrast 10.14:1 to the skin under it #63F9BB (navy 10.14:1; at least 3.0)
+  ok   cs_neon_reef/turtle: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/turtle: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_neon_reef/turtle: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   cs_neon_reef/turtle: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/turtle: eyes_open is not empty
+  ok   cs_neon_reef/turtle: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/turtle: eyes_closed is not empty
+  ok   cs_neon_reef/turtle: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/turtle: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/turtle: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/turtle: eye 1 fill: 1630 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.831 of it
+
+== cs_neon_reef octopus
+  ok   cs_neon_reef/octopus: eyes.json lists at least one eye (2)
+  info cs_neon_reef/octopus: alpha bbox x 94..1165 y 164..1114, centre (630.0, 639.5), farthest opaque pixel 613.3 src px, scale 0.3033, crop origin (-214, -205) side 1688
+  ok   cs_neon_reef/octopus: eyes.json fit (origin [-214.0, -205.0], side 1688.0) is the computed fit (origin (-214, -205), side 1688)
+  ok   cs_neon_reef/octopus: eye 1: the whole eye lies inside its filled ellipse (dark blob of 6639 px, 0 outside it)
+  ok   cs_neon_reef/octopus: eye 1 fill kept 193 of 220 ring samples (at least 12)
+  info cs_neon_reef/octopus: eye 1 fill plane: top #E57DFB, centre #E279FB, bottom #DE75FB, ring residual median 0.018
+  ok   cs_neon_reef/octopus: eye 2: the whole eye lies inside its filled ellipse (dark blob of 6690 px, 0 outside it)
+  ok   cs_neon_reef/octopus: eye 2 fill kept 199 of 224 ring samples (at least 12)
+  info cs_neon_reef/octopus: eye 2 fill plane: top #E071FB, centre #DE71FB, bottom #DB71FB, ring residual median 0.016
+  ok   cs_neon_reef/octopus: cheek 1 keeps the source: 0 of 295 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/octopus: cheek 1 is round under the eye: 0 of 6 hidden px not the cheek colour #FD76B5 (dE at most 8)
+  ok   cs_neon_reef/octopus: cheek 2 keeps the source: 0 of 263 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/octopus: cheek 2 is round under the eye: 0 of 6 hidden px not the cheek colour #FD77B6 (dE at most 8)
+  info cs_neon_reef/octopus: outline weight at 512 about 3.5 px, lash stroke 4.0 px, lash colour #2B2D42
+  info cs_neon_reef/octopus: eye 1 on the canvas: centre (223.8, 215.1), radii (18.2, 20.0), rotation 0.0
+  ok   cs_neon_reef/octopus: eye 1: the lash #2B2D42 has contrast 5.36:1 to the skin under it #E279FB (navy 5.36:1; at least 3.0)
+  ok   cs_neon_reef/octopus: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  info cs_neon_reef/octopus: eye 2 on the canvas: centre (308.5, 215.1), radii (18.2, 20.0), rotation 0.0
+  ok   cs_neon_reef/octopus: eye 2: the lash #2B2D42 has contrast 5.05:1 to the skin under it #DE71FB (navy 5.05:1; at least 3.0)
+  ok   cs_neon_reef/octopus: eye 2: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/octopus: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   cs_neon_reef/octopus: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_neon_reef/octopus: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/octopus: eyes_open is not empty
+  ok   cs_neon_reef/octopus: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/octopus: eyes_closed is not empty
+  ok   cs_neon_reef/octopus: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/octopus: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/octopus: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/octopus: eye 1 fill: 1393 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.822 of it
+  info cs_neon_reef/octopus: eye 2 fill: 1404 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.817 of it
+
+== cs_neon_reef dolphin
+  info cs_neon_reef/dolphin: near-white means saturation under 0.03 (eyes.json white_sat; shared 0.16 in the ring, 0.10 under the closed eye)
+  ok   cs_neon_reef/dolphin: eyes.json lists at least one eye (1)
+  info cs_neon_reef/dolphin: alpha bbox x 110..1175 y 369..958, centre (643.0, 664.0), farthest opaque pixel 537.2 src px, scale 0.3462, crop origin (-96, -75) side 1479
+  ok   cs_neon_reef/dolphin: eyes.json fit (origin [-96.0, -75.0], side 1479.0) is the computed fit (origin (-96, -75), side 1479)
+  ok   cs_neon_reef/dolphin: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5796 px, 0 outside it)
+  ok   cs_neon_reef/dolphin: eye 1 fill kept 199 of 216 ring samples (at least 12)
+  info cs_neon_reef/dolphin: eye 1 fill plane: top #FDEFF0, centre #FDE2E8, bottom #FDD6E1, ring residual median 0.005
+  ok   cs_neon_reef/dolphin: cheek 1 keeps the source: 0 of 333 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/dolphin: cheek 1 is round under the eye: 0 of 7 hidden px not the cheek colour #FD9FB8 (dE at most 8)
+  info cs_neon_reef/dolphin: outline weight at 512 about 4.2 px, lash stroke 4.2 px, lash colour #2B2D42
+  info cs_neon_reef/dolphin: eye 1 on the canvas: centre (352.1, 230.9), radii (18.3, 19.7), rotation 0.0
+  ok   cs_neon_reef/dolphin: eye 1: the lash #2B2D42 has contrast 11.09:1 to the skin under it #FDE2E8 (navy 11.09:1; at least 3.0)
+  ok   cs_neon_reef/dolphin: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/dolphin: base reach: 0 px beyond r 190 (farthest 186.0, target 186)
+  ok   cs_neon_reef/dolphin: base farthest pixel within 1.5 px of r 186 (186.0)
+  ok   cs_neon_reef/dolphin: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/dolphin: eyes_open is not empty
+  ok   cs_neon_reef/dolphin: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/dolphin: eyes_closed is not empty
+  ok   cs_neon_reef/dolphin: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/dolphin: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/dolphin: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/dolphin: eye 1 fill: 1386 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.819 of it
+
+== cs_neon_reef shark
+  ok   cs_neon_reef/shark: eyes.json lists at least one eye (1)
+  info cs_neon_reef/shark: alpha bbox x 79..1189 y 341..941, centre (634.5, 641.5), farthest opaque pixel 579.7 src px, scale 0.3208, crop origin (-163, -156) side 1596
+  ok   cs_neon_reef/shark: eyes.json fit (origin [-163.0, -156.0], side 1596.0) is the computed fit (origin (-163, -156), side 1596)
+  ok   cs_neon_reef/shark: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5382 px, 0 outside it)
+  ok   cs_neon_reef/shark: eye 1 fill kept 199 of 208 ring samples (at least 12)
+  info cs_neon_reef/shark: eye 1 fill plane: top #9FB5FA, centre #9BB0F9, bottom #96ACF8, ring residual median 0.006
+  ok   cs_neon_reef/shark: cheek 1 keeps the source: 0 of 244 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/shark: cheek 1 is round under the eye: 0 of 1 hidden px not the cheek colour #FDAEC9 (dE at most 8)
+  info cs_neon_reef/shark: outline weight at 512 about 4.3 px, lash stroke 4.3 px, lash colour #2B2D42
+  info cs_neon_reef/shark: eye 1 on the canvas: centre (333.6, 256.6), radii (18.0, 19.6), rotation 0.0
+  ok   cs_neon_reef/shark: eye 1: the lash #2B2D42 has contrast 6.41:1 to the skin under it #9BB0F9 (navy 6.41:1; at least 3.0)
+  ok   cs_neon_reef/shark: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/shark: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_neon_reef/shark: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   cs_neon_reef/shark: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/shark: eyes_open is not empty
+  ok   cs_neon_reef/shark: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/shark: eyes_closed is not empty
+  ok   cs_neon_reef/shark: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/shark: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/shark: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/shark: eye 1 fill: 1354 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.815 of it
+
+== cs_neon_reef whale
+  ok   cs_neon_reef/whale: eyes.json lists at least one eye (1)
+  info cs_neon_reef/whale: alpha bbox x 132..1108 y 274..1024, centre (620.5, 649.5), farthest opaque pixel 500.9 src px, scale 0.3713, crop origin (-69, -40) side 1379
+  ok   cs_neon_reef/whale: eyes.json fit (origin [-69.0, -40.0], side 1379.0) is the computed fit (origin (-69, -40), side 1379)
+  ok   cs_neon_reef/whale: eye 1: the whole eye lies inside its filled ellipse (dark blob of 7096 px, 0 outside it)
+  ok   cs_neon_reef/whale: eye 1 fill kept 201 of 221 ring samples (at least 12)
+  info cs_neon_reef/whale: eye 1 fill plane: top #FDCD78, centre #FDCF7B, bottom #FDD17E, ring residual median 0.008
+  ok   cs_neon_reef/whale: cheek 1 keeps the source: 0 of 485 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/whale: cheek 1 is round under the eye: 0 of 11 hidden px not the cheek colour #FD76AA (dE at most 8)
+  info cs_neon_reef/whale: outline weight at 512 about 5.7 px, lash stroke 5.7 px, lash colour #2B2D42
+  info cs_neon_reef/whale: eye 1 on the canvas: centre (324.1, 284.8), radii (21.9, 22.3), rotation 0.0
+  ok   cs_neon_reef/whale: eye 1: the lash #2B2D42 has contrast 9.24:1 to the skin under it #FDCF7B (navy 9.24:1; at least 3.0)
+  ok   cs_neon_reef/whale: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/whale: base reach: 0 px beyond r 190 (farthest 185.7, target 186)
+  ok   cs_neon_reef/whale: base farthest pixel within 1.5 px of r 186 (185.7)
+  ok   cs_neon_reef/whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/whale: eyes_open is not empty
+  ok   cs_neon_reef/whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/whale: eyes_closed is not empty
+  ok   cs_neon_reef/whale: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/whale: eye 1 fill: 1822 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.841 of it
+
+== cs_neon_reef blue_whale
+  ok   cs_neon_reef/blue_whale: eyes.json lists at least one eye (1)
+  info cs_neon_reef/blue_whale: alpha bbox x 58..1221 y 391..957, centre (640.0, 674.5), farthest opaque pixel 625.3 src px, scale 0.2975, crop origin (-221, -186) side 1721
+  ok   cs_neon_reef/blue_whale: eyes.json fit (origin [-221.0, -186.0], side 1721.0) is the computed fit (origin (-221, -186), side 1721)
+  ok   cs_neon_reef/blue_whale: eye 1: the whole eye lies inside its filled ellipse (dark blob of 5436 px, 0 outside it)
+  ok   cs_neon_reef/blue_whale: eye 1 fill kept 191 of 222 ring samples (at least 12)
+  info cs_neon_reef/blue_whale: eye 1 fill plane: top #003CFA, centre #013EF9, bottom #013FF8, ring residual median 0.006
+  ok   cs_neon_reef/blue_whale: cheek 1 keeps the source: 0 of 248 px beyond 4 px of the eyes differ (worst dE 0.0, at most 2)
+  ok   cs_neon_reef/blue_whale: cheek 1 is round under the eye: 0 of 0 hidden px not the cheek colour #FC83BF (dE at most 8)
+  info cs_neon_reef/blue_whale: outline weight at 512 about 2.0 px, lash stroke 4.0 px, lash colour #EAF6FF
+  info cs_neon_reef/blue_whale: eye 1 on the canvas: centre (342.1, 238.9), radii (14.9, 17.3), rotation 0.0
+  ok   cs_neon_reef/blue_whale: eye 1: the lash #EAF6FF has contrast 6.25:1 to the skin under it #013EF9 (navy 1.97:1; at least 3.0)
+  ok   cs_neon_reef/blue_whale: eye 1: nothing of the open eye is left under the closed eye (0 eye-ink px, 0 highlight px in the filled ellipse)
+  ok   cs_neon_reef/blue_whale: base reach: 0 px beyond r 190 (farthest 185.8, target 186)
+  ok   cs_neon_reef/blue_whale: base farthest pixel within 1.5 px of r 186 (185.8)
+  ok   cs_neon_reef/blue_whale: every eyes_open pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/blue_whale: eyes_open is not empty
+  ok   cs_neon_reef/blue_whale: every eyes_closed pixel lies inside the base's alpha (0 outside)
+  ok   cs_neon_reef/blue_whale: eyes_closed is not empty
+  ok   cs_neon_reef/blue_whale: base has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/blue_whale: eyes_open has no alpha between 0 and 0.06 (0 px)
+  ok   cs_neon_reef/blue_whale: eyes_closed has no alpha between 0 and 0.06 (0 px)
+  info cs_neon_reef/blue_whale: eye 1 fill: 1020 px inside the grown ellipse, dark left inside 0.000, dark in the 3 px ring outside 0.000, eyes_open covers 0.789 of it
+
+== skin validator (tools/check_skin.gd S1 to S7 and S9 on the files just written)
+  info check_skin: Calibration on Classic (m6-design 4.2 C5, 4.4 P3; 0.8 x Classic's minimum when it is below the file):
+  info check_skin: C5 adjacent dE: Classic min 29.9, file 13.0 -> threshold 13.0 (file value holds)
+  info check_skin: C5 all-pairs dE: Classic min 2.4, file 12.0 -> threshold 1.9 (CALIBRATED: data/balance.json skin_pair_delta_e_min should read 1.9)
+  info check_skin: C5 on the images (AI sets, SOU-258: mean Lab of each base's interior): adjacent at least 6.0 (skin_ai_adjacent_delta_e_min, Board 2026-12-24; Classic's own adjacent min 25.1); all pairs: Classic min 1.0 (dolphin-whale) -> 0.8 (the file's 12.0, or 0.8 x Classic's when Classic is below it)
+  info check_skin: AI sets (Board 2026-12-24, m6-design 4.8): S3 edge ring dark share >= Classic's - 0.50; S7 translucent px within 3 px of the edge ignored; S9 at most 0.05; S13 exceptions none
+  info check_skin: P3 creature-water dE: Classic min 5.4 (turtle on t5_kelp_reef), file 8.4 -> threshold 8.4 (not calibrated since SOU-260: the file's number holds for the painted scenes; a creature under it fails)
+  info check_skin: P2 water floor: file #164695 (luminance 0.067) for every scene, not calibrated (SOU-260); named Board exceptions (darker painted scenes, readability reported): t6_the_deep, t8_abyss_gate
+  info check_skin: Painted-scene exceptions (Board decision 2026-12-24, "Giữ ảnh nền"; skin_painted_water_exceptions; the shared limits hold for every other scene): standard (lum_max 0.89, cs_classic whale dE >= 6.41, cs_classic dolphin dE >= 8.27, cs_neon_reef clownfish dE >= 6.90); t1_shallows (lum_max 0.94); t2_sandbar (lum_max 0.94, hue_min 133.0); t3_tide_pools (lum_max 0.87); t4_open_water (lum_max 0.91); t5_kelp_reef (lum_max 0.95, hue_min 58.0, cs_classic turtle dE >= 5.43); t7_storm_shelf (lum_min 0.05); pt_twilight_reef (hue_max 327.0); pt_emerald_cove (lum_max 0.98, hue_min 54.0)
+  info check_skin cs_classic base colours: plankton #C6EB5D, shrimp #FD924F, crab #F73C2B, clownfish #FE8E09, puffer #FDDC31, turtle #CBE376, octopus #C56DF1, dolphin #5BB8FC, shark #929AB5, whale #4BB7FC, blue_whale #2E82EC
+  ok   check_skin cs_classic S1 PASS: silhouette XOR to Classic: 11 of 11 pass; worst plankton: xor 0.0000
+  ok   check_skin cs_classic S2 PASS: reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
+  ok   check_skin cs_classic S3 PASS: outline colour and width: 11 of 11 pass; worst plankton: navy xor 0.0000, edge ring navy 0.994 (Classic 0.994)
+  ok   check_skin cs_classic S4 PASS: hue, luminance, grey, contrast: 11 of 11 pass; worst plankton: base #C6EB5D (Classic #C6EB5D) hue +0.0 lum +0.000 S 0.60 contrast 9.9:1, recolour explains 1.00
+  ok   check_skin cs_classic S5 PASS: chain dE: adjacent min 29.9 (>= 13.0), all pairs min 2.4 (>= 1.9); steps 70.1 37.3 42.2 44.4 35.8 133.0 65.5 29.9 31.5 32.4
+  ok   check_skin cs_classic S6 PASS: pattern: 11 of 11 pass; worst plankton: 0 mark(s), 0 light-edge part(s), max mark dE 0.0, smallest free mark -, specks 0.000
+  ok   check_skin cs_classic S7 PASS: not a special: 11 of 11 pass; worst clownfish: red 0.01 white 0.15 near-white 0.13 translucent 0
+  ok   check_skin cs_classic S9 PASS: filled silhouette at 64 px: 11 of 11 pass; worst plankton: 64 px filled xor 0.0000 (at most 0.02)
+  info check_skin cs_candy_shore base colours: plankton #78E798, shrimp #FA77A8, crab #FB5997, clownfish #FDDE70, puffer #FA82B2, turtle #A4F2C1, octopus #F984C9, dolphin #D5A8FC, shark #6E6EDB, whale #FC97C3, blue_whale #CC85FB
+  ok   check_skin cs_candy_shore S1 PASS: silhouette XOR to Classic: 11 of 11 pass; worst blue_whale: xor 0.0441
+  ok   check_skin cs_candy_shore S2 PASS: reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
+  ok   check_skin cs_candy_shore S3 PASS: outline colour and width: 11 of 11 pass; worst puffer: edge ring dark (L* <= 30) 0.517 (Classic 0.971, gap 0.453, at least 0.471); for information: edge ring navy 0.383 (Classic 0.957), inner navy xor 0.7792 not compared
+  ok   check_skin cs_candy_shore S4 SKIP: hue, luminance, grey, contrast: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  ok   check_skin cs_candy_shore S5 PASS: image dE (mean Lab of the interior): adjacent min 11.3 (>= 6.0), all pairs min 11.3 (>= 0.8); steps 68.5 14.4 28.7 11.3 23.1 46.5 13.5 11.9 21.2 32.4; closest pairs clownfish-puffer dE 11.3 (dL 5.1), dolphin-shark dE 11.9 (dL 8.1), octopus-dolphin dE 13.5 (dL 4.2); watched dolphin-blue_whale dE 20.3 (dL 12.1)
+  ok   check_skin cs_candy_shore S6 SKIP: pattern: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  ok   check_skin cs_candy_shore S7 PASS: not a special: 11 of 11 pass; worst dolphin: red 0.00 white 0.14 near-white 0.09 translucent 0 (deeper than 3 px; 627 px within it ignored)
+  ok   check_skin cs_candy_shore S9 PASS: filled silhouette at 64 px: 11 of 11 pass; worst blue_whale: 64 px filled xor 0.0447 (at most 0.05)
+  info check_skin cs_neon_reef base colours: plankton #B2F851, shrimp #E80EFA, crab #FA1A03, clownfish #FD7201, puffer #FDF527, turtle #56F8B4, octopus #DE73FB, dolphin #FCC2D4, shark #98ACF8, whale #FDCD79, blue_whale #0139F9
+  ok   check_skin cs_neon_reef S1 PASS: silhouette XOR to Classic: 11 of 11 pass; worst shrimp: xor 0.0614
+  ok   check_skin cs_neon_reef S2 PASS: reach and eye clearance: 11 of 11 pass; worst plankton: beyond r 190: 0 px, overlay near eyes: 0 px
+  ok   check_skin cs_neon_reef S3 PASS: outline colour and width: 11 of 11 pass; worst shrimp: edge ring dark (L* <= 30) 0.684 (Classic 0.935, gap 0.251, at least 0.435); for information: edge ring navy 0.115 (Classic 0.883), inner navy xor 0.9822 not compared
+  ok   check_skin cs_neon_reef S4 SKIP: hue, luminance, grey, contrast: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  ok   check_skin cs_neon_reef S5 PASS: image dE (mean Lab of the interior): adjacent min 34.6 (>= 6.0), all pairs min 21.6 (>= 0.8); steps 164.9 109.7 34.6 56.0 52.8 125.3 64.9 36.4 72.5 127.2; closest pairs shrimp-octopus dE 21.6 (dL 7.8), plankton-puffer dE 29.7 (dL 0.3), clownfish-whale dE 30.2 (dL 17.4); watched dolphin-blue_whale dE 93.4 (dL 43.8)
+  ok   check_skin cs_neon_reef S6 SKIP: pattern: not applied to an AI set (its own drawing, not a recolour of Classic; SOU-258)
+  FAIL check_skin cs_neon_reef S7 FAIL: not a special: 9 of 11 pass; worst dolphin: red 0.00 white 0.42 near-white 0.23 translucent 0 (deeper than 3 px; 634 px within it ignored)
+        FAIL crab red 0.49 white 0.01 near-white 0.01 translucent 1 (deeper than 3 px; 1057 px within it ignored): 1 translucent px (Jellyfish)
+        FAIL octopus red 0.00 white 0.04 near-white 0.04 translucent 1 (deeper than 3 px; 1082 px within it ignored): 1 translucent px (Jellyfish)
+  FAIL check_skin cs_neon_reef S9 FAIL: filled silhouette at 64 px: 10 of 11 pass; worst shrimp: 64 px filled xor 0.0571 (at most 0.05)
+        FAIL shrimp 64 px filled xor 0.0571 (at most 0.05)
+
+== files
+  ok   plankton: assets/creatures/plankton_bubble_back.png exists
+  ok   plankton: assets/creatures/plankton_base.png exists
+  ok   plankton: assets/creatures/plankton_bubble_front.png exists
+  ok   plankton: assets/creatures/plankton_eyes_open.png exists
+  ok   plankton: assets/creatures/plankton_eyes_closed.png exists
+  ok   plankton: assets/skins/cs_candy_shore/plankton_base.png exists
+  ok   plankton: assets/skins/cs_candy_shore/plankton_eyes_open.png exists
+  ok   plankton: assets/skins/cs_candy_shore/plankton_eyes_closed.png exists
+  ok   plankton: assets/skins/cs_neon_reef/plankton_base.png exists
+  ok   plankton: assets/skins/cs_neon_reef/plankton_eyes_open.png exists
+  ok   plankton: assets/skins/cs_neon_reef/plankton_eyes_closed.png exists
+  ok   shrimp: assets/creatures/shrimp_bubble_back.png exists
+  ok   shrimp: assets/creatures/shrimp_base.png exists
+  ok   shrimp: assets/creatures/shrimp_bubble_front.png exists
+  ok   shrimp: assets/creatures/shrimp_eyes_open.png exists
+  ok   shrimp: assets/creatures/shrimp_eyes_closed.png exists
+  ok   shrimp: assets/skins/cs_candy_shore/shrimp_base.png exists
+  ok   shrimp: assets/skins/cs_candy_shore/shrimp_eyes_open.png exists
+  ok   shrimp: assets/skins/cs_candy_shore/shrimp_eyes_closed.png exists
+  ok   shrimp: assets/skins/cs_neon_reef/shrimp_base.png exists
+  ok   shrimp: assets/skins/cs_neon_reef/shrimp_eyes_open.png exists
+  ok   shrimp: assets/skins/cs_neon_reef/shrimp_eyes_closed.png exists
+  ok   crab: assets/creatures/crab_bubble_back.png exists
+  ok   crab: assets/creatures/crab_base.png exists
+  ok   crab: assets/creatures/crab_bubble_front.png exists
+  ok   crab: assets/creatures/crab_eyes_open.png exists
+  ok   crab: assets/creatures/crab_eyes_closed.png exists
+  ok   crab: assets/skins/cs_candy_shore/crab_base.png exists
+  ok   crab: assets/skins/cs_candy_shore/crab_eyes_open.png exists
+  ok   crab: assets/skins/cs_candy_shore/crab_eyes_closed.png exists
+  ok   crab: assets/skins/cs_neon_reef/crab_base.png exists
+  ok   crab: assets/skins/cs_neon_reef/crab_eyes_open.png exists
+  ok   crab: assets/skins/cs_neon_reef/crab_eyes_closed.png exists
+  ok   clownfish: assets/creatures/clownfish_bubble_back.png exists
+  ok   clownfish: assets/creatures/clownfish_base.png exists
+  ok   clownfish: assets/creatures/clownfish_bubble_front.png exists
+  ok   clownfish: assets/creatures/clownfish_eyes_open.png exists
+  ok   clownfish: assets/creatures/clownfish_eyes_closed.png exists
+  ok   clownfish: assets/skins/cs_candy_shore/clownfish_base.png exists
+  ok   clownfish: assets/skins/cs_candy_shore/clownfish_eyes_open.png exists
+  ok   clownfish: assets/skins/cs_candy_shore/clownfish_eyes_closed.png exists
+  ok   clownfish: assets/skins/cs_neon_reef/clownfish_base.png exists
+  ok   clownfish: assets/skins/cs_neon_reef/clownfish_eyes_open.png exists
+  ok   clownfish: assets/skins/cs_neon_reef/clownfish_eyes_closed.png exists
+  ok   puffer: assets/creatures/puffer_bubble_back.png exists
+  ok   puffer: assets/creatures/puffer_base.png exists
+  ok   puffer: assets/creatures/puffer_bubble_front.png exists
+  ok   puffer: assets/creatures/puffer_eyes_open.png exists
+  ok   puffer: assets/creatures/puffer_eyes_closed.png exists
+  ok   puffer: assets/skins/cs_candy_shore/puffer_base.png exists
+  ok   puffer: assets/skins/cs_candy_shore/puffer_eyes_open.png exists
+  ok   puffer: assets/skins/cs_candy_shore/puffer_eyes_closed.png exists
+  ok   puffer: assets/skins/cs_neon_reef/puffer_base.png exists
+  ok   puffer: assets/skins/cs_neon_reef/puffer_eyes_open.png exists
+  ok   puffer: assets/skins/cs_neon_reef/puffer_eyes_closed.png exists
+  ok   turtle: assets/creatures/turtle_bubble_back.png exists
+  ok   turtle: assets/creatures/turtle_base.png exists
+  ok   turtle: assets/creatures/turtle_bubble_front.png exists
+  ok   turtle: assets/creatures/turtle_eyes_open.png exists
+  ok   turtle: assets/creatures/turtle_eyes_closed.png exists
+  ok   turtle: assets/skins/cs_candy_shore/turtle_base.png exists
+  ok   turtle: assets/skins/cs_candy_shore/turtle_eyes_open.png exists
+  ok   turtle: assets/skins/cs_candy_shore/turtle_eyes_closed.png exists
+  ok   turtle: assets/skins/cs_neon_reef/turtle_base.png exists
+  ok   turtle: assets/skins/cs_neon_reef/turtle_eyes_open.png exists
+  ok   turtle: assets/skins/cs_neon_reef/turtle_eyes_closed.png exists
+  ok   octopus: assets/creatures/octopus_bubble_back.png exists
+  ok   octopus: assets/creatures/octopus_base.png exists
+  ok   octopus: assets/creatures/octopus_bubble_front.png exists
+  ok   octopus: assets/creatures/octopus_eyes_open.png exists
+  ok   octopus: assets/creatures/octopus_eyes_closed.png exists
+  ok   octopus: assets/skins/cs_candy_shore/octopus_base.png exists
+  ok   octopus: assets/skins/cs_candy_shore/octopus_eyes_open.png exists
+  ok   octopus: assets/skins/cs_candy_shore/octopus_eyes_closed.png exists
+  ok   octopus: assets/skins/cs_neon_reef/octopus_base.png exists
+  ok   octopus: assets/skins/cs_neon_reef/octopus_eyes_open.png exists
+  ok   octopus: assets/skins/cs_neon_reef/octopus_eyes_closed.png exists
+  ok   dolphin: assets/creatures/dolphin_bubble_back.png exists
+  ok   dolphin: assets/creatures/dolphin_base.png exists
+  ok   dolphin: assets/creatures/dolphin_bubble_front.png exists
+  ok   dolphin: assets/creatures/dolphin_eyes_open.png exists
+  ok   dolphin: assets/creatures/dolphin_eyes_closed.png exists
+  ok   dolphin: assets/skins/cs_candy_shore/dolphin_base.png exists
+  ok   dolphin: assets/skins/cs_candy_shore/dolphin_eyes_open.png exists
+  ok   dolphin: assets/skins/cs_candy_shore/dolphin_eyes_closed.png exists
+  ok   dolphin: assets/skins/cs_neon_reef/dolphin_base.png exists
+  ok   dolphin: assets/skins/cs_neon_reef/dolphin_eyes_open.png exists
+  ok   dolphin: assets/skins/cs_neon_reef/dolphin_eyes_closed.png exists
+  ok   shark: assets/creatures/shark_bubble_back.png exists
+  ok   shark: assets/creatures/shark_base.png exists
+  ok   shark: assets/creatures/shark_bubble_front.png exists
+  ok   shark: assets/creatures/shark_eyes_open.png exists
+  ok   shark: assets/creatures/shark_eyes_closed.png exists
+  ok   shark: assets/skins/cs_candy_shore/shark_base.png exists
+  ok   shark: assets/skins/cs_candy_shore/shark_eyes_open.png exists
+  ok   shark: assets/skins/cs_candy_shore/shark_eyes_closed.png exists
+  ok   shark: assets/skins/cs_neon_reef/shark_base.png exists
+  ok   shark: assets/skins/cs_neon_reef/shark_eyes_open.png exists
+  ok   shark: assets/skins/cs_neon_reef/shark_eyes_closed.png exists
+  ok   whale: assets/creatures/whale_bubble_back.png exists
+  ok   whale: assets/creatures/whale_base.png exists
+  ok   whale: assets/creatures/whale_bubble_front.png exists
+  ok   whale: assets/creatures/whale_eyes_open.png exists
+  ok   whale: assets/creatures/whale_eyes_closed.png exists
+  ok   whale: assets/skins/cs_candy_shore/whale_base.png exists
+  ok   whale: assets/skins/cs_candy_shore/whale_eyes_open.png exists
+  ok   whale: assets/skins/cs_candy_shore/whale_eyes_closed.png exists
+  ok   whale: assets/skins/cs_neon_reef/whale_base.png exists
+  ok   whale: assets/skins/cs_neon_reef/whale_eyes_open.png exists
+  ok   whale: assets/skins/cs_neon_reef/whale_eyes_closed.png exists
+  ok   blue_whale: assets/creatures/blue_whale_bubble_back.png exists
+  ok   blue_whale: assets/creatures/blue_whale_base.png exists
+  ok   blue_whale: assets/creatures/blue_whale_bubble_front.png exists
+  ok   blue_whale: assets/creatures/blue_whale_eyes_open.png exists
+  ok   blue_whale: assets/creatures/blue_whale_eyes_closed.png exists
+  ok   blue_whale: assets/skins/cs_candy_shore/blue_whale_base.png exists
+  ok   blue_whale: assets/skins/cs_candy_shore/blue_whale_eyes_open.png exists
+  ok   blue_whale: assets/skins/cs_candy_shore/blue_whale_eyes_closed.png exists
+  ok   blue_whale: assets/skins/cs_neon_reef/blue_whale_base.png exists
+  ok   blue_whale: assets/skins/cs_neon_reef/blue_whale_eyes_open.png exists
+  ok   blue_whale: assets/skins/cs_neon_reef/blue_whale_eyes_closed.png exists
+
+== review sheets
+
+== Classic unchanged
+  ok   every file of assets/creatures/ has the same git blob id after the run (110 files; changed or new: none)
+
+RESULT: 2 failed check(s), 0 error(s), 85 PNG written
