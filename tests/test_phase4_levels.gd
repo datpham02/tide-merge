@@ -298,11 +298,11 @@ func test_c26_nodes_and_the_locked_events_tab_shakes_its_face_only() -> bool:
 	assert_true(tab.get_global_rect().is_equal_approx(before), "and the rectangle is unchanged")
 	assert_eq(changes[0], 0, "no tab change")
 	assert_eq(map.lock_line_text(), "Clear 3-5 to open", "the reason line")
-	var line: Rect2 = map.lock_line().get_global_rect()
-	assert_true(line.end.y <= before.position.y - 16.0 + 0.5, "the reason line is 16 above the tabs")
-	# SOU-273: navy on its own hud_pill plate (it was white on the pale panel, over the nodes).
-	assert_eq(map.lock_line().get_theme_color("font_color"), UiTokens.NAVY, "38 navy on the hud_pill plate")
-	assert_true(map.lock_plate().get_global_rect().end.y <= before.position.y - 16.0 + 0.5, "the plate is 16 above the tabs")
+	# SOU-274: the reason is the message toast over the list (was a fixed hud_pill plate 16
+	# above the tabs, SOU-273); it keeps 16 px above the tabs (the list band's gap).
+	var toast: MessageToast = map.lock_toast()
+	assert_true(toast != null and toast.drawn_global_rect().end.y <= before.position.y - 16.0 + 0.5, "the reason is 16 above the tabs")
+	assert_eq((toast.get_node("Message") as Label).get_theme_color("font_color"), UiTokens.NAVY, "navy words on the toast's cream plate")
 	assert_true(tab.lock_icon().is_visible_in_tree() and absf(tab.lock_icon().size.x - 44.0) < 0.5, "state_lock 44 before the word")
 	assert_true(tab.lock_icon().get_global_rect().end.x <= _text_rect(tab.word_label()).position.x - 16.0 + 0.5, "the lock keeps 16 px from the word")
 	_end()

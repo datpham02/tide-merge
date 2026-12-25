@@ -5,7 +5,8 @@ extends TestCase
 ##  1. The Today card: every daily level's goal, drops and rules end a clear 16 px before
 ##     Play (or Replay); 6-4's "5.5 s" was under Play.
 ##  2. "Clear 3-5 to open" (locked Events): readable navy on its own plate, on screen,
-##     touching neither the level nodes (at any scroll position) nor the tabs.
+##     off the tabs. (SOU-274: it is now the message toast, which may cover the nodes
+##     for its short life; tests/test_levels_lock_toast.gd checks its motion.)
 ##  3. My Aquarium: every item name of data/aquarium.json fits its card uncut, drawn the
 ##     same way on every card of a tab; "Sandbar lighthouse" was cut at both ends.
 
@@ -68,6 +69,20 @@ func _ink(label: Label) -> Rect2:
 	return Rect2(left, rect.position.y, width, rect.size.y)
 
 
+## The WCAG contrast ratio of two colours.
+func _contrast(a: Color, b: Color) -> float:
+	var la: float = _luminance(a)
+	var lb: float = _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+func _luminance(color: Color) -> float:
+	var channels: Array[float] = []
+	for value: float in [color.r, color.g, color.b]:
+		channels.append(value / 12.92 if value <= 0.03928 else pow((value + 0.055) / 1.055, 2.4))
+	return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
 # --- 1. The Today card ---------------------------------------------------------------------
 
 func test_every_daily_level_fits_the_today_card_with_a_clear_gap_to_play() -> bool:
@@ -104,7 +119,10 @@ func test_every_daily_level_fits_the_today_card_with_a_clear_gap_to_play() -> bo
 
 # --- 2. "Clear 3-5 to open" ------------------------------------------------------------------
 
-func test_the_locked_events_reason_is_readable_on_screen_and_touches_no_node_or_tab() -> bool:
+## SOU-274 replaced the fixed plate (and the list that shrank for it) with the game's
+## message toast, which may cover the list for its short life (Board 2026-12-25). What
+## stays: readable words in proportion to their plate, on screen, off the tabs.
+func test_the_locked_events_reason_is_readable_on_screen_and_touches_no_tab() -> bool:
 	_begin()
 	var store: ProgressStore = ProgressStore.load_from(Balance.load_default(), _map_path)
 	store.starter_granted = true
@@ -127,39 +145,37 @@ func test_the_locked_events_reason_is_readable_on_screen_and_touches_no_node_or_
 		map.events_tab_button().pressed.emit()
 		await _frames(4)
 		assert_eq(map.lock_line_text(), "Clear 3-5 to open", "%s: the reason shows" % tag)
-		var label: Label = map.lock_line()
-		var plate: Rect2 = map.lock_plate().get_global_rect()
+		var toast: MessageToast = map.lock_toast()
+		# Measured while fully shown (held after its fade-in).
+		await tree().create_timer(BookToast.FADE_IN_S + 0.05).timeout
+		map.lock_toast_tween().pause()
+		toast.modulate.a = 1.0
+		await _frames(2)
+		var label: Label = toast.get_node("Message") as Label
+		var plate: Rect2 = toast.get_global_rect()
 		var ink: Rect2 = _ink(label)
 		var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(size))
-		assert_eq(label.get_theme_color("font_color"), UiTokens.NAVY, "%s: navy words (readable on the light plate)" % tag)
-		assert_true(map.lock_plate().is_visible_in_tree() and (map.lock_plate() as NinePatchRect).texture.resource_path.ends_with("hud_pill.png"), "%s: on the hud_pill plate" % tag)
-		assert_true(screen.encloses(plate), "%s: the plate is on screen (%s)" % [tag, plate])
-		assert_true(ink.position.x >= plate.position.x + 40.0 - 0.5 and ink.end.x <= plate.end.x - 40.0 + 0.5, "%s: the words keep clear of the plate's round ends (%s in %s)" % [tag, ink, plate])
+		var style: StyleBoxFlat = toast.get_theme_stylebox("panel") as StyleBoxFlat
+		assert_eq(label.get_theme_color("font_color"), UiTokens.NAVY, "%s: navy words" % tag)
+		assert_true(_contrast(UiTokens.NAVY, style.bg_color) >= 7.0, "%s: navy on the cream plate reads easily (contrast %.1f : 1)" % [tag, _contrast(UiTokens.NAVY, style.bg_color)])
+		# The pale list panel: the plate stands off it by its navy rim and its shadow.
+		assert_true(style.border_color == UiTokens.NAVY and style.border_width_top >= UiTokens.BORDER_THIN and style.shadow_size > 0, "%s: a navy rim and a shadow set the plate off the pale list panel" % tag)
+		assert_true(screen.encloses(toast.drawn_global_rect()), "%s: the plate is on screen (%s)" % [tag, plate])
+		assert_true(ink.position.x >= plate.position.x + 32.0 - 0.5 and ink.end.x <= plate.end.x - 32.0 + 0.5, "%s: the words keep 32 px from the plate's round ends (%s in %s)" % [tag, ink, plate])
 		assert_true(absf(ink.get_center().x - plate.get_center().x) <= 1.0, "%s: the words are centred on the plate" % tag)
 		var text_size: int = label.get_theme_font_size("font_size")
-		assert_true(float(text_size) / plate.size.y >= 0.35 and float(text_size) / plate.size.y <= 0.55, "%s: the words in proportion to the plate (%d on %.0f)" % [tag, text_size, plate.size.y])
+		# 0.35 to 0.6: the toast's flat plate is all face (the hud_pill's 96 had a lip and
+		# round ends, hence 0.55 there); the toast is the same as every other message toast.
+		assert_true(float(text_size) / plate.size.y >= 0.35 and float(text_size) / plate.size.y <= 0.6, "%s: the words in proportion to the plate (%d on %.0f)" % [tag, text_size, plate.size.y])
 		for tab: Control in [map.climb_tab_button(), map.events_tab_button()]:
 			var rect: Rect2 = tab.get_global_rect()
-			assert_true(plate.end.y <= rect.position.y - GAP + 0.5, "%s: the plate keeps 16 px above %s (%.0f)" % [tag, tab.name, rect.position.y - plate.end.y])
-		var list: Rect2 = map.scroll().get_global_rect()
-		assert_true(map.scroll().clip_contents, "%s: the list clips its nodes" % tag)
-		assert_true(list.end.y <= plate.position.y - GAP + 0.5, "%s: the list ends 16 above the plate (%.0f)" % [tag, plate.position.y - list.end.y])
-		assert_true(list.end.y < list_before.end.y, "%s: the list made room for the plate" % tag)
-		# Every scroll position: no node drawn in the list reaches the plate.
-		var bar: VScrollBar = map.scroll().get_v_scroll_bar()
-		var steps: int = 8
-		for step: int in steps + 1:
-			map.scroll().scroll_vertical = int(bar.max_value * float(step) / float(steps))
-			await _frames(2)
-			for node: Node in map.find_children("*", "LevelNode", true, false):
-				var shown: Rect2 = (node as Control).get_global_rect().intersection(list)
-				if shown.has_area():
-					assert_true(shown.end.y <= plate.position.y - GAP + 0.5, "%s scroll %d: %s keeps clear of the plate" % [tag, map.scroll().scroll_vertical, node.name])
-		# A tab change hides it and gives the list back.
+			assert_true(toast.drawn_global_rect().end.y <= rect.position.y - GAP + 0.5, "%s: the plate keeps 16 px above %s (%.0f)" % [tag, tab.name, rect.position.y - toast.drawn_global_rect().end.y])
+		assert_true(map.scroll().get_global_rect().is_equal_approx(list_before), "%s: the list keeps its size under the message" % tag)
+		# A tab change removes it.
 		map.show_tab(LevelMapScreen.Tab.CLIMB)
 		await _frames(2)
-		assert_true(not map.lock_plate().visible and map.lock_line_text() == "", "%s: Climb hides the reason" % tag)
-		assert_true(map.scroll().get_global_rect().is_equal_approx(list_before), "%s: and the list is whole again" % tag)
+		assert_true(map.lock_toast() == null and map.lock_line_text() == "", "%s: Climb removes the reason" % tag)
+		assert_true(map.scroll().get_global_rect().is_equal_approx(list_before), "%s: and the list is unchanged" % tag)
 	return _end()
 
 
