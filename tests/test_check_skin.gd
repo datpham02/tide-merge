@@ -129,7 +129,15 @@ func _lighter(c: Color, amount: float) -> Color:
 
 # ------------------------------------------------------------------------------------------- shipped skins
 
+## SOU-275: the first test of the file (tests run in file order, and every later one reads
+## the checker this one made). The checker's thread may need the main thread to finish (a
+## texture read back from the renderer), so blocking the main thread in
+## `Thread.wait_to_finish()` while the thread still works stopped the run for good when
+## only a few files ran before this one. Process frames are awaited until the thread is
+## done; `_checker()` then joins a finished thread.
 func test_shipped_skins_pass() -> bool:
+	while _shared == null and _shipped_job != null and _shipped_job.is_alive():
+		await tree().process_frame
 	var checker: Variant = _checker()
 	var results: Array[Dictionary] = _shipped_results
 	assert_true(not results.is_empty(), "run_all() reported on the shipped skins")

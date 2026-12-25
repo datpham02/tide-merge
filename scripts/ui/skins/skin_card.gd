@@ -2,7 +2,9 @@ class_name SkinCard
 extends Button
 ## One card of the Skins screen's strip (phase3-design.md 4; m6-design.md 3.3, 6.1),
 ## 232 x 280 px on the Phase 2 card plates, the Aquarium's hierarchy: the picture in a
-## 176 x 148 box, the name on one line, the state line (icon 44 + text). It shows what
+## 176 x 132 box, the name on one line, the state line (icon 44 + text), every text and
+## icon 8 px or more inside the plate's inner face (SOU-275, `SkinsTokens.CARD_FACE`;
+## the picture was 148 tall and the state line lay on the rim). It shows what
 ## `Skins` says (`show_skin`) and reports a tap as `pressed`; **a tap on a card never
 ## buys** (6.1): the screen only selects it, buying is the action button.
 ##
@@ -129,9 +131,9 @@ func _init() -> void:
 	_line_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_line_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line.add_child(_line_label)
-	# The locked card's condition: two short lines in the state line's place (y 212 to
-	# 272), broken by `_fit_condition` (never by the label's own wrap, which can make a
-	# third line spill under the card).
+	# The locked card's condition: two short lines in the state line's place (y 189 to
+	# 245, on the plate's inner face, SOU-275), broken by `_fit_condition` (never by the
+	# label's own wrap, which can make a third line spill under the card).
 	_condition = Label.new()
 	_condition.name = "Condition"
 	_condition.theme_type_variation = &"CaptionLabel"
@@ -332,35 +334,39 @@ func _show_seal(on: bool) -> void:
 func _show_line(skins: Skins, id: String) -> void:
 	_line.visible = true
 	_condition.visible = false
+	var tab_size: int = tab_state_font_size(_line_label.get_theme_font("font"), skins, skins.catalog.category_of(id))
 	match state:
 		Skins.Action.BUY:
-			_set_line(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.NAVY)
+			_set_line(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.NAVY, tab_size)
 		Skins.Action.CANT_AFFORD:
-			_set_line(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.COIN_SHORT)
+			_set_line(COIN_ICON, UiFormat.score(skins.price(id)), UiTokens.COIN_SHORT, tab_size)
 		Skins.Action.EQUIP:
-			_set_line(OWNED_ART, "Owned", UiTokens.NAVY)
+			_set_line(OWNED_ART, "Owned", UiTokens.NAVY, tab_size)
 		Skins.Action.EQUIPPED:
-			_set_line(EQUIPPED_ART, "Equipped", UiTokens.NAVY)
+			_set_line(EQUIPPED_ART, "Equipped", UiTokens.NAVY, tab_size)
 		Skins.Action.LOCKED:
 			_line.visible = false
 			_condition.visible = true
 			_fit_condition(skins.catalog.unlock_text(id))
 		_:
-			_set_line(null, "", UiTokens.NAVY)
+			_set_line(null, "", UiTokens.NAVY, tab_size)
 
 
 ## The state line (4, fit rule, with the Board's 12 px on SOU-235): the icon stays 44;
-## the text starts at 40 and shrinks in steps of 2 until icon + 8 + text fit on one line
-## between 12 px inside each side of the cream area (x 27 to 205). The group is centred
-## and placed again after its font size changed, from the label's real size.
-func _set_line(icon: Texture2D, label: String, colour: Color) -> void:
+## the text is drawn at `tab_size` (SOU-275: one size on every card of a tab, the
+## largest at which every state word of the tab fits) and shrinks on in steps of 2 only
+## if the group still does not fit on one line between 12 px inside each side of the
+## cream area (x 27 to 205). The group is centred in its row (y 196 to 244, on the
+## plate's inner face, SOU-275) and placed again after its font size changed, from the
+## label's real size.
+func _set_line(icon: Texture2D, label: String, colour: Color, tab_size: int) -> void:
 	_line_icon.texture = icon
 	_line_icon.visible = icon != null
 	_line_label.text = label
 	_line_label.visible = not label.is_empty()
 	_line_label.add_theme_color_override("font_color", colour)
 	var font: Font = _line_label.get_theme_font("font")
-	var fitted: int = state_font_size(font, label, icon != null)
+	var fitted: int = mini(state_font_size(font, label, icon != null), tab_size)
 	_line_label.add_theme_font_size_override("font_size", fitted)
 	# The label's real width can be a little wider than the string (its style's margins):
 	# shrink on until the whole group fits.
@@ -387,10 +393,25 @@ static func state_font_size(font: Font, label: String, with_icon: bool) -> int:
 	return fitted
 
 
-## The locked condition in the 178 x 60 row at y 212: one line if it fits, else the two
-## lines of the word break that makes the longer one shortest. The font starts at 26 and
-## shrinks in steps of 2 to 22 until every line fits 178 px and the label's real height
-## (its lines with the theme's spacing) fits 60.
+## SOU-275: the one state-text size of a tab (Board 2026-12-25: one common look across
+## the cards of a tab): the smallest fit-rule size of every state word a card of
+## `category` can show ("Owned", "Equipped" and the price of each coin skin with a card),
+## each with its icon.
+static func tab_state_font_size(font: Font, skins: Skins, category: String) -> int:
+	var words: Array[String] = ["Owned", "Equipped"]
+	for skin_id: String in skins.cards(category):
+		if skins.catalog.is_coin(skin_id):
+			words.append(UiFormat.score(skins.price(skin_id)))
+	var smallest: int = SkinsTokens.CARD_STATE_FONT
+	for word: String in words:
+		smallest = mini(smallest, state_font_size(font, word, true))
+	return smallest
+
+
+## The locked condition in the 178 x 56 row at y 189 (SOU-275; was 60 at y 212, over the
+## rim): one line if it fits, else the two lines of the word break that makes the longer
+## one shortest. The font starts at 26 and shrinks in steps of 2 to 22 until every line
+## fits 178 px and the label's real height (its lines with the theme's spacing) fits 56.
 func _fit_condition(text: String) -> void:
 	var font: Font = _condition.get_theme_font("font")
 	var fitted: int = SkinsTokens.CARD_CONDITION_FONT
@@ -440,7 +461,7 @@ func _fit_name() -> void:
 		fitted -= 2
 	_name.add_theme_font_size_override("font_size", fitted)
 	# The label is as tall as its font's line (43 px at 34): its box is centred on the
-	# name row's middle (y 190), between the picture and the state line.
+	# name row's middle (y 170, SOU-275; was 190), between the picture and the state line.
 	_name.reset_size()
 	var tall: float = maxf(_name.get_combined_minimum_size().y, SkinsTokens.CARD_NAME_HEIGHT)
 	_name.size = Vector2(SkinsTokens.CARD_INNER_WIDTH, tall)
@@ -464,7 +485,7 @@ func _build_picture(skins: Skins, id: String) -> void:
 
 
 ## The whale of the set **without its bubble** (4.1), its visible body fitted to the
-## 176 x 148 box; a navy silhouette with no eyes when the set is a locked earned skin.
+## 176 x 132 box; a navy silhouette with no eyes when the set is a locked earned skin.
 func _picture_set(skins: Skins, id: String, silhouette: bool) -> void:
 	var balance: Balance = Balance.load_default()
 	var textures: CreatureTextures = CreatureTextures.for_set(id, skins.catalog)
