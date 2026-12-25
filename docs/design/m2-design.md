@@ -586,6 +586,8 @@ seen_1=false       ; opened in the book since it unlocked
 
 ### 10.3 Reset best score
 
+*Note (SOU-272, Board 2026-12-25): "Reset best score" is removed from Settings in every build: no row, no confirm, no "Best score reset." line, no request. The best score is still saved and shown and only a game raises it. Text in this document that still names the button is superseded.*
+
 **"Reset best score" resets only the best score.** It does **not** reset coins, owned power-ups or the Ocean Book. Reason: the coins and the book were earned and the power-ups were bought; the button's name and confirm text say "best score" and a player who taps it wants a lower bar, not to lose a purchase. The confirm text stays as in M1. A separate **"Reset progress"** exists **only in the M1 developer section of Settings** (removed or hidden before release, like the rest of that section), with its own confirm; it deletes `progress.cfg` and its `.bak`. The developer section also gets a **"Grant 500 coins"** button for QA (also removed before release). Neither is a player feature.
 
 ---

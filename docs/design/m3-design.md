@@ -502,6 +502,8 @@ During the win celebration and the fail sink Back is ignored (as the M1 Game Ove
 
 *(The screen's layout, and the whole developer section hidden in release builds: `phase4-revamp/phase4-screens.md` 6, Board 2026-12-19; the controls and keys stay.)*
 
+*Note (SOU-272, Board 2026-12-25): "Reset best score" is removed from Settings in every build: no row, no confirm, no "Best score reset." line, no request. The best score is still saved and shown and only a game raises it. Text in this document that still names the button is superseded.*
+
 Release: Sound, Music, Haptics, Reset best score (Board 2026-12-06: no Tilt control, 6.3). Debug: the developer section of 6.3. "Reset best score" touches only the endless best score (it never touches level progress, coins, power-ups or the book).
 
 ---

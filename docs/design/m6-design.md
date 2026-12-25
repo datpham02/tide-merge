@@ -478,6 +478,7 @@ seen_fx_tide_ribbons=false
 - **Clamping on load.** `eq_<category>` that names an unknown id, a skin of another category, or a skin that is **not owned** (a coin skin with `own_` false, an earned skin whose condition no longer holds) is **replaced by the default of that category, silently**. Booleans are clamped.
 - **Writes** (each one synchronous save): a purchase (coins, `own_<id>` and `eq_<category>` in **one** write), an equip, opening the Skins screen after an earned skin was unlocked (`seen_*`).
 - **Reset.** "Reset best score" touches none of this. The developer "Reset progress" deletes the file and its `.bak` (the skins with it). New developer buttons (debug builds only, with the others of M2 10.3, M3 9.3, M4 8.1): **Own all skins** (sets every `own_`; it does not touch earned conditions), **Unlock all earned skins** (sets the saves' conditions as "Unlock all levels" does, only for skins), **Reset skins** (`[skins]` only).
+- *Note (SOU-272, Board 2026-12-25): "Reset best score" is removed from Settings in every build: no row, no confirm, no "Best score reset." line, no request. The best score is still saved and shown and only a game raises it. Text in this document that still names the button is superseded.*
 - Nothing in this file is sent anywhere. The save is on the device only (no account, no cloud save; M4 6.11).
 
 ---
