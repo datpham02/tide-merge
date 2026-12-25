@@ -141,7 +141,7 @@ Six `tab_plate` nine-patch chips (136 x 136, margins 40) with the icon (80 px: `
 Plate `card_plate` nine-patch (margins 48); `card_plate_selected` (gold ring) for the active backdrop; `card_plate_locked` (grey, hatched) for Can't afford and Locked trophy. Hierarchy, top to bottom:
 
 1. **Picture** box 176 x 148, top 14, centred; the water disc behind water items stays. Backdrop pictures fill the box (cover, clipped, 12 px radius).
-2. **Name** 34 px (min 24, one line) at y 170, 40 tall.
+2. **Name** 34 px (min 24, one line) at y 170, 40 tall. *(2026-12-25, SOU-273: every card of a tab draws its names the same way. If all of a tab's names fit one line at 28 or more, they share the largest such size. Otherwise, as for Trophies ("Sandbar lighthouse" was cut at both ends) and Fun, they take up to two lines at 28 in a 72 px block ending at the state line, and that tab's picture box is 176 x 118.)*
 3. **State line** at y 218, 48 tall, centred: icon 44 + text 40 px.
 
 Overlays: the **count** "n/max" in a `book_chip` (nine-patch, 72 x 36, text 26 navy) at the picture box's bottom right (its right at card right - 14, bottom at y 162), only on decor with max > 1; the **in-tank** mark `state_in_tank` 36 x 36 at the picture box's top right (14 px in) while a copy is placed (replaces `in_tank_dot`); `seal_new` is not used here.
