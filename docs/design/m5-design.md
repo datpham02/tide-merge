@@ -262,7 +262,7 @@ They use only the rules and events that already exist. They add no mechanic.
 
 - The Events tab opens when **`3-5` has been cleared**: the condition is the saved `[climb] unlocked` being above the level index of `event_unlock_level` ("3-5", index 15), that is `unlocked` ≥ 16. This holds for every save that cleared `3-5` and also for the debug **Unlock all levels** (so QA can reach the maps).
 - **All 12 maps open at once.** There is no order and no wall: a player who finds a map too hard plays another. A **difficulty mark** (one, two or three dots) tells the band (6.4). Nothing in the Events track gates the climb or the other way round.
-- Until `3-5` is cleared the tab is visible but **locked** (a lock icon; a tap shakes it for 0.15 s and shows the line "Clear 3-5 to open" under the tab strip). It is visible so the player knows the track exists (pillar 1); nothing else is shown for it.
+- Until `3-5` is cleared the tab is visible but **locked** (a lock icon; a tap shakes it for 0.15 s and shows the line "Clear 3-5 to open" under the tab strip; *2026-12-25, SOU-274: the line is the game's message toast, floating up over the list and fading by itself; the list keeps its size*). It is visible so the player knows the track exists (pillar 1); nothing else is shown for it.
 
 ### 6.3 The Levels screen: tabs
 
