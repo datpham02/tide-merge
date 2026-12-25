@@ -36,6 +36,8 @@ extends SceneTree
 ##       eyes open then closed (the game's PieceVisual), on Classic water.
 ##   skins_1080x1920_cs_neon_reef.png      the Skins screen, creature sets, Neon
 ##       Reef selected; home_1080x1920_cs_neon_reef.png  Home with it equipped.
+##   pool_1080x1920_<set>_pt_classic_dolphin_whale.png  the dolphin and the whale
+##       near the top, at 40 % and on the floor of the standard water (round 2).
 ##
 ## The pile is dropped once into an empty pool (sizes from the data file, x
 ## from the mock, largest first, no merges: the game is prepared but never in
@@ -116,6 +118,13 @@ class Evidence:
 	const BLINK_LABEL_COLOUR: Color = Color("#2B2D42")
 	## Frames for a screen's pop and the menu's entry to finish (about 2.5 s).
 	const UI_FRAMES: int = 150
+	## SOU-270 round 2: the dolphin and the whale on the standard water, each near the top, at 40 % of the
+	## water's depth and on the floor ({id, x as a fraction of the pool width, y as a fraction of its depth}).
+	const PAIR_PIECES: Array[Dictionary] = [
+		{"id": "whale", "fx": 0.27, "fy": 0.16}, {"id": "dolphin", "fx": 0.75, "fy": 0.12},
+		{"id": "dolphin", "fx": 0.22, "fy": 0.45}, {"id": "whale", "fx": 0.70, "fy": 0.45},
+		{"id": "whale", "fx": 0.27, "fy": 0.84}, {"id": "dolphin", "fx": 0.76, "fy": 0.88},
+	]
 
 	var tree: SceneTree
 	var out_dir: String
@@ -170,6 +179,9 @@ class Evidence:
 			for theme_id: String in themes:
 				for high: bool in [false, true]:
 					await _overlay_shot(height, theme_id, high)
+		await _resize(HEIGHTS[0])
+		for set_id: String in sets:
+			await _pair_shot(set_id)
 		await _ui_shots()
 		_tear_down()
 		# A shot that stops on a script error never reaches `_save`, so the
@@ -187,7 +199,7 @@ class Evidence:
 	func expected_count() -> int:
 		var ladders: int = sets.size() * themes.size() + sets.size() * 3
 		var per_height: int = sets.size() * themes.size() + themes.size() * 2
-		return ladders + heights.size() * per_height + 2
+		return ladders + heights.size() * per_height + sets.size() + 2
 
 	# --- Stand-ins: nothing the game reads or writes is the player's ----------
 
@@ -373,6 +385,24 @@ class Evidence:
 		_place_pile()
 		await _frames(SETTLE_FRAMES)
 		await _save_stage("pile_%dx%d_%s_%s.png" % [WIDTH, height, set_id, theme_id])
+
+	## SOU-270 round 2: pool_1080x1920_<set>_pt_classic_dolphin_whale.png, the dolphin and the whale (PAIR_PIECES)
+	## frozen on the standard water with the full HUD, so their contrast to that water can be seen.
+	func _pair_shot(set_id: String) -> void:
+		_prepare(set_id, "pt_classic")
+		var layout: PoolLayout = _layout()
+		var depth: float = layout.floor_y - layout.wall_top_y
+		var width: float = layout.right_x - layout.left_x
+		for entry: Dictionary in PAIR_PIECES:
+			var code: int = _size_of(str(entry["id"]))
+			var radius: float = layout.pixels_per_unit * _balance.radius_units(code)
+			var at: Vector2 = Vector2(clampf(layout.left_x + width * float(entry["fx"]), layout.left_x + radius, layout.right_x - radius),
+				clampf(layout.wall_top_y + depth * float(entry["fy"]), layout.wall_top_y + radius, layout.floor_y - radius))
+			var piece: Piece = _game._create_pool_piece(code, at, Vector2.ZERO)
+			piece.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
+			piece.freeze = true
+		await _frames(SETTLE_FRAMES)
+		await _save_stage("pool_%dx%d_%s_pt_classic_dolphin_whale.png" % [WIDTH, HEIGHTS[0], set_id])
 
 	## The tide time of the lowest (`high` false) or highest limit line of the
 	## endless tide, sampled over a long stretch.
