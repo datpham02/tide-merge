@@ -191,6 +191,10 @@ var _lateral_g: float = 0.0
 var _default_gravity: float = 980.0
 var _game_id: int = 0
 var _shake_amplitude: float = 0.0
+var _shake_tween: Tween = null
+## How far the big merge shake draws the world from its nodes right now (px;
+## zero when no shake runs). Only the picture moves (SOU-273); for tests.
+var shake_offset: Vector2 = Vector2.ZERO
 ## Waves swept this game, and the pool x of every piece the last sweep removed,
 ## in the order it removed them (for tests).
 var wave_sweeps: int = 0
@@ -750,7 +754,8 @@ func _reset_game(variant: String) -> void:
 	_counted_fingers.clear()
 	_queued_drop_x = layout.centre_x
 	_stamina = balance.get_float("tilt_stamina_s")
-	_world.position = Vector2.ZERO
+	# The world node never moves (SOU-273); a shake of the last game ends here.
+	_stop_shake()
 	_world.reset_physics_interpolation()
 	_update_line_height()
 	_limit_line.set_warning(false)
@@ -878,7 +883,7 @@ func _enter_menu() -> void:
 	GameEvents.warning_changed.emit(false)
 	_set_lateral(0.0)
 	_pool_view.set_tilt(0.0)
-	_world.position = Vector2.ZERO
+	_stop_shake()
 	_level_clear_cue_pending = false
 	_level_result = {}
 	current_view.clear()
@@ -912,6 +917,9 @@ func _set_paused(paused: bool) -> void:
 	if get_tree().paused == paused:
 		return
 	get_tree().paused = paused
+	# The Pause screen covers a still world: a running shake ends (SOU-273).
+	if paused:
+		_stop_shake()
 	# A sounding gust stops at once and is not resumed (m3-audio-spec 3.2);
 	# the arrow and the gust freeze with the tree.
 	if paused and current.enabled:
@@ -1390,15 +1398,38 @@ func _complete_merge(a: Piece, b: Piece, new_size: int) -> void:
 		_start_whale_clear()
 
 
+## The big merge shake (m1-design.md section 9) moves only the picture of the
+## world, never a node: `_world` is the parent of every piece body and of the
+## pool walls, and moving it teleported every body in the physics server at
+## each step of the shake, which could throw creatures out of the pool
+## (SOU-273). The offset is set on the world's canvas item in the
+## RenderingServer, so every node, body and wall keeps its transform. A second
+## big merge restarts the shake; Pause, Restart, Home and a new game end it.
 func _shake(amplitude_px: float, seconds: float) -> void:
+	_stop_shake()
 	_shake_amplitude = amplitude_px
-	var tween: Tween = create_tween()
-	tween.tween_method(_apply_shake, 1.0, 0.0, seconds)
-	tween.tween_callback(func() -> void: _world.position = Vector2.ZERO)
+	_shake_tween = create_tween()
+	_shake_tween.tween_method(_apply_shake, 1.0, 0.0, seconds)
+	_shake_tween.tween_callback(_stop_shake)
 
 
 func _apply_shake(strength: float) -> void:
-	_world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_amplitude * strength
+	_set_shake_offset(Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_amplitude * strength)
+
+
+## Draws the world `offset` px away from where its nodes are (zero: in place).
+func _set_shake_offset(offset: Vector2) -> void:
+	shake_offset = offset
+	RenderingServer.canvas_item_set_transform(_world.get_canvas_item(),
+		Transform2D(0.0, offset) * _world.get_transform())
+
+
+## Ends a running shake and draws the world where its nodes are.
+func _stop_shake() -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+		_shake_tween = null
+	_set_shake_offset(Vector2.ZERO)
 
 
 # --- Special pieces (m2-design.md section 5) ---------------------------------
