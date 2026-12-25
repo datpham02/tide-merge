@@ -405,6 +405,8 @@ It is a view only. The game logic owns the remaining time and the view reads it.
 
 **Settings.** Sound on/off, Music on/off, Haptics on/off, Reset best score (with confirm). ("Tilt control: Motion / Buttons" is removed, Board 2026-12-06: Tilt is phone motion only.) M1 developer section (removed or hidden before M2 release): Twist variant selector, Export playtest log, Show physics debug. **M3 (Board 2026-12-06, m3-design 6.3):** the Twist variant selector is **removed from release builds** and stays in the developer section of debug builds, where it sets the variant of the endless game only; in a release build the endless game is always variant None, whatever an old `settings.cfg` holds. **Board 2026-12-06 (m3-design 4.6, 6.3):** there is no "Tilt control" choice any more, so release Settings has Sound, Music, Haptics and Reset best score. Settings opens from the main menu or from Pause and returns to the screen that opened it.
 
+*Note (SOU-272, Board 2026-12-25): "Reset best score" is removed from Settings in every build: no row, no confirm, no "Best score reset." line, no request. The best score is still saved and shown and only a game raises it. Text in this document that still names the button is superseded.*
+
 All buttons are at least 48 dp and reachable with the thumb of the holding hand; primary buttons sit in the lower half of the screen.
 
 ## 11. Feel (M1 minimum)

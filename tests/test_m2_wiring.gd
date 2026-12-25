@@ -352,12 +352,18 @@ func test_a_game_from_the_menu_earns_unlocks_and_shows_its_coins_with_the_coin_c
 	screen.home_button().pressed.emit()
 	await step_physics(2)
 	assert_true(ui.menu_screen.book_new_visible(), "AC-30: the menu Book dot is lit for the new entries")
-	# Reset best score keeps the progress (10.3, AC-45).
+	# SOU-272: Settings from the menu has no Reset best score; opening and closing it leaves
+	# the saved best score, the coins and the book as they were.
+	var best_before: int = game.best_score()
 	var coins_before: int = _saved().coins
 	var unlocked_before: int = _saved().unlocked_count()
-	ui._on_reset_best_requested()
-	assert_eq(game.best_score(), 0, "the best score is reset")
-	assert_eq(_saved().coins, coins_before, "AC-45: Reset best score keeps the coins")
+	assert_true(best_before > 0, "a best score is saved")
+	ui.open_settings_from_menu()
+	await step_physics(2)
+	ui.close_settings()
+	await step_physics(2)
+	assert_eq(game.best_score(), best_before, "Settings leaves the saved best score")
+	assert_eq(_saved().coins, coins_before, "and the coins")
 	assert_eq(_saved().unlocked_count(), unlocked_before, "and the book")
 	await _shut_down_main(main)
 	return true
@@ -603,6 +609,67 @@ func test_the_developer_buttons_grant_coins_and_reset_progress_in_a_debug_build(
 	assert_eq(changed[0], 2, "the reset is reported")
 	tree().root.remove_child(screen)
 	screen.free()
+	_remove_files()
+	return true
+
+
+## The texts of every button and label in `screen`'s tree (the Developer section only
+## where it is in the screen).
+func _screen_texts(screen: SettingsScreen) -> Array[String]:
+	var texts: Array[String] = []
+	for node: Node in screen.find_children("*", "", true, false):
+		if node is Button:
+			texts.append((node as Button).text)
+		elif node is Label:
+			texts.append((node as Label).text)
+	return texts
+
+
+## SOU-272 (Board 2026-12-25): no "Reset best score" in either build, no confirm or status
+## line of it, no request for it; the developer confirms still ask first and still work;
+## a saved best score is not touched by Settings.
+func test_no_reset_best_score_in_either_build_and_the_developer_confirms_still_work() -> bool:
+	var economy: Economy = _economy(true)
+	economy.store.coins = 77
+	economy.store.unlock_all_levels()
+	economy.store.save()
+	var keeper: ScoreKeeper = ScoreKeeper.new(_best_path)
+	keeper.best = 4321
+	keeper.save_best()
+	for debug: bool in [false, true]:
+		var tag: String = "debug" if debug else "release"
+		var screen: SettingsScreen = await _settings_screen(debug)
+		screen.set_economy(economy)
+		screen.open()
+		await tree().process_frame
+		for text: String in _screen_texts(screen):
+			assert_true(not text.containsn("reset best") and not text.containsn("best score reset") and not text.containsn("best score to 0"), "%s: no control or line \"%s\"" % [tag, text])
+		assert_true(not screen.has_signal("reset_best_requested"), "%s: no reset request" % tag)
+		assert_true(screen.get_node_or_null("%ResetBestButton") == null, "%s: no ResetBestButton" % tag)
+		if debug:
+			# Reset progress: Cancel changes nothing; the confirm deletes the progress.
+			screen.reset_progress_button().pressed.emit()
+			assert_true(screen.progress_confirm_visible(), "debug: Reset progress asks first")
+			(screen.get_node("%ProgressCancelButton") as Button).pressed.emit()
+			assert_true(not screen.progress_confirm_visible() and screen.dev_progress_visible(), "debug: Cancel goes back")
+			assert_eq(_saved().coins, 77, "debug: Cancel keeps the coins")
+			# Clear level progress first (Reset progress would clear the levels too).
+			screen.clear_levels_button().pressed.emit()
+			assert_true(screen.level_confirm_visible() and not screen.dev_levels_visible(), "debug: Clear level progress asks first")
+			assert_true(_saved().unlocked > 1, "debug: nothing cleared before the confirm")
+			screen.level_confirm_button().pressed.emit()
+			assert_true(not screen.level_confirm_visible() and screen.dev_levels_visible(), "debug: its confirm closes")
+			assert_eq(_saved().unlocked, 1, "debug: Clear level progress locks the levels again")
+			assert_eq(_saved().coins, 77, "debug: and keeps the coins")
+			assert_eq(screen.status_text(), "Level progress cleared.", "debug: its status line")
+			screen.reset_progress_button().pressed.emit()
+			screen.progress_confirm_button().pressed.emit()
+			assert_eq(_saved().coins, 0, "debug: Reset progress deletes the coins")
+			assert_eq(screen.status_text(), "Progress reset.", "debug: its status line")
+		screen.close()
+		tree().root.remove_child(screen)
+		screen.free()
+	assert_eq(ScoreKeeper.new(_best_path).best, 4321, "the saved best score is unchanged by Settings")
 	_remove_files()
 	return true
 

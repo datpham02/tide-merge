@@ -377,6 +377,7 @@ f_E_01=0           ; failed attempts in a row, for the assist (0 to 9999)
   - **Opening the Events tab** the first time: `seen` = true.
   - The climb writes are unchanged (`m3-design.md` 9.2), now with 8 tiers and 40 levels.
 - **Reset.** "Reset best score" touches none of it. The developer "Reset progress" deletes the file and its `.bak`. "**Clear level progress**" resets `[levels]`, `[climb]`, `[daily]`, `[rules_seen]` and **`[events]`** (the Events tab is locked again, since `unlocked` is 1). "**Unlock all levels**" sets `unlocked` = 40 and nothing else (it also opens the Events tab; it clears no map). "**Grant all trophies**" sets `tiers_paid` to 255.
+- *Note (SOU-272, Board 2026-12-25): "Reset best score" is removed from Settings in every build: no row, no confirm, no "Best score reset." line, no request. The best score is still saved and shown and only a game raises it. Text in this document that still names the button is superseded.*
 
 ### 7.3 Trophies 7 and 8
 

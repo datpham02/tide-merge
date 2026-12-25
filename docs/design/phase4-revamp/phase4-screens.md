@@ -232,6 +232,8 @@ Release build: Audio, Controls (Haptics, Leaderboard when available, Reset best 
 
 Release stack height: Audio 24 + 64 + 16 + 136 + 24 = 264; Controls 24 + 64 + 16 + 136 x 3 + 16 x 2 + 24 = 568 (with Leaderboard); Privacy 24 + 64 + 16 + 136 + 24 = 264 (the two buttons two-up on one row; when only one of the two exists it is full width, 808, same height); sections 264 + 568 + 264 + two gaps of 24 = 1144; plus the status line under Reset best score (16 + 44 = 60) the total is **1204**, against the shortest panel's inner height of 1260 (1356 - 96 at 1080 x 1920 with insets), so the release content never scrolls. Settings opened from Pause returns to Pause and from Home to Home, unchanged; it keeps `open()` / `close()`; the HUD's alpha 0 while it is open stays.
 
+*Note (SOU-272, Board 2026-12-25): "Reset best score" is removed in every build, with its confirm and its "Best score reset." line; the Confirm box row above now covers only Reset progress and Clear level progress, and C23 keeps only those. Controls is Haptics, then Leaderboard when available: 24 + 64 + 16 + 136 x 2 + 16 + 24 = 416, or 264 with Haptics alone, the same 24 inset on every side. The release stack is 264 + 416 + 264 + two gaps of 24 = 992 at most (no status line in a release build), so it still never scrolls and the title, panel and Back stay one centred group.*
+
 ## 7. Levels
 
 ### 7.1 Elements, top to bottom

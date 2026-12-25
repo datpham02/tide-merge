@@ -1,11 +1,12 @@
 class_name SettingsScreen
 extends UiScreen
 ## Settings (m1-design.md section 10): Audio (Sound, Music), Controls (Haptics,
-## Reset best score with a confirm step) and the M1 developer section (Twist
+## and Leaderboard where the build has one) and the M1 developer section (Twist
 ## variant segmented control, Export playtest log, Show physics debug). Reads
 ## and writes a `SettingsStore` (the shared one in the game) and saves after
-## every change. Reset best score and Export log are requests: the core has no
-## `GameEvents` request for them, so `UiRoot` forwards them. Back returns to
+## every change. Export log is a request: the core has no `GameEvents` request
+## for it, so `UiRoot` forwards it. No row resets the best score (Board
+## 2026-12-25, SOU-272): it is only ever raised by a game. Back returns to
 ## the screen that opened it (Pause or Home). The content scrolls when it is taller than
 ## the panel, also under a finger that starts on a card or a button (`DragScroll`,
 ## SOU-219).
@@ -27,16 +28,15 @@ extends UiScreen
 ## Release builds (6.2, C22): no node of the Developer section is in the screen (it was
 ## shown before this Task: the m1 10 / m3 6.3 defect). The section is built and then
 ## kept out of the tree, so its buttons still exist for the calls that reach them and
-## each still checks `debug_build` and does nothing. The status line stays in the section
-## that owns it: "Best score reset." under Reset best score in Controls, the developer
-## messages at the end of the Developer section.
+## each still checks `debug_build` and does nothing. The status line (the developer
+## messages) is at the end of the Developer section.
 ##
 ## No "Tilt control" (Board 2026-12-06): Tilt is phone motion only.
 ##
 ## M2 developer buttons (m2-design.md 10.3, SOU-151), in debug builds only:
 ## "Reset progress" (with its own confirm) calls `Economy.reset_progress` and
 ## "Grant 500 coins" calls `Economy.grant_coins(500)`. A release build hides
-## them and they do nothing. "Reset best score" never touches the progress.
+## them and they do nothing.
 ##
 ## M3 (m3-design.md 6.3, 7.9): the Twist variant selector is in debug builds
 ## only and sets the endless game's variant; a release build hides it (the
@@ -73,7 +73,6 @@ extends UiScreen
 ## nothing.
 
 signal back_pressed
-signal reset_best_requested
 signal export_log_requested
 ## A developer button changed the progress (coins, power-ups or the book).
 signal progress_changed
@@ -108,7 +107,6 @@ const MUSIC_ON: Texture2D = preload("res://assets/icons/music_on.svg")
 const MUSIC_OFF: Texture2D = preload("res://assets/icons/music_off.svg")
 const HAPTICS_ON: Texture2D = preload("res://assets/icons/haptics_on.svg")
 const HAPTICS_OFF: Texture2D = preload("res://assets/icons/haptics_off.svg")
-const TROPHY_ICON: Texture2D = preload("res://assets/ui/art/trophy.svg")
 const BACK_ART: Texture2D = preload("res://assets/ui/art/phase2/button_back.png")
 const BACK_PRESSED_ART: Texture2D = preload("res://assets/ui/art/phase2/button_back_pressed.png")
 const PLAY_ART: Texture2D = preload("res://assets/ui/art/home/home_play.png")
@@ -152,11 +150,6 @@ var _sound: ToggleSwitch
 var _music: ToggleSwitch
 var _haptics: ToggleSwitch
 var _leaderboard_toggle: ToggleSwitch = null
-var _reset_button: Button
-var _confirm_box: Control
-var _confirm_cancel: Button
-var _confirm_reset: Button
-var _controls_status: Label
 var _privacy_card: Control
 var _privacy_policy: Button
 var _privacy_options: Button
@@ -241,16 +234,12 @@ func _ready() -> void:
 	_debug_toggle.toggled.connect(func(on: bool) -> void: _change(func() -> void: _store.set_debug_physics(on)))
 	for control: SegmentedControl in [_lb_mode, _lb_mode_more]:
 		control.selection_changed.connect(_on_leaderboard_mode_changed)
-	_reset_button.pressed.connect(_on_reset_pressed)
-	_confirm_cancel.pressed.connect(_hide_confirm)
-	_confirm_reset.pressed.connect(_on_reset_confirmed)
 	_export_button.pressed.connect(_on_export_pressed)
 	_back_button.pressed.connect(func() -> void: back_pressed.emit())
 	_reset_progress_button.pressed.connect(_on_reset_progress_pressed)
 	_progress_cancel.pressed.connect(_hide_progress_confirm)
 	_progress_confirm.pressed.connect(_on_reset_progress_confirmed)
 	_grant_coins_button.pressed.connect(_on_grant_coins_pressed)
-	_hide_confirm()
 	_hide_progress_confirm()
 	_set_status("")
 	_refresh_ad_rows()
@@ -306,7 +295,6 @@ func economy() -> Economy:
 
 func open() -> void:
 	refresh()
-	_hide_confirm()
 	_hide_progress_confirm()
 	_hide_level_confirm()
 	_set_status("")
@@ -320,7 +308,6 @@ func open() -> void:
 
 ## Every tween ends (the rays stand; a switch's slide jumps to its end).
 func close() -> void:
-	_hide_confirm()
 	_hide_progress_confirm()
 	_hide_level_confirm()
 	super.close()
@@ -344,23 +331,15 @@ func _build() -> void:
 	for toggle: ToggleSwitch in [_sound, _music]:
 		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		audio_row.add_child(toggle)
-	# Controls: Haptics, Leaderboard, Reset best score (its confirm), the status line.
+	# Controls: Haptics, then Leaderboard (only where the build has one, so Haptics may be
+	# the only row). The section's inset is the same on all four sides and a hidden row
+	# takes no room, so the plate stays balanced either way.
 	var controls: VBoxContainer = _section("ControlsCard", "Controls", CONTROLS_ICON, false)
 	_haptics = _toggle("HapticsToggle", "Haptics", HAPTICS_ON, HAPTICS_OFF)
 	controls.add_child(_haptics)
 	var cup: Texture2D = load(LEADERBOARD_ICON) as Texture2D
 	_leaderboard_toggle = _toggle("LeaderboardToggle", "Leaderboard", cup, cup)
 	controls.add_child(_leaderboard_toggle)
-	_reset_button = _action("ResetBestButton", "Reset best score", TROPHY_ICON, ROW_FULL)
-	controls.add_child(_reset_button)
-	var confirm: Array = _confirm("Confirm", "Reset your best score to 0?", "Reset")
-	_confirm_box = confirm[0]
-	_confirm_cancel = confirm[1]
-	_confirm_reset = confirm[2]
-	controls.add_child(_confirm_box)
-	_controls_status = _caption("ControlsStatus", "")
-	_controls_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.add_child(_controls_status)
 	# Privacy: the two buttons two-up (one alone is full width).
 	var privacy: VBoxContainer = _section("PrivacyCard", "Privacy", PRIVACY_ICON, false)
 	_privacy_card = privacy.get_parent() as Control
@@ -547,7 +526,7 @@ func _action(node_name: String, words: String, icon: Texture2D, width: float) ->
 ## (`home_play`), 396 x 136 each, both words navy at the row label size (44 shrinking to
 ## 30; Board, SOU-248 render review: 64 read louder than the section's other rows).
 ## Returns [box, cancel, action].
-func _confirm(prefix: String, line: String, action: String, cancel_name: String = "ConfirmCancelButton", action_name: String = "ConfirmResetButton") -> Array:
+func _confirm(prefix: String, line: String, action: String, cancel_name: String, action_name: String) -> Array:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.name = prefix + "Box"
 	box.add_theme_constant_override("separation", UiTokens.SETTINGS_ROW_GAP)
@@ -767,19 +746,6 @@ func variant_control() -> SegmentedControl:
 	return _variant_control
 
 
-func confirm_reset_button() -> Button:
-	return _confirm_reset
-
-
-func confirm_cancel_button() -> Button:
-	return _confirm_cancel
-
-
-## The status line under Reset best score (Controls).
-func controls_status_label() -> Label:
-	return _controls_status
-
-
 ## The status line at the end of the Developer section.
 func dev_status_label() -> Label:
 	return _status_label
@@ -836,10 +802,6 @@ func status_text() -> String:
 	return _status
 
 
-func confirm_visible() -> bool:
-	return _confirm_box.visible
-
-
 func scroll() -> ScrollContainer:
 	return _scroll
 
@@ -848,32 +810,11 @@ func scroll_drag() -> DragScroll:
 	return _drag
 
 
-func reset_best_button() -> Button:
-	return _reset_button
-
-
 func _change(apply: Callable) -> void:
 	if _loading or _store == null:
 		return
 	apply.call()
 	_store.save()
-
-
-func _on_reset_pressed() -> void:
-	_reset_button.visible = false
-	_confirm_box.visible = true
-	_set_status("")
-
-
-func _hide_confirm() -> void:
-	_confirm_box.visible = false
-	_reset_button.visible = true
-
-
-func _on_reset_confirmed() -> void:
-	_hide_confirm()
-	reset_best_requested.emit()
-	_set_status("Best score reset.", false)
 
 
 func _on_export_pressed() -> void:
@@ -1223,12 +1164,9 @@ func _on_leaderboard_mode_changed(id: String) -> void:
 	_set_status("Leaderboard mode: %s." % LeaderboardServiceStub.MODE_LABELS[LeaderboardServiceStub.MODE_IDS.find(id)])
 
 
-## The status line takes no room until it has text. It shows in the section that owns
-## the action: "Best score reset." in Controls (`in_dev` false), the developer messages at
-## the end of the Developer section. An empty text clears both.
-func _set_status(text: String, in_dev: bool = true) -> void:
+## The status line at the end of the Developer section takes no room until it has text.
+## An empty text clears it.
+func _set_status(text: String) -> void:
 	_status = text
-	for label: Label in [_controls_status, _status_label]:
-		var mine: bool = text != "" and (label == _status_label) == in_dev
-		label.text = text if mine else ""
-		label.visible = mine
+	_status_label.text = text
+	_status_label.visible = text != ""

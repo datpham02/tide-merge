@@ -1,9 +1,9 @@
 extends TestCase
 ## SOU-216 D8 (m6-design.md AC-15, AC-18).
-## AC-15: "Reset best score" (Settings, the request `UiRoot` hands to the
-## game's `ScoreKeeper`) changes nothing in `[skins]`: every own, equip and
-## seen key of the saved file is the same before and after, and so is what the
-## store reads back.
+## AC-15: Settings (opened from the menu through `UiRoot`, then Back) changes
+## nothing in `[skins]` nor in the saved best score: every own, equip and seen
+## key of the saved file is the same before and after, and so is what the store
+## reads back. (It checked "Reset best score" until SOU-272 removed that row.)
 ## AC-18: with a creature set equipped, a locked Ocean Book page (and its list
 ## card) still shows the Classic silhouette tinted `#2B2D42`: no eyes, the
 ## navy tint, and a shape that is Classic's (the alpha mask of the drawn base,
@@ -64,16 +64,16 @@ func _saved_skins_section() -> Dictionary:
 	return result
 
 
-# --- AC-15: Reset best score leaves [skins] ------------------------------------------
+# --- AC-15: Settings leaves [skins] and the best score --------------------------------
 
-func test_reset_best_score_leaves_the_skins_section() -> bool:
+func test_settings_leaves_the_skins_section_and_the_best_score() -> bool:
 	_remove_files()
 	var store: ProgressStore = _skinned_store()
 	var economy: Economy = _economy(store)
 	var before: Dictionary = _saved_skins_section()
 	assert_true(before.size() >= 11, "the [skins] section is written (%d keys)" % before.size())
 	assert_eq(before.get(store.skin_catalog().equip_key(SkinCatalog.CATEGORY_CREATURE_SET), ""), "cs_candy_shore", "the saved set is Candy Shore")
-	# The game whose best is reset, on the test files.
+	# The game with a saved best, on the test files.
 	var game: Node2D = (load(GAME_SCENE) as PackedScene).instantiate() as Node2D
 	game.set("autostart", false)
 	tree().root.add_child(game)
@@ -88,11 +88,14 @@ func test_reset_best_score_leaves_the_skins_section() -> bool:
 	ui.setup(SettingsStore.load_from(SETTINGS_PATH), game, economy)
 	tree().root.add_child(ui)
 	await tree().process_frame
-	# Settings > Reset best score > confirm: the screen's request, as UiRoot wires it.
+	# Settings from the menu, then Back, as UiRoot wires it.
 	ui.open_settings_from_menu()
-	ui.settings_screen.reset_best_requested.emit()
 	await step_physics(2)
-	assert_eq(ScoreKeeper.new(BEST_PATH).best, 0, "the best score is reset in storage")
+	assert_true(ui.settings_opened_from_menu(), "Settings is open")
+	ui.settings_screen.back_pressed.emit()
+	await step_physics(2)
+	assert_eq(ScoreKeeper.new(BEST_PATH).best, BEST_BEFORE, "the best score is unchanged in storage")
+	assert_eq(game.score.best, BEST_BEFORE, "and in the game")
 	assert_eq(_saved_skins_section(), before, "AC-15: every [skins] key and value is unchanged")
 	var reloaded: ProgressStore = ProgressStore.load_from(Balance.load_default(), PROGRESS_PATH)
 	assert_eq(Skins.new(reloaded).equipped_ids(), Skins.new(store).equipped_ids(), "the equipped skins read back the same")

@@ -8,7 +8,7 @@ extends TestCase
 ##    `SettingsStore` use a stand-in file for their default path, so even a
 ##    test that forgets its own path cannot touch the player's files.
 ## 2. This test plays games exactly as the app does, with the default paths
-##    (abandon, loss, Restart, reset best, the window closing), and checks that
+##    (abandon, loss, Restart, a best of 0 saved, the window closing), and checks that
 ##    the real files' modification time, size and checksum did not change,
 ##    while the stand-in files got the writes.
 ## It prints the real files' state on one line ("Player files: ..."). Note:
@@ -106,8 +106,10 @@ func test_games_with_the_default_paths_leave_the_player_files_untouched() -> boo
 	game.begin_play()
 	await step_physics(2)
 	game.abandon_game()
-	# Reset best score, the app background and the window closing.
-	game.score.reset_best()
+	# A best score of 0 saved at the default path (what "Reset best score" did before
+	# SOU-272 removed it), the app background and the window closing.
+	game.score.best = 0
+	game.score.save_best()
 	game.prepare_game()
 	game.begin_play()
 	await step_physics(2)

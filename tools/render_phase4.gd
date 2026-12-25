@@ -53,7 +53,8 @@ extends SceneTree
 ##   both Privacy buttons; Sound on, Music off; the panel as tall as its sections, the
 ##   title, panel and Back centred as one group;
 ## - `settings_debug_bottom`: a debug build scrolled to the bottom of the Developer section;
-## - `settings_confirm`: a release build with Reset best score's confirm open.
+## - `settings_confirm`: a debug build with the developer "Reset progress" confirm open,
+##   scrolled to it (SOU-272: the release build has no confirm any more).
 ## Pause is drawn over the game's background (the frozen pool is not part of this tool);
 ## Settings over its own deep water. The rays stand still (Reduce Motion) so a frame is
 ## the same on every run.
@@ -437,7 +438,7 @@ class Renderer:
 		var settings: SettingsStore = SettingsStore.load_from(MEMORY_DIR + "settings_%s.cfg" % case_name)
 		settings.set_music(false)
 		var screen: Variant = (load(SETTINGS_SCENE) as PackedScene).instantiate()
-		screen.set("debug_build", case_name == "settings_debug_bottom")
+		screen.set("debug_build", _settings_debug(case_name))
 		screen.set("ad_service_override", ads)
 		screen.set("leaderboard_service_override", board)
 		screen.set("privacy_url", PRIVACY_URL)
@@ -452,12 +453,16 @@ class Renderer:
 			await _tree.process_frame
 		await _tree.create_timer(SETTLE_S).timeout
 		if case_name == "settings_confirm":
-			screen.reset_best_button().pressed.emit()
+			screen.reset_progress_button().pressed.emit()
 		if case_name == "settings_debug_bottom":
 			var scroll: ScrollContainer = screen.scroll()
 			scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 		for _frame: int in range(SETTLE_FRAMES):
 			await _tree.process_frame
+		if case_name == "settings_confirm":
+			(screen.scroll() as ScrollContainer).ensure_control_visible(screen.progress_confirm_button())
+			for _frame: int in range(SETTLE_FRAMES):
+				await _tree.process_frame
 		_check_settings(screen, file_name, size, insets, case_name)
 		await _capture(viewport, out_dir(case_name) + file_name, size)
 		screen.close()
@@ -466,6 +471,10 @@ class Renderer:
 		root.remove_child(viewport)
 		viewport.free()
 		await _tree.process_frame
+
+	## The Settings cases drawn as a debug build (the Developer section in the screen).
+	static func _settings_debug(case_name: String) -> bool:
+		return case_name == "settings_debug_bottom" or case_name == "settings_confirm"
 
 	## The rectangles of 6.1, the Developer section only in the debug build, the release
 	## content without a scroll, and every row label clear of its switch.
@@ -494,7 +503,7 @@ class Renderer:
 			_fail("%s: the ribbon %s is not in its box at y %.0f" % [file_name, ribbon, top])
 		if absf((top - s_top) - (s_bot - back.end.y)) > 2.0:
 			_fail("%s: the group is not centred (%.0f above, %.0f below)" % [file_name, top - s_top, s_bot - back.end.y])
-		var debug: bool = case_name == "settings_debug_bottom"
+		var debug: bool = _settings_debug(case_name)
 		var dev: Node = screen.dev_section()
 		if (dev.is_inside_tree()) != debug:
 			_fail("%s: the Developer section %s" % [file_name, "is missing" if debug else "is in a release screen"])
@@ -503,10 +512,13 @@ class Renderer:
 		var room: float = bar.max_value - bar.page
 		if not debug and case_name == "settings_release" and room > 0.5:
 			_fail("%s: the release content scrolls (%.0f px)" % [file_name, room])
-		if debug and (room < 1.0 or float(scroll.scroll_vertical) < room - 1.0):
+		if case_name == "settings_debug_bottom" and (room < 1.0 or float(scroll.scroll_vertical) < room - 1.0):
 			_fail("%s: not scrolled to the bottom (%d of %.0f)" % [file_name, scroll.scroll_vertical, room])
-		if case_name == "settings_confirm" and not screen.confirm_visible():
-			_fail("%s: the confirm is not open" % file_name)
+		if case_name == "settings_confirm":
+			if not screen.progress_confirm_visible():
+				_fail("%s: the confirm is not open" % file_name)
+			elif not scroll.get_global_rect().grow(0.5).encloses((screen.progress_confirm_button() as Control).get_global_rect()):
+				_fail("%s: the confirm is not in view" % file_name)
 		for toggle: Variant in [screen.sound_toggle(), screen.music_toggle(), screen.haptics_toggle(), screen.leaderboard_toggle()]:
 			if toggle.label_width() > toggle.label_room() + 0.5:
 				_fail("%s: \"%s\" (%.0f px) meets its switch (room %.0f px)" % [file_name, toggle.text, toggle.label_width(), toggle.label_room()])

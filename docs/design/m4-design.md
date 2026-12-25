@@ -245,6 +245,7 @@ A submission only happens when the player has opted in (5.3) and the value is **
 | Both | **At sign-in** (the first successful opt-in, 5.3): the current best and the current star total, if above 0 | |
 
 - **Reset best score** lowers the local best and **never lowers the board**: later scores are submitted only when above `submitted_best`.
+- *Note (SOU-272, Board 2026-12-25): "Reset best score" is removed from Settings in every build: no row, no confirm, no "Best score reset." line, no request. The best score is still saved and shown and only a game raises it. Text in this document that still names the button is superseded.*
 - A submission is asynchronous and never blocks a screen. A second submission within `lb_submit_cooldown_s` = 5 of the last one waits for the cooldown (a Game Over followed at once by a level win does not hammer the service).
 - **Failed, offline or signed out.** Nothing is queued in a list: the unsubmitted state is simply "local value above `submitted_*`". It is retried when the app starts (after sign-in is ready), when the menu opens, and at the next score event. No timer, no retry loop, no error message. On a success the callback writes `submitted_*` (one save).
 - **Debug builds never submit** (the stub of 5.6), so test scores can never reach the real board. This is an acceptance item (AC-55).

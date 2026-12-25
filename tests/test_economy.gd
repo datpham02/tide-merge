@@ -14,11 +14,10 @@ const WAVE: String = ProgressStore.POWER_UP_WAVE
 ## Per-run test files (SOU-168): every checkout shares one `user://` folder.
 var PATH: String = unique_user_path("test_economy_progress.cfg")
 var BALANCE_COPY: String = unique_user_path("test_economy_balance.json")
-var BEST_PATH: String = unique_user_path("test_economy_best.cfg")
 
 
 func _clean() -> void:
-	for file_path: String in [PATH, PATH + ProgressStore.BAK_SUFFIX, PATH + ProgressStore.TMP_SUFFIX, BALANCE_COPY, BEST_PATH]:
+	for file_path: String in [PATH, PATH + ProgressStore.BAK_SUFFIX, PATH + ProgressStore.TMP_SUFFIX, BALANCE_COPY]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(file_path))
 
 
@@ -244,25 +243,6 @@ func test_piece_entered_pool_counts_and_unlocks_first_time() -> bool:
 	assert_eq(_reload(economy).book_count(5), 1, "the count waits for the end-of-game save (10.2)")
 	economy.store.save()
 	assert_eq(_reload(economy).book_count(5), 3, "saved at the end of the game")
-	_clean()
-	return true
-
-
-func test_reset_best_score_leaves_progress_alone() -> bool:
-	var economy: Economy = _economy()
-	economy.grant_start_inventory()
-	economy.award_game(1200, 7, 0)
-	economy.unlock_book_entry(3, "2026-12-05")
-	var keeper: ScoreKeeper = ScoreKeeper.new(BEST_PATH)
-	keeper.start_game()
-	keeper.add(1200)
-	keeper.save_best()
-	keeper.reset_best()
-	assert_eq(ScoreKeeper.new(BEST_PATH).best, 0, "best score reset")
-	var saved: ProgressStore = _reload(economy)
-	assert_eq(saved.coins, 38 + economy.book_reward(3), "coins kept (AC-45)")
-	assert_eq(saved.power_up_count(POP), economy.balance.get_int("powerup_start_count"), "power-ups kept")
-	assert_true(saved.is_unlocked(3), "book kept")
 	_clean()
 	return true
 
