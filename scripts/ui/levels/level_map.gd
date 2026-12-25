@@ -29,9 +29,9 @@ extends UiScreen
 ## `tab_plate_on`, the other the blue `tab_plate`, both words 52 navy (Board: never white
 ## on light blue); the locked Events tab shows `state_lock` before its word and shakes its
 ## face (its rectangle never moves); the "new" mark is Home's `badge_alert` 48 inside the
-## Events tab. "Clear 3-5 to open" (36 white, outline 5) shows on the water 16 above the
-## tabs. A tab change swaps the plates at once and cross-fades the list in 0.15 s (a cut
-## under Reduce Motion). While hidden nothing runs: the rays stop, the fade and the shake end.
+## Events tab. "Clear 3-5 to open" (38 navy on a `hud_pill` plate, SOU-273) shows 16 above
+## the tabs, and the list ends 16 above it while it shows. A tab change swaps the plates
+## at once and cross-fades the list in 0.15 s (a cut under Reduce Motion). While hidden nothing runs: the rays stop, the fade and the shake end.
 
 signal level_chosen(level_id: String)
 signal back_pressed
@@ -84,6 +84,7 @@ var _climb_tab: LevelsTab = null
 var _events_tab: LevelsTab = null
 var _events_dot: TextureRect = null
 var _lock_line: Label = null
+var _lock_plate: NinePatchRect = null
 var _fade: Tween = null
 var _reduce_motion: bool = false
 
@@ -122,7 +123,7 @@ func open_on(tab: Tab) -> void:
 		_end_fade()
 	if tab == Tab.EVENTS and _tab != Tab.EVENTS:
 		_tab = Tab.CLIMB
-	_lock_line.visible = false
+	_show_lock_reason(false)
 	super.open()
 	_backdrop.set_reduce_motion(_reduce_motion)
 	_queue_scroll()
@@ -222,11 +223,19 @@ func _build() -> void:
 ## "Clear 3-5 to open" on the water above the strip, then the Climb | Events strip (two
 ## 468 x 136 tabs, directly above Back so it is in thumb reach, m5 6.3).
 func _build_tab_strip() -> void:
-	_lock_line = ResultKit.make_label("EventsLockLine", "", UiTokens.LEVELS_LOCK_LINE_FONT, UiTokens.WHITE)
-	_lock_line.add_theme_color_override("font_outline_color", UiTokens.NAVY)
-	_lock_line.add_theme_constant_override("outline_size", UiTokens.LEVELS_LOCK_LINE_OUTLINE)
+	_lock_plate = NinePatchRect.new()
+	_lock_plate.name = "EventsLockPlate"
+	_lock_plate.texture = PILL_ART
+	_lock_plate.patch_margin_left = int(UiTokens.HUD_PILL_MARGINS.x)
+	_lock_plate.patch_margin_top = int(UiTokens.HUD_PILL_MARGINS.y)
+	_lock_plate.patch_margin_right = int(UiTokens.HUD_PILL_MARGINS.z)
+	_lock_plate.patch_margin_bottom = int(UiTokens.HUD_PILL_MARGINS.w)
+	_lock_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lock_plate.visible = false
+	_layout.add_child(_lock_plate)
+	_lock_line = ResultKit.make_label("EventsLockLine", "", UiTokens.LEVELS_LOCK_LINE_FONT, UiTokens.NAVY)
 	_lock_line.visible = false
-	_layout.add_child(_lock_line)
+	_lock_plate.add_child(_lock_line)
 	_tab_strip = HBoxContainer.new()
 	_tab_strip.name = "TabStrip"
 	_tab_strip.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -276,7 +285,7 @@ func show_tab(tab: Tab) -> bool:
 		return false
 	var changed: bool = tab != _tab
 	_tab = tab
-	_lock_line.visible = false
+	_show_lock_reason(false)
 	var on_events: bool = tab == Tab.EVENTS
 	_scroll.visible = not on_events
 	_events.visible = on_events
@@ -311,8 +320,15 @@ func _on_events_tab_pressed() -> void:
 func _show_locked_reason() -> void:
 	var level_name: String = Balance.load_default().get_string("event_unlock_level")
 	_lock_line.text = "Clear %s to open" % level_name
-	_lock_line.visible = true
+	_show_lock_reason(true)
 	_events_tab.shake()
+
+
+## Shows or hides the locked reason's plate; the list makes room for it (SOU-273).
+func _show_lock_reason(shown: bool) -> void:
+	_lock_plate.visible = shown
+	_lock_line.visible = shown
+	_apply_layout()
 
 
 ## The list that comes in fades from 0 to 1 in 0.15 s (part 8); a cut under Reduce Motion.
@@ -369,7 +385,7 @@ static func layout_rects(width: float, height: float, with_today: bool) -> Dicti
 		"pill": Rect2(cx + UiTokens.SETTINGS_TITLE_LEFT_FROM_CX - pill.x, (bar - pill.y) * 0.5, pill.x, pill.y),
 		"today": Rect2(left, UiTokens.LEVELS_LIST_TOP, UiTokens.SETTINGS_PANEL_WIDTH, UiTokens.LEVELS_TODAY_HEIGHT),
 		"list": Rect2(left, list_top, UiTokens.SETTINGS_PANEL_WIDTH, height - UiTokens.LEVELS_LIST_BOTTOM - list_top),
-		"lock_line": Rect2(left, tabs_top - UiTokens.LEVELS_LOCK_LINE_GAP - 48.0, UiTokens.SETTINGS_PANEL_WIDTH, 48.0),
+		"lock_line": Rect2(left, tabs_top - UiTokens.LEVELS_LOCK_LINE_GAP - UiTokens.LEVELS_PILL.y, UiTokens.SETTINGS_PANEL_WIDTH, UiTokens.LEVELS_PILL.y),
 		"tabs": Rect2(left, tabs_top, UiTokens.SETTINGS_PANEL_WIDTH, UiTokens.LEVELS_TAB.y),
 		"back": Rect2(left, height - UiTokens.SETTINGS_BACK.y, UiTokens.SETTINGS_BACK.x, UiTokens.SETTINGS_BACK.y),
 	}
@@ -389,11 +405,27 @@ func _apply_layout() -> void:
 	_place_pill()
 	if _today != null:
 		ResultKit.place(_today, rects["today"] as Rect2)
-	ResultKit.place(_scroll, rects["list"] as Rect2)
+	var list: Rect2 = rects["list"] as Rect2
+	var lock: Rect2 = rects["lock_line"] as Rect2
+	if _lock_plate.visible:
+		# The list ends 16 above the reason's plate: no node under it at any scroll.
+		list.size.y = minf(list.size.y, lock.position.y - UiTokens.LEVELS_LOCK_LINE_GAP - list.position.y)
+	ResultKit.place(_scroll, list)
 	ResultKit.place(_events, layout_rects(_layout.size.x, _layout.size.y, false)["list"] as Rect2)
-	ResultKit.place_label(_lock_line, rects["lock_line"] as Rect2)
+	_place_lock_plate(lock)
 	ResultKit.place(_tab_strip, rects["tabs"] as Rect2)
 	ResultKit.place(_back, rects["back"] as Rect2)
+
+
+## The reason's plate: as wide as its words plus LEVELS_LOCK_LINE_PAD at each end (never
+## wider than the band), centred in `band`; the words centred on the pill's face.
+func _place_lock_plate(band: Rect2) -> void:
+	var font: Font = _lock_line.get_theme_font("font")
+	var words: float = font.get_string_size(_lock_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, UiTokens.LEVELS_LOCK_LINE_FONT).x
+	var width: float = minf(ceilf(words) + UiTokens.LEVELS_LOCK_LINE_PAD * 2.0, band.size.x)
+	ResultKit.place(_lock_plate, Rect2(band.get_center().x - width * 0.5, band.position.y, width, band.size.y))
+	var face: float = UiTokens.LEVELS_PILL_TEXT_Y
+	ResultKit.place_label(_lock_line, Rect2(0.0, face - band.size.y * 0.5, width, band.size.y))
 
 
 ## The pill's group (icon 48 + the count 44, 16 apart) centred on the pill's face.
@@ -553,6 +585,11 @@ func lock_line_text() -> String:
 
 func lock_line() -> Label:
 	return _lock_line
+
+
+## The plate the reason is drawn on (SOU-273).
+func lock_plate() -> Control:
+	return _lock_plate
 
 
 func _on_node_pressed(node: LevelNode) -> void:

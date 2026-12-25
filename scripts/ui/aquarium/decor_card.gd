@@ -2,8 +2,9 @@ class_name DecorCard
 extends Button
 ## One card of the aquarium's strip (phase2-design.md 4.3, m4-design.md 4.3): the
 ## `card_plate` nine-patch, the item's picture in a 176 x 148 box, its name on one
-## line and a state line (icon and text as one centred group). It is used for decor,
-## backdrops and trophies. It shows what `Aquarium` says (`show_item`) and reports a
+## line (on a tab of long names: up to two lines over a 176 x 118 box, SOU-273) and a
+## state line (icon and text as one centred group). It is used for decor, backdrops and
+## trophies. It shows what `Aquarium` says (`show_item`) and reports a
 ## tap as `pressed`; the screen does the buying, placing and shaking. 232 x 280 px.
 ##
 ## States (4.3): buyable (coin and price), can't afford (the grey hatched plate, the
@@ -29,6 +30,8 @@ const PRESSED_BRIGHTNESS: float = 0.92
 
 var item_id: String = ""
 var state: Aquarium.CardState = Aquarium.CardState.BUYABLE
+## Lines the name may take on this card's tab (1, or 2 on a tab of long names; SOU-273).
+var name_lines: int = 1
 
 var _plate: Texture2D = PLATE
 var _content: Control = null
@@ -236,7 +239,7 @@ func show_item(aquarium: Aquarium, id: String) -> void:
 		_:
 			_set_plate(PLATE)
 	_show_line(aquarium, id)
-	_fit_name()
+	_fit_name(aquarium)
 
 
 ## The lower part of a backdrop picture with the picture box's aspect: the whole width,
@@ -326,17 +329,83 @@ func _silhouette() -> ShaderMaterial:
 	return material
 
 
-## The name stays on one line with 10 px to each side of the cream area: the font
-## shrinks for a long one.
-func _fit_name() -> void:
-	var font: Font = _name.get_theme_font("font")
+## The name keeps 10 px to each side of the cream area, drawn the same way on every card
+## of the item's tab (SOU-273, AquariumTokens.CARD_NAME_ONE_LINE_MIN): one line at the
+## tab's size, or up to two lines over a shorter picture box.
+func _fit_name(aquarium: Aquarium) -> void:
+	var group: String = aquarium.item_group(item_id)
+	var names: Array[String] = []
+	for id: String in aquarium.item_ids():
+		if aquarium.item_group(id) == group:
+			names.append(aquarium.item_name(id))
+	var style: Vector2i = name_style(names, _name.get_theme_font("font"))
+	name_lines = style.y
+	_name.add_theme_font_size_override("font_size", style.x)
+	var cream: Rect2 = AquariumTokens.CARD_CREAM
 	var room: float = AquariumTokens.CARD_NAME_ROOM
-	var fitted: int = AquariumTokens.CARD_NAME_FONT
-	while fitted > AquariumTokens.CARD_NAME_FONT_MIN and font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > room:
-		fitted -= 2
-	_name.add_theme_font_size_override("font_size", fitted)
-	_name.position = Vector2(AquariumTokens.CARD_CREAM.position.x, AquariumTokens.CARD_NAME_Y)
-	_name.size = Vector2(AquariumTokens.CARD_CREAM.size.x, AquariumTokens.CARD_NAME_HEIGHT)
+	var side: float = cream.position.x + (cream.size.x - room) * 0.5
+	if name_lines == 1:
+		_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_name.remove_theme_constant_override("line_spacing")
+		_name.position = Vector2(side, AquariumTokens.CARD_NAME_Y)
+		_name.size = Vector2(room, AquariumTokens.CARD_NAME_HEIGHT)
+		_apply_picture_box(AquariumTokens.CARD_PICTURE)
+	else:
+		_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_name.add_theme_constant_override("line_spacing", AquariumTokens.CARD_NAME_TWO_LINE_SPACING)
+		_name.position = Vector2(side, AquariumTokens.CARD_NAME_TWO_LINE_Y)
+		_name.size = Vector2(room, AquariumTokens.CARD_NAME_TWO_LINE_HEIGHT)
+		_apply_picture_box(AquariumTokens.CARD_PICTURE_SHORT)
+
+
+## How a tab with these `names` draws them: (font size, lines). The largest size from
+## CARD_NAME_FONT down to CARD_NAME_ONE_LINE_MIN at which every name fits one line in
+## CARD_NAME_ROOM; else the largest from CARD_NAME_TWO_LINE_FONT down to CARD_NAME_FONT_MIN
+## at which every name wraps (at spaces) into two lines that fit.
+static func name_style(names: Array[String], font: Font) -> Vector2i:
+	var room: float = AquariumTokens.CARD_NAME_ROOM
+	for size: int in range(AquariumTokens.CARD_NAME_FONT, AquariumTokens.CARD_NAME_ONE_LINE_MIN - 1, -2):
+		var fits: bool = true
+		for words: String in names:
+			fits = fits and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x <= room
+		if fits:
+			return Vector2i(size, 1)
+	for size: int in range(AquariumTokens.CARD_NAME_TWO_LINE_FONT, AquariumTokens.CARD_NAME_FONT_MIN - 1, -2):
+		var fits: bool = true
+		for words: String in names:
+			fits = fits and _wrapped_lines(words, font, size, room) <= 2
+		if fits:
+			return Vector2i(size, 2)
+	return Vector2i(AquariumTokens.CARD_NAME_FONT_MIN, 2)
+
+
+## Lines `text` takes when wrapped at spaces into `room` (a word wider than the room
+## counts as too many).
+static func _wrapped_lines(text: String, font: Font, size: int, room: float) -> int:
+	var lines: int = 0
+	var current: String = ""
+	for word: String in text.split(" ", false):
+		if font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x > room:
+			return 99
+		if current.is_empty():
+			current = word
+		elif font.get_string_size(current + " " + word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x <= room:
+			current += " " + word
+		else:
+			lines += 1
+			current = word
+	return lines + (1 if not current.is_empty() else 0)
+
+
+## The picture box (and the water disc, the art and the count chip that follow it).
+func _apply_picture_box(box: Rect2) -> void:
+	var disc_side: float = minf(box.size.x, box.size.y)
+	_disc.size = Vector2.ONE * disc_side
+	_disc.position = box.position + (box.size - _disc.size) * 0.5
+	_picture.position = box.position
+	_picture.size = box.size
+	_art.size = box.size
+	_chip.position = box.end - AquariumTokens.CHIP_SIZE
 
 
 ## The count stays inside its 72 x 36 chip.

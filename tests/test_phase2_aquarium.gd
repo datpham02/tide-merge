@@ -811,7 +811,9 @@ func _check_card_layout(card: DecorCard, tag: String) -> void:
 	var name_rect: Rect2 = card.name_label().get_global_rect()
 	assert_true(cream.grow(0.5).encloses(name_rect), "%s: the name lies in the cream area (%s)" % [tag, name_rect])
 	var picture: Rect2 = card.picture_box().get_global_rect()
-	assert_true(_near(picture.size.x, 176.0, 0.5) and _near(picture.size.y, 148.0, 0.5) and _near(picture.position.y - origin.y, 14.0, 0.5), "%s: the picture box is 176 x 148 at top 14" % tag)
+	# SOU-273: a tab of long names (two-line names) has the 176 x 118 box.
+	var box_height: float = 148.0 if card.name_lines == 1 else AquariumTokens.CARD_PICTURE_SHORT.size.y
+	assert_true(_near(picture.size.x, 176.0, 0.5) and _near(picture.size.y, box_height, 0.5) and _near(picture.position.y - origin.y, 14.0, 0.5), "%s: the picture box is 176 x %.0f at top 14" % [tag, box_height])
 	if card.count_chip().visible:
 		var chip: Rect2 = card.count_chip().get_global_rect()
 		assert_true(picture.grow(0.5).encloses(chip) and _near(chip.end.x, picture.end.x, 0.5) and _near(chip.end.y, picture.end.y, 0.5), "%s: the count chip lies in the picture box's lower right (%s)" % [tag, chip])

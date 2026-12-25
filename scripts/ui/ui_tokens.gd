@@ -757,10 +757,13 @@ const LEVELS_TAB_LOCK_GAP: int = 16
 ## The "new" badge (`badge_alert` 48) stays inside the tab's rectangle (part 10, test_events_ui)
 ## over the plate's top right corner: its centre this far in from the tab's corner.
 const LEVELS_TAB_BADGE_INSET: float = 28.0
-## "Clear 3-5 to open": 36 white with a 5 px navy outline, 16 above the tabs.
+## "Clear 3-5 to open": 38 navy on its own `hud_pill` plate (96 tall like the total pill,
+## the words centred on LEVELS_PILL_TEXT_Y, LEVELS_LOCK_LINE_PAD from each end), centred
+## 16 above the tabs; while it shows the list ends 16 above the plate, so no node is ever
+## under it or touches it (SOU-273: it was white on the pale panel, over the nodes).
 const LEVELS_LOCK_LINE_FONT: int = 38
-const LEVELS_LOCK_LINE_OUTLINE: int = 5
 const LEVELS_LOCK_LINE_GAP: float = 16.0
+const LEVELS_LOCK_LINE_PAD: float = 56.0
 ## The list cross-fades when the tab changes (part 8).
 const LEVELS_TAB_FADE_S: float = 0.15
 ## The tier panel (7.2): `tier_panel` (nine-patch 48 / 48 / 48 / 58), 650 open, 292 locked.
